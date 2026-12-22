@@ -154,7 +154,7 @@ struct SearchBox: View {
             Words(prompt, text: $text).autocorrectionDisabled().submitLabel(.search).accessibilityIdentifier("search")
             if !text.isEmpty {
                 Button { text = "" } label: { Image(systemName: "xmark.circle.fill").font(.system(size: 20)).frame(width: 44, height: 44).contentShape(Rectangle()) }
-                    .buttonStyle(.plain).accessibilityLabel(app.t[.clear]).padding(.trailing, -12)
+                    .buttonStyle(.plain).accessibilityLabel(app.t[.clear]).padding(.trailing, -12).padding(.vertical, -12)
             }
         }
         .framed()
@@ -192,6 +192,7 @@ struct Fields<Head: View, Content: View>: View {
             .background(ground.field.ignoresSafeArea())
             .scrollDismissesKeyboard(.interactively)
             .labeledContentStyle(PlainPair())
+            .labelStyle(RowMark())
             .foregroundStyle(ground.ink)
             .font(Look.body.font)
             .buttonStyle(RowStyle())
@@ -216,21 +217,85 @@ extension Fields where Head == EmptyView {
     init(@ViewBuilder content: () -> Content) { self.init(content: content) { EmptyView() } }
 }
 
+/// A symbol in a column of its own, so that the names below each other line up.
+private struct RowMark: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 14) {
+            configuration.icon.font(.system(size: 19, weight: .semibold)).frame(width: 28).accessibilityHidden(true)
+            configuration.title
+        }
+    }
+}
+
+/// A name with something small at the end of the line. A long name takes a second line, and only with very large text
+/// or a long answer the two stand below each other.
+private struct SideBySide<Name: View, Answer: View>: View {
+    @ViewBuilder let name: Name
+    @ViewBuilder let answer: Answer
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+                name.fixedSize()
+                Spacer(minLength: 0)
+                answer.fixedSize()
+            }
+            HStack(spacing: 12) {
+                name.frame(minWidth: 0, idealWidth: 170, maxWidth: .infinity, alignment: .leading)
+                answer.fixedSize()
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                name
+                answer
+            }
+        }
+    }
+}
+
+/// One choice out of a few, as a row of a form that opens a list.
+struct OneOf<Value: Hashable>: View {
+    @Environment(\.ground) private var ground
+    let title: String
+    var symbol: String?
+    @Binding var value: Value
+    let options: [(value: Value, name: String)]
+
+    private var chosen: String { options.first { $0.value == value }?.name ?? "–" }
+
+    var body: some View {
+        Menu {
+            Picker(title, selection: $value) { ForEach(options, id: \.value) { Text($0.name).tag($0.value) } }.pickerStyle(.inline).labelsHidden()
+        } label: {
+            SideBySide { name } answer: { answer }
+                .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
+                .foregroundStyle(ground.ink)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel(title)
+        .accessibilityValue(chosen)
+    }
+
+    private var name: some View {
+        HStack(spacing: 14) {
+            if let symbol { Image(systemName: symbol).font(.system(size: 19, weight: .semibold)).frame(width: 28) }
+            Text(title).look(.name).multilineTextAlignment(.leading)
+        }
+    }
+
+    private var answer: some View {
+        HStack(spacing: 6) {
+            Text(chosen).look(.label)
+            Image(systemName: "chevron.up.chevron.down").font(.system(size: 12, weight: .bold))
+        }
+        .foregroundStyle(ground.quiet)
+    }
+}
+
 private struct PlainPair: LabeledContentStyle {
     @Environment(\.ground) private var ground
 
     func makeBody(configuration: Configuration) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 12) {
-                configuration.label.fixedSize()
-                Spacer(minLength: 0)
-                configuration.content.look(.label).fixedSize()
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                configuration.label
-                configuration.content.look(.label)
-            }
-        }
+        SideBySide { configuration.label } answer: { configuration.content.look(.label) }
         .foregroundStyle(ground.ink)
         .accessibilityElement(children: .combine)
     }
@@ -253,6 +318,8 @@ struct Board<Content: View>: View {
                         .onDisappear { away = true }
                 }
             }
+            // The title starts as high as on every other screen.
+            .contentMargins(.top, 4, for: .scrollContent)
         }
         .background(ground.field.ignoresSafeArea())
         .smallTitle(title, away)
@@ -607,13 +674,14 @@ struct NumberField: View {
                 Spacer(minLength: 8)
                 TextField(label, text: $text, prompt: Text(verbatim: "–").foregroundStyle(ground.quiet))
                     .accessibilityLabel(label)
+                    .fixedSize()
                     .keyboardType(whole ? .numberPad : .decimalPad)
                     .focused($focused)
                     .replacesAll(focused)
                     .multilineTextAlignment(.trailing)
                     .look(.name)
                     .monospacedDigit()
-                    .frame(maxWidth: 140)
+                    .frame(minWidth: 44, alignment: .trailing)
                     .onChange(of: text) { _, new in
                         let clean = String(new.filter { $0.isNumber || (!whole && ($0 == "," || $0 == ".")) }.prefix(14))
                         if clean != new { text = clean }
@@ -623,6 +691,9 @@ struct NumberField: View {
             if let problem { Text(problem).look(.tiny).foregroundStyle(ground.error) }
         }
         .foregroundStyle(ground.ink)
+        // The whole row leads to the number, not only the number itself.
+        .contentShape(Rectangle())
+        .onTapGesture { focused = true }
     }
 }
 

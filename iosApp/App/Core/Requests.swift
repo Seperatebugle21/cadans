@@ -26,7 +26,7 @@ struct Problem: View {
 
     var body: some View {
         if let problem = requests.problem {
-            Text(problem == .offline ? app.t[.socialOffline] : app.t.name(value: problem)).look(.label).foregroundStyle(ground.error)
+            Text(problem == .offline ? app.t[.socialOffline] : app.t.name(value: problem)).look(.label).foregroundStyle(ground.error).padding(.bottom, 10)
         }
     }
 }

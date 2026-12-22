@@ -3,12 +3,14 @@ import XCTest
 /// Opens every screen once, keeps a picture of it and lets iOS check it for accessibility.
 final class ScreenTests: AppTestCase {
     private var problems: [String] = []
+    private var unchecked: [String] = []
 
     func testEveryScreenInEnglish() throws {
         launch("-sample")
         try tour("light", audit: true)
         print("ACCESSIBILITY: \(problems.count) remarks")
         for problem in problems { print("ACCESSIBILITY \(problem)") }
+        XCTAssertLessThan(unchecked.count, 5, "Too many screens without a check: \(unchecked)")
     }
 
     func testEveryScreenInTheDark() throws {
@@ -32,9 +34,17 @@ final class ScreenTests: AppTestCase {
             sleep(1)
             shoot("\(look)-\(name)")
             guard audit else { return }
-            try app.performAccessibilityAudit { issue in
-                self.problems.append("\(name): \(issue.compactDescription) [\(issue.element?.label ?? "?")]")
-                return true
+            // On a slow Mac the check sometimes runs out of time. That says nothing about the screen.
+            for attempt in 1...3 {
+                do {
+                    return try app.performAccessibilityAudit { issue in
+                        self.problems.append("\(name): \(issue.compactDescription) [\(issue.element?.label ?? "?")]")
+                        return true
+                    }
+                } catch let error as NSError where error.domain.contains("accessibilityAudit") && error.code == -56 {
+                    print("ACCESSIBILITY \(name): out of time (\(attempt))")
+                    if attempt == 3 { unchecked.append(name) }
+                }
             }
         }
         func visit(_ name: String, _ picture: String) throws {

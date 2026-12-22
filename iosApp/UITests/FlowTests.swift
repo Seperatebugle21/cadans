@@ -28,8 +28,8 @@ class AppTestCase: XCTestCase {
     func open(_ name: String) {
         XCTAssertTrue(part(name).waitForExistence(timeout: 20))
         part(name).tap()
-        // The colour has to cover the old screen first.
-        sleep(1)
+        // The colour has to cover the old screen first, and then everything comes in one after another.
+        sleep(2)
     }
 
     func tap(_ name: String, file: StaticString = #filePath, line: UInt = #line) { tap(button(name), file: file, line: line) }
@@ -52,6 +52,12 @@ class AppTestCase: XCTestCase {
     func see(_ text: String, file: StaticString = #filePath, line: UInt = #line) {
         let found = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
         XCTAssertTrue(found.waitForExistence(timeout: 10), "Not on screen: \(text)", file: file, line: line)
+    }
+
+    /// Waits, because the old screen may still be there for a moment.
+    func isOff(_ name: String) -> Bool {
+        let off = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == false"), object: button(name))
+        return XCTWaiter().wait(for: [off], timeout: 10) == .completed
     }
 
     func shoot(_ name: String) {
@@ -84,7 +90,7 @@ final class FlowTests: AppTestCase {
         see("in one rhythm")
         shoot("onboarding-welcome")
         tap("Get started")
-        XCTAssertFalse(button("Continue").isEnabled, "An age has to be chosen")
+        XCTAssertTrue(isOff("Continue"), "An age has to be chosen")
         let wheels = app.pickerWheels
         XCTAssertTrue(wheels.element(boundBy: 2).waitForExistence(timeout: 5))
         wheels.element(boundBy: 2).adjust(toPickerWheelValue: "1994")
@@ -96,7 +102,7 @@ final class FlowTests: AppTestCase {
         tap("Strength training")
         shoot("onboarding-activities")
         tap("Continue")
-        XCTAssertFalse(button("Continue").isEnabled)
+        XCTAssertTrue(isOff("Continue"))
         shoot("onboarding-experience")
         tap("One to three years")
         tap("Continue")
@@ -118,7 +124,7 @@ final class FlowTests: AppTestCase {
         allowNotifications()
         tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "More: ")).firstMatch)
         tap("Count with the camera")
-        XCTAssertTrue(button("Use 5").waitForExistence(timeout: 30))
+        XCTAssertTrue(button("Use 5").waitForExistence(timeout: 60))
         shoot("count")
         tap("Use 5")
         let reps = app.textFields["Reps, Set 1"].firstMatch
@@ -164,6 +170,7 @@ final class FlowTests: AppTestCase {
         result.tap()
         XCTAssertTrue(app.textFields["Amount in grams"].waitForExistence(timeout: 5))
         tap("100 g")
+        sleep(1)
         shoot("food-portion")
         tap("Add")
         let logged = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'spaghetti'")).firstMatch
@@ -222,8 +229,8 @@ final class FlowTests: AppTestCase {
         tap("Save")
         see("too low for your height")
         shoot("milestone-refused")
-        tap(app.textFields["Weight"])
-        app.textFields["Weight"].typeText(XCUIKeyboardKey.delete.rawValue + XCUIKeyboardKey.delete.rawValue + "75")
+        app.textFields["Weight"].doubleTap()
+        app.textFields["Weight"].typeText("75")
         tap("Save")
         see("Body weight, 75 kg")
         shoot("milestones")

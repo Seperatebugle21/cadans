@@ -59,10 +59,11 @@ struct HealthScreen: View {
             }
         }
         .reads($data) { core in
-            let latest = Metric.entries.compactMap { core.health.latest(metric: $0) }
+            let latest = core.health.latest()
+            let recoveries = core.health.recoveries(until: core.today, days: 14)
             return HealthData(
-                recovery: core.health.recovery(day: core.today),
-                scores: (0..<14).compactMap { core.health.recovery(day: core.today.shifted($0 - 13)).map { Double($0.score) } },
+                recovery: recoveries.last.flatMap { $0.day == core.today ? $0 : nil },
+                scores: recoveries.map { Double($0.score) },
                 night: core.health.night(day: core.today), pulse: latest.first { $0.metric == .restingheartrate }, latest: latest
             )
         }
@@ -76,7 +77,9 @@ struct HealthScreen: View {
                 Quiet(name)
             }
             .frame(minHeight: 56).contentShape(Rectangle())
-            .accessibilityElement(children: .combine)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(name)
+            .accessibilityValue(value)
         }
         .pressable()
     }
@@ -271,7 +274,7 @@ private struct MeasurementSheet: View {
         SheetFrame(title: t[.addMeasurement], action: t[.save], enabled: value != nil, onAction: save) {
             Fields {
                 if metric == nil {
-                    Picker(t[.measurements], selection: $kind) { ForEach(Metric.entries, id: \.self) { Text(t.name(value: $0)).tag($0) } }
+                    OneOf(title: t[.measurements], value: $kind, options: Metric.entries.map { (value: $0, name: t.name(value: $0)) })
                 }
                 NumberField(label: t.name(value: kind), text: $text, unit: kind.unit == "count" ? nil : kind.unit, problem: text.isEmpty || value != nil ? nil : t[.checkNumber])
                 DatePicker(t[.dateLabel], selection: $day, in: ...app.core.today.date, displayedComponents: .date)

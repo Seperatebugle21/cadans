@@ -45,7 +45,7 @@ struct FriendsScreen: View {
         if !book.signedIn {
             EmptyNote(title: t[.socialNeedsAccount], text: t[.socialIntro], action: t[.account]) { router.open(.account) }
         } else {
-            Problem(requests: requests).padding(.bottom, 8)
+            Problem(requests: requests)
             if let state = app.social {
                 if let me = state.me {
                     Waiting(book: book, state: state, requests: requests)

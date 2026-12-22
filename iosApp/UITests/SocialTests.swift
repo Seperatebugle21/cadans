@@ -31,7 +31,9 @@ final class SocialTests: AppTestCase {
         see("Finally over the 100. Thanks for the push, Bram!")
         keep("friends-posts")
         tap(starting("2 comments"))
-        see("Next stop 110!")
+        // What was said below it only comes with a connection.
+        see("Comments")
+        see(offline)
         keep("post")
         back()
         app.swipeDown(velocity: .fast)

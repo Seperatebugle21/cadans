@@ -60,6 +60,9 @@ struct CountSheet: View {
         .tint(ground.ink)
         .task {
             counter = RepCounter(joint: joint)
+            #if DEBUG
+            if Sample.simulatesPerson { return }
+            #endif
             allowed = await AVCaptureDevice.requestAccess(for: .video)
         }
     }
@@ -96,7 +99,8 @@ struct CountSheet: View {
 
     private func see(_ ms: Int64, _ left: BodySide?, _ right: BodySide?) {
         guard let counter else { return }
-        if counter.see(ms: ms, left: left, right: right) { AudioServicesPlaySystemSound(1057) }
+        // Starting the sound can take a moment, and the pictures have to go on.
+        if counter.see(ms: ms, left: left, right: right) { DispatchQueue.global(qos: .userInteractive).async { AudioServicesPlaySystemSound(1057) } }
         if state != counter.state { state = counter.state }
         if reps != Int(counter.reps) { withAnimation(.snappy) { reps = Int(counter.reps) } }
     }

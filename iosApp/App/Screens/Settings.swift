@@ -16,20 +16,16 @@ struct SettingsScreen: View {
                 link(.healthData, .healthData, "heart.text.square")
             }
             Section {
-                Picker(selection: $app.language) {
-                    Text(t[.languageSystem]).tag("")
-                    ForEach(Texts.companion.SUPPORTED, id: \.self) { Text(Texts.companion.ownNames[$0] ?? $0).tag($0) }
-                } label: { Label(t[.languageLabel], systemImage: "globe") }
-                Picker(selection: $app.theme) {
-                    Text(t[.themeSystem]).tag("")
-                    Text(t[.themeLight]).tag("light")
-                    Text(t[.themeDark]).tag("dark")
-                } label: { Label(t[.appearance], systemImage: "circle.lefthalf.filled") }
+                OneOf(title: t[.languageLabel], symbol: "globe", value: $app.language, options: languages)
+                    .padding(.vertical, 6)
+                OneOf(title: t[.appearance], symbol: "circle.lefthalf.filled", value: $app.theme, options: themes)
+                    .padding(.vertical, 6)
             }
             Section {
                 Toggle(isOn: Binding { app.lock.on && app.lock.available } set: { on in
                     if on { Task { await app.lock.turnOn(t[.appLock]) } } else { app.lock.on = false }
-                }) { Label(t[.appLock], systemImage: "lock") }
+                }) { Label(t[.appLock], systemImage: "lock").look(.name) }
+                    .padding(.vertical, 6)
                     .disabled(!app.lock.available)
             } footer: { Quiet(t[app.lock.available ? .appLockBody : .appLockNoCode]) }
             Section {
@@ -44,6 +40,15 @@ struct SettingsScreen: View {
                 link(.about, .about, "info.circle")
             }
         }
+    }
+
+    private var languages: [(value: String, name: String)] {
+        [(value: "", name: app.t[.languageSystem])] + Texts.companion.SUPPORTED.map { (value: $0, name: Texts.companion.ownNames[$0] ?? $0) }
+    }
+
+    private var themes: [(value: String, name: String)] {
+        let t = app.t
+        return [(value: "", name: t[.themeSystem]), (value: "light", name: t[.themeLight]), (value: "dark", name: t[.themeDark])]
     }
 
     private func link(_ route: Route, _ title: T, _ symbol: String) -> some View {

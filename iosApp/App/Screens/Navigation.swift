@@ -219,7 +219,7 @@ private struct Shares: Layout {
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize { proposal.replacingUnspecifiedDimensions() }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let weights = subviews.dropFirst().indices.map { index -> CGFloat in !upright && index - 1 == active ? 2.1 : 1 }
+        let weights = (0..<subviews.count - 1).map { index -> CGFloat in !upright && index == active ? 2.1 : 1 }
         let whole = weights.reduce(0, +)
         var start: CGFloat = 0
         for (index, weight) in weights.enumerated() {

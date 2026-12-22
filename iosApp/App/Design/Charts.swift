@@ -104,7 +104,12 @@ struct SeriesChart: View {
         .chartXScale(domain: from...to)
         .chartYScale(domain: ticks[0]...ticks[ticks.count - 1])
         .chartPlotStyle { plot in
-            plot.mask(alignment: .leading) { GeometryReader { room in Rectangle().frame(width: bars ? room.size.width : max(0, room.size.width * grown) + 1).padding(-12) } }
+            // Uncovers the line from left to right. Reaches a little past the plot, or the dot at the end is cut in half.
+            plot.mask(alignment: .leading) {
+                GeometryReader { room in
+                    Rectangle().frame(width: (room.size.width + 28) * (bars ? 1 : max(0, grown)), height: room.size.height + 28).offset(x: -14, y: -14)
+                }
+            }
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         }
         .chartYAxis {

@@ -286,7 +286,8 @@ struct Rolling: View {
     @Environment(\.accessibilityReduceMotion) private var still
     let text: String
     var look = Look.large
-    @State private var shown: String?
+    /// Only whether the digits have turned, never the text itself: that can already be another one by then.
+    @State private var turned = false
 
     init(_ text: String, _ look: Look = .large) {
         self.text = text
@@ -294,18 +295,18 @@ struct Rolling: View {
     }
 
     var body: some View {
-        Text(still ? text : shown ?? String(text.map { $0.isNumber ? "0" : $0 }))
+        Text(still || turned ? text : String(text.map { $0.isNumber ? "0" : $0 }))
             .look(look)
             .monospacedDigit()
             .contentTransition(.numericText())
             .lineLimit(1)
             .minimumScaleFactor(0.3)
             .onAppear {
-                guard shown == nil || arrival?.over == false else { return }
-                shown = nil
-                DispatchQueue.main.async { withAnimation(.spring(duration: 0.7).delay(0.18)) { shown = text } }
+                guard !turned || arrival?.over == false else { return }
+                turned = false
+                DispatchQueue.main.async { withAnimation(.spring(duration: 0.7).delay(0.18)) { turned = true } }
             }
-            .onChange(of: text) { _, new in withAnimation(.spring(duration: 0.45)) { shown = new } }
+            .animation(.spring(duration: 0.45), value: text)
             .accessibilityLabel(text)
     }
 }
