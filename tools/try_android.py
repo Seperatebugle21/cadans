@@ -61,10 +61,15 @@ class Phone:
             if kind and kind not in node.get("class", ""):
                 continue
             if not wanted or any(wanted in w if part else wanted == w for w in self.words(node)):
-                box = [int(n) for n in re.findall(r"-?\d+", node.get("bounds"))]
-                if box[2] > box[0] and box[3] > box[1]:
-                    return (box[0] + box[2]) // 2, (box[1] + box[3]) // 2
+                place = self.middle(node)
+                if place:
+                    return place
         return None
+
+    @staticmethod
+    def middle(node):
+        box = [int(n) for n in re.findall(r"-?\d+", node.get("bounds"))]
+        return ((box[0] + box[2]) // 2, (box[1] + box[3]) // 2) if box[2] > box[0] and box[3] > box[1] else None
 
     def see(self, wanted, part=False, kind=None, seconds=20, scroll=True):
         end = time.time() + seconds
@@ -117,21 +122,30 @@ class Phone:
             time.sleep(0.5)
         raise AssertionError(f"Still on screen: {wanted!r}")
 
-    def part(self, name):
-        """Goes to one of the four parts of the app and checks that it was chosen."""
+    def part(self, name, card=False):
+        """Goes to one of the four parts of the app and checks that it was chosen: with the bar, or with a card above it."""
+        def places():
+            # The bar comes after everything else. Android can put the name of the chosen part in a node inside it.
+            return [node for node in self.nodes() if any(name in self.words(inside) for inside in node.iter("node"))]
+
         def chosen():
-            return any(name in self.words(node) and node.get("selected") == "true" for node in self.nodes())
-        x, y = self.see(name, scroll=False)
+            return any(node.get("selected") == "true" for node in places())
+
+        def place():
+            named = [node for node in self.nodes() if name in self.words(node)]
+            return self.middle(named[0 if card else -1]) if named else None
+        self.see(name, scroll=False)
+        x, y = place()
         shell(f"input tap {x} {y}")
-        for _ in range(6):
+        for _ in range(8):
             time.sleep(0.5)
             if chosen():
                 return
         self.shoot(f"stuck-{name.lower()}")
-        windows = shell("dumpsys window | grep -E 'mCurrentFocus|mFocusedApp|isKeyguardShowing'; dumpsys input | grep -iE 'FocusedWindow|TouchStates|name=.*(cadans|InputMethod)' | head -12", check=False)
+        there = [(self.words(node), node.get("selected"), node.get("bounds")) for node in self.nodes()][-12:]
         shell(f"input tap {x} {y}")
         time.sleep(2)
-        raise AssertionError(f"One tap at {x},{y} did not open {name!r}, a second one {'did' if chosen() else 'did not either'}. {windows}")
+        raise AssertionError(f"One tap at {x},{y} did not open {name!r}, a second one {'did' if chosen() else 'did not either'}. {there}")
 
     def shoot(self, name):
         (self.pictures / f"android-{self.sdk}-{name}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
@@ -244,7 +258,7 @@ def train(phone, t):
 
 def eat(phone, t):
     say("Finding and logging food")
-    phone.part(t["TabFood"])
+    phone.part(t["TabFood"], card=True)
     phone.tap(f"{t['AddFood']}: {t['Meal_Breakfast']}")
     phone.tap("", part=True, kind="EditText")
     phone.type("banana")
