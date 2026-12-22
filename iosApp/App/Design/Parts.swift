@@ -102,12 +102,14 @@ extension View {
 }
 
 /// A list to search in. The field to type in stays at the top.
-struct SearchPage<Content: View>: View {
+struct SearchPage<Content: View, Beside: View>: View {
     @Environment(\.ground) private var ground
     @Environment(\.barRoom) private var barRoom
     let title: String
     let prompt: String
     @Binding var text: String
+    /// Another way to find something, next to the field.
+    @ViewBuilder let beside: Beside
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -120,7 +122,10 @@ struct SearchPage<Content: View>: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .top, spacing: 0) {
-            SearchBox(prompt: prompt, text: $text)
+            HStack(spacing: 10) {
+                SearchBox(prompt: prompt, text: $text)
+                beside
+            }
                 .frame(maxWidth: pageWidth).padding(.horizontal, pageEdge).padding(.top, 4).padding(.bottom, 10)
                 .frame(maxWidth: .infinity)
                 .background(ground.field)
@@ -128,6 +133,12 @@ struct SearchPage<Content: View>: View {
         .background(ground.field.ignoresSafeArea())
         .smallTitle(title, true)
         .bar(ground)
+    }
+}
+
+extension SearchPage where Beside == EmptyView {
+    init(title: String, prompt: String, text: Binding<String>, @ViewBuilder content: () -> Content) {
+        self.init(title: title, prompt: prompt, text: text, beside: { EmptyView() }, content: content)
     }
 }
 
@@ -263,6 +274,13 @@ struct Part<Content: View, Foot: View>: View {
     }
 }
 
+extension View {
+    /// For a row of a form that brings its own surface.
+    func plainRow() -> some View {
+        listRowBackground(Color.clear).listRowSeparator(.hidden).listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+    }
+}
+
 extension Part where Foot == EmptyView {
     init(_ title: String, @ViewBuilder content: () -> Content) { self.init(title: title, content: content) { EmptyView() } }
 }
@@ -297,6 +315,7 @@ struct SheetFrame<Content: View>: View {
 /// A small sheet from below, with content that explains itself.
 struct Drawer<Content: View>: View {
     @Environment(\.ground) private var ground
+    var detents: Set<PresentationDetent> = [.medium, .large]
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -307,7 +326,7 @@ struct Drawer<Content: View>: View {
                 .frame(maxWidth: .infinity)
         }
         .scrollDismissesKeyboard(.interactively)
-        .presentationDetents([.medium, .large])
+        .presentationDetents(detents)
         .presentationDragIndicator(.visible)
         .sheetLook(ground)
     }

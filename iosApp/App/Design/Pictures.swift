@@ -46,10 +46,11 @@ struct Ring<Inside: View>: View {
     @Environment(\.ground) private var ground
     let share: Double
     var line: CGFloat = 26
+    var track: Color?
     @ViewBuilder let inside: Inside
 
     var body: some View {
-        let (track, mark, line) = (ground.panel, ground.mark, line)
+        let (track, mark, line) = (track ?? ground.panel, ground.mark, line)
         ZStack {
             Alive(share: share) { context, size, grown, share, _ in
                 let middle = CGPoint(x: size.width / 2, y: size.height / 2)

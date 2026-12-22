@@ -88,7 +88,7 @@ final class AppLock {
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         let window = UIWindow(windowScene: scene)
         window.windowLevel = .alert + 1
-        window.rootViewController = UIHostingController(rootView: LockCover().environment(app).environment(\.locale, app.locale).tint(Palette.accent))
+        window.rootViewController = UIHostingController(rootView: LockCover().environment(app).environment(\.locale, app.locale))
         window.overrideUserInterfaceStyle = app.theme == "dark" ? .dark : app.theme == "light" ? .light : .unspecified
         window.isHidden = false
         cover = window
@@ -98,21 +98,28 @@ final class AppLock {
 /// Plain in the overview of open apps, and with a button when the app is really locked.
 private struct LockCover: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         let t = app.t
+        let ground = Hue.training.ground(evening: scheme == .dark)
         ZStack {
-            Palette.paper.ignoresSafeArea()
             if app.lock.locked {
-                VStack(spacing: 24) {
-                    Image(systemName: "lock").font(.largeTitle).foregroundStyle(Palette.accent).accessibilityHidden(true)
-                    Text(t[.lockedTitle]).font(.title2.bold()).multilineTextAlignment(.center).accessibilityAddTraits(.isHeader)
-                    Button(t[.unlock]) { Task { await app.lock.ask(app) } }.buttonStyle(.borderedProminent).controlSize(.large)
+                ground.field.ignoresSafeArea()
+                VStack(alignment: .leading, spacing: 24) {
+                    Spacer()
+                    Image(systemName: "lock.fill").font(.system(size: 56, weight: .bold)).accessibilityHidden(true)
+                    Headline(t[.lockedTitle], .lead)
+                    Spacer()
+                    Go(t[.unlock], symbol: "lock.open.fill") { Task { await app.lock.ask(app) } }
                 }
                 .padding(24)
+                .frame(maxWidth: pageWidth)
             } else {
+                Color("Paper").ignoresSafeArea()
                 Image("LaunchLogo").accessibilityHidden(true)
             }
         }
+        .standing(on: ground)
     }
 }

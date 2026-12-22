@@ -22,6 +22,16 @@ class AppTestCase: XCTestCase {
 
     func button(_ name: String) -> XCUIElement { app.buttons[name].firstMatch }
 
+    /// One of the four parts in the bar at the bottom.
+    func part(_ name: String) -> XCUIElement { app.buttons["tab-\(name)"].firstMatch }
+
+    func open(_ name: String) {
+        XCTAssertTrue(part(name).waitForExistence(timeout: 20))
+        part(name).tap()
+        // The colour has to cover the old screen first.
+        sleep(1)
+    }
+
     func tap(_ name: String, file: StaticString = #filePath, line: UInt = #line) { tap(button(name), file: file, line: line) }
 
     /// Scrolls until the element can be tapped.
@@ -62,10 +72,10 @@ final class FlowTests: AppTestCase {
         launch("-sample", "-locked")
         see("Cadans is locked")
         shoot("locked")
-        XCTAssertFalse(app.tabBars.buttons["Food"].isHittable)
+        XCTAssertFalse(part("food").isHittable)
         tap("Unlock")
         XCTAssertTrue(app.staticTexts["Cadans is locked"].waitForNonExistence(timeout: 5))
-        app.tabBars.buttons["Food"].tap()
+        open("food")
         see("Breakfast")
     }
 
@@ -97,7 +107,7 @@ final class FlowTests: AppTestCase {
         see("Ready to go")
         shoot("onboarding-ready")
         tap("Use this plan")
-        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(part("today").waitForExistence(timeout: 10))
         XCTAssertTrue(button("Start workout").waitForExistence(timeout: 10))
         shoot("today-first-day")
     }
@@ -141,14 +151,14 @@ final class FlowTests: AppTestCase {
 
     func testAddingChangingAndRemovingFood() {
         launch("-sample")
-        app.tabBars.buttons["Food"].tap()
+        open("food")
         shoot("food")
         tap("Add food: Dinner")
-        let search = app.searchFields.firstMatch
+        let search = app.textFields["search"].firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 10))
         shoot("food-add")
         type("spaghetti", into: search)
-        let result = app.cells.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'spaghetti'")).firstMatch
+        let result = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'spaghetti'")).firstMatch
         XCTAssertTrue(result.waitForExistence(timeout: 10))
         shoot("food-search")
         result.tap()
@@ -156,7 +166,7 @@ final class FlowTests: AppTestCase {
         tap("100 g")
         shoot("food-portion")
         tap("Add")
-        let logged = app.cells.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'spaghetti'")).firstMatch
+        let logged = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'spaghetti'")).firstMatch
         XCTAssertTrue(logged.waitForExistence(timeout: 10) || scroll(to: logged))
         tap(logged)
         tap("Delete")
@@ -167,19 +177,19 @@ final class FlowTests: AppTestCase {
 
     func testAMealThatFitsTheDayIsLoggedWithOneTap() {
         launch("-sample")
-        app.tabBars.buttons["Food"].tap()
+        open("food")
         tap("Add food: Dinner")
         see("Fits today")
         shoot("food-ideas")
-        tap(app.cells.buttons.matching(NSPredicate(format: "label CONTAINS 'Chicken with rice' AND label CONTAINS 'kcal'")).firstMatch)
-        XCTAssertTrue(app.navigationBars["Dinner"].waitForNonExistence(timeout: 5))
-        let logged = app.cells.buttons.matching(NSPredicate(format: "label CONTAINS 'Chicken with rice'")).firstMatch
+        tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Chicken with rice' AND label CONTAINS 'kcal'")).firstMatch)
+        XCTAssertTrue(app.textFields["search"].waitForNonExistence(timeout: 5))
+        let logged = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Chicken with rice'")).firstMatch
         XCTAssertTrue(logged.waitForExistence(timeout: 5) || scroll(to: logged))
     }
 
     func testTheScannerWorksWithoutACamera() {
         launch("-sample")
-        app.tabBars.buttons["Food"].tap()
+        open("food")
         tap("Add food: Breakfast")
         tap("Scan barcode")
         let field = app.textFields["barcode"]
@@ -193,9 +203,9 @@ final class FlowTests: AppTestCase {
 
     func testTheCheckInIsRemembered() {
         launch("-sample")
-        app.tabBars.buttons["Health"].tap()
+        open("health")
         shoot("health")
-        tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Check-in'")).firstMatch)
+        tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'How do you feel'")).firstMatch)
         tap(app.buttons.matching(NSPredicate(format: "label CONTAINS '4 of 5'")).firstMatch)
         shoot("health-check-in")
         tap("Save")
@@ -204,7 +214,7 @@ final class FlowTests: AppTestCase {
 
     func testAMilestoneIsCheckedAndAppears() {
         launch("-sample")
-        app.tabBars.buttons["Health"].tap()
+        open("health")
         tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Milestones'")).firstMatch)
         tap("New milestone")
         tap("Body weight")

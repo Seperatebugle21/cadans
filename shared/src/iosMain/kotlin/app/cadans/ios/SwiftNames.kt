@@ -53,6 +53,7 @@ import app.cadans.training.RecordKind
 import app.cadans.training.Strength
 import app.cadans.training.TrainingPlan
 import app.cadans.training.VolumeVerdict
+import app.cadans.training.WorkoutSteps
 import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 
@@ -115,6 +116,7 @@ fun goal(type: GoalType): Goal = Goal(type)
 fun HealthBook.isSensible(metric: Metric, value: Double): Boolean = value in sensible(metric)
 
 /** Which plates go on each side of a 20 kg bar. */
+
 /** The plates on each side of a bar of 20 kg, the heaviest first. */
 fun WorkoutSteps.platesPerSide(totalKg: Double): List<Double> = Strength.plates(totalKg).first
 

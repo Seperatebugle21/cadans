@@ -340,8 +340,7 @@ private struct SlideToFinish: View {
                 .onChanged { far = min(max($0.translation.width / room, 0), 1) }
                 .onEnded { drag in
                     if far > 0.72 || (far > 0.3 && drag.velocity.width > 900) { finish() } else { withAnimation(.bounce) { far = 0 } }
-                },
-            isEnabled: enabled
+                }
         )
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
@@ -609,7 +608,7 @@ private struct FinishSheet: View {
     var body: some View {
         let t = app.t
         let open = WorkoutSteps.shared.openSets(workout: workout)
-        Drawer {
+        Drawer(detents: [.large]) {
             Headline(t[.howHard], .subhead)
             EffortBars(value: $effort)
             Words(t[.noteLabel], text: $note, axis: .vertical).framed()
@@ -619,7 +618,6 @@ private struct FinishSheet: View {
                 onFinish(effort, note)
             }
         }
-        .presentationDetents([.large])
         .onAppear { note = workout.note }
     }
 }

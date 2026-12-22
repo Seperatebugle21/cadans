@@ -29,6 +29,7 @@ extension Error {
 /// A password that can be made visible. SwiftUI has no single field for both.
 struct PasswordField: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.ground) private var ground
     let label: String
     @Binding var text: String
     var new = false
@@ -36,12 +37,12 @@ struct PasswordField: View {
 
     var body: some View {
         HStack {
-            Group { if shown { TextField(label, text: $text) } else { SecureField(label, text: $text) } }
+            Group { if shown { Words(label, text: $text) } else { SecureField(label, text: $text, prompt: Text(label).foregroundStyle(ground.quiet)).accessibilityLabel(label) } }
                 .textContentType(new ? .newPassword : .password)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
-            Button { shown.toggle() } label: { Image(systemName: shown ? "eye.slash" : "eye").frame(width: 44, height: 36) }
-                .buttonStyle(.borderless)
+            Button { shown.toggle() } label: { Image(systemName: shown ? "eye.slash" : "eye").font(.system(size: 17, weight: .bold)).frame(width: 44, height: 36).contentShape(Rectangle()) }
+                .buttonStyle(.plain)
                 .accessibilityLabel(app.t[.showPassword])
                 .accessibilityAddTraits(shown ? .isSelected : [])
         }
@@ -57,6 +58,7 @@ private struct PasswordSheet: View {
     /// Returns what went wrong, or nil when the sheet can close.
     let onDone: (String) async -> String?
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.ground) private var ground
     @State private var password = ""
     @State private var problem: String?
     @State private var busy = false
@@ -64,11 +66,11 @@ private struct PasswordSheet: View {
     var body: some View {
         let t = app.t
         SheetFrame(title: title, action: busy ? t[.loading] : action, enabled: !busy && password.count >= minimum, onAction: go) {
-            Form {
+            Fields {
                 Section {
                     PasswordField(label: t[.backupPassword], text: $password, new: new)
                 } footer: {
-                    if let problem { Text(problem).foregroundStyle(Palette.danger) } else if minimum > 1 && password.count < minimum { Text(t.with(key: .passwordTooShort, first: minimum)) }
+                    if let problem { Text(problem).look(.note).foregroundStyle(ground.error) } else if minimum > 1 && password.count < minimum { Quiet(t.with(key: .passwordTooShort, first: minimum)) }
                 }
             }
         }
@@ -98,7 +100,6 @@ struct RestoreButton: View {
     var body: some View {
         let t = app.t
         Button(title) { picking = true }
-            .buttonStyle(.borderless)
             .fileImporter(isPresented: $picking, allowedContentTypes: [.cadansBackup, .json, .data]) { result in
                 guard case let .success(url) = result else { return }
                 let open = url.startAccessingSecurityScopedResource()
@@ -126,6 +127,7 @@ struct RestoreButton: View {
 /// Off, or with the folder and the last time it worked.
 private struct AutomaticBackup: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.ground) private var ground
     @State private var state: AutoBackupState?
     @State private var picking = false
     @State private var picked: PickedFolder?
@@ -134,9 +136,9 @@ private struct AutomaticBackup: View {
 
     var body: some View {
         let t = app.t
-        Section {
+        Part(title: t[.autoBackup]) {
             if let state {
-                if state.failing { Text(t[.autoBackupFails]).foregroundStyle(Palette.danger) }
+                if state.failing { Text(t[.autoBackupFails]).foregroundStyle(ground.error) }
                 LabeledContent(t[.autoBackupFolder], value: state.folderName)
                 LabeledContent(t[.autoBackupLast]) {
                     if busy { ProgressView().accessibilityLabel(t[.loading]) } else { Text(state.lastMs.map { t.relative(day: app.core.store.now.dayOf(epochMs: $0.int64Value)) } ?? "–") }
@@ -149,7 +151,7 @@ private struct AutomaticBackup: View {
                 }
                 .disabled(busy)
             } else { choose(t[.autoBackupChoose]) }
-        } header: { Text(t[.autoBackup]) } footer: { Text(state == nil ? "\(t[.autoBackupBody])\n\n\(t[.autoBackupWhere])" : t[.autoBackupBody]) }
+        } foot: { Text(state == nil ? "\(t[.autoBackupBody])\n\n\(t[.autoBackupWhere])" : t[.autoBackupBody]) }
             .onAppear { state = app.core.autoBackup.state }
     }
 
@@ -198,23 +200,21 @@ struct BackupScreen: View {
 
     var body: some View {
         let t = app.t
-        Form {
-            if let message { Text(message).font(.headline).foregroundStyle(Palette.accent) }
+        Board(title: t[.backupTitle]) {
+            if let message { Text(message).look(.name) }
             Section {
                 Button(t[.makeBackup]) { asking = true }
                 RestoreButton(title: t[.restoreBackup])
-            } footer: { Text(t[.backupBody]) }
+            } footer: { Quiet(t[.backupBody]) }
             AutomaticBackup()
             Section {
                 Button(t[.exportData]) {
                     let core = app.core
                     Task { save(await Task.detached { core.backup.export() }.value, "cadans-export-\(core.today.iso).json", .json) }
                 }
-            } footer: { Text(t[.exportBody]) }
-            Section { Button(t[.eraseDevice], role: .destructive) { erasing = true }.foregroundStyle(Palette.danger) }
+            } footer: { Quiet(t[.exportBody]) }
+            Section { Button(t[.eraseDevice], role: .destructive) { erasing = true } }
         }
-        .navigationTitle(t[.backupTitle])
-        .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $asking) {
             PasswordSheet(title: t[.makeBackup], action: t[.continue_], minimum: Int(Backup.companion.MIN_PASSWORD), new: true) { password in
                 do {

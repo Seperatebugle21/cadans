@@ -42,9 +42,17 @@ private extension Snapshot {
     )
 }
 
+/// The same colours as the part of the app that a widget belongs to. On the lock screen the system chooses them.
+private struct Backdrop: View {
+    @Environment(\.colorScheme) private var scheme
+    let hue: Hue
+    var body: some View { hue.ground(evening: scheme == .dark).field }
+}
+
 private struct OpenApp: View {
+    let ink: Color
     var body: some View {
-        Text("WidgetEmpty").font(.subheadline).foregroundStyle(Palette.quiet).multilineTextAlignment(.leading).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        Text("WidgetEmpty").look(.label).foregroundStyle(ink).multilineTextAlignment(.leading).minimumScaleFactor(0.7).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 }
 
@@ -53,7 +61,7 @@ private struct OpenApp: View {
 struct FoodWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "food", provider: SnapshotProvider()) { entry in
-            FoodWidgetView(entry: entry).containerBackground(Palette.raised, for: .widget).widgetURL(URL(string: "cadans://food"))
+            FoodWidgetView(entry: entry).containerBackground(for: .widget) { Backdrop(hue: .food) }.widgetURL(URL(string: "cadans://food"))
         }
         .configurationDisplayName("WidgetFoodTitle")
         .description("WidgetFoodBody")
@@ -63,9 +71,11 @@ struct FoodWidget: Widget {
 
 private struct FoodWidgetView: View {
     @Environment(\.widgetFamily) private var family
+    @Environment(\.colorScheme) private var scheme
     let entry: SnapshotEntry
 
     var body: some View {
+        let ground = Hue.food.ground(evening: scheme == .dark)
         if let food = entry.snapshot?.food {
             let energy = entry.isToday ? food.energyText : food.freshEnergyText
             let protein = entry.isToday ? food.proteinText : food.freshProteinText
@@ -86,25 +96,27 @@ private struct FoodWidgetView: View {
                 .accessibilityElement(children: .combine)
             default:
                 VStack(alignment: .leading, spacing: 6) {
-                    Label(food.title, systemImage: "fork.knife").font(.footnote.weight(.semibold)).foregroundStyle(Palette.quiet).lineLimit(1)
+                    Text(food.title).look(.label).lineLimit(1).minimumScaleFactor(0.7)
                     Spacer(minLength: 0)
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(energy).font(.figureLarge).minimumScaleFactor(0.6).lineLimit(1).foregroundStyle(Palette.ink)
-                        Text(food.goalText).font(.footnote).foregroundStyle(Palette.quiet)
+                        Text(energy).look(family == .systemSmall ? .medium : .large).monospacedDigit().minimumScaleFactor(0.6).lineLimit(1).contentTransition(.numericText())
+                        Text(food.goalText).look(.tiny).foregroundStyle(ground.quiet).lineLimit(1).minimumScaleFactor(0.7)
                     }
                     if let share {
                         GeometryReader { room in
-                            Capsule().fill(Palette.fuel.opacity(0.2)).overlay(alignment: .leading) { Capsule().fill(Palette.fuel).frame(width: room.size.width * share) }.clipShape(Capsule())
+                            Capsule().fill(ground.panel).overlay(alignment: .leading) { Capsule().fill(ground.mark).frame(width: max(room.size.width * share, share > 0 ? 14 : 0)) }.clipShape(Capsule())
                         }
-                        .frame(height: 8)
+                        .frame(height: 14)
                         .widgetAccentable()
                     }
-                    Text(protein).font(.footnote).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                    Text(protein).look(.tiny).lineLimit(1).minimumScaleFactor(0.7)
                 }
+                .foregroundStyle(ground.ink)
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .combine)
             }
-        } else if family == .accessoryInline || family == .accessoryCircular { Image(systemName: "fork.knife") } else { OpenApp() }
+        } else if family == .accessoryInline || family == .accessoryCircular { Image(systemName: "fork.knife") } else { OpenApp(ink: family == .accessoryRectangular ? .primary : ground.ink) }
     }
 }
 
@@ -119,7 +131,7 @@ private struct AnyGaugeStyle: GaugeStyle {
 struct TrainingWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "training", provider: SnapshotProvider()) { entry in
-            TrainingWidgetView(entry: entry).containerBackground(Palette.raised, for: .widget).widgetURL(URL(string: "cadans://training"))
+            TrainingWidgetView(entry: entry).containerBackground(for: .widget) { Backdrop(hue: .training) }.widgetURL(URL(string: "cadans://training"))
         }
         .configurationDisplayName("WidgetTrainingTitle")
         .description("WidgetTrainingBody")
@@ -129,24 +141,32 @@ struct TrainingWidget: Widget {
 
 private struct TrainingWidgetView: View {
     @Environment(\.widgetFamily) private var family
+    @Environment(\.colorScheme) private var scheme
     let entry: SnapshotEntry
 
     var body: some View {
+        let ground = Hue.training.ground(evening: scheme == .dark)
+        let small = family == .accessoryRectangular
         if let training = entry.snapshot?.training {
             let days = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: training.weekStart), to: entry.date).day ?? 0
             let minutes = days < 7 ? training.minutes : Array(repeating: 0, count: 7)
             VStack(alignment: .leading, spacing: 4) {
-                Label(training.title, systemImage: "dumbbell.fill").font(family == .accessoryRectangular ? .headline : .footnote.weight(.semibold)).foregroundStyle(family == .accessoryRectangular ? Palette.ink : Palette.quiet).lineLimit(1).widgetAccentable()
-                Text(training.name).font(family == .accessoryRectangular ? .body : .headline).foregroundStyle(Palette.ink).lineLimit(2).minimumScaleFactor(0.8)
-                if family != .accessoryRectangular {
+                if small {
+                    Label(training.title, systemImage: "dumbbell.fill").font(.headline).lineLimit(1).widgetAccentable()
+                    Text(training.name).lineLimit(2).minimumScaleFactor(0.8)
+                } else {
+                    Text(training.title).look(.tiny).foregroundStyle(ground.quiet).lineLimit(1).minimumScaleFactor(0.7)
+                    Text(training.name).look(.title).lineLimit(2).minimumScaleFactor(0.7)
                     Spacer(minLength: 4)
-                    Rhythm(minutes: minutes, letters: training.letters, today: days % 7)
+                    Rhythm(minutes: minutes, letters: training.letters, today: days % 7, ground: ground)
                 }
             }
+            .foregroundStyle(small ? .primary : ground.ink)
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(training.title): \(training.name). \(days < 7 ? training.spoken : "")")
-        } else { OpenApp() }
+        } else { OpenApp(ink: small ? .primary : ground.ink) }
     }
 }
 
@@ -154,14 +174,15 @@ private struct Rhythm: View {
     let minutes: [Double]
     let letters: [String]
     let today: Int
+    let ground: Ground
 
     var body: some View {
         let top = max(minutes.max() ?? 0, 45)
-        HStack(alignment: .bottom, spacing: 0) {
+        HStack(alignment: .bottom, spacing: 5) {
             ForEach(Array(zip(minutes, letters).enumerated()), id: \.offset) { index, day in
                 VStack(spacing: 4) {
-                    RoundedRectangle(cornerRadius: 2).fill(day.0 > 0 ? Palette.train : Palette.rule).frame(width: 9, height: day.0 > 0 ? 8 + 32 * day.0 / top : 3).widgetAccentable(day.0 > 0)
-                    Text(day.1).font(.caption2.weight(index == today ? .bold : .regular)).foregroundStyle(index == today ? Palette.ink : Palette.quiet)
+                    Capsule().fill(day.0 > 0 ? (index == today ? ground.pop : ground.mark) : ground.panel).frame(maxWidth: 18).frame(height: day.0 > 0 ? 16 + 30 * day.0 / top : 12).widgetAccentable(day.0 > 0)
+                    Text(day.1).font(.custom((index == today ? Look.Weight.heavy : .medium).rawValue, fixedSize: 11)).foregroundStyle(index == today ? ground.ink : ground.quiet)
                 }
                 .frame(maxWidth: .infinity)
             }

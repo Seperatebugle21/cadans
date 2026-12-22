@@ -93,4 +93,21 @@ class StepsTest {
         assertEquals(listOf(null, null, null), groups(moved))
         assertEquals(planned(1, 1), Supersets.move(planned(1, 1), 0, -1))
     }
+
+    @Test
+    fun theWorkoutGoesToWhatIsStillOpen() {
+        fun entry(id: String, group: Int?, vararg done: Boolean) = WorkoutExercise(id, id, id, group = group, sets = done.mapIndexed { i, it -> SetEntry("$id$i", done = it) })
+        fun workout(vararg entries: WorkoutExercise) = Workout("w", "Push", 0, exercises = entries.toList())
+        // A superset goes back and forth, also when this exercise has more sets.
+        assertEquals(1, WorkoutSteps.goesTo(workout(entry("a", 1, true, false), entry("b", 1, false), entry("c", null, false)), 0))
+        assertEquals(0, WorkoutSteps.goesTo(workout(entry("a", 1, true, false), entry("b", 1, true), entry("c", null, false)), 1))
+        // An exercise with open sets keeps its place.
+        assertNull(WorkoutSteps.goesTo(workout(entry("a", null, true, false), entry("b", null, false)), 0))
+        assertEquals(1, WorkoutSteps.goesTo(workout(entry("a", null, true), entry("b", null, false)), 0))
+        // What was skipped comes after the last one.
+        assertEquals(0, WorkoutSteps.goesTo(workout(entry("a", null, false), entry("b", null, true)), 1))
+        assertNull(WorkoutSteps.goesTo(workout(entry("a", null, true), entry("b", null, true)), 1))
+        assertEquals(1, WorkoutSteps.firstOpen(workout(entry("a", null, true), entry("b", null, false))))
+        assertEquals(0, WorkoutSteps.firstOpen(workout(entry("a", null, true))))
+    }
 }

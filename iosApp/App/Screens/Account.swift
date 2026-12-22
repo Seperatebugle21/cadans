@@ -1,3 +1,4 @@
+import AuthenticationServices
 import CadansCore
 import SwiftUI
 import UniformTypeIdentifiers
@@ -6,10 +7,7 @@ struct AccountScreen: View {
     @Environment(AppModel.self) private var app
 
     var body: some View {
-        Form { AccountContent() }
-            .scrollDismissesKeyboard(.interactively)
-            .navigationTitle(app.t[.account])
-            .navigationBarTitleDisplayMode(.inline)
+        Board(title: app.t[.account]) { AccountContent() }
     }
 }
 
@@ -27,6 +25,8 @@ struct AccountContent: View {
 
 private struct AccountSteps: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.ground) private var ground
+    @Environment(\.webAuthenticationSession) private var browser
     let account: AccountBook
     let signInOnly: Bool
     @State private var step: AccountStep?
@@ -36,11 +36,13 @@ private struct AccountSteps: View {
     @State private var password = ""
     @State private var code = ""
     @State private var mail = ""
+    /// The other companies that the server lets people sign in with.
+    @State private var ways: [SignInWay] = []
 
     var body: some View {
         let t = app.t
         Group {
-            if let problem { Text(problem).foregroundStyle(Palette.danger) }
+            if let problem { Text(problem).look(.name).foregroundStyle(ground.error) }
             content
         }
         .disabled(busy)
@@ -81,7 +83,7 @@ private struct AccountSteps: View {
             }
         case is AccountStepEnterRecoveryCode:
             explain(.enterCodeTitle, .enterCodeBody)
-            TextField(t[.enterCodeTitle], text: $code).textInputAutocapitalization(.characters).autocorrectionDisabled().monospaced()
+            Words(t[.enterCodeTitle], text: $code).textInputAutocapitalization(.characters).autocorrectionDisabled().monospaced()
             Button(t[.continue_]) { start { try await account.unlock(recoveryCode: code) } }.disabled(code.trimmed.isEmpty)
         case is AccountStepOtherAccountsData:
             explain(.otherAccountTitle, .otherAccountBody)
@@ -94,7 +96,7 @@ private struct AccountSteps: View {
             }
         case is AccountStepConfirmEmail:
             Section {
-                Text(t[.confirmEmailTitle]).font(.headline)
+                Text(t[.confirmEmailTitle]).look(.title)
                 Text(t.with(key: .confirmEmailBody, first: email))
             }
             Section {
@@ -105,7 +107,7 @@ private struct AccountSteps: View {
             }
         case is AccountStepNewPassword:
             Section {
-                Text(t[.theNewPassword]).font(.headline)
+                Text(t[.theNewPassword]).look(.title)
                 Text(t.with(key: .resetSent, first: email))
             }
             Section {
@@ -120,13 +122,23 @@ private struct AccountSteps: View {
     }
 
     private var mailCode: some View {
-        TextField(app.t[.emailCode], text: $mail).textContentType(.oneTimeCode).keyboardType(.numberPad)
+        Words(app.t[.emailCode], text: $mail).textContentType(.oneTimeCode).keyboardType(.numberPad)
     }
 
     private func explain(_ title: T, _ text: T) -> some View {
         Section {
-            Text(app.t[title]).font(.headline)
+            Text(app.t[title]).look(.title)
             Text(app.t[text])
+        }
+    }
+
+    /// The page of the other company opens in a browser of the system. The app never sees that password.
+    private func open(_ way: SignInWay) async {
+        await run {
+            guard let page = URL(string: try await account.signInPage(way: way)) else { return nil }
+            // Closing the page is a choice, not a fault.
+            guard let back = try? await browser.authenticate(using: page, callbackURLScheme: "cadans") else { return nil }
+            return try await account.finishSignIn(address: back.absoluteString, onlyExisting: signInOnly)
         }
     }
 
@@ -135,10 +147,18 @@ private struct AccountSteps: View {
         let t = app.t
         let filled = email.contains("@") && !password.isEmpty
         if !signInOnly && !account.oldEnough(countryCode: Locale.current.region?.identifier) { Text(t[.tooYoungForAccount]) } else {
+            if !ways.isEmpty {
+                Section {
+                    ForEach(ways, id: \.self) { way in Button(t.with(key: .continueWith, first: way.label)) { Task { await open(way) } } }
+                } header: { Quiet(t[.accountBody]).textCase(nil).padding(.bottom, 8) } footer: { Quiet(t[.signInWaysBody]) }
+            }
             Section {
-                TextField(t[.email], text: $email).textContentType(.username).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled()
+                Words(t[.email], text: $email).textContentType(.username).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled()
                 PasswordField(label: t[.password], text: $password)
-            } header: { Text(t[.accountBody]).textCase(nil).padding(.bottom, 8) }
+            } header: {
+                if ways.isEmpty { Quiet(t[.accountBody]).textCase(nil).padding(.bottom, 8) } else { Text(t[.orWithEmail]).look(.name).textCase(nil).padding(.bottom, 4) }
+            }
+            .task { ways = (try? await account.signInWays()) ?? [] }
             Section {
                 Button(t[.signIn]) { start { try await account.signIn(email: email.trimmed, password: password) } }.disabled(!filled)
                 if !signInOnly { Button(t[.signUp]) { start { try await account.signUp(email: email.trimmed, password: password) } }.disabled(!filled) }
@@ -197,7 +217,7 @@ private struct SignedIn: View {
             Button(t[.showRecoveryCode]) { showCode.toggle() }
             if showCode, let code = account.recoveryCode { RecoveryCode(code: code) }
         }
-        Section(t[.devices]) {
+        Part(t[.devices]) {
             ForEach(devices, id: \.id) { device in
                 LabeledContent {
                     if device.id == account.thisDeviceId { Text(t[.thisDevice]) }
@@ -218,7 +238,7 @@ private struct SignedIn: View {
                 return nil
             }
         }
-        Section { Button(t[.deleteAccount], role: .destructive) { deleting = true }.foregroundStyle(Palette.danger) }
+        Section { Button(t[.deleteAccount], role: .destructive) { deleting = true } }
             .confirm(t[.deleteAccount], t[.deleteAccountBody], action: t[.deleteAccount], shown: $deleting) {
                 start {
                     try await account.deleteAccount()

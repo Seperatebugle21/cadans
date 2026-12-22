@@ -3,11 +3,12 @@ import SwiftUI
 
 struct SettingsScreen: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.ground) private var ground
 
     var body: some View {
         @Bindable var app = app
         let t = app.t
-        Form {
+        Board(title: t[.settings]) {
             Section {
                 link(.profile, .profileAndGoals, "person")
                 link(.permissions, .coachPermissions, "lightbulb")
@@ -30,12 +31,12 @@ struct SettingsScreen: View {
                     if on { Task { await app.lock.turnOn(t[.appLock]) } } else { app.lock.on = false }
                 }) { Label(t[.appLock], systemImage: "lock") }
                     .disabled(!app.lock.available)
-            } footer: { Text(t[app.lock.available ? .appLockBody : .appLockNoCode]) }
+            } footer: { Quiet(t[app.lock.available ? .appLockBody : .appLockNoCode]) }
             Section {
                 link(.account, .account, "icloud")
                 if app.core.social != nil { link(.friends, .friends, "person.2") }
                 link(.backup, .backupTitle, "externaldrive")
-                if app.core.autoBackup.state?.failing == true { Text(t[.autoBackupFailsShort]).font(.subheadline).foregroundStyle(Palette.danger) }
+                if app.core.autoBackup.state?.failing == true { Text(t[.autoBackupFailsShort]).look(.note).foregroundStyle(ground.error) }
                 link(.trash, .trash, "trash")
             }
             Section {
@@ -43,12 +44,10 @@ struct SettingsScreen: View {
                 link(.about, .about, "info.circle")
             }
         }
-        .navigationTitle(t[.settings])
-        .navigationBarTitleDisplayMode(.inline)
     }
 
     private func link(_ route: Route, _ title: T, _ symbol: String) -> some View {
-        NavigationLink(value: route) { Label(app.t[title], systemImage: symbol) }
+        NavigationLink(value: route) { Label(app.t[title], systemImage: symbol).look(.name) }.padding(.vertical, 6)
     }
 }
 
@@ -58,10 +57,7 @@ struct ProfileScreen: View {
     @State private var height = ""
 
     var body: some View {
-        Form { if let profile { content(profile) } }
-            .scrollDismissesKeyboard(.interactively)
-            .navigationTitle(app.t[.profileAndGoals])
-            .navigationBarTitleDisplayMode(.inline)
+        Board(title: app.t[.profileAndGoals]) { if let profile { content(profile) } }
             .onAppear {
                 guard profile == nil else { return }
                 profile = app.core.profiles.profile()
@@ -78,8 +74,8 @@ struct ProfileScreen: View {
     private func content(_ p: Profile) -> some View {
         let t = app.t
         let minor = p.ageBandOn(day: app.core.today).isMinor
-        TextField("\(t[.nameLabel]) (\(t[.optional]))", text: Binding { p.displayName } set: { save(p.with(displayName: String($0.prefix(40)))) })
-        Section {
+        Words("\(t[.nameLabel]) (\(t[.optional]))", text: Binding { p.displayName } set: { save(p.with(displayName: String($0.prefix(40)))) })
+        Part(title: t[.goalsTitle]) {
             ForEach(GoalType.entries.filter { $0 != .losefat || !minor }, id: \.self) { goal in
                 let rank = p.goals.firstIndex { $0.type == goal }
                 Pick(title: t.name(value: goal), on: rank != nil, mark: rank.map { "\($0 + 1)" }) {
@@ -87,13 +83,14 @@ struct ProfileScreen: View {
                     if !next.isEmpty { save(p.with(goals: next)) }
                 }
             }
-        } header: { Text(t[.goalsTitle]).textCase(nil) } footer: { Text(t[.goalsBody]) }
+            .plainRow()
+        } foot: { Text(t[.goalsBody]) }
         section(.scheduleTitle) {
             CountStepper(title: t[.daysPerWeek], value: Int(p.trainingDaysPerWeek), range: 1...6) { save(p.with(trainingDays: $0)) }
             CountStepper(title: t[.minutesPerSession], value: Int(p.sessionMinutes), range: 20...120, step: 10) { save(p.with(sessionMinutes: $0)) }
         }
         section(.experienceTitle) {
-            ForEach(Experience.entries, id: \.self) { value in Pick(title: t.name(value: value), on: p.experience == value) { save(p.with(experience: value)) } }
+            ForEach(Experience.entries, id: \.self) { value in Pick(title: t.name(value: value), on: p.experience == value) { save(p.with(experience: value)) } }.plainRow()
         }
         section(.equipmentTitle) {
             Choices(items: Equipment.entries, isOn: { p.equipment.contains($0) }, name: { t.name(value: $0) }) { save(p.with(equipment: p.equipment.symmetricDifference([$0]))) }
@@ -117,16 +114,16 @@ struct ProfileScreen: View {
                 }
         }
         section(.energySexLabel) {
-            ForEach(EnergySex.entries, id: \.self) { value in Pick(title: t.name(value: value), on: p.energySex == value) { save(p.with(energySex: value)) } }
+            ForEach(EnergySex.entries, id: \.self) { value in Pick(title: t.name(value: value), on: p.energySex == value) { save(p.with(energySex: value)) } }.plainRow()
         }
         section(.activityLevelLabel) {
-            ForEach(ActivityLevel.entries, id: \.self) { value in Pick(title: t.name(value: value), on: p.activityLevel == value) { save(p.with(activityLevel: value)) } }
+            ForEach(ActivityLevel.entries, id: \.self) { value in Pick(title: t.name(value: value), on: p.activityLevel == value) { save(p.with(activityLevel: value)) } }.plainRow()
         }
         Section { Toggle(t[.pregnantLabel], isOn: Binding { p.pregnantOrNursing } set: { save(p.with(pregnantOrNursing: $0)) }) }
     }
 
     private func section(_ title: T, @ViewBuilder _ content: () -> some View) -> some View {
-        Section { content() } header: { Text(app.t[title]).textCase(nil) }
+        Part(app.t[title], content: content)
     }
 }
 
@@ -136,29 +133,28 @@ struct PermissionsScreen: View {
 
     var body: some View {
         let t = app.t
-        Form {
+        Board(title: t[.coachPermissions]) {
             Section {
                 if let granted {
                     ForEach(CoachPermission.entries, id: \.self) { permission in
                         PermissionToggle(permission: permission, on: granted.contains(permission)) { app.core.profiles.setPermission(permission: permission, granted: $0) }
                     }
                 }
-            } header: { Text(t[.coachBody]).textCase(nil).padding(.bottom, 8) }
+            } header: { Quiet(t[.coachBody]).textCase(nil).padding(.bottom, 8) }
         }
-        .navigationTitle(t[.coachPermissions])
-        .navigationBarTitleDisplayMode(.inline)
         .reads($granted) { $0.profiles.consents().granted }
     }
 }
 
 struct RemindersScreen: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.ground) private var ground
     @State private var times: [Reminder: Int] = [:]
     @State private var allowed = true
 
     var body: some View {
         let t = app.t
-        Form {
+        Board(title: t[.reminders]) {
             Section {
                 ForEach(Reminder.entries, id: \.self) { kind in
                     Toggle(t.name(value: kind), isOn: Binding { times[kind] != nil } set: { set(kind, $0 ? Int(kind.defaultMinute) : nil) })
@@ -166,16 +162,14 @@ struct RemindersScreen: View {
                         DatePicker(t[.timeLabel], selection: Binding { Date.at(minuteOfDay: time) } set: { set(kind, $0.minuteOfDay) }, displayedComponents: .hourAndMinute)
                     }
                 }
-            } header: { Text(t[.remindersBody]).textCase(nil).padding(.bottom, 8) }
+            } header: { Quiet(t[.remindersBody]).textCase(nil).padding(.bottom, 8) }
             if !allowed && !times.isEmpty {
                 Section {
-                    Text(t[.notificationsOff]).foregroundStyle(Palette.danger)
+                    Text(t[.notificationsOff]).foregroundStyle(ground.error)
                     Button(t[.openSettings]) { if let url = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(url) } }
                 }
             }
         }
-        .navigationTitle(t[.reminders])
-        .navigationBarTitleDisplayMode(.inline)
         .task {
             for kind in Reminder.entries { times[kind] = app.core.reminders.time(kind: kind)?.intValue }
             allowed = await Reminders.allowed()
@@ -205,14 +199,17 @@ struct AppleHealthButton: View {
 
     var body: some View {
         let t = app.t
-        if HealthReader.available {
-            Button { Task { await read() } } label: {
-                Label(t[busy ? .loading : app.healthConnected ? .healthImportNow : .connectAppleHealth], systemImage: "heart.fill")
-            }
-            .disabled(busy)
-        } else { Quiet(t[.healthUnavailable]) }
-        if let message { Text(message) }
-        Quiet(t[.healthReadOnly])
+        VStack(alignment: .leading, spacing: 12) {
+            if HealthReader.available {
+                Button { Task { await read() } } label: {
+                    Label(t[busy ? .loading : app.healthConnected ? .healthImportNow : .connectAppleHealth], systemImage: "heart.fill")
+                }
+                .filled()
+                .disabled(busy)
+            } else { Quiet(t[.healthUnavailable]) }
+            if let message { Text(message).look(.name) }
+            Quiet(t[.healthReadOnly])
+        }
     }
 
     private func read() async {
@@ -237,7 +234,7 @@ struct HealthDataScreen: View {
     @Environment(AppModel.self) private var app
 
     var body: some View {
-        Form { AppleHealthButton() }.navigationTitle(app.t[.healthData]).navigationBarTitleDisplayMode(.inline)
+        Page(title: app.t[.healthData]) { AppleHealthButton() }
     }
 }
 
@@ -251,11 +248,11 @@ struct TrashScreen: View {
         let t = app.t
         Page(title: t[.trash]) {
             if let items {
-                Quiet(t[items.isEmpty ? .trashEmpty : .trashBody]).padding(.vertical, 8).listRowSeparator(.hidden)
-                ForEach(items, id: \.self) { item in
-                    HStack {
-                        Entry(title: item.title, note: "\(item.kind) · \(t.relative(day: app.core.dayOf(epochMs: item.deletedAtMs)))")
-                        Button(t[.restore]) { app.core.trash.restore(item: item) }.buttonStyle(.bordered).accessibilityLabel("\(t[.restore]): \(item.title)")
+                Quiet(t[items.isEmpty ? .trashEmpty : .trashBody]).padding(.vertical, 8)
+                Rows(items, id: \.self) { item in
+                    HStack(spacing: 12) {
+                        Entry(title: item.title, note: "\(item.kind) · \(t.relative(day: app.core.dayOf(epochMs: item.deletedAtMs)))", leads: false)
+                        Button(t[.restore]) { app.core.trash.restore(item: item) }.soft().accessibilityLabel("\(t[.restore]): \(item.title)")
                     }
                 }
             }
@@ -278,19 +275,17 @@ struct AboutScreen: View {
     var body: some View {
         let t = app.t
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
-        Form {
+        Board(title: t[.about]) {
             Section {
                 Text(t.with(key: .versionLabel, first: version))
                 Text(t[.notMedical])
             }
-            Section(t[.dataAndPrivacy]) { Text(t[.privacyBody]) }
-            Section {
+            Part(t[.dataAndPrivacy]) { Text(t[.privacyBody]) }
+            Part(title: t[.sourcesAndLicences]) {
                 ForEach(sources, id: \.name) { source in
                     if let url = URL(string: source.url) { SwiftUI.Link(destination: url) { LabeledContent(source.name, value: source.licence) } }
                 }
-            } header: { Text(t[.sourcesAndLicences]) } footer: { Text(t[.foodAttribution]) }
+            } foot: { Text(t[.foodAttribution]) }
         }
-        .navigationTitle(t[.about])
-        .navigationBarTitleDisplayMode(.inline)
     }
 }

@@ -18,7 +18,7 @@ final class ScreenTests: AppTestCase {
 
     func testFriendsWithoutAConnection() {
         launch("-sample", "-friends")
-        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 20))
+        XCTAssertTrue(part("today").waitForExistence(timeout: 20))
         tap("Settings")
         tap("Friends")
         XCTAssertTrue(app.staticTexts["No connection. You see what was known last."].waitForExistence(timeout: 10))
@@ -42,10 +42,9 @@ final class ScreenTests: AppTestCase {
         app = XCUIApplication()
         app.launchArguments = ["-sample", "-language", "de", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
         app.launch()
-        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 20))
-        for index in 0..<4 {
-            app.tabBars.buttons.element(boundBy: index).tap()
-            sleep(1)
+        XCTAssertTrue(part("today").waitForExistence(timeout: 20))
+        for (index, name) in ["today", "training", "food", "health"].enumerated() {
+            open(name)
             shoot("large-\(index)")
         }
     }
@@ -66,7 +65,7 @@ final class ScreenTests: AppTestCase {
         }
         func back() { app.navigationBars.buttons.element(boundBy: 0).tap() }
 
-        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 20))
+        XCTAssertTrue(part("today").waitForExistence(timeout: 20))
         XCTAssertTrue(button("Start workout").waitForExistence(timeout: 10))
         try keep("today")
         app.swipeUp()
@@ -81,17 +80,17 @@ final class ScreenTests: AppTestCase {
         }
         back()
 
-        app.tabBars.buttons["Training"].tap()
+        open("training")
         try keep("training")
         try visit("Exercises", "exercises")
-        tap(app.cells.buttons.element(boundBy: 3))
+        tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Barbell'")).firstMatch)
         try keep("exercise")
         back()
         back()
         try visit("New routine", "routine")
         back()
 
-        app.tabBars.buttons["Food"].tap()
+        open("food")
         try keep("food")
         try visit("Shopping list", "shopping")
         back()
@@ -100,13 +99,13 @@ final class ScreenTests: AppTestCase {
         back()
         tap(app.buttons["Tomorrow"])
         try keep("food-tomorrow")
-        tap(app.cells.buttons["Today"].firstMatch)
+        tap(app.scrollViews.buttons["Today"].firstMatch)
         try visit("All nutrients", "nutrients")
         back()
 
-        app.tabBars.buttons["Health"].tap()
+        open("health")
         try keep("health")
-        for (row, picture) in [("Recovery", "recovery"), ("Sleep", "sleep"), ("Check-in", "check-in"), ("Activities", "activities"), ("Milestones", "milestones"), ("What goes together", "links"), ("Report", "report"), ("Weight", "metric")] {
+        for (row, picture) in [("Recovery", "recovery"), ("Sleep", "sleep"), ("How do you feel", "check-in"), ("Activities", "activities"), ("Milestones", "milestones"), ("What goes together", "links"), ("Report", "report"), ("Weight", "metric")] {
             try visit(row, picture)
             back()
         }

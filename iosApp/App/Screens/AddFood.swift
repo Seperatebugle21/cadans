@@ -12,32 +12,28 @@ struct AddFood: View {
 
     var body: some View {
         let t = app.t
-        NavigationStack {
-            FoodSearch(title: t.name(value: meal), action: t[.add], ideas: fitting) { food, grams in
-                _ = app.core.nutrition.log(food: food, grams: grams, meal: meal, day: day)
-                done()
-            } extra: { choose in
-                let meals = app.core.nutrition.savedMeals()
-                let recipes = app.core.nutrition.recipes()
-                if !meals.isEmpty {
-                    Section(t[.savedMeals]) {
-                        ForEach(meals, id: \.id) { saved in
-                            Button {
-                                app.core.nutrition.logMeal(saved: saved, meal: meal, day: day)
-                                done()
-                            } label: { Entry(title: saved.name, note: saved.items.map(\.food.name).joined(separator: ", ")) }.buttonStyle(.plain)
-                        }
-                    }
+        FoodSearch(title: t.name(value: meal), action: t[.add], ideas: fitting) { food, grams in
+            _ = app.core.nutrition.log(food: food, grams: grams, meal: meal, day: day)
+            done()
+        } extra: { choose in
+            let meals = app.core.nutrition.savedMeals()
+            let recipes = app.core.nutrition.recipes()
+            if !meals.isEmpty {
+                Heading(title: t[.savedMeals])
+                Rows(meals, id: \.id) { saved in
+                    Button {
+                        app.core.nutrition.logMeal(saved: saved, meal: meal, day: day)
+                        done()
+                    } label: { Entry(title: saved.name, note: saved.items.map(\.food.name).joined(separator: ", "), leads: false) }.pressable()
                 }
-                if !recipes.isEmpty {
-                    Section(t[.recipes]) {
-                        ForEach(recipes, id: \.id) { recipe in
-                            Button { choose(NutritionMath.shared.asFood(recipe: recipe)) } label: { Entry(title: recipe.name) }.buttonStyle(.plain)
-                        }
-                    }
-                }
-                Button(t[.quickAdd], systemImage: "bolt") { quick = true }
             }
+            if !recipes.isEmpty {
+                Heading(title: t[.recipes])
+                Rows(recipes, id: \.id) { recipe in
+                    Button { choose(NutritionMath.shared.asFood(recipe: recipe)) } label: { Entry(title: recipe.name) }.pressable()
+                }
+            }
+            Button(t[.quickAdd]) { quick = true }.flush().padding(.top, 8)
         }
         .reads($ideas) { $0.mealIdeas(day: day, meal: meal) }
         .sheet(isPresented: $quick) {
@@ -57,7 +53,7 @@ struct AddFood: View {
     }
 
     private func done() {
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Feel.done()
         dismiss()
     }
 }
@@ -90,6 +86,7 @@ struct FoodSearch<Extra: View>: View {
 
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.ground) private var ground
     let title: String
     let action: String
     var ideas: Fitting?
@@ -104,34 +101,33 @@ struct FoodSearch<Extra: View>: View {
 
     var body: some View {
         let t = app.t
-        List {
-            Button(t[.scanBarcode], systemImage: "barcode.viewfinder") { way = .scan }
-            if text.trimmed.isEmpty {
-                if let ideas {
-                    Section {
-                        ForEach(ideas.ideas, id: \.name) { idea in
-                            Button { ideas.onPick(idea) } label: { Entry(title: idea.name, note: t.about(idea: idea)) }.buttonStyle(.plain)
+        NavigationStack {
+            SearchPage(title: title, prompt: t[.searchFood], text: $text) {
+                IconButton(symbol: "barcode.viewfinder", label: t[.scanBarcode], strong: true) { way = .scan }
+            } content: {
+                if text.trimmed.isEmpty {
+                    if let ideas {
+                        Heading(title: ideas.title)
+                        Quiet(t[.mealIdeasNote]).padding(.bottom, 8)
+                        Rows(ideas.ideas, id: \.name) { idea in
+                            Button { ideas.onPick(idea) } label: { Entry(title: idea.name, note: t.about(idea: idea), leads: false) }.pressable()
                         }
-                    } header: { Text(ideas.title) } footer: { Text(t[.mealIdeasNote]) }
-                }
-                Section(t[.recentFoods]) {
+                    }
+                    Heading(title: t[.recentFoods])
                     if recent?.isEmpty == true { Quiet(t[.recentEmpty]) }
-                    ForEach(recent ?? [], id: \.id) { log in
+                    Rows(recent ?? [], id: \.id) { log in
                         row(log.food, "\(t.number(value: log.grams, decimals: 0)) g") { chosen = Chosen(food: log.food, grams: log.grams) }
                     }
+                    extra { chosen = Chosen(food: $0) }
+                } else if let found {
+                    if found.isEmpty { EmptyNote(text: t.with(key: .searchFoodEmpty, first: text.trimmed)) }
+                    Rows(found, id: \.code) { food in row(food, nil) { chosen = Chosen(food: food) } }
                 }
-                extra { chosen = Chosen(food: $0) }
-            } else if let found {
-                if found.isEmpty { Quiet(t.with(key: .searchFoodEmpty, first: text.trimmed)) }
-                ForEach(found, id: \.code) { food in row(food, nil) { chosen = Chosen(food: food) } }
+                Button(t[.createFood]) { way = .create(nil) }.flush().padding(.top, 8)
             }
-            Button(t[.createFood], systemImage: "plus") { way = .create(nil) }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(t[.cancel]) { dismiss() } } }
         }
-        .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar { ToolbarItem(placement: .cancellationAction) { Button(t[.cancel]) { dismiss() } } }
-        .searchable(text: $text, placement: .navigationBarDrawer(displayMode: .always), prompt: t[.searchFood])
-        .autocorrectionDisabled()
+        .sheetLook(ground)
         .reads($recent) { $0.nutrition.recent(max: 25) }
         .reads($found, key: text) { text.trimmed.isEmpty ? [] : $0.nutrition.search(text: text) }
         .sheet(item: $chosen) { choice in
@@ -150,6 +146,7 @@ struct FoodSearch<Extra: View>: View {
                         .toolbar { ToolbarItem(placement: .cancellationAction) { Button(t[.close]) { self.way = nil } } }
                 }
                 .presentationDetents([.medium])
+                .sheetLook(ground)
             case let .create(code):
                 FoodForm(title: t[.createFood], barcode: code, full: true) { made in
                     chosen = Chosen(food: app.core.nutrition.createFood(name: made.name, brand: made.brand, barcode: made.barcode, per100g: made.amounts, servingGrams: made.serving?.boxed))
@@ -160,7 +157,7 @@ struct FoodSearch<Extra: View>: View {
 
     private func row(_ food: Food, _ amount: String?, action: @escaping () -> Void) -> some View {
         let energy = food.per100g[.energy].map { "\(app.t.kcal(value: $0)) / 100 g" }
-        return Button(action: action) { Entry(title: food.name, note: [food.brand, amount, energy].compactMap { $0 }.joined(separator: " · ")) }.buttonStyle(.plain)
+        return Button(action: action) { Entry(title: food.name, note: [food.brand, amount, energy].compactMap { $0 }.joined(separator: " · "), leads: false) }.pressable()
     }
 
     private func scanned(_ code: String) {
@@ -196,52 +193,45 @@ struct PortionSheet: View {
     var body: some View {
         let t = app.t
         let macros = Nutrient.companion.macros
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(food.name).font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
-                    Quiet([food.brand, t.name(value: food.source)].compactMap { $0 }.joined(separator: " · "))
-                }
-                NumberField(label: t[.amountGrams], text: $text, unit: "g", problem: text.isEmpty || grams != nil ? nil : t[.checkNumber]).font(.title3)
-                Flow {
-                    if let serving = food.servingGrams?.doubleValue {
-                        ForEach([1.0, 2.0], id: \.self) { count in
-                            let amount = t.number(value: serving * count, decimals: 1)
-                            Button("\(Int(count)) × \(t.serving(label: food.servingLabel)) (\(amount) g)") { text = amount }
-                        }
-                    }
-                    Button("100 g") { text = "100" }
-                }
-                .buttonStyle(.bordered)
-                Flow(spacing: 24) {
-                    ForEach(macros, id: \.self) { nutrient in
-                        VStack(alignment: .leading) {
-                            Text(food.per100g[nutrient].map { t.number(value: $0 * (grams ?? 0) / 100, decimals: 0) } ?? "–").font(.figureSmall)
-                            Quiet(nutrient == .energy ? "kcal" : t.name(value: nutrient))
-                        }
-                        .accessibilityElement(children: .combine)
+        Drawer {
+            VStack(alignment: .leading, spacing: 4) {
+                Headline(food.name, .subhead)
+                Quiet([food.brand, t.name(value: food.source)].compactMap { $0 }.joined(separator: " · "))
+            }
+            NumberField(label: t[.amountGrams], text: $text, unit: "g", problem: text.isEmpty || grams != nil ? nil : t[.checkNumber]).framed(wrong: !text.isEmpty && grams == nil)
+            Flow {
+                if let serving = food.servingGrams?.doubleValue {
+                    ForEach([1.0, 2.0], id: \.self) { count in
+                        let amount = t.number(value: serving * count, decimals: 1)
+                        Button("\(Int(count)) × \(t.serving(label: food.servingLabel)) (\(amount) g)") { text = amount }.soft()
                     }
                 }
-                if macros.contains(where: { food.per100g[$0] == nil }) { Quiet(t[.unknownExplained]) }
-                Button {
-                    guard let grams else { return }
-                    dismiss()
-                    onDone(grams)
-                } label: { Text(action).frame(maxWidth: .infinity) }
-                    .filled().controlSize(.large).disabled(grams == nil)
-                if let onDelete {
-                    Button(t[.delete_], role: .destructive) {
-                        dismiss()
-                        onDelete()
+                Button("100 g") { text = "100" }.soft()
+            }
+            Flow(spacing: 24) {
+                ForEach(macros, id: \.self) { nutrient in
+                    VStack(alignment: .leading, spacing: 0) {
+                        Rolling(food.per100g[nutrient].map { t.number(value: $0 * (grams ?? 0) / 100, decimals: 0) } ?? "–", .small)
+                        Quiet(nutrient == .energy ? "kcal" : t.name(value: nutrient))
                     }
-                    .foregroundStyle(Palette.danger).frame(maxWidth: .infinity, minHeight: 44)
+                    .accessibilityElement(children: .combine)
                 }
             }
-            .padding(20)
+            if macros.contains(where: { food.per100g[$0] == nil }) { Quiet(t[.unknownExplained]) }
+            Go(action, symbol: "checkmark") {
+                guard let grams else { return }
+                dismiss()
+                onDone(grams)
+            }
+            .disabled(grams == nil)
+            if let onDelete {
+                Button(role: .destructive) {
+                    dismiss()
+                    onDelete()
+                } label: { Text(t[.delete_]).frame(maxWidth: .infinity) }
+                    .flush()
+            }
         }
-        .scrollDismissesKeyboard(.interactively)
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
         .onAppear { if text.isEmpty { text = t.number(value: initial, decimals: 1) } }
     }
 }
@@ -283,12 +273,12 @@ struct FoodForm: View {
         let optional = t[.optional]
         let ready = (!name.trimmed.isEmpty || !full) && amounts[.energy] != nil && !fields.contains(where: wrong)
         SheetFrame(title: title, action: t[.save], enabled: ready, onAction: save) {
-            Form {
+            Fields {
                 Section {
-                    TextField(t[.nameLabel], text: $name)
+                    Words(t[.nameLabel], text: $name)
                     if full {
-                        TextField("\(t[.brandLabel]) (\(optional))", text: $brand)
-                        TextField("\(t[.barcodeLabel]) (\(optional))", text: $code).keyboardType(.numberPad)
+                        Words("\(t[.brandLabel]) (\(optional))", text: $brand)
+                        Words("\(t[.barcodeLabel]) (\(optional))", text: $code).keyboardType(.numberPad)
                         NumberField(label: "\(t[.servingWeight]) (\(optional))", text: $serving, unit: "g")
                     }
                 }
@@ -296,9 +286,8 @@ struct FoodForm: View {
                     ForEach(fields, id: \.self) { nutrient in
                         NumberField(label: t.name(value: nutrient), text: Binding { values[nutrient] ?? "" } set: { values[nutrient] = $0 }, unit: nutrient.unit, problem: wrong(nutrient) ? t[.checkNumber] : nil)
                     }
-                } header: { if full { Text(t[.per100g]) } } footer: { if full { Text(t[.unknownExplained]) } }
+                } header: { if full { Text(t[.per100g]).look(.name).textCase(nil) } } footer: { if full { Quiet(t[.unknownExplained]) } }
             }
-            .scrollDismissesKeyboard(.interactively)
         }
         .onAppear { if code.isEmpty { code = barcode ?? "" } }
     }

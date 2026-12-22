@@ -20,13 +20,11 @@ struct ChallengeScreen: View {
 
     var body: some View {
         let t = app.t
-        Form {
+        Board(title: t[.challenges]) {
             Problem(requests: requests)
             // Reading the state makes the screen follow it.
             if app.social != nil, let book = app.core.social, let board = book.challenge(id: id) { content(book, board) }
         }
-        .navigationTitle(t[.challenges])
-        .navigationBarTitleDisplayMode(.inline)
         .task { if let book = app.core.social { await requests.wait { try await book.refresh() } } }
         .sheet(item: $person) { PersonSheet(person: $0, requests: requests) }
         .confirm(t[.challengeLeave], t[.challengeLeaveBody], action: t[.challengeLeave], shown: $leaving) {
@@ -44,27 +42,27 @@ struct ChallengeScreen: View {
         let challenge = board.challenge
         Section {
             VStack(alignment: .leading, spacing: 6) {
-                Text(t.title(challenge: challenge)).font(.title2.weight(.semibold))
+                Headline(t.title(challenge: challenge), .subhead)
                 Quiet(t.period(board: board))
                 if challenge.target != nil, board.phase == .running || (board.phase == .done && challenge.mode == .together) {
-                    Text(board.progressText(t)).font(.figureSmall).padding(.top, 6)
-                    Meter(value: board.progress?.doubleValue ?? 0, goal: 1, color: Palette.move, label: board.progressText(t))
+                    Text(board.progressText(t)).look(.small).padding(.top, 6)
+                    Meter(value: board.progress?.doubleValue ?? 0, goal: 1, label: board.progressText(t))
                 }
             }
             .padding(.vertical, 6)
         }
-        Section(t.name(value: challenge.mode)) {
+        Part(t.name(value: challenge.mode)) {
             ForEach(Array(board.standings.enumerated()), id: \.offset) { _, standing in row(board, standing) }
             if board.phase != .done {
                 ForEach(Array(challenge.people.filter { !$0.joined }.enumerated()), id: \.offset) { _, waiting in Line(label: waiting.name ?? t[.somebodyElse], value: "", note: t[.friendWaiting]) }
             }
         }
         if challenge.mode == .each, let period = board.period?.intValue, let now = board.mine?.periods[period], now.state == .running {
-            Section(t[.challengeBreaks]) {
+            Part(t[.challengeBreaks]) {
                 Button(t[.breakTake]) { requests.run { try await book.takeBreak(challenge: id, from: now.from, to: now.to, reason: .rest, note: "") } }.disabled(requests.busy)
             }
         }
-        Section(t[.challengeMeasure]) {
+        Part(t[.challengeMeasure]) {
             Quiet(t.rule(measure: challenge.measure))
             Quiet(t[.challengeSees])
         }
@@ -93,6 +91,7 @@ struct ChallengeScreen: View {
 /// One mark for each week. The shape tells the state too, not only the colour.
 private struct Weeks: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.ground) private var ground
     let weeks: [ChallengePeriod]
 
     var body: some View {
@@ -100,7 +99,7 @@ private struct Weeks: View {
         HStack(spacing: 8) {
             ForEach(weeks, id: \.index) { week in
                 let look = look(week.state)
-                Image(systemName: look.symbol).font(.subheadline).foregroundStyle(look.tint)
+                Image(systemName: look.symbol).font(.system(size: 18, weight: .bold)).foregroundStyle(look.tint)
             }
         }
         .accessibilityElement()
@@ -109,11 +108,11 @@ private struct Weeks: View {
 
     private func look(_ state: PeriodState) -> (symbol: String, tint: Color) {
         switch state {
-        case .reached: ("checkmark.circle.fill", Palette.move)
-        case .running: ("circle", Palette.move)
-        case .excused, .rest: ("equal.circle", Palette.quiet)
-        case .missed: ("minus.circle", Palette.quiet)
-        default: ("circle.dotted", Palette.quiet)
+        case .reached: ("checkmark.circle.fill", ground.mark)
+        case .running: ("circle", ground.mark)
+        case .excused, .rest: ("equal.circle", ground.quiet)
+        case .missed: ("minus.circle", ground.quiet)
+        default: ("circle.dotted", ground.quiet)
         }
     }
 }
@@ -125,9 +124,7 @@ struct NewChallengeScreen: View {
     @State private var draft: ChallengeDraft?
 
     var body: some View {
-        Form { if let draft, let book = app.core.social, let state = app.social, let me = state.me { content(book, state, me, draft) } }
-            .navigationTitle(app.t[.challengeNew])
-            .navigationBarTitleDisplayMode(.inline)
+        Board(title: app.t[.challengeNew]) { if let draft, let book = app.core.social, let state = app.social, let me = state.me { content(book, state, me, draft) } }
             .onAppear { if draft == nil { draft = app.core.social?.draft() } }
     }
 
@@ -137,7 +134,7 @@ struct NewChallengeScreen: View {
         let today = app.core.today
         let monday = Days.shared.startOfWeek(day: today).shifted(7)
         let goals = draft.goals(minor: me.minor)
-        Section(t[.challengeWho]) {
+        Part(t[.challengeWho]) {
             ForEach(state.accepted, id: \.id) { friend in
                 Toggle(friend.name, isOn: Binding { draft.people.contains(friend.id) } set: { on in change(draft.with(people: on ? draft.people.union([friend.id]) : draft.people.subtracting([friend.id])), fresh: draft.mode == .together) })
             }
@@ -154,7 +151,7 @@ struct NewChallengeScreen: View {
                     LabeledContent(t[draft.mode == .each ? .challengeGoal : .challengeGoalTogether], value: t.number(value: Double(draft.target), decimals: 0))
                 }
             }
-        } footer: { Text(t.rule(measure: draft.measure)) }
+        } footer: { Quiet(t.rule(measure: draft.measure)) }
         Section {
             Picker(t[.startTime], selection: Binding { draft.starts } set: { change(draft.with(starts: $0), fresh: false) }) {
                 Text(t[.today]).tag(today)
@@ -173,7 +170,7 @@ struct NewChallengeScreen: View {
                 }
             }
             .disabled(requests.busy || draft.people.isEmpty)
-        } footer: { Text(t[.challengeSees]) }
+        } footer: { Quiet(t[.challengeSees]) }
     }
 
     /// With [fresh] the goal follows the new choice again.
