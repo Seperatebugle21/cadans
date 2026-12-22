@@ -1,6 +1,6 @@
 # Testing
 
-Every push runs everything below on GitHub. With `[iphone]` or `[android]` in the message of a commit the tests of the other app are left out, and `[pictures]` also puts small pictures of the screens in the log. The current result is in `PROJECT_STATUS.md` and under *Actions*.
+Every push runs everything below on GitHub. With `[iphone]` or `[android]` in the message of a commit the tests of the other app are left out, and `[pictures]` also puts small pictures of the screens in the log. GitHub often has too few Macs, so `[iphone]` asks for two kinds (macOS 26 and macOS 15) and the first one that is free gives the answer. A job that got no Mac at all ends as *cancelled*, which says nothing about the app. The current result is in `PROJECT_STATUS.md` and under *Actions*.
 
 | What | Command | Covers |
 | --- | --- | --- |
