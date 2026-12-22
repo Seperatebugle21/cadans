@@ -30,8 +30,9 @@ Every push runs `.github/workflows/ci.yml`:
 
 | Job | What it does | Result to download |
 | --- | --- | --- |
-| Core and backend | Code style, database access rules, core tests against a real local server | |
+| Core and backend | Code style, database access rules, core tests against a real local server, the moderation page | |
 | Android | Lint, tests, release build | `cadans-android-apk` |
+| Android on an emulator | Installs that build on Android 8 and 17 and uses it | `android-8-emulator`, `android-17-emulator` (pictures) |
 | iOS | Builds the app, unit tests, tests through the screen in a simulator | `ios-screens` |
 | iOS package | Builds for a real iPhone | `cadans-ios-unsigned-ipa` |
 | Shared core on iOS | Runs the core tests on iOS | |
@@ -77,7 +78,7 @@ With a free Apple ID, HealthKit and the group that the widgets share with the ap
 This needs your own Supabase project. The free plan is enough to start.
 
 1. Create a project at [supabase.com](https://supabase.com) and choose a region in the EU.
-2. Run `backend/migrations/0001_sync.sql` once in the SQL editor.
+2. Run `backend/migrations/0001_sync.sql` and then `backend/migrations/0002_social.sql` in the SQL editor, each once.
 3. Under *Authentication*: keep e-mail confirmation on and set the minimum password length to 10.
 4. Under *Authentication, Emails*: replace the templates *Confirm signup* and *Reset password* with `backend/emails/confirmation.html` and `backend/emails/recovery.html`. The app asks for the code in these e-mails; the standard templates only contain a link and would not work.
 5. Add these under *Settings, Secrets and variables, Actions, Variables* on GitHub:
@@ -88,6 +89,16 @@ This needs your own Supabase project. The free plan is enough to start.
 | `CADANS_CLOUD_KEY` | The publishable (anon) key. Never the service role key. |
 
 The next build has accounts. Without these variables the app says that sync is not set up and works on the device only.
+
+### Moderating
+
+Friends and challenges come together with accounts. Somebody has to read the reports, so do this before you invite people:
+
+1. Create an account in the app.
+2. Run this in the SQL editor, with your own address: `insert into app.moderator select id from auth.users where email = 'you@example.com';`
+3. Open `admin/index.html` from this repository in a browser. It is one file and does not have to be on a server. Sign in with the address and the public key of your project, and your account.
+
+The page shows open reports, objections and feedback. Look regularly, because nobody gets a message about a new one.
 
 Before many people use it: connect an e-mail provider, because Supabase's own mail service is only meant for testing, and read the list at the end of `PRIVACY.md`.
 

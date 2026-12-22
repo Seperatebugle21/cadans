@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https: http://localhost:* http://127.0.0.1:*; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Cadans moderation</title>
+<style>
+  :root { color-scheme: light dark; --paper: #f4f6f5; --ink: #14201f; --quiet: #51605e; --rule: #cbd4d2; --accent: #0a5c66; --on: #fff; --danger: #b3261e; --field: #fff; }
+  @media (prefers-color-scheme: dark) { :root { --paper: #0c1414; --ink: #e8eeec; --quiet: #a3b1ae; --rule: #33413f; --accent: #5cc4cc; --on: #04282c; --danger: #ffb4ab; --field: #151f1f; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.5 system-ui, sans-serif; }
+  main, header { max-width: 46rem; margin: 0 auto; padding: 0 1.25rem; }
+  header { display: flex; align-items: center; gap: 1rem; padding-top: 1.5rem; }
+  h1 { font-size: 1.25rem; margin: 0; flex: 1; }
+  h2 { font-size: 1.5rem; margin: 2.5rem 0 .25rem; }
+  h3 { font-size: 1.0625rem; margin: 0; overflow-wrap: anywhere; }
+  article { padding: 1.25rem 0; border-top: 1px solid var(--rule); }
+  p { margin: .25rem 0; max-width: 65ch; }
+  .quiet { color: var(--quiet); }
+  .words { white-space: pre-wrap; overflow-wrap: anywhere; margin: .5rem 0; padding-left: .875rem; border-left: 1px solid var(--rule); }
+  .first, #problem { color: var(--danger); font-weight: 600; }
+  label { display: block; margin-top: .75rem; font-weight: 600; }
+  input, select, textarea { display: block; width: 100%; margin-top: .25rem; padding: .625rem .75rem; font: inherit; font-weight: 400; color: inherit; background: var(--field); border: 1px solid var(--quiet); border-radius: .5rem; }
+  button { min-height: 2.75rem; margin-top: .875rem; padding: 0 1.125rem; font: inherit; font-weight: 600; color: var(--on); background: var(--accent); border: 1px solid var(--accent); border-radius: .5rem; cursor: pointer; }
+  button.plain { color: var(--accent); background: none; }
+  button:disabled { opacity: .5; cursor: default; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+</style>
+
+<header>
+  <h1>Cadans moderation</h1>
+  <button class="plain" id="refresh" hidden>Refresh</button>
+  <button class="plain" id="leave" hidden>Sign out</button>
+</header>
+<main>
+  <p id="problem" role="alert"></p>
+  <form id="enter">
+    <p>Sign in with the account that was added as a moderator. Closing or reloading this page signs you out.</p>
+    <label>Address of the Supabase project <input id="server" type="url" required placeholder="https://….supabase.co"></label>
+    <label>Public key of the project <input id="key" required autocomplete="off" spellcheck="false"></label>
+    <label>E-mail address <input id="email" type="email" required autocomplete="username"></label>
+    <label>Password <input id="password" type="password" required autocomplete="current-password"></label>
+    <button>Sign in</button>
+  </form>
+  <div id="work" hidden>
+    <section aria-labelledby="h-reports"><h2 id="h-reports">Reports</h2><div id="reports"></div></section>
+    <section aria-labelledby="h-appeals"><h2 id="h-appeals">Objections</h2><div id="appeals"></div></section>
+    <section aria-labelledby="h-feedback"><h2 id="h-feedback">Feedback</h2><div id="feedback"></div></section>
+  </div>
+</main>
+
+<script>
+'use strict'
+// Everything people typed is put on the page as text, never as HTML. The session only lives in this variable.
+const $ = id => document.getElementById(id)
+let session = null
+
+const REASONS = { name: 'Offensive name', harassment: 'Harassment', minor: 'Danger to somebody under 18', cheating: 'Cheating in a challenge', other: 'Something else' }
+const DECISIONS = { warning: 'Warning', rename: 'New name needed', suspension: 'Suspension' }
+
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props)
+  node.append(...children.filter(child => child != null))
+  return node
+}
+
+const when = text => new Date(text).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
+
+async function request(path, body, token) {
+  let answer
+  try {
+    answer = await fetch($('server').value.trim().replace(/\/+$/, '') + path, {
+      method: 'POST', body: JSON.stringify(body),
+      headers: { 'content-type': 'application/json', apikey: $('key').value.trim(), ...(token && { authorization: 'Bearer ' + token }) },
+    })
+  } catch { throw new Error('The server did not answer. Check the address and your connection.') }
+  const text = await answer.text()
+  let data = null
+  try { data = text ? JSON.parse(text) : null } catch { /* Not every error comes as JSON. */ }
+  if (answer.ok) return data
+  if (data?.code === '42501') throw new Error('This account is not a moderator.')
+  if (path.startsWith('/auth/')) throw new Error(data?.error_code === 'invalid_credentials' ? 'Wrong e-mail address or password.' : 'Signing in did not work.')
+  if (answer.status === 401) { leave(); throw new Error('Your session ended. Sign in again.') }
+  throw new Error(data?.message ?? 'The server refused this.')
+}
+
+async function call(name, body = {}) {
+  // A session lasts an hour, so it is renewed a little before that.
+  if (Date.now() > session.until) keep(await request('/auth/v1/token?grant_type=refresh_token', { refresh_token: session.refresh }))
+  return request('/rest/v1/rpc/' + name, body, session.token)
+}
+
+function keep(answer) { session = { token: answer.access_token, refresh: answer.refresh_token, until: Date.now() + (answer.expires_in - 60) * 1000 } }
+
+/** Runs [action] once, tells what went wrong and shows the new state. */
+async function run(button, action) {
+  button.disabled = true
+  $('problem').textContent = ''
+  try { await action(); if (session) await show() } catch (error) { $('problem').textContent = error.message; $('problem').scrollIntoView({ block: 'center' }) } finally { button.disabled = false }
+}
+
+function leave() {
+  session = null
+  $('password').value = ''
+  for (const id of ['reports', 'appeals', 'feedback']) $(id).replaceChildren()
+  for (const id of ['work', 'refresh', 'leave']) $(id).hidden = true
+  $('enter').hidden = false
+}
+
+async function show() {
+  const state = await call('moderation_state')
+  fill('reports', state.reports, report, 'No open reports.')
+  fill('appeals', state.appeals, appeal, 'No open objections.')
+  fill('feedback', state.feedback, feedback, 'No unread feedback.')
+  for (const id of ['work', 'refresh', 'leave']) $(id).hidden = false
+  $('enter').hidden = true
+}
+
+const fill = (id, items, draw, none) => $(id).replaceChildren(...(items.length ? items.map(draw) : [el('p', { className: 'quiet', textContent: none })]))
+
+function report(item) {
+  const kind = el('select', {}, el('option', { value: '', textContent: 'Nothing wrong, close the report' }), ...Object.entries(DECISIONS).map(([value, textContent]) => el('option', { value, textContent })))
+  const reason = el('textarea', { rows: 3, maxLength: 1000 })
+  const days = el('input', { type: 'number', min: 1, max: 3650, value: 7 })
+  const why = el('label', { hidden: true }, 'Reason, which the person reads (at least 10 characters)', reason)
+  const long = el('label', { hidden: true }, 'Number of days', days)
+  const send = el('button', { textContent: item.gone ? 'Close' : 'Decide' })
+  const check = () => {
+    why.hidden = !kind.value
+    long.hidden = kind.value !== 'suspension'
+    send.disabled = !!kind.value && (reason.value.trim().length < 10 || !days.checkValidity())
+  }
+  for (const field of [kind, reason, days]) field.addEventListener('input', check)
+  send.addEventListener('click', () => run(send, () => call('moderate', { report: item.id, kind: kind.value, reason: reason.value.trim(), days: Number(days.value) || 1 })))
+  const now = item.gone ? 'This person has left since.' : item.name_now !== item.name ? `The name is now “${item.name_now}”.` : null
+  return el('article', {},
+    el('h3', { textContent: `“${item.name}”: ${REASONS[item.reason] ?? item.reason}` }),
+    item.minor ? el('p', { className: 'first', textContent: 'Somebody under 18 is involved' }) : null,
+    el('p', { className: 'quiet', textContent: `${when(item.at)} · earlier reports: ${item.earlier} · earlier decisions: ${item.decisions}` }),
+    item.note ? el('p', { className: 'words', textContent: item.note }) : null,
+    now ? el('p', { textContent: now }) : null,
+    ...(item.gone ? [] : [el('label', {}, 'Decision', kind), why, long]), send)
+}
+
+function appeal(item) {
+  const answer = el('textarea', { rows: 3, maxLength: 1000 })
+  const stands = el('button', { textContent: 'The decision stands', disabled: true })
+  const over = el('button', { textContent: 'Take the decision back', className: 'plain', disabled: true })
+  answer.addEventListener('input', () => { stands.disabled = over.disabled = answer.value.trim().length < 10 })
+  for (const [button, overturn] of [[stands, false], [over, true]]) button.addEventListener('click', () => run(button, () => call('answer_appeal', { decision: item.id, overturn, answer: answer.value.trim() })))
+  const buttons = el('p', {}, stands, ' ', over)
+  return el('article', {},
+    el('h3', { textContent: `${DECISIONS[item.kind] ?? item.kind}: ${item.reason}` }),
+    el('p', { className: 'quiet', textContent: when(item.at) + (item.until ? ` · until ${when(item.until)}` : '') }),
+    el('p', { className: 'words', textContent: item.appeal }),
+    el('label', {}, 'Answer, which the person reads (at least 10 characters)', answer), buttons)
+}
+
+function feedback(item) {
+  const done = el('button', { textContent: 'Done', className: 'plain' })
+  done.addEventListener('click', () => run(done, () => call('close_feedback', { feedback: item.id })))
+  return el('article', {},
+    el('h3', { textContent: { problem: 'Problem', idea: 'Idea', other: 'Something else' }[item.kind] ?? item.kind }),
+    el('p', { className: 'quiet', textContent: `${when(item.at)} · ${item.about}` }),
+    el('p', { className: 'words', textContent: item.message }), done)
+}
+
+// The address and the public key are not secret. Remembering them saves typing.
+try { for (const id of ['server', 'key']) $(id).value = localStorage.getItem('cadans-' + id) ?? '' } catch { /* Not every browser stores data for a local file. */ }
+$('enter').addEventListener('submit', event => {
+  event.preventDefault()
+  run(event.submitter ?? $('enter').querySelector('button'), async () => {
+    keep(await request('/auth/v1/token?grant_type=password', { email: $('email').value.trim(), password: $('password').value }))
+    $('password').value = ''
+    try { for (const id of ['server', 'key']) localStorage.setItem('cadans-' + id, $(id).value.trim()) } catch { /* See above. */ }
+  })
+})
+$('refresh').addEventListener('click', event => run(event.currentTarget, async () => {}))
+$('leave').addEventListener('click', () => {
+  const token = session?.token
+  leave()
+  if (token) request('/auth/v1/logout?scope=local', {}, token).catch(() => {})
+})
+</script>
+</html>

@@ -40,6 +40,15 @@ The strokes show how long you moved each day of this week.
 
 *Health, Report* sums up a month, quarter, year or everything, next to the period before. A month that is still running is compared with the same days of the previous one. Share it as text, or save it as a spreadsheet with one row for each day.
 
+## Friends and challenges
+
+Only when accounts are turned on. *Settings, Friends* explains what others will see before you join.
+
+- **Adding a friend**: make a code and send it to somebody you know. It works once, for seven days, and you still have to accept. Nobody can look you up.
+- **What friends see**: your name and nothing else, until you turn on sharing. Then also the kind, the day and the minutes of your recent activities.
+- **Challenges**: everybody their own goal each week, one goal together, or who does the most. Ill or on holiday? Excuse the week. Your row of weeks stays, and nobody sees why.
+- **Something wrong?** Tap a name to hide, remove, block or report somebody. They do not learn who reported them.
+
 ## Coach
 
 The coach only sees what you allow. It works with fixed rules, not with a chatbot. A proposal changes nothing until you approve it.
@@ -47,6 +56,10 @@ The coach only sees what you allow. It works with fixed rules, not with a chatbo
 ## Backup
 
 *Settings, Backup* makes one encrypted file. Keep the password: nobody can open the file without it. Do this before you remove the app or change phones.
+
+## Telling us something
+
+*Settings, Send feedback*. Without an account it opens the public list on GitHub, so do not write anything private there.
 
 ## Common questions
 

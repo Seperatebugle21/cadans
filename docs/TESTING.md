@@ -6,8 +6,9 @@ Every push runs everything below on GitHub. The current result is in `PROJECT_ST
 | --- | --- | --- |
 | Core rules | `./gradlew :shared:jvmTest` | Calculations, texts in four languages, storage, sync, food database |
 | The same on iOS | `./gradlew :shared:iosSimulatorArm64Test` (Mac) | Rules that do not need files |
-| Database access | `backend/local.sh up && backend/local.sh test` | 40 checks, including attempts to reach another person's data |
-| Core against a real server | `CADANS_TEST_SERVER=http://localhost:54321 ./gradlew :shared:jvmTest` | Account, codes by e-mail, sync between two devices, conflicts, full storage, speed |
+| Database access | `backend/local.sh up && backend/local.sh test` | 103 checks, including attempts to reach another person's data, guess friend codes and go over limits |
+| Moderation page | `node backend/tests/admin.cjs` | A report, a suspension, an objection and feedback in a real browser, and code in a name that must not run |
+| Core against a real server | `CADANS_TEST_SERVER=http://localhost:54321 ./gradlew :shared:jvmTest` | Account, codes by e-mail, sync between two devices, conflicts, full storage, speed, friends, challenges, blocking |
 | Android | `./gradlew :androidApp:testDebugUnitTest :androidApp:lintDebug` | Screens and whole flows, run with Robolectric |
 | iOS | `xcodebuild test`, see `ci.yml` | Core inside the app, storage, reminders, and flows in a simulator |
 | Android on an emulator | `python3 tools/try_android.py app.apk pictures/` | The released app on Android 8 and 17: introduction, a workout that is interrupted, notifications, camera, food and the app lock |

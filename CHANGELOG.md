@@ -1,0 +1,42 @@
+# Changelog
+
+The newest version is at the top. Versions follow [semantic versioning](https://semver.org).
+
+## 0.1.0, not released yet
+
+The first version, for Android 8 and newer and iOS 17 and newer.
+
+### Training
+
+- 917 exercises, your own exercises, routines and a first plan based on your answers
+- Workouts with supersets, warm-ups, drop sets, sets to failure and effort, which survive closing the app
+- Rest timer on the lock screen, records, progress and training per muscle
+- Counting repetitions with the camera, still being tried out
+
+### Food
+
+- 107,590 products and basic foods without internet, with a barcode scanner
+- Recipes, saved meals, your own foods, planning up to two weeks ahead, and a shopping list
+- Vitamins and minerals, with unknown values shown as unknown
+- Targets that stay within safe limits, and none under 18
+
+### Health
+
+- Reading from Apple Health and Health Connect
+- Sleep, measurements, activities, a check-in and a recovery estimate that explains itself
+- Reports from a month up to all years, as text or spreadsheet
+
+### Coach
+
+- Advice from fixed rules, with permission for each subject, and proposals that wait for approval
+
+### Friends
+
+- Friends through a one-time code, challenges, blocking, reporting, objections and a page for moderators
+- Only in builds that are connected to a server
+
+### Everywhere
+
+- A first screen that arranges itself, widgets, reminders and an app lock
+- Encrypted backup, encrypted sync between devices, a trash and an export
+- Dutch, English, French and German, light and dark, phone and tablet

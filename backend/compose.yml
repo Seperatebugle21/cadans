@@ -24,6 +24,8 @@ services:
       GOTRUE_API_PORT: "9999"
       API_EXTERNAL_URL: http://localhost:54321/auth/v1
       GOTRUE_SITE_URL: http://localhost:54321
+      # A hosted project allows this header for web pages by itself.
+      GOTRUE_CORS_ALLOWED_HEADERS: apikey
       GOTRUE_DB_DRIVER: postgres
       GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:local-test-only@db:5432/postgres
       GOTRUE_JWT_SECRET: local-test-secret-with-at-least-32-characters

@@ -30,7 +30,7 @@ Read-only, built by `tools/build_catalog.py` and shipped in the app. Open Food F
 
 ## Server
 
-One migration: `backend/migrations/0001_sync.sql`.
+### Synced data (`backend/migrations/0001_sync.sql`)
 
 | Table | Content |
 | --- | --- |
@@ -39,10 +39,28 @@ One migration: `backend/migrations/0001_sync.sql`.
 | `device` | Name, platform and last use of up to 20 devices |
 | `app.account` | Sequence number and storage used, at most 20 MB per user |
 
-Row level security is on for every table. Users can only read their own rows, and writing items goes through `push_items`.
+Users can only read their own rows, and writing items goes through `push_items`.
+
+### Friends and challenges (`backend/migrations/0002_social.sql`)
+
+This data is **not** end-to-end encrypted, because other people see it and moderators have to be able to act. It is therefore kept small: names, minutes and totals for each day, never weights, food, sleep or health values.
+
+| Table in `app` | Content |
+| --- | --- |
+| `member` | Display name, under 18 or not, sharing on or off, suspended until |
+| `invite` | One-time friend codes, only as a hash |
+| `link`, `block`, `mute` | Who is friends with, blocks or hides whom |
+| `moment`, `cheer` | Kind, minutes and day of recent activities, and who said "Well done" |
+| `challenge`, `participant`, `score` | What counts, who takes part, totals for each day, and excused weeks without a reason |
+| `report`, `decision` | Reports, what a moderator decided and why, and the objection |
+| `tally`, `moderator`, `feedback` | Daily limits, who may moderate, messages to the owner |
+
+Nobody can read these tables directly. Everything goes through functions that check who is asking (`API.md`).
+
+Row level security is on for every table, also as a second lock on the tables that are closed completely.
 
 ## How it was tested
 
 - Speed with four years of data (measured on a build server, not on a phone): one day 4 to 7 ms, a year's trend 131 to 165 ms, the whole history 30 to 65 ms.
 - `StoreTest` and `SyncTest` cover conflicts, trash, order of changes and interrupted sync.
-- `backend/tests/security.sql` has 40 checks, including attempts to read or change another person's rows.
+- `backend/tests/security.sql` and `backend/tests/social.sql` have 103 checks together, including attempts to read or change another person's rows, to add somebody without a code, and to go over the limits.

@@ -3,7 +3,7 @@
 ## Both apps
 
 - **Never run on a real phone.** Everything was tested in simulators and automated tests.
-- **Accounts and sync are switched off** in the builds from GitHub until there is a Supabase project (`DEPLOYMENT.md`). They were tested against a local server.
+- **Accounts, sync, friends and challenges are switched off** in the builds from GitHub until there is a Supabase project (`DEPLOYMENT.md`). They were tested against a local server.
 - **Metric units only.**
 - Signing in works with e-mail and password. Apple and Google are not connected yet.
 - The food database is a snapshot from 21 December 2026 and is updated together with the app.
@@ -12,6 +12,10 @@
 - Counting with the camera was only tested with simulated movements and photos. It needs a view from the side and can miss or add a repetition.
 - The French and German texts have not been read by a native speaker.
 - The age is not verified.
+- Friends and challenges only know what the phone sends. Somebody with a modified app can invent results.
+- There are no separate groups: the people in a challenge are the group. There is no chat, on purpose.
+- News from friends appears when the app is opened. There are no push notifications for it, because those need a server that sends them.
+- The moderation page is only in English, and somebody has to look at it. Moderators get no message about a new report.
 - The app lock hides the screens, not the widgets and notifications, and it pauses during a workout.
 
 ## iPhone
@@ -30,4 +34,4 @@
 
 ## Not built
 
-Social features, moderation, recognising exercises or food with the camera, watch apps, direct connections with watch brands, an admin page and a feedback system. The apps do not show buttons for them. See `ROADMAP.md`.
+Recognising exercises or food with the camera, watch apps, and direct connections with watch brands. The apps do not show buttons for them. See `ROADMAP.md`.

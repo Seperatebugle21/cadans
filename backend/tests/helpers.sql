@@ -1,6 +1,10 @@
 -- Runs against a migrated database and rolls everything back. Any failed check stops the script.
 \set ON_ERROR_STOP on
 begin;
+-- What other local tests left behind. The rollback at the end brings it back.
+delete from auth.users;
+delete from app.report;
+delete from app.feedback;
 
 create function pg_temp.check(ok boolean, message text) returns void language plpgsql as $$
 begin
