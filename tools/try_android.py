@@ -159,7 +159,12 @@ class Phone:
         raise AssertionError(f"One tap at {x},{y} did not open {name!r}, a second one {'did' if chosen() else 'did not either'}. {there}")
 
     def shoot(self, name):
-        (self.pictures / f"android-{self.sdk}-{name}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+        picture = adb("exec-out", "screencap", "-p", binary=True)
+        # Android gives nothing while the app keeps its screens secret, as it does with the app lock on.
+        if picture.startswith(b"\x89PNG"):
+            (self.pictures / f"android-{self.sdk}-{name}.png").write_bytes(picture)
+        else:
+            print(f"No picture allowed: {name}", flush=True)
 
     def start(self):
         """Returns how long it took in ms. The wait has a limit, because Android waits forever for an app that crashes."""
