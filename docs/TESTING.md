@@ -15,7 +15,7 @@ Every push runs everything below on GitHub. The current result is in `PROJECT_ST
 
 ## Screens
 
-Both apps have a test that opens every screen with sample data, in light and dark, with large text, and on Android also on a tablet. The pictures are attached to the build (`android-screens`, `ios-screens`), so a layout fault can be seen. On iOS every screen also goes through Apple's accessibility audit.
+Both apps have a test that opens every screen with sample data, in light and dark, with large text, and on Android also on a tablet. The pictures are attached to the build (`android-screens-and-reports`, `ios-screens`), so a layout fault can be seen. On iOS every screen also goes through Apple's accessibility audit.
 
 Sample data only exists in test code and debug builds. Release builds do not contain it.
 

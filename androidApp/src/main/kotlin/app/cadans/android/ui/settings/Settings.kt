@@ -93,6 +93,7 @@ fun SettingsScreen(go: Navigator) {
             Rule()
             Entry(t[T.LanguageLabel], languages.first { it.first == device.language }.second, R.drawable.ic_language) { picking = T.LanguageLabel }
             Entry(t[T.Appearance], themes.first { it.first == device.theme }.second, R.drawable.ic_palette) { picking = T.Appearance }
+            LockSwitch()
             Rule()
             Entry(t[T.Account], icon = R.drawable.ic_cloud) { go.open(Route.Account) }
             Entry(t[T.BackupTitle], icon = R.drawable.ic_backup) { go.open(Route.Backup) }

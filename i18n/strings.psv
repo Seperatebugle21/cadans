@@ -610,6 +610,12 @@ HealthImported | {0} new items | {0} nieuwe gegevens | {0} nouvelles données | 
 HealthNothingNew | Nothing new found | Niets nieuws gevonden | Rien de nouveau | Nichts Neues gefunden
 HealthUnavailable | Not available on this device | Niet beschikbaar op dit toestel | Indisponible sur cet appareil | Auf diesem Gerät nicht verfügbar
 HealthReadOnly | Cadans only reads. It never writes to your health data. | Cadans leest enkel. Het schrijft nooit in je gezondheidsgegevens. | Cadans lit seulement. Il n’écrit jamais dans tes données de santé. | Cadans liest nur und schreibt nie in deine Gesundheitsdaten.
+AppLock | App lock | App vergrendelen | Verrouiller l’app | App-Sperre
+AppLockBody | Asks for your fingerprint, face or phone code when you open the app or were away for a minute. Not during a workout. | Vraagt je vingerafdruk, gezicht of toestelcode als je de app opent of een minuut weg was. Niet tijdens een training. | Demande votre empreinte, votre visage ou le code du téléphone à l’ouverture ou après une minute d’absence. Pas pendant une séance. | Fragt nach Fingerabdruck, Gesicht oder Gerätecode, wenn du die App öffnest oder eine Minute weg warst. Nicht während eines Trainings.
+AppLockNoCode | Set a code on your phone first. | Stel eerst een code in op je toestel. | Définissez d’abord un code sur votre téléphone. | Richte zuerst einen Code auf deinem Gerät ein.
+LockedTitle | Cadans is locked | Cadans is vergrendeld | Cadans est verrouillé | Cadans ist gesperrt
+UnlockTitle | Unlock Cadans | Cadans ontgrendelen | Déverrouiller Cadans | Cadans entsperren
+Unlock | Unlock | Ontgrendelen | Déverrouiller | Entsperren
 DataAndPrivacy | Data and privacy | Gegevens en privacy | Données et confidentialité | Daten und Datenschutz
 BackupTitle | Backup | Back-up | Sauvegarde | Backup
 BackupBody | One encrypted file with everything. Without the password nobody can open it, and we cannot recover it either. | Eén versleuteld bestand met alles erin. Zonder het wachtwoord kan niemand het openen, en ook wij kunnen het niet herstellen. | Un seul fichier chiffré avec tout dedans. Sans le mot de passe, personne ne peut l’ouvrir, et nous ne pouvons pas le récupérer. | Eine verschlüsselte Datei mit allem. Ohne Passwort kann sie niemand öffnen, auch wir nicht.

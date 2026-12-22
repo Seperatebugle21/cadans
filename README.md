@@ -1,2 +1,44 @@
-# cadans
-Fitness and health ecosystem for iOS and Android (provisional name)
+# Cadans
+
+An app for training, food, sleep and recovery, for Android and iPhone. *Cadans* is a working name.
+
+It works without an account and without internet. There are no ads, no trackers and no subscription. Your data stays on your phone; if you turn on sync, it is encrypted before it leaves.
+
+> **Status: first version, not yet tried on a real phone.** `PROJECT_STATUS.md` says exactly what works, what was tested and what is missing.
+
+## What it does
+
+- **Training**: 917 exercises, a plan based on your answers, sets with supersets, warm-ups, drop sets and effort, a rest timer on the lock screen, records and progress
+- **Food**: 107,000 products from Belgium and its neighbours, a barcode scanner, recipes, meal planning with a shopping list, and vitamins and minerals. Unknown values are shown as unknown.
+- **Health**: sleep, heart rate, weight and activities from Apple Health or Health Connect, and a recovery estimate that shows how it was made
+- **Coach**: advice from fixed rules, with the numbers behind it. It asks before it changes anything.
+- **Everything else**: widgets, reminders, reports, encrypted backup and sync, and Dutch, English, French and German
+
+Under 18 there are no calorie or weight targets. The app gives no medical advice.
+
+## Try it
+
+Open the [latest build](../../actions), choose a run and download `cadans-android-apk` at the bottom. The iPhone package is not signed yet. `docs/DEPLOYMENT.md` explains both.
+
+## Work on it
+
+```sh
+python3 tools/build_catalog.py          # once
+./gradlew :shared:jvmTest               # rules and storage
+./gradlew :androidApp:installDebug      # Android
+cd iosApp && xcodegen generate          # iPhone, then open Cadans.xcodeproj
+```
+
+| Read | For |
+| --- | --- |
+| [Status](PROJECT_STATUS.md) and [roadmap](docs/ROADMAP.md) | Where it stands and what comes next |
+| [User guide](docs/USER_GUIDE.md) | How to use the app |
+| [Deployment](docs/DEPLOYMENT.md) | Installing, signing, turning on accounts |
+| [Architecture](docs/ARCHITECTURE.md), [database](docs/DATABASE.md), [API](docs/API.md) | How it is built |
+| [Testing](docs/TESTING.md), [limitations](docs/KNOWN_LIMITATIONS.md) | What was and was not checked |
+| [Privacy](docs/PRIVACY.md), [security](docs/SECURITY.md) | What happens with data |
+| [Research](docs/RESEARCH.md), [AI](docs/AI_MODELS.md), [data sources](docs/DATA_SOURCES.md), [brand](docs/BRAND.md) | Why it is the way it is |
+
+## Licences
+
+Product data © [Open Food Facts](https://world.openfoodfacts.org) contributors, [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). See [data sources](docs/DATA_SOURCES.md). The project itself has no licence yet: the owner still has to choose one.

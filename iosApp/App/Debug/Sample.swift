@@ -14,6 +14,19 @@ enum Sample {
         return core
     }
 
+    /// With -locked the app starts locked. The first question fails and the second one succeeds, as with a finger that missed.
+    @MainActor
+    static func requestedLock() -> AppLock? {
+        guard ProcessInfo.processInfo.arguments.contains("-locked") else { return nil }
+        let defaults = UserDefaults(suiteName: "locked")!
+        defaults.set(true, forKey: "locks")
+        var asked = 0
+        return AppLock(defaults: defaults, hasCode: { true }, prove: { _ in
+            asked += 1
+            return asked > 1
+        })
+    }
+
     static func emptyFolder() -> URL {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

@@ -3,6 +3,8 @@ package app.cadans.android.ui.health
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -135,5 +137,9 @@ private fun Movement(report: Report) {
     val t = LocalTexts.current
     if (report.bars.size < 2 || report.bars.none { it.minutes > 0 }) return
     val points = report.bars.mapIndexed { i, bar -> Point(i.toDouble(), if (report.barsAreWeeks) t.date(bar.start) else t.reportTitle(ReportPeriod.Month, bar.start), bar.minutes) }
-    Chart(points, LocalDomains.current.move, { t.duration(it.roundToInt()) }, t[if (report.barsAreWeeks) T.ReportPerWeek else T.ReportPerMonth], Modifier.padding(top = 16.dp), bars = true, caption = t[if (report.barsAreWeeks) T.ReportPerWeek else T.ReportPerMonth])
+    val title = t[if (report.barsAreWeeks) T.ReportPerWeek else T.ReportPerMonth]
+    Column(Modifier.padding(top = 20.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Quiet(title)
+        Chart(points, LocalDomains.current.move, { t.duration(it.roundToInt()) }, title, bars = true)
+    }
 }

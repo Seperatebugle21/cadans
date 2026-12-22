@@ -1,6 +1,7 @@
 package app.cadans.android.ui.onboarding
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,6 +25,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -290,11 +292,12 @@ fun Radio(label: String, on: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-fun Toggle(label: String, note: String?, on: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
+fun Toggle(label: String, note: String?, on: Boolean, enabled: Boolean = true, @DrawableRes icon: Int? = null, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clip(MaterialTheme.shapes.small).toggleable(on, enabled = enabled, role = Role.Switch) { onClick() }.heightIn(min = 56.dp).padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (icon != null) Icon(painterResource(icon), null, Modifier.padding(end = 16.dp), tint = MaterialTheme.colorScheme.primary)
         Column(Modifier.weight(1f).padding(end = 16.dp)) {
             Text(label, style = MaterialTheme.typography.bodyLarge)
             if (note != null) Quiet(note)

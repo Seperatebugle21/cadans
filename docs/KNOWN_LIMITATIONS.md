@@ -11,7 +11,7 @@
 - 917 exercises have no pictures or videos, because no source with clear rights was found.
 - The French and German texts have not been read by a native speaker.
 - The age is not verified.
-- There is no extra lock with a fingerprint or face.
+- The app lock hides the screens, not the widgets and notifications, and it pauses during a workout.
 
 ## iPhone
 

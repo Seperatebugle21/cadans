@@ -81,6 +81,7 @@ targets:
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
         NSCameraUsageDescription: Used to scan barcodes on food packages. Nothing is recorded.
+        NSFaceIDUsageDescription: Used to unlock the app if you turn on the app lock.
         NSHealthShareUsageDescription: Used to show your sleep, heart rate, steps, weight and workouts. The data stays on your device.
         CadansCloudUrl: $(CADANS_CLOUD_URL)
         CadansCloudKey: $(CADANS_CLOUD_KEY)

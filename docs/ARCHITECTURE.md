@@ -43,10 +43,11 @@ flowchart TD
 | Book | Responsible for |
 | --- | --- |
 | `training` | Exercises, routines, workouts, records, plans |
-| `nutrition` | Food search, meals, recipes, water |
+| `nutrition` | Food search, meals, planning, shopping list, recipes, water |
 | `health` | Measurements, sleep, check-in, activities, recovery |
 | `profiles` | Profile, targets, permissions, arrangement of the first screen |
 | `coach` | Insights, proposals, notes |
+| `reports` | Figures over a month, quarter or year, and the spreadsheet |
 | `reminders`, `trash`, `backup`, `account` | What their names say; `account` only exists when a server is configured |
 
 Calculations are pure functions without storage (`Recovery`, `Targets`, `Progression`, `PlanGenerator`, `Coach`), which makes them easy to test.

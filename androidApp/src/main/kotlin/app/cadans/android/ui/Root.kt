@@ -24,6 +24,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -61,6 +63,9 @@ import app.cadans.android.ui.settings.AboutScreen
 import app.cadans.android.ui.settings.AccountScreen
 import app.cadans.android.ui.settings.BackupScreen
 import app.cadans.android.ui.settings.HealthDataScreen
+import app.cadans.android.ui.settings.LocalLock
+import app.cadans.android.ui.settings.Lock
+import app.cadans.android.ui.settings.LockScreen
 import app.cadans.android.ui.settings.PermissionsScreen
 import app.cadans.android.ui.settings.ProfileScreen
 import app.cadans.android.ui.settings.RemindersScreen
@@ -113,19 +118,26 @@ private val tabs = listOf(
 )
 
 @Composable
-fun CadansRoot(core: AppCore, device: DeviceState, start: Route = Route.Today) {
+fun CadansRoot(core: AppCore, device: DeviceState, start: Route = Route.Today, lock: Lock? = null) {
     val configuration = LocalConfiguration.current
     val texts = remember(device.language, configuration) { core.texts() }
-    CompositionLocalProvider(LocalCore provides core, LocalTexts provides texts, LocalDevice provides device) {
+    CompositionLocalProvider(LocalCore provides core, LocalTexts provides texts, LocalDevice provides device, LocalLock provides lock) {
         CadansTheme(device.theme) {
             Surface(Modifier.fillMaxSize()) {
-                val known = live { it.profiles.profile() != null } ?: return@Surface
-                var finishing by remember { mutableStateOf(false) }
-                // The last step of the introduction comes after the profile is saved, so it keeps the screen until it is done.
-                if (!known || finishing) OnboardingFlow(onSaved = { finishing = true }, onDone = { finishing = false }) else MainScreens(start)
+                // Nothing stays on screen behind the lock, not even an open dialog. What was typed is kept.
+                val kept = rememberSaveableStateHolder()
+                if (lock?.state?.locked == true) LockScreen(lock) else kept.SaveableStateProvider("app") { Contents(start) }
             }
         }
     }
+}
+
+@Composable
+private fun Contents(start: Route) {
+    val known = live { it.profiles.profile() != null } ?: return
+    var finishing by rememberSaveable { mutableStateOf(false) }
+    // The last step of the introduction comes after the profile is saved, so it keeps the screen until it is done.
+    if (!known || finishing) OnboardingFlow(onSaved = { finishing = true }, onDone = { finishing = false }) else MainScreens(start)
 }
 
 @Composable

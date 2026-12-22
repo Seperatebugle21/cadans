@@ -33,6 +33,10 @@ class DevicePreferences(context: Context) {
     var healthConnected: Boolean
         get() = prefs.getBoolean("health", false)
         set(value) = prefs.edit { putBoolean("health", value) }
+
+    var locks: Boolean
+        get() = prefs.getBoolean("locks", false)
+        set(value) = prefs.edit { putBoolean("locks", value) }
 }
 
 class AndroidPlatform(private val context: Context) : Platform {

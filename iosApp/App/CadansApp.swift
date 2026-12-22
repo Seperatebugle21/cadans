@@ -18,13 +18,23 @@ struct CadansApp: App {
                 }
             }
             .tint(Palette.accent)
-            .task { if app == nil { app = await AppModel.open() } }
+            .task { await start() }
         }
         .onChange(of: phase) { _, now in
-            guard now == .active, let app else { return }
+            guard let app else { return }
+            app.lock.follow(now, app)
+            guard now == .active else { return }
             RestTimer.shared.refresh()
             Task { await app.syncQuietly() }
         }
+    }
+
+    private func start() async {
+        guard app == nil else { return }
+        let opened = await AppModel.open()
+        opened.lock.follow(phase, opened)
+        app = opened
+        if opened.lock.locked { await opened.lock.ask(opened) }
     }
 }
 

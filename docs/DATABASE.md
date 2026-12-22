@@ -20,7 +20,7 @@ setting(name, content)                                          -- this device o
 | `deletedAt` | Set when the item is in the trash; it is really removed after 30 days |
 | `dirty` | 1 until the server has confirmed this version |
 
-Collections: `profile`, `consents`, `nutrition_target`, `home_layout`, `routine`, `exercise`, `workout`, `food_log`, `food`, `recipe`, `saved_meal`, `water_log`, `measurement`, `sleep_night`, `check_in`, `activity`, `coach_memory`, `coach_proposal`.
+Collections: `profile`, `consents`, `nutrition_target`, `home_layout`, `routine`, `exercise`, `workout`, `food_log`, `food`, `recipe`, `saved_meal`, `shopping`, `water_log`, `measurement`, `sleep_night`, `check_in`, `activity`, `coach_memory`, `coach_proposal`.
 
 A new field in an item needs a default value, so that older documents can still be read. A field is never renamed or given another meaning.
 

@@ -22,7 +22,7 @@ Nobody can recover the data without the code or a device that is signed in. This
 
 ## Not covered
 
-- Someone with an unlocked phone sees everything: there is no separate lock on the app yet.
+- Someone with an unlocked phone sees everything, unless the app lock is on (*Settings, App lock*). It asks for a fingerprint, face or phone code at the start and after a minute away, and hides the app in the overview of open apps. The phone does the check; the app never sees the fingerprint. Widgets and notifications stay visible.
 - The database on the phone is not encrypted by the app. It relies on the encryption of iOS and Android, which needs a screen lock. The app data is left out of iCloud and Google backups.
 - The unencrypted export is readable for everyone who gets the file. The app says so.
 - No outside party has tested the security.

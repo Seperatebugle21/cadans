@@ -8,6 +8,7 @@ import WidgetKit
 @Observable
 final class AppModel {
     let core: AppCore
+    let lock: AppLock
 
     /// Goes up after every change in the data. Reading it makes a view follow the data.
     private(set) var revision = 0
@@ -31,8 +32,9 @@ final class AppModel {
     nonisolated private static let languageKey = "language"
     nonisolated(unsafe) private static let defaults = UserDefaults.standard
 
-    init(core: AppCore) {
+    init(core: AppCore, lock: AppLock? = nil) {
         self.core = core
+        self.lock = lock ?? AppLock()
         language = Self.defaults.string(forKey: Self.languageKey) ?? ""
         theme = Self.defaults.string(forKey: "theme") ?? ""
         healthConnected = Self.defaults.bool(forKey: "healthConnected")
@@ -96,7 +98,11 @@ final class AppModel {
             #endif
             return platform(folder: dataFolder(), device: device).core()
         }.value
+        #if DEBUG
+        return await AppModel(core: core, lock: Sample.requestedLock())
+        #else
         return await AppModel(core: core)
+        #endif
     }
 
     nonisolated static func platform(folder: URL, device: String, catalog: URL = Bundle.main.resourceURL!, secrets: SecretStore = Keychain()) -> IosPlatform {

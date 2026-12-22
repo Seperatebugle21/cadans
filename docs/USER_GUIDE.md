@@ -25,6 +25,8 @@ The strokes show how long you moved each day of this week.
 - Tap a logged food to change the amount or remove it.
 - *All nutrients* shows vitamins and minerals. "Known for 3 of 5" means that two foods do not state the value, so the real amount may be higher.
 - Not in the list? Create the food yourself from the label.
+- **Planning ahead**: go to a coming day (up to two weeks) and add what you want to eat. It counts once you mark it as eaten that day.
+- **Shopping list**: adds up what your plans need, with recipes split into their ingredients. Share it with whoever does the shopping.
 
 ## Health
 
@@ -32,6 +34,10 @@ The strokes show how long you moved each day of this week.
 - **Check-in** takes ten seconds and also works without a watch.
 - **Connecting your watch**: *Settings, Health data*. The app reads from Apple Health or Health Connect, so your watch has to send its data there first.
 - Import again later with *Read new data* on the same screen.
+
+## Report
+
+*Health, Report* sums up a month, quarter, year or everything, next to the period before. A month that is still running is compared with the same days of the previous one. Share it as text, or save it as a spreadsheet with one row for each day.
 
 ## Coach
 

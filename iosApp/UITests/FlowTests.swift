@@ -51,6 +51,17 @@ class AppTestCase: XCTestCase {
 }
 
 final class FlowTests: AppTestCase {
+    func testTheLockCoversTheAppUntilTheOwnerProves() {
+        launch("-sample", "-locked")
+        see("Cadans is locked")
+        shoot("locked")
+        XCTAssertFalse(app.tabBars.buttons["Food"].isHittable)
+        tap("Unlock")
+        XCTAssertTrue(app.staticTexts["Cadans is locked"].waitForNonExistence(timeout: 5))
+        app.tabBars.buttons["Food"].tap()
+        see("Breakfast")
+    }
+
     func testFromTheFirstStartToAPlan() {
         launch("-fresh")
         see("in one rhythm")

@@ -3,7 +3,7 @@ import SwiftUI
 
 /// What was recorded over a month, a quarter, a year or everything, next to the period before.
 struct ReportScreen: View {
-    private struct Choice: Equatable {
+    private struct Choice: Hashable {
         var period = ReportPeriod.month
         var back = 0
     }

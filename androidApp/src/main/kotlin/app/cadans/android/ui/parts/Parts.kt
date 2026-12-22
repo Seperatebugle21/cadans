@@ -62,6 +62,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -215,12 +216,21 @@ fun Line(label: String, value: String, note: String? = null, onClick: (() -> Uni
             Glyph(icon, tint)
             Spacer(Modifier.width(12.dp))
         }
-        Column(Modifier.weight(1f)) {
-            Text(label, style = MaterialTheme.typography.bodyLarge)
-            if (note != null) Quiet(note)
+        val name = @Composable { modifier: Modifier ->
+            Column(modifier) {
+                Text(label, style = MaterialTheme.typography.bodyLarge)
+                if (note != null) Quiet(note)
+            }
         }
-        Spacer(Modifier.width(12.dp))
-        Text(value, style = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = "tnum"), textAlign = TextAlign.End)
+        val amount = @Composable { Text(value, style = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = "tnum"), textAlign = TextAlign.End) }
+        if (LocalDensity.current.fontScale > 1.3f) {
+            // With large text the value goes below the name when both do not fit, instead of breaking words.
+            FlowRow(Modifier.weight(1f), Arrangement.SpaceBetween) { name(Modifier.padding(end = 12.dp)); amount() }
+        } else {
+            name(Modifier.weight(1f))
+            Spacer(Modifier.width(12.dp))
+            amount()
+        }
     }
 }
 

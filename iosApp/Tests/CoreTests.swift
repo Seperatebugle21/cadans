@@ -43,6 +43,38 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(try AppModel.dataFolder().resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup, true)
     }
 
+    @MainActor
+    func testTheLockAsksOnlyAfterARealAbsence() async {
+        let defaults = UserDefaults(suiteName: UUID().uuidString)!
+        var hasCode = true
+        var isOwner = false
+        let lock = AppLock(defaults: defaults, hasCode: { hasCode }, prove: { _ in isOwner })
+        XCTAssertFalse(lock.locked)
+        await lock.turnOn("")
+        XCTAssertFalse(lock.on)
+        isOwner = true
+        await lock.turnOn("")
+        XCTAssertTrue(lock.on)
+        XCTAssertFalse(lock.returned(duringWorkout: false))
+
+        let start = ContinuousClock.now
+        lock.left(at: start)
+        XCTAssertFalse(lock.returned(duringWorkout: false, at: start + .seconds(59)))
+        lock.left(at: start)
+        XCTAssertFalse(lock.returned(duringWorkout: true, at: start + .seconds(600)))
+        lock.left(at: start)
+        XCTAssertTrue(lock.returned(duringWorkout: false, at: start + .seconds(60)))
+        isOwner = false
+        await lock.unlock("")
+        XCTAssertTrue(lock.locked)
+        XCTAssertTrue(AppLock(defaults: defaults, hasCode: { true }, prove: { _ in false }).locked)
+        // Without a code on the phone the app could never be opened again.
+        hasCode = false
+        lock.left(at: start)
+        XCTAssertFalse(lock.returned(duringWorkout: false, at: start + .seconds(600)))
+        XCTAssertFalse(lock.locked)
+    }
+
     func testDaysGoToSwiftAndBack() {
         for iso in ["2026-01-01", "2026-03-29", "2026-10-25", "2028-02-29", "2026-12-31"] {
             let day = Days.shared.parse(iso: iso)

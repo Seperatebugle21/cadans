@@ -3,6 +3,7 @@ package app.cadans.android
 import android.app.Application
 import android.content.Context
 import app.cadans.android.platform.AndroidPlatform
+import app.cadans.android.platform.AppLock
 import app.cadans.android.platform.Reminders
 import app.cadans.android.widget.Widgets
 import app.cadans.app.AppCore
@@ -21,6 +22,9 @@ class CadansApp : Application() {
 
     /** Opening the databases takes a moment on the first launch, when the food data is unpacked. */
     val core: Deferred<AppCore> by lazy { scope.async(Dispatchers.IO) { AppCore(AndroidPlatform(this@CadansApp)) } }
+
+    /** Belongs to the app and not to its screen, which is made again after every rotation. */
+    val lock by lazy { AppLock.of(this) }
 
     @OptIn(FlowPreview::class)
     override fun onCreate() {

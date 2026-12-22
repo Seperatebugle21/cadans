@@ -26,6 +26,12 @@ struct SettingsScreen: View {
                 } label: { Label(t[.appearance], systemImage: "circle.lefthalf.filled") }
             }
             Section {
+                Toggle(isOn: Binding { app.lock.on && app.lock.available } set: { on in
+                    if on { Task { await app.lock.turnOn(t[.appLock]) } } else { app.lock.on = false }
+                }) { Label(t[.appLock], systemImage: "lock") }
+                    .disabled(!app.lock.available)
+            } footer: { Text(t[app.lock.available ? .appLockBody : .appLockNoCode]) }
+            Section {
                 link(.account, .account, "icloud")
                 link(.backup, .backupTitle, "externaldrive")
                 link(.trash, .trash, "trash")

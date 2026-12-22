@@ -120,7 +120,7 @@ struct OnboardingFlow: View {
                     }
                 }
             }
-        case .body: Body(answers: $answers)
+        case .body: BodyQuestions(answers: $answers)
         case .import_:
             Intro(title: t[.importTitle], text: t[.importBody])
             Section { AppleHealthButton() }
@@ -202,7 +202,7 @@ private struct Birthday: View {
     }
 }
 
-private struct Body: View {
+private struct BodyQuestions: View {
     @Environment(AppModel.self) private var app
     @Binding var answers: OnboardingAnswers
     @State private var height = ""
