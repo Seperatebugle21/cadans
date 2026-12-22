@@ -26,6 +26,12 @@ final class PlatformTests: XCTestCase {
         XCTAssertEqual(result.awakeMinutes?.intValue, 15)
     }
 
+    func testTheSharedPlaceIsReadFromTheSignature() {
+        let list = "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>Entitlements</key><dict><key>com.apple.security.application-groups</key><array><string>group.app.cadans.AB12</string></array></dict></dict></plist>"
+        XCTAssertEqual(Snapshot.groups(inProfile: Data([0x30, 0x82, 0xFF]) + Data(list.utf8) + Data([0x00, 0xA0])), ["group.app.cadans.AB12"])
+        XCTAssertEqual(Snapshot.groups(inProfile: Data("nothing here".utf8)), [])
+    }
+
     func testTwoDevicesDoNotAddUp() throws {
         let nights = SleepNights.join([piece(.unspecified, from: -1, to: 7.5, device: "phone"), piece(.core, from: 0, to: 5, device: "watch"), piece(.deep, from: 5, to: 6, device: "watch")], core: CoreTests.core())
         XCTAssertEqual(nights.count, 1)

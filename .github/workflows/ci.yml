@@ -30,6 +30,16 @@ jobs:
         run: ./gradlew :shared:jvmTest
         env:
           CADANS_TEST_SERVER: http://localhost:54321
+      - name: The same without confirmation by e-mail
+        run: |
+          (cd backend && docker compose up -d --wait auth && docker compose restart gateway)
+          until curl -fs -o /dev/null http://localhost:54321/auth/v1/health; do sleep 1; done
+          ./gradlew :shared:jvmTest --tests '*withoutConfirmationByMail*'
+          CADANS_AUTOCONFIRM=false docker compose -f backend/compose.yml up -d auth
+          until curl -fs -o /dev/null http://localhost:54321/auth/v1/health; do sleep 1; done
+        env:
+          CADANS_TEST_SERVER: http://localhost:54321
+          CADANS_AUTOCONFIRM: "true"
       - name: Use the moderation page in a browser
         run: |
           npm install --no-save --no-audit --no-fund --silent --prefix "$RUNNER_TEMP/browser" playwright-core@1.63.0
@@ -241,6 +251,12 @@ jobs:
           tools/xcode.sh build -configuration Release -destination generic/platform=iOS CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} CADANS_CLOUD_URL="${{ vars.CADANS_CLOUD_URL }}" CADANS_CLOUD_KEY="${{ vars.CADANS_CLOUD_KEY }}"
           mkdir -p out/Payload
           cp -R iosApp/build/Build/Products/Release-iphoneos/Cadans.app out/Payload/
+          # No Apple signature, only the list of what the app may do. A signing tool reads it there: without it the
+          # widgets cannot see the data of the app and Apple Health stays closed.
+          APP=out/Payload/Cadans.app
+          codesign --force --sign - --entitlements iosApp/Widgets/CadansWidgets.entitlements "$APP/PlugIns/CadansWidgets.appex"
+          codesign --force --sign - --entitlements iosApp/App/Cadans.entitlements "$APP"
+          for part in "$APP" "$APP/PlugIns/CadansWidgets.appex"; do codesign -d --entitlements - --xml "$part" 2> /dev/null | grep -q "group.app.cadans" || { echo "$part has no app group"; exit 1; }; done
           cd out && zip -qry cadans-ios-unsigned.ipa Payload && ls -lh cadans-ios-unsigned.ipa
       - uses: actions/upload-artifact@v6
         with:

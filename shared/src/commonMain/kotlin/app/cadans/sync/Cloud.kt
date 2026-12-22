@@ -199,7 +199,8 @@ class Cloud(private val config: CloudConfig, engine: HttpClientEngine, private v
             http.request("${config.url}/$path") {
                 this.method = method
                 header("apikey", config.publicKey)
-                header("Authorization", "Bearer ${token ?: config.publicKey}")
+                // The public keys that Supabase gives out now are not tokens, so only a signed-in person sends one.
+                if (token != null) header("Authorization", "Bearer $token")
                 if (payload != null) attach(payload)
             }
         } catch (e: Exception) {

@@ -71,24 +71,33 @@ The IPA from GitHub is **not signed** and cannot be installed as it is. Your opt
 2. Sign the IPA with a sideloading tool and your own Apple ID.
 3. Join the Apple Developer Program. That is needed for TestFlight and the App Store, and costs money.
 
-With a free Apple ID, HealthKit and the group that the widgets share with the app may not be available. The app then keeps working; the widgets ask you to open the app.
+The IPA carries a list of what the app may do: read Apple Health, and share data with its widgets. Let your tool keep these (often called *entitlements* or *app groups*). When it leaves them out the app keeps working, but the widgets keep asking you to open the app.
 
-## Turning on accounts and sync
+## Turning on accounts, sync, friends and challenges
 
-This needs your own Supabase project. The free plan is enough to start.
+This needs your own Supabase project. The free plan is enough to start, and there is no server to look after.
 
-1. Create a project at [supabase.com](https://supabase.com) and choose a region in the EU.
-2. Run `backend/migrations/0001_sync.sql` and then `backend/migrations/0002_social.sql` in the SQL editor, each once.
-3. Under *Authentication*: keep e-mail confirmation on and set the minimum password length to 10.
-4. Under *Authentication, Emails*: replace the templates *Confirm signup* and *Reset password* with `backend/emails/confirmation.html` and `backend/emails/recovery.html`. The app asks for the code in these e-mails; the standard templates only contain a link and would not work.
-5. Add these under *Settings, Secrets and variables, Actions, Variables* on GitHub:
+1. Create a project at [supabase.com](https://supabase.com). Choose Frankfurt or another region in the EU, let it make a strong database password, and keep the *Data API* on.
+2. Open the *SQL Editor*. Paste all of [`0001_sync.sql`](../backend/migrations/0001_sync.sql) and run it. Then do the same with [`0002_social.sql`](../backend/migrations/0002_social.sql). Each may run only once.
+3. Under *Authentication, Sign In / Providers, Email*: turn **Confirm email** off, and set the minimum password length to 10.
+4. Copy the project URL and the **publishable** key (`sb_publishable_…`) from *Connect* or *Settings, API Keys*.
+5. On GitHub, add these under *Settings, Secrets and variables, Actions, **Variables***:
 
 | Variable | Value |
 | --- | --- |
 | `CADANS_CLOUD_URL` | `https://your-project.supabase.co` |
-| `CADANS_CLOUD_KEY` | The publishable (anon) key. Never the service role key. |
+| `CADANS_CLOUD_KEY` | The publishable key. Never the secret or `service_role` key. |
 
-The next build has accounts. Without these variables the app says that sync is not set up and works on the device only.
+The next build has accounts, friends and challenges. Without these variables the app hides them and works on the device only.
+
+### Later: e-mail
+
+Step 3 turns confirmation off because Supabase's own mail service only writes to members of your team, and new free projects cannot change its texts. What that means until you connect a mail service:
+
+- a forgotten password cannot be replaced;
+- somebody can make an account with an address that is not theirs.
+
+So connect one before you let in people you do not know. Under *Authentication, Emails, SMTP Settings*, fill in the details of a provider. Then replace the templates *Confirm signup* and *Reset password* with [`confirmation.html`](../backend/emails/confirmation.html) and [`recovery.html`](../backend/emails/recovery.html), and turn **Confirm email** on again. The app asks for the code in these e-mails; the standard templates only contain a link and would not work.
 
 ### Moderating
 
@@ -100,7 +109,7 @@ Friends and challenges come together with accounts. Somebody has to read the rep
 
 The page shows open reports, objections and feedback. Look regularly, because nobody gets a message about a new one.
 
-Before many people use it: connect an e-mail provider, because Supabase's own mail service is only meant for testing, and read the list at the end of `PRIVACY.md`.
+Before many people use it: connect a mail service, see above, and read the list at the end of `PRIVACY.md`.
 
 ## Before a store release
 

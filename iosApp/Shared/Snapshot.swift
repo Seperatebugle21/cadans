@@ -30,7 +30,23 @@ struct Snapshot: Codable, Equatable {
     var food: Food
     var training: Training
 
-    static let group = "group.app.cadans"
+    /// The place that the app and its widgets share. A tool that signs the app with somebody's own Apple ID gives it
+    /// another name, because the name has to be unique at Apple. The signature that comes with the app says which.
+    static let group: String = {
+        let own = "group.app.cadans"
+        let signed = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision").flatMap { try? Data(contentsOf: $0) }.map(groups(inProfile:)) ?? []
+        let named = signed.sorted { ($0.contains(own) ? 0 : 1, $0) < ($1.contains(own) ? 0 : 1, $1) }
+        return ([own] + named).first { FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: $0) != nil } ?? own
+    }()
+
+    /// The shared groups in a provisioning profile: a property list inside a signed file.
+    static func groups(inProfile data: Data) -> [String] {
+        guard let start = data.range(of: Data("<?xml".utf8)), let end = data.range(of: Data("</plist>".utf8), in: start.lowerBound..<data.endIndex),
+              let list = try? PropertyListSerialization.propertyList(from: data[start.lowerBound..<end.upperBound], format: nil) as? [String: Any],
+              let rights = list["Entitlements"] as? [String: Any] else { return [] }
+        return rights["com.apple.security.application-groups"] as? [String] ?? []
+    }
+
     private static var url: URL? {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)?.appendingPathComponent("widgets.json")
     }

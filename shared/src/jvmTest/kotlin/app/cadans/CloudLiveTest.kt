@@ -107,6 +107,20 @@ class CloudLiveTest {
         assertEquals(81.25, b.profiles.latestWeight())
     }
 
+    /** The simplest server has no mail service of its own. Start the backend with CADANS_AUTOCONFIRM=true for this one. */
+    @Test
+    fun withoutConfirmationByMailAnAccountIsReadyAtOnce(): Unit = runBlocking {
+        Assume.assumeTrue("The server sends confirmations", System.getenv("CADANS_AUTOCONFIRM") == "true")
+        val a = device()
+        val step = assertIs<AccountStep.SaveRecoveryCode>(a.me.signUp(email, password))
+        a.health.add(Metric.Weight, 81.25, now.today())
+        a.me.sync()
+        val b = secondDevice(step.code)
+        b.me.sync()
+        assertEquals(81.25, b.profiles.latestWeight())
+        assertEquals(CloudProblem.EmailTaken, assertFailsWith<CloudException> { device().me.signUp(email, password) }.problem)
+    }
+
     @Test
     fun problemsAreReportedByName() = runBlocking {
         newAccount()
