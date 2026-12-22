@@ -6,11 +6,14 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import app.cadans.android.ui.CadansTheme
 import app.cadans.android.ui.LocalTexts
@@ -18,11 +21,16 @@ import app.cadans.android.ui.Route
 import app.cadans.android.ui.training.CountDialog
 import app.cadans.android.ui.training.See
 import app.cadans.coach.Coach
+import app.cadans.model.Muscle
 import app.cadans.text.T
 import app.cadans.training.BodyPoint
 import app.cadans.training.BodySide
 import app.cadans.training.CountedJoint
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.minus
 import org.junit.Test
+import org.robolectric.shadows.ShadowSystemClock
+import java.time.Duration
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -65,6 +73,99 @@ class TrainingFlowTest : AppTest() {
         assertEquals(before + 1, app.core.training.history().size)
         assertEquals(1, app.core.training.history().first().workingSets)
         assertNull(app.core.training.history().first().effort, "Nobody said how hard it was")
+    }
+
+    @Test
+    fun aPlankCountsInSecondsWithATimer() {
+        val app = Harness().apply { fill() }
+        val t = app.core.texts()
+        val plank = app.core.training.exercise("plank")!!
+        val routine = app.core.training.newRoutine("Core").copy(exercises = listOf(app.core.training.planned(plank)))
+        app.core.training.start(routine, "Core")
+        app.show(Route.ActiveWorkout)
+        val seconds = hasContentDescription("${t[T.Seconds]}, ${t.with(T.SetLabel, 1)}") and hasSetTextAction()
+        ui.onNode(seconds).assertIsDisplayed()
+        assertEquals(0, ui.onAllNodes(hasContentDescription("${t[T.Reps]}, ${t.with(T.SetLabel, 1)}")).fetchSemanticsNodes().size)
+        shoot("workout-plank")
+
+        fun pass(ms: Long) {
+            ShadowSystemClock.advanceBy(Duration.ofMillis(ms))
+            ui.mainClock.advanceTimeBy(200)
+        }
+        tap(t[T.HoldTimer])
+        ui.onNodeWithText(t[T.HoldReady]).assertIsDisplayed()
+        ui.onNodeWithText(t[T.HoldStop]).assertIsNotEnabled()
+        pass(5_000 + 33_400)
+        ui.onNodeWithText("33").assertIsDisplayed()
+        shoot("hold-timer")
+        tap(t[T.HoldStop])
+        ui.onNodeWithText(t[T.HoldStop]).assertDoesNotExist()
+        assertEquals(33, app.core.training.activeWorkout()!!.exercises.single().sets.first().seconds)
+
+        // The same exercise in repetitions, for whoever wants that today.
+        tapIcon("${t[T.More]}: ${plank.name}")
+        tap(t[T.CountInReps])
+        ui.onNode(hasContentDescription("${t[T.Reps]}, ${t.with(T.SetLabel, 1)}") and hasSetTextAction()).assertIsDisplayed()
+        assertTrue(app.core.training.activeWorkout()!!.exercises.single().sets.all { it.seconds == null && it.reps == 10 })
+    }
+
+    @Test
+    fun anExerciseInARoutineCanSwitchToSeconds() {
+        val app = Harness().apply { fill() }
+        val t = app.core.texts()
+        val pushUps = app.core.training.exercise("pushups")!!
+        val routine = app.core.training.newRoutine("Morning").copy(exercises = listOf(app.core.training.planned(pushUps)))
+        app.core.training.saveRoutine(routine)
+        app.show(Route.RoutineEditor(routine.id))
+        reach(hasText(t[T.RepsFrom]))
+        tap(t[T.Seconds])
+        see(t[T.SecondsFrom])
+        shoot("routine-seconds")
+        tap(t[T.Save])
+        val saved = app.core.training.routine(routine.id)!!.exercises.single()
+        assertEquals(true, saved.timed)
+        assertEquals("3 × 20–40 s", t.plan(saved))
+    }
+
+    @Test
+    fun anOwnExerciseIsMadeInSeconds() {
+        val app = Harness().apply { fill() }.show(Route.Exercises)
+        val t = app.core.texts()
+        tapIcon(t[T.NewExercise])
+        type(t[T.NameLabel], "Bear hold")
+        tap(t.of(Muscle.Abs))
+        ui.onAllNodes(hasScrollToNodeAction()).onLast().performScrollToNode(hasText(t[T.Seconds]))
+        tap(t[T.Seconds])
+        shoot("exercise-new")
+        tap(t[T.Save])
+        val made = app.core.training.findExercises("bear hold", null, null).single()
+        assertTrue(made.timed && made.custom)
+    }
+
+    @Test
+    fun ownPushUpsForAChallengeStandInTheTraining() {
+        val app = Harness(social = true).apply { fill() }
+        val t = app.core.texts()
+        val work = app.core.training.challengeWork(app.now.today().minus(30, DateTimeUnit.DAY), app.now.today())
+        val me = app.core.social!!.state.value!!.me!!.id
+        val mine = app.core.social!!.state.value!!.challenges.filter { it.joined }.flatMap { c -> c.people.filter { it.id == me }.flatMap { p -> p.scores.map { "${c.id}:${it.day}" to it.extra } } }.toMap()
+        assertTrue(work.isNotEmpty() && work.all { mine[it.id] == it.reps }, "Only what this person did")
+        app.show(Route.Training)
+        reach(hasText(t.done(work.first())))
+        shoot("training-diary")
+    }
+
+    @Test
+    fun aWorkoutShowsWhatElseWasDoneThatDay() {
+        val app = Harness(social = true).apply { fill() }
+        val t = app.core.texts()
+        val today = app.now.today()
+        val days = app.core.training.challengeWork(today.minus(30, DateTimeUnit.DAY), today).groupBy { it.day }
+        val workout = app.core.training.history().first { app.now.dayOf(it.startedAtMs) in days }
+        app.show(Route.WorkoutDetail(workout.id))
+        reach(hasText(t.done(days.getValue(app.now.dayOf(workout.startedAtMs)).first())))
+        ui.onNodeWithText(t[T.AlsoThatDay]).assertExists()
+        shoot("workout-detail-challenge")
     }
 
     @Test

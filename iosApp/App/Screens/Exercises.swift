@@ -111,6 +111,7 @@ private struct NewExercise: View {
     @State private var equipment: Equipment? = .bodyweight
     @State private var primary: Set<Muscle> = []
     @State private var compound = false
+    @State private var timed = false
 
     init(name: String, onCreated: @escaping (Exercise) -> Void) {
         _name = State(initialValue: name)
@@ -128,15 +129,27 @@ private struct NewExercise: View {
                 Part(t[.equipmentLabel]) {
                     Choices(items: Equipment.entries, isOn: { equipment == $0 }, name: { t.name(value: $0) }) { equipment = $0 }
                 }
+                Part(t[.countIn]) { CountIn(timed: timed) { timed = $0 } }
                 Toggle(t[.compoundLabel], isOn: $compound)
             }
         }
     }
 
     private func save() {
-        let made = app.core.training.createExercise(name: name.trimmed, equipment: equipment, primary: Muscle.entries.filter(primary.contains), secondary: [], compound: compound)
+        let made = app.core.training.createExercise(name: name.trimmed, equipment: equipment, primary: Muscle.entries.filter(primary.contains), secondary: [], compound: compound, timed: timed)
         dismiss()
         onCreated(made)
+    }
+}
+
+/// Repetitions or seconds.
+struct CountIn: View {
+    @Environment(AppModel.self) private var app
+    let timed: Bool
+    let pick: (Bool) -> Void
+
+    var body: some View {
+        Segments(items: [false, true], selected: timed, name: { app.t[$0 ? .seconds : .repsLong] }) { if $0 != timed { pick($0) } }
     }
 }
 
@@ -171,6 +184,7 @@ struct ExerciseScreen: View {
                 Line(label: t[.mainMuscles], value: exercise.primary.map { t.name(value: $0) }.joined(separator: ", "))
                 if !exercise.secondary.isEmpty { Line(label: t[.alsoWorks], value: exercise.secondary.map { t.name(value: $0) }.joined(separator: ", ")) }
                 if let equipment = exercise.equipment { Line(label: t[.equipmentLabel], value: t.name(value: equipment)) }
+                if exercise.custom { Block(title: t[.countIn]) { CountIn(timed: exercise.timed) { app.core.training.count(own: exercise, timed: $0) } } }
                 if !data.alternatives.isEmpty {
                     Heading(title: t[.alternatives])
                     Rows(data.alternatives, id: \.id) { other in
@@ -193,13 +207,17 @@ struct ExerciseScreen: View {
     private func progress(_ points: [ProgressPoint]) -> some View {
         let t = app.t
         let ofMax = points.contains { $0.estimatedMaxKg != nil }
-        let ofReps = !ofMax && points.contains { $0.topReps != nil }
-        if ofMax || ofReps {
-            Block(title: t[ofMax ? .recordEstimatedMax : .recordMostReps]) {
+        let ofTime = !ofMax && points.last?.topSeconds != nil
+        let ofReps = !ofMax && !ofTime && points.contains { $0.topReps != nil }
+        if ofMax || ofReps || ofTime {
+            Block(title: t[ofMax ? .recordEstimatedMax : ofTime ? .recordLongestHold : .recordMostReps]) {
                 SeriesChart(
                     title: t[.progress],
-                    points: points.map { Point(x: Double($0.day.toEpochDays()), label: t.date(day: $0.day), value: ofMax ? $0.estimatedMaxKg?.doubleValue : $0.topReps?.doubleValue) }.filter { $0.value != nil },
-                    format: { ofMax ? t.kg(value: $0) : t.with(key: .repsCount, first: t.number(value: $0, decimals: 0)) }
+                    points: points.map { point in
+                        let value = ofMax ? point.estimatedMaxKg?.doubleValue : ofTime ? point.topSeconds?.doubleValue : point.topReps?.doubleValue
+                        return Point(x: Double(point.day.toEpochDays()), label: t.date(day: point.day), value: value)
+                    }.filter { $0.value != nil },
+                    format: { ofMax ? t.kg(value: $0) : ofTime ? t.held(seconds: Int32($0.rounded())) : t.with(key: .repsCount, first: t.number(value: $0, decimals: 0)) }
                 )
                 if ofMax { Quiet(t[.estimatedMaxNote]) }
             }

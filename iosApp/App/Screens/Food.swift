@@ -209,7 +209,7 @@ struct FoodDayScreen: View {
             .transition(still ? .opacity : .move(edge: .bottom).combined(with: .opacity))
             .task(id: log.id) {
                 AccessibilityNotification.Announcement("\(log.food.name): \(app.t[.deleted])").post()
-                try? await Task.sleep(for: .seconds(6))
+                try? await Task.sleep(for: .seconds(8))
                 if !Task.isCancelled { withAnimation(.settle) { deleted = nil } }
             }
         }

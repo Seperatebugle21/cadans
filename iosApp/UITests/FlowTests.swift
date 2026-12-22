@@ -82,6 +82,13 @@ class AppTestCase: XCTestCase {
         XCTAssertTrue(found.waitForExistence(timeout: 10), "Not on screen: \(text)", file: file, line: line)
     }
 
+    /// Goes down until the text exists. A long page only makes what is almost on the screen.
+    func find(_ text: String, file: StaticString = #filePath, line: UInt = #line) {
+        let found = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+        for _ in 0..<10 where !found.waitForExistence(timeout: 1) || !found.isHittable { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(found.exists, "Not on the page: \(text)", file: file, line: line)
+    }
+
     /// Waits, because the old screen may still be there for a moment.
     func isOff(_ name: String) -> Bool {
         let off = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == false"), object: button(name))
@@ -208,7 +215,7 @@ final class FlowTests: AppTestCase {
         XCTAssertTrue(logged.waitForExistence(timeout: 10) || scroll(to: logged))
         tap(logged)
         tap("Delete")
-        XCTAssertTrue(logged.waitForNonExistence(timeout: 5))
+        // The way back does not stay for long, so first take it and then look.
         tap("Undo")
         XCTAssertTrue(logged.waitForExistence(timeout: 5) || scroll(to: logged))
     }
@@ -223,6 +230,95 @@ final class FlowTests: AppTestCase {
         XCTAssertTrue(app.textFields["search"].waitForNonExistence(timeout: 5))
         let logged = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Chicken with rice'")).firstMatch
         XCTAssertTrue(logged.waitForExistence(timeout: 5) || scroll(to: logged))
+    }
+
+    func testAPlankCountsInSeconds() {
+        launch("-sample")
+        open("training")
+        tap("Empty workout")
+        allowNotifications()
+        tap("Add exercise")
+        let search = app.textFields["search"].firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 10))
+        type("plank", into: search)
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Plank'")).firstMatch)
+        let seconds = app.textFields["Seconds, Set 1"].firstMatch
+        XCTAssertTrue(seconds.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.textFields["Reps, Set 1"].exists)
+        shoot("workout-plank")
+        tap("Start the timer")
+        see("Get ready")
+        let stop = button("Stop")
+        XCTAssertTrue(stop.waitForExistence(timeout: 5))
+        sleep(9)
+        shoot("hold-timer")
+        tap(stop)
+        XCTAssertTrue(seconds.waitForExistence(timeout: 5))
+        XCTAssertTrue((2...60).contains(Int(seconds.value as? String ?? "") ?? 0), "The timer fills in the set: \(seconds.value ?? "nothing")")
+        shoot("workout-plank-held")
+        // The same exercise in repetitions, for whoever wants that today.
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "More: ")).firstMatch)
+        tap("Count in reps")
+        XCTAssertTrue(app.textFields["Reps, Set 1"].firstMatch.waitForExistence(timeout: 5))
+    }
+
+    func testAnOwnExerciseIsMadeInSeconds() {
+        launch("-sample")
+        open("training")
+        tap("Exercises")
+        tap("New exercise")
+        let name = app.textFields["Name"].firstMatch
+        XCTAssertTrue(name.waitForExistence(timeout: 10))
+        type("Bear hold", into: name)
+        name.typeText("\n")
+        tap("Abs")
+        tap("Seconds")
+        shoot("exercise-new")
+        tap("Save")
+        see("Bear hold")
+    }
+
+    /// The simulator has the Health app too, so this writes a real workout there.
+    func testAWorkoutAlsoStandsInAppleHealth() {
+        launch("-sample", "-training")
+        tap("Settings")
+        tap("Health data")
+        tap("Connect Apple Health")
+        allowHealth()
+        XCTAssertTrue(app.switches["My workouts in Fitness too"].firstMatch.waitForExistence(timeout: 30) || scroll(to: app.switches["My workouts in Fitness too"].firstMatch))
+        shoot("health-data")
+        app.terminate()
+        // The choice and the permission stay, like on a phone.
+        launch("-sample", "-training", "-keepsHealth")
+        tap("Resume workout")
+        allowNotifications()
+        sleep(3)
+        shoot("workout-live")
+        tap("Done")
+        tap("Finish workout")
+        see("Workout done")
+        find("Also kept in Apple Health")
+        shoot("workout-kept")
+    }
+
+    /// The page on which the system asks what the app may see. It has had several places in the tree.
+    private func allowHealth() {
+        let places = [app!, XCUIApplication(bundleIdentifier: "com.apple.HealthPrivacyService")]
+        func found(_ id: String) -> XCUIElement? {
+            for _ in 0..<20 {
+                for place in places {
+                    let one = place.descendants(matching: .any)[id].firstMatch
+                    if one.exists { return one }
+                }
+                sleep(1)
+            }
+            return nil
+        }
+        guard let all = found("UIA.Health.AllCategoryButton") else { return XCTFail("The page of Health did not come") }
+        shoot("health-asks")
+        all.tap()
+        sleep(1)
+        found("UIA.Health.Allow.Button")?.tap()
     }
 
     func testTheScannerWorksWithoutACamera() {

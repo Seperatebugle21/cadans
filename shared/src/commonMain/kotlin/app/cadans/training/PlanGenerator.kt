@@ -89,6 +89,7 @@ class PlanGenerator(private val library: List<Pair<Exercise, Int>>, private val 
         return { id, e, position ->
             val core = e.movement == Core
             val reps = when {
+                e.timed -> Holds.range(e.seconds)
                 core -> RepRange(8, 15)
                 heavy && position < 2 && e.compound -> RepRange(3, 6)
                 e.compound && position < 3 -> RepRange(6, 10)
@@ -101,11 +102,11 @@ class PlanGenerator(private val library: List<Pair<Exercise, Int>>, private val 
                 else -> 3
             }
             val rest = when {
-                reps.high <= 6 -> 180
+                !e.timed && reps.high <= 6 -> 180
                 e.compound -> 120
                 else -> 75
             }
-            RoutineExercise(id, e.id, e.name, sets, reps, rest)
+            RoutineExercise(id, e.id, e.name, sets, reps, rest, timed = e.timed)
         }
     }
 

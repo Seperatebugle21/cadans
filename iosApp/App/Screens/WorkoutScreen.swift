@@ -287,7 +287,7 @@ private struct NowPanel: View {
         let t = app.t
         let steps = WorkoutSteps.shared
         let mark = steps.marks(sets: entry.sets)[entry.sets.firstIndex { $0.id == open.id } ?? 0]
-        let ready = steps.canCheck(set: open, counting: steps.counting(exercise: known?.exercise, sets: entry.sets + (known?.before ?? [])))
+        let ready = steps.canCheck(set: open, counting: steps.counting(exercise: known?.exercise, entry: entry, before: known?.before ?? []))
         return SlideToFinish(label: t.with(key: ready ? .slideToFinish : .fillInFirst, first: mark), detail: ready ? t.set(entry: open) : nil, enabled: ready) { onSet(open) }
     }
 
@@ -397,15 +397,16 @@ private struct ExercisePage: View {
 
     @State private var swapping = false
     @State private var watching = false
+    @State private var holding = false
     @State private var editing: String?
 
     var body: some View {
         let t = app.t
         let steps = WorkoutSteps.shared
         let before = known?.before ?? []
-        let counting = steps.counting(exercise: known?.exercise, sets: entry.sets + before)
+        let counting = steps.counting(exercise: known?.exercise, entry: entry, before: before)
         let marks = steps.marks(sets: entry.sets)
-        let joint = counting != .time && CountSheet.available ? CountedJoint.companion.of(exercise: known?.exercise) : nil
+        let joint = !counting.timed && CountSheet.available ? CountedJoint.companion.of(exercise: known?.exercise) : nil
         let open = entry.sets.first { !$0.done }
         ScrollViewReader { scroll in
             ScrollView {
@@ -414,6 +415,11 @@ private struct ExercisePage: View {
                         Text([place, entry.group == nil ? nil : t[.superset]].compactMap { $0 }.joined(separator: " · ")).look(.name).frame(maxWidth: .infinity, alignment: .leading)
                         MoreMenu(label: "\(t[.more]): \(entry.name)") {
                             if joint != nil, open != nil { Button(t[.countWithCamera], systemImage: "figure.strengthtraining.traditional") { watching = true } }
+                            if steps.canSwitch(entry: entry) {
+                                Button(t[counting.timed ? .countInReps : .countInSeconds], systemImage: counting.timed ? "number" : "timer") {
+                                    onChange(app.core.training.counted(entry: entry, timed: !counting.timed))
+                                }
+                            }
                             Button(t[.swapExercise], systemImage: "arrow.triangle.2.circlepath") { swapping = true }
                             if steps.warmupTarget(entry: entry) != nil {
                                 Button(t[.addWarmup], systemImage: "flame") { onChange(app.core.training.withWarmup(entry: entry)) }
@@ -430,7 +436,10 @@ private struct ExercisePage: View {
                         }
                         .id(set.id)
                     }
-                    Button(t[.addSet]) { onChange(entry.with(sets: entry.sets + [app.core.training.doNewSet(after: entry.sets.last)])) }.soft()
+                    Flow(spacing: 8) {
+                        if counting.timed, open != nil { Button(t[.holdTimer], systemImage: "timer") { holding = true }.soft() }
+                        Button(t[.addSet]) { onChange(entry.with(sets: entry.sets + [app.core.training.doNewSet(after: entry.sets.last)])) }.soft()
+                    }
                 }
                 .animation(.settle, value: entry.sets.map(\.id))
                 .padding(.horizontal, pageEdge).padding(.bottom, 24)
@@ -444,6 +453,14 @@ private struct ExercisePage: View {
                 CountSheet(name: entry.name, joint: joint) { reps in
                     watching = false
                     change(open.with(reps: .some(reps)))
+                }
+            }
+        }
+        .fullScreenCover(isPresented: $holding) {
+            if let open {
+                HoldSheet(name: entry.name, goal: open.seconds?.intValue) { seconds in
+                    holding = false
+                    change(open.with(seconds: .some(seconds)))
                 }
             }
         }
@@ -494,13 +511,13 @@ private struct SetRow: View {
             .accessibilityLabel("\(t[.setKindLabel]): \(t.name(value: set.kind)), \(name)")
             VStack(spacing: 0) {
                 HStack(spacing: 4) {
-                    if counting == .weightandreps {
+                    if counting.weighed {
                         Cell(label: "\(t[.weightKg]), \(name)", value: set.weightKg.map { t.number(value: $0.doubleValue, decimals: 2) } ?? "", unit: "kg", decimals: true, onTyping: onTyping) {
                             onChange(set.with(weightKg: .some(t.parse(text: $0)?.doubleValue)))
                         }
                         Text(verbatim: "×").look(.title).accessibilityHidden(true)
                     }
-                    if counting == .time {
+                    if counting.timed {
                         Cell(label: "\(t[.seconds]), \(name)", value: set.seconds.map { "\($0)" } ?? "", unit: "s", onTyping: onTyping) { onChange(set.with(seconds: .some(Int($0)))) }
                     } else {
                         Cell(label: "\(t[.reps]), \(name)", value: set.reps.map { "\($0)" } ?? "", onTyping: onTyping) { onChange(set.with(reps: .some(Int($0)))) }

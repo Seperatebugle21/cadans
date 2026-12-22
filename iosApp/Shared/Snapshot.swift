@@ -30,37 +30,22 @@ struct Snapshot: Codable, Equatable {
     var food: Food
     var training: Training
 
-    /// The place that the app and its widgets share. A tool that signs the app with somebody's own Apple ID gives it
-    /// another name, because the name has to be unique at Apple. The signature that comes with the app says which.
-    static let group: String = {
-        let own = "group.app.cadans"
-        let signed = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision").flatMap { try? Data(contentsOf: $0) }.map(groups(inProfile:)) ?? []
-        let named = signed.sorted { ($0.contains(own) ? 0 : 1, $0) < ($1.contains(own) ? 0 : 1, $1) }
-        return ([own] + named).first { FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: $0) != nil } ?? own
-    }()
-
-    /// The shared groups in a provisioning profile: a property list inside a signed file.
-    static func groups(inProfile data: Data) -> [String] {
-        guard let start = data.range(of: Data("<?xml".utf8)), let end = data.range(of: Data("</plist>".utf8), in: start.lowerBound..<data.endIndex),
-              let list = try? PropertyListSerialization.propertyList(from: data[start.lowerBound..<end.upperBound], format: nil) as? [String: Any],
-              let rights = list["Entitlements"] as? [String: Any] else { return [] }
-        return rights["com.apple.security.application-groups"] as? [String] ?? []
-    }
-
-    private static var url: URL? {
-        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)?.appendingPathComponent("widgets.json")
-    }
-
     static func read() -> Snapshot? {
-        guard let url, let data = try? Data(contentsOf: url) else { return nil }
-        return try? JSONDecoder().decode(Snapshot.self, from: data)
+        SharedPlace.read().compactMap { try? JSONDecoder().decode(Kept.self, from: $0) }.max { $0.at < $1.at }?.snapshot
     }
 
-    /// Returns false when nothing changed or when the app was signed without its app group.
+    /// Returns false when nothing changed or when the app was signed without anything to share.
     static func write(_ snapshot: Snapshot?) -> Bool {
-        guard let url, snapshot != read() else { return false }
-        guard let snapshot else { return (try? FileManager.default.removeItem(at: url)) != nil }
-        guard let data = try? JSONEncoder().encode(snapshot) else { return false }
-        return (try? data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])) != nil
+        let there = SharedPlace.read().compactMap { try? JSONDecoder().decode(Kept.self, from: $0) }
+        guard let snapshot else { return SharedPlace.write(nil) && !there.isEmpty }
+        guard there.count < SharedPlace.count || there.contains(where: { $0.snapshot != snapshot }) else { return false }
+        guard let data = try? JSONEncoder().encode(Kept(at: .now, snapshot: snapshot)) else { return false }
+        return SharedPlace.write(data)
+    }
+
+    /// With the moment, because one of the places can be left over from an earlier signature.
+    private struct Kept: Codable {
+        var at: Date
+        var snapshot: Snapshot
     }
 }

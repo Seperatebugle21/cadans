@@ -52,7 +52,7 @@ private struct Backdrop: View {
 private struct OpenApp: View {
     let ink: Color
     var body: some View {
-        Text("WidgetEmpty").look(.label).foregroundStyle(ink).multilineTextAlignment(.leading).minimumScaleFactor(0.7).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        Text(SharedPlace.folders.isEmpty ? "WidgetNoShare" : "WidgetEmpty").look(.label).foregroundStyle(ink).multilineTextAlignment(.leading).minimumScaleFactor(0.7).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 }
 

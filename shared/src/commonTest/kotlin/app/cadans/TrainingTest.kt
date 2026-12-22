@@ -9,6 +9,7 @@ import app.cadans.model.SetKind
 import app.cadans.model.Workout
 import app.cadans.model.WorkoutExercise
 import app.cadans.store.Days
+import app.cadans.training.Holds
 import app.cadans.training.ProgressStep
 import app.cadans.training.Progression
 import app.cadans.training.RecordKind
@@ -112,7 +113,7 @@ class TrainingTest {
         val next = Progression.next(plan, history, lowerBody = true)
         assertEquals(ProgressStep.AddWeight, next.step)
         assertEquals(105.0, next.weightKg)
-        assertEquals(6, next.reps)
+        assertEquals(6, next.count)
         assertEquals(102.5, Progression.next(plan, history, lowerBody = false).weightKg)
     }
 
@@ -130,6 +131,28 @@ class TrainingTest {
         val next = Progression.next(plan, listOf(bad, worse), lowerBody = true)
         assertEquals(ProgressStep.Reduce, next.step)
         assertEquals(90.0, next.weightKg)
+    }
+
+    @Test
+    fun whatIsHeldGetsFiveSecondsMoreEachTime() {
+        val plank = RoutineExercise("r", "plank", "Plank", sets = 2, reps = Holds.range(40), timed = true)
+        fun held(vararg seconds: Int) = listOf(session(1, "plank", *seconds.map { SetEntry("$it", seconds = it, done = true) }.toTypedArray()))
+        fun next(vararg seconds: Int) = Progression.next(plank, held(*seconds), lowerBody = false)
+        assertEquals(RepRange(20, 40), plank.reps)
+        assertEquals(20, Progression.next(plank, emptyList(), lowerBody = false).count)
+        assertEquals(25, next(20, 20).count)
+        assertEquals(30, next(32, 27).count)
+        assertEquals(45, next(40, 40).count)
+        assertEquals(ProgressStep.Repeat, next(12, 10).step)
+        // Repetitions from before say nothing about seconds.
+        assertEquals(ProgressStep.Start, Progression.next(plank, listOf(session(1, "plank", SetEntry("a", reps = 12, done = true))), lowerBody = false).step)
+    }
+
+    @Test
+    fun aLongerHoldIsARecordOnlyWithoutAWeight() {
+        fun held(day: Int, seconds: Int, kg: Double? = null) = session(day, "plank", SetEntry("$day", weightKg = kg, seconds = seconds, done = true))
+        assertEquals(listOf(RecordKind.LongestHold to 50.0), Strength.records(held(2, 50), listOf(held(1, 40))).map { it.kind to it.value })
+        assertEquals(listOf(RecordKind.HeaviestWeight to 10.0), Strength.records(held(2, 50, 10.0), listOf(held(1, 60, 5.0))).map { it.kind to it.value })
     }
 
     @Test

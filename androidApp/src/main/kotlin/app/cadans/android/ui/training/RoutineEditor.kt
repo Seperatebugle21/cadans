@@ -154,21 +154,25 @@ private fun DayChoice(short: String, name: String, on: Boolean, enabled: Boolean
 
 @Composable
 private fun EditRow(e: RoutineExercise, first: Boolean, last: Boolean, linked: Boolean, onChange: (RoutineExercise?) -> Unit, onMove: (Int) -> Unit, onLink: (Boolean) -> Unit) {
+    val core = LocalCore.current
     val t = LocalTexts.current
     var menu by remember { mutableStateOf(false) }
     // The fields keep what was typed, also while it is not a valid number yet.
     var sets by remember(e.id) { mutableStateOf("${e.sets}") }
-    var low by remember(e.id) { mutableStateOf("${e.reps.low}") }
-    var high by remember(e.id) { mutableStateOf("${e.reps.high}") }
+    val timed = e.timed == true
+    var low by remember(e.id, timed) { mutableStateOf("${e.reps.low}") }
+    var high by remember(e.id, timed) { mutableStateOf("${e.reps.high}") }
     var rest by remember(e.id) { mutableStateOf("${e.restSeconds}") }
 
+    val most = if (timed) 3600 else 100
+
     fun apply() {
-        val from = low.toIntOrNull()?.takeIf { it in 1..100 } ?: return
-        val to = high.toIntOrNull()?.takeIf { it in from..100 } ?: return
+        val from = low.toIntOrNull()?.takeIf { it in 1..most } ?: return
+        val to = high.toIntOrNull()?.takeIf { it in from..most } ?: return
         onChange(e.copy(sets = sets.toIntOrNull()?.takeIf { it in 1..20 } ?: e.sets, reps = RepRange(from, to), restSeconds = rest.toIntOrNull()?.takeIf { it in 0..900 } ?: e.restSeconds))
     }
     val wrong = t[T.CheckNumber]
-    val badReps = low.toIntOrNull().let { l -> l == null || l < 1 || (high.toIntOrNull() ?: 0) < l }
+    val badReps = low.toIntOrNull().let { l -> l == null || l < 1 || high.toIntOrNull() !in l..most }
     Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -187,9 +191,11 @@ private fun EditRow(e: RoutineExercise, first: Boolean, last: Boolean, linked: B
             NumberField(t[T.Sets], sets, { sets = it; apply() }, Modifier.weight(1f), whole = true, error = wrong.takeIf { sets.toIntOrNull() !in 1..20 })
             NumberField(t[T.Rest], rest, { rest = it; apply() }, Modifier.weight(1f), "s", whole = true)
         }
+        CountIn(timed) { onChange(core.training.counted(e, it)) }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            NumberField(t[T.RepsFrom], low, { low = it; apply() }, Modifier.weight(1f), whole = true, error = wrong.takeIf { badReps })
-            NumberField(t[T.RepsTo], high, { high = it; apply() }, Modifier.weight(1f), whole = true, error = wrong.takeIf { badReps }, last = true)
+            val unit = "s".takeIf { timed }
+            NumberField(t[if (timed) T.SecondsFrom else T.RepsFrom], low, { low = it; apply() }, Modifier.weight(1f), unit, whole = true, error = wrong.takeIf { badReps })
+            NumberField(t[T.RepsTo], high, { high = it; apply() }, Modifier.weight(1f), unit, whole = true, error = wrong.takeIf { badReps }, last = true)
         }
     }
 }

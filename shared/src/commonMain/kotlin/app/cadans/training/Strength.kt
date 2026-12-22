@@ -33,11 +33,12 @@ object Strength {
 
     private fun bests(exercise: WorkoutExercise): Map<RecordKind, Double> = buildMap {
         val work = exercise.sets.filter { it.countsAsWork }
-        val loaded = work.filter { (it.weightKg ?: 0.0) > 0 && (it.reps ?: 0) > 0 }
+        val loaded = work.filter { (it.weightKg ?: 0.0) > 0 && (it.reps ?: it.seconds ?: 0) > 0 }
         loaded.maxOfOrNull { it.weightKg ?: 0.0 }?.let { put(RecordKind.HeaviestWeight, it) }
         bestEstimatedMax(exercise)?.let { put(RecordKind.EstimatedMax, it) }
-        // Rep records only mean something for one load, so they are kept for unloaded sets.
-        if (loaded.isEmpty()) work.mapNotNull { it.reps }.maxOrNull()?.let { put(RecordKind.MostReps, it.toDouble()) }
+        // These records only mean something for one load, so they are kept for unloaded sets.
+        if (loaded.isNotEmpty()) return@buildMap
+        work.mapNotNull { it.reps }.maxOrNull()?.let { put(RecordKind.MostReps, it.toDouble()) }
         work.mapNotNull { it.seconds }.maxOrNull()?.let { put(RecordKind.LongestHold, it.toDouble()) }
     }
 

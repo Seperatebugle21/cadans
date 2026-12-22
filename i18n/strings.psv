@@ -304,6 +304,15 @@ Sets | Sets | Sets | Séries | Sätze
 Reps | Reps | Herh. | Rép. | Wdh.
 RepsFrom | Reps from | Herhalingen van | Répétitions de | Wdh. von
 RepsTo | to | tot | à | bis
+SecondsFrom | Seconds from | Seconden van | Secondes de | Sekunden von
+CountIn | Count in | Tellen in | Compter en | Zählen in
+CountInReps | Count in reps | In herhalingen tellen | Compter en répétitions | In Wiederholungen zählen
+CountInSeconds | Count in seconds | In seconden tellen | Compter en secondes | In Sekunden zählen
+RepsLong | Reps | Herhalingen | Répétitions | Wiederholungen
+HoldTimer | Start the timer | Start de timer | Lancer le chrono | Timer starten
+HoldReady | Get ready | Maak je klaar | Prépare-toi | Mach dich bereit
+HoldGoal | Goal: {0} | Doel: {0} | Objectif : {0} | Ziel: {0}
+HoldStop | Stop | Stop | Arrêter | Stopp
 Rest | Rest | Rust | Repos | Pause
 WeightKg | kg | kg | kg | kg
 Seconds | Seconds | Seconden | Secondes | Sekunden
@@ -1376,6 +1385,7 @@ SayHint | One more push-up every day for a year | Een jaar lang elke dag 1 push-
 SayMake | Make it | Maak het | Crée-le | Erstellen
 SayRules | The app reads your sentence with fixed rules on your phone, not with AI. You check everything before it starts. | De app leest je zin met vaste regels op je gsm, niet met AI. Je kijkt alles na voor het begint. | L’app lit ta phrase avec des règles fixes sur ton téléphone, pas avec une IA. Tu vérifies tout avant de commencer. | Die App liest deinen Satz mit festen Regeln auf deinem Handy, nicht mit KI. Du prüfst alles, bevor es losgeht.
 SayRulesModel | Fixed rules on your phone read your sentence first. What they do not know goes to Apple’s AI on this iPhone. Nothing leaves your phone, and you check everything before it starts. | Eerst lezen vaste regels op je gsm je zin. Wat ze niet kennen, gaat naar de AI van Apple op deze iPhone. Niets verlaat je gsm, en je kijkt alles na voor het begint. | Des règles fixes lisent d’abord ta phrase. Ce qu’elles ne connaissent pas va à l’IA d’Apple sur cet iPhone. Rien ne quitte ton téléphone, et tu vérifies tout avant de commencer. | Zuerst lesen feste Regeln deinen Satz. Was sie nicht kennen, geht an Apples KI auf diesem iPhone. Nichts verlässt dein Handy, und du prüfst alles, bevor es losgeht.
+SayReading | Reading… | Even lezen… | Je lis… | Ich lese…
 SayUnclear | I do not get that yet. Say what you want to do, how much and for how long, such as “50 squats a day for a month”. | Dat snap ik nog niet. Zeg wat je wilt doen, hoeveel en hoelang, zoals “een maand lang 50 squats per dag”. | Je ne comprends pas encore. Dis ce que tu veux faire, combien et pendant combien de temps, comme « 50 squats par jour pendant un mois ». | Das verstehe ich noch nicht. Sag, was du machen willst, wie viel und wie lange, zum Beispiel „einen Monat lang 50 Kniebeugen am Tag“.
 SayCheck | This is what I understood. Change what is not right. | Dit heb ik begrepen. Pas aan wat niet klopt. | Voilà ce que j’ai compris. Change ce qui ne va pas. | Das habe ich verstanden. Ändere, was nicht stimmt.
 SayLimits | I made it a bit smaller, because more than this is not sensible every time. | Ik heb het wat kleiner gemaakt, want meer dan dit is niet verstandig om telkens te doen. | Je l’ai un peu réduit, car faire plus à chaque fois n’est pas raisonnable. | Ich habe es etwas kleiner gemacht, denn mehr ist auf Dauer nicht vernünftig.

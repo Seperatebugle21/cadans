@@ -9,6 +9,8 @@ enum Sample {
         let arguments = ProcessInfo.processInfo.arguments
         guard arguments.contains("-sample") || arguments.contains("-fresh") else { return nil }
         if arguments.contains("-model") { PhoneModel.stand = "This is a text for a test." } else { PhoneModel.off = true }
+        // What an earlier test connected would otherwise still be on.
+        if !arguments.contains("-keepsHealth") { for key in ["healthConnected", "healthWorkouts", "runningInHealth"] { UserDefaults.standard.removeObject(forKey: key) } }
         let clock = SetClock(zoneId: TimeZone.current.identifier)
         let folder = emptyFolder()
         let secrets = MemorySecrets()
@@ -24,7 +26,7 @@ enum Sample {
         if arguments.contains("-training"), let routine = core.training.nextRoutine() {
             clock.stopAt(ms: Date.now.ms - 40 * 60_000)
             let workout = core.training.start(routine: routine, name: routine.name)
-            core.training.saveWorkout(workout: workout.with(exercises: workout.exercises.map { $0.with(sets: $0.sets.map { $0.with(weightKg: .some(40), reps: .some(8), done: true) }) }))
+            core.training.saveWorkout(workout: workout.with(exercises: workout.exercises.map { $0.with(sets: $0.sets.map { $0.seconds == nil ? $0.with(weightKg: .some(40), reps: .some(8), done: true) : $0.with(done: true) }) }))
             clock.run()
         }
         // Two products that were looked up before, so that a test does not depend on the internet.
@@ -99,7 +101,8 @@ enum Sample {
         let base = [60.0, 72.5, 40, 25, 17.5, 12.5, 30, 20]
         let exercises = workout.exercises.enumerated().map { index, exercise in
             exercise.with(sets: exercise.sets.enumerated().map { number, set in
-                set.with(weightKg: .some(base[index % 8] + Double((week + 1) / 2) * 2.5), reps: .some(10 - number + week % 2), rir: .some(2), done: true)
+                if set.seconds != nil { return set.with(seconds: .some(30 + week * 3 - number * 5), done: true) }
+                return set.with(weightKg: .some(base[index % 8] + Double((week + 1) / 2) * 2.5), reps: .some(10 - number + week % 2), rir: .some(2), done: true)
             })
         }
         _ = core.training.finish(workout: workout.with(exercises: exercises), effort: 7.boxed)

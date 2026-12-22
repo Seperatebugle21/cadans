@@ -269,7 +269,12 @@ class PlanMaker(private val library: List<Pair<Exercise, Int>>, private val newI
                     else -> Triple(3, RepRange(6, 10), 150)
                 }
             }
-            return RoutineExercise(id, e.id, e.name, minOf(sets, room), reps, rest)
+            val long = when (intensity) {
+                PlanIntensity.Light -> 0.75
+                PlanIntensity.Normal -> 1.0
+                PlanIntensity.Hard -> 1.5
+            }
+            return RoutineExercise(id, e.id, e.name, minOf(sets, room), if (e.timed) Holds.range((e.seconds * long).toInt()) else reps, rest, timed = e.timed)
         }
     }
 
@@ -284,7 +289,7 @@ class PlanMaker(private val library: List<Pair<Exercise, Int>>, private val newI
         fun minutes(exercises: List<RoutineExercise>): Int = (seconds(exercises) + 30) / 60
 
         private fun seconds(exercises: List<RoutineExercise>): Int =
-            300 + exercises.sumOf { it.sets * (it.reps.low + it.reps.high) * 5 / 2 + (it.sets - 1) * it.restSeconds + 120 }
+            300 + exercises.sumOf { it.sets * (it.reps.low + it.reps.high) * (if (it.timed == true) 1 else 5) / 2 + (it.sets - 1) * it.restSeconds + 120 }
     }
 }
 

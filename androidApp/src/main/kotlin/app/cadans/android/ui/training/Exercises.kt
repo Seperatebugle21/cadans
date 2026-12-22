@@ -45,6 +45,7 @@ import app.cadans.android.ui.parts.Quiet
 import app.cadans.android.ui.parts.Rule
 import app.cadans.android.ui.parts.Screen
 import app.cadans.android.ui.parts.Section
+import app.cadans.android.ui.parts.Segments
 import app.cadans.android.ui.parts.SoftButton
 import app.cadans.android.ui.parts.TextButton
 import app.cadans.android.ui.parts.rows
@@ -52,6 +53,7 @@ import app.cadans.model.Equipment
 import app.cadans.model.Exercise
 import app.cadans.model.Muscle
 import app.cadans.text.T
+import kotlin.math.roundToInt
 
 @Composable
 fun ExercisesScreen(go: Navigator) {
@@ -120,18 +122,27 @@ private fun CreateExercise(initial: String, onDismiss: () -> Unit, onCreated: (E
     var equipment by remember { mutableStateOf<Equipment?>(Equipment.Bodyweight) }
     var primary by remember { mutableStateOf(emptySet<Muscle>()) }
     var compound by remember { mutableStateOf(false) }
+    var timed by remember { mutableStateOf(false) }
     Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Surface {
             Screen(t[T.NewExercise], onDismiss, actions = {
-                TextButton({ onCreated(core.training.createExercise(name.trim(), equipment, primary.toList(), emptyList(), compound)) }, enabled = name.isNotBlank() && primary.isNotEmpty()) { Text(t[T.Save]) }
+                TextButton({ onCreated(core.training.createExercise(name.trim(), equipment, primary.toList(), emptyList(), compound, timed)) }, enabled = name.isNotBlank() && primary.isNotEmpty()) { Text(t[T.Save]) }
             }) {
                 item { Field(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(t[T.NameLabel]) }, singleLine = true) }
                 item { Label(T.MainMuscles); Choices(Muscle.entries, { it in primary }, t::of) { primary = if (it in primary) primary - it else primary + it } }
                 item { Label(T.EquipmentLabel); Choices(Equipment.entries, { it == equipment }, t::of) { equipment = it } }
+                item { Label(T.CountIn); CountIn(timed) { timed = it } }
                 item { Toggle(t[T.CompoundLabel], null, compound) { compound = !compound } }
             }
         }
     }
+}
+
+/** Repetitions or seconds. */
+@Composable
+fun CountIn(timed: Boolean, onPick: (Boolean) -> Unit) {
+    val t = LocalTexts.current
+    Segments(listOf(false, true), timed, { t[if (it) T.Seconds else T.RepsLong] }) { if (it != timed) onPick(it) }
 }
 
 @Composable
@@ -145,12 +156,13 @@ fun ExerciseScreen(go: Navigator, id: String) {
         item { Text(exercise.name, style = MaterialTheme.typography.headlineSmall) }
         val points = data.second
         val ofMax = points.any { it.estimatedMaxKg != null }
-        val ofReps = !ofMax && points.any { it.topReps != null }
-        if (ofMax || ofReps) item {
-            Section(t[if (ofMax) T.Record_EstimatedMax else T.Record_MostReps]) {
+        val ofTime = !ofMax && points.lastOrNull()?.topSeconds != null
+        val ofReps = !ofMax && !ofTime && points.any { it.topReps != null }
+        if (ofMax || ofReps || ofTime) item {
+            Section(t[if (ofMax) T.Record_EstimatedMax else if (ofTime) T.Record_LongestHold else T.Record_MostReps]) {
                 Chart(
-                    points.map { p -> Point(p.day.toEpochDays().toDouble(), t.date(p.day), if (ofMax) p.estimatedMaxKg else p.topReps?.toDouble()) }.filter { it.value != null },
-                    { if (ofMax) t.kg(it) else t.with(T.RepsCount, t.number(it)) }, t[T.Progress],
+                    points.map { p -> Point(p.day.toEpochDays().toDouble(), t.date(p.day), if (ofMax) p.estimatedMaxKg else (if (ofTime) p.topSeconds else p.topReps)?.toDouble()) }.filter { it.value != null },
+                    { if (ofMax) t.kg(it) else if (ofTime) t.held(it.roundToInt()) else t.with(T.RepsCount, t.number(it)) }, t[T.Progress],
                 )
                 if (ofMax) Quiet(t[T.EstimatedMaxNote], Modifier.padding(top = 8.dp))
             }
@@ -166,6 +178,7 @@ fun ExerciseScreen(go: Navigator, id: String) {
             if (exercise.secondary.isNotEmpty()) { Rule(); Line(t[T.AlsoWorks], exercise.secondary.joinToString { t.of(it) }) }
             exercise.equipment?.let { Rule(); Line(t[T.EquipmentLabel], t.of(it)) }
         }
+        if (exercise.custom) item { Section(t[T.CountIn]) { CountIn(exercise.timed) { core.training.count(exercise, it) } } }
         if (data.third.isNotEmpty()) item { Section(t[T.Alternatives]) { } }
         rows(data.third, { it.id }) { Entry(it.name, it.equipment?.let(t::of)) { go.open(Route.ExerciseDetail(it.id)) } }
     }

@@ -72,7 +72,8 @@ enum PhoneModel {
                     return try? await session.respond(to: sentence, generating: Plan.self).content.wish
                 }
                 group.addTask {
-                    try? await Task.sleep(for: .seconds(20))
+                    // Somebody waits for a form that they can also fill in themselves.
+                    try? await Task.sleep(for: .seconds(10))
                     return nil
                 }
                 let first = await group.next() ?? nil

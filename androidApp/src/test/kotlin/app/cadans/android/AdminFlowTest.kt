@@ -153,6 +153,8 @@ class AdminFlowTest : AppTest() {
         RuntimeEnvironment.setFontScale(1.6f)
         app("de", "dark").show(Route.AdminReports)
         waitFor("You are far too weak for this")
+        // Everything comes in one after another.
+        ui.mainClock.advanceTimeBy(1500)
         shoot("admin-reports-large")
     }
 }

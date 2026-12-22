@@ -361,7 +361,7 @@ class AppCoreTest {
 
     @Test
     fun ownExercisesWorkLikeTheOthers() {
-        val e = core.training.createExercise("Zandzak dragen", null, listOf(Muscle.Traps), emptyList(), true)
+        val e = core.training.createExercise("Zandzak dragen", null, listOf(Muscle.Traps), emptyList(), true, timed = false)
         assertEquals(e, core.training.findExercises("zandzak", null, null).single())
         assertTrue(core.training.added(e).sets.isNotEmpty())
         assertTrue(core.training.alternatives("barbell-squat").all { core.training.exercise(it.id)!!.pattern == "Squat" })

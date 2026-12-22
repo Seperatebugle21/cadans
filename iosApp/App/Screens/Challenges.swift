@@ -684,7 +684,7 @@ private struct SayChallenge: View {
                     }
                 }
             if unclear { Text(t[.sayUnclear]).look(.label).fixedSize(horizontal: false, vertical: true).transition(.opacity) }
-            Go(t[.sayMake], symbol: "wand.and.stars") { make() }.disabled(said.trimmed.count < 3 || reading)
+            Go(t[reading ? .sayReading : .sayMake], symbol: "wand.and.stars") { make() }.disabled(said.trimmed.count < 3 || reading)
             Quiet(t[hasModel ? .sayRulesModel : .sayRules])
         }
     }

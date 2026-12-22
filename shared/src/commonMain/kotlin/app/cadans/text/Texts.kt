@@ -591,11 +591,13 @@ class Texts(language: String, private val now: Now) {
 
     fun about(member: Member): String = listOfNotNull(
         member.email.takeIf { member.name != null },
-        this[T.AdminHelper].takeIf { member.helper },
-        member.paused?.let { with(T.AdminPaused, dayOf(it)) },
-        this[T.AdminUnconfirmed].takeIf { !member.confirmed },
-        with(T.AdminSince, dayOf(member.since)),
-    ).joinToString(" · ")
+        listOfNotNull(
+            this[T.AdminHelper].takeIf { member.helper },
+            member.paused?.let { with(T.AdminPaused, dayOf(it)) },
+            this[T.AdminUnconfirmed].takeIf { !member.confirmed },
+            with(T.AdminSince, dayOf(member.since)),
+        ).joinToString(" · "),
+    ).joinToString("\n")
 
     /** Everything the server knows about somebody, line by line. */
     fun facts(member: Member): List<Pair<String, String>> = listOfNotNull(
@@ -657,10 +659,13 @@ class Texts(language: String, private val now: Now) {
     fun set(entry: SetEntry): String = when {
         entry.weightKg != null && entry.reps != null -> "${number(entry.weightKg, 2)} × ${entry.reps}"
         entry.reps != null -> with(T.RepsCount, entry.reps)
-        entry.seconds != null -> clock(entry.seconds)
+        entry.seconds != null -> listOfNotNull(entry.weightKg?.takeIf { it > 0 }?.let(::kg), held(entry.seconds)).joinToString(" · ")
         entry.metres != null -> distance(entry.metres)
         else -> "–"
     }
+
+    /** "45 s", or "2:30" when it takes longer. */
+    fun held(seconds: Int): String = if (seconds < 120) "$seconds s" else clock(seconds)
 
     /** "40 × Push-ups" */
     fun done(work: ChallengeWork): String = "${number(work.reps.toDouble())} × ${work.what}"
@@ -673,7 +678,12 @@ class Texts(language: String, private val now: Now) {
         return listOf(relative(logged.day), duration(workout.minutes), sets(workout.workingSets)).joinToString(" · ")
     }
 
-    fun plan(exercise: RoutineExercise): String = with(T.SetsTimesReps, exercise.sets, exercise.reps.low, exercise.reps.high)
+    /** "3 × 8–12", "3 × 20–40 s" or "1 × 5:00–10:00". */
+    fun plan(exercise: RoutineExercise): String {
+        val (low, high) = exercise.reps
+        if (exercise.timed != true) return with(T.SetsTimesReps, exercise.sets, low, high)
+        return with(T.SetsTimesReps, exercise.sets, if (high < 120) low else clock(low), held(high))
+    }
 
     fun plates(perSide: List<Double>, rest: Double): String {
         val list = if (perSide.isEmpty()) this[T.PlatesNone] else with(T.PlatesPerSide, perSide.groupBy { it }.entries.joinToString(" + ") { (kg, n) -> if (n.size > 1) "${n.size}×${number(kg, 2)}" else number(kg, 2) })
@@ -686,7 +696,7 @@ class Texts(language: String, private val now: Now) {
     private fun recordValue(kind: RecordKind, value: Double): String = when (kind) {
         RecordKind.HeaviestWeight, RecordKind.EstimatedMax -> "${number(value, 1)} kg"
         RecordKind.MostReps -> with(T.RepsCount, value.roundToInt())
-        RecordKind.LongestHold -> clock(value.roundToInt())
+        RecordKind.LongestHold -> held(value.roundToInt())
     }
 
     fun value(part: RecoveryPart): String = partValue(part.factor, part.value)

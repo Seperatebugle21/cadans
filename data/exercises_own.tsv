@@ -18,3 +18,5 @@ hollow-hold	Hollow Hold	strength	Intermediate	0	Bodyweight	Core	Abs
 bodyweight-calf-raise	Bodyweight Calf Raise	strength	Beginner	0	Bodyweight	Isolation	Calves	
 chest-supported-dumbbell-row	Chest-Supported Dumbbell Row	strength	Beginner	1	Dumbbell	PullHorizontal	UpperBack	Lats,Biceps
 hack-squat-machine-leg-press-45	45° Leg Press	strength	Beginner	1	Machine	Squat	Quads	Glutes,Hamstrings
+wall-sit	Wall Sit	strength	Beginner	1	Bodyweight	Isolation	Quads	Glutes
+l-sit	L-Sit	strength	Intermediate	0	Bodyweight	Core	Abs	Quads,Triceps

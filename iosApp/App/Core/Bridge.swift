@@ -104,7 +104,7 @@ extension SetEntry {
 
 extension WorkoutExercise {
     func with(sets: [SetEntry]) -> WorkoutExercise {
-        doCopy(id: id, exerciseId: exerciseId, name: name, group: group, restSeconds: restSeconds, note: note, sets: sets)
+        doCopy(id: id, exerciseId: exerciseId, name: name, group: group, restSeconds: restSeconds, note: note, sets: sets, timed: timed)
     }
 }
 
@@ -122,7 +122,7 @@ extension RoutineExercise {
     func with(sets: Int? = nil, reps: RepRange? = nil, restSeconds: Int? = nil) -> RoutineExercise {
         doCopy(
             id: id, exerciseId: exerciseId, name: name, sets: sets.map(Int32.init) ?? self.sets, reps: reps ?? self.reps,
-            restSeconds: restSeconds.map(Int32.init) ?? self.restSeconds, group: group
+            restSeconds: restSeconds.map(Int32.init) ?? self.restSeconds, group: group, timed: timed
         )
     }
 }

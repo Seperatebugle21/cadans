@@ -56,18 +56,24 @@ def add_foods(db, rows):
         db.execute("INSERT INTO food_text(rowid, name, brand) VALUES (?,?,?)", (number, words, brand))
 
 
+# How long a set of these usually lasts. Everything else is counted in repetitions, unless exercises_timed.tsv says otherwise.
+SECONDS = {"Stretch": 30, "Carry": 40, "Cardio": 600}
+
+
 def add_exercises(db):
     names = {row[0]: row[1:] for row in read("exercise_names.tsv")}
+    timed = {row[0]: int(row[1]) for row in read("exercises_timed.tsv")}
     for row in [*read("exercises.tsv"), *read("exercises_own.tsv")]:
         row += [""] * (9 - len(row))
         key, name, category, level, compound, equipment, pattern, primary, secondary = row
         rank, en, nl, fr, de = names.pop(key, ("0", name, "", "", ""))
         db.execute(
-            "INSERT INTO exercise VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO exercise VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
             (key, en, translations(nl, fr, de), category, level, int(compound), equipment or None, pattern,
-             primary, secondary, int(rank)),
+             primary, secondary, int(rank), timed.pop(key, SECONDS.get(pattern, 0))),
         )
     assert not names, f"Names without an exercise: {sorted(names)}"
+    assert not timed, f"Seconds without an exercise: {sorted(timed)}"
 
 
 def finish(db):

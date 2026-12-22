@@ -9,7 +9,7 @@ turns them into `build/catalog/generic.db` and `build/catalog/off.db`.
 | `foods_generic.tsv.gz` | [USDA FoodData Central](https://fdc.nal.usda.gov), SR Legacy, April 2018 | Public domain (CC0) |
 | `generic_names.tsv` | Own translations of common food names | This project |
 | `exercises.tsv` | [free-exercise-db](https://github.com/yuhonas/free-exercise-db): names, muscles, equipment and level only | Published under the Unlicense |
-| `exercises_own.tsv`, `exercise_names.tsv` | Own additions and translations | This project |
+| `exercises_own.tsv`, `exercise_names.tsv`, `exercises_timed.tsv` | Own additions, translations and which exercises are held instead of repeated | This project |
 
 **© Open Food Facts contributors.** `foods_off.tsv.gz` is an adapted extract: products sold in
 Belgium plus popular products from neighbouring countries, without rows that fail plausibility

@@ -25,6 +25,7 @@ import app.cadans.text.T
 import app.cadans.text.Texts
 import app.cadans.text.planDay
 import app.cadans.training.CountedJoint
+import app.cadans.training.Holds
 import app.cadans.training.NextTarget
 import app.cadans.training.PersonalRecord
 import app.cadans.training.PlanGenerator
@@ -48,7 +49,7 @@ import kotlinx.datetime.isoDayNumber
 
 data class MuscleVolume(val muscle: Muscle, val sets: Double, val verdict: VolumeVerdict)
 
-data class ProgressPoint(val day: LocalDate, val estimatedMaxKg: Double?, val topWeightKg: Double?, val volumeKg: Double, val topReps: Int?)
+data class ProgressPoint(val day: LocalDate, val estimatedMaxKg: Double?, val topWeightKg: Double?, val volumeKg: Double, val topReps: Int?, val topSeconds: Int?)
 
 data class WeekTotal(val weekStart: LocalDate, val workouts: Int, val sets: Int, val volumeKg: Double, val minutes: Int)
 
@@ -109,23 +110,48 @@ class TrainingBook internal constructor(
         }.sortedByDescending { it.second > 0 }.map { it.first }.take(12)
     }
 
-    fun createExercise(name: String, equipment: Equipment?, primary: List<Muscle>, secondary: List<Muscle>, compound: Boolean): Exercise {
+    fun createExercise(name: String, equipment: Equipment?, primary: List<Muscle>, secondary: List<Muscle>, compound: Boolean, timed: Boolean): Exercise {
         require(name.isNotBlank() && primary.isNotEmpty()) { "An exercise needs a name and a muscle" }
         val exercise = Exercise(
             "own:${store.newId()}", name.trim(), if (compound) "Compound" else "Isolation", Experience.Beginner,
-            equipment, primary, secondary, compound, "strength", custom = true,
+            equipment, primary, secondary, compound, "strength", custom = true, seconds = if (timed) Holds.USUAL else 0,
         )
         store.save(shelves.exercises, exercise)
         return exercise
     }
 
+    /** Counts an exercise that somebody made in seconds or in repetitions from now on. */
+    fun count(own: Exercise, timed: Boolean) = store.save(shelves.exercises, own.copy(seconds = if (timed) Holds.USUAL else 0))
+
     fun deleteExercise(id: String) = store.delete(shelves.exercises, id)
 
     // Routines
 
-    fun routines(): List<Routine> = store.all(shelves.routines).sortedWith(compareBy({ it.plan ?: "" }, { it.order }, { it.name }))
+    fun routines(): List<Routine> = store.all(shelves.routines).map(::counted).sortedWith(compareBy({ it.plan ?: "" }, { it.order }, { it.name }))
 
-    fun routine(id: String): Routine? = store.get(shelves.routines, id)
+    fun routine(id: String): Routine? = store.get(shelves.routines, id)?.let(::counted)
+
+    /** Gives an exercise that is held seconds when its routine is older than that. */
+    private fun counted(routine: Routine): Routine {
+        if (routine.exercises.all { it.timed != null }) return routine
+        return routine.copy(exercises = routine.exercises.map { e -> if (e.timed == null && exercise(e.exerciseId)?.timed == true) counted(e, true) else e })
+    }
+
+    /** The same exercise counted in seconds or in repetitions, with a range that suits that. */
+    fun counted(plan: RoutineExercise, timed: Boolean): RoutineExercise =
+        if ((plan.timed == true) == timed) plan else plan.copy(timed = timed, reps = range(exercise(plan.exerciseId), timed))
+
+    /** For an exercise of a running workout. The weights stay. */
+    fun counted(entry: WorkoutExercise, timed: Boolean): WorkoutExercise {
+        val hold = range(exercise(entry.exerciseId), true).low
+        return entry.copy(timed = timed, sets = entry.sets.map { if (timed) it.copy(reps = null, seconds = it.seconds ?: hold) else it.copy(seconds = null, reps = it.reps ?: 10) })
+    }
+
+    private fun range(exercise: Exercise?, timed: Boolean): RepRange = when {
+        timed -> Holds.range(exercise?.seconds?.takeIf { it > 0 } ?: Holds.USUAL)
+        exercise?.compound == true -> RepRange(6, 10)
+        else -> RepRange(10, 15)
+    }
 
     fun newRoutine(name: String): Routine = Routine(store.newId(), name, order = routines().size)
 
@@ -139,7 +165,7 @@ class TrainingBook internal constructor(
     }
 
     fun planned(exercise: Exercise): RoutineExercise =
-        RoutineExercise(store.newId(), exercise.id, exercise.name, 3, if (exercise.compound) RepRange(6, 10) else RepRange(10, 15), if (exercise.compound) 120 else 75)
+        RoutineExercise(store.newId(), exercise.id, exercise.name, 3, range(exercise, exercise.timed), if (exercise.compound && !exercise.timed) 120 else 75, timed = exercise.timed)
 
     /** A proposal only. Nothing is stored until [acceptPlan]. */
     fun proposePlan(planName: String, dayName: (Split, Int) -> String): TrainingPlan? {
@@ -292,7 +318,8 @@ class TrainingBook internal constructor(
                 val next = target(plan, past)
                 WorkoutExercise(
                     store.newId(), plan.exerciseId, plan.name, plan.group, plan.restSeconds,
-                    sets = List(plan.sets) { SetEntry(store.newId(), weightKg = next.weightKg, reps = next.reps) },
+                    sets = List(plan.sets) { SetEntry(store.newId(), weightKg = next.weightKg, reps = next.count.takeIf { plan.timed != true }, seconds = next.count.takeIf { plan.timed == true }) },
+                    timed = plan.timed,
                 )
             },
         )
@@ -314,9 +341,16 @@ class TrainingBook internal constructor(
     fun saveWorkout(workout: Workout) = store.save(shelves.workouts, workout)
 
     fun added(exercise: Exercise): WorkoutExercise {
-        val last = lastSets(exercise.id)
-        val sets = last.ifEmpty { List(3) { SetEntry("", reps = 10) } }.map { SetEntry(store.newId(), it.kind, it.weightKg, it.reps, it.seconds, it.metres) }
-        return WorkoutExercise(store.newId(), exercise.id, exercise.name, restSeconds = if (exercise.compound) 120 else 75, sets = sets)
+        val last = lastTime(exercise.id)
+        val timed = last?.timed ?: exercise.timed
+        // What was once counted in another way says nothing about today.
+        val sets = last?.sets.orEmpty().filter { it.done && (it.seconds != null) == timed }.ifEmpty {
+            List(3) { if (timed) SetEntry("", seconds = range(exercise, true).low) else SetEntry("", reps = 10) }
+        }
+        return WorkoutExercise(
+            store.newId(), exercise.id, exercise.name, restSeconds = if (exercise.compound && !timed) 120 else 75,
+            sets = sets.map { SetEntry(store.newId(), it.kind, it.weightKg, it.reps, it.seconds, it.metres) }, timed = timed,
+        )
     }
 
     fun newSet(after: SetEntry?): SetEntry =
@@ -385,8 +419,9 @@ class TrainingBook internal constructor(
         added(exercise).copy(id = entry.id, group = entry.group, restSeconds = entry.restSeconds)
 
     /** The sets done the last time, shown next to the ones being logged now. */
-    fun lastSets(exerciseId: String): List<SetEntry> =
-        history().firstNotNullOfOrNull { w -> w.exercises.firstOrNull { it.exerciseId == exerciseId }?.sets?.filter { it.done } }.orEmpty()
+    fun lastSets(exerciseId: String): List<SetEntry> = lastTime(exerciseId)?.sets.orEmpty().filter { it.done }
+
+    private fun lastTime(exerciseId: String): WorkoutExercise? = history().firstNotNullOfOrNull { w -> w.exercises.firstOrNull { it.exerciseId == exerciseId } }
 
     fun nextTarget(plan: RoutineExercise): NextTarget = target(plan, history())
 
@@ -429,7 +464,7 @@ class TrainingBook internal constructor(
         val e = w.exercises.firstOrNull { it.exerciseId == exerciseId } ?: return@mapNotNull null
         val work = e.sets.filter { it.countsAsWork }
         if (work.isEmpty()) return@mapNotNull null
-        ProgressPoint(now.dayOf(w.startedAtMs), Strength.bestEstimatedMax(e), work.mapNotNull { it.weightKg }.maxOrNull(), e.sets.sumOf { it.volumeKg }, work.mapNotNull { it.reps }.maxOrNull())
+        ProgressPoint(now.dayOf(w.startedAtMs), Strength.bestEstimatedMax(e), work.mapNotNull { it.weightKg }.maxOrNull(), e.sets.sumOf { it.volumeKg }, work.mapNotNull { it.reps }.maxOrNull(), work.mapNotNull { it.seconds }.maxOrNull())
     }
 
     /** Weeks in a row, up to last week, in which the planned number of training days was reached. */

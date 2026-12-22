@@ -33,6 +33,8 @@ data class WorkoutExercise(
     val restSeconds: Int = 120,
     val note: String = "",
     val sets: List<SetEntry> = emptyList(),
+    /** Counted in seconds or in repetitions. Null is what the exercise itself says. */
+    val timed: Boolean? = null,
 )
 
 @Serializable
@@ -58,6 +60,7 @@ data class Workout(
     val minutes: Int get() = endedAtMs?.let { ((it - startedAtMs) / 60_000).toInt().coerceAtLeast(0) } ?: 0
 }
 
+/** Repetitions, or seconds for something that is held. */
 @Serializable
 data class RepRange(val low: Int, val high: Int) {
     init {
@@ -74,6 +77,8 @@ data class RoutineExercise(
     val reps: RepRange = RepRange(8, 12),
     val restSeconds: Int = 120,
     val group: Int? = null,
+    /** True when [reps] are seconds. Null in what was saved before an exercise could be held. */
+    val timed: Boolean? = null,
 )
 
 @Serializable
@@ -128,7 +133,11 @@ data class Exercise(
     val compound: Boolean,
     val category: String,
     val custom: Boolean = false,
+    /** How long a set of it usually lasts, or 0 when it is counted in repetitions. */
+    val seconds: Int = 0,
 ) {
+    val timed: Boolean get() = seconds > 0
+
     val movement: MovementPattern
         get() = MovementPattern.entries.firstOrNull { it.name == pattern } ?: MovementPattern.Isolation
 }

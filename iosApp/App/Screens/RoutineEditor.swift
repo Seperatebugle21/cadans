@@ -199,11 +199,16 @@ private struct PlannedExercise: View {
         let reps = validReps
         Group {
             NumberField(label: t[.sets], text: $sets, whole: true, problem: (1...20).contains(Int(sets) ?? 0) ? nil : wrong)
-            NumberField(label: t[.repsFrom], text: $low, whole: true, problem: reps == nil ? wrong : nil)
-            NumberField(label: t[.repsTo], text: $high, whole: true)
+            CountIn(timed: timed) { onChange(app.core.training.counted(plan: exercise, timed: $0)) }
+            NumberField(label: t[timed ? .secondsFrom : .repsFrom], text: $low, unit: timed ? "s" : nil, whole: true, problem: reps == nil ? wrong : nil)
+            NumberField(label: t[.repsTo], text: $high, unit: timed ? "s" : nil, whole: true)
             NumberField(label: t[.rest], text: $rest, unit: "s", whole: true)
         }
         .onChange(of: [sets, low, high, rest]) { apply() }
+        .onChange(of: timed) {
+            low = "\(exercise.reps.low)"
+            high = "\(exercise.reps.high)"
+        }
         .onAppear {
             guard sets.isEmpty else { return }
             sets = "\(exercise.sets)"
@@ -213,8 +218,10 @@ private struct PlannedExercise: View {
         }
     }
 
+    private var timed: Bool { exercise.timed?.boolValue == true }
+
     private var validReps: ClosedRange<Int>? {
-        guard let from = Int(low), let to = Int(high), from >= 1, to >= from, to <= 100 else { return nil }
+        guard let from = Int(low), let to = Int(high), from >= 1, to >= from, to <= (timed ? 3600 : 100) else { return nil }
         return from...to
     }
 

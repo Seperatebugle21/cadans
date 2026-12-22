@@ -67,6 +67,7 @@ class Catalog(generic: SqlDriver, openFoodFacts: SqlDriver, private val language
         secondary = muscles(row.secondaryMuscles),
         compound = row.compound == 1L,
         category = row.category,
+        seconds = row.seconds.toInt(),
     )
 
     private fun muscles(text: String) = text.split(',').filter { it.isNotEmpty() }.map(Muscle::valueOf)

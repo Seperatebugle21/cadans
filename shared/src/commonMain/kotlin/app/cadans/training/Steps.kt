@@ -10,19 +10,30 @@ import app.cadans.model.Workout
 import app.cadans.model.WorkoutExercise
 
 /** What a set of an exercise is counted in. */
-enum class Counting { WeightAndReps, Reps, Time }
+enum class Counting {
+    WeightAndReps, Reps, WeightAndTime, Time;
+
+    val timed: Boolean get() = this == Time || this == WeightAndTime
+    val weighed: Boolean get() = this == WeightAndReps || this == WeightAndTime
+}
 
 /** The small decisions during a workout, the same on both platforms. */
 object WorkoutSteps {
-    /** [sets] are the sets of today and of last time together. */
-    fun counting(exercise: Exercise?, sets: List<SetEntry>): Counting = when {
-        sets.any { it.seconds != null } || exercise?.movement == MovementPattern.Stretch -> Counting.Time
-        exercise?.equipment == Equipment.Bodyweight && sets.none { it.weightKg != null } -> Counting.Reps
-        else -> Counting.WeightAndReps
+    /** [before] are the sets of last time. */
+    fun counting(exercise: Exercise?, entry: WorkoutExercise, before: List<SetEntry>): Counting {
+        val weighed = (entry.sets + before).any { it.weightKg != null }
+        if (entry.timed ?: (exercise?.timed == true || entry.sets.any { it.seconds != null })) {
+            val carried = exercise?.movement == MovementPattern.Carry || (exercise?.equipment in LOADS && exercise?.movement !in LIGHT)
+            return if (weighed || carried) Counting.WeightAndTime else Counting.Time
+        }
+        return if (exercise?.equipment == Equipment.Bodyweight && !weighed) Counting.Reps else Counting.WeightAndReps
     }
 
     /** A set without a count is not a set, so it cannot be checked off. */
-    fun canCheck(set: SetEntry, counting: Counting): Boolean = set.done || (if (counting == Counting.Time) set.seconds else set.reps) != null
+    fun canCheck(set: SetEntry, counting: Counting): Boolean = set.done || (if (counting.timed) set.seconds else set.reps) != null
+
+    /** Another way to count makes the numbers of a set that is done wrong, so that is only for an exercise that still has to start. */
+    fun canSwitch(entry: WorkoutExercise): Boolean = entry.sets.none { it.done }
 
     /** Within a superset the pause comes after the last exercise of the group. */
     fun restAfter(workout: Workout, index: Int): Int {
@@ -53,7 +64,7 @@ object WorkoutSteps {
 
     /** The load a warm-up can lead to, or null when a warm-up makes no sense or is already there. */
     fun warmupTarget(entry: WorkoutExercise): Double? =
-        entry.sets.firstOrNull { it.kind == SetKind.Working }?.weightKg?.takeIf { kg -> kg > 20 && entry.sets.none { it.kind == SetKind.Warmup } }
+        entry.sets.firstOrNull { it.kind == SetKind.Working && it.seconds == null }?.weightKg?.takeIf { kg -> kg > 20 && entry.sets.none { it.kind == SetKind.Warmup } }
 
     /** The load of the next set that goes on a bar of 20 kg. */
     fun barLoad(exercise: Exercise?, entry: WorkoutExercise): Double? =
@@ -64,6 +75,9 @@ object WorkoutSteps {
         var number = 0
         return sets.map { if (it.kind == SetKind.Warmup) "•" else "${++number}" }
     }
+
+    private val LOADS = setOf(Equipment.Dumbbell, Equipment.Barbell, Equipment.Kettlebell, Equipment.Cable, Equipment.Machine)
+    private val LIGHT = setOf(MovementPattern.Stretch, MovementPattern.Cardio)
 }
 
 /** Supersets in a routine. Exercises with the same group number are neighbours and done back to back. */

@@ -141,6 +141,67 @@ final class SocialTests: AppTestCase {
         keep("group-remove")
     }
 
+    /// The pages for who runs the app, with fixed answers in place of the server.
+    func testAnAdminSeesReportsAndLetsSomebodyIn() {
+        app = XCUIApplication()
+        app.launchArguments = ["-sample", "-friends", "-admin", "-language", "en"]
+        app.launch()
+        XCTAssertTrue(part("today").waitForExistence(timeout: 20))
+        tap("Settings")
+        tap(starting("Reports"))
+        see("You are far too weak for this")
+        keep("admin-reports")
+        tap("Give a warning")
+        see("Reason. The person reads this.")
+        keep("admin-warning")
+        back()
+        tap(starting("Feedback from people"))
+        see("Can the rest timer make a different sound?")
+        keep("admin-feedback")
+        back()
+        tap("Everybody with an account")
+        see("bram@example.com")
+        keep("admin-people")
+        tap(starting("Bram"))
+        find("Encrypted data")
+        keep("admin-person")
+        back()
+        back()
+        tap("Let somebody back in")
+        type("bram@example.com", into: app.textFields["E-mail"].firstMatch)
+        tap("Search")
+        tap("Let in")
+        see("gets a new recovery code when signing in")
+        keep("admin-let-in")
+        back()
+        tap("The server")
+        see("128")
+        keep("admin-server")
+    }
+
+    /// Nobody else sees that these pages exist.
+    func testOnlyAnAdminSeesTheDeveloperPages() {
+        app = XCUIApplication()
+        app.launchArguments = ["-sample", "-friends", "-language", "en"]
+        app.launch()
+        XCTAssertTrue(part("today").waitForExistence(timeout: 20))
+        tap("Settings")
+        for _ in 0..<5 { app.swipeUp(velocity: .fast) }
+        XCTAssertFalse(app.staticTexts["Developer"].exists)
+        XCTAssertFalse(starting("Everybody with an account").exists)
+    }
+
+    /// Push-ups for a challenge also stand in the training of that day.
+    func testOwnPushUpsStandInTheTraining() {
+        app = XCUIApplication()
+        app.launchArguments = ["-sample", "-friends", "-language", "en"]
+        app.launch()
+        open("training")
+        find("40 × Push-ups")
+        keep("training-diary")
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'For a challenge'")).firstMatch.exists)
+    }
+
     func testANewPostCanShowAWorkout() {
         openFriends("-theme", "dark")
         tap(starting("How did it go?"))

@@ -19,8 +19,11 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class StepsTest {
-    private fun exercise(equipment: Equipment, pattern: String = "PushHorizontal") =
-        Exercise("e", "Name", pattern, Experience.Beginner, equipment, listOf(Muscle.Chest), emptyList(), true, "strength")
+    private fun exercise(equipment: Equipment, pattern: String = "PushHorizontal", seconds: Int = 0) =
+        Exercise("e", "Name", pattern, Experience.Beginner, equipment, listOf(Muscle.Chest), emptyList(), true, "strength", seconds = seconds)
+
+    private fun counting(exercise: Exercise?, vararg sets: SetEntry, timed: Boolean? = null, before: List<SetEntry> = emptyList()) =
+        WorkoutSteps.counting(exercise, WorkoutExercise("w", "e", "Name", sets = sets.toList(), timed = timed), before)
 
     private fun planned(vararg groups: Int?) = groups.mapIndexed { i, group -> RoutineExercise("$i", "e$i", "Exercise $i", group = group) }
 
@@ -28,11 +31,22 @@ class StepsTest {
 
     @Test
     fun countsInWhatFitsTheExercise() {
-        assertEquals(Counting.WeightAndReps, WorkoutSteps.counting(exercise(Equipment.Barbell), emptyList()))
-        assertEquals(Counting.Reps, WorkoutSteps.counting(exercise(Equipment.Bodyweight), listOf(SetEntry("1", reps = 8))))
-        assertEquals(Counting.WeightAndReps, WorkoutSteps.counting(exercise(Equipment.Bodyweight), listOf(SetEntry("1", weightKg = 10.0, reps = 8))))
-        assertEquals(Counting.Time, WorkoutSteps.counting(exercise(Equipment.Bodyweight, "Stretch"), emptyList()))
-        assertEquals(Counting.WeightAndReps, WorkoutSteps.counting(null, emptyList()))
+        assertEquals(Counting.WeightAndReps, counting(exercise(Equipment.Barbell)))
+        assertEquals(Counting.Reps, counting(exercise(Equipment.Bodyweight), SetEntry("1", reps = 8)))
+        assertEquals(Counting.WeightAndReps, counting(exercise(Equipment.Bodyweight), SetEntry("1", weightKg = 10.0, reps = 8)))
+        assertEquals(Counting.WeightAndReps, counting(null))
+    }
+
+    @Test
+    fun whatIsHeldCountsInSeconds() {
+        assertEquals(Counting.Time, counting(exercise(Equipment.Bodyweight, "Core", seconds = 40)))
+        assertEquals(Counting.Time, counting(exercise(Equipment.Machine, "Cardio", seconds = 600)))
+        assertEquals(Counting.WeightAndTime, counting(exercise(Equipment.Bodyweight, "Core", seconds = 40), before = listOf(SetEntry("1", weightKg = 10.0, seconds = 30))))
+        assertEquals(Counting.WeightAndTime, counting(exercise(Equipment.Dumbbell, "Carry", seconds = 40)))
+        // Somebody can choose otherwise for one training.
+        assertEquals(Counting.Reps, counting(exercise(Equipment.Bodyweight, "Core", seconds = 40), SetEntry("1", reps = 8), timed = false))
+        assertEquals(Counting.Time, counting(exercise(Equipment.Bodyweight), SetEntry("1", seconds = 30), timed = true))
+        assertEquals(Counting.WeightAndTime, counting(exercise(Equipment.Barbell), timed = true))
     }
 
     @Test

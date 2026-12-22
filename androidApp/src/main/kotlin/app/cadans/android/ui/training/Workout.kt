@@ -24,6 +24,7 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -123,6 +124,7 @@ import app.cadans.android.ui.parts.Effort
 import app.cadans.android.ui.parts.Entry
 import app.cadans.android.ui.parts.Field
 import app.cadans.android.ui.parts.Flush
+import app.cadans.android.ui.parts.Glyph
 import app.cadans.android.ui.parts.Go
 import app.cadans.android.ui.parts.Headline
 import app.cadans.android.ui.parts.Meter
@@ -287,7 +289,7 @@ private fun BottomPanel(workout: Workout, here: WorkoutExercise?, onSet: (SetEnt
     val open = here?.sets?.firstOrNull { !it.done }
     val index = workout.exercises.indexOf(here)
     val next = if (index >= 0) WorkoutSteps.goesTo(workout, index) else WorkoutSteps.firstOpen(workout).takeIf { WorkoutSteps.openSets(workout) > 0 }
-    val counting = here?.let { entry -> WorkoutSteps.counting(remember(entry.exerciseId) { core.training.exercise(entry.exerciseId) }, entry.sets + remember(entry.exerciseId) { core.training.lastSets(entry.exerciseId) }) }
+    val counting = here?.let { entry -> WorkoutSteps.counting(remember(entry.exerciseId) { core.training.exercise(entry.exerciseId) }, entry, remember(entry.exerciseId) { core.training.lastSets(entry.exerciseId) }) }
     Painted(Place.Night) {
         val ground = LocalGround.current
         Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp)).background(ground.field).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 16.dp), Alignment.Center) {
@@ -377,11 +379,12 @@ private fun ExercisePage(entry: WorkoutExercise, index: Int, count: Int, go: Nav
     val t = LocalTexts.current
     val exercise = remember(entry.exerciseId) { core.training.exercise(entry.exerciseId) }
     val before = remember(entry.exerciseId) { core.training.lastSets(entry.exerciseId) }
-    val counting = WorkoutSteps.counting(exercise, entry.sets + before)
+    val counting = WorkoutSteps.counting(exercise, entry, before)
     var menu by remember { mutableStateOf(false) }
     var swapping by remember { mutableStateOf(false) }
     var watching by remember { mutableStateOf(false) }
-    val joint = if (counting != Counting.Time && hasCamera()) CountedJoint.of(exercise) else null
+    var holding by remember { mutableStateOf(false) }
+    val joint = if (!counting.timed && hasCamera()) CountedJoint.of(exercise) else null
     val open = entry.sets.firstOrNull { !it.done }
     var editing by remember { mutableStateOf<SetEntry?>(null) }
 
@@ -393,6 +396,7 @@ private fun ExercisePage(entry: WorkoutExercise, index: Int, count: Int, go: Nav
             Round(R.drawable.ic_more_vert, "${t[T.More]}: ${entry.name}", { menu = true })
             DropdownMenu(menu, { menu = false }) {
                 if (joint != null && open != null) DropdownMenuItem({ Text(t[T.CountWithCamera]) }, { menu = false; watching = true })
+                if (WorkoutSteps.canSwitch(entry)) DropdownMenuItem({ Text(t[if (counting.timed) T.CountInReps else T.CountInSeconds]) }, { menu = false; onChange(core.training.counted(entry, !counting.timed)) })
                 DropdownMenuItem({ Text(t[T.SwapExercise]) }, { menu = false; swapping = true })
                 if (WorkoutSteps.warmupTarget(entry) != null) DropdownMenuItem({ Text(t[T.AddWarmup]) }, { menu = false; onChange(core.training.withWarmup(entry)) })
                 DropdownMenuItem({ Text(t[T.RemoveExercise]) }, { menu = false; onChange(null) })
@@ -410,9 +414,13 @@ private fun ExercisePage(entry: WorkoutExercise, index: Int, count: Int, go: Nav
     val marks = WorkoutSteps.marks(entry.sets)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         entry.sets.forEachIndexed { n, set -> SetRow(set, marks[n], before.getOrNull(n), counting, onChange = ::change, onOpen = { editing = set }) { onCheck(set) } }
-        SoftButton({ onChange(entry.copy(sets = entry.sets + core.training.newSet(entry.sets.lastOrNull()))) }) { Text(t[T.AddSet]) }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (counting.timed && open != null) SoftButton({ holding = true }) { Glyph(R.drawable.ic_timer, modifier = Modifier.padding(end = 8.dp)); Text(t[T.HoldTimer]) }
+            SoftButton({ onChange(entry.copy(sets = entry.sets + core.training.newSet(entry.sets.lastOrNull()))) }) { Text(t[T.AddSet]) }
+        }
     }
     if (watching && joint != null && open != null) CountDialog(entry.name, joint, { watching = false }, { reps -> watching = false; change(open.copy(reps = reps)) })
+    if (holding && open != null) HoldDialog(entry.name, open.seconds, { holding = false }) { seconds -> holding = false; change(open.copy(seconds = seconds)) }
     if (swapping) SwapSheet(entry, { swapping = false }) { new ->
         swapping = false
         onChange(core.training.swapped(entry, new))
@@ -436,11 +444,11 @@ private fun SetRow(set: SetEntry, mark: String, before: SetEntry?, counting: Cou
         }
         Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (counting == Counting.WeightAndReps) {
+                if (counting.weighed) {
                     Cell("${t[T.WeightKg]}, $label", set.weightKg?.let { t.number(it, 2) } ?: "", set.id, Modifier.weight(1.45f), "kg", decimals = true) { onChange(set.copy(weightKg = t.parse(it))) }
                     Text("×", Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.titleLarge)
                 }
-                if (counting == Counting.Time) Cell("${t[T.Seconds]}, $label", set.seconds?.toString() ?: "", set.id, Modifier.weight(1f), "s") { onChange(set.copy(seconds = it.toIntOrNull())) }
+                if (counting.timed) Cell("${t[T.Seconds]}, $label", set.seconds?.toString() ?: "", set.id, Modifier.weight(1f), "s") { onChange(set.copy(seconds = it.toIntOrNull())) }
                 else Cell("${t[T.Reps]}, $label", set.reps?.toString() ?: "", set.id, Modifier.weight(1f), end = false) { onChange(set.copy(reps = it.toIntOrNull())) }
             }
             if (before != null) Text("${t[T.Previous]}: ${t.set(before)}", Modifier.fillMaxWidth(), color = ground.quiet, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)

@@ -147,7 +147,7 @@ final class CoachTests: AppTestCase {
         XCTAssertTrue(plan.waitForExistence(timeout: 10) || scroll(to: plan))
         tap(plan)
         for (name, words) in [("product-values", "Added sugar"), ("product-ingredients", "palm oil"), ("product-scores", "Ultra-processed"), ("product-more", "3017620422003")] {
-            see(words)
+            find(words)
             shoot(name)
         }
         tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'What I do not eat'")).firstMatch)

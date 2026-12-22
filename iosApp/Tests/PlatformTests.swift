@@ -28,10 +28,53 @@ final class PlatformTests: XCTestCase {
         XCTAssertEqual(result.awakeMinutes?.intValue, 15)
     }
 
-    func testTheSharedPlaceIsReadFromTheSignature() {
-        let list = "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>Entitlements</key><dict><key>com.apple.security.application-groups</key><array><string>group.app.cadans.AB12</string></array></dict></dict></plist>"
-        XCTAssertEqual(Snapshot.groups(inProfile: Data([0x30, 0x82, 0xFF]) + Data(list.utf8) + Data([0x00, 0xA0])), ["group.app.cadans.AB12"])
-        XCTAssertEqual(Snapshot.groups(inProfile: Data("nothing here".utf8)), [])
+    func testTheSharedPlaceIsReadFromTheSignature() throws {
+        let rights = "<key>com.apple.security.application-groups</key><array><string>group.app.cadans.AB12</string></array><key>keychain-access-groups</key><array><string>AB12.*</string></array>"
+        let head = "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict>"
+        let profile = Data([0x30, 0x82, 0xFF]) + Data((head + "<key>Entitlements</key><dict>\(rights)</dict></dict></plist>").utf8) + Data([0x00, 0xA0])
+        XCTAssertEqual(SharedPlace.rights(inProfile: profile)["com.apple.security.application-groups"] as? [String], ["group.app.cadans.AB12"])
+        XCTAssertTrue(SharedPlace.rights(inProfile: Data("nothing here".utf8)).isEmpty)
+
+        // A program with only what matters here: its head, where the signature stands, and in that signature the rights.
+        func words(_ all: [UInt32], big: Bool) -> Data { all.reduce(into: Data()) { data, word in withUnsafeBytes(of: big ? word.bigEndian : word.littleEndian) { data.append(contentsOf: $0) } } }
+        let list = Data((head + rights + "</dict></plist>").utf8)
+        let signature = words([0xFADE_0CC0, UInt32(28 + list.count), 1, 5, 20, 0xFADE_7171, UInt32(8 + list.count)], big: true) + list
+        let program = words([0xFEED_FACF, 0x0100_000C, 0, 2, 1, 16, 0, 0, 0x1D, 16, 48, UInt32(signature.count)], big: false) + signature
+        XCTAssertEqual(SharedPlace.rights(inProgram: program)["keychain-access-groups"] as? [String], ["AB12.*"])
+        XCTAssertTrue(SharedPlace.rights(inProgram: program.dropLast(30)).isEmpty)
+        XCTAssertTrue(SharedPlace.rights(inProgram: Data("#!/bin/sh".utf8)).isEmpty)
+    }
+
+    func testWhatTheAppLeavesForTheWidgetsCanBeReadBack() throws {
+        try XCTSkipIf(SharedPlace.count == 0, "This build has no signature")
+        defer { _ = Snapshot.write(nil) }
+        _ = Snapshot.write(nil)
+        XCTAssertNil(Snapshot.read())
+        var snapshot = try XCTUnwrap(Snapshot.make(CoreTests.core(filled: true)))
+        XCTAssertTrue(Snapshot.write(snapshot))
+        XCTAssertEqual(Snapshot.read(), snapshot)
+        snapshot.food.energy += 100
+        XCTAssertTrue(Snapshot.write(snapshot))
+        XCTAssertEqual(Snapshot.read(), snapshot)
+    }
+
+    func testOwnWorkoutsDoNotComeBackFromHealth() {
+        XCTAssertTrue(HealthReader.isOurs([WorkoutRecorder.mark: "a"]))
+        XCTAssertFalse(HealthReader.isOurs(["HKIndoorWorkout": true]))
+        XCTAssertFalse(HealthReader.isOurs(nil))
+    }
+
+    /// A copy that forgets a field would turn seconds back into repetitions.
+    func testCopiesKeepHowAnExerciseIsCounted() throws {
+        let core = CoreTests.core(filled: true)
+        let plank = try XCTUnwrap(core.training.exercise(id: "plank"))
+        XCTAssertTrue(plank.timed)
+        let planned = core.training.planned(exercise: plank)
+        XCTAssertEqual(planned.with(sets: 5).timed?.boolValue, true)
+        XCTAssertEqual(core.texts().plan(exercise: planned.with(reps: RepRange(low: 20, high: 40))), "3 × 20–40 s")
+        let entry = core.training.added(exercise: plank)
+        XCTAssertEqual(entry.with(sets: entry.sets).timed?.boolValue, true)
+        XCTAssertNil(core.training.counted(entry: entry, timed: false).sets.first?.seconds)
     }
 
     func testTwoDevicesDoNotAddUp() throws {

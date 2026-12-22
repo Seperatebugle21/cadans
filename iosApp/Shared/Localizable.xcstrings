@@ -203,6 +203,35 @@
           }
         }
       }
+    },
+    "WidgetNoShare": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Cadans. Still empty? Then sign the app again and keep its app groups."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Cadans. Blijft dit leeg? Onderteken de app dan opnieuw en behoud de app groups."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre Cadans. Toujours vide ? Signe \u00e0 nouveau l\u2019app en gardant ses app groups."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\u00d6ffne Cadans. Bleibt das leer? Dann signiere die App neu und behalte ihre App Groups."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
