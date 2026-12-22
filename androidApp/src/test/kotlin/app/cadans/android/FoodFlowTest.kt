@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.requestFocus
 import app.cadans.android.ui.Route
 import app.cadans.model.Food
 import app.cadans.model.Meal
@@ -52,11 +53,29 @@ class FoodFlowTest : AppTest() {
         ui.onNode(hasSetTextAction()).performTextInput("banana")
         ui.waitForIdle()
         ui.onAllNodes(hasText("banana", substring = true, ignoreCase = true) and hasClickAction() and !hasSetTextAction()).onFirst().performClick()
-        ui.onNode(hasSetTextAction() and hasText(t[T.AmountGrams], substring = true)).performClick()
+        val amount = ui.onNode(hasSetTextAction() and hasText(t[T.AmountGrams], substring = true))
+        // Android 8 gives the first field of a window the focus by itself, so this comes before the tap.
+        amount.requestFocus()
         ui.waitForIdle()
-        ui.onNode(hasSetTextAction() and hasText(t[T.AmountGrams], substring = true)).performTextInput("120")
+        amount.performClick()
+        ui.waitForIdle()
+        amount.performTextInput("120")
         ui.onAllNodesWithText(t[T.Add]).onLast().performClick()
         assertEquals(120.0, app.core.nutrition.logs(app.now.today()).single().grams)
+    }
+
+    @Test
+    fun aSecondTapPutsTheCursorInTheNumber() {
+        val app = Harness().apply { core.profiles.finishOnboarding(adult()) }.show(Route.Food())
+        val t = app.core.texts()
+        ui.onNodeWithContentDescription("${t[T.AddFood]}: ${t.of(Meal.Breakfast)}").performClick()
+        tapIcon(t[T.ScanBarcode])
+        val field = ui.onNode(hasSetTextAction() and hasText(t[T.TypeBarcode], substring = true))
+        field.performTextInput("12")
+        repeat(2) { ui.waitForIdle(); field.performClick() }
+        ui.waitForIdle()
+        field.performTextInput("3")
+        ui.onNodeWithText("3").assertDoesNotExist()
     }
 
     @Test

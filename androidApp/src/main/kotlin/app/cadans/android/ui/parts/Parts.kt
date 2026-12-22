@@ -490,12 +490,16 @@ fun NumberField(label: String, text: String, onChange: (String) -> Unit, modifie
     val value = if (typed.text == text) typed else TextFieldValue(text, TextRange(text.length))
     val source = remember { MutableInteractionSource() }
     val focused by source.collectIsFocusedAsState()
-    LaunchedEffect(focused) { if (focused) typed = value.copy(selection = TextRange(0, value.text.length)) }
+    // In Android 8 the first field of a window has the focus before anybody touched it. The first tap counts there too.
+    var touched by remember { mutableStateOf(false) }
+    fun all(of: TextFieldValue) = of.copy(selection = TextRange(0, of.text.length))
+    LaunchedEffect(focused) { if (focused) typed = all(value) else touched = false }
     TextField(
         value,
         {
             if (it.text.isNumberInput(whole)) {
-                typed = it
+                typed = if (it.text == text && focused && !touched) all(it) else it
+                touched = true
                 if (it.text != text) onChange(it.text)
             }
         },
