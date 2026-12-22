@@ -20,13 +20,14 @@ This describes what the app does. It is the basis for a privacy statement, not a
 | Friends and challenges: display name, under 18 or not, kind, minutes and day of recent activities, daily totals | Yes | Readable, only after joining. Friends see it, and the other people in a challenge see the totals. |
 | Posts, comments, reactions, photos, videos, and notes and proof in a challenge | The last posts | Readable. Friends see a post, or only the group or challenge it was made for. |
 | The reason for a break in a challenge | Yes | Readable. Only the person who may approve it sees it, which is the one who made the challenge. |
-| Reports, decisions and feedback | No | Readable for moderators |
+| Reports, decisions and feedback, with your e-mail address when you ask for an answer | No | Readable for admins |
+| E-mail address, name in friends, dates, number of devices, how often reported, size of the encrypted data | Yes | Readable for admins. They cannot open the encrypted data. |
 | Camera image while scanning or counting | Not stored | No |
 | Photos in your library | The app only gets the one you pick | No |
 | Food searches | On the phone only | No |
 | A scanned product, after you allow looking it up | The last 20 products | No. The barcode and the language of the app go to Open Food Facts, an outside database, which also sees the internet address of the phone like any website. Nothing about you goes with it. |
 | What you do not eat | Yes | Encrypted, when sync is on |
-| Apple Health and Health Connect, back to the first day if you allow it | Read, never written | Encrypted, when sync is on |
+| Apple Health and Health Connect, back to the first day if you allow it | Read. Only on an iPhone, and only when you leave that on, your trainings are written to Apple Health with their time and energy. | Encrypted, when sync is on. The heart rate and energy of a training belong to it. |
 | Questions to the coach and its answers | Only while the app runs | No |
 
 ## Permissions

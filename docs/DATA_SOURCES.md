@@ -5,7 +5,7 @@
 | Branded products | [Open Food Facts](https://world.openfoodfacts.org), export of 21 December 2026 | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | 107,590 products from Belgium and neighbouring countries |
 | Everything about a scanned product | [Open Food Facts](https://openfoodfacts.github.io/openfoodfacts-server/api), looked up live and only when allowed | ODbL 1.0 | Ingredients, allergens, traces, additives, Nutri-Score, NOVA group, environmental score, labels, origin and up to 28 more values |
 | Basic foods | [USDA FoodData Central](https://fdc.nal.usda.gov), SR Legacy, April 2018 | Public domain | Generic foods, with own translations of common names |
-| Exercises | [free-exercise-db](https://github.com/yuhonas/free-exercise-db) and own additions | Unlicense | 917 exercises: names, muscles, equipment, level |
+| Exercises | [free-exercise-db](https://github.com/yuhonas/free-exercise-db) and own additions | Unlicense | 919 exercises: names, muscles, equipment, level |
 
 © Open Food Facts contributors. The adapted extract is in `data/foods_off.tsv.gz` and is available under the ODbL.
 

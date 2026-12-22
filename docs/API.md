@@ -53,8 +53,9 @@ Tables that can be read directly: `key_envelope`, `item` and `device`, each limi
 | `challenge_open` | One challenge with every day of everybody |
 | `media_left` | Files of the caller that nothing uses any more |
 | `decision_seen`, `decision_appeal` | What somebody can do with a decision about them |
-| `send_feedback` | A message to the owner |
+| `send_feedback` | A message to the owner, with the e-mail address of the sender when somebody asks for an answer |
 | `moderation_state`, `moderate`, `answer_appeal`, `close_feedback` | Only for people in `app.moderator`. `admin/index.html` uses them. |
+| `admin_state`, `admin_people`, `admin_let_in`, `admin_confirm`, `admin_pause`, `admin_resume` | Only for people in `app.moderator`: the developer pages in the app. Reports, objections, feedback and numbers in one answer; people by name or address; and what can be done for one of them. None of them gives back food, training or health, which are encrypted. |
 
 | Error | Meaning |
 | --- | --- |

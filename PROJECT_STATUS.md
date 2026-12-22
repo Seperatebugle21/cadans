@@ -13,6 +13,9 @@ Last updated on 22 December 2026, version 0.1.0.
 | Introduction with questions that depend on age and goals | Tested | Tested |
 | Home screen that arranges itself, or as you like it | Tested | Tested |
 | Training: exercises, a plan by muscles, intensity, length and days, routines, fixed days and skipping, workout, rest timer, records, progress | Tested | Tested |
+| Seconds instead of repetitions, with a timer | Tested | Tested |
+| Own repetitions for a challenge in the training of that day | Tested | Tested |
+| Trainings in Apple Health and Fitness, with time and energy | Not built for Health Connect | Tested in the simulator, never with a heart rate sensor |
 | Food: search, barcode, recipes, saved meals, meals that fit the day, planning, shopping list, nutrients | Tested | Tested |
 | Sleep, measurements, check-in, recovery, activities, reports | Tested | Tested |
 | Milestones: a weight, a lift or a distance to reach, with or without a day | Tested | Tested |
@@ -27,6 +30,7 @@ Last updated on 22 December 2026, version 0.1.0.
 | Friends, groups, posts with photos and videos, comments, news | Tested against a local server, not yet with people on the real one | Same core and own screens, not yet with people on the real one |
 | Challenges by the day, week or month, up to a year and with a goal that goes up, with proof, confirmation, breaks, teams and rounds | Tested against a local server, not yet with people on the real one | Same core and own screens, not yet with people on the real one |
 | Blocking, reporting, objections, moderation, feedback | Tested against a local server, not yet with people on the real one | Same core and own screens, not yet with people on the real one |
+| Developer pages for admins: reports, feedback, people, letting somebody in, numbers | Tested against a local server, not yet on the real one | Same core and own screens, not yet on the real one |
 | Dutch, English, French, German; light, dark, large text, tablet | Tested | Tested |
 
 Accounts, sync and friends need a server. The owner made a Supabase project on 22 December 2026, and the builds use it since then. Every build checks from outside that the database is complete, closed to strangers and that signing in is on. The owner signed in on it with Google the same day. Sync between two phones, friends and photos **have not been tried on it yet**. Without the address of a server the apps hide these screens: [DEPLOYMENT](docs/DEPLOYMENT.md).
@@ -52,11 +56,13 @@ These were in the original plan and are missing. The apps show no buttons for th
 
 **Smaller**
 - Allergies and diets as a filter in the food search
-- Pictures of exercises. There are 917 exercises, not thousands.
+- Pictures of exercises. There are 919 exercises, not thousands.
 - Voting on ideas, surveys and automatic crash reports
 - A system for paid features. Nothing is paid; [ROADMAP](docs/ROADMAP.md) says where it would go.
 
 ## Known faults
+
+The widgets stayed empty on the iPhone of the owner, after signing the app with an own certificate. The app now has a second way to reach them, and the widget says it when the signature leaves out both. This still has to be seen on that phone.
 
 The coach page of the iPhone app stopped answering in a test while it scrolled back to the top. The cause was not seen. The page is now built all at once instead of piece by piece, and repeated tests still have to show whether that is enough.
 

@@ -14,7 +14,9 @@
 - A product that was entered wrongly in Open Food Facts can look believable. See `DATA_SOURCES.md`.
 - A scanned product only shows what volunteers filled in. The texts and the fixed warning say so, but the app cannot know what is missing. **Never rely on it with an allergy.** The coach leaves out allergens from its own meal ideas, not from foods you ate before with an unclear name.
 - Ingredients stand in the language somebody typed them in. A question such as "is there pork in it" can then miss a word, and the answer says so.
-- 917 exercises have no pictures or videos, because no source with clear rights was found.
+- Seconds instead of repetitions work for training. A challenge cannot be in seconds yet.
+- Trainings are written to Apple Health, not to Health Connect.
+- 919 exercises have no pictures or videos, because no source with clear rights was found.
 - Automatic backups are made while the app is open, not at night. On Android the folder has to come from an app that offers folders; Google Drive does not.
 - Counting with the camera was only tested with simulated movements and photos. It needs a view from the side and can miss or add a repetition.
 - The French and German texts have not been read by a native speaker.
@@ -26,13 +28,17 @@
 - Photos and videos are not possible under 18.
 - Proof in a challenge can be faked. Only the other people in it can judge it.
 - The free Supabase plan has 1 GB for files. With many videos that fills up.
-- The moderation page is only in English, and somebody has to look at it. Moderators get no message about a new report.
+- Somebody has to look at the reports. Admins get no message about a new one. The page in the browser is only in English.
+- An admin cannot see or give back what somebody stored: it is encrypted. Letting somebody in without the recovery code starts their storage on the server anew.
 - The app lock hides the screens, not the widgets and notifications, and it pauses during a workout.
 
 ## iPhone
 
 - The package from GitHub is **not signed** and cannot be installed as it is.
-- With a free Apple ID the widgets and Apple Health may not work, because Apple limits those rights.
+- The widgets need something that they share with the app: an app group, or a part of the keychain. A signing tool can leave both out. The second way was built after the widgets stayed empty on a real iPhone, and **has not been seen working there yet**. With a free Apple ID Apple Health may not work either, because Apple limits those rights.
+- An iPhone has no heart rate sensor. A workout in Apple Health only gets measured energy with a strap or earphones that measure it. Otherwise it holds the estimate of the app. There is no app for the watch.
+- From iOS 26 the workout in Apple Health runs along with the training. Before that it is written when the training is over. When the phone is locked at that moment, saving can fail. Shorter than a minute is not kept, and at most three hours.
+- Bringing a deleted training back from the trash does not put it back in Apple Health.
 - Reminders are planned 12 days ahead, because iOS keeps at most 64. If you do not open the app for longer, they stop.
 - The language model of the phone is used for questions that the coach does not know (iOS 26 with Apple Intelligence). **What it answers was never checked**, because the virtual iPhones do not have it.
 - Reading the whole history was never tried with years of real data from a watch. Heart rate variability older than three months becomes one average a day.

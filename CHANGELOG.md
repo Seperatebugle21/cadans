@@ -8,11 +8,13 @@ The first version, for Android 8 and newer and iOS 17 and newer.
 
 ### Training
 
-- 917 exercises, your own exercises, routines and a first plan based on your answers
+- 919 exercises, your own exercises, routines and a first plan based on your answers
 - Workouts with supersets, warm-ups, drop sets, sets to failure and effort, which survive closing the app
 - Rest timer on the lock screen, records, progress and training per muscle
 - Fixed days for a routine or every so many days, with a way to skip, an overview of the week and a reminder for what is still open
 - A plan that follows what you ask for: muscles, how hard, how long, how often and with what. It suggests the days and goes next to your routines or takes their place.
+- Seconds instead of repetitions for planks, stretches, carries and what you choose yourself, with a timer that fills in the set
+- Repetitions for a challenge in the history of that day
 - Counting repetitions with the camera, still being tried out
 
 ### Food
@@ -26,6 +28,7 @@ The first version, for Android 8 and newer and iOS 17 and newer.
 ### Health
 
 - Reading from Apple Health and Health Connect, back to the first day, and by itself when the app opens
+- On an iPhone, trainings in Apple Health and Fitness too, with their time and energy
 - Sleep, measurements, activities, a check-in and a recovery estimate that explains itself
 - Reports from a month up to all years, as text or spreadsheet
 
@@ -44,7 +47,7 @@ The first version, for Android 8 and newer and iOS 17 and newer.
 - Say in one sentence which challenge you want, and the app fills in the form for you to check
 - Challenges on Today: on top while there is something to do, further down when it is done
 - News from friends, also as a notification
-- Hiding, blocking, reporting, objections and a page for moderators
+- Hiding, blocking, reporting, objections, and developer pages for admins: reports, feedback, everybody with an account, letting somebody back in, numbers of the server
 - Signing in with an e-mail address, or with Google
 - Only in builds that are connected to a server
 

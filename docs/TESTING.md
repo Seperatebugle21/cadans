@@ -6,11 +6,11 @@ Every push runs everything below on GitHub. With `[iphone]` or `[android]` in th
 | --- | --- | --- |
 | Core rules | `./gradlew :shared:jvmTest` | Calculations, texts in four languages, storage, sync, food database |
 | The same on iOS | `./gradlew :shared:iosSimulatorArm64Test` (Mac) | Rules that do not need files |
-| Database access | `backend/local.sh up && backend/local.sh test` | 192 checks, including attempts to reach another person's data, guess friend codes and go over limits |
+| Database access | `backend/local.sh up && backend/local.sh test` | 230 checks, including attempts to reach another person's data, guess friend codes and go over limits |
 | Moderation page | `node backend/tests/admin.cjs` | A report, a suspension, an objection and feedback in a real browser, and code in a name that must not run |
-| Core against a real server | `CADANS_TEST_SERVER=http://localhost:54321 ./gradlew :shared:jvmTest` | Account, codes by e-mail, sync between two devices, conflicts, full storage, speed, friends, groups, posts with files, challenges, blocking |
+| Core against a real server | `CADANS_TEST_SERVER=http://localhost:54321 ./gradlew :shared:jvmTest` | Account, codes by e-mail, sync between two devices, conflicts, full storage, speed, friends, groups, posts with files, challenges, blocking, and what an admin can and cannot do |
 | Android | `./gradlew :androidApp:testDebugUnitTest :androidApp:lintDebug` | Screens and whole flows, run with Robolectric |
-| iOS | `xcodebuild test`, see `ci.yml` | Core inside the app, storage, reminders, and flows in a simulator |
+| iOS | `xcodebuild test`, see `ci.yml` | Core inside the app, storage, reminders, flows in a simulator, and a real workout in the Health app of that simulator |
 | Android on an emulator | `python3 tools/try_android.py app.apk pictures/` | The released app on Android 8 and 17: introduction, a workout that is interrupted, notifications, camera, food and the app lock. Before that `:androidApp:connectedDebugAndroidTest`: a photo and a video lose their place, and a body is found in a photo. |
 | The real server | `python3 tools/check_server.py` | From outside, without an account: is the database complete and closed to strangers, does signing in work, and does the browser return to the app |
 | Code style | `./gradlew ktlint` | |

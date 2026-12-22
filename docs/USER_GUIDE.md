@@ -18,11 +18,14 @@ The strokes show how long you moved each day of this week.
 - **Skip today** leaves out what is planned for today, and *Do it today after all* takes that back. A routine that comes every so many days moves along.
 - **A reminder** comes along with the days: only on a day with a training that is still open, and it names that training. A routine that comes every so many days is brought up on three days at most when nothing happens. The time is an hour after you usually start, and can be changed under *Settings, Reminders*.
 - **Fill in** weight and repetitions and tick the set. The rest timer starts by itself and also shows on your lock screen.
+- **Seconds instead of repetitions**: planks, stretches, carries and other things that you hold are counted in seconds. *Start the timer* gives you five seconds to get ready, counts, and fills in the set when you stop. With *Count in reps* or *Count in seconds* in the menu of an exercise you choose the other way, as long as no set is done. In a routine and for an exercise of your own you choose it too.
 - **Tap the set number** to make it a warm-up, drop set or set to failure, or to note how many repetitions you had left.
 - **The menu of an exercise** lets you swap it, add warm-up sets or remove it.
 - **Count with the camera** (same menu, still being tried out): put your phone at your side, about two metres away, and hold the starting position. The number is only filled in when you tap *Use*, and you can correct it first.
 - **Supersets**: link two exercises in the routine. The timer waits until you have done both.
 - When you finish, you see your records. The history is on the Training screen.
+- **Repetitions for a challenge**, such as push-ups, also stand in the history of that day with how many you did. Only yours, never those of the others.
+- **In Apple Health and Fitness too** (iPhone): connect Apple Health under *Settings, Health data* and leave *My workouts in Fitness too* on. Your training then also counts there, with its time and energy. With a heart rate strap or earphones that measure it, the iPhone measures the energy; otherwise it is an estimate.
 
 ## Food
 
@@ -99,7 +102,7 @@ The answers are fixed texts with your own numbers, not a chatbot. If it does not
 
 ## Telling us something
 
-*Settings, Send feedback*. Without an account it opens the public list on GitHub, so do not write anything private there.
+*Settings, Send feedback*. Without an account it opens the public list on GitHub, so do not write anything private there. With an account you can send your e-mail address along when you want an answer.
 
 ## Common questions
 
@@ -111,4 +114,6 @@ The answers are fixed texts with your own numbers, not a chatbot. If it does not
 
 **Something was deleted by accident.** *Settings, Trash* keeps it for 30 days.
 
-**I lost my recovery code.** Look it up under *Account* on a device that is still signed in. Without such a device the synced data cannot be opened.
+**The widget on my iPhone stays empty.** Open the app once. When the widget says that the app has to be signed again, the tool that signed it left something out: see *Installing the iOS app* in [DEPLOYMENT](DEPLOYMENT.md).
+
+**I lost my recovery code.** Look it up under *Account* on a device that is still signed in. Without such a device the synced data cannot be opened. Who runs the app can then let you back in: you get a new code, your friends and challenges are still there, and what stood on the server under the old code is gone.

@@ -43,7 +43,7 @@ Read-only, built by `tools/build_catalog.py` and shipped in the app. Open Food F
 
 Users can only read their own rows, and writing items goes through `push_items`.
 
-### Friends, groups and challenges (`0002_social.sql` to `0004_growing.sql`)
+### Friends, groups and challenges (`0002_social.sql` to `0005_admin.sql`)
 
 This data is **not** end-to-end encrypted, because other people see it and moderators have to be able to act. What the app sends by itself is kept small: names, minutes and totals for each day, never food, sleep or health values. Posts, photos and videos hold what somebody chose to share.
 
@@ -60,6 +60,7 @@ This data is **not** end-to-end encrypted, because other people see it and moder
 | `vote`, `break` | Who confirmed or refused a day, and breaks with their reason |
 | `report`, `decision` | Reports, what a moderator decided and why, and the objection |
 | `tally`, `moderator`, `feedback` | Daily limits, who may moderate, messages to the owner |
+| `help` | What an admin did for somebody outside a report: let in, address confirmed, suspended or a suspension ended. It stays when the admin leaves. |
 
 Photos and videos are files in the private bucket `media`, named `person/random.jpg`. Somebody can only open one when they may see the post or proof it belongs to. Only the storage service can delete files, so the app removes what nothing uses any more: when a post goes, once a day, and before an account is deleted.
 

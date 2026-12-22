@@ -31,6 +31,8 @@ Nobody can recover the data without the code or a device that is signed in. This
 - The results in a challenge come from the phone. There are limits for each day and week and a mark for what was entered by hand, but somebody with a modified app can send invented numbers.
 - Somebody who may see a post can take a picture of the screen.
 - Photos and videos are not checked automatically. A moderator only sees them after a report.
+- An admin can let somebody in who lost the recovery code. That removes the old key and the data under it, and opens nothing. Whoever convinces an admin and also has the mailbox or the password gets the account with its friends, not the old data.
+- An admin who is careless with their own account gives away the developer pages. They show addresses and names, never encrypted data. What admins do is written down.
 - The moderation page signs in with e-mail and password, without a second factor.
 - Someone with an unlocked phone sees everything, unless the app lock is on (*Settings, App lock*). It asks for a fingerprint, face or phone code at the start and after a minute away, and hides the app in the overview of open apps. The phone does the check; the app never sees the fingerprint. Widgets and notifications stay visible.
 - The database on the phone is not encrypted by the app. It relies on the encryption of iOS and Android, which needs a screen lock. The app data is left out of iCloud and Google backups.

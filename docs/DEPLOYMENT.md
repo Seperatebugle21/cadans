@@ -71,14 +71,14 @@ The IPA from GitHub is **not signed** and cannot be installed as it is. Your opt
 2. Sign the IPA with a sideloading tool and your own Apple ID.
 3. Join the Apple Developer Program. That is needed for TestFlight and the App Store, and costs money.
 
-The IPA carries a list of what the app may do: read Apple Health, and share data with its widgets. Let your tool keep these (often called *entitlements* or *app groups*). When it leaves them out the app keeps working, but the widgets keep asking you to open the app.
+The IPA carries a list of what the app may do: read Apple Health, and share data with its widgets. Let your tool keep these (often called *entitlements* or *app groups*). When it leaves the app group out, the app and its widgets try the keychain that both share. When the signature has neither, the app keeps working, but the widgets stay empty and say that the app has to be signed again.
 
 ## Turning on accounts, sync, friends and challenges
 
 This needs your own Supabase project. The free plan is enough to start, and there is no server to look after.
 
 1. Create a project at [supabase.com](https://supabase.com). Choose Frankfurt or another region in the EU, let it make a strong database password, and keep the *Data API* on.
-2. Open the *SQL Editor*. Paste all of [`0001_sync.sql`](../backend/migrations/0001_sync.sql) and run it. Then do the same with [`0002_social.sql`](../backend/migrations/0002_social.sql), [`0003_together.sql`](../backend/migrations/0003_together.sql) and [`0004_growing.sql`](../backend/migrations/0004_growing.sql). Each may run only once, in this order. When the editor asks about Row Level Security, choose *Run and enable RLS*. The files turn it on themselves as well, which the editor does not see, and a second time does no harm. Afterwards `select count(*), count(*) filter (where rowsecurity) from pg_tables where schemaname in ('app', 'public')` shows 27 twice.
+2. Open the *SQL Editor*. Paste all of [`0001_sync.sql`](../backend/migrations/0001_sync.sql) and run it. Then do the same with [`0002_social.sql`](../backend/migrations/0002_social.sql), [`0003_together.sql`](../backend/migrations/0003_together.sql), [`0004_growing.sql`](../backend/migrations/0004_growing.sql) and [`0005_admin.sql`](../backend/migrations/0005_admin.sql). Each may run only once, in this order. When the editor asks about Row Level Security, choose *Run and enable RLS*. The files turn it on themselves as well, which the editor does not see, and a second time does no harm. Afterwards `select count(*), count(*) filter (where rowsecurity) from pg_tables where schemaname in ('app', 'public')` shows 28 twice.
 3. Under *Authentication, Sign In / Providers*, open *Email* and set the minimum password length to 10. Turn **Confirm email** off, or keep it on and connect a mail service first, see [below](#later-e-mail).
 4. Copy the project URL and the **publishable** key (`sb_publishable_…`) from *Connect* or *Settings, API Keys*.
 5. On GitHub, add these under *Settings, Secrets and variables, Actions, **Variables***:
@@ -94,7 +94,14 @@ The next build has accounts, friends and challenges. Without these variables the
 
 ### When a new version brings a new file
 
-A project that ran the first files before only needs the new one, in the same way. Nothing in the data changes. `0004_growing.sql` lets the goal of a challenge go up. Until it has run, everything else keeps working, the app does not offer such a goal, and *The real server* gives a warning.
+A project that ran the first files before only needs the new one, in the same way. Nothing in the data changes. Run the files that you do not have yet in the order of their numbers:
+
+| File | Adds | Until it has run |
+| --- | --- | --- |
+| `0004_growing.sql` | A goal in a challenge that goes up | The app does not offer such a goal |
+| `0005_admin.sql` | The developer pages for admins, and a way to answer feedback | *Settings, Developer* only says that this file is missing |
+
+Everything else keeps working, and *The real server* gives a warning.
 
 ### Signing in with Google, Microsoft and others
 
@@ -126,9 +133,19 @@ Friends and challenges come together with accounts. Somebody has to read the rep
 
 1. Create an account in the app.
 2. Run this in the SQL editor, with your own address: `insert into app.moderator select id from auth.users where email = 'you@example.com';`
-3. Open `admin/index.html` from this repository in a browser. It is one file and does not have to be on a server. Sign in with the address and the public key of your project, and your account.
+3. Open *Settings* in the app. *Developer* stands at the bottom, only for you.
 
-The page shows open reports, objections and feedback. Look regularly, because nobody gets a message about a new one.
+| Page | What it is for |
+| --- | --- |
+| Reports | What somebody reported, with the text or photo as it was. Delete the message, warn, take the name away, suspend, or nothing wrong. The person reads your reason and can object. Objections stand below. |
+| Feedback from people | What came in through *Send feedback*, with an address when somebody wants an answer |
+| Everybody with an account | Search by name or address. Dates, number of devices and size of the encrypted data, never what is in it. |
+| Let somebody back in | For somebody who lost the recovery code and is not signed in anywhere. They sign in as usual and get a new code. **What stood on the server under the old code goes away for good**; friends and challenges stay. Make sure first that the address is really theirs. |
+| The server | How many people, posts and files, and how full it is |
+
+The server checks at every request whether somebody is in `app.moderator`, so a changed app gets nothing more. Everything an admin does is written down in `app.decision` or `app.help`.
+
+`admin/index.html` from this repository does the reports, objections and feedback in a browser too. Look regularly, because nobody gets a message about a new one.
 
 Before many people use it: connect a mail service, see above, and read the list at the end of `PRIVACY.md`.
 
