@@ -35,7 +35,7 @@ struct FriendsScreen: View {
         self.feed = feed
         await requests.wait {
             try await book.refresh()
-            if (book.state.value as? SocialState)?.me != nil { try await feed.feed.load() }
+            if (book.state.value as? SocialState)?.me != nil { try await feed.load() }
         }
     }
 

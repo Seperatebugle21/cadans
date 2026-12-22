@@ -23,7 +23,7 @@ struct GroupScreen: View {
                     YesNo(yes: t[.challengeJoin], no: t[.declineRequest], enabled: !requests.busy) { yes in
                         requests.run {
                             try await book.answerGroup(group: id, joins: yes)
-                            if yes { try await feed?.feed.load() } else { router.back() }
+                            if yes { try await feed?.load() } else { router.back() }
                         }
                     }
                 }
@@ -39,7 +39,7 @@ struct GroupScreen: View {
         self.feed = feed
         await requests.wait {
             try await book.refresh()
-            if book.group(id: id)?.joined == true { try await feed.feed.load() }
+            if book.group(id: id)?.joined == true { try await feed.load() }
         }
     }
 

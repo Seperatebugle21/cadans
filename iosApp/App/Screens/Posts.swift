@@ -6,7 +6,9 @@ import SwiftUI
 @Observable
 final class FeedModel {
     private(set) var posts: [Post] = []
-    @ObservationIgnored let feed: Feed
+    /// Nil until the first page came.
+    private(set) var hasOlder: Bool?
+    let feed: Feed
     @ObservationIgnored private var subscription: Subscription?
 
     init(_ core: AppCore, _ book: SocialBook, group: String? = nil, challenge: String? = nil) {
@@ -15,6 +17,16 @@ final class FeedModel {
     }
 
     deinit { subscription?.cancel() }
+
+    func load() async throws {
+        try await feed.load()
+        hasOlder = feed.hasOlder?.boolValue
+    }
+
+    func older() async throws {
+        try await feed.older()
+        hasOlder = feed.hasOlder?.boolValue
+    }
 }
 
 /// The first letter of a name on a colour that stays the same for that name.
@@ -44,10 +56,10 @@ struct FeedList: View {
     let requests: Requests
 
     var body: some View {
-        if model.posts.isEmpty, model.feed.hasOlder != nil { Quiet(app.t[.postNone]).padding(.vertical, 12) }
+        if model.posts.isEmpty, model.hasOlder != nil { Quiet(app.t[.postNone]).padding(.vertical, 12) }
         ForEach(model.posts, id: \.id) { post in PostView(post: post, book: book, requests: requests, feed: model.feed).padding(.vertical, 6) }
-        if model.feed.hasOlder?.boolValue == true, !model.posts.isEmpty {
-            Button(app.t[.postMore]) { requests.run { try await model.feed.older() } }.soft().disabled(requests.busy).padding(.top, 8)
+        if model.hasOlder == true, !model.posts.isEmpty {
+            Button(app.t[.postMore]) { requests.run { try await model.older() } }.soft().disabled(requests.busy).padding(.top, 8)
         }
     }
 }
@@ -307,9 +319,9 @@ struct PostsScreen: View {
             guard model == nil, let book = app.core.social else { return }
             let model = FeedModel(app.core, book, challenge: challenge)
             self.model = model
-            await requests.wait { try await model.feed.load() }
+            await requests.wait { try await model.load() }
         }
-        .refreshable { if let model { await requests.wait { try await model.feed.load() } } }
+        .refreshable { if let model { await requests.wait { try await model.load() } } }
     }
 }
 
