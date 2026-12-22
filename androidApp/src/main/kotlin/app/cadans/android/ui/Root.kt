@@ -178,7 +178,8 @@ class Navigator(private val nav: NavHostController) {
 
     fun open(route: Route, from: String? = null) {
         touched = from
-        nav.navigate(route) { launchSingleTop = true }
+        if (tabs.any { it.route::class == route::class }) switch(route, keep = route == tabs.first { it.route::class == route::class }.route)
+        else nav.navigate(route) { launchSingleTop = true }
     }
 
     fun back() {
@@ -190,14 +191,18 @@ class Navigator(private val nav: NavHostController) {
         if (!nav.popBackStack<Route.Friends>(false)) back()
     }
 
-    /** Switching tabs keeps the place in each tab. */
-    fun tab(route: Route) {
+    /** Switching tabs keeps the place in each tab. Touching the one that is open goes back to its first screen. */
+    fun tab(route: Route, isOpen: Boolean) {
         touched = null
-        nav.navigate(route) {
-            popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-            launchSingleTop = true
-            restoreState = true
-        }
+        origins.clear()
+        if (!isOpen || !nav.popBackStack(nav.graph.first { it.hasRoute(route::class) }.id, false)) switch(route)
+    }
+
+    /** Also for a card that leads to a tab. Without the saved state, touching the first tab after that would lead nowhere. */
+    private fun switch(route: Route, keep: Boolean = true) = nav.navigate(route) {
+        popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = keep
     }
 
     /** Leaves the current screen for another one, so that Back does not return to it. */
@@ -276,7 +281,7 @@ private fun MainScreens(start: Route) {
             Modifier.align(if (wide) Alignment.CenterStart else Alignment.BottomCenter).graphicsLayer { translationY = (1 - shown) * 160.dp.toPx() },
         ) { index, at ->
             touched = at
-            navigator.tab(tabs[index].route)
+            navigator.tab(tabs[index].route, isOpen = index == last)
         }
     }
 }

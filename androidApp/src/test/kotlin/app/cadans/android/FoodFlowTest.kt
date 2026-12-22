@@ -1,6 +1,7 @@
 package app.cadans.android
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
@@ -75,15 +76,19 @@ class FoodFlowTest : AppTest() {
         tap(t[T.FinishWorkout])
         ui.onNodeWithText(t[T.WorkoutDone]).assertIsDisplayed()
         ui.runOnUiThread { ui.activity.onBackPressedDispatcher.onBackPressed() }
-        repeat(2) {
-            tapIcon(t[T.TabFood])
+        repeat(4) { round ->
+            // Once through the card on the first screen and once through the bar.
+            if (round % 2 == 0) {
+                reach(hasText(t[T.TabFood]))
+                ui.onNode(hasText(t[T.TabFood]) and hasClickAction()).performClick()
+            } else tapIcon(t[T.TabFood])
             ui.onNodeWithContentDescription("${t[T.AddFood]}: ${t.of(Meal.Breakfast)}").performScrollTo().performClick()
             ui.onNode(hasSetTextAction()).performTextInput("banana")
             ui.waitForIdle()
             ui.onAllNodes(hasText("banana", substring = true, ignoreCase = true) and hasClickAction() and !hasSetTextAction()).onFirst().performClick()
             ui.onAllNodesWithText(t[T.Add]).onLast().performClick()
             tapIcon(t[T.TabToday])
-            ui.onNodeWithContentDescription(t[T.Settings]).assertIsDisplayed()
+            ui.onNodeWithContentDescription(t[T.TabToday]).assertIsSelected()
         }
     }
 
