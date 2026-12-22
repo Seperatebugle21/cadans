@@ -1,0 +1,671 @@
+# All texts in the apps. Columns: key | English | Dutch (Belgium) | French | German. {0}, {1} are values.
+# The build turns this file into the Kotlin enum `T`. A missing column or a different set of values fails the build.
+
+# General
+Save | Save | Opslaan | Enregistrer | Speichern
+Cancel | Cancel | Annuleren | Annuler | Abbrechen
+Done | Done | Klaar | Terminé | Fertig
+Delete | Delete | Verwijderen | Supprimer | Löschen
+Edit | Edit | Bewerken | Modifier | Bearbeiten
+Add | Add | Toevoegen | Ajouter | Hinzufügen
+Close | Close | Sluiten | Fermer | Schließen
+Back | Back | Terug | Retour | Zurück
+Continue | Continue | Verder | Continuer | Weiter
+Skip | Skip | Overslaan | Passer | Überspringen
+Undo | Undo | Ongedaan maken | Annuler l’action | Rückgängig
+Retry | Try again | Opnieuw proberen | Réessayer | Erneut versuchen
+Search | Search | Zoeken | Rechercher | Suchen
+More | More | Meer | Plus | Mehr
+All | All | Alles | Tout | Alle
+NameLabel | Name | Naam | Nom | Name
+Today | Today | Vandaag | Aujourd’hui | Heute
+Yesterday | Yesterday | Gisteren | Hier | Gestern
+Tomorrow | Tomorrow | Morgen | Demain | Morgen
+Estimate | Estimate | Schatting | Estimation | Schätzung
+Measured | Measured | Gemeten | Mesuré | Gemessen
+NotEnoughData | Not enough data yet | Nog te weinig gegevens | Pas encore assez de données | Noch nicht genug Daten
+Deleted | Deleted | Verwijderd | Supprimé | Gelöscht
+Saved | Saved | Opgeslagen | Enregistré | Gespeichert
+Loading | Loading | Laden | Chargement | Wird geladen
+NoteLabel | Note | Notitie | Note | Notiz
+Optional | Optional | Optioneel | Facultatif | Optional
+Week | Week | Week | Semaine | Woche
+Month | Month | Maand | Mois | Monat
+ThreeMonths | 3 months | 3 maanden | 3 mois | 3 Monate
+Year | Year | Jaar | An | Jahr
+AllTime | All time | Alles | Tout | Gesamt
+Average | Average | Gemiddeld | Moyenne | Durchschnitt
+Total | Total | Totaal | Total | Gesamt
+Latest | Latest | Laatste | Dernier | Zuletzt
+
+# Dates and numbers. Lists run from Monday and from January.
+WeekdaysShort | Mon,Tue,Wed,Thu,Fri,Sat,Sun | ma,di,wo,do,vr,za,zo | lun.,mar.,mer.,jeu.,ven.,sam.,dim. | Mo,Di,Mi,Do,Fr,Sa,So
+WeekdaysLetter | M,T,W,T,F,S,S | m,d,w,d,v,z,z | L,M,M,J,V,S,D | M,D,M,D,F,S,S
+WeekdaysLong | Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday | maandag,dinsdag,woensdag,donderdag,vrijdag,zaterdag,zondag | lundi,mardi,mercredi,jeudi,vendredi,samedi,dimanche | Montag,Dienstag,Mittwoch,Donnerstag,Freitag,Samstag,Sonntag
+MonthsShort | Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec | jan,feb,mrt,apr,mei,jun,jul,aug,sep,okt,nov,dec | janv.,févr.,mars,avr.,mai,juin,juil.,août,sept.,oct.,nov.,déc. | Jan.,Feb.,März,Apr.,Mai,Juni,Juli,Aug.,Sep.,Okt.,Nov.,Dez.
+MonthsLong | January,February,March,April,May,June,July,August,September,October,November,December | januari,februari,maart,april,mei,juni,juli,augustus,september,oktober,november,december | janvier,février,mars,avril,mai,juin,juillet,août,septembre,octobre,novembre,décembre | Januar,Februar,März,April,Mai,Juni,Juli,August,September,Oktober,November,Dezember
+DateShort | {0} {1} | {0} {1} | {0} {1} | {0}. {1}
+DateWithWeekday | {0} {1} | {0} {1} | {0} {1} | {0}, {1}
+HoursMinutes | {0} h {1} min | {0} u {1} min | {0} h {1} min | {0} Std. {1} Min.
+HoursOnly | {0} h | {0} u | {0} h | {0} Std.
+MinutesOnly | {0} min | {0} min | {0} min | {0} Min.
+
+# Tabs
+TabToday | Today | Vandaag | Aujourd’hui | Heute
+TabTraining | Training | Training | Entraînement | Training
+TabFood | Food | Voeding | Nutrition | Ernährung
+TabHealth | Health | Gezondheid | Santé | Gesundheit
+
+# Onboarding
+WelcomeTitle | Train, eat and recover in one rhythm | Trainen, eten en herstellen in één ritme | S’entraîner, manger et récupérer au même rythme | Trainieren, essen und erholen in einem Rhythmus
+WelcomeBody | Works without internet. Your data stays on this device unless you turn on sync. | Werkt zonder internet. Je gegevens blijven op dit toestel, tenzij je synchronisatie aanzet. | Fonctionne sans internet. Tes données restent sur cet appareil, sauf si tu actives la synchronisation. | Funktioniert ohne Internet. Deine Daten bleiben auf diesem Gerät, solange du die Synchronisierung nicht einschaltest.
+GetStarted | Get started | Beginnen | Commencer | Loslegen
+HaveAccount | I already have an account | Ik heb al een account | J’ai déjà un compte | Ich habe schon ein Konto
+RestoreInstead | Restore a backup | Back-up terugzetten | Restaurer une sauvegarde | Backup wiederherstellen
+BirthdayTitle | When were you born? | Wanneer ben je geboren? | Quand es-tu né(e) ? | Wann bist du geboren?
+BirthdayBody | Your age decides which advice is safe for you. | Je leeftijd bepaalt welk advies veilig is voor jou. | Ton âge détermine les conseils sans risque pour toi. | Dein Alter bestimmt, welche Tipps für dich sicher sind.
+TooYoungTitle | Cadans is for ages 13 and up | Cadans is voor wie 13 of ouder is | Cadans s’adresse aux 13 ans et plus | Cadans ist ab 13 Jahren
+TooYoungBody | Nothing you entered has been saved. Playing outside, sleeping well and eating a bit of everything already gets you far. | Er is niets bewaard van wat je invulde. Buiten spelen, goed slapen en van alles wat eten brengt je al een heel eind. | Rien de ce que tu as saisi n’a été enregistré. Jouer dehors, bien dormir et manger un peu de tout, c’est déjà beaucoup. | Nichts von deinen Eingaben wurde gespeichert. Draußen spielen, gut schlafen und von allem etwas essen bringt dich schon weit.
+GoalsTitle | What do you want to work on? | Waar wil je aan werken? | Sur quoi veux-tu travailler ? | Woran möchtest du arbeiten?
+GoalsBody | Tap the most important goal first. The order shapes your Today screen. | Tik eerst je belangrijkste doel aan. De volgorde bepaalt je startscherm. | Touche d’abord ton objectif principal. L’ordre définit ton écran d’accueil. | Tippe zuerst dein wichtigstes Ziel an. Die Reihenfolge bestimmt deinen Startbildschirm.
+ActivitiesTitle | Which activities do you do? | Welke activiteiten doe je? | Quelles activités pratiques-tu ? | Welche Aktivitäten machst du?
+ExperienceTitle | How long have you been strength training? | Hoelang doe je al aan krachttraining? | Depuis quand fais-tu de la musculation ? | Wie lange machst du schon Krafttraining?
+ScheduleTitle | How often do you want to train? | Hoe vaak wil je trainen? | À quelle fréquence veux-tu t’entraîner ? | Wie oft möchtest du trainieren?
+DaysPerWeek | Days a week | Dagen per week | Jours par semaine | Tage pro Woche
+MinutesPerSession | Minutes per session | Minuten per training | Minutes par séance | Minuten pro Einheit
+EquipmentTitle | What can you train with? | Waarmee kun je trainen? | Avec quoi peux-tu t’entraîner ? | Womit kannst du trainieren?
+FullGym | Full gym | Volledige fitness | Salle complète | Volles Fitnessstudio
+BodyTitle | What does your body need? | Wat heeft je lichaam nodig? | De quoi ton corps a-t-il besoin ? | Was braucht dein Körper?
+BodyBody | These numbers estimate how much energy you use. You can leave them empty. | Met deze cijfers schatten we hoeveel energie je verbruikt. Je mag ze leeg laten. | Ces chiffres servent à estimer ton énergie dépensée. Tu peux les laisser vides. | Damit schätzen wir deinen Energieverbrauch. Du kannst die Felder leer lassen.
+Height | Height | Lengte | Taille | Größe
+EnergySexLabel | Sex for the energy formula | Geslacht voor de energieformule | Sexe pour la formule d’énergie | Geschlecht für die Energieformel
+ActivityLevelLabel | Your day outside training | Je dag buiten het trainen | Ta journée hors entraînement | Dein Alltag außerhalb des Trainings
+PregnantLabel | I am pregnant or breastfeeding | Ik ben zwanger of geef borstvoeding | Je suis enceinte ou j’allaite | Ich bin schwanger oder stille
+ImportTitle | Use data from your phone or watch? | Gegevens van je gsm of horloge gebruiken? | Utiliser les données de ton téléphone ou de ta montre ? | Daten von Handy oder Uhr verwenden?
+ImportBody | Cadans can read steps, sleep, heart rate and workouts. You choose which. | Cadans kan stappen, slaap, hartslag en trainingen lezen. Jij kiest wat. | Cadans peut lire les pas, le sommeil, la fréquence cardiaque et les séances. Tu choisis. | Cadans kann Schritte, Schlaf, Puls und Trainings lesen. Du wählst aus.
+ConnectAppleHealth | Connect Apple Health | Apple Gezondheid koppelen | Connecter Apple Santé | Apple Health verbinden
+ConnectHealthConnect | Connect Health Connect | Health Connect koppelen | Connecter Health Connect | Health Connect verbinden
+CoachTitle | What may the coach look at? | Waar mag de coach naar kijken? | Que peut consulter le coach ? | Was darf der Coach sehen?
+CoachBody | The coach is a set of fixed rules on your device, not a chatbot. Everything is off until you turn it on. | De coach is een reeks vaste regels op je toestel, geen chatbot. Alles staat uit tot jij het aanzet. | Le coach est un ensemble de règles fixes sur ton appareil, pas un chatbot. Tout est désactivé tant que tu ne l’actives pas. | Der Coach besteht aus festen Regeln auf deinem Gerät und ist kein Chatbot. Alles ist aus, bis du es einschaltest.
+ReadyTitle | Ready to go | Klaar om te starten | Prêt à démarrer | Bereit zum Start
+ReadyPlanBody | This plan fits your answers. You can change everything later. | Dit schema past bij je antwoorden. Je kunt alles later aanpassen. | Ce programme correspond à tes réponses. Tu pourras tout modifier plus tard. | Dieser Plan passt zu deinen Antworten. Du kannst später alles ändern.
+ReadyNoPlanBody | Your Today screen follows your goals. You can rearrange it at any time. | Je startscherm volgt je doelen. Je kunt het altijd herschikken. | Ton écran d’accueil suit tes objectifs. Tu peux le réorganiser à tout moment. | Dein Startbildschirm folgt deinen Zielen. Du kannst ihn jederzeit umordnen.
+UsePlan | Use this plan | Dit schema gebruiken | Utiliser ce programme | Diesen Plan nutzen
+WithoutPlan | Start without a plan | Starten zonder schema | Commencer sans programme | Ohne Plan starten
+
+# Goals
+Goal_BuildMuscle | Build muscle | Spieren opbouwen | Prendre du muscle | Muskeln aufbauen
+Goal_GetStronger | Get stronger | Sterker worden | Gagner en force | Stärker werden
+Goal_LoseFat | Lose fat | Vet verliezen | Perdre du gras | Fett verlieren
+Goal_GeneralHealth | Feel healthier | Gezonder leven | Être en meilleure santé | Gesünder leben
+Goal_SleepBetter | Sleep better | Beter slapen | Mieux dormir | Besser schlafen
+Goal_CardioFitness | Improve fitness | Conditie verbeteren | Améliorer mon endurance | Ausdauer verbessern
+Goal_RunFurther | Run further | Verder lopen | Courir plus loin | Weiter laufen
+Goal_CycleFurther | Cycle further | Verder fietsen | Rouler plus loin | Weiter Rad fahren
+Goal_Mobility | Move more freely | Soepeler bewegen | Gagner en mobilité | Beweglicher werden
+Goal_Recover | Recover better | Beter herstellen | Mieux récupérer | Besser erholen
+Goal_BuildHabit | Build a routine | Een gewoonte opbouwen | Créer une habitude | Routine aufbauen
+
+# Profile choices
+Experience_Beginner | Less than a year | Minder dan een jaar | Moins d’un an | Weniger als ein Jahr
+Experience_Intermediate | One to three years | Eén tot drie jaar | Un à trois ans | Ein bis drei Jahre
+Experience_Advanced | More than three years | Meer dan drie jaar | Plus de trois ans | Mehr als drei Jahre
+EnergySex_Female | Female | Vrouw | Femme | Weiblich
+EnergySex_Male | Male | Man | Homme | Männlich
+EnergySex_Unspecified | Rather not say | Zeg ik liever niet | Je préfère ne pas le dire | Keine Angabe
+ActivityLevel_Seated | Mostly sitting | Vooral zittend | Surtout assis | Meist sitzend
+ActivityLevel_LightlyActive | Sitting and walking | Zittend en wandelend | Assis et en marche | Sitzend und gehend
+ActivityLevel_Active | On my feet most of the day | Grotendeels op de been | Debout presque toute la journée | Überwiegend auf den Beinen
+ActivityLevel_VeryActive | Heavy physical work | Zwaar lichamelijk werk | Travail physique intense | Schwere körperliche Arbeit
+Equipment_Bodyweight | Bodyweight | Lichaamsgewicht | Poids du corps | Körpergewicht
+Equipment_Dumbbell | Dumbbells | Dumbbells | Haltères | Kurzhanteln
+Equipment_Barbell | Barbell | Halterstang | Barre | Langhantel
+Equipment_Kettlebell | Kettlebells | Kettlebells | Kettlebells | Kettlebells
+Equipment_Cable | Cable station | Kabelstation | Poulie | Kabelzug
+Equipment_Machine | Machines | Toestellen | Machines | Maschinen
+Equipment_Bands | Resistance bands | Weerstandsbanden | Bandes élastiques | Widerstandsbänder
+Equipment_Bench | Bench | Bank | Banc | Bank
+Equipment_PullUpBar | Pull-up bar | Optrekstang | Barre de traction | Klimmzugstange
+
+# Activities
+Activity_Running | Running | Lopen | Course à pied | Laufen
+Activity_Walking | Walking | Wandelen | Marche | Gehen
+Activity_Cycling | Cycling | Fietsen | Vélo | Radfahren
+Activity_MountainBiking | Mountain biking | Mountainbiken | VTT | Mountainbiken
+Activity_Swimming | Swimming | Zwemmen | Natation | Schwimmen
+Activity_Calisthenics | Calisthenics | Calisthenics | Callisthénie | Calisthenics
+Activity_TeamSport | Team sport | Ploegsport | Sport d’équipe | Mannschaftssport
+Activity_Racket | Racket sport | Racketsport | Sport de raquette | Rückschlagsport
+Activity_Yoga | Yoga | Yoga | Yoga | Yoga
+Activity_Mobility | Mobility | Mobiliteit | Mobilité | Mobilität
+Activity_Hiking | Hiking | Trektocht | Randonnée | Bergwandern
+Activity_Rowing | Rowing | Roeien | Aviron | Rudern
+Activity_Gym | Strength training | Krachttraining | Musculation | Krafttraining
+Activity_Other | Other | Andere | Autre | Andere
+
+# Muscles
+Muscle_Quads | Quads | Quadriceps | Quadriceps | Quadrizeps
+Muscle_Hamstrings | Hamstrings | Hamstrings | Ischio-jambiers | Beinbeuger
+Muscle_Glutes | Glutes | Bilspieren | Fessiers | Gesäß
+Muscle_Calves | Calves | Kuiten | Mollets | Waden
+Muscle_Adductors | Inner thighs | Adductoren | Adducteurs | Adduktoren
+Muscle_Abductors | Outer hips | Abductoren | Abducteurs | Abduktoren
+Muscle_Chest | Chest | Borst | Pectoraux | Brust
+Muscle_Shoulders | Shoulders | Schouders | Épaules | Schultern
+Muscle_Triceps | Triceps | Triceps | Triceps | Trizeps
+Muscle_Biceps | Biceps | Biceps | Biceps | Bizeps
+Muscle_Forearms | Forearms | Onderarmen | Avant-bras | Unterarme
+Muscle_Lats | Lats | Brede rugspier | Grand dorsal | Latissimus
+Muscle_UpperBack | Upper back | Bovenrug | Haut du dos | Oberer Rücken
+Muscle_LowerBack | Lower back | Onderrug | Lombaires | Unterer Rücken
+Muscle_Traps | Traps | Trapezius | Trapèzes | Trapez
+Muscle_Abs | Abs | Buikspieren | Abdominaux | Bauch
+Muscle_Neck | Neck | Nek | Cou | Nacken
+
+# Today screen
+CustomizeHome | Arrange cards | Kaarten schikken | Organiser les cartes | Karten anordnen
+CustomizeHomeBody | Drag to change the order. Hidden cards stay available in their own tab. | Sleep om de volgorde te wijzigen. Verborgen kaarten blijven beschikbaar in hun eigen tabblad. | Fais glisser pour changer l’ordre. Les cartes masquées restent disponibles dans leur onglet. | Zum Ändern der Reihenfolge ziehen. Ausgeblendete Karten bleiben in ihrem Tab verfügbar.
+LetAppDecide | Let my goals decide | Mijn doelen laten beslissen | Laisser mes objectifs décider | Meine Ziele entscheiden lassen
+MoveUp | Move up | Naar boven | Monter | Nach oben
+MoveDown | Move down | Naar onder | Descendre | Nach unten
+ShowCard | Show | Tonen | Afficher | Anzeigen
+Card_Training | Next workout | Volgende training | Prochaine séance | Nächstes Training
+Card_Nutrition | Food | Voeding | Nutrition | Ernährung
+Card_Recovery | Recovery | Herstel | Récupération | Erholung
+Card_Sleep | Sleep | Slaap | Sommeil | Schlaf
+Card_CheckIn | Check-in | Check-in | Bilan du jour | Check-in
+Card_Activity | Movement | Beweging | Mouvement | Bewegung
+Card_Water | Water | Water | Eau | Wasser
+Card_Weight | Weight | Gewicht | Poids | Gewicht
+Card_Muscles | Muscles this week | Spieren deze week | Muscles cette semaine | Muskeln diese Woche
+Card_Coach | Coach | Coach | Coach | Coach
+ResumeWorkout | Resume workout | Training hervatten | Reprendre la séance | Training fortsetzen
+HowAreYou | How do you feel today? | Hoe voel je je vandaag? | Comment te sens-tu aujourd’hui ? | Wie fühlst du dich heute?
+
+# Training
+StartWorkout | Start workout | Training starten | Démarrer la séance | Training starten
+EmptyWorkout | Empty workout | Lege training | Séance vide | Leeres Training
+WorkoutDefaultName | Workout | Training | Séance | Training
+Routines | Routines | Schema’s | Programmes | Trainingspläne
+NewRoutine | New routine | Nieuw schema | Nouveau programme | Neuer Plan
+RoutineName | Routine name | Naam van het schema | Nom du programme | Name des Plans
+MakePlan | Make a plan for me | Maak een schema voor mij | Créer un programme pour moi | Plan für mich erstellen
+PlanTitle | Your plan | Jouw schema | Ton programme | Dein Plan
+PlanBody | Built from your goals, days, time and equipment with fixed rules. Nothing is saved until you accept it. | Opgebouwd uit je doelen, dagen, tijd en materiaal met vaste regels. Er wordt niets bewaard tot je akkoord gaat. | Établi avec des règles fixes à partir de tes objectifs, jours, temps et matériel. Rien n’est enregistré avant ton accord. | Mit festen Regeln aus deinen Zielen, Tagen, deiner Zeit und Ausrüstung erstellt. Gespeichert wird erst, wenn du zustimmst.
+ReplaceRoutines | Replace my current routines | Mijn huidige schema’s vervangen | Remplacer mes programmes actuels | Aktuelle Pläne ersetzen
+KeepRoutines | Add next to my routines | Naast mijn schema’s toevoegen | Ajouter à mes programmes | Zusätzlich hinzufügen
+Split_FullBody | Full body {0} | Volledig lichaam {0} | Corps entier {0} | Ganzkörper {0}
+Split_Upper | Upper body {0} | Bovenlichaam {0} | Haut du corps {0} | Oberkörper {0}
+Split_Lower | Lower body {0} | Onderlichaam {0} | Bas du corps {0} | Unterkörper {0}
+Split_Push | Push {0} | Duwen {0} | Poussée {0} | Drücken {0}
+Split_Pull | Pull {0} | Trekken {0} | Tirage {0} | Ziehen {0}
+Split_Legs | Legs {0} | Benen {0} | Jambes {0} | Beine {0}
+NoRoutinesTitle | No routines yet | Nog geen schema’s | Pas encore de programme | Noch keine Pläne
+NoRoutinesBody | Let Cadans build one from your goals, or put your own together. | Laat Cadans er een maken op basis van je doelen, of stel er zelf een samen. | Laisse Cadans en créer un selon tes objectifs, ou compose le tien. | Lass Cadans einen aus deinen Zielen erstellen oder stelle selbst einen zusammen.
+History | History | Geschiedenis | Historique | Verlauf
+NoHistoryBody | Your finished workouts appear here. | Je afgewerkte trainingen verschijnen hier. | Tes séances terminées apparaîtront ici. | Hier erscheinen deine beendeten Trainings.
+ExerciseLibrary | Exercises | Oefeningen | Exercices | Übungen
+AddExercise | Add exercise | Oefening toevoegen | Ajouter un exercice | Übung hinzufügen
+NewExercise | New exercise | Nieuwe oefening | Nouvel exercice | Neue Übung
+CreateNamed | Create “{0}” | “{0}” aanmaken | Créer « {0} » | „{0}“ erstellen
+ExerciseCount | {0} exercises | {0} oefeningen | {0} exercices | {0} Übungen
+SetCount | {0} sets | {0} sets | {0} séries | {0} Sätze
+SetsTimesReps | {0} × {1}–{2} | {0} × {1}–{2} | {0} × {1}–{2} | {0} × {1}–{2}
+RepsCount | {0} reps | {0} herhalingen | {0} répétitions | {0} Wdh.
+Sets | Sets | Sets | Séries | Sätze
+Reps | Reps | Herh. | Rép. | Wdh.
+RepsFrom | Reps from | Herhalingen van | Répétitions de | Wiederholungen von
+RepsTo | to | tot | à | bis
+Rest | Rest | Rust | Repos | Pause
+WeightKg | kg | kg | kg | kg
+Seconds | Seconds | Seconden | Secondes | Sekunden
+Previous | Previous | Vorige | Précédent | Vorher
+SetLabel | Set {0} | Set {0} | Série {0} | Satz {0}
+AddSet | Add set | Set toevoegen | Ajouter une série | Satz hinzufügen
+RemoveSet | Remove set | Set verwijderen | Supprimer la série | Satz entfernen
+RemoveExercise | Remove exercise | Oefening verwijderen | Retirer l’exercice | Übung entfernen
+SwapExercise | Swap exercise | Oefening wisselen | Remplacer l’exercice | Übung tauschen
+Alternatives | Alternatives | Alternatieven | Alternatives | Alternativen
+MarkDone | Mark set {0} as done | Set {0} afvinken | Valider la série {0} | Satz {0} abhaken
+SetKind_Warmup | Warm-up | Opwarming | Échauffement | Aufwärmen
+SetKind_Working | Working set | Werkset | Série de travail | Arbeitssatz
+SetKind_Drop | Drop set | Dropset | Série dégressive | Reduktionssatz
+SetKind_Failure | To failure | Tot falen | Jusqu’à l’échec | Bis zum Versagen
+SetKindLabel | Type of set | Soort set | Type de série | Art des Satzes
+RirLabel | Reps left in the tank | Herhalingen over | Répétitions en réserve | Wiederholungen übrig
+Superset | Superset | Superset | Superset | Supersatz
+SupersetWithNext | Superset with next | Superset met volgende | Superset avec le suivant | Supersatz mit nächster
+LeaveSuperset | Leave superset | Superset opheffen | Quitter le superset | Supersatz auflösen
+AddWarmup | Add warm-up sets | Opwarmsets toevoegen | Ajouter l’échauffement | Aufwärmsätze hinzufügen
+PlatesPerSide | Per side: {0} | Per kant: {0} | Par côté : {0} | Pro Seite: {0}
+PlatesNone | Empty bar | Lege stang | Barre à vide | Leere Stange
+PlatesRest | {0} kg cannot be loaded | {0} kg kan niet geladen worden | {0} kg impossibles à charger | {0} kg nicht ladbar
+RestOver | Rest is over | Rust is voorbij | Repos terminé | Pause vorbei
+RestNext | Next: {0} | Volgende: {0} | Ensuite : {0} | Als Nächstes: {0}
+SkipRest | Skip rest | Rust overslaan | Passer le repos | Pause überspringen
+AddThirtySeconds | +30 s | +30 s | +30 s | +30 s
+FinishWorkout | Finish workout | Training afronden | Terminer la séance | Training beenden
+FinishOpenSets | {0} sets are not checked off and will be left out. | {0} sets zijn niet afgevinkt en vallen weg. | {0} séries non validées seront ignorées. | {0} Sätze sind nicht abgehakt und entfallen.
+HowHard | How hard was it? | Hoe zwaar was het? | C’était difficile ? | Wie anstrengend war es?
+EffortScale | 1 is very easy, 10 is everything you had | 1 is heel licht, 10 is alles wat je had | 1 très facile, 10 le maximum | 1 ist sehr leicht, 10 ist alles gegeben
+EffortValue | Effort {0} of 10 | Inspanning {0} op 10 | Effort {0} sur 10 | Anstrengung {0} von 10
+DiscardWorkout | Discard workout | Training weggooien | Abandonner la séance | Training verwerfen
+DiscardWorkoutBody | It moves to the trash, where you can restore it for 30 days. | Ze gaat naar de prullenbak, waar je ze 30 dagen kunt terughalen. | Elle va dans la corbeille, où tu peux la récupérer pendant 30 jours. | Es kommt in den Papierkorb und lässt sich 30 Tage lang wiederherstellen.
+NothingLogged | Nothing was checked off, so nothing was saved. | Er was niets afgevinkt, dus er is niets bewaard. | Rien n’a été validé, donc rien n’a été enregistré. | Nichts war abgehakt, deshalb wurde nichts gespeichert.
+WorkoutDone | Workout done | Training klaar | Séance terminée | Training geschafft
+Duration | Duration | Duur | Durée | Dauer
+Volume | Volume | Volume | Volume | Volumen
+Records | Records | Records | Records | Rekorde
+Record_HeaviestWeight | Heaviest weight | Zwaarste gewicht | Charge la plus lourde | Schwerstes Gewicht
+Record_EstimatedMax | Estimated one-rep max | Geschat maximum voor één herhaling | Maximum estimé sur une répétition | Geschätztes Maximum für eine Wiederholung
+Record_MostReps | Most reps | Meeste herhalingen | Plus de répétitions | Meiste Wiederholungen
+Record_LongestHold | Longest hold | Langst volgehouden | Maintien le plus long | Längste Haltezeit
+RecordWas | was {0} | was {0} | avant {0} | vorher {0}
+RepeatWorkout | Repeat this workout | Deze training herhalen | Refaire cette séance | Dieses Training wiederholen
+DuplicateRoutine | Duplicate | Dupliceren | Dupliquer | Duplizieren
+CopyName | {0} (copy) | {0} (kopie) | {0} (copie) | {0} (Kopie)
+Progress | Progress | Vooruitgang | Progression | Fortschritt
+TopWeight | Top weight | Hoogste gewicht | Charge max. | Höchstes Gewicht
+EstimatedMaxNote | Average of two standard formulas, only for sets of up to 12 reps. | Gemiddelde van twee gangbare formules, enkel voor sets tot 12 herhalingen. | Moyenne de deux formules courantes, uniquement jusqu’à 12 répétitions. | Mittel aus zwei gängigen Formeln, nur für Sätze bis 12 Wiederholungen.
+Technique | Technique | Uitvoering | Exécution | Ausführung
+MainMuscles | Main muscles | Hoofdspieren | Muscles principaux | Hauptmuskeln
+AlsoWorks | Also works | Werkt ook op | Sollicite aussi | Trainiert auch
+EquipmentLabel | Equipment | Materiaal | Matériel | Ausrüstung
+CompoundLabel | Uses several joints | Gebruikt meerdere gewrichten | Sollicite plusieurs articulations | Beansprucht mehrere Gelenke
+MuscleVolumeTitle | Sets per muscle this week | Sets per spier deze week | Séries par muscle cette semaine | Sätze pro Muskel diese Woche
+MuscleVolumeBody | Guideline for your level: {0} to {1} hard sets a week. Supporting muscles count for half. | Richtlijn voor jouw niveau: {0} tot {1} zware sets per week. Ondersteunende spieren tellen voor de helft. | Repère pour ton niveau : {0} à {1} séries difficiles par semaine. Les muscles secondaires comptent pour moitié. | Richtwert für dein Niveau: {0} bis {1} harte Sätze pro Woche. Unterstützende Muskeln zählen halb.
+Verdict_Low | Below range | Onder het bereik | Sous la plage | Unter dem Bereich
+Verdict_InRange | In range | Binnen het bereik | Dans la plage | Im Bereich
+Verdict_High | Above range | Boven het bereik | Au-dessus de la plage | Über dem Bereich
+WorkoutsPerWeek | Workouts per week | Trainingen per week | Séances par semaine | Trainings pro Woche
+WorkoutsThisWeek | {0} of {1} this week | {0} van {1} deze week | {0} sur {1} cette semaine | {0} von {1} diese Woche
+Step_Start | Pick a weight you can lift with a few reps to spare | Kies een gewicht waarbij je enkele herhalingen overhoudt | Choisis une charge en gardant quelques répétitions en réserve | Wähle ein Gewicht, bei dem ein paar Wiederholungen übrig bleiben
+Step_AddWeight | Go up in weight | Verhoog het gewicht | Augmente la charge | Erhöhe das Gewicht
+Step_AddReps | Aim for one rep more | Mik op één herhaling meer | Vise une répétition de plus | Versuche eine Wiederholung mehr
+Step_Repeat | Repeat last time | Herhaal de vorige keer | Refais comme la dernière fois | Wie beim letzten Mal
+Step_Reduce | Take some weight off | Doe er wat gewicht af | Allège un peu la charge | Nimm etwas Gewicht weg
+Timer | Timer | Timer | Minuteur | Timer
+LoggedSetsOf | {0} of {1} sets | {0} van {1} sets | {0} séries sur {1} | {0} von {1} Sätzen
+
+# Technique cues per movement. Lines are separated by " / ".
+Cue_Squat | Feet about shoulder width, whole foot on the floor / Brace your trunk before you go down / Let knees and hips bend together, knees in line with toes / Drive the floor away and rise in one motion | Voeten ongeveer op schouderbreedte, hele voet op de grond / Span je romp aan voor je zakt / Buig knieën en heupen samen, knieën in lijn met je tenen / Duw de grond weg en kom in één beweging omhoog | Pieds à peu près à largeur d’épaules, toute la plante au sol / Gaine le tronc avant de descendre / Plie genoux et hanches ensemble, genoux dans l’axe des orteils / Repousse le sol et remonte d’un seul mouvement | Füße etwa schulterbreit, ganze Sohle am Boden / Rumpf anspannen, bevor du tiefer gehst / Knie und Hüfte zusammen beugen, Knie in Richtung der Zehen / Drück den Boden weg und komm in einem Zug hoch
+Cue_Hinge | Push your hips back, knees soft / Keep the weight close to your legs / Back stays long from start to finish / Finish tall by squeezing your glutes, without leaning back | Duw je heupen naar achter, knieën licht gebogen / Hou het gewicht dicht bij je benen / Je rug blijft lang van begin tot einde / Eindig rechtop met aangespannen bilspieren, zonder achterover te leunen | Pousse les hanches en arrière, genoux souples / Garde la charge près des jambes / Le dos reste long du début à la fin / Termine droit en contractant les fessiers, sans te pencher en arrière | Hüfte nach hinten schieben, Knie leicht gebeugt / Gewicht nah an den Beinen halten / Rücken bleibt durchgehend lang / Oben aufrecht mit angespanntem Gesäß enden, ohne dich zurückzulehnen
+Cue_Lunge | Take a step long enough to keep the front heel down / Lower straight down, trunk upright / Front knee follows the toes / Push up through the front foot | Zet een stap die lang genoeg is om je voorste hiel op de grond te houden / Zak recht naar beneden, romp rechtop / Voorste knie volgt de tenen / Duw jezelf omhoog via de voorste voet | Fais un pas assez long pour garder le talon avant au sol / Descends à la verticale, buste droit / Le genou avant suit les orteils / Remonte en poussant sur le pied avant | Schritt so lang, dass die vordere Ferse am Boden bleibt / Senkrecht absenken, Oberkörper aufrecht / Vorderes Knie folgt den Zehen / Über den vorderen Fuß hochdrücken
+Cue_PushHorizontal | Pull your shoulder blades back and down / Lower with control until you feel the chest stretch / Elbows at a comfortable angle, not straight out / Press up without losing your shoulder position | Trek je schouderbladen naar achter en naar onder / Zak gecontroleerd tot je de borst voelt rekken / Ellebogen in een comfortabele hoek, niet recht opzij / Duw omhoog zonder je schouderpositie te verliezen | Ramène les omoplates vers l’arrière et le bas / Descends en contrôlant jusqu’à sentir l’étirement / Coudes à un angle confortable, pas à l’horizontale / Pousse sans perdre la position des épaules | Schulterblätter nach hinten und unten ziehen / Kontrolliert senken, bis die Brust gedehnt ist / Ellbogen in bequemem Winkel, nicht ganz zur Seite / Hochdrücken, ohne die Schulterposition zu verlieren
+Cue_PushVertical | Squeeze glutes and abs so your back stays neutral / Start with the forearms upright / Press close to your face and finish overhead / Lower under control | Span billen en buik aan zodat je rug neutraal blijft / Begin met de onderarmen rechtop / Duw dicht langs je gezicht en eindig boven je hoofd / Laat gecontroleerd zakken | Contracte fessiers et abdos pour garder le dos neutre / Pars avec les avant-bras verticaux / Pousse près du visage et termine au-dessus de la tête / Redescends en contrôlant | Gesäß und Bauch anspannen, damit der Rücken neutral bleibt / Mit senkrechten Unterarmen beginnen / Nah am Gesicht hochdrücken und über dem Kopf enden / Kontrolliert absenken
+Cue_PullHorizontal | Start with long arms and a still trunk / Lead with the elbows, not the hands / Pause for a moment when your shoulder blades meet / Return slowly | Begin met lange armen en een stille romp / Leid de beweging met je ellebogen, niet met je handen / Hou even vast wanneer je schouderbladen samenkomen / Ga traag terug | Pars bras tendus, buste immobile / Tire avec les coudes, pas avec les mains / Marque un temps quand les omoplates se rejoignent / Reviens lentement | Mit langen Armen und ruhigem Rumpf beginnen / Mit den Ellbogen führen, nicht mit den Händen / Kurz halten, wenn sich die Schulterblätter treffen / Langsam zurück
+Cue_PullVertical | Hang or reach with long arms / Pull the shoulders down first, then bend the elbows / Bring the chest towards the bar without swinging / Lower all the way | Hang of reik met lange armen / Trek eerst je schouders naar beneden, buig dan je ellebogen / Breng je borst naar de stang zonder te zwaaien / Zak helemaal terug | Pars bras tendus / Abaisse d’abord les épaules, puis plie les coudes / Amène la poitrine vers la barre sans te balancer / Redescends complètement | Mit langen Armen starten / Erst die Schultern nach unten ziehen, dann die Ellbogen beugen / Brust ohne Schwung zur Stange bringen / Ganz absenken
+Cue_Core | Move slowly and keep breathing / Keep ribs and pelvis stacked / Stop when your lower back starts to take over | Beweeg traag en blijf ademen / Hou ribben en bekken boven elkaar / Stop wanneer je onderrug het overneemt | Bouge lentement et continue de respirer / Garde côtes et bassin alignés / Arrête quand le bas du dos prend le relais | Langsam bewegen und weiteratmen / Rippen und Becken übereinander halten / Aufhören, wenn der untere Rücken übernimmt
+Cue_Isolation | Keep everything still except the joint that works / Use the full range you can control / Lower slower than you lift | Hou alles stil behalve het gewricht dat werkt / Gebruik het volledige bereik dat je onder controle hebt / Zak trager dan je heft | Garde tout immobile sauf l’articulation qui travaille / Utilise toute l’amplitude que tu contrôles / Descends plus lentement que tu ne montes | Alles ruhig halten, nur das arbeitende Gelenk bewegt sich / Den vollen Weg nutzen, den du kontrollierst / Langsamer senken als heben
+Cue_Carry | Stand tall with the shoulders down / Take short, steady steps / Put the weight down before your grip gives out | Sta rechtop met lage schouders / Neem korte, rustige stappen / Zet het gewicht neer voor je grip het begeeft | Tiens-toi droit, épaules basses / Fais de petits pas réguliers / Pose la charge avant que la prise ne lâche | Aufrecht stehen, Schultern tief / Kurze, gleichmäßige Schritte / Gewicht absetzen, bevor der Griff nachgibt
+Cue_Jump | Warm up first / Land softly with bent knees, in line with your toes / Stop when your jumps get lower | Warm eerst op / Land zacht met gebogen knieën, in lijn met je tenen / Stop wanneer je sprongen lager worden | Échauffe-toi d’abord / Atterris en douceur, genoux fléchis dans l’axe des orteils / Arrête quand tes sauts perdent en hauteur | Erst aufwärmen / Weich mit gebeugten Knien landen, Knie in Richtung der Zehen / Aufhören, wenn die Sprünge niedriger werden
+Cue_Cardio | Start easy for a few minutes / Keep a pace at which you control your breathing / Slow down gradually at the end | Begin enkele minuten rustig / Hou een tempo aan waarbij je je ademhaling onder controle hebt / Bouw op het einde geleidelijk af | Commence doucement quelques minutes / Garde une allure où tu maîtrises ta respiration / Ralentis progressivement à la fin | Ein paar Minuten locker beginnen / Tempo so wählen, dass du deine Atmung kontrollierst / Am Ende langsam auslaufen
+Cue_Stretch | Ease in until you feel a stretch, never pain / Breathe calmly and hold still / Come out slowly | Ga rustig tot je rek voelt, nooit pijn / Adem kalm en hou stil / Kom traag uit de houding | Va doucement jusqu’à l’étirement, jamais jusqu’à la douleur / Respire calmement sans bouger / Relâche lentement | Sanft bis zur Dehnung, nie bis zum Schmerz / Ruhig atmen und stillhalten / Langsam lösen
+CueSafety | Sharp pain is a reason to stop. General tips, not a replacement for a trainer. | Scherpe pijn is een reden om te stoppen. Algemene tips, geen vervanging voor een trainer. | Une douleur vive est une raison d’arrêter. Conseils généraux, qui ne remplacent pas un coach. | Stechender Schmerz ist ein Grund aufzuhören. Allgemeine Tipps, kein Ersatz für einen Trainer.
+
+# Food
+Meal_Breakfast | Breakfast | Ontbijt | Petit-déjeuner | Frühstück
+Meal_Lunch | Lunch | Middagmaal | Déjeuner | Mittagessen
+Meal_Dinner | Dinner | Avondmaal | Dîner | Abendessen
+Meal_Snack | Snacks | Tussendoor | En-cas | Snacks
+AddFood | Add food | Voeding toevoegen | Ajouter un aliment | Lebensmittel hinzufügen
+SearchFood | Search food or brand | Zoek voeding of merk | Chercher un aliment ou une marque | Lebensmittel oder Marke suchen
+SearchFoodEmpty | Nothing found for “{0}” | Niets gevonden voor “{0}” | Rien trouvé pour « {0} » | Nichts gefunden für „{0}“
+RecentFoods | Recent | Recent | Récents | Zuletzt
+RecentEmpty | Foods you log appear here, with the amount you used last. | Voeding die je noteert verschijnt hier, met je laatste hoeveelheid. | Les aliments notés apparaissent ici, avec ta dernière quantité. | Eingetragene Lebensmittel erscheinen hier mit der zuletzt genutzten Menge.
+ScanBarcode | Scan barcode | Barcode scannen | Scanner un code-barres | Barcode scannen
+ScanHint | Point the camera at the barcode | Richt de camera op de barcode | Vise le code-barres | Kamera auf den Barcode richten
+TypeBarcode | Type the number | Nummer intypen | Saisir le numéro | Nummer eingeben
+CameraDenied | Cadans needs the camera to scan. You can allow it in the settings of your device, or type the number. | Cadans heeft de camera nodig om te scannen. Je kunt dat toestaan in de instellingen van je toestel, of het nummer intypen. | Cadans a besoin de l’appareil photo pour scanner. Autorise-le dans les réglages de ton appareil ou saisis le numéro. | Cadans braucht die Kamera zum Scannen. Erlaube es in den Einstellungen deines Geräts oder gib die Nummer ein.
+OpenSettings | Open settings | Instellingen openen | Ouvrir les réglages | Einstellungen öffnen
+ProductUnknown | This product is not in the database yet | Dit product staat nog niet in de databank | Ce produit n’est pas encore dans la base | Dieses Produkt ist noch nicht in der Datenbank
+ProductUnknownBody | Copy the values from the label once, and the next scan will find it. | Neem de waarden één keer over van het etiket, dan vindt de volgende scan het wel. | Recopie une fois les valeurs de l’étiquette, le prochain scan le trouvera. | Übertrage einmal die Werte vom Etikett, dann findet es der nächste Scan.
+CreateFood | Create food | Voeding aanmaken | Créer un aliment | Lebensmittel erstellen
+BrandLabel | Brand | Merk | Marque | Marke
+BarcodeLabel | Barcode | Barcode | Code-barres | Barcode
+Per100g | Per 100 g | Per 100 g | Pour 100 g | Pro 100 g
+Portion | Portion | Portie | Portion | Portion
+AmountGrams | Amount in grams | Hoeveelheid in gram | Quantité en grammes | Menge in Gramm
+ServingWeight | Weight of one portion | Gewicht van één portie | Poids d’une portion | Gewicht einer Portion
+QuickAdd | Numbers only | Enkel cijfers | Chiffres seuls | Nur Zahlen
+Recipes | Recipes | Recepten | Recettes | Rezepte
+NewRecipe | New recipe | Nieuw recept | Nouvelle recette | Neues Rezept
+Ingredients | Ingredients | Ingrediënten | Ingrédients | Zutaten
+AddIngredient | Add ingredient | Ingrediënt toevoegen | Ajouter un ingrédient | Zutat hinzufügen
+Servings | Servings | Porties | Portions | Portionen
+CookedWeight | Weight after cooking | Gewicht na het koken | Poids après cuisson | Gewicht nach dem Kochen
+RecipesEmpty | Save a dish once and log it by the portion. | Bewaar een gerecht één keer en noteer het per portie. | Enregistre un plat une fois et note-le par portion. | Speichere ein Gericht einmal und trage es portionsweise ein.
+SavedMeals | Saved meals | Bewaarde maaltijden | Repas enregistrés | Gespeicherte Mahlzeiten
+SaveAsMeal | Save as a meal | Bewaren als maaltijd | Enregistrer comme repas | Als Mahlzeit speichern
+CopyFromYesterday | Copy from yesterday | Kopiëren van gisteren | Copier d’hier | Von gestern kopieren
+Remaining | {0} left | nog {0} | reste {0} | noch {0}
+OverBy | {0} over | {0} erboven | {0} au-dessus | {0} darüber
+OfTarget | of {0} | van {0} | sur {0} | von {0}
+NothingLoggedYet | Nothing logged yet | Nog niets genoteerd | Rien de noté pour l’instant | Noch nichts eingetragen
+AllNutrients | All nutrients | Alle voedingsstoffen | Tous les nutriments | Alle Nährstoffe
+KnownFor | Known for {0} of {1} foods | Bekend voor {0} van {1} producten | Connu pour {0} aliments sur {1} | Bekannt bei {0} von {1} Lebensmitteln
+UnknownValue | Not on the label | Staat niet op het etiket | Absent de l’étiquette | Nicht angegeben
+UnknownExplained | A missing value is unknown, not zero. The real total can be higher. | Een ontbrekende waarde is onbekend, niet nul. Het echte totaal kan hoger liggen. | Une valeur manquante est inconnue, pas nulle. Le total réel peut être plus élevé. | Ein fehlender Wert ist unbekannt, nicht null. Die tatsächliche Summe kann höher sein.
+FoodSource_OpenFoodFacts | Open Food Facts | Open Food Facts | Open Food Facts | Open Food Facts
+FoodSource_Generic | USDA reference value | Referentiewaarde USDA | Valeur de référence USDA | USDA-Referenzwert
+FoodSource_Custom | Your own food | Eigen voeding | Ton aliment | Eigenes Lebensmittel
+FoodSource_Recipe | Your recipe | Eigen recept | Ta recette | Dein Rezept
+FoodSource_QuickAdd | Typed in | Zelf ingevuld | Saisi à la main | Selbst eingegeben
+AddWater | Add {0} ml | {0} ml toevoegen | Ajouter {0} ml | {0} ml hinzufügen
+WaterGoal | Water goal | Waterdoel | Objectif d’eau | Wasserziel
+Targets | Daily targets | Dagdoelen | Objectifs du jour | Tagesziele
+TargetSuggested | Calculated for you | Voor jou berekend | Calculé pour toi | Für dich berechnet
+TargetManual | Set by you | Door jou ingesteld | Défini par toi | Von dir festgelegt
+UseSuggested | Use the calculated targets | De berekende doelen gebruiken | Utiliser les objectifs calculés | Berechnete Ziele verwenden
+TargetHow | Resting use {0} kcal, with your day {1} kcal. Based on the Mifflin-St Jeor formula, which can be off by 10 percent or more. | Rustverbruik {0} kcal, met je dag {1} kcal. Volgens de formule van Mifflin-St Jeor, die er 10 procent of meer naast kan zitten. | Au repos {0} kcal, avec ta journée {1} kcal. Selon la formule de Mifflin-St Jeor, dont l’écart peut dépasser 10 pour cent. | Ruheumsatz {0} kcal, mit deinem Alltag {1} kcal. Nach der Mifflin-St-Jeor-Formel, die um 10 Prozent oder mehr abweichen kann.
+Aim_Lose | Lose slowly | Traag afvallen | Perdre lentement | Langsam abnehmen
+Aim_Maintain | Stay at this weight | Op gewicht blijven | Maintenir ce poids | Gewicht halten
+Aim_Gain | Gain slowly | Traag aankomen | Prendre lentement | Langsam zunehmen
+Note_MinorNoEnergyTarget | You are still growing, so Cadans sets no calorie or weight target. | Je bent nog in de groei, dus Cadans stelt geen calorie- of gewichtsdoel in. | Tu es encore en pleine croissance : Cadans ne fixe aucun objectif de calories ni de poids. | Du wächst noch, deshalb setzt Cadans kein Kalorien- oder Gewichtsziel.
+Note_PregnancyNoDeficit | No weight-loss target during pregnancy or breastfeeding. Your doctor or midwife can advise you. | Geen afvaldoel tijdens zwangerschap of borstvoeding. Je arts of vroedvrouw kan je raad geven. | Pas d’objectif de perte de poids pendant la grossesse ou l’allaitement. Ton médecin ou ta sage-femme peut te conseiller. | Kein Abnehmziel in Schwangerschaft oder Stillzeit. Ärztin, Arzt oder Hebamme können dich beraten.
+Note_UnderweightNoDeficit | Your weight is low for your height, so there is no weight-loss target. | Je gewicht is laag voor je lengte, dus er is geen afvaldoel. | Ton poids est bas pour ta taille, il n’y a donc pas d’objectif de perte. | Dein Gewicht ist niedrig für deine Größe, daher gibt es kein Abnehmziel.
+Note_MissingMeasurements | Add your height and weight to calculate a target. | Vul je lengte en gewicht in om een doel te berekenen. | Ajoute ta taille et ton poids pour calculer un objectif. | Trage Größe und Gewicht ein, um ein Ziel zu berechnen.
+Note_DeficitCapped | The deficit is capped at 15 percent. | Het tekort is begrensd op 15 procent. | Le déficit est limité à 15 pour cent. | Das Defizit ist auf 15 Prozent begrenzt.
+Note_FloorApplied | The target stays at or above what your body uses at rest. | Het doel blijft op of boven wat je lichaam in rust verbruikt. | L’objectif ne descend pas sous ta dépense au repos. | Das Ziel liegt nie unter deinem Ruheumsatz.
+Note_SexUnspecifiedAverage | Average of the formulas for women and men. | Gemiddelde van de formules voor vrouwen en mannen. | Moyenne des formules femme et homme. | Mittelwert der Formeln für Frauen und Männer.
+Problem_NotForMinors | Calorie targets are not available under 18. | Caloriedoelen zijn er niet voor wie jonger is dan 18. | Les objectifs de calories ne sont pas disponibles avant 18 ans. | Kalorienziele gibt es erst ab 18 Jahren.
+Problem_BelowResting | That is less than your body uses at rest. Choose a higher number. | Dat is minder dan je lichaam in rust verbruikt. Kies een hoger getal. | C’est moins que ta dépense au repos. Choisis un nombre plus élevé. | Das ist weniger als dein Ruheumsatz. Wähle eine höhere Zahl.
+Problem_DeficitTooLarge | That deficit is too large to keep up safely. Choose a higher number. | Dat tekort is te groot om veilig vol te houden. Kies een hoger getal. | Ce déficit est trop important pour être tenu sans risque. Choisis un nombre plus élevé. | Dieses Defizit ist zu groß, um es sicher durchzuhalten. Wähle eine höhere Zahl.
+FoodAttribution | Product data © Open Food Facts contributors, ODbL. Basic foods: USDA FoodData Central. | Productgegevens © bijdragers van Open Food Facts, ODbL. Basisvoeding: USDA FoodData Central. | Données produits © contributeurs d’Open Food Facts, ODbL. Aliments de base : USDA FoodData Central. | Produktdaten © Mitwirkende von Open Food Facts, ODbL. Grundnahrungsmittel: USDA FoodData Central.
+Nutrient_Energy | Energy | Energie | Énergie | Energie
+Nutrient_Protein | Protein | Eiwit | Protéines | Eiweiß
+Nutrient_Carbs | Carbs | Koolhydraten | Glucides | Kohlenhydrate
+Nutrient_Fat | Fat | Vet | Lipides | Fett
+Nutrient_Fiber | Fibre | Vezels | Fibres | Ballaststoffe
+Nutrient_Sugar | Sugar | Suikers | Sucres | Zucker
+Nutrient_SaturatedFat | Saturated fat | Verzadigd vet | Acides gras saturés | Gesättigtes Fett
+Nutrient_Sodium | Sodium | Natrium | Sodium | Natrium
+Nutrient_VitaminA | Vitamin A | Vitamine A | Vitamine A | Vitamin A
+Nutrient_VitaminB1 | Vitamin B1 | Vitamine B1 | Vitamine B1 | Vitamin B1
+Nutrient_VitaminB2 | Vitamin B2 | Vitamine B2 | Vitamine B2 | Vitamin B2
+Nutrient_VitaminB3 | Vitamin B3 | Vitamine B3 | Vitamine B3 | Vitamin B3
+Nutrient_VitaminB6 | Vitamin B6 | Vitamine B6 | Vitamine B6 | Vitamin B6
+Nutrient_Folate | Folate | Foliumzuur | Folates | Folat
+Nutrient_VitaminB12 | Vitamin B12 | Vitamine B12 | Vitamine B12 | Vitamin B12
+Nutrient_VitaminC | Vitamin C | Vitamine C | Vitamine C | Vitamin C
+Nutrient_VitaminD | Vitamin D | Vitamine D | Vitamine D | Vitamin D
+Nutrient_VitaminE | Vitamin E | Vitamine E | Vitamine E | Vitamin E
+Nutrient_VitaminK | Vitamin K | Vitamine K | Vitamine K | Vitamin K
+Nutrient_Calcium | Calcium | Calcium | Calcium | Kalzium
+Nutrient_Iron | Iron | IJzer | Fer | Eisen
+Nutrient_Magnesium | Magnesium | Magnesium | Magnésium | Magnesium
+Nutrient_Potassium | Potassium | Kalium | Potassium | Kalium
+Nutrient_Zinc | Zinc | Zink | Zinc | Zink
+
+# Health
+RecoveryTitle | Recovery | Herstel | Récupération | Erholung
+RecoveryNone | Two sources are needed for an estimate, such as your sleep and a check-in. | Voor een schatting zijn twee bronnen nodig, zoals je slaap en een check-in. | Il faut deux sources pour une estimation, par exemple ton sommeil et un bilan. | Für eine Schätzung braucht es zwei Quellen, zum Beispiel Schlaf und Check-in.
+Band_Low | Take it easy | Doe het rustig aan | Vas-y doucement | Lass es ruhig angehen
+Band_Moderate | Train as usual | Train zoals gewoonlijk | Entraîne-toi comme d’habitude | Trainiere wie gewohnt
+Band_High | Well recovered | Goed hersteld | Bien récupéré | Gut erholt
+Confidence_Low | Rough estimate | Ruwe schatting | Estimation grossière | Grobe Schätzung
+Confidence_Medium | Fair estimate | Redelijke schatting | Estimation correcte | Brauchbare Schätzung
+Confidence_High | Good estimate | Goede schatting | Bonne estimation | Gute Schätzung
+RecoveryHow | How this is calculated | Hoe dit berekend wordt | Comment c’est calculé | So wird gerechnet
+RecoveryHowBody | Each part is compared with your own last 28 days and has a fixed weight. Missing parts are left out, not guessed. This is a training aid, not a medical measurement. | Elk deel wordt vergeleken met je eigen laatste 28 dagen en heeft een vast gewicht. Ontbrekende delen vallen weg en worden niet geraden. Dit is een hulp bij het trainen, geen medische meting. | Chaque élément est comparé à tes 28 derniers jours et a un poids fixe. Les éléments manquants sont ignorés, pas devinés. C’est une aide à l’entraînement, pas une mesure médicale. | Jeder Teil wird mit deinen eigenen letzten 28 Tagen verglichen und hat ein festes Gewicht. Fehlende Teile entfallen und werden nicht geraten. Das ist eine Trainingshilfe, keine medizinische Messung.
+CountsFor | Counts for {0} | Telt voor {0} mee | Compte pour {0} | Zählt {0}
+UsualValue | usually {0} | gewoonlijk {0} | d’habitude {0} | sonst {0}
+GoalValue | goal {0} | doel {0} | objectif {0} | Ziel {0}
+Factor_Sleep | Sleep | Slaap | Sommeil | Schlaf
+Factor_HeartRateVariability | Heart rate variability | Hartslagvariabiliteit | Variabilité cardiaque | Herzratenvariabilität
+Factor_RestingHeartRate | Resting heart rate | Hartslag in rust | Fréquence au repos | Ruhepuls
+Factor_TrainingLoad | Training load | Trainingsbelasting | Charge d’entraînement | Trainingsbelastung
+Factor_CheckIn | How you feel | Hoe je je voelt | Ton ressenti | Wie du dich fühlst
+LoadTitle | Training load | Trainingsbelasting | Charge d’entraînement | Trainingsbelastung
+LoadBody | Minutes times effort. The last 7 days against your last 42. | Minuten maal inspanning. De laatste 7 dagen tegenover je laatste 42. | Minutes multipliées par l’effort. Les 7 derniers jours face aux 42 derniers. | Minuten mal Anstrengung. Die letzten 7 Tage gegenüber den letzten 42.
+LoadRecent | Last 7 days | Laatste 7 dagen | 7 derniers jours | Letzte 7 Tage
+LoadUsual | Your usual level | Je gewone niveau | Ton niveau habituel | Dein übliches Niveau
+SleepTitle | Sleep | Slaap | Sommeil | Schlaf
+AddNight | Add a night | Nacht toevoegen | Ajouter une nuit | Nacht hinzufügen
+FellAsleep | Fell asleep | In slaap gevallen | Endormissement | Eingeschlafen
+WokeUp | Woke up | Wakker geworden | Réveil | Aufgewacht
+SleepAverage | Average per night | Gemiddeld per nacht | Moyenne par nuit | Durchschnitt pro Nacht
+SleepEmpty | Add last night yourself, or connect the health data of your phone. | Voeg de voorbije nacht zelf toe, of koppel de gezondheidsgegevens van je gsm. | Ajoute la nuit dernière toi-même ou connecte les données de santé de ton téléphone. | Trage die letzte Nacht selbst ein oder verbinde die Gesundheitsdaten deines Handys.
+StageDeep | Deep | Diep | Profond | Tief
+StageRem | REM | Rem | Paradoxal | REM
+StageLight | Light | Licht | Léger | Leicht
+StageAwake | Awake | Wakker | Éveillé | Wach
+StagesNote | Sleep stages are an estimate by your watch or phone. | Slaapfasen zijn een schatting van je horloge of gsm. | Les phases de sommeil sont une estimation de ta montre ou de ton téléphone. | Schlafphasen sind eine Schätzung deiner Uhr oder deines Handys.
+CheckInEnergy | Energy | Energie | Énergie | Energie
+CheckInMood | Mood | Stemming | Humeur | Stimmung
+CheckInFreshness | Muscles | Spieren | Muscles | Muskeln
+CheckInCalm | Stress | Stress | Stress | Stress
+CheckInEnergyLow | Drained | Uitgeput | À plat | Erschöpft
+CheckInEnergyHigh | Full of energy | Vol energie | Plein d’énergie | Voller Energie
+CheckInMoodLow | Bad | Slecht | Mauvaise | Schlecht
+CheckInMoodHigh | Great | Heel goed | Très bonne | Sehr gut
+CheckInFreshnessLow | Very sore | Veel spierpijn | Très courbaturé | Starker Muskelkater
+CheckInFreshnessHigh | Fresh | Fris | En forme | Frisch
+CheckInCalmLow | Very stressed | Veel stress | Très stressé | Sehr gestresst
+CheckInCalmHigh | Relaxed | Ontspannen | Détendu | Entspannt
+CheckInDone | Checked in today | Vandaag ingevuld | Bilan fait aujourd’hui | Heute ausgefüllt
+AnswerOf | {0}: {1} of 5 | {0}: {1} op 5 | {0} : {1} sur 5 | {0}: {1} von 5
+Measurements | Measurements | Metingen | Mesures | Messwerte
+AddMeasurement | Add measurement | Meting toevoegen | Ajouter une mesure | Messwert hinzufügen
+Metric_Weight | Weight | Gewicht | Poids | Gewicht
+Metric_BodyFat | Body fat | Vetpercentage | Masse grasse | Körperfett
+Metric_Waist | Waist | Taille | Tour de taille | Taille
+Metric_Hip | Hips | Heupen | Hanches | Hüfte
+Metric_Chest | Chest | Borst | Poitrine | Brust
+Metric_Arm | Upper arm | Bovenarm | Bras | Oberarm
+Metric_Thigh | Thigh | Dij | Cuisse | Oberschenkel
+Metric_RestingHeartRate | Resting heart rate | Hartslag in rust | Fréquence au repos | Ruhepuls
+Metric_HeartRateVariability | Heart rate variability | Hartslagvariabiliteit | Variabilité cardiaque | Herzratenvariabilität
+Metric_Steps | Steps | Stappen | Pas | Schritte
+Metric_ActiveMinutes | Active minutes | Actieve minuten | Minutes actives | Aktive Minuten
+Metric_ActiveEnergy | Active energy | Actieve energie | Énergie active | Aktive Energie
+Metric_Vo2Max | VO₂max | VO₂max | VO₂max | VO₂max
+Activities | Activities | Activiteiten | Activités | Aktivitäten
+AddActivity | Add activity | Activiteit toevoegen | Ajouter une activité | Aktivität hinzufügen
+ActivitiesEmpty | Log a run, a ride or a walk, or connect the health data of your phone. | Noteer een looptocht, fietsrit of wandeling, of koppel de gezondheidsgegevens van je gsm. | Note une course, une sortie à vélo ou une marche, ou connecte les données de santé de ton téléphone. | Trage einen Lauf, eine Radtour oder einen Spaziergang ein oder verbinde die Gesundheitsdaten deines Handys.
+Distance | Distance | Afstand | Distance | Distanz
+DateLabel | Date | Datum | Date | Datum
+StartTime | Start | Start | Début | Start
+Pace | Pace | Tempo | Allure | Tempo
+Speed | Speed | Snelheid | Vitesse | Geschwindigkeit
+EnergyEstimated | about {0} kcal, estimated | ongeveer {0} kcal, geschat | environ {0} kcal, estimé | etwa {0} kcal, geschätzt
+LinksTitle | What goes together | Wat samenhangt | Ce qui va ensemble | Was zusammenhängt
+LinksEmpty | After about three weeks of sleep and check-ins, Cadans shows which days go together. | Na ongeveer drie weken slaap en check-ins toont Cadans wat er samenhangt. | Après environ trois semaines de sommeil et de bilans, Cadans montre ce qui va ensemble. | Nach etwa drei Wochen Schlaf und Check-ins zeigt Cadans, was zusammenhängt.
+LinksNote | These things happen together. That does not prove one causes the other. | Deze dingen gaan samen. Dat bewijst niet dat het ene het andere veroorzaakt. | Ces choses vont de pair. Cela ne prouve pas que l’une cause l’autre. | Das tritt gemeinsam auf. Es beweist nicht, dass eins das andere verursacht.
+Link_Weak | weak | zwak | faible | schwach
+Link_Moderate | moderate | matig | modéré | mäßig
+Link_Strong | strong | sterk | fort | stark
+Source_Manual | Entered by you | Zelf ingevuld | Saisi par toi | Von dir eingetragen
+Source_HealthKit | Apple Health | Apple Gezondheid | Apple Santé | Apple Health
+Source_HealthConnect | Health Connect | Health Connect | Health Connect | Health Connect
+Source_Import | Imported | Geïmporteerd | Importé | Importiert
+
+# Coach. Each insight has a title and a body.
+Insight_RecoveryLow | Your body asks for an easier day | Je lichaam vraagt een rustigere dag | Ton corps demande une journée plus calme | Dein Körper braucht einen ruhigeren Tag
+Insight_RecoveryLow_Body | Your recovery estimate is well below your usual level. A lighter session or a walk fits better today. | Je geschatte herstel ligt ruim onder je gewone niveau. Een lichtere training of een wandeling past vandaag beter. | Ta récupération estimée est bien en dessous de ton niveau habituel. Une séance légère ou une marche convient mieux aujourd’hui. | Deine geschätzte Erholung liegt deutlich unter deinem üblichen Niveau. Heute passt ein leichtes Training oder ein Spaziergang besser.
+Insight_LoadSpike | You are doing much more than usual | Je doet veel meer dan gewoonlijk | Tu en fais beaucoup plus que d’habitude | Du machst viel mehr als sonst
+Insight_LoadSpike_Body | Your last week was clearly heavier than your recent average. Build up in smaller steps to give your body time to adapt. | Je laatste week was duidelijk zwaarder dan je recente gemiddelde. Bouw op in kleinere stappen, zodat je lichaam kan volgen. | Ta dernière semaine était nettement plus lourde que ta moyenne récente. Augmente par petites étapes pour laisser ton corps s’adapter. | Deine letzte Woche war deutlich härter als dein jüngster Durchschnitt. Steigere dich in kleineren Schritten, damit sich dein Körper anpassen kann.
+Insight_EatingTooLittle | You logged less than your body uses at rest | Je noteerde minder dan je lichaam in rust verbruikt | Tu as noté moins que ta dépense au repos | Du hast weniger eingetragen, als dein Körper in Ruhe verbraucht
+Insight_EatingTooLittle_Body | If your log is complete, this is too little to train and recover on. Eat more, and talk to a doctor or dietitian if eating is difficult. | Als je notities volledig zijn, is dit te weinig om op te trainen en te herstellen. Eet meer, en praat met een arts of diëtist als eten moeilijk gaat. | Si ton suivi est complet, c’est trop peu pour t’entraîner et récupérer. Mange davantage et parle à un médecin ou à un diététicien si manger est difficile. | Wenn deine Einträge vollständig sind, ist das zu wenig zum Trainieren und Erholen. Iss mehr und sprich mit Arzt oder Ernährungsberatung, wenn dir Essen schwerfällt.
+Insight_LosingTooFast | You are losing weight quickly | Je valt snel af | Tu perds du poids rapidement | Du nimmst schnell ab
+Insight_LosingTooFast_Body | More than 1 percent of your weight a week usually costs muscle too. Eating a little more keeps more of it. | Meer dan 1 procent van je gewicht per week kost meestal ook spieren. Met iets meer eten behoud je er meer. | Plus de 1 pour cent du poids par semaine coûte souvent aussi du muscle. Manger un peu plus permet d’en garder davantage. | Mehr als 1 Prozent des Gewichts pro Woche kostet meist auch Muskeln. Mit etwas mehr Essen behältst du mehr davon.
+Insight_SleepShort | You sleep less than you need | Je slaapt minder dan je nodig hebt | Tu dors moins que nécessaire | Du schläfst weniger als nötig
+Insight_SleepShort_Body | Going to bed half an hour earlier for a week is a small step that you can keep up. | Een week lang een halfuur vroeger gaan slapen is een kleine stap die je kunt volhouden. | Te coucher une demi-heure plus tôt pendant une semaine est un petit pas facile à tenir. | Eine Woche lang eine halbe Stunde früher ins Bett ist ein kleiner Schritt, den du durchhalten kannst.
+Insight_BedtimeVaries | Your bedtime varies a lot | Je bedtijd wisselt sterk | Ton heure de coucher varie beaucoup | Deine Schlafenszeit schwankt stark
+Insight_BedtimeVaries_Body | A steadier bedtime often helps you fall asleep and wake up more easily, also on weekends. | Met een vastere bedtijd val je vaak makkelijker in slaap en word je makkelijker wakker, ook in het weekend. | Une heure de coucher plus régulière aide souvent à s’endormir et à se réveiller, même le week-end. | Mit festerer Schlafenszeit schläfst du oft leichter ein und wachst leichter auf, auch am Wochenende.
+Insight_ReadyToProgress | You can go up in weight | Je mag zwaarder gaan | Tu peux augmenter la charge | Du kannst mehr Gewicht nehmen
+Insight_ReadyToProgress_Body | You reached the top of your rep range in every set. The new weight is filled in for your next workout. | Je haalde in elke set de bovenkant van je herhalingen. Het nieuwe gewicht staat klaar in je volgende training. | Tu as atteint le haut de ta plage à chaque série. La nouvelle charge est prête pour ta prochaine séance. | Du hast in jedem Satz das obere Ende deiner Wiederholungen erreicht. Das neue Gewicht ist im nächsten Training eingetragen.
+Insight_Stalled | {0} has been flat for a while | {0} staat al een tijdje stil | {0} stagne depuis un moment | {0} stagniert seit einer Weile
+Insight_Stalled_Body | Try a lighter week, another rep range or a similar exercise, and check your sleep and food. | Probeer een lichtere week, een ander aantal herhalingen of een gelijkaardige oefening, en kijk naar je slaap en voeding. | Essaie une semaine plus légère, une autre plage de répétitions ou un exercice proche, et vérifie sommeil et alimentation. | Versuche eine leichtere Woche, einen anderen Wiederholungsbereich oder eine ähnliche Übung und achte auf Schlaf und Essen.
+Insight_MuscleBehind | {0} gets little work | {0}: weinig getraind | {0} : peu de travail | {0}: wenig Training
+Insight_MuscleBehind_Body | Over the last four weeks this muscle stayed below the guideline for your level. | De laatste vier weken bleef deze spier onder de richtlijn voor jouw niveau. | Ces quatre dernières semaines, ce muscle est resté sous le repère de ton niveau. | In den letzten vier Wochen blieb dieser Muskel unter dem Richtwert für dein Niveau.
+Insight_ProteinLow | You eat less protein than your target | Je eet minder eiwit dan je doel | Tu manges moins de protéines que prévu | Du isst weniger Eiweiß als geplant
+Insight_ProteinLow_Body | A portion of dairy, fish, eggs, meat, tofu or beans with each meal usually closes the gap. | Een portie zuivel, vis, ei, vlees, tofu of bonen bij elke maaltijd volstaat meestal. | Une portion de produit laitier, poisson, œuf, viande, tofu ou haricots à chaque repas suffit souvent. | Eine Portion Milchprodukte, Fisch, Ei, Fleisch, Tofu oder Bohnen pro Mahlzeit reicht meist aus.
+Insight_FiberLow | You could use more fibre | Je kunt meer vezels gebruiken | Tu pourrais manger plus de fibres | Mehr Ballaststoffe täten gut
+Insight_FiberLow_Body | Wholegrain bread, beans, vegetables and fruit help. Add them gradually and drink enough. | Volkorenbrood, bonen, groenten en fruit helpen. Bouw rustig op en drink genoeg. | Pain complet, haricots, légumes et fruits aident. Augmente peu à peu et bois assez. | Vollkornbrot, Bohnen, Gemüse und Obst helfen. Steigere langsam und trinke genug.
+Insight_SleepAndEnergy | Your sleep and energy go together | Je slaap en energie hangen samen | Ton sommeil et ton énergie vont de pair | Schlaf und Energie hängen bei dir zusammen
+Insight_SleepAndEnergy_Body | The days after longer or shorter nights differ in how energetic you feel. This shows a pattern, not a cause. | Na langere of kortere nachten voel je je anders qua energie. Dit toont een patroon, geen oorzaak. | Après des nuits plus longues ou plus courtes, ton énergie change. C’est une tendance, pas une cause. | Nach längeren oder kürzeren Nächten fühlst du dich unterschiedlich energiegeladen. Das zeigt ein Muster, keine Ursache.
+Insight_SleepAndTraining | Your sleep and training go together | Je slaap en training hangen samen | Ton sommeil et tes séances vont de pair | Schlaf und Training hängen bei dir zusammen
+Insight_SleepAndTraining_Body | The volume you lift changes along with how long you slept. This shows a pattern, not a cause. | Het volume dat je tilt verandert mee met hoelang je sliep. Dit toont een patroon, geen oorzaak. | Le volume soulevé varie avec la durée de ton sommeil. C’est une tendance, pas une cause. | Dein Trainingsvolumen verändert sich mit deiner Schlafdauer. Das zeigt ein Muster, keine Ursache.
+Insight_OnARoll | {0} weeks on track | {0} weken op schema | {0} semaines dans le rythme | {0} Wochen im Plan
+Insight_OnARoll_Body | You reached your planned training days every week. | Je haalde elke week je geplande trainingsdagen. | Tu as tenu chaque semaine tes jours d’entraînement prévus. | Du hast jede Woche deine geplanten Trainingstage erreicht.
+WhyThis | Why am I seeing this? | Waarom zie ik dit? | Pourquoi je vois ça ? | Warum sehe ich das?
+Fact_recovery_score | Recovery estimate | Geschat herstel | Récupération estimée | Geschätzte Erholung
+Fact_load_vs_usual | Load against your usual level | Belasting tegenover je gewone niveau | Charge par rapport à ton niveau habituel | Belastung gegenüber deinem Niveau
+Fact_average_energy | Average logged energy | Gemiddeld genoteerde energie | Énergie moyenne notée | Durchschnittlich eingetragene Energie
+Fact_resting_energy | Energy at rest | Energie in rust | Énergie au repos | Ruheumsatz
+Fact_average_fiber | Average fibre | Gemiddelde vezels | Fibres en moyenne | Ballaststoffe im Schnitt
+Fact_target_fiber | Fibre target | Vezeldoel | Objectif de fibres | Ziel für Ballaststoffe
+Fact_average_protein | Average protein | Gemiddeld eiwit | Protéines en moyenne | Eiweiß im Schnitt
+Fact_target_protein | Protein target | Eiwitdoel | Objectif de protéines | Eiweißziel
+Fact_average_sleep | Average sleep | Gemiddelde slaap | Sommeil moyen | Schlaf im Schnitt
+Fact_nights | Nights measured | Aantal nachten | Nuits mesurées | Gemessene Nächte
+Fact_bedtime_spread | Spread of your bedtime | Spreiding van je bedtijd | Écart de tes heures de coucher | Streuung deiner Schlafenszeit
+Fact_next_weight | {0} | {0} | {0} | {0}
+Fact_weeks_flat | Weeks without progress | Weken zonder vooruitgang | Semaines sans progrès | Wochen ohne Fortschritt
+Fact_sets_per_week | Sets a week | Sets per week | Séries par semaine | Sätze pro Woche
+Fact_link_strength | Strength of the pattern | Sterkte van het patroon | Force de la tendance | Stärke des Musters
+Fact_days_compared | Days compared | Vergeleken dagen | Jours comparés | Verglichene Tage
+Fact_weeks_on_track | Weeks in a row | Weken na elkaar | Semaines d’affilée | Wochen in Folge
+Fact_weight_per_week | Weight change per week | Gewichtsverandering per week | Variation de poids par semaine | Gewichtsänderung pro Woche
+ProposalTitle | Suggested change | Voorstel | Changement proposé | Vorschlag
+ProposalEnergy | Energy target from {0} to {1} kcal | Energiedoel van {0} naar {1} kcal | Objectif d’énergie de {0} à {1} kcal | Energieziel von {0} auf {1} kcal
+ProposalSet | One set more of {0} in “{1}” | Eén set {0} extra in “{1}” | Une série de {0} en plus dans « {1} » | Ein Satz {0} mehr in „{1}“
+Approve | Apply | Toepassen | Appliquer | Übernehmen
+Decline | Not now | Nu niet | Pas maintenant | Nicht jetzt
+ProposalOutdated | Something changed in the meantime, so nothing was applied. | Er is intussen iets gewijzigd, dus er werd niets toegepast. | Quelque chose a changé entre-temps, rien n’a été appliqué. | Inzwischen hat sich etwas geändert, deshalb wurde nichts übernommen.
+CoachOffTitle | The coach is off | De coach staat uit | Le coach est désactivé | Der Coach ist aus
+CoachOffBody | Choose what the coach may look at. You can change this at any time. | Kies waar de coach naar mag kijken. Je kunt dit altijd wijzigen. | Choisis ce que le coach peut consulter. Modifiable à tout moment. | Wähle, was der Coach sehen darf. Das kannst du jederzeit ändern.
+CoachQuietTitle | Nothing to point out | Niets te melden | Rien à signaler | Nichts zu melden
+CoachQuietBody | The coach checks your data against its rules each time you open this screen. | De coach toetst je gegevens aan zijn regels telkens je dit scherm opent. | Le coach compare tes données à ses règles chaque fois que tu ouvres cet écran. | Der Coach prüft deine Daten bei jedem Öffnen dieses Bildschirms.
+CoachPermissions | What the coach may see | Wat de coach mag zien | Ce que le coach peut voir | Was der Coach sehen darf
+Permission_Training | Training | Training | Entraînement | Training
+Permission_Training_Body | Workouts, routines and load | Trainingen, schema’s en belasting | Séances, programmes et charge | Trainings, Pläne und Belastung
+Permission_Nutrition | Food | Voeding | Nutrition | Ernährung
+Permission_Nutrition_Body | Logged food and targets | Genoteerde voeding en doelen | Aliments notés et objectifs | Eingetragenes Essen und Ziele
+Permission_Sleep | Sleep | Slaap | Sommeil | Schlaf
+Permission_Sleep_Body | Length and times of your nights | Duur en tijdstippen van je nachten | Durée et horaires de tes nuits | Dauer und Zeiten deiner Nächte
+Permission_Recovery | Recovery | Herstel | Récupération | Erholung
+Permission_Recovery_Body | Recovery estimate and check-ins | Geschat herstel en check-ins | Récupération estimée et bilans | Geschätzte Erholung und Check-ins
+Permission_Health | Body | Lichaam | Corps | Körper
+Permission_Health_Body | Weight and its trend | Gewicht en het verloop ervan | Poids et évolution | Gewicht und Verlauf
+Permission_Memory | Notes | Notities | Notes | Notizen
+Permission_Memory_Body | Things you ask it to remember | Dingen die je laat onthouden | Ce que tu lui demandes de retenir | Was er sich merken soll
+Permission_Proactive | On the Today screen | Op het startscherm | Sur l’écran d’accueil | Auf dem Startbildschirm
+Permission_Proactive_Body | Show the most important tip there | Toon daar de belangrijkste tip | Y afficher le conseil principal | Dort den wichtigsten Tipp zeigen
+Decisions | Your decisions | Jouw beslissingen | Tes décisions | Deine Entscheidungen
+DecisionApproved | Applied | Toegepast | Appliqué | Übernommen
+DecisionDeclined | Declined | Afgewezen | Refusé | Abgelehnt
+CoachNotes | Notes for the coach | Notities voor de coach | Notes pour le coach | Notizen für den Coach
+CoachNotesBody | For example an injury or a preference. They are for you to look back on; the rules do not read them. | Bijvoorbeeld een blessure of een voorkeur. Ze zijn er om op terug te kijken; de regels lezen ze niet. | Par exemple une blessure ou une préférence. Elles te servent de mémo ; les règles ne les lisent pas. | Zum Beispiel eine Verletzung oder Vorliebe. Sie sind zum Nachlesen da; die Regeln lesen sie nicht.
+ForgetEverything | Forget everything | Alles vergeten | Tout oublier | Alles vergessen
+
+# Settings
+Settings | Settings | Instellingen | Réglages | Einstellungen
+ProfileAndGoals | Profile and goals | Profiel en doelen | Profil et objectifs | Profil und Ziele
+LanguageLabel | Language | Taal | Langue | Sprache
+LanguageSystem | Same as the device | Zoals het toestel | Comme l’appareil | Wie das Gerät
+Appearance | Appearance | Weergave | Apparence | Darstellung
+ThemeSystem | Automatic | Automatisch | Automatique | Automatisch
+ThemeLight | Light | Licht | Clair | Hell
+ThemeDark | Dark | Donker | Sombre | Dunkel
+Reminders | Reminders | Herinneringen | Rappels | Erinnerungen
+RemindersBody | All off by default. Cadans never sends more than you choose here. | Standaard staat alles uit. Cadans stuurt nooit meer dan wat je hier kiest. | Tout est désactivé par défaut. Cadans n’envoie jamais plus que ce que tu choisis ici. | Standardmäßig ist alles aus. Cadans schickt nie mehr, als du hier auswählst.
+Reminder_CheckIn | Daily check-in | Dagelijkse check-in | Bilan quotidien | Täglicher Check-in
+Reminder_Training | Training | Training | Entraînement | Training
+Reminder_Food | Log your food | Voeding noteren | Noter tes repas | Essen eintragen
+Reminder_Bedtime | Bedtime | Bedtijd | Heure du coucher | Schlafenszeit
+ReminderText_CheckIn | How do you feel today? | Hoe voel je je vandaag? | Comment te sens-tu aujourd’hui ? | Wie fühlst du dich heute?
+ReminderText_Training | Your next workout is ready. | Je volgende training staat klaar. | Ta prochaine séance est prête. | Dein nächstes Training wartet.
+ReminderText_Food | Take a minute to log today’s food. | Neem een minuut om je voeding van vandaag te noteren. | Prends une minute pour noter tes repas du jour. | Nimm dir eine Minute für dein heutiges Essen.
+ReminderText_Bedtime | Time to wind down. | Tijd om tot rust te komen. | C’est l’heure de te détendre. | Zeit, zur Ruhe zu kommen.
+NotificationsOff | Notifications are turned off for Cadans on this device. | Meldingen staan uit voor Cadans op dit toestel. | Les notifications sont désactivées pour Cadans sur cet appareil. | Mitteilungen sind für Cadans auf diesem Gerät ausgeschaltet.
+HealthData | Health data | Gezondheidsgegevens | Données de santé | Gesundheitsdaten
+HealthConnected | Connected | Gekoppeld | Connecté | Verbunden
+HealthImportNow | Read new data | Nieuwe gegevens lezen | Lire les nouvelles données | Neue Daten lesen
+HealthImported | {0} new items | {0} nieuwe gegevens | {0} nouvelles données | {0} neue Einträge
+HealthNothingNew | Nothing new found | Niets nieuws gevonden | Rien de nouveau | Nichts Neues gefunden
+HealthUnavailable | Not available on this device | Niet beschikbaar op dit toestel | Indisponible sur cet appareil | Auf diesem Gerät nicht verfügbar
+HealthReadOnly | Cadans only reads. It never writes to your health data. | Cadans leest enkel. Het schrijft nooit in je gezondheidsgegevens. | Cadans lit seulement. Il n’écrit jamais dans tes données de santé. | Cadans liest nur und schreibt nie in deine Gesundheitsdaten.
+DataAndPrivacy | Data and privacy | Gegevens en privacy | Données et confidentialité | Daten und Datenschutz
+BackupTitle | Backup | Back-up | Sauvegarde | Backup
+BackupBody | One encrypted file with everything. Without the password nobody can open it, and we cannot recover it either. | Eén versleuteld bestand met alles erin. Zonder het wachtwoord kan niemand het openen, en ook wij kunnen het niet herstellen. | Un seul fichier chiffré avec tout dedans. Sans le mot de passe, personne ne peut l’ouvrir, et nous ne pouvons pas le récupérer. | Eine verschlüsselte Datei mit allem. Ohne Passwort kann sie niemand öffnen, auch wir nicht.
+MakeBackup | Make a backup | Back-up maken | Créer une sauvegarde | Backup erstellen
+RestoreBackup | Restore a backup | Back-up terugzetten | Restaurer une sauvegarde | Backup wiederherstellen
+BackupPassword | Password for this backup | Wachtwoord voor deze back-up | Mot de passe de la sauvegarde | Passwort für dieses Backup
+PasswordTooShort | Use at least {0} characters | Gebruik minstens {0} tekens | Utilise au moins {0} caractères | Mindestens {0} Zeichen verwenden
+RestoreDone | {0} added, {1} already there, {2} kept because yours is newer | {0} toegevoegd, {1} stonden er al, {2} behouden omdat die van jou nieuwer zijn | {0} ajoutés, {1} déjà présents, {2} conservés car les tiens sont plus récents | {0} hinzugefügt, {1} schon vorhanden, {2} behalten, weil deine neuer sind
+WrongPassword | Wrong password, or the file is damaged | Fout wachtwoord, of het bestand is beschadigd | Mot de passe incorrect ou fichier endommagé | Falsches Passwort oder beschädigte Datei
+NotABackup | This file is not a Cadans backup | Dit bestand is geen back-up van Cadans | Ce fichier n’est pas une sauvegarde Cadans | Diese Datei ist kein Cadans-Backup
+ExportData | Export my data | Mijn gegevens exporteren | Exporter mes données | Meine Daten exportieren
+ExportBody | A readable JSON file with everything you entered. It is not encrypted. | Een leesbaar JSON-bestand met alles wat je invoerde. Het is niet versleuteld. | Un fichier JSON lisible avec tout ce que tu as saisi. Il n’est pas chiffré. | Eine lesbare JSON-Datei mit allen deinen Eingaben. Sie ist nicht verschlüsselt.
+Trash | Trash | Prullenbak | Corbeille | Papierkorb
+TrashBody | Deleted items stay here for 30 days. | Verwijderde items blijven hier 30 dagen. | Les éléments supprimés restent ici 30 jours. | Gelöschtes bleibt hier 30 Tage.
+TrashEmpty | The trash is empty | De prullenbak is leeg | La corbeille est vide | Der Papierkorb ist leer
+Restore | Restore | Terugzetten | Restaurer | Wiederherstellen
+EraseDevice | Erase everything on this device | Alles op dit toestel wissen | Tout effacer sur cet appareil | Alles auf diesem Gerät löschen
+EraseDeviceBody | This cannot be undone. Data that was synced stays in your account; everything else is gone. | Dit kan niet ongedaan gemaakt worden. Gesynchroniseerde gegevens blijven in je account; al de rest is weg. | Action irréversible. Les données synchronisées restent dans ton compte ; tout le reste est perdu. | Das lässt sich nicht rückgängig machen. Synchronisierte Daten bleiben in deinem Konto, alles andere ist weg.
+Erase | Erase | Wissen | Effacer | Löschen
+PrivacyBody | Your data is stored on this device. There are no ads, no trackers and no analytics in this app. Synced data is encrypted before it leaves your device. | Je gegevens staan op dit toestel. In deze app zitten geen advertenties, trackers of analyses. Gesynchroniseerde gegevens worden versleuteld voor ze je toestel verlaten. | Tes données sont stockées sur cet appareil. L’app ne contient ni publicité, ni traceur, ni outil d’analyse. Les données synchronisées sont chiffrées avant de quitter ton appareil. | Deine Daten liegen auf diesem Gerät. Die App enthält keine Werbung, keine Tracker und keine Analysedienste. Synchronisierte Daten werden verschlüsselt, bevor sie dein Gerät verlassen.
+About | About Cadans | Over Cadans | À propos de Cadans | Über Cadans
+VersionLabel | Version {0} | Versie {0} | Version {0} | Version {0}
+SourcesAndLicences | Sources and licences | Bronnen en licenties | Sources et licences | Quellen und Lizenzen
+NotMedical | Cadans gives general information and is not a medical device. Talk to a doctor about complaints, illness or medication. | Cadans geeft algemene informatie en is geen medisch hulpmiddel. Bespreek klachten, ziekte of medicatie met een arts. | Cadans donne des informations générales et n’est pas un dispositif médical. Parle à un médecin en cas de douleur, de maladie ou de traitement. | Cadans gibt allgemeine Informationen und ist kein Medizinprodukt. Sprich bei Beschwerden, Krankheit oder Medikamenten mit einem Arzt.
+
+# Account and sync
+Account | Account and sync | Account en synchronisatie | Compte et synchronisation | Konto und Synchronisierung
+AccountBody | An account keeps your devices in step and your data safe if you lose one. The app works fully without it. | Met een account blijven je toestellen gelijk en je gegevens bewaard als je er een verliest. De app werkt ook volledig zonder. | Un compte synchronise tes appareils et protège tes données si tu en perds un. L’app fonctionne entièrement sans. | Ein Konto hält deine Geräte synchron und sichert deine Daten, falls du eines verlierst. Die App funktioniert auch ganz ohne.
+NoCloudTitle | Sync is not set up in this version | Synchronisatie is niet ingesteld in deze versie | La synchronisation n’est pas configurée dans cette version | Synchronisierung ist in dieser Version nicht eingerichtet
+NoCloudBody | This build has no server address. Use a backup file to move your data to another device. | Deze versie heeft geen serveradres. Gebruik een back-upbestand om je gegevens naar een ander toestel te verhuizen. | Cette version n’a pas d’adresse de serveur. Utilise une sauvegarde pour déplacer tes données vers un autre appareil. | Diese Version hat keine Serveradresse. Nutze eine Backup-Datei, um deine Daten auf ein anderes Gerät zu bringen.
+TooYoungForAccount | In your country you need to be older to open an account yourself. Everything else works without one. | In jouw land moet je ouder zijn om zelf een account te maken. Al de rest werkt ook zonder. | Dans ton pays, il faut être plus âgé pour ouvrir un compte soi-même. Tout le reste fonctionne sans compte. | In deinem Land musst du älter sein, um selbst ein Konto zu eröffnen. Alles andere geht auch ohne.
+Email | E-mail | E-mail | E-mail | E-Mail
+Password | Password | Wachtwoord | Mot de passe | Passwort
+SignIn | Sign in | Inloggen | Se connecter | Anmelden
+SignUp | Create account | Account maken | Créer un compte | Konto erstellen
+ForgotPassword | Forgot password? | Wachtwoord vergeten? | Mot de passe oublié ? | Passwort vergessen?
+ResetSent | If this address has an account, an e-mail is on its way. | Als dit adres een account heeft, is er een e-mail onderweg. | Si cette adresse a un compte, un e-mail est en route. | Falls es zu dieser Adresse ein Konto gibt, ist eine E-Mail unterwegs.
+ConfirmEmailTitle | Confirm your e-mail | Bevestig je e-mail | Confirme ton e-mail | Bestätige deine E-Mail
+ConfirmEmailBody | Open the link we sent to {0}, then sign in here. | Open de link die we naar {0} stuurden en log dan hier in. | Ouvre le lien envoyé à {0}, puis connecte-toi ici. | Öffne den Link, den wir an {0} geschickt haben, und melde dich dann hier an.
+RecoveryCodeTitle | Save your recovery code | Bewaar je herstelcode | Garde ton code de récupération | Bewahre deinen Wiederherstellungscode auf
+RecoveryCodeBody | Your data is encrypted with a key that only you have. On a new device you need this code. If you lose it and all your devices, the synced data is lost for good. | Je gegevens zijn versleuteld met een sleutel die enkel jij hebt. Op een nieuw toestel heb je deze code nodig. Raak je de code en al je toestellen kwijt, dan zijn de gesynchroniseerde gegevens voorgoed weg. | Tes données sont chiffrées avec une clé que toi seul possèdes. Sur un nouvel appareil, il te faut ce code. Si tu le perds avec tous tes appareils, les données synchronisées sont perdues. | Deine Daten sind mit einem Schlüssel verschlüsselt, den nur du hast. Auf einem neuen Gerät brauchst du diesen Code. Verlierst du ihn und alle Geräte, sind die synchronisierten Daten endgültig weg.
+CopyCode | Copy code | Code kopiëren | Copier le code | Code kopieren
+Copied | Copied | Gekopieerd | Copié | Kopiert
+SavedMyCode | I saved my code | Ik heb mijn code bewaard | J’ai gardé mon code | Ich habe den Code gespeichert
+ShowRecoveryCode | Show recovery code | Herstelcode tonen | Afficher le code de récupération | Wiederherstellungscode anzeigen
+EnterCodeTitle | Enter your recovery code | Vul je herstelcode in | Saisis ton code de récupération | Gib deinen Wiederherstellungscode ein
+EnterCodeBody | You received it when you created the account. It is also in the settings of a device that is signed in. | Je kreeg hem toen je het account maakte. Hij staat ook in de instellingen van een toestel dat ingelogd is. | Tu l’as reçu à la création du compte. Il figure aussi dans les réglages d’un appareil connecté. | Du hast ihn beim Erstellen des Kontos erhalten. Er steht auch in den Einstellungen eines angemeldeten Geräts.
+WrongCode | This code does not fit this account | Deze code past niet bij dit account | Ce code ne correspond pas à ce compte | Dieser Code passt nicht zu diesem Konto
+OtherAccountTitle | This device has data from another account | Dit toestel bevat gegevens van een ander account | Cet appareil contient les données d’un autre compte | Dieses Gerät enthält Daten eines anderen Kontos
+OtherAccountBody | To keep accounts apart, that data has to be erased from this device first. Make a backup if you want to keep it. | Om accounts gescheiden te houden moeten die gegevens eerst van dit toestel gewist worden. Maak een back-up als je ze wilt bewaren. | Pour séparer les comptes, ces données doivent d’abord être effacées de l’appareil. Fais une sauvegarde pour les garder. | Damit Konten getrennt bleiben, müssen diese Daten zuerst von diesem Gerät gelöscht werden. Erstelle ein Backup, wenn du sie behalten willst.
+EraseAndContinue | Erase and continue | Wissen en verdergaan | Effacer et continuer | Löschen und fortfahren
+SyncNow | Sync now | Nu synchroniseren | Synchroniser | Jetzt synchronisieren
+SyncRunning | Syncing | Bezig met synchroniseren | Synchronisation | Wird synchronisiert
+SyncDone | Synced at {0} | Gesynchroniseerd om {0} | Synchronisé à {0} | Synchronisiert um {0}
+SyncWaiting | {0} changes waiting | {0} wijzigingen wachten | {0} modifications en attente | {0} Änderungen warten
+SyncLocked | Recovery code needed | Herstelcode nodig | Code de récupération requis | Wiederherstellungscode nötig
+Devices | Devices | Toestellen | Appareils | Geräte
+ThisDevice | This device | Dit toestel | Cet appareil | Dieses Gerät
+LastSeen | Last active {0} | Laatst actief {0} | Actif le {0} | Zuletzt aktiv {0}
+SignOut | Sign out | Uitloggen | Se déconnecter | Abmelden
+SignOutEverywhere | Sign out on all devices | Uitloggen op alle toestellen | Se déconnecter partout | Auf allen Geräten abmelden
+SignOutNote | Your data stays on this device. Other devices lose access within an hour. | Je gegevens blijven op dit toestel. Andere toestellen verliezen binnen het uur hun toegang. | Tes données restent sur cet appareil. Les autres perdent l’accès dans l’heure. | Deine Daten bleiben auf diesem Gerät. Andere Geräte verlieren innerhalb einer Stunde den Zugriff.
+DeleteAccount | Delete account | Account verwijderen | Supprimer le compte | Konto löschen
+DeleteAccountBody | This removes your account and all synced data from the server at once. The data on this device stays. | Dit verwijdert je account en alle gesynchroniseerde gegevens meteen van de server. De gegevens op dit toestel blijven staan. | Ton compte et toutes les données synchronisées sont supprimés immédiatement du serveur. Les données de cet appareil restent. | Dein Konto und alle synchronisierten Daten werden sofort vom Server gelöscht. Die Daten auf diesem Gerät bleiben.
+Cloud_Offline | No connection. Your changes are safe on this device. | Geen verbinding. Je wijzigingen staan veilig op dit toestel. | Pas de connexion. Tes modifications sont en sécurité sur cet appareil. | Keine Verbindung. Deine Änderungen sind sicher auf diesem Gerät.
+Cloud_WrongCredentials | E-mail or password is not correct | E-mail of wachtwoord klopt niet | E-mail ou mot de passe incorrect | E-Mail oder Passwort ist falsch
+Cloud_EmailNotConfirmed | Confirm your e-mail address first | Bevestig eerst je e-mailadres | Confirme d’abord ton adresse e-mail | Bestätige zuerst deine E-Mail-Adresse
+Cloud_EmailTaken | This address already has an account. Sign in instead. | Dit adres heeft al een account. Log in. | Cette adresse a déjà un compte. Connecte-toi. | Zu dieser Adresse gibt es schon ein Konto. Melde dich an.
+Cloud_WeakPassword | Choose a longer password, at least 10 characters | Kies een langer wachtwoord, minstens 10 tekens | Choisis un mot de passe plus long, au moins 10 caractères | Wähle ein längeres Passwort mit mindestens 10 Zeichen
+Cloud_SignedOut | You were signed out. Sign in again to sync. | Je bent uitgelogd. Log opnieuw in om te synchroniseren. | Tu as été déconnecté. Reconnecte-toi pour synchroniser. | Du wurdest abgemeldet. Melde dich wieder an, um zu synchronisieren.
+Cloud_TooManyRequests | Too many attempts. Wait a minute. | Te veel pogingen. Wacht een minuut. | Trop de tentatives. Attends une minute. | Zu viele Versuche. Warte eine Minute.
+Cloud_StorageFull | Your storage on the server is full | Je opslag op de server is vol | Ton espace sur le serveur est plein | Dein Speicherplatz auf dem Server ist voll
+Cloud_Server | The server did not respond as expected. Try again later. | De server reageerde niet zoals verwacht. Probeer het later opnieuw. | Le serveur n’a pas répondu comme prévu. Réessaie plus tard. | Der Server hat nicht wie erwartet geantwortet. Versuche es später erneut.
+
+# Widgets and live features
+WidgetFoodTitle | Food today | Voeding vandaag | Nutrition du jour | Ernährung heute
+WidgetFoodBody | Your energy and protein so far | Je energie en eiwit tot nu toe | Énergie et protéines jusqu’ici | Energie und Eiweiß bisher
+WidgetTrainingTitle | Next workout | Volgende training | Prochaine séance | Nächstes Training
+WidgetTrainingBody | What is up next, and your week | Wat er volgt, en je week | La suite et ta semaine | Was ansteht und deine Woche
+WidgetEmpty | Open Cadans to set up | Open Cadans om in te stellen | Ouvre Cadans pour configurer | Cadans zum Einrichten öffnen
+ChannelWorkout | Running workout | Lopende training | Séance en cours | Laufendes Training
+ChannelReminders | Reminders | Herinneringen | Rappels | Erinnerungen

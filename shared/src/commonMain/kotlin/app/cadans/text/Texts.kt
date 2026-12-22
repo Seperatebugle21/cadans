@@ -1,0 +1,270 @@
+package app.cadans.text
+
+import app.cadans.app.Reminder
+import app.cadans.coach.Amount
+import app.cadans.coach.Fact
+import app.cadans.coach.Insight
+import app.cadans.coach.InsightKind
+import app.cadans.coach.ProposedChange
+import app.cadans.health.Confidence
+import app.cadans.health.LinkStrength
+import app.cadans.health.RecoveryBand
+import app.cadans.health.RecoveryFactor
+import app.cadans.health.RecoveryPart
+import app.cadans.home.HomeCard
+import app.cadans.model.ActivityLevel
+import app.cadans.model.ActivityType
+import app.cadans.model.CoachPermission
+import app.cadans.model.DataSource
+import app.cadans.model.EnergyAim
+import app.cadans.model.EnergySex
+import app.cadans.model.Equipment
+import app.cadans.model.Experience
+import app.cadans.model.FoodSource
+import app.cadans.model.GoalType
+import app.cadans.model.Meal
+import app.cadans.model.Metric
+import app.cadans.model.MovementPattern
+import app.cadans.model.Muscle
+import app.cadans.model.Nutrient
+import app.cadans.model.RoutineExercise
+import app.cadans.model.SetEntry
+import app.cadans.model.SetKind
+import app.cadans.nutrition.TargetNote
+import app.cadans.nutrition.Targets
+import app.cadans.store.Now
+import app.cadans.sync.CloudProblem
+import app.cadans.training.PersonalRecord
+import app.cadans.training.ProgressStep
+import app.cadans.training.RecordKind
+import app.cadans.training.Split
+import app.cadans.training.VolumeVerdict
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
+import kotlinx.datetime.number
+import kotlin.math.abs
+import kotlin.math.pow
+import kotlin.math.roundToInt
+import kotlin.math.roundToLong
+
+/** Every visible word and number in one language. Both apps use this, so they always say the same. */
+class Texts(language: String, private val now: Now) {
+    val language: String = if (language in SUPPORTED) language else SUPPORTED.first()
+
+    operator fun get(key: T): String = when (language) {
+        "nl" -> key.nl
+        "fr" -> key.fr
+        "de" -> key.de
+        else -> key.en
+    }
+
+    fun with(key: T, first: Any): String = fill(key, listOf(first))
+    fun with(key: T, first: Any, second: Any): String = fill(key, listOf(first, second))
+    fun with(key: T, first: Any, second: Any, third: Any): String = fill(key, listOf(first, second, third))
+
+    private fun fill(key: T, values: List<Any>): String =
+        values.foldIndexed(this[key]) { i, text, value -> text.replace("{$i}", if (value is Int) number(value.toDouble()) else value.toString()) }
+
+    private fun named(prefix: String, value: Enum<*>, suffix: String = ""): String = this[T.valueOf("${prefix}_${value.name}$suffix")]
+
+    // Numbers
+
+    fun number(value: Double, decimals: Int = 0): String {
+        val factor = 10.0.pow(decimals)
+        val scaled = (abs(value) * factor).roundToLong()
+        val whole = (scaled / factor.toLong()).toString().reversed().chunked(3).joinToString(GROUPS.getValue(language).reversed()).reversed()
+        val rest = (scaled % factor.toLong()).toString().padStart(decimals, '0').trimEnd('0')
+        val sign = if (value < 0 && scaled != 0L) "−" else ""
+        return sign + whole + if (rest.isEmpty()) "" else (if (language == "en") "." else ",") + rest
+    }
+
+    /** Reads what someone typed, with a comma or a point. Null when it is not a number. */
+    fun parse(text: String): Double? = text.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0 }
+
+    fun kg(value: Double): String = "${number(value, 2)} kg"
+    fun kcal(value: Double): String = "${number(value)} kcal"
+    fun percent(value: Double): String = number(value) + if (language == "en" || language == "nl") "%" else " %"
+
+    fun amount(nutrient: Nutrient, value: Double): String =
+        "${number(value, if (nutrient == Nutrient.Energy || value >= 100) 0 else if (value < 1) 2 else 1)} ${nutrient.unit}"
+
+    fun metric(metric: Metric, value: Double): String = when (metric) {
+        Metric.Steps -> number(value)
+        Metric.BodyFat -> number(value, 1) + if (language == "en" || language == "nl") "%" else " %"
+        Metric.ActiveMinutes -> duration(value.roundToInt())
+        Metric.RestingHeartRate, Metric.HeartRateVariability, Metric.ActiveEnergy -> "${number(value)} ${metric.unit}"
+        else -> "${number(value, 1)} ${metric.unit}"
+    }
+
+    fun distance(metres: Double): String = if (metres < 1000) "${number(metres)} m" else "${number(metres / 1000, 2)} km"
+
+    fun duration(minutes: Int): String = when {
+        minutes < 60 -> with(T.MinutesOnly, minutes)
+        minutes % 60 == 0 -> with(T.HoursOnly, minutes / 60)
+        else -> with(T.HoursMinutes, minutes / 60, minutes % 60)
+    }
+
+    /** 1:05, or 1:02:09 above an hour. */
+    fun clock(seconds: Int): String {
+        val s = seconds.coerceAtLeast(0)
+        val tail = "${(s % 60).toString().padStart(2, '0')}"
+        return if (s < 3600) "${s / 60}:$tail" else "${s / 3600}:${(s / 60 % 60).toString().padStart(2, '0')}:$tail"
+    }
+
+    /** Pace for runners, walkers and hikers; speed for everyone else. */
+    fun pace(type: ActivityType, metres: Double, minutes: Int): String? {
+        if (metres < 100 || minutes < 1) return null
+        return if (type in setOf(ActivityType.Running, ActivityType.Walking, ActivityType.Hiking)) {
+            "${clock((minutes * 60 / (metres / 1000)).roundToInt())} /km"
+        } else {
+            "${number(metres / 1000 / (minutes / 60.0), 1)} km/${if (language == "nl") "u" else "h"}"
+        }
+    }
+
+    // Dates
+
+    fun date(day: LocalDate): String = with(T.DateShort, day.day.toString(), list(T.MonthsShort)[day.month.number - 1])
+    fun dateLong(day: LocalDate): String = "${with(T.DateShort, day.day.toString(), list(T.MonthsLong)[day.month.number - 1])} ${day.year}"
+    fun weekday(day: LocalDate): String = list(T.WeekdaysLong)[day.dayOfWeek.ordinal]
+    fun weekdayShort(day: LocalDate): String = list(T.WeekdaysShort)[day.dayOfWeek.ordinal]
+    fun weekdayLetters(): List<String> = list(T.WeekdaysLetter)
+    fun month(day: LocalDate): String = list(T.MonthsShort)[day.month.number - 1]
+
+    /** Today, yesterday, a weekday within the last week, or a date. */
+    fun relative(day: LocalDate): String = when (val ago = day.daysUntil(now.today())) {
+        0 -> this[T.Today]
+        1 -> this[T.Yesterday]
+        -1 -> this[T.Tomorrow]
+        in 2..6 -> weekday(day)
+        else -> with(T.DateWithWeekday, weekdayShort(day), date(day)) + if (ago > 300) " ${day.year}" else ""
+    }
+
+    fun time(epochMs: Long): String = now.minuteOfDay(epochMs).let { "${it / 60}:${(it % 60).toString().padStart(2, '0')}" }
+
+    private fun list(key: T): List<String> = this[key].split(',')
+
+    // Names of choices
+
+    fun of(value: GoalType) = named("Goal", value)
+    fun of(value: Experience) = named("Experience", value)
+    fun of(value: EnergySex) = named("EnergySex", value)
+    fun of(value: ActivityLevel) = named("ActivityLevel", value)
+    fun of(value: Equipment) = named("Equipment", value)
+    fun of(value: ActivityType) = named("Activity", value)
+    fun of(value: Muscle) = named("Muscle", value)
+    fun of(value: HomeCard) = named("Card", value)
+    fun of(value: SetKind) = named("SetKind", value)
+    fun of(value: RecordKind) = named("Record", value)
+    fun of(value: VolumeVerdict) = named("Verdict", value)
+    fun of(value: ProgressStep) = named("Step", value)
+    fun of(value: Meal) = named("Meal", value)
+    fun of(value: FoodSource) = named("FoodSource", value)
+    fun of(value: Nutrient) = named("Nutrient", value)
+    fun of(value: EnergyAim) = named("Aim", value)
+    fun of(value: TargetNote) = named("Note", value)
+    fun of(value: Targets.ManualProblem) = named("Problem", value)
+    fun of(value: Metric) = named("Metric", value)
+    fun of(value: RecoveryBand) = named("Band", value)
+    fun of(value: Confidence) = named("Confidence", value)
+    fun of(value: RecoveryFactor) = named("Factor", value)
+    fun of(value: LinkStrength) = named("Link", value)
+    fun of(value: DataSource) = named("Source", value)
+    fun of(value: CoachPermission) = named("Permission", value)
+    fun of(value: CloudProblem) = named("Cloud", value)
+    fun of(value: Reminder) = named("Reminder", value)
+    fun message(value: Reminder) = named("ReminderText", value)
+    fun about(value: CoachPermission) = named("Permission", value, "_Body")
+    fun cues(value: MovementPattern): List<String> = named("Cue", value).split(" / ")
+
+    /** Name of a day in a generated plan. */
+    fun planDay(split: Split, index: Int): String {
+        val names = when (split) {
+            Split.FullBody -> listOf(T.Split_FullBody)
+            Split.UpperLower -> listOf(T.Split_Upper, T.Split_Lower)
+            Split.PushPullLegs -> listOf(T.Split_Push, T.Split_Pull, T.Split_Legs)
+        }
+        return with(names[index % names.size], ('A' + index / names.size).toString())
+    }
+
+    // Sentences
+
+    fun set(entry: SetEntry): String = when {
+        entry.weightKg != null && entry.reps != null -> "${number(entry.weightKg, 2)} × ${entry.reps}"
+        entry.reps != null -> with(T.RepsCount, entry.reps)
+        entry.seconds != null -> clock(entry.seconds)
+        entry.metres != null -> distance(entry.metres)
+        else -> "–"
+    }
+
+    fun plan(exercise: RoutineExercise): String = with(T.SetsTimesReps, exercise.sets, exercise.reps.low, exercise.reps.high)
+
+    fun plates(perSide: List<Double>, rest: Double): String {
+        val list = if (perSide.isEmpty()) this[T.PlatesNone] else with(T.PlatesPerSide, perSide.groupBy { it }.entries.joinToString(" + ") { (kg, n) -> if (n.size > 1) "${n.size}×${number(kg, 2)}" else number(kg, 2) })
+        return if (rest > 0.01) "$list. ${with(T.PlatesRest, number(rest, 2))}" else list
+    }
+
+    fun record(record: PersonalRecord): String = recordValue(record.kind, record.value)
+    fun recordBefore(record: PersonalRecord): String? = record.previous?.let { with(T.RecordWas, recordValue(record.kind, it)) }
+
+    private fun recordValue(kind: RecordKind, value: Double): String = when (kind) {
+        RecordKind.HeaviestWeight, RecordKind.EstimatedMax -> "${number(value, 1)} kg"
+        RecordKind.MostReps -> with(T.RepsCount, value.roundToInt())
+        RecordKind.LongestHold -> clock(value.roundToInt())
+    }
+
+    fun value(part: RecoveryPart): String = partValue(part.factor, part.value)
+    fun usual(part: RecoveryPart): String? = part.usual?.let {
+        when (part.factor) {
+            RecoveryFactor.Sleep -> with(T.GoalValue, partValue(part.factor, it))
+            RecoveryFactor.CheckIn, RecoveryFactor.TrainingLoad -> null
+            else -> with(T.UsualValue, partValue(part.factor, it))
+        }
+    }
+
+    private fun partValue(factor: RecoveryFactor, value: Double): String = when (factor) {
+        RecoveryFactor.Sleep -> duration(value.roundToInt())
+        RecoveryFactor.HeartRateVariability -> metric(Metric.HeartRateVariability, value)
+        RecoveryFactor.RestingHeartRate -> metric(Metric.RestingHeartRate, value)
+        RecoveryFactor.TrainingLoad -> percent(value * 100)
+        RecoveryFactor.CheckIn -> "${number(value, 1)}/5"
+    }
+
+    fun title(insight: Insight): String {
+        val fact = insight.facts.firstOrNull()
+        return when (insight.kind) {
+            InsightKind.Stalled -> with(T.Insight_Stalled, fact?.name ?: "")
+            InsightKind.MuscleBehind -> with(T.Insight_MuscleBehind, of(Muscle.valueOf(fact?.name ?: Muscle.Abs.name)))
+            InsightKind.OnARoll -> with(T.Insight_OnARoll, (fact?.value ?: 0.0).roundToInt())
+            else -> named("Insight", insight.kind)
+        }
+    }
+
+    fun body(insight: Insight): String = named("Insight", insight.kind, "_Body")
+
+    fun label(fact: Fact): String = T.valueOf("Fact_${fact.label}").let { if (it == T.Fact_next_weight) fact.name else this[it] }
+
+    fun value(fact: Fact): String = when (fact.amount) {
+        Amount.Minutes -> duration(fact.value.roundToInt())
+        Amount.Kilograms -> kg(fact.value)
+        Amount.Grams -> "${number(fact.value)} g"
+        Amount.Kilocalories -> kcal(fact.value)
+        Amount.Count -> number(fact.value, 1)
+        Amount.Percent -> percent(fact.value)
+        Amount.Score -> "${number(fact.value)}/100"
+        Amount.Name -> of(LinkStrength.valueOf(fact.name))
+    }
+
+    fun change(change: ProposedChange): String = when (change) {
+        is ProposedChange.NewTarget -> with(T.ProposalEnergy, change.before.energyKcal ?: 0, change.after.energyKcal ?: 0)
+        is ProposedChange.NewRoutine -> {
+            val grown = change.after.exercises.firstOrNull { after -> change.before.exercises.any { it.id == after.id && it.sets < after.sets } }
+            with(T.ProposalSet, grown?.name ?: "", change.after.name)
+        }
+    }
+
+    companion object {
+        val SUPPORTED = listOf("en", "nl", "fr", "de")
+        val ownNames = mapOf("en" to "English", "nl" to "Nederlands", "fr" to "Français", "de" to "Deutsch")
+        private val GROUPS = mapOf("en" to ",", "nl" to ".", "fr" to "\u202F", "de" to ".")
+    }
+}

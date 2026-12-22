@@ -8,6 +8,7 @@ import app.cadans.home.HomeSituation
 import app.cadans.onboarding.Onboarding
 import app.cadans.store.RecordStore
 import app.cadans.store.Shelves
+import app.cadans.text.Texts
 import app.cadans.sync.Backup
 import app.cadans.sync.Cloud
 import app.cadans.sync.SyncEngine
@@ -37,6 +38,7 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
     val health = HealthBook(store, shelves, profiles)
     val coach = CoachBook(store, shelves, profiles, training, nutrition, health)
     val backup = Backup(store)
+    val reminders = ReminderBook(store, training, nutrition, health)
 
     /** Null when this build has no cloud project configured. The app then works fully offline. */
     val cloud: Cloud? = platform.cloud?.let { Cloud(it, platform.httpEngine, platform.secrets, now::ms) }
@@ -44,6 +46,14 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
 
     /** Null together with [cloud]. */
     val account: AccountBook? = if (cloud != null && sync != null) AccountBook(store, cloud, sync, profiles, platform) else null
+
+    private var texts = Texts(platform.language(), now)
+    private val language = platform::language
+
+    val trash = TrashBook(store, shelves, ::texts)
+
+    /** The texts for the current language. */
+    fun texts(): Texts = language().let { if (Texts(it, store.now).language != texts.language) texts = Texts(it, store.now); texts }
 
     fun onboarding(): Onboarding = Onboarding(store.now.today())
 

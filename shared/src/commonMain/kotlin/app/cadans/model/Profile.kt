@@ -28,9 +28,6 @@ enum class Experience { Beginner, Intermediate, Advanced }
 enum class EnergySex { Female, Male, Unspecified }
 
 @Serializable
-enum class UnitSystem { Metric, Imperial }
-
-@Serializable
 enum class Equipment { Bodyweight, Dumbbell, Barbell, Kettlebell, Cable, Machine, Bands, Bench, PullUpBar }
 
 @Serializable
@@ -44,7 +41,6 @@ data class Profile(
     val displayName: String = "",
     val energySex: EnergySex = EnergySex.Unspecified,
     val heightCm: Double? = null,
-    val units: UnitSystem = UnitSystem.Metric,
     val goals: List<Goal> = emptyList(),
     val experience: Experience = Experience.Beginner,
     val activityLevel: ActivityLevel = ActivityLevel.LightlyActive,

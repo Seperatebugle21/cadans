@@ -1,0 +1,131 @@
+package app.cadans
+
+import app.cadans.coach.Amount
+import app.cadans.coach.Fact
+import app.cadans.coach.Insight
+import app.cadans.coach.InsightKind
+import app.cadans.health.Confidence
+import app.cadans.health.LinkStrength
+import app.cadans.health.RecoveryBand
+import app.cadans.health.RecoveryFactor
+import app.cadans.home.HomeCard
+import app.cadans.model.ActivityLevel
+import app.cadans.model.ActivityType
+import app.cadans.model.CoachPermission
+import app.cadans.model.DataSource
+import app.cadans.model.EnergyAim
+import app.cadans.model.EnergySex
+import app.cadans.model.Equipment
+import app.cadans.model.Experience
+import app.cadans.model.FoodSource
+import app.cadans.model.GoalType
+import app.cadans.model.Meal
+import app.cadans.model.Metric
+import app.cadans.model.MovementPattern
+import app.cadans.model.Muscle
+import app.cadans.model.Nutrient
+import app.cadans.model.SetKind
+import app.cadans.nutrition.TargetNote
+import app.cadans.nutrition.Targets
+import app.cadans.store.Days
+import app.cadans.store.Now
+import app.cadans.sync.CloudProblem
+import app.cadans.text.T
+import app.cadans.text.Texts
+import app.cadans.training.ProgressStep
+import app.cadans.training.RecordKind
+import app.cadans.training.Split
+import app.cadans.training.VolumeVerdict
+import kotlinx.datetime.TimeZone
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class TextsTest {
+    private val clock = object : Now {
+        override fun ms() = 1_797_940_000_000 // Tuesday 22 December 2026
+        override fun zone() = TimeZone.UTC
+    }
+    private val all = Texts.SUPPORTED.map { Texts(it, clock) }
+    private fun lang(code: String) = Texts(code, clock)
+
+    @Test
+    fun everyChoiceHasANameInEveryLanguage() {
+        for (t in all) {
+            val names = GoalType.entries.map(t::of) + Experience.entries.map(t::of) + EnergySex.entries.map(t::of) + ActivityLevel.entries.map(t::of) +
+                Equipment.entries.map(t::of) + ActivityType.entries.map(t::of) + Muscle.entries.map(t::of) + HomeCard.entries.map(t::of) + SetKind.entries.map(t::of) +
+                RecordKind.entries.map(t::of) + VolumeVerdict.entries.map(t::of) + ProgressStep.entries.map(t::of) + Meal.entries.map(t::of) + FoodSource.entries.map(t::of) +
+                Nutrient.entries.map(t::of) + EnergyAim.entries.map(t::of) + TargetNote.entries.map(t::of) + Targets.ManualProblem.entries.map(t::of) + Metric.entries.map(t::of) +
+                RecoveryBand.entries.map(t::of) + Confidence.entries.map(t::of) + RecoveryFactor.entries.map(t::of) + LinkStrength.entries.map(t::of) + DataSource.entries.map(t::of) +
+                CoachPermission.entries.map(t::of) + CoachPermission.entries.map(t::about) + CloudProblem.entries.map(t::of) +
+                Split.entries.flatMap { s -> (0..5).map { t.planDay(s, it) } } + MovementPattern.entries.flatMap(t::cues)
+            assertTrue(names.all { it.isNotBlank() && '{' !in it })
+        }
+    }
+
+    @Test
+    fun insightsReadAsSentences() {
+        for (t in all) for (kind in InsightKind.entries) {
+            val insight = Insight(kind, listOf(Fact("weeks_flat", Amount.Count, 4.0, "Quads")))
+            assertFalse('{' in t.title(insight) + t.body(insight))
+        }
+        assertEquals("Quadriceps: weinig getraind", lang("nl").title(Insight(InsightKind.MuscleBehind, listOf(Fact("sets_per_week", Amount.Count, 3.0, "Quads")))))
+    }
+
+    @Test
+    fun numbersFollowTheLanguage() {
+        assertEquals("1,234.5", lang("en").number(1234.5, 2))
+        assertEquals("1.234,5", lang("nl").number(1234.5, 2))
+        assertEquals("1\u202F234,5", lang("fr").number(1234.5, 2))
+        assertEquals("−0,75", lang("de").number(-0.75, 2))
+        assertEquals("0", lang("nl").number(-0.2))
+        assertEquals("1.000.000", lang("nl").number(999_999.7))
+        assertEquals("0,05", lang("nl").number(0.05, 2))
+    }
+
+    @Test
+    fun typedNumbersAcceptBothSeparators() {
+        assertEquals(72.5, lang("nl").parse(" 72,5 "))
+        assertEquals(72.5, lang("nl").parse("72.5"))
+        for (bad in listOf("", "abc", "-3", "NaN", "1e999", "1,2,3")) assertNull(lang("en").parse(bad), bad)
+    }
+
+    @Test
+    fun datesAreRelativeWhenClose() {
+        val t = lang("nl")
+        assertEquals("Vandaag", t.relative(Days.of(2026, 12, 22)))
+        assertEquals("Gisteren", t.relative(Days.of(2026, 12, 21)))
+        assertEquals("vrijdag", t.relative(Days.of(2026, 12, 18)))
+        assertEquals("do 10 dec", t.relative(Days.of(2026, 12, 10)))
+        assertEquals("wo 10 dec 2025", t.relative(Days.of(2025, 12, 10)))
+        assertEquals("Do, 10. Dez.", lang("de").relative(Days.of(2026, 12, 10)))
+    }
+
+    @Test
+    fun listsOfDaysAndMonthsAreComplete() {
+        for (t in all) {
+            assertEquals(listOf(7, 7, 7, 12, 12), listOf(T.WeekdaysShort, T.WeekdaysLetter, T.WeekdaysLong, T.MonthsShort, T.MonthsLong).map { t[it].split(',').size })
+        }
+    }
+
+    @Test
+    fun timesAndPaces() {
+        assertEquals("1 u 5 min", lang("nl").duration(65))
+        assertEquals("2 h", lang("en").duration(120))
+        assertEquals("1:02:09", lang("en").clock(3729))
+        assertEquals("5:30 /km", lang("en").pace(ActivityType.Running, 10_000.0, 55))
+        assertEquals("30 km/u", lang("nl").pace(ActivityType.Cycling, 30_000.0, 60))
+        assertNull(lang("nl").pace(ActivityType.Running, 0.0, 60))
+    }
+
+    @Test
+    fun platesAreGrouped() {
+        assertEquals("Per kant: 2×25 + 1,25", lang("nl").plates(listOf(25.0, 25.0, 1.25), 0.0))
+        assertTrue("0,5 kg" in lang("nl").plates(listOf(20.0), 0.5))
+    }
+
+    @Test
+    fun unknownLanguagesFallBackToEnglish() = assertEquals("Save", Texts("xx", clock)[T.Save])
+}

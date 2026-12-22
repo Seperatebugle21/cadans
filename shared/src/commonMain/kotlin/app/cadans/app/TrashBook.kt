@@ -1,0 +1,40 @@
+package app.cadans.app
+
+import app.cadans.store.RecordStore
+import app.cadans.store.Shelf
+import app.cadans.store.Shelves
+import app.cadans.store.StoredRecord
+import app.cadans.text.T
+import app.cadans.text.Texts
+
+data class TrashItem(val collection: String, val id: String, val title: String, val kind: String, val deletedAtMs: Long)
+
+/** Deleted items with a readable name. Kinds that make no sense on their own are left out. */
+class TrashBook internal constructor(private val store: RecordStore, private val shelves: Shelves, private val texts: () -> Texts) {
+    fun items(): List<TrashItem> {
+        val t = texts()
+        return store.trash().mapNotNull { record ->
+            val (title, kind) = describe(record, t) ?: return@mapNotNull null
+            TrashItem(record.collection, record.id, title, t[kind], record.deletedAt ?: 0)
+        }
+    }
+
+    fun restore(item: TrashItem) = store.restore(item.collection, item.id)
+
+    private fun describe(record: StoredRecord, t: Texts): Pair<String, T>? {
+        fun <V : Any> read(shelf: Shelf<V>): V? = store.read(shelf, record)
+        return when (record.collection) {
+            shelves.workouts.name -> read(shelves.workouts)?.let { "${it.name}, ${t.relative(store.now.dayOf(it.startedAtMs))}" to T.WorkoutDefaultName }
+            shelves.routines.name -> read(shelves.routines)?.let { it.name to T.Routines }
+            shelves.exercises.name -> read(shelves.exercises)?.let { it.name to T.ExerciseLibrary }
+            shelves.foodLogs.name -> read(shelves.foodLogs)?.let { "${it.food.name}, ${t.relative(it.day)}" to T.TabFood }
+            shelves.foods.name -> read(shelves.foods)?.let { it.name to T.FoodSource_Custom }
+            shelves.recipes.name -> read(shelves.recipes)?.let { it.name to T.Recipes }
+            shelves.savedMeals.name -> read(shelves.savedMeals)?.let { it.name to T.SavedMeals }
+            shelves.measurements.name -> read(shelves.measurements)?.let { "${t.metric(it.metric, it.value)}, ${t.relative(it.day)}" to T.Measurements }
+            shelves.nights.name -> read(shelves.nights)?.let { "${t.duration(it.asleepMinutes)}, ${t.relative(it.day)}" to T.SleepTitle }
+            shelves.activities.name -> read(shelves.activities)?.let { "${t.of(it.type)}, ${t.relative(it.day)}" to T.Activities }
+            else -> null
+        }
+    }
+}

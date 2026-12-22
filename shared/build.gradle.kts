@@ -6,6 +6,39 @@ plugins {
     alias(libs.plugins.sqldelight)
 }
 
+/** Turns i18n/strings.psv into the enum `T`, so a missing or misspelled text cannot compile. */
+@CacheableTask
+abstract class GenerateTexts : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val table: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val output: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
+        val placeholders = Regex("""\{\d}""")
+        val seen = mutableSetOf<String>()
+        val entries = table.get().asFile.readLines().filter { it.isNotBlank() && !it.startsWith("#") }.map { line ->
+            val cells = line.split(" | ").map { it.trim() }
+            require(cells.size == 5 && cells.all { it.isNotEmpty() }) { "Expected a key and four texts: $line" }
+            require(seen.add(cells[0])) { "Double key ${cells[0]}" }
+            require(cells.drop(1).map { placeholders.findAll(it).map { m -> m.value }.sorted().toList() }.distinct().size == 1) { "Different values in ${cells[0]}" }
+            "    ${cells[0]}(" + cells.drop(1).joinToString(", ") { "\"" + it.replace("\\", "\\\\").replace("\"", "\\\"").replace("$", "\\$") + "\"" } + "),"
+        }
+        output.get().file("app/cadans/text/T.kt").asFile.apply { parentFile.mkdirs() }.writeText(
+            "package app.cadans.text\n\n/** Generated from i18n/strings.psv. */\nenum class T(internal val en: String, internal val nl: String, internal val fr: String, internal val de: String) {\n" +
+                entries.joinToString("\n") + "\n}\n",
+        )
+    }
+}
+
+val generateTexts = tasks.register<GenerateTexts>("generateTexts") {
+    table.set(rootProject.layout.projectDirectory.file("i18n/strings.psv"))
+    output.set(layout.buildDirectory.dir("generated/texts"))
+}
+
 kotlin {
     // Android consumes the JVM variant; Android-only pieces (SQLite driver, keystore, Health
     // Connect) live in :androidApp and are injected. That keeps this module free of the SDK.
@@ -27,6 +60,7 @@ kotlin {
     }
 
     sourceSets {
+        commonMain { kotlin.srcDir(generateTexts) }
         commonMain.dependencies {
             api(libs.coroutines.core)
             api(libs.datetime)
