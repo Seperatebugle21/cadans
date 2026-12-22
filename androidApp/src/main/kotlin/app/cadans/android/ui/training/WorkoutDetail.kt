@@ -36,7 +36,6 @@ import app.cadans.android.ui.parts.Rule
 import app.cadans.android.ui.parts.Screen
 import app.cadans.android.ui.parts.Section
 import app.cadans.text.T
-import app.cadans.training.Strength
 
 @Composable
 fun WorkoutDetailScreen(go: Navigator, id: String, justFinished: Boolean) {
@@ -46,7 +45,7 @@ fun WorkoutDetailScreen(go: Navigator, id: String, justFinished: Boolean) {
     var deleting by remember { mutableStateOf(false) }
     val data = live(id) { c ->
         val workout = c.training.workout(id)
-        workout to (workout?.let { w -> Strength.records(w, c.training.history().filter { it.startedAtMs < w.startedAtMs }) } ?: emptyList())
+        workout to workout?.let(c.training::records).orEmpty()
     } ?: return
     val workout = data.first ?: return
     val records = data.second

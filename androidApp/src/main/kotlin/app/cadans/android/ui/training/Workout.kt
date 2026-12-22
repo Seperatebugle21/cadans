@@ -83,25 +83,16 @@ import app.cadans.android.ui.parts.Rule
 import app.cadans.android.ui.parts.Screen
 import app.cadans.android.workout.RestTimer
 import app.cadans.android.workout.WorkoutService
-import app.cadans.model.Equipment
 import app.cadans.model.Exercise
-import app.cadans.model.MovementPattern
 import app.cadans.model.SetEntry
 import app.cadans.model.SetKind
 import app.cadans.model.Workout
 import app.cadans.model.WorkoutExercise
 import app.cadans.text.T
+import app.cadans.training.Counting
 import app.cadans.training.Strength
+import app.cadans.training.WorkoutSteps
 import kotlinx.coroutines.delay
-
-/** What a set of this exercise is counted in. */
-private enum class Counting { WeightAndReps, Reps, Time }
-
-private fun counting(exercise: Exercise?, sets: List<SetEntry>): Counting = when {
-    sets.any { it.seconds != null } || exercise?.movement == MovementPattern.Stretch -> Counting.Time
-    exercise?.equipment == Equipment.Bodyweight && sets.none { it.weightKg != null } -> Counting.Reps
-    else -> Counting.WeightAndReps
-}
 
 @Composable
 fun WorkoutScreen(go: Navigator) {
@@ -147,7 +138,7 @@ fun WorkoutScreen(go: Navigator) {
                 ExerciseBlock(
                     exercise, go,
                     onChange = { change(index, it) },
-                    onDone = { set -> RestTimer.start(restAfter(current, index), nextUp(current, index, set.id)) },
+                    onDone = { set -> RestTimer.start(WorkoutSteps.restAfter(current, index), WorkoutSteps.nextUp(current, index, set.id)) },
                 )
             }
         }
@@ -165,19 +156,6 @@ fun WorkoutScreen(go: Navigator) {
         val finished = core.training.finish(current.copy(note = note.trim()), effort)
         if (finished == null) go.back() else go.replace(Route.WorkoutDetail(finished.workout.id, justFinished = true))
     }
-}
-
-/** Within a superset the pause comes after the last exercise of the group. */
-internal fun restAfter(workout: Workout, index: Int): Int {
-    val exercise = workout.exercises[index]
-    val next = workout.exercises.getOrNull(index + 1)
-    return if (exercise.group != null && next?.group == exercise.group) 0 else exercise.restSeconds
-}
-
-internal fun nextUp(workout: Workout, index: Int, doneId: String): String? {
-    val exercise = workout.exercises[index]
-    if (exercise.sets.any { !it.done && it.id != doneId }) return exercise.name
-    return workout.exercises.drop(index + 1).firstOrNull { e -> e.sets.any { !it.done } }?.name
 }
 
 @Composable
@@ -221,7 +199,7 @@ private fun ExerciseBlock(entry: WorkoutExercise, go: Navigator, onChange: (Work
     val t = LocalTexts.current
     val exercise = remember(entry.exerciseId) { core.training.exercise(entry.exerciseId) }
     val before = remember(entry.exerciseId) { core.training.lastSets(entry.exerciseId) }
-    val counting = counting(exercise, entry.sets + before)
+    val counting = WorkoutSteps.counting(exercise, entry.sets + before)
     var menu by remember { mutableStateOf(false) }
     var swapping by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<SetEntry?>(null) }
@@ -237,24 +215,18 @@ private fun ExerciseBlock(entry: WorkoutExercise, go: Navigator, onChange: (Work
             Action(R.drawable.ic_more_vert, "${t[T.More]}: ${entry.name}") { menu = true }
             DropdownMenu(menu, { menu = false }) {
                 DropdownMenuItem({ Text(t[T.SwapExercise]) }, { menu = false; swapping = true })
-                val work = entry.sets.firstOrNull { it.kind == SetKind.Working }?.weightKg
-                if (work != null && work > 20 && entry.sets.none { it.kind == SetKind.Warmup }) DropdownMenuItem({ Text(t[T.AddWarmup]) }, {
-                    menu = false
-                    val warm = Strength.warmup(work).map { (kg, reps) -> core.training.newSet(null).copy(kind = SetKind.Warmup, weightKg = kg, reps = reps) }
-                    onChange(entry.copy(sets = warm + entry.sets))
-                })
+                if (WorkoutSteps.warmupTarget(entry) != null) DropdownMenuItem({ Text(t[T.AddWarmup]) }, { menu = false; onChange(core.training.withWarmup(entry)) })
                 DropdownMenuItem({ Text(t[T.RemoveExercise]) }, { menu = false; onChange(null) })
             }
         }
-        if (exercise?.equipment == Equipment.Barbell) entry.sets.firstOrNull { !it.done && it.weightKg != null }?.weightKg?.takeIf { it >= 20 }?.let { kg ->
+        WorkoutSteps.barLoad(exercise, entry)?.let { kg ->
             val (plates, rest) = Strength.plates(kg)
             Quiet(t.plates(plates, rest))
         }
         Header(counting)
-        var number = 0
+        val numbers = WorkoutSteps.numbers(entry.sets)
         entry.sets.forEachIndexed { index, set ->
-            if (set.kind != SetKind.Warmup) number++
-            SetRow(set, if (set.kind == SetKind.Warmup) "•" else "$number", before.getOrNull(index), counting, onChange = ::change, onOpen = { editing = set }) {
+            SetRow(set, numbers[index]?.toString() ?: "•", before.getOrNull(index), counting, onChange = ::change, onOpen = { editing = set }) {
                 val done = set.copy(done = !set.done)
                 change(done)
                 if (done.done && done.kind != SetKind.Warmup) onDone(done)
@@ -264,9 +236,7 @@ private fun ExerciseBlock(entry: WorkoutExercise, go: Navigator, onChange: (Work
     }
     if (swapping) SwapSheet(entry, { swapping = false }) { new ->
         swapping = false
-        // Sets that are done belong to the old exercise, so only the planned ones move over.
-        val fresh = core.training.added(new)
-        onChange(fresh.copy(id = entry.id, group = entry.group, restSeconds = entry.restSeconds))
+        onChange(core.training.swapped(entry, new))
     }
     editing?.let { set ->
         SetSheet(set, { editing = null }, { change(it); editing = it }) { onChange(entry.copy(sets = entry.sets.filter { it.id != set.id })); editing = null }
@@ -305,10 +275,9 @@ private fun SetRow(set: SetEntry, mark: String, before: SetEntry?, counting: Cou
         if (counting == Counting.WeightAndReps) Cell("${t[T.WeightKg]}, ${t.with(T.SetLabel, mark)}", set.weightKg?.let { t.number(it, 2) } ?: "", set.id, Modifier.weight(1f), decimals = true) { onChange(set.copy(weightKg = t.parse(it))) }
         if (counting == Counting.Time) Cell("${t[T.Seconds]}, ${t.with(T.SetLabel, mark)}", set.seconds?.toString() ?: "", set.id, Modifier.weight(1f)) { onChange(set.copy(seconds = it.toIntOrNull())) }
         else Cell("${t[T.Reps]}, ${t.with(T.SetLabel, mark)}", set.reps?.toString() ?: "", set.id, Modifier.weight(1f)) { onChange(set.copy(reps = it.toIntOrNull())) }
-        // A set without a count is not a set, so it cannot be checked off.
-        val ready = if (counting == Counting.Time) set.seconds != null else set.reps != null
+        val ready = WorkoutSteps.canCheck(set, counting)
         Box(
-            Modifier.width(CHECK).heightIn(min = 48.dp).fillMaxHeight().toggleable(set.done, enabled = ready || set.done, role = Role.Checkbox) {
+            Modifier.width(CHECK).heightIn(min = 48.dp).fillMaxHeight().toggleable(set.done, enabled = ready, role = Role.Checkbox) {
                 haptics.performHapticFeedback(if (it) HapticFeedbackType.Confirm else HapticFeedbackType.ToggleOff)
                 onCheck()
             }.semantics { contentDescription = t.with(T.MarkDone, mark) },
@@ -386,7 +355,7 @@ private fun FinishSheet(workout: Workout, onDismiss: () -> Unit, onFinish: (Int,
     val t = LocalTexts.current
     var effort by remember { mutableStateOf(workout.effort ?: 6) }
     var note by remember { mutableStateOf(workout.note) }
-    val open = workout.exercises.sumOf { e -> e.sets.count { !it.done } }
+    val open = WorkoutSteps.openSets(workout)
     ModalBottomSheet(onDismiss) {
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(t[T.HowHard], style = MaterialTheme.typography.headlineSmall)

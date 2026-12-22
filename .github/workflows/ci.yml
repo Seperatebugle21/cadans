@@ -85,6 +85,11 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: ./.github/actions/setup
+      - name: Show the tools
+        run: |
+          xcodebuild -version
+          xcrun simctl list devices available | head -40
+          which xcodegen || brew info xcodegen | head -3
       - name: Build the shared framework
         run: ./gradlew :shared:linkDebugFrameworkIosSimulatorArm64
       - uses: actions/upload-artifact@v6

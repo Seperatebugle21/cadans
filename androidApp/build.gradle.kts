@@ -136,6 +136,9 @@ dependencies {
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.compose)
     implementation(libs.zxing.cpp)
+    constraints {
+        implementation(libs.guava) { because("Health Connect brings 33.2.1, which has a known vulnerability (GHSA-xxph-c9ww-hj94)") }
+    }
 
     testImplementation(platform(libs.compose.bom))
     testImplementation(kotlin("test"))

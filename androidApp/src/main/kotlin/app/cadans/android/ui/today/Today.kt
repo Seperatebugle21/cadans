@@ -305,6 +305,7 @@ fun WeekRhythm(days: List<DayValue>, today: LocalDate, modifier: Modifier = Modi
 
 @Composable
 private fun FoodCard(data: TodayData, go: Navigator) {
+    val core = LocalCore.current
     val t = LocalTexts.current
     val fuel = LocalDomains.current.fuel
     Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 4.dp)) {
@@ -316,7 +317,7 @@ private fun FoodCard(data: TodayData, go: Navigator) {
                 Meter(protein, goal.toDouble(), fuel, "${t.of(Nutrient.Protein)} ${t.number(protein)} / $goal g")
             }
         }
-        FilledTonalButton({ go.open(Route.AddFood(data.day.toString(), mealNow().name)) }) { Text(t[T.AddFood]) }
+        FilledTonalButton({ go.open(Route.AddFood(data.day.toString(), core.nutrition.mealNow().name)) }) { Text(t[T.AddFood]) }
     }
 }
 

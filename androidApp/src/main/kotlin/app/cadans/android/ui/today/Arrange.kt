@@ -27,8 +27,6 @@ import app.cadans.android.ui.parts.Flush
 import app.cadans.android.ui.parts.Quiet
 import app.cadans.android.ui.parts.Screen
 import app.cadans.android.ui.parts.rows
-import app.cadans.home.HomeCard
-import app.cadans.home.HomeLayout
 import app.cadans.text.T
 
 /** Buttons instead of dragging, so it works the same with a screen reader or a keyboard. */
@@ -37,12 +35,7 @@ fun ArrangeScreen(go: Navigator) {
     val core = LocalCore.current
     val t = LocalTexts.current
     val haptics = LocalHapticFeedback.current
-    val state = live { c ->
-        val layout = c.profiles.homeLayout()
-        val shown = c.homeCards(workoutActive = false, coachHasNews = false)
-        val order = if (layout.order.isEmpty()) shown + layout.hidden else layout.order + HomeCard.entries.filter { it !in layout.order }
-        HomeLayout(order, layout.hidden)
-    }
+    val state = live { it.homeArrangement() }
     Screen(t[T.CustomizeHome], go::back) {
         if (state == null) return@Screen
         item { Quiet(t[T.CustomizeHomeBody], Modifier.padding(bottom = 8.dp)) }

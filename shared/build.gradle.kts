@@ -25,10 +25,12 @@ abstract class GenerateTexts : DefaultTask() {
             require(cells.size == 5 && cells.all { it.isNotEmpty() }) { "Expected a key and four texts: $line" }
             require(seen.add(cells[0])) { "Double key ${cells[0]}" }
             require(cells.drop(1).map { placeholders.findAll(it).map { m -> m.value }.sorted().toList() }.distinct().size == 1) { "Different values in ${cells[0]}" }
-            "    ${cells[0]}(" + cells.drop(1).joinToString(", ") { "\"" + it.replace("\\", "\\\\").replace("\"", "\\\"").replace("$", "\\$") + "\"" } + "),"
+            // Without a name of its own an entry reaches Swift in lower case only: customizehomebody.
+            val swift = cells[0].split("_").joinToString("") { it.replaceFirstChar(Char::uppercase) }.replaceFirstChar(Char::lowercase)
+            "    @ObjCName(\"$swift\") ${cells[0]}(" + cells.drop(1).joinToString(", ") { "\"" + it.replace("\\", "\\\\").replace("\"", "\\\"").replace("$", "\\$") + "\"" } + "),"
         }
         output.get().file("app/cadans/text/T.kt").asFile.apply { parentFile.mkdirs() }.writeText(
-            "package app.cadans.text\n\n/** Generated from i18n/strings.psv. */\nenum class T(internal val en: String, internal val nl: String, internal val fr: String, internal val de: String) {\n" +
+            "@file:OptIn(ExperimentalObjCName::class)\n\npackage app.cadans.text\n\nimport kotlin.experimental.ExperimentalObjCName\nimport kotlin.native.ObjCName\n\n/** Generated from i18n/strings.psv. */\nenum class T(internal val en: String, internal val nl: String, internal val fr: String, internal val de: String) {\n" +
                 entries.joinToString("\n") + "\n}\n",
         )
     }

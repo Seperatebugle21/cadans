@@ -10,6 +10,7 @@ import app.cadans.model.RepRange
 import app.cadans.model.Routine
 import app.cadans.model.RoutineExercise
 import app.cadans.model.SetEntry
+import app.cadans.model.SetKind
 import app.cadans.model.Workout
 import app.cadans.model.WorkoutExercise
 import app.cadans.store.Days
@@ -24,6 +25,7 @@ import app.cadans.training.Strength
 import app.cadans.training.TrainingPlan
 import app.cadans.training.VolumeGuide
 import app.cadans.training.VolumeVerdict
+import app.cadans.training.WorkoutSteps
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 
@@ -183,6 +185,18 @@ class TrainingBook internal constructor(
     }
 
     fun discard(id: String) = store.delete(shelves.workouts, id)
+
+    fun records(workout: Workout): List<PersonalRecord> = Strength.records(workout, history())
+
+    fun withWarmup(entry: WorkoutExercise): WorkoutExercise {
+        val target = WorkoutSteps.warmupTarget(entry) ?: return entry
+        val warmup = Strength.warmup(target).map { (kg, reps) -> newSet(null).copy(kind = SetKind.Warmup, weightKg = kg, reps = reps) }
+        return entry.copy(sets = warmup + entry.sets)
+    }
+
+    /** Sets that are done belong to the old exercise, so the new one starts with its own. */
+    fun swapped(entry: WorkoutExercise, exercise: Exercise): WorkoutExercise =
+        added(exercise).copy(id = entry.id, group = entry.group, restSeconds = entry.restSeconds)
 
     /** The sets done the last time, shown next to the ones being logged now. */
     fun lastSets(exerciseId: String): List<SetEntry> =

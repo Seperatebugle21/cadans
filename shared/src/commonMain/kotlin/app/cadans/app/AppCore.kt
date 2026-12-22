@@ -4,6 +4,7 @@ import app.cadans.catalog.Catalog
 import app.cadans.health.RecoveryBand
 import app.cadans.home.Home
 import app.cadans.home.HomeCard
+import app.cadans.home.HomeLayout
 import app.cadans.home.HomeSituation
 import app.cadans.onboarding.Onboarding
 import app.cadans.store.Now
@@ -90,6 +91,13 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
             coachHasNews = coachHasNews,
         )
         return Home.cards(profile, profiles.homeLayout(), situation)
+    }
+
+    /** Every card in the order of the arrange screen, also the hidden ones. */
+    fun homeArrangement(): HomeLayout {
+        val layout = profiles.homeLayout()
+        val order = if (layout.order.isEmpty()) homeCards(workoutActive = false, coachHasNews = false) + layout.hidden else layout.order + HomeCard.entries.filter { it !in layout.order }
+        return HomeLayout(order, layout.hidden)
     }
 
     /** Calls [onChange] on the main thread after every change in the data. For Swift; Kotlin can collect the flow. */

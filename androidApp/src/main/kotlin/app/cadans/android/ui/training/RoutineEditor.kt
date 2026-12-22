@@ -33,6 +33,7 @@ import app.cadans.android.ui.parts.Screen
 import app.cadans.model.RepRange
 import app.cadans.model.RoutineExercise
 import app.cadans.text.T
+import app.cadans.training.Supersets
 
 @Composable
 fun RoutineEditorScreen(go: Navigator, id: String?) {
@@ -44,7 +45,7 @@ fun RoutineEditorScreen(go: Navigator, id: String?) {
     fun change(index: Int, exercise: RoutineExercise?) {
         val list = routine.exercises.toMutableList()
         if (exercise == null) list.removeAt(index) else list[index] = exercise
-        routine = routine.copy(exercises = tidyGroups(list))
+        routine = routine.copy(exercises = Supersets.tidy(list))
     }
     Screen(t[if (id == null) T.NewRoutine else T.Edit], go::back, actions = {
         TextButton({ core.training.saveRoutine(routine.copy(name = routine.name.trim())); go.back() }, enabled = routine.name.isNotBlank()) { Text(t[T.Save]) }
@@ -55,47 +56,16 @@ fun RoutineEditorScreen(go: Navigator, id: String?) {
                 if (index > 0) Rule()
                 EditRow(
                     exercise, last = index == routine.exercises.lastIndex, first = index == 0,
-                    linked = exercise.group != null && routine.exercises.getOrNull(index + 1)?.group == exercise.group,
+                    linked = Supersets.linked(routine.exercises, index),
                     onChange = { change(index, it) },
-                    onMove = { by ->
-                        val list = routine.exercises.toMutableList()
-                        list.add(index + by, list.removeAt(index))
-                        routine = routine.copy(exercises = tidyGroups(list))
-                    },
-                    onLink = { on -> routine = routine.copy(exercises = link(routine.exercises, index, on)) },
+                    onMove = { by -> routine = routine.copy(exercises = Supersets.move(routine.exercises, index, by)) },
+                    onLink = { on -> routine = routine.copy(exercises = Supersets.link(routine.exercises, index, on)) },
                 )
             }
         }
         item { FilledTonalButton({ adding = true }, Modifier.padding(top = 12.dp)) { Text(t[T.AddExercise]) } }
     }
     if (adding) ExercisePicker(t[T.AddExercise], { adding = false }) { routine = routine.copy(exercises = routine.exercises + core.training.planned(it)) }
-}
-
-/** Joins the exercise with the next one, or cuts the superset after it. */
-internal fun link(list: List<RoutineExercise>, index: Int, on: Boolean): List<RoutineExercise> {
-    val next = list.getOrNull(index + 1) ?: return list
-    val free = (list.mapNotNull { it.group }.maxOrNull() ?: 0) + 1
-    val current = list[index]
-    return if (on) {
-        val group = current.group ?: next.group ?: free
-        list.mapIndexed { i, e -> if (i == index || i == index + 1 || (next.group != null && e.group == next.group)) e.copy(group = group) else e }
-    } else {
-        tidyGroups(list.mapIndexed { i, e -> if (i > index && e.group == current.group) e.copy(group = free) else e })
-    }
-}
-
-/** A group needs neighbours. One exercise alone is not a superset. */
-internal fun tidyGroups(list: List<RoutineExercise>): List<RoutineExercise> {
-    var number = 0
-    return list.mapIndexed { i, e ->
-        val before = list.getOrNull(i - 1)?.group
-        val after = list.getOrNull(i + 1)?.group
-        when {
-            e.group == null || (before != e.group && after != e.group) -> e.copy(group = null)
-            before != e.group -> e.copy(group = ++number)
-            else -> e.copy(group = number)
-        }
-    }
 }
 
 @Composable

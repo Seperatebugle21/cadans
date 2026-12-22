@@ -24,6 +24,14 @@ data class DayValue(val day: LocalDate, val value: Double)
 class NutritionBook internal constructor(private val store: RecordStore, private val shelves: Shelves, private val catalog: Catalog) {
     private val now get() = store.now
 
+    /** The meal someone most likely wants to log at this moment. */
+    fun mealNow(): Meal = when (store.now.minuteOfDay(store.now.ms()) / 60) {
+        in 4..10 -> Meal.Breakfast
+        in 11..14 -> Meal.Lunch
+        in 17..21 -> Meal.Dinner
+        else -> Meal.Snack
+    }
+
     fun logs(day: LocalDate): List<FoodLog> = store.between(shelves.foodLogs, day, day).sortedBy { it.loggedAtMs }
 
     fun summary(day: LocalDate): DayNutrition = NutritionMath.summarize(logs(day))
