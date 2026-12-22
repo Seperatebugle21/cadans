@@ -19,6 +19,8 @@ final class AppModel {
     var introducing = false
     var tab = Tab.today
     var workoutOpen = false
+    /// Somebody touched a notification about friends.
+    var wantsNews = false
 
     /// Empty means: follow the device.
     var language: String { didSet { Self.defaults.set(language, forKey: Self.languageKey); revision += 1 } }
@@ -91,8 +93,11 @@ final class AppModel {
         defaults.string(forKey: languageKey)?.nonEmpty ?? Bundle.main.preferredLocalizations.first.map { String($0.prefix(2)) } ?? "en"
     }
 
+    /// iOS can start the app for news alone, without a window. Both ways share one opening of the databases.
+    static let opened = Task { await open() }
+
     /// Opens the databases, which takes a moment, away from the main thread.
-    nonisolated static func open() async -> AppModel {
+    nonisolated private static func open() async -> AppModel {
         let device = await UIDevice.current.name
         let core = await Task.detached(priority: .userInitiated) {
             #if DEBUG

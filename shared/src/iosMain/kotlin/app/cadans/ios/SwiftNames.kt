@@ -6,6 +6,7 @@ import app.cadans.app.MilestoneBook
 import app.cadans.app.Reminder
 import app.cadans.app.ReportGroup
 import app.cadans.app.ReportKind
+import app.cadans.app.SocialBook
 import app.cadans.health.Confidence
 import app.cadans.health.LinkStrength
 import app.cadans.health.RecoveryBand
@@ -38,6 +39,7 @@ import app.cadans.social.ChallengeMode
 import app.cadans.social.DecisionKind
 import app.cadans.social.FeedbackKind
 import app.cadans.social.Measure
+import app.cadans.social.MediaFile
 import app.cadans.social.Period
 import app.cadans.social.PeriodState
 import app.cadans.social.ProofRule
@@ -54,7 +56,16 @@ import app.cadans.training.Strength
 import app.cadans.training.TrainingPlan
 import app.cadans.training.VolumeVerdict
 import app.cadans.training.WorkoutSteps
+import kotlinx.cinterop.BetaInteropApi
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.allocArrayOf
+import kotlinx.cinterop.memScoped
+import kotlinx.cinterop.usePinned
 import kotlinx.datetime.LocalDate
+import platform.Foundation.NSData
+import platform.Foundation.create
+import platform.posix.memcpy
 import kotlin.time.Instant
 
 /**
@@ -128,3 +139,19 @@ fun AppCore.dayOf(epochMs: Long): LocalDate = store.now.dayOf(epochMs)
 
 /** The moment a device was last seen, from the text the server sends. */
 fun CloudDevice.lastSeenDay(core: AppCore): LocalDate? = lastSeen?.let { core.store.now.dayOf(Instant.parse(it).toEpochMilliseconds()) }
+
+/** Copies the file in one go. Byte for byte from Swift, a video would take seconds. */
+@OptIn(ExperimentalForeignApi::class)
+fun mediaFile(data: NSData, video: Boolean, width: Int, height: Int): MediaFile {
+    val bytes = ByteArray(data.length.toInt())
+    if (bytes.isNotEmpty()) bytes.usePinned { memcpy(it.addressOf(0), data.bytes, data.length) }
+    return MediaFile(bytes, video, width, height)
+}
+
+fun MediaFile.asData(): NSData = bytes.toData()
+
+@Throws(Exception::class)
+suspend fun SocialBook.photoData(media: String): NSData = photo(media).toData()
+
+@OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
+private fun ByteArray.toData(): NSData = memScoped { NSData.create(bytes = allocArrayOf(this@toData), length = size.toULong()) }

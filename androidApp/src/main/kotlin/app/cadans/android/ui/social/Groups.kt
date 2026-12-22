@@ -24,6 +24,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.text
@@ -64,6 +66,7 @@ import app.cadans.social.NoticeKind
 import app.cadans.social.Person
 import app.cadans.social.Post
 import app.cadans.text.T
+import kotlinx.coroutines.flow.map
 
 @Composable
 fun GroupScreen(go: Navigator, id: String) {
@@ -109,8 +112,10 @@ private fun Faces(people: List<GroupPerson>, onOpen: () -> Unit) {
     val t = LocalTexts.current
     val ground = LocalGround.current
     Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen).heightIn(min = 64.dp).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        // With large text the number needs the room.
+        val shown = if (LocalDensity.current.fontScale > 1.3f) 0 else if (LocalConfiguration.current.screenWidthDp < 400) 3 else 5
         Row(horizontalArrangement = Arrangement.spacedBy((-14).dp)) {
-            people.take(5).forEachIndexed { index, person -> Box(Modifier.arrive(index).background(ground.field, CircleShape).padding(3.dp)) { Initial(person.name ?: t[T.SomebodyElse]) } }
+            people.take(shown).forEachIndexed { index, person -> Box(Modifier.arrive(index).background(ground.field, CircleShape).padding(3.dp)) { Initial(person.name ?: t[T.SomebodyElse]) } }
         }
         Text(t.people(people.size), Modifier.weight(1f).padding(horizontal = 14.dp), style = MaterialTheme.typography.titleMedium)
         Arrow()

@@ -1,6 +1,8 @@
 @testable import Cadans
+import AVFoundation
 import CadansCore
 import HealthKit
+import ImageIO
 import SwiftUI
 import UserNotifications
 import XCTest
@@ -93,6 +95,63 @@ final class PlatformTests: XCTestCase {
             XCTAssertLessThanOrEqual(ticks.count, 6)
         }
         XCTAssertEqual(Ticks.between(5, 5).count, 2)
+    }
+
+    private func file(_ name: String) throws -> URL {
+        let parts = name.split(separator: ".").map(String.init)
+        return try XCTUnwrap(Bundle(for: PlatformTests.self).url(forResource: parts[0], withExtension: parts[1]))
+    }
+
+    func testAPhotoStandsUprightAndForgetsWhereItWasMade() throws {
+        func facts(_ data: Data) throws -> [CFString: Any] {
+            let source = try XCTUnwrap(CGImageSourceCreateWithData(data as CFData, nil))
+            return try XCTUnwrap(CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any])
+        }
+        let original = try Data(contentsOf: file("located.jpg"))
+        XCTAssertNotNil(try facts(original)[kCGImagePropertyGPSDictionary])
+        let made = try MediaPrep.photo(original)
+        XCTAssertEqual([Int(made.file.width), Int(made.file.height)], [1200, Int(MediaFile.companion.LONGEST_SIDE)])
+        XCTAssertFalse(made.file.video)
+        let after = try facts(made.file.asData())
+        XCTAssertNil(after[kCGImagePropertyGPSDictionary])
+        XCTAssertNil((after[kCGImagePropertyTIFFDictionary] as? [CFString: Any])?[kCGImagePropertyTIFFMake])
+    }
+
+    func testAVideoBecomesSmallerAndForgetsWhereItWasMade() async throws {
+        let made = try await MediaPrep.video(file("located.mp4")).file
+        XCTAssertTrue(made.video)
+        XCTAssertEqual(min(made.width, made.height), 720)
+        XCTAssertGreaterThan(made.height, made.width)
+        let data = made.asData()
+        for secret in ["50.85", "secret"] { XCTAssertNil(data.range(of: Data(secret.utf8)), secret) }
+        let copy = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).mp4")
+        defer { try? FileManager.default.removeItem(at: copy) }
+        try data.write(to: copy)
+        let asset = AVURLAsset(url: copy)
+        let place = try await MediaPrep.tellsWhere(asset)
+        let sound = try await asset.loadTracks(withMediaType: .audio)
+        let length = try await asset.load(.duration).seconds
+        XCTAssertFalse(place)
+        XCTAssertEqual(sound.count, 1)
+        XCTAssertEqual(length, 2, accuracy: 0.3)
+    }
+
+    func testALongVideoIsRefused() async throws {
+        do {
+            _ = try await MediaPrep.video(file("long.mp4"))
+            XCTFail("It was accepted")
+        } catch MediaPrep.Trouble.tooLong {}
+    }
+
+    @MainActor
+    func testNewsBecomesOneNotification() throws {
+        let core = CoreTests.core()
+        XCTAssertNil(News.message(core, []))
+        func notice(_ id: Int64, _ name: String) -> Notice { Notice(id: id, kind: .friendask, name: name, post: nil, group: nil, challenge: nil, at: "2026-12-09T10:00:00Z", seen: false) }
+        let content = try XCTUnwrap(News.message(core, [notice(1, "Bram"), notice(3, "Cleo"), notice(2, "Bram")])).content
+        XCTAssertTrue(content.title.contains("Cleo"), content.title)
+        XCTAssertTrue(content.body.contains("Bram"), content.body)
+        XCTAssertFalse(content.body.contains("\n"), "The same sentence only stands there once")
     }
 
     /// Bars once had no width and nobody noticed, because the axes were there.

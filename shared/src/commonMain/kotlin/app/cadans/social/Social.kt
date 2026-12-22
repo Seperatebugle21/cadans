@@ -3,6 +3,8 @@ package app.cadans.social
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlin.experimental.ExperimentalObjCName
+import kotlin.native.ObjCName
 
 /** Everything social that the server lets this person see, as one document. */
 @Serializable
@@ -26,7 +28,9 @@ data class SocialState(
     val news: List<Notice> get() = notices.filter { !it.seen }
 }
 
-/** A private group. [GroupPerson.name] is null for somebody under 18 who is not a friend. */
+/** A private group. [GroupPerson.name] is null for somebody under 18 who is not a friend. SwiftUI has a `Group` of its own. */
+@OptIn(ExperimentalObjCName::class)
+@ObjCName(swiftName = "FriendGroup")
 @Serializable
 data class Group(val id: String, val name: String, val organizer: Boolean = false, val joined: Boolean = false, val people: List<GroupPerson> = emptyList())
 

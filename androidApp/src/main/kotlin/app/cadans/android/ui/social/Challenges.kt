@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -107,19 +108,11 @@ import app.cadans.social.Standing
 import app.cadans.social.ToConfirm
 import app.cadans.store.Days
 import app.cadans.text.T
+import kotlinx.coroutines.flow.map
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 import kotlin.math.roundToInt
-
-/** How far this day, week or month, or how far the group is. */
-@Composable
-fun progressText(board: ChallengeBoard): String {
-    val t = LocalTexts.current
-    val target = board.challenge.target ?: return ""
-    val now = if (board.challenge.mode == ChallengeMode.Each) board.mine?.periods?.getOrNull(board.period ?: -1)?.total ?: 0 else ((board.progress ?: 0.0) * target).roundToInt().coerceAtLeast(if (board.round == board.currentRound) board.challenge.total else 0)
-    return t.with(T.ChallengeProgress, t.number(now.toDouble()), t.amount(board.challenge.measure, target))
-}
 
 @Composable
 fun ChallengeScreen(go: Navigator, id: String) {
@@ -225,8 +218,8 @@ private fun Header(board: ChallengeBoard, onRound: (Int) -> Unit) {
     if (challenge.target == 1 && mine != null) {
         if (mine.streak > 0) Rolling(t.with(T.ChallengeStreak, mine.streak), Figure.small, Modifier.padding(top = 16.dp))
     } else if (challenge.target != null && board.phase != ChallengePhase.Coming && (challenge.mode == ChallengeMode.Together || board.phase == ChallengePhase.Running)) {
-        Text(progressText(board), Modifier.padding(top = 16.dp, bottom = 10.dp), style = Figure.small)
-        Meter(board.progress ?: 0.0, 1.0, progressText(board))
+        Text(t.progress(board), Modifier.padding(top = 16.dp, bottom = 10.dp), style = Figure.small)
+        Meter(board.progress ?: 0.0, 1.0, t.progress(board))
     } else if (challenge.mode == ChallengeMode.Most && mine != null && mine.total > 0) {
         Rolling(t.with(T.ChallengeRank, mine.rank), Figure.medium, Modifier.padding(top = 16.dp))
     }
@@ -312,11 +305,10 @@ private fun LazyItemScope.ConfirmPanel(book: SocialBook, board: ChallengeBoard, 
     Panel(Modifier.animateItem().padding(vertical = 6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Initial(name)
-            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                Text(name, style = MaterialTheme.typography.titleMedium)
-                Quiet(listOfNotNull(t.relative(one.score.day), if (one.score.camera) t[T.EntryCounted] else null).joinToString(" · "))
-            }
-            Text(if (board.challenge.measure == Measure.Done) board.challenge.what.orEmpty() else t.amount(board.challenge.measure, one.score.value), style = MaterialTheme.typography.titleLarge)
+            Result(
+                name, listOfNotNull(t.relative(one.score.day), if (one.score.camera) t[T.EntryCounted] else null).joinToString(" · "),
+                if (board.challenge.measure == Measure.Done) board.challenge.what.orEmpty() else t.amount(board.challenge.measure, one.score.value), Modifier.weight(1f).padding(start = 12.dp),
+            )
         }
         one.score.note?.let { Text(it, Modifier.padding(top = 12.dp)) }
         one.score.media?.let { Media(book, it, one.score.video, null, null, if (one.score.video) t[T.VideoPlay] else t.with(T.PhotoOf, name), Modifier.padding(top = 12.dp)) }
@@ -396,6 +388,18 @@ private fun Teams(board: ChallengeBoard) {
     }
 }
 
+/** A name with what that person did. The amount goes below the name when there is no room next to it. */
+@Composable
+private fun Result(name: String, note: String, amount: String, modifier: Modifier) {
+    FlowRow(modifier, Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.padding(end = 12.dp)) {
+            Text(name, style = MaterialTheme.typography.titleMedium)
+            if (note.isNotEmpty()) Quiet(note)
+        }
+        Text(amount, style = MaterialTheme.typography.titleLarge)
+    }
+}
+
 @Composable
 private fun StandingRow(board: ChallengeBoard, standing: Standing, onOpen: (() -> Unit)?) {
     val t = LocalTexts.current
@@ -412,11 +416,7 @@ private fun StandingRow(board: ChallengeBoard, standing: Standing, onOpen: (() -
     Column(touch.fillMaxWidth().padding(vertical = 14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Initial(standing.person.name ?: name)
-            Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-                Text(name, style = MaterialTheme.typography.titleMedium)
-                if (notes.isNotEmpty()) Quiet(notes.joinToString(" · "))
-            }
-            Text(t.amount(challenge.measure, standing.total), style = MaterialTheme.typography.titleLarge)
+            Result(name, notes.joinToString(" · "), t.amount(challenge.measure, standing.total), Modifier.weight(1f).padding(start = 14.dp))
         }
         when (challenge.mode) {
             ChallengeMode.Each -> Marks(standing.periods, Modifier.padding(top = 12.dp))

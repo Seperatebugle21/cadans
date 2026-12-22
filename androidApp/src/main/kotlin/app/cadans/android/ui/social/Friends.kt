@@ -299,10 +299,10 @@ fun ChallengeCard(board: ChallengeBoard, modifier: Modifier = Modifier, onOpen: 
         when {
             board.phase != ChallengePhase.Running -> Unit
             // A habit is done or not. How many times in a row says more than "0 of 1".
-            board.challenge.target == 1 && mine != null -> Text(t.with(T.ChallengeStreak, mine.streak), Modifier.padding(top = 14.dp), style = MaterialTheme.typography.titleMedium)
+            board.challenge.target == 1 -> Text(t.progress(board), Modifier.padding(top = 14.dp), style = MaterialTheme.typography.titleMedium)
             board.challenge.target != null -> {
-                Text(progressText(board), Modifier.padding(top = 14.dp, bottom = 8.dp), style = MaterialTheme.typography.titleMedium)
-                Meter(board.progress ?: 0.0, 1.0, progressText(board))
+                Text(t.progress(board), Modifier.padding(top = 14.dp, bottom = 8.dp), style = MaterialTheme.typography.titleMedium)
+                Meter(board.progress ?: 0.0, 1.0, t.progress(board))
             }
             mine != null -> Text("${t.with(T.ChallengeRank, mine.rank)} · ${t.amount(board.challenge.measure, mine.total)}", Modifier.padding(top = 14.dp), style = MaterialTheme.typography.titleMedium)
         }

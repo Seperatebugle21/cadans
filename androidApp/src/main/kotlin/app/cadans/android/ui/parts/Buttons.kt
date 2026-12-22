@@ -84,7 +84,7 @@ fun Go(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled
             .heightIn(min = 72.dp).padding(start = 28.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text, Modifier.weight(1f), color = if (enabled) ground.onAction else ground.quiet, style = MaterialTheme.typography.titleLarge)
+        Fitted(text, Modifier.weight(1f), MaterialTheme.typography.titleLarge, if (enabled) ground.onAction else ground.quiet)
         if (enabled) Box(Modifier.size(48.dp).background(if (ground.dark) ground.onAction else ground.field, CircleShape), contentAlignment = Alignment.Center) {
             Icon(painterResource(icon), null, Modifier.size(24.dp), if (ground.dark) ground.action else ground.ink)
         }

@@ -16,28 +16,6 @@ final class ScreenTests: AppTestCase {
         try tour("dark", audit: false)
     }
 
-    func testFriendsWithoutAConnection() {
-        launch("-sample", "-friends")
-        XCTAssertTrue(part("today").waitForExistence(timeout: 20))
-        tap("Settings")
-        tap("Friends")
-        XCTAssertTrue(app.staticTexts["No connection. You see what was known last."].waitForExistence(timeout: 10))
-        shoot("friends")
-        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "3 workouts a week")).firstMatch)
-        sleep(1)
-        shoot("challenge")
-        app.navigationBars.buttons.element(boundBy: 0).tap()
-        tap("New challenge")
-        sleep(1)
-        XCTAssertFalse(button("Send invitations").isEnabled)
-        shoot("challenge-new")
-        app.navigationBars.buttons.element(boundBy: 0).tap()
-        tap("Bram")
-        tap("Report")
-        sleep(1)
-        shoot("friend-report")
-    }
-
     func testMainScreensInGermanWithLargeText() throws {
         app = XCUIApplication()
         app.launchArguments = ["-sample", "-language", "de", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]

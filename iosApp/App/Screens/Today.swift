@@ -370,7 +370,7 @@ private struct CardContents: View {
         Told(name: name, open: open) {
             if let board = data.challenge {
                 Headline(t.title(challenge: board.challenge), .subhead)
-                Quiet(board.challenge.target == nil ? t.period(board: board) : board.progressText(t))
+                Quiet(t.progress(board: board))
             } else if let moment = data.social?.moments.first(where: { $0.person != data.social?.me?.id }) {
                 Headline(moment.name, .subhead)
                 Quiet(t.text(moment: moment))

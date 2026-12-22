@@ -99,7 +99,7 @@ struct TrainingScreen: View {
         Rows(all ? data.history : Array(data.history.prefix(8)), id: \.id) { workout in
             Leads(
                 .workout(workout.id, justFinished: false), workout.name,
-                note: [t.relative(day: app.core.dayOf(epochMs: workout.startedAtMs)), t.duration(minutes: workout.minutes), t.with(key: .setCount, first: workout.workingSets)].joined(separator: " · ")
+                note: [t.relative(day: app.core.dayOf(epochMs: workout.startedAtMs)), t.duration(minutes: workout.minutes), t.sets(count: workout.workingSets)].joined(separator: " · ")
             )
         }
         if !all && data.history.count > 8 { Button(t[.all]) { all = true }.flush() }

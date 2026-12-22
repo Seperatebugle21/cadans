@@ -319,7 +319,22 @@ class Texts(language: String, private val now: Now) {
         return (listOfNotNull(round) + time).joinToString(" · ")
     }
 
+    /** How far somebody is this day, week or month, or how far the group is. For a habit the days in a row say more than "0 of 1". */
+    fun progress(board: ChallengeBoard): String {
+        val challenge = board.challenge
+        val mine = board.mine
+        val target = challenge.target ?: return period(board)
+        if (target == 1 && mine != null) return with(T.ChallengeStreak, mine.streak)
+        val now = when (challenge.mode) {
+            ChallengeMode.Each -> mine?.periods?.getOrNull(board.period ?: -1)?.total ?: 0
+            // The share stops at the whole goal, the total of this round goes on.
+            else -> ((board.progress ?: 0.0) * target).roundToInt().coerceAtLeast(if (board.round == board.currentRound) challenge.total else 0)
+        }
+        return with(T.ChallengeProgress, number(now.toDouble()), amount(challenge.measure, target))
+    }
+
     /** When something was posted: "just now" is today with the time. */
+
     fun moment(at: String): String {
         val ms = Instant.parse(at).toEpochMilliseconds()
         val day = now.dayOf(ms)

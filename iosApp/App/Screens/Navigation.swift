@@ -7,7 +7,10 @@ enum Route: Hashable {
     case plan, routine(String?), workout(String, justFinished: Bool), exercises, exercise(String), muscles
     case report, recipes, shopping, recipe(String?), targets, nutrients(Day)
     case recovery, sleep, metric(Metric), activities, links, checkIn(Day), coach, milestones
-    case friends, addFriend, socialSettings, challenge(String), newChallenge, feedback
+    case friends, addFriend, socialSettings, news, feedback
+    case group(String), groupPeople(String), newGroup
+    case post(String), posts(challenge: String), newPost(group: String?, challenge: String?)
+    case challenge(String), newChallenge(group: String?), challengeForm(ChallengePreset?, group: String?)
 
     var hue: Hue {
         switch self {
@@ -17,7 +20,7 @@ enum Route: Hashable {
         case .recovery, .metric, .links, .report: .health
         case .muscles, .checkIn: .blush
         case .sleep, .milestones: .sky
-        case .activities, .friends, .addFriend, .socialSettings, .challenge, .newChallenge: .friends
+        case .activities, .friends, .addFriend, .socialSettings, .news, .group, .groupPeople, .newGroup, .post, .posts, .newPost, .challenge, .newChallenge, .challengeForm: .friends
         }
     }
 }
@@ -72,7 +75,8 @@ extension AppModel.Tab {
 final class Router {
     var path: [Route] = []
     func open(_ route: Route) { path.append(route) }
-    func replace(_ route: Route) { path = path.dropLast() + [route] }
+    /// Takes the place of the screen on top, or of several.
+    func replace(_ route: Route, last: Int = 1) { path = path.dropLast(last) + [route] }
     func back() { if !path.isEmpty { path.removeLast() } }
 }
 
@@ -128,6 +132,12 @@ struct MainTabs: View {
         .environment(parts)
         .fullScreenCover(isPresented: $app.workoutOpen) { WorkoutScreen() }
         .onOpenURL { app.open($0) }
+        .onChange(of: app.wantsNews, initial: true) {
+            guard app.wantsNews else { return }
+            app.wantsNews = false
+            app.tab = .today
+            parts.router(.today).path = [.friends, .news]
+        }
     }
 
     @ViewBuilder
@@ -286,7 +296,15 @@ struct Destination: View {
         case .addFriend: AddFriendScreen()
         case .socialSettings: SocialSettingsScreen()
         case let .challenge(id): ChallengeScreen(id: id)
-        case .newChallenge: NewChallengeScreen()
+        case let .newChallenge(group): NewChallengeScreen(group: group)
+        case let .challengeForm(preset, group): ChallengeForm(preset: preset, group: group)
+        case .news: NewsScreen()
+        case let .group(id): GroupScreen(id: id)
+        case let .groupPeople(id): GroupPeopleScreen(id: id)
+        case .newGroup: NewGroupScreen()
+        case let .post(id): PostScreen(id: id)
+        case let .posts(challenge): PostsScreen(challenge: challenge)
+        case let .newPost(group, challenge): NewPostScreen(group: group, challenge: challenge)
         case .feedback: FeedbackScreen()
         case .recovery: RecoveryScreen()
         case .sleep: SleepScreen()

@@ -16,7 +16,12 @@ import app.cadans.social.ProofRule
 import app.cadans.social.Score
 import app.cadans.social.ScoreState
 import app.cadans.store.Days
+import app.cadans.store.Now
+import app.cadans.text.T
+import app.cadans.text.Texts
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -54,6 +59,22 @@ class StandingsTest {
         assertEquals(listOf(PeriodState.Reached, PeriodState.Missed, PeriodState.Running, PeriodState.Coming), other.periods.map { it.state }, "Three days of a week are not enough")
         assertEquals(0, other.streak)
         assertEquals(1, board.breaksToAnswer.size)
+    }
+
+    @Test
+    fun theProgressFitsTheKindOfChallenge() {
+        val clock = object : Now {
+            override fun ms() = day(15).atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds()
+            override fun zone() = TimeZone.UTC
+        }
+        val t = Texts("en", clock)
+        fun text(challenge: Challenge) = t.progress(ChallengeBoard(challenge, day(15), "a"))
+        val mine = person("a", scores(0 to 3, 14 to 1))
+        assertEquals("1 of 3 workouts", text(challenge(ChallengeMode.Each, 3, 4, mine)))
+        assertEquals("24 of 20 workouts", text(challenge(ChallengeMode.Together, 20, 24, mine)), "The group may pass its goal")
+        assertEquals(t.with(T.ChallengeStreak, 3), text(challenge(ChallengeMode.Each, 1, 3, person("a", scores(12 to 1, 13 to 1, 14 to 1))).copy(period = Period.Day, periods = 28)))
+        val most = challenge(ChallengeMode.Most, null, 4, mine)
+        assertEquals(t.period(ChallengeBoard(most, day(15), "a")), text(most))
     }
 
     @Test

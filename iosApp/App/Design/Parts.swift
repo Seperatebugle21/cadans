@@ -186,7 +186,7 @@ struct Fields<Head: View, Content: View>: View {
     var body: some View {
         Form {
             head.listRowBackground(Color.clear).listRowInsets(EdgeInsets()).listRowSeparator(.hidden)
-            Group { content }.listRowBackground(ground.panel).listRowSeparatorTint(ground.rule)
+            Group { content }.environment(\.ground, ground.onCard).listRowBackground(ground.panel).listRowSeparatorTint(ground.rule)
         }
             .scrollContentBackground(.hidden)
             .background(ground.field.ignoresSafeArea())
@@ -419,6 +419,7 @@ struct Panel<Content: View>: View {
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(ground.panel, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+            .environment(\.ground, ground.onCard)
     }
 }
 

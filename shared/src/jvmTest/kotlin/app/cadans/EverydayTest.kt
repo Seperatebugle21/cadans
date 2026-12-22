@@ -8,6 +8,7 @@ import app.cadans.model.Meal
 import app.cadans.model.Metric
 import app.cadans.model.Muscle
 import app.cadans.store.Days
+import app.cadans.training.CountedJoint
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -18,6 +19,14 @@ import kotlin.test.assertTrue
 
 /** Reminders, the trash, the week overview and the small helpers the screens lean on. */
 class EverydayTest {
+    @Test
+    fun theCameraKnowsWhatSomebodyTypedForAChallenge() {
+        val training = core().training
+        for (word in listOf("Push-ups", " push-ups ", "Pompes")) assertEquals(CountedJoint.Elbow, training.jointFor(word), word)
+        assertEquals(CountedJoint.Knee, training.jointFor("Squats"))
+        for (word in listOf("", "ab", "Stretching", "Reading")) assertNull(training.jointFor(word), word)
+    }
+
     @Test
     fun remindersAreOffUntilSetAndSurviveOnlyValidTimes() {
         val core = core()

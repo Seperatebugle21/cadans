@@ -87,7 +87,6 @@ import app.cadans.android.ui.parts.arrive
 import app.cadans.android.ui.parts.grows
 import app.cadans.android.ui.parts.rememberArrival
 import app.cadans.android.ui.parts.rising
-import app.cadans.android.ui.social.progressText
 import app.cadans.app.AppCore
 import app.cadans.app.DayValue
 import app.cadans.app.MilestoneProgress
@@ -117,6 +116,7 @@ import app.cadans.social.Standing
 import app.cadans.text.T
 import app.cadans.training.VolumeVerdict
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
@@ -366,7 +366,7 @@ private fun FriendsCard(name: String, data: TodayData) {
     Told(name, { Together(share(board?.mine), share(best)) }) {
         if (board != null) {
             Headline(t.title(board.challenge), style = MaterialTheme.typography.headlineMedium)
-            Quiet(if (board.challenge.target == null) t.period(board) else progressText(board))
+            Quiet(t.progress(board))
         } else {
             val moment = social.moments.firstOrNull { it.person != social.me?.id }
             if (moment == null) Quiet(t[T.MomentsNone]) else {

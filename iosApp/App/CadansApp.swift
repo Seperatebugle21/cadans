@@ -22,15 +22,20 @@ struct CadansApp: App {
         .onChange(of: phase) { _, now in
             guard let app else { return }
             app.lock.follow(now, app)
+            if now == .background { News.schedule(app.core) }
             guard now == .active else { return }
             RestTimer.shared.refresh()
             Task { await app.comeBack() }
+        }
+        .backgroundTask(.appRefresh(News.task)) {
+            let app = await AppModel.opened.value
+            await News.look(app.core)
         }
     }
 
     private func start() async {
         guard app == nil else { return }
-        let opened = await AppModel.open()
+        let opened = await AppModel.opened.value
         opened.lock.follow(phase, opened)
         app = opened
         if phase == .active { Task { await opened.comeBack() } }
@@ -54,6 +59,16 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     /// With the app open the workout screen already shows that the pause is over, so only the sound remains.
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
         notification.request.identifier.hasPrefix("reminder-") ? [.banner, .sound] : [.sound]
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler done: @escaping () -> Void) {
+        if response.notification.request.identifier.hasPrefix(News.prefix) {
+            Task {
+                let app = await AppModel.opened.value
+                app.wantsNews = true
+            }
+        }
+        done()
     }
 }
 

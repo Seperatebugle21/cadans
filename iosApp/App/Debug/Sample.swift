@@ -14,7 +14,7 @@ enum Sample {
         if arguments.contains("-friends") {
             secrets.write(name: "session", value: #"{"access_token":"x","refresh_token":"x","user":{"id":"me","email":"anna@example.com"},"expiresAtMs":9999999999999}"#)
             let first = AppModel.platform(folder: folder, device: device, secrets: secrets).core(clock: clock)
-            first.store.putSetting(name: "social", content: friends(today: first.today))
+            for name in ["social", "social_posts"] { first.store.putSetting(name: name, content: friends(name, today: first.today)) }
         }
         // The address leads nowhere, so everything social shows what was known last.
         let core = AppModel.platform(folder: folder, device: device, secrets: secrets, cloudUrl: arguments.contains("-friends") ? "http://127.0.0.1:9" : nil).core(clock: clock)
@@ -35,24 +35,14 @@ enum Sample {
         })
     }
 
-    private static func friends(today: Day) -> String {
-        func day(_ back: Int) -> String { today.shifted(-back).iso }
-        func scores(_ list: [(Int, Int, Bool)]) -> String { "[" + list.map { #"{"day":"\#(day($0.0))","value":\#($0.1),"by_hand":\#($0.2)}"# }.joined(separator: ",") + "]" }
-        return #"""
-        {"me":{"id":"me","name":"Anna","minor":false,"shares":true},
-         "decisions":[{"id":1,"kind":"warning","reason":"One of your friends was bothered by several requests in a row."}],
-         "friends":[{"id":"b","name":"Bram","state":"friend"},{"id":"c","name":"Cleo","state":"friend","muted":true},{"id":"d","name":"Dries","state":"asks"}],
-         "blocked":[{"id":"g","name":"Gust"}],
-         "moments":[{"id":3,"person":"b","name":"Bram","kind":"Running","minutes":42,"day":"\#(day(0))","by_hand":false,"cheers":2,"cheered":true},
-                    {"id":2,"person":"me","name":"Anna","kind":"Strength","minutes":55,"day":"\#(day(1))","by_hand":false,"cheers":1},
-                    {"id":1,"person":"b","name":"Bram","kind":"Swimming","minutes":30,"day":"\#(day(3))","by_hand":true}],
-         "challenges":[{"id":"c1","mine":true,"by":"Anna","measure":"workouts","mode":"each","target":3,"starts":"\#(day(16))","periods":4,"joined":true,"total":13,"people":[
-            {"id":"me","name":"Anna","joined":true,"scores":\#(scores([(16, 1, false), (14, 1, false), (11, 1, false), (9, 1, false), (7, 2, false), (2, 1, false), (1, 1, false)]))},
-            {"id":"b","name":"Bram","joined":true,"breaks":[{"id":1,"from":"\#(day(9))","to":"\#(day(3))","state":"yes"}],"scores":\#(scores([(15, 1, false), (13, 1, false), (10, 1, true), (1, 1, false)]))},
-            {"joined":true,"scores":\#(scores([(15, 1, false)]))},
-            {"id":"c","name":"Cleo","joined":false}]},
-          {"id":"c2","mine":false,"by":"Bram","measure":"steps","mode":"most","starts":"\#(day(-5))","periods":2,"joined":false,"people":[{"id":"b","name":"Bram","joined":true},{"id":"me","name":"Anna","joined":false}]}]}
-        """#
+    /// The same friends as in the Android tests. They were written down on 9 December 2026, so every day moves along to today.
+    private static func friends(_ file: String, today: Day) -> String {
+        let written = Days.shared.of(year: 2026, month: 12, day: 9)
+        let late = Int(today.toEpochDays() - written.toEpochDays())
+        let text = try! String(contentsOf: Bundle.main.url(forResource: file, withExtension: "json")!, encoding: .utf8)
+        return text.replacing(#/(\d{4})-(\d{2})-(\d{2})/#) { found in
+            Days.shared.of(year: Int32(found.1)!, month: Int32(found.2)!, day: Int32(found.3)!).shifted(late).iso
+        }
     }
 
     static func emptyFolder() -> URL {
