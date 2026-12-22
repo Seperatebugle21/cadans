@@ -372,9 +372,7 @@ class CoachTalk internal constructor(
 
     // Food
 
-    private fun ownLow(): String? {
-        return t.whyNotLower(profiles.suggestedTarget(), profiles.lowestAdvised()).getOrNull(1)
-    }
+    private fun ownLow(): String? = t.whyNotLower(profiles.suggestedTarget(), profiles.lowestAdvised()).getOrNull(1)
 
     private fun ownGoal(): String? {
         val proposal = profiles.suggestedTarget() ?: return null
