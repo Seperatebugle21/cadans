@@ -9,6 +9,8 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isNotEnabled
+import androidx.compose.ui.test.isOn
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -322,15 +324,16 @@ class PlanAndCoachTest : AppTest() {
         reach(hasText(t[T.PlanShow]))
         tap(t[T.PlanShow])
         see("Borst, triceps A")
-        see(t[T.PlanDaysSpread])
+        see(t[T.PlanDaysUsual])
         shoot("plan")
         // Another day more, chosen by hand, and back to what was suggested.
-        ui.onNodeWithContentDescription("zaterdag").assertIsOff().performClick()
-        ui.onNodeWithContentDescription("zaterdag").assertIsOn()
+        val free = (1..7).map { t.weekday(it) }.first { day -> ui.onAllNodes(hasContentDescription(day) and isOn()).fetchSemanticsNodes().isEmpty() }
+        ui.onNodeWithContentDescription(free).assertIsOff().performClick()
+        ui.onNodeWithContentDescription(free).assertIsOn()
         see(t[T.PlanDaysBack])
         shoot("plan-days")
         tap(t[T.PlanDaysBack])
-        ui.onNodeWithContentDescription("zaterdag").assertIsOff()
+        ui.onNodeWithContentDescription(free).assertIsOff()
         reach(hasText(t[T.PlanKept]))
         shoot("plan-others")
         reach(hasText(t[T.UsePlan]))
@@ -349,7 +352,7 @@ class PlanAndCoachTest : AppTest() {
         val t = app.core.texts()
         val old = app.core.training.routines().size
         app.show(Route.Proposal(PlanWish(setOf(MuscleFocus.Back), days = 5, minutes = 60, equipment = Equipment.entries.toSet()).asText()))
-        ui.onNodeWithContentDescription("Sunday").assertIsNotEnabled()
+        assertEquals(4, ui.onAllNodes(isToggleable() and isNotEnabled()).fetchSemanticsNodes().size, "three days are the most, so the other four are off")
         tap(t[T.PlanDays])
         see(t[T.PlanFree])
         reach(hasText(t.with(T.PlanNote_FewerDays, 3)))
