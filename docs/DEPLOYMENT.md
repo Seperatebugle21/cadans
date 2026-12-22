@@ -103,6 +103,8 @@ The app asks the server which of these are on, and shows a button for each. So t
    - **Apple** needs a paid Apple Developer account.
 3. In Supabase, under *Authentication, Sign In / Providers*, turn the company on and paste the client ID and the secret. They belong nowhere else, and certainly not in this repository.
 
+When Google says *Error 400: redirect_uri_mismatch*, the address of step 2 is not on the list of that client. It belongs under *Authorized redirect URIs*, not under the JavaScript origins, without `/rest/v1/` and without a slash at the end. The client has to be the one whose ID is in Supabase. A change can take from a few minutes to a few hours.
+
 Somebody who signs in this way needs no password and no confirmation. The recovery code stays necessary, because it unlocks the encrypted data. Two ways of signing in with the same confirmed address lead to the same account.
 
 ### Later: e-mail
