@@ -117,6 +117,22 @@ class Phone:
             time.sleep(0.5)
         raise AssertionError(f"Still on screen: {wanted!r}")
 
+    def part(self, name):
+        """Goes to one of the four parts of the app and checks that it was chosen."""
+        def chosen():
+            return any(name in self.words(node) and node.get("selected") == "true" for node in self.nodes())
+        x, y = self.see(name, scroll=False)
+        shell(f"input tap {x} {y}")
+        for _ in range(6):
+            time.sleep(0.5)
+            if chosen():
+                return
+        self.shoot(f"stuck-{name.lower()}")
+        windows = shell("dumpsys window | grep -E 'mCurrentFocus|mFocusedApp|isKeyguardShowing'; dumpsys input | grep -iE 'FocusedWindow|TouchStates|name=.*(cadans|InputMethod)' | head -12", check=False)
+        shell(f"input tap {x} {y}")
+        time.sleep(2)
+        raise AssertionError(f"One tap at {x},{y} did not open {name!r}, a second one {'did' if chosen() else 'did not either'}. {windows}")
+
     def shoot(self, name):
         (self.pictures / f"android-{self.sdk}-{name}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
 
@@ -228,7 +244,7 @@ def train(phone, t):
 
 def eat(phone, t):
     say("Finding and logging food")
-    phone.tap(t["TabFood"], scroll=False)
+    phone.part(t["TabFood"])
     phone.tap(f"{t['AddFood']}: {t['Meal_Breakfast']}")
     phone.tap("", part=True, kind="EditText")
     phone.type("banana")
@@ -244,9 +260,13 @@ def eat(phone, t):
 
 def lock(phone, t):
     say("App lock with the real code of the phone")
+    phone.part(t["TabTraining"])
+    phone.shoot("training")
+    phone.part(t["TabHealth"])
+    phone.shoot("health")
     shell(f"locksettings set-pin {CODE}")
     try:
-        phone.tap(t["TabToday"], scroll=False)
+        phone.part(t["TabToday"])
         phone.tap(t["Settings"], scroll=False)
         phone.tap(t["AppLock"])
         time.sleep(2)

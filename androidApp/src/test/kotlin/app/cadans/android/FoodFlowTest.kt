@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.requestFocus
 import app.cadans.android.ui.Route
@@ -62,6 +63,22 @@ class FoodFlowTest : AppTest() {
         amount.performTextInput("120")
         ui.onAllNodesWithText(t[T.Add]).onLast().performClick()
         assertEquals(120.0, app.core.nutrition.logs(app.now.today()).single().grams)
+    }
+
+    @Test
+    fun theOtherPartsStayWithinReachAfterLogging() {
+        val app = Harness().apply { fill() }.show()
+        val t = app.core.texts()
+        repeat(2) {
+            tapIcon(t[T.TabFood])
+            ui.onNodeWithContentDescription("${t[T.AddFood]}: ${t.of(Meal.Breakfast)}").performScrollTo().performClick()
+            ui.onNode(hasSetTextAction()).performTextInput("banana")
+            ui.waitForIdle()
+            ui.onAllNodes(hasText("banana", substring = true, ignoreCase = true) and hasClickAction() and !hasSetTextAction()).onFirst().performClick()
+            ui.onAllNodesWithText(t[T.Add]).onLast().performClick()
+            tapIcon(t[T.TabToday])
+            ui.onNodeWithContentDescription(t[T.Settings]).assertIsDisplayed()
+        }
     }
 
     @Test
