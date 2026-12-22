@@ -72,7 +72,7 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         LSRequiresIPhoneOS: true
         NSSupportsLiveActivities: true
-        UIAppFonts: [CadansDisplay.ttf]
+        UIAppFonts: [FunnelDisplay-Medium.ttf, FunnelDisplay-Bold.ttf, FunnelDisplay-ExtraBold.ttf]
         UILaunchScreen:
           UIColorName: Paper
           UIImageName: LaunchLogo
@@ -98,7 +98,7 @@ targets:
     sources:
       - path: Widgets
       - path: Shared
-      - path: App/Resources/Fonts/CadansDisplay.ttf
+      - path: App/Resources/Fonts
         buildPhase: resources
     settings:
       base:
@@ -116,7 +116,7 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [en, nl, fr, de]
-        UIAppFonts: [CadansDisplay.ttf]
+        UIAppFonts: [FunnelDisplay-Medium.ttf, FunnelDisplay-Bold.ttf, FunnelDisplay-ExtraBold.ttf]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
 

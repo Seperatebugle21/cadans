@@ -49,6 +49,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -135,7 +136,7 @@ fun OnboardingFlow(onSaved: () -> Unit, onDone: () -> Unit) {
     val rules = remember { core.onboarding() }
     var answers by remember { mutableStateOf(OnboardingAnswers()) }
     var step by remember { mutableStateOf(OnboardingStep.Welcome) }
-    var existing by remember { mutableStateOf(false) }
+    var existing by rememberSaveable { mutableStateOf(false) }
 
     fun back() {
         if (existing) existing = false else rules.previous(step, answers)?.let { step = it }

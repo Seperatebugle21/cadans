@@ -6,6 +6,7 @@ import app.cadans.sync.CloudDevice
 import app.cadans.sync.CloudException
 import app.cadans.sync.CloudProblem
 import app.cadans.sync.CodePurpose
+import app.cadans.sync.SignInWay
 import app.cadans.sync.SyncEngine
 import app.cadans.sync.SyncState
 
@@ -79,9 +80,30 @@ class AccountBook internal constructor(
         return AccountStep.ConfirmEmail
     }
 
+    /** The companies that somebody can sign in with. Empty when the server does not say so: e-mail always works. */
+    suspend fun signInWays(): List<SignInWay> = try {
+        cloud.signInWays()
+    } catch (e: Exception) {
+        if (e is kotlinx.coroutines.CancellationException) throw e
+        emptyList()
+    }
+
+    /** The page to open in a browser. It comes back to an address for [finishSignIn]. */
     @Throws(Exception::class)
-    suspend fun signInWithToken(provider: String, idToken: String, nonce: String?): AccountStep {
-        cloud.signInWithToken(provider, idToken, nonce)
+    suspend fun signInPage(way: SignInWay): String = cloud.signInPage(way)
+
+    /**
+     * Null when somebody changed their mind. These pages make an account for whoever has none, also for a child that
+     * did not give a birthday yet. With [onlyExisting] such a new account is taken away again at once.
+     */
+    @Throws(Exception::class)
+    suspend fun finishSignIn(address: String, onlyExisting: Boolean): AccountStep? {
+        if (!cloud.signInFromPage(address)) return null
+        // An account that already has a key is in use, however young it is.
+        if (onlyExisting && cloud.session?.user?.isNew == true && cloud.envelope() == null) {
+            cloud.deleteAccount()
+            throw CloudException(CloudProblem.NoAccountYet)
+        }
         return proceed()
     }
 

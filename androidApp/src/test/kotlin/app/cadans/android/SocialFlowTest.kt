@@ -83,10 +83,6 @@ class SocialFlowTest : AppTest() {
         ui.onNodeWithText(t[T.FeedbackPublic]).assertIsDisplayed()
     }
 
-    private fun see(text: String) {
-        ui.waitUntil(5000) { ui.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
-    }
-
     private fun scrollTo(text: String) {
         ui.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText(text))
     }

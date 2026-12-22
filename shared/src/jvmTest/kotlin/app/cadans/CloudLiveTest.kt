@@ -24,7 +24,10 @@ import app.cadans.sync.CloudConfig
 import app.cadans.sync.CloudException
 import app.cadans.sync.CloudItem
 import app.cadans.sync.CloudProblem
+import app.cadans.sync.SignInWay
 import app.cadans.sync.SyncState
+import com.sun.net.httpserver.HttpExchange
+import com.sun.net.httpserver.HttpServer
 import io.ktor.client.engine.okhttp.OkHttp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -38,11 +41,13 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assume
 import org.junit.Before
+import java.net.InetSocketAddress
 import java.net.URI
 import java.net.URLEncoder
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -130,6 +135,66 @@ class CloudLiveTest {
         b.me.sync()
         assertEquals(81.25, b.profiles.latestWeight())
         assertEquals(CloudProblem.EmailTaken, assertFailsWith<CloudException> { device().me.signUp(email, password) }.problem)
+    }
+
+    /** Plays the other company: everybody who arrives is [address] and agrees at once. */
+    private fun <T> withGitHub(address: String, test: suspend () -> T): T {
+        fun HttpExchange.answer(body: String) = use {
+            responseHeaders.add("Content-Type", "application/json")
+            sendResponseHeaders(200, body.length.toLong())
+            responseBody.write(body.toByteArray())
+        }
+        val gitHub = HttpServer.create(InetSocketAddress(54330), 0)
+        val id = address.hashCode() and 0xFFFFFF
+        gitHub.createContext("/login/oauth/access_token") { it.answer("""{"access_token":"x","token_type":"bearer","scope":"user:email"}""") }
+        gitHub.createContext("/api/v3/user") {
+            it.answer(if (it.requestURI.path.endsWith("emails")) """[{"email":"$address","primary":true,"verified":true}]""" else """{"id":$id,"login":"anna","name":"Anna","email":"$address"}""")
+        }
+        gitHub.start()
+        try {
+            return runBlocking { test() }
+        } finally {
+            gitHub.stop(0)
+        }
+    }
+
+    /** What the browser does: it opens the page, agrees, and follows the way back until that leads to the app. */
+    private fun browse(page: String): String {
+        val client = java.net.http.HttpClient.newHttpClient()
+        fun next(address: String) = client.send(java.net.http.HttpRequest.newBuilder(URI(address)).build(), java.net.http.HttpResponse.BodyHandlers.ofString())
+            .let { answer -> answer.headers().firstValue("Location").orElseThrow { AssertionError("${answer.statusCode()} ${answer.body()}") } }
+        val company = next(page)
+        assertTrue("54330" in company, company)
+        val state = checkNotNull(Regex("[?&]state=([^&]+)").find(company)).groupValues[1]
+        return next("$server/auth/v1/callback?code=agreed&state=$state")
+    }
+
+    @Test
+    fun signingInWithAnotherCompany(): Unit = withGitHub(email) {
+        val a = device()
+        assertEquals(listOf(SignInWay.GitHub), a.me.signInWays())
+
+        // Somebody without an account, on the page for people who have one.
+        assertEquals(CloudProblem.NoAccountYet, assertFailsWith<CloudException> { a.me.finishSignIn(browse(a.me.signInPage(SignInWay.GitHub)), onlyExisting = true) }.problem)
+        assertFalse(a.me.signedIn)
+
+        val back = browse(a.me.signInPage(SignInWay.GitHub))
+        assertTrue(back.startsWith("cadans://login?code="), back)
+        assertNull(device().me.finishSignIn(back, onlyExisting = false), "Another device did not ask for this code")
+        val step = assertIs<AccountStep.SaveRecoveryCode>(a.me.finishSignIn(back, onlyExisting = false))
+        assertEquals(email, a.me.email)
+        a.health.add(Metric.Weight, 81.25, now.today())
+        a.me.sync()
+
+        val b = device()
+        assertEquals(AccountStep.EnterRecoveryCode, b.me.finishSignIn(browse(b.me.signInPage(SignInWay.GitHub)), onlyExisting = true))
+        b.me.unlock(step.code)
+        b.me.sync()
+        assertEquals(81.25, b.profiles.latestWeight())
+
+        b.me.signInPage(SignInWay.GitHub)
+        assertNull(b.me.finishSignIn("cadans://login?error=access_denied&error_description=The+user+changed+their+mind", onlyExisting = false))
+        a.me.deleteAccount()
     }
 
     @Test

@@ -6,7 +6,7 @@ Order: first make what exists trustworthy on real phones, then add.
 
 1. **Trying it on real phones**: Health Connect and Apple Health with a watch, scanning, reminders, a long workout with the screen off.
 2. **Going live with accounts**: a Supabase project, own e-mail provider, privacy statement.
-3. **Sign in with Apple and Google**: the core can do it. It needs the app registered with both companies.
+3. **Sign in with Google and Microsoft**: built. Each needs the app registered with that company, and Apple a paid account.
 
 ## Later
 

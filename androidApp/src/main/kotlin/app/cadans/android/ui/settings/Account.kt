@@ -1,11 +1,13 @@
 package app.cadans.android.ui.settings
 
 import android.content.ClipData
+import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -21,13 +23,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.toClipEntry
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.cadans.android.platform.SignInReturn
 import app.cadans.android.ui.LocalCore
 import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.Navigator
@@ -41,10 +48,12 @@ import app.cadans.android.ui.parts.Quiet
 import app.cadans.android.ui.parts.Screen
 import app.cadans.android.ui.parts.Section
 import app.cadans.android.ui.parts.SoftButton
+import app.cadans.android.ui.parts.openFirst
 import app.cadans.app.AccountBook
 import app.cadans.app.AccountStep
 import app.cadans.sync.CloudDevice
 import app.cadans.sync.CloudException
+import app.cadans.sync.SignInWay
 import app.cadans.sync.SyncState
 import app.cadans.sync.WrongSecretException
 import app.cadans.text.T
@@ -84,6 +93,12 @@ fun AccountContent(signInOnly: Boolean = false) {
         }
     }
     LaunchedEffect(Unit) { if (account.signedIn) run(account::proceed) }
+    val returned = SignInReturn.address.collectAsStateWithLifecycle().value
+    LaunchedEffect(returned) {
+        if (returned == null) return@LaunchedEffect
+        SignInReturn.address.value = null
+        run { account.finishSignIn(returned, onlyExisting = signInOnly) }
+    }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         problem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         when (val now = step) {
@@ -162,7 +177,19 @@ private fun SignIn(account: AccountBook, signInOnly: Boolean, busy: Boolean, ema
     val allowed = signInOnly || account.oldEnough(LocalConfiguration.current.locales[0].country)
     if (!allowed) return Quiet(t[T.TooYoungForAccount])
     val filled = '@' in email && password.isNotEmpty() && !busy
+    val context = LocalContext.current
+    var ways by remember { mutableStateOf(emptyList<SignInWay>()) }
+    LaunchedEffect(account) { ways = account.signInWays() }
     Quiet(t[T.AccountBody])
+    if (ways.isNotEmpty()) {
+        Column(Modifier.padding(top = 8.dp), Arrangement.spacedBy(10.dp)) {
+            ways.forEach { way ->
+                SoftButton({ run { context.openFirst(Intent(Intent.ACTION_VIEW, account.signInPage(way).toUri())); null } }, Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = !busy) { Text(t.with(T.ContinueWith, way.label)) }
+            }
+        }
+        Quiet(t[T.SignInWaysBody])
+        Text(t[T.OrWithEmail], Modifier.padding(top = 12.dp).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+    }
     Field(email, { onEmail(it.trim()) }, Modifier.fillMaxWidth(), label = { Text(t[T.Email]) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, autoCorrectEnabled = false))
     PasswordField(t[T.Password], field)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

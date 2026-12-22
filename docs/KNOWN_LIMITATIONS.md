@@ -5,7 +5,7 @@
 - **Never run on a real phone.** Everything was tested in simulators and automated tests.
 - **Accounts, sync, friends and challenges are switched off** in the builds from GitHub until there is a Supabase project (`DEPLOYMENT.md`). They were tested against a local server.
 - **Metric units only.**
-- Signing in works with e-mail and password. Apple and Google are not connected yet.
+- Signing in with Google, Microsoft and others opens the browser instead of the sheet of the phone itself, and needs the app registered with each company. It is tested against a stand-in for GitHub, not yet with a real Google or Microsoft account.
 - The food database is a snapshot from 21 December 2026 and is updated together with the app.
 - A product that was entered wrongly in Open Food Facts can look believable. See `DATA_SOURCES.md`.
 - 917 exercises have no pictures or videos, because no source with clear rights was found.

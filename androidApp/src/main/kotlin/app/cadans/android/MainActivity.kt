@@ -1,5 +1,6 @@
 package app.cadans.android
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -13,6 +14,7 @@ import androidx.lifecycle.lifecycleScope
 import app.cadans.android.platform.DevicePreferences
 import app.cadans.android.platform.DeviceState
 import app.cadans.android.platform.PhoneOwnerCheck
+import app.cadans.android.platform.SignInReturn
 import app.cadans.android.platform.hideFromRecents
 import app.cadans.android.ui.CadansRoot
 import app.cadans.android.ui.settings.Lock
@@ -27,6 +29,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         lifecycleScope.launch { core = cadans.core.await() }
+        SignInReturn.take(intent)
         val device = DeviceState(DevicePreferences(this))
         val lock = Lock(cadans.lock, PhoneOwnerCheck(this))
         setContent {
@@ -34,6 +37,11 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(hide) { hideFromRecents(hide) }
             core?.let { CadansRoot(it, device, lock = lock) }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        SignInReturn.take(intent)
     }
 
     override fun onStart() {

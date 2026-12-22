@@ -13,7 +13,8 @@ Every request carries the public project key (`apikey`). All data requests also 
 | Send that code again | `POST /auth/v1/resend` |
 | Sign in | `POST /auth/v1/token?grant_type=password` |
 | Renew the session | `POST /auth/v1/token?grant_type=refresh_token` |
-| Sign in with an Apple or Google token | `POST /auth/v1/token?grant_type=id_token`. The core supports it, but there is **no button for it yet**. |
+| Which other companies somebody can sign in with | `GET /auth/v1/settings` |
+| Sign in with Google, Microsoft or another | A browser opens `GET /auth/v1/authorize` and comes back to `cadans://login?code=…`, then `POST /auth/v1/token?grant_type=pkce` |
 | Forgot the password | `POST /auth/v1/recover`, then `POST /auth/v1/verify` with type `recovery`, then `PUT /auth/v1/user` |
 | Sign out, here or everywhere | `POST /auth/v1/logout?scope=local` or `global` |
 

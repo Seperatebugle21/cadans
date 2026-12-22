@@ -42,7 +42,7 @@ These were in the original plan and are missing. The apps show no buttons for th
 - Push notifications for news from friends
 
 **Accounts and devices**
-- Sign in with Apple and Google
+- Sign in with the sheet of the phone itself. Google, Microsoft and others open the browser.
 - Direct connections with Garmin, Oura, WHOOP and Samsung, and watch apps
 
 **Smaller**

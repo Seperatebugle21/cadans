@@ -42,6 +42,8 @@ internal object Vault {
         provider.get(PBKDF2).secretDerivation(SHA256, rounds, 256.bits, salt)
             .deriveSecretToByteArray(secret.encodeToByteArray())
 
+    suspend fun hash(text: String): ByteArray = provider.get(SHA256).hasher().hash(text.encodeToByteArray())
+
     fun salt(): ByteArray = CryptographyRandom.nextBytes(16)
 
     private suspend fun cipher(key: ByteArray) =

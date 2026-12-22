@@ -78,8 +78,8 @@ The IPA carries a list of what the app may do: read Apple Health, and share data
 This needs your own Supabase project. The free plan is enough to start, and there is no server to look after.
 
 1. Create a project at [supabase.com](https://supabase.com). Choose Frankfurt or another region in the EU, let it make a strong database password, and keep the *Data API* on.
-2. Open the *SQL Editor*. Paste all of [`0001_sync.sql`](../backend/migrations/0001_sync.sql) and run it. Then do the same with [`0002_social.sql`](../backend/migrations/0002_social.sql) and [`0003_together.sql`](../backend/migrations/0003_together.sql). Each may run only once, in this order.
-3. Under *Authentication, Sign In / Providers, Email*: turn **Confirm email** off, and set the minimum password length to 10.
+2. Open the *SQL Editor*. Paste all of [`0001_sync.sql`](../backend/migrations/0001_sync.sql) and run it. Then do the same with [`0002_social.sql`](../backend/migrations/0002_social.sql) and [`0003_together.sql`](../backend/migrations/0003_together.sql). Each may run only once, in this order. When the editor asks about Row Level Security, choose *Run and enable RLS*. The files turn it on themselves as well, which the editor does not see, and a second time does no harm. Afterwards `select count(*), count(*) filter (where rowsecurity) from pg_tables where schemaname in ('app', 'public')` shows 27 twice.
+3. Under *Authentication, Sign In / Providers*, open *Email* and set the minimum password length to 10. Turn **Confirm email** off, or keep it on and connect a mail service first, see [below](#later-e-mail).
 4. Copy the project URL and the **publishable** key (`sb_publishable_…`) from *Connect* or *Settings, API Keys*.
 5. On GitHub, add these under *Settings, Secrets and variables, Actions, **Variables***:
 
@@ -90,6 +90,19 @@ This needs your own Supabase project. The free plan is enough to start, and ther
 
 The next build has accounts, friends and challenges. Without these variables the app hides them and works on the device only.
 
+### Signing in with Google, Microsoft and others
+
+The app asks the server which of these are on, and shows a button for each. So this works at once, without a new build. It knows Google, Microsoft, Apple, Facebook, Discord and GitHub.
+
+1. Under *Authentication, URL Configuration*, add `cadans://login` to the redirect URLs. Without it the browser does not come back to the app.
+2. Register the app with the company. Each asks where to go after signing in: `https://your-project.supabase.co/auth/v1/callback`.
+   - **Google**: make a project in the [Google Cloud console](https://console.cloud.google.com), fill in *Google Auth Platform*, and create a client of the type *Web application*. Then choose *Publish app* under *Audience*, because until then only test users can sign in.
+   - **Microsoft**: register an app in [Microsoft Entra](https://entra.microsoft.com), for accounts of any organisation and personal accounts. Then create a client secret, and write down when it expires.
+   - **Apple** needs a paid Apple Developer account.
+3. In Supabase, under *Authentication, Sign In / Providers*, turn the company on and paste the client ID and the secret. They belong nowhere else, and certainly not in this repository.
+
+Somebody who signs in this way needs no password and no confirmation. The recovery code stays necessary, because it unlocks the encrypted data. Two ways of signing in with the same confirmed address lead to the same account.
+
 ### Later: e-mail
 
 Step 3 turns confirmation off because Supabase's own mail service only writes to members of your team, and new free projects cannot change its texts. What that means until you connect a mail service:
@@ -97,7 +110,7 @@ Step 3 turns confirmation off because Supabase's own mail service only writes to
 - a forgotten password cannot be replaced;
 - somebody can make an account with an address that is not theirs.
 
-So connect one before you let in people you do not know. Under *Authentication, Emails, SMTP Settings*, fill in the details of a provider. Then replace the templates *Confirm signup* and *Reset password* with [`confirmation.html`](../backend/emails/confirmation.html) and [`recovery.html`](../backend/emails/recovery.html), and turn **Confirm email** on again. The app asks for the code in these e-mails; the standard templates only contain a link and would not work.
+So connect one before you let in people you do not know. Under *Authentication, Emails, SMTP Settings*, fill in the details of a provider. A separate Gmail account with an app password is free and enough for a small group: `smtp.gmail.com`, port 465, the address as user name and sender. Everybody who signs up sees that address. Then replace the templates *Confirm signup* and *Reset password* with [`confirmation.html`](../backend/emails/confirmation.html) and [`recovery.html`](../backend/emails/recovery.html), and turn **Confirm email** on again. The app asks for the code in these e-mails; the standard templates only contain a link and would not work.
 
 ### Moderating
 

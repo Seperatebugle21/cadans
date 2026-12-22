@@ -50,6 +50,10 @@ abstract class AppTest {
         return this
     }
 
+    fun see(text: String) {
+        ui.waitUntil(5000) { ui.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
+    }
+
     fun tap(text: String) = ui.onAllNodesWithText(text).onFirst().performClick()
 
     /** Scrolls until [what] stands free, above the bar that floats over the end of a screen. */

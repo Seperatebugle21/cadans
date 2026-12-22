@@ -5,13 +5,20 @@ import SwiftUI
 let pageWidth: CGFloat = 680
 /// From this width a screen has room for a second column.
 let wideFrom: CGFloat = 840
+/// The same edge everywhere.
+let pageEdge: CGFloat = 20
 
 // MARK: Screens
 
-/// A scrolling screen of open rows. On a wide window `lead` and `side` move to a column of their own.
+/// A screen that is one field of colour with a large title. When that scrolls away, a small one takes its place in
+/// the bar. On a phone `lead` comes before the content and `side` after it, on a wide window both stand next to it.
 struct Page<Lead: View, Main: View, Side: View>: View {
+    @Environment(\.ground) private var ground
+    @Environment(\.barRoom) private var barRoom
+    @Environment(\.rootArrival) private var root
+    @State private var own = Arrival()
+    @State private var away = false
     let title: String
-    var large = false
     @ViewBuilder var lead: Lead
     @ViewBuilder var main: Main
     @ViewBuilder var side: Side
@@ -20,53 +27,170 @@ struct Page<Lead: View, Main: View, Side: View>: View {
 
     var body: some View {
         GeometryReader { room in
+            let top = room.frame(in: .global).minY
             if twoParts && room.size.width >= wideFrom {
-                HStack(spacing: 0) {
-                    rows(width: room.size.width - 400) { main }
-                    rows(width: 400) { lead; side }.frame(width: 400)
+                HStack(alignment: .top, spacing: 32) {
+                    column(headline: true, top) { main }
+                    column(headline: false, top) { lead; side }.frame(width: 380)
                 }
+                .padding(.horizontal, 12)
             } else {
-                rows(width: room.size.width) { lead; main; side }
+                column(headline: true, top) { lead; main; side }
             }
         }
-        .background(Palette.paper.ignoresSafeArea())
-        .navigationTitle(title)
-        .navigationBarTitleDisplayMode(large ? .large : .inline)
+        .environment(\.arrival, root ?? own)
+        .background(ground.field.ignoresSafeArea())
+        .smallTitle(title, away)
     }
 
-    private func rows(width: CGFloat, @ViewBuilder _ content: () -> some View) -> some View {
-        List {
-            Group { content() }
-                .listRowBackground(Color.clear)
-                .listRowSeparatorTint(Palette.rule)
-                .alignmentGuide(.listRowSeparatorTrailing) { $0.width }
-                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
-                .listSectionSeparator(.hidden)
+    private func column(headline: Bool, _ top: CGFloat, @ViewBuilder _ content: () -> some View) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                if headline {
+                    Headline(title).padding(.top, 4).padding(.bottom, 16).arrive()
+                        .onGeometryChange(for: Bool.self) { $0.frame(in: .global).maxY < top + 12 } action: { away = $0 }
+                }
+                LazyVStack(alignment: .leading, spacing: 0) { InTurn { content() } }
+            }
+            .frame(maxWidth: pageWidth, alignment: .leading)
+            .padding(.horizontal, pageEdge)
+            .padding(.bottom, barRoom)
+            .frame(maxWidth: .infinity)
         }
-        .listStyle(.plain)
-        .scrollContentBackground(.hidden)
-        .contentMargins(.horizontal, max(16, (width - pageWidth) / 2), for: .scrollContent)
-        .contentMargins(.bottom, 32, for: .scrollContent)
-        .environment(\.defaultMinListRowHeight, 1)
+        .scrollDismissesKeyboard(.interactively)
     }
 }
 
 extension Page where Lead == EmptyView, Side == EmptyView {
-    init(title: String, large: Bool = false, @ViewBuilder main: () -> Main) {
-        self.init(title: title, large: large, lead: { EmptyView() }, main: main, side: { EmptyView() })
+    init(title: String, @ViewBuilder main: () -> Main) {
+        self.init(title: title, lead: { EmptyView() }, main: main, side: { EmptyView() })
     }
 }
 
 extension Page where Lead == EmptyView {
-    init(title: String, large: Bool = false, @ViewBuilder main: () -> Main, @ViewBuilder side: () -> Side) {
-        self.init(title: title, large: large, lead: { EmptyView() }, main: main, side: side)
+    init(title: String, @ViewBuilder main: () -> Main, @ViewBuilder side: () -> Side) {
+        self.init(title: title, lead: { EmptyView() }, main: main, side: side)
     }
+}
+
+/// Everything inside comes up one after the other when the screen opens.
+struct InTurn<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        if #available(iOS 18.0, *) {
+            ForEach(subviews: content) { $0.arrive() }
+        } else { content.arrive() }
+    }
+}
+
+extension View {
+    /// The name of the screen in the bar, visible only while the large one is gone. The large one is read out.
+    func smallTitle(_ title: String, _ away: Bool) -> some View {
+        navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text(title).look(.name).lineLimit(1)
+                        .opacity(away ? 1 : 0).offset(y: away ? 0 : 14)
+                        .animation(.settle, value: away)
+                        .accessibilityHidden(true)
+                }
+            }
+    }
+}
+
+/// Fields to fill in: the form of the system in the colours of the place.
+struct Fields<Head: View, Content: View>: View {
+    @Environment(\.ground) private var ground
+    @ViewBuilder let content: Content
+    /// Stands above the rest, without a surface behind it.
+    @ViewBuilder let head: Head
+
+    var body: some View {
+        Form {
+            head.listRowBackground(Color.clear).listRowInsets(EdgeInsets()).listRowSeparator(.hidden)
+            Group { content }.listRowBackground(ground.panel).listRowSeparatorTint(ground.rule)
+        }
+            .scrollContentBackground(.hidden)
+            .background(ground.field.ignoresSafeArea())
+            .scrollDismissesKeyboard(.interactively)
+            .labeledContentStyle(PlainPair())
+            .foregroundStyle(ground.ink)
+            .font(Look.body.font)
+    }
+}
+
+extension Fields where Head == EmptyView {
+    init(@ViewBuilder content: () -> Content) { self.init(content: content) { EmptyView() } }
+}
+
+private struct PlainPair: LabeledContentStyle {
+    @Environment(\.ground) private var ground
+
+    func makeBody(configuration: Configuration) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+                configuration.label.fixedSize()
+                Spacer(minLength: 0)
+                configuration.content.look(.label).fixedSize()
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                configuration.label
+                configuration.content.look(.label)
+            }
+        }
+        .foregroundStyle(ground.ink)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A screen of settings: `Fields` with a large title of its own.
+struct Board<Content: View>: View {
+    @Environment(\.ground) private var ground
+    @State private var away = false
+    let title: String
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        GeometryReader { room in
+            let top = room.frame(in: .global).minY
+            Fields { content } head: {
+                Section {
+                    Headline(title).padding(.bottom, 4)
+                        .onGeometryChange(for: Bool.self) { $0.frame(in: .global).maxY < top + 12 } action: { away = $0 }
+                        .onDisappear { away = true }
+                }
+            }
+        }
+        .background(ground.field.ignoresSafeArea())
+        .smallTitle(title, away)
+    }
+}
+
+/// A part of a form with its name above it.
+struct Part<Content: View, Foot: View>: View {
+    @Environment(\.ground) private var ground
+    let title: String
+    @ViewBuilder let content: Content
+    @ViewBuilder let foot: Foot
+
+    var body: some View {
+        Section { content } header: {
+            Text(title).look(.name).foregroundStyle(ground.ink).textCase(nil).padding(.bottom, 4)
+        } footer: { foot.look(.note).foregroundStyle(ground.quiet) }
+    }
+}
+
+extension Part where Foot == EmptyView {
+    init(_ title: String, @ViewBuilder content: () -> Content) { self.init(title: title, content: content) { EmptyView() } }
 }
 
 /// A sheet with its own title, a way out and one main action.
 struct SheetFrame<Content: View>: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.ground) private var ground
     let title: String
     let action: String
     var enabled = true
@@ -80,57 +204,102 @@ struct SheetFrame<Content: View>: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button(app.t[.cancel]) { dismiss() } }
+                    ToolbarItem(placement: .principal) { Text(title).look(.name).lineLimit(1).minimumScaleFactor(0.7).accessibilityAddTraits(.isHeader) }
                     ToolbarItem(placement: .confirmationAction) { Button(action) { onAction() }.disabled(!enabled) }
                 }
+                .bar(ground.onSheet)
         }
+        .sheetLook(ground)
     }
 }
 
 // MARK: Text
 
+/// Large text that never breaks inside a word: it becomes smaller until the longest word fits.
+struct Headline: View {
+    @Environment(\.dynamicTypeSize) private var size
+    @State private var room: CGFloat = 0
+    let text: String
+    var look = Look.screen
+
+    init(_ text: String, _ look: Look = .screen) {
+        self.text = text
+        self.look = look
+    }
+
+    var body: some View {
+        let look = fitting
+        Text(text).look(look)
+            .lineSpacing(0)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { room = $0 }
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private var fitting: Look {
+        guard room > 0, let font = UIFont(name: look.weight.rawValue, size: look.size) else { return look }
+        let scaled = UIFontMetrics(forTextStyle: .largeTitle).scaledFont(for: font)
+        let words = text.split(whereSeparator: \.isWhitespace)
+        let widest = words.map { (String($0) as NSString).size(withAttributes: [.font: scaled, .kern: look.size * look.spacing]).width }.max() ?? 0
+        guard widest > room else { return look }
+        return Look(look.size * room / widest * 0.99, look.weight, look.style, look.spacing)
+    }
+}
+
 /// Supporting text.
 struct Quiet: View {
+    @Environment(\.ground) private var ground
     let text: String
     init(_ text: String) { self.text = text }
 
     var body: some View {
-        Text(text).font(.subheadline).foregroundStyle(Palette.quiet).fixedSize(horizontal: false, vertical: true)
+        Text(text).look(.note).foregroundStyle(ground.quiet).fixedSize(horizontal: false, vertical: true)
     }
 }
 
-/// The name of a part of a screen. With `open` the whole line leads further.
+struct RuleLine: View {
+    @Environment(\.ground) private var ground
+    var body: some View { ground.rule.frame(maxWidth: .infinity).frame(height: 1.5).accessibilityHidden(true) }
+}
+
+/// The name of a part of a screen.
 struct Heading: View {
     let title: String
-    var symbol: String?
-    var tint = Palette.quiet
 
     var body: some View {
-        HStack(spacing: 10) {
-            if let symbol { Image(systemName: symbol).foregroundStyle(tint).font(.headline).accessibilityHidden(true) }
-            Text(title).font(.headline).foregroundStyle(Palette.ink)
-        }
-        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
+        Text(title).look(.title)
+            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+            .padding(.top, 24)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
-/// A heading with what belongs to it, as one row without lines in between.
+/// A heading with what belongs to it. Space instead of a box around it.
 struct Block<Content: View>: View {
     let title: String
-    var symbol: String?
-    var tint = Palette.quiet
     @ViewBuilder let content: Content
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Heading(title: title, symbol: symbol, tint: tint)
+            Heading(title: title)
             content
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, 14)
-        .padding(.bottom, 10)
-        .listRowSeparator(.hidden)
+        .padding(.bottom, 8)
+    }
+}
+
+/// A quiet surface for things that belong together.
+struct Panel<Content: View>: View {
+    @Environment(\.ground) private var ground
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) { content }
+            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(ground.panel, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
     }
 }
 
@@ -142,17 +311,19 @@ struct Line: View {
     var note: String?
 
     var body: some View {
-        let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 12))
+        // The value goes below the name when both do not fit, instead of breaking words.
+        let below = size.isAccessibilitySize || value.count > 18
+        let layout = below ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 12))
         layout {
             VStack(alignment: .leading, spacing: 2) {
-                Text(label).foregroundStyle(Palette.ink)
+                Text(label).look(.name).fixedSize(horizontal: false, vertical: true)
                 if let note { Quiet(note) }
             }
-            if !size.isAccessibilitySize { Spacer(minLength: 0) }
-            Text(value).foregroundStyle(Palette.ink).monospacedDigit().multilineTextAlignment(size.isAccessibilitySize ? .leading : .trailing)
+            if !below { Spacer(minLength: 0) }
+            if !value.isEmpty { Text(value).look(.name).monospacedDigit().multilineTextAlignment(below ? .leading : .trailing) }
         }
-        .padding(.vertical, 10)
-        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
@@ -160,29 +331,84 @@ struct Line: View {
 
 /// A row that leads somewhere: a name, a note and an optional picture.
 struct Entry: View {
+    @Environment(\.ground) private var ground
     let title: String
     var note: String?
     var symbol: String?
-    var tint = Palette.quiet
+    /// Off when another button stands at the end of the row, or when it does something instead of opening something.
+    var leads = true
 
     var body: some View {
         HStack(spacing: 14) {
-            if let symbol { Image(systemName: symbol).foregroundStyle(tint).frame(width: 26).accessibilityHidden(true) }
+            if let symbol { Image(systemName: symbol).font(.system(size: 20, weight: .bold)).frame(width: 28).accessibilityHidden(true) }
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).foregroundStyle(Palette.ink)
+                Text(title).look(.name).fixedSize(horizontal: false, vertical: true)
                 if let note, !note.isEmpty { Quiet(note) }
             }
+            .multilineTextAlignment(.leading)
             Spacer(minLength: 0)
+            if leads { Arrow() }
         }
+        .foregroundStyle(ground.ink)
         .padding(.vertical, 10)
-        .frame(minHeight: 48)
+        .frame(minHeight: 64)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 }
 
+/// Tells that a row opens something.
+struct Arrow: View {
+    @Environment(\.ground) private var ground
+    var body: some View {
+        Image(systemName: "arrow.forward").font(.system(size: 14, weight: .bold)).foregroundStyle(ground.ink)
+            .frame(width: 36, height: 36).background(ground.panel, in: Circle()).accessibilityHidden(true)
+    }
+}
+
+/// An `Entry` that opens the next screen.
+struct Leads: View {
+    let route: Route
+    let title: String
+    var note: String?
+    var symbol: String?
+
+    init(_ route: Route, _ title: String, note: String? = nil, symbol: String? = nil) {
+        self.route = route
+        self.title = title
+        self.note = note
+        self.symbol = symbol
+    }
+
+    var body: some View { NavigationLink(value: route) { Entry(title: title, note: note, symbol: symbol) }.pressable() }
+}
+
+/// A list with thin lines between the rows.
+struct Rows<Item, ID: Hashable, Row: View>: View {
+    let items: [Item]
+    let id: KeyPath<Item, ID>
+    @ViewBuilder let row: (Item) -> Row
+
+    init(_ items: [Item], id: KeyPath<Item, ID>, @ViewBuilder row: @escaping (Item) -> Row) {
+        self.items = items
+        self.id = id
+        self.row = row
+    }
+
+    var body: some View {
+        ForEach(Array(items.enumerated()), id: (\EnumeratedSequence<[Item]>.Element.element).appending(path: id)) { index, item in
+            VStack(spacing: 0) {
+                if index > 0 { RuleLine() }
+                row(item)
+            }
+            .transition(.opacity)
+        }
+    }
+}
+
 /// Tells what will be here and offers the way to get there.
 struct EmptyNote: View {
+    @Environment(\.ground) private var ground
     var title: String?
     let text: String
     var action: String?
@@ -190,82 +416,63 @@ struct EmptyNote: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if let title { Text(title).font(.headline) }
-            Quiet(text)
-            if let action { Button(action, action: onAction).buttonStyle(.borderedProminent).padding(.top, 6) }
+            if let title { Text(title).look(.name) }
+            Text(text).look(.body).foregroundStyle(ground.quiet).fixedSize(horizontal: false, vertical: true)
+            if let action { Button(action, action: onAction).filled().padding(.top, 8) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 12)
-        .listRowSeparator(.hidden)
-    }
-}
-
-// MARK: Figures
-
-struct Meter: View {
-    @Environment(\.accessibilityReduceMotion) private var still
-    let value: Double
-    let goal: Double
-    let color: Color
-    let label: String
-
-    var body: some View {
-        let share = goal > 0 ? min(max(value / goal, 0), 1) : 0
-        Capsule().fill(color.opacity(0.2)).frame(height: 8)
-            .overlay(alignment: .leading) {
-                GeometryReader { room in Capsule().fill(color).frame(width: room.size.width * share) }
-            }
-            .clipShape(Capsule())
-            .animation(still ? nil : .easeOut(duration: 0.25), value: share)
-            .accessibilityElement()
-            .accessibilityLabel(label)
-            .accessibilityValue(share.formatted(.percent.precision(.fractionLength(0))))
-            .accessibilityHidden(label.isEmpty)
-    }
-}
-
-struct Big: View {
-    let value: String
-    let note: String
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(value).font(.figureMedium)
-            Quiet(note)
-        }
-        .accessibilityElement(children: .combine)
+        .padding(.vertical, 16)
     }
 }
 
 // MARK: Input
 
-/// A number with its name, its unit and, when it cannot be right, a word about that.
-/// The most important button of a screen. While it is off, its text stays readable.
-/// The main button of a screen. Drawn here, because the one of the system is close to invisible while it is off.
-struct FilledStyle: ButtonStyle {
-    @Environment(\.isEnabled) private var on
-    @Environment(\.controlSize) private var size
+/// A field to type in, with a line that springs around it.
+private struct Framed: ViewModifier {
+    @Environment(\.ground) private var ground
+    @FocusState private var typing: Bool
+    let wrong: Bool
 
-    func makeBody(configuration: Configuration) -> some View {
-        let large = size == .large
-        configuration.label
-            .fontWeight(.medium)
-            .multilineTextAlignment(.center)
-            .foregroundStyle(on ? Palette.onAccent : Palette.quiet)
-            .padding(.horizontal, large ? 20 : 16)
-            .padding(.vertical, large ? 14 : 10)
-            .frame(minHeight: 44)
-            .background(on ? Palette.accent : Palette.rule, in: Capsule())
-            .opacity(configuration.isPressed ? 0.75 : 1)
-            .contentShape(Capsule())
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
+        content
+            .focused($typing)
+            .look(.body)
+            .padding(.horizontal, 18).padding(.vertical, 14)
+            .frame(minHeight: 56)
+            .background(ground.ink.opacity(0.1), in: shape)
+            .overlay { shape.strokeBorder(wrong ? ground.error : ground.ink, lineWidth: typing || wrong ? 2.5 : 0) }
+            .animation(.settle, value: typing)
     }
 }
 
 extension View {
-    func filled() -> some View { buttonStyle(FilledStyle()) }
+    func framed(wrong: Bool = false) -> some View { modifier(Framed(wrong: wrong)) }
 }
 
+/// Words to fill in. The name of the field stays readable on every colour.
+struct Words: View {
+    @Environment(\.ground) private var ground
+    let label: String
+    @Binding var text: String
+    var axis = Axis.horizontal
+
+    init(_ label: String, text: Binding<String>, axis: Axis = .horizontal) {
+        self.label = label
+        _text = text
+        self.axis = axis
+    }
+
+    var body: some View {
+        TextField(label, text: $text, prompt: Text(label).foregroundStyle(ground.quiet), axis: axis)
+            .foregroundStyle(ground.ink)
+            .accessibilityLabel(label)
+    }
+}
+
+/// A number with its name, its unit and, when it cannot be right, a word about that.
 struct NumberField: View {
+    @Environment(\.ground) private var ground
     let label: String
     @Binding var text: String
     var unit: String?
@@ -277,51 +484,22 @@ struct NumberField: View {
             HStack(spacing: 8) {
                 Text(label).accessibilityHidden(true)
                 Spacer(minLength: 8)
-                TextField(label, text: $text, prompt: Text(verbatim: "–"))
+                TextField(label, text: $text, prompt: Text(verbatim: "–").foregroundStyle(ground.quiet))
                     .accessibilityLabel(label)
                     .keyboardType(whole ? .numberPad : .decimalPad)
                     .multilineTextAlignment(.trailing)
+                    .look(.name)
                     .monospacedDigit()
                     .frame(maxWidth: 140)
                     .onChange(of: text) { _, new in
                         let clean = String(new.filter { $0.isNumber || (!whole && ($0 == "," || $0 == ".")) }.prefix(14))
                         if clean != new { text = clean }
                     }
-                if let unit { Text(unit).foregroundStyle(Palette.quiet) }
+                if let unit { Text(unit).foregroundStyle(ground.quiet) }
             }
-            if let problem { Text(problem).font(.footnote).foregroundStyle(Palette.danger) }
+            if let problem { Text(problem).look(.tiny).foregroundStyle(ground.error) }
         }
-    }
-}
-
-/// Loose choices that wrap to as many lines as they need.
-struct Choices<Item: Hashable>: View {
-    let items: [Item]
-    let isOn: (Item) -> Bool
-    let name: (Item) -> String
-    let pick: (Item) -> Void
-
-    var body: some View {
-        Flow(spacing: 8) {
-            ForEach(items, id: \.self) { item in
-                let on = isOn(item)
-                Button { pick(item) } label: {
-                    HStack(spacing: 6) {
-                        if on { Image(systemName: "checkmark").font(.footnote.bold()).accessibilityHidden(true) }
-                        Text(name(item))
-                    }
-                    .padding(.horizontal, 14)
-                    .frame(minHeight: 44)
-                    .foregroundStyle(on ? Palette.onHero : Palette.ink)
-                    .background(on ? Palette.hero : .clear, in: Capsule())
-                    .overlay { Capsule().strokeBorder(on ? .clear : Palette.rule) }
-                    .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(on ? .isSelected : [])
-            }
-        }
-        .padding(.vertical, 4)
+        .foregroundStyle(ground.ink)
     }
 }
 
@@ -369,21 +547,43 @@ struct Flow: Layout {
     }
 }
 
-/// How hard something was, from 1 to 10.
-struct EffortSlider: View {
+/// How hard something felt, from 1 to 10: ten bars that grow taller. Tap or drag.
+struct EffortBars: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.ground) private var ground
+    @Environment(\.accessibilityReduceMotion) private var still
+    @State private var width: CGFloat = 1
     @Binding var value: Int
 
     var body: some View {
         let t = app.t
-        let spoken = t.with(key: .effortValue, first: value)
-        VStack(alignment: .leading, spacing: 6) {
-            Text(spoken).font(.figureSmall)
-            Slider(value: Binding { Double(value) } set: { value = Int($0.rounded()) }, in: 1...10, step: 1)
-                .accessibilityLabel(t[.howHard])
-                .accessibilityValue(spoken)
+        VStack(alignment: .leading, spacing: 8) {
+            Rolling("\(value)").accessibilityHidden(true)
+            HStack(alignment: .bottom, spacing: 6) {
+                ForEach(1..<11) { step in
+                    Capsule().fill(step <= value ? ground.mark : ground.ink.opacity(0.14))
+                        .frame(height: 96 * (0.3 + 0.07 * CGFloat(step)) * (step == value ? 1 : 0.86))
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .frame(height: 96, alignment: .bottom)
+            .contentShape(Rectangle())
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = max($0, 1) }
+            .gesture(DragGesture(minimumDistance: 0).onChanged { set(Int($0.location.x / width * 10) + 1) })
+            .animation(still ? nil : .bounce, value: value)
+            .accessibilityElement()
+            .accessibilityLabel(t[.howHard])
+            .accessibilityValue(t.with(key: .effortValue, first: value))
+            .accessibilityAdjustableAction { set(value + ($0 == .increment ? 1 : -1)) }
             Quiet(t[.effortScale])
         }
+    }
+
+    private func set(_ new: Int) {
+        let clean = min(max(new, 1), 10)
+        guard clean != value else { return }
+        value = clean
+        Feel.tick()
     }
 }
 
@@ -428,21 +628,5 @@ extension View {
 
     func confirm(_ title: String, _ text: String, action: String, shown: Binding<Bool>, onConfirm: @escaping () -> Void) -> some View {
         modifier(Confirm(title: title, text: text, action: action, shown: shown, onConfirm: onConfirm))
-    }
-}
-
-/// A round button with a picture. Its name is for screen readers and long presses.
-struct IconButton: View {
-    let symbol: String
-    let label: String
-    var tint = Palette.accent
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Image(systemName: symbol).font(.body.weight(.semibold)).foregroundStyle(tint).frame(width: 44, height: 44).contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
     }
 }

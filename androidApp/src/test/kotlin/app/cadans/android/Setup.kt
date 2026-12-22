@@ -45,8 +45,8 @@ class TestNow(var time: Long = 1_796_836_800_000) : Now {
  * The key store of Android only exists on a phone, so secrets stay in memory here.
  * With [social] somebody is signed in with friends and a challenge, as the app last saw them. The address leads nowhere, so every request fails.
  */
-private class TestPlatform(platform: AndroidPlatform, social: Boolean) : Platform by platform {
-    override val cloud = if (social) CloudConfig("http://127.0.0.1:9", "test") else platform.cloud
+private class TestPlatform(platform: AndroidPlatform, social: Boolean, server: String?) : Platform by platform {
+    override val cloud = CloudConfig.orNull(server ?: "http://127.0.0.1:9".takeIf { social }, "test") ?: platform.cloud
     override val secrets = object : SecretStore {
         private val values = mutableMapOf<String, String?>()
         override fun read(name: String): String? = values[name]
@@ -62,10 +62,10 @@ private class TestPlatform(platform: AndroidPlatform, social: Boolean) : Platfor
 }
 
 /** The real Android platform with the food and exercise data that ships in the app. */
-class Harness(language: String = "en", theme: String = "light", val now: TestNow = TestNow(), social: Boolean = false) {
+class Harness(language: String = "en", theme: String = "light", val now: TestNow = TestNow(), social: Boolean = false, server: String? = null) {
     val context: Application = ApplicationProvider.getApplicationContext()
     val device = DeviceState(DevicePreferences(context)).also { it.language = language; it.theme = theme }
-    val core = AppCore(TestPlatform(AndroidPlatform(context), social), now)
+    val core = AppCore(TestPlatform(AndroidPlatform(context), social, server), now)
 }
 
 fun adult(goals: List<GoalType> = listOf(GoalType.BuildMuscle, GoalType.SleepBetter)) = OnboardingAnswers(

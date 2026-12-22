@@ -15,6 +15,7 @@ This describes what the app does. It is the basis for a privacy statement, not a
 | Profile, training, food, health, notes of the coach | Yes | Encrypted |
 | E-mail address, language, device names, time of last use | Yes | Readable |
 | Password | No | As a hash, by the sign-in service |
+| Name and address of the profile picture, when you sign in with Google, Microsoft or another company | No | Kept by the sign-in service. The app does not use them. That company sees that you use Cadans, and when you sign in. |
 | Automatic backups | Encrypted, in the folder you choose. If that folder belongs to a cloud service, that service gets the encrypted file. | No |
 | Friends and challenges: display name, under 18 or not, kind, minutes and day of recent activities, daily totals | Yes | Readable, only after joining. Friends see it, and the other people in a challenge see the totals. |
 | Reports, decisions and feedback | No | Readable for moderators |

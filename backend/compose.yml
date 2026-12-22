@@ -17,6 +17,7 @@ services:
 
   auth:
     image: supabase/gotrue:v2.200.0
+    extra_hosts: ["host.docker.internal:host-gateway"]
     depends_on:
       db: { condition: service_healthy }
     environment:
@@ -34,6 +35,13 @@ services:
       GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
       GOTRUE_JWT_ADMIN_ROLES: service_role
       GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      # Signing in with an account of another company. The integration test plays GitHub on this port.
+      GOTRUE_URI_ALLOW_LIST: cadans://login
+      GOTRUE_EXTERNAL_GITHUB_ENABLED: "true"
+      GOTRUE_EXTERNAL_GITHUB_CLIENT_ID: local
+      GOTRUE_EXTERNAL_GITHUB_SECRET: local
+      GOTRUE_EXTERNAL_GITHUB_REDIRECT_URI: http://localhost:54321/auth/v1/callback
+      GOTRUE_EXTERNAL_GITHUB_URL: http://host.docker.internal:54330
       GOTRUE_MAILER_AUTOCONFIRM: "${CADANS_AUTOCONFIRM:-false}"
       GOTRUE_MAILER_TEMPLATES_CONFIRMATION: http://gateway/emails/confirmation.html
       GOTRUE_MAILER_TEMPLATES_RECOVERY: http://gateway/emails/recovery.html

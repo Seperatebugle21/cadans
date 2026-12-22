@@ -13,6 +13,8 @@ import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpMethod
+import io.ktor.http.URLBuilder
+import io.ktor.http.Url
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
@@ -22,8 +24,12 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlin.io.encoding.Base64
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 
 /** Address and public key of the Supabase project. Without it the app simply runs offline. */
 data class CloudConfig(val url: String, val publicKey: String) {
@@ -33,7 +39,19 @@ data class CloudConfig(val url: String, val publicKey: String) {
     }
 }
 
-enum class CloudProblem { Offline, WrongCredentials, WrongCode, EmailNotConfirmed, EmailTaken, WeakPassword, SignedOut, TooManyRequests, StorageFull, Server, Suspended, WrongGroup, UnknownFriendCode, TooOften, FilesLeft, NotUnder18 }
+enum class CloudProblem { Offline, WrongCredentials, WrongCode, EmailNotConfirmed, EmailTaken, WeakPassword, SignedOut, TooManyRequests, StorageFull, Server, Suspended, WrongGroup, UnknownFriendCode, TooOften, FilesLeft, NotUnder18, NoAccountYet }
+
+/** Another company that can say who somebody is. [key] is what the server calls it. */
+enum class SignInWay(internal val key: String, val label: String, internal val scopes: String? = null) {
+    Google("google", "Google"),
+
+    // Without this scope Microsoft leaves out the address.
+    Microsoft("azure", "Microsoft", "email"),
+    Apple("apple", "Apple"),
+    Facebook("facebook", "Facebook"),
+    Discord("discord", "Discord"),
+    GitHub("github", "GitHub"),
+}
 
 /** What a code from an e-mail is for. */
 enum class CodePurpose(internal val type: String) { ConfirmEmail("signup"), NewPassword("recovery") }
@@ -50,7 +68,20 @@ data class Session(
 )
 
 @Serializable
-data class SessionUser(val id: String, val email: String? = null)
+data class SessionUser(
+    val id: String,
+    val email: String? = null,
+    @SerialName("created_at") val createdAt: String? = null,
+    @SerialName("last_sign_in_at") val lastSignInAt: String? = null,
+) {
+    /** Made by the sign-in that just happened. Both moments come from the server. */
+    val isNew: Boolean
+        get() {
+            val made = createdAt?.let(Instant::parse) ?: return false
+            val signedIn = lastSignInAt?.let(Instant::parse) ?: return false
+            return signedIn - made < 1.minutes
+        }
+}
 
 @Serializable
 data class CloudItem(val key: String, val clock: String, val body: String, val seq: Long = 0)
@@ -96,10 +127,38 @@ class Cloud(private val config: CloudConfig, engine: HttpClientEngine, private v
     suspend fun signIn(email: String, password: String) =
         keep(send(HttpMethod.Post, "auth/v1/token?grant_type=password", mapOf("email" to email.trim(), "password" to password)).body())
 
-    /** [provider] is "apple" or "google"; [idToken] comes from the platform's own sign-in sheet. */
-    @Throws(Exception::class)
-    suspend fun signInWithToken(provider: String, idToken: String, nonce: String?) =
-        keep(send(HttpMethod.Post, "auth/v1/token?grant_type=id_token", buildMap { put("provider", provider); put("id_token", idToken); nonce?.let { put("nonce", it) } }).body())
+    /** What the owner of the server has switched on. */
+    internal suspend fun signInWays(): List<SignInWay> {
+        val known = json.parseToJsonElement(send(HttpMethod.Get, "auth/v1/settings", null).bodyAsText()).jsonObject["external"]?.jsonObject ?: return emptyList()
+        return SignInWay.entries.filter { known[it.key]?.jsonPrimitive?.booleanOrNull == true }
+    }
+
+    /**
+     * The page to open in a browser, which comes back to [BACK] with a code. That code is useless to another app
+     * that gets hold of it, because only this device knows the secret that the page was opened with (PKCE).
+     */
+    internal suspend fun signInPage(way: SignInWay): String {
+        val base64 = Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT)
+        val secret = base64.encode(Vault.randomKey())
+        secrets.write(PENDING, secret)
+        return URLBuilder(config.url + "/auth/v1/authorize").apply {
+            parameters.append("provider", way.key)
+            parameters.append("redirect_to", BACK)
+            parameters.append("code_challenge", base64.encode(Vault.hash(secret)))
+            parameters.append("code_challenge_method", "s256")
+            way.scopes?.let { parameters.append("scopes", it) }
+        }.buildString()
+    }
+
+    /** [address] is where the browser came back to. False when somebody changed their mind on the page. */
+    internal suspend fun signInFromPage(address: String): Boolean {
+        val answer = Url(address.replaceFirst('#', if ('?' in address) '&' else '?')).parameters
+        val secret = secrets.read(PENDING) ?: return false
+        secrets.write(PENDING, null)
+        val code = answer["code"] ?: if (answer["error"] == "access_denied") return false else throw CloudException(CloudProblem.Server, answer["error_code"] ?: "no code")
+        keep(send(HttpMethod.Post, "auth/v1/token?grant_type=pkce", mapOf("auth_code" to code, "code_verifier" to secret)).body())
+        return true
+    }
 
     @Throws(Exception::class)
     suspend fun requestPasswordReset(email: String) {
@@ -277,6 +336,10 @@ class Cloud(private val config: CloudConfig, engine: HttpClientEngine, private v
 
     private companion object {
         const val SESSION = "session"
+        const val PENDING = "sign_in"
+
+        /** Has to be on the list of redirect addresses of the server. */
+        const val BACK = "cadans://login"
         const val MEDIA = "media"
     }
 }
