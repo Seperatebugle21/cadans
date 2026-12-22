@@ -4,6 +4,7 @@ import app.cadans.coach.CoachMemory
 import app.cadans.coach.Proposal
 import app.cadans.home.HomeLayout
 import app.cadans.model.Activity
+import app.cadans.model.Bought
 import app.cadans.model.CheckIn
 import app.cadans.model.ConsentLog
 import app.cadans.model.Exercise
@@ -35,6 +36,7 @@ class Shelves(now: Now) {
     val foods = Shelf("food", Food.serializer(), { it.code })
     val recipes = Shelf("recipe", Recipe.serializer(), { it.id })
     val savedMeals = Shelf("saved_meal", SavedMeal.serializer(), { it.id })
+    val bought = single("shopping", Bought.serializer())
     val water = Shelf("water_log", WaterLog.serializer(), { it.id }, { it.day })
 
     val measurements = Shelf("measurement", Measurement.serializer(), { it.id }, { it.day })

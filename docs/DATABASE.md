@@ -1,0 +1,48 @@
+# Databases
+
+There are three databases on the phone and one, optional, on a server.
+
+## User data (`user.db`)
+
+Every item a person makes is one document in one table. Sync, backup, trash and history are written once and work for every kind of item.
+
+```sql
+record(collection, id, day, payload, clock, deletedAt, dirty)   -- key: collection + id
+superseded(collection, id, payload, clock, supersededAt)        -- versions that lost a conflict
+setting(name, content)                                          -- this device only
+```
+
+| Column | Meaning |
+| --- | --- |
+| `payload` | The item as JSON |
+| `day` | The local calendar day (`2026-12-22`), so a meal stays on its day when you travel |
+| `clock` | A hybrid logical clock: time, counter and device. Sorting it as text gives the order of changes. |
+| `deletedAt` | Set when the item is in the trash; it is really removed after 30 days |
+| `dirty` | 1 until the server has confirmed this version |
+
+Collections: `profile`, `consents`, `nutrition_target`, `home_layout`, `routine`, `exercise`, `workout`, `food_log`, `food`, `recipe`, `saved_meal`, `water_log`, `measurement`, `sleep_night`, `check_in`, `activity`, `coach_memory`, `coach_proposal`.
+
+A new field in an item needs a default value, so that older documents can still be read. A field is never renamed or given another meaning.
+
+## Food and exercises (`generic.db`, `off.db`)
+
+Read-only, built by `tools/build_catalog.py` and shipped in the app. Open Food Facts has its own file because of its licence. A nutrient that is not known is absent, never zero. Searching uses the FTS4 index `food_text`.
+
+## Server
+
+One migration: `backend/migrations/0001_sync.sql`.
+
+| Table | Content |
+| --- | --- |
+| `key_envelope` | The data key, locked with the recovery code. Can be written once and never replaced. |
+| `item` | Encrypted items: an unreadable key, the clock and the ciphertext, numbered per user |
+| `device` | Name, platform and last use of up to 20 devices |
+| `app.account` | Sequence number and storage used, at most 20 MB per user |
+
+Row level security is on for every table. Users can only read their own rows, and writing items goes through `push_items`.
+
+## How it was tested
+
+- Speed with four years of data (measured on a build server, not on a phone): one day 4 to 7 ms, a year's trend 131 to 165 ms, the whole history 30 to 65 ms.
+- `StoreTest` and `SyncTest` cover conflicts, trash, order of changes and interrupted sync.
+- `backend/tests/security.sql` has 40 checks, including attempts to read or change another person's rows.

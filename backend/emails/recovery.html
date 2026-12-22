@@ -1,0 +1,24 @@
+{{ $language := printf "%v" .Data.language -}}
+<div style="font-family:-apple-system,Roboto,'Segoe UI',sans-serif;font-size:16px;line-height:1.5;max-width:480px;margin:0 auto;padding:24px">
+{{ if eq $language "nl" -}}
+<h1 style="font-size:22px;margin:0 0 12px">Kies een nieuw wachtwoord</h1>
+<p style="margin:0 0 20px">Vul deze code in Cadans in om een nieuw wachtwoord te kiezen:</p>
+<p style="font-size:30px;font-weight:700;letter-spacing:4px;margin:0 0 20px">{{ .Token }}</p>
+<p style="color:#5b6163;margin:0">Heb je dit niet gevraagd? Dan mag je deze e-mail negeren. Je wachtwoord blijft hetzelfde.</p>
+{{ else if eq $language "fr" -}}
+<h1 style="font-size:22px;margin:0 0 12px">Choisis un nouveau mot de passe</h1>
+<p style="margin:0 0 20px">Saisis ce code dans Cadans pour choisir un nouveau mot de passe :</p>
+<p style="font-size:30px;font-weight:700;letter-spacing:4px;margin:0 0 20px">{{ .Token }}</p>
+<p style="color:#5b6163;margin:0">Tu n’as rien demandé ? Ignore cet e-mail. Ton mot de passe reste le même.</p>
+{{ else if eq $language "de" -}}
+<h1 style="font-size:22px;margin:0 0 12px">Wähle ein neues Passwort</h1>
+<p style="margin:0 0 20px">Gib diesen Code in Cadans ein, um ein neues Passwort zu wählen:</p>
+<p style="font-size:30px;font-weight:700;letter-spacing:4px;margin:0 0 20px">{{ .Token }}</p>
+<p style="color:#5b6163;margin:0">Du hast das nicht angefordert? Dann ignoriere diese E-Mail. Dein Passwort bleibt gleich.</p>
+{{ else -}}
+<h1 style="font-size:22px;margin:0 0 12px">Choose a new password</h1>
+<p style="margin:0 0 20px">Enter this code in Cadans to choose a new password:</p>
+<p style="font-size:30px;font-weight:700;letter-spacing:4px;margin:0 0 20px">{{ .Token }}</p>
+<p style="color:#5b6163;margin:0">You did not ask for this? Then you can ignore this e-mail. Your password stays the same.</p>
+{{ end -}}
+</div>

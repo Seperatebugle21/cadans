@@ -32,7 +32,17 @@ services:
       GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
       GOTRUE_JWT_ADMIN_ROLES: service_role
       GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
-      GOTRUE_MAILER_AUTOCONFIRM: "true"
+      GOTRUE_MAILER_AUTOCONFIRM: "false"
+      GOTRUE_MAILER_TEMPLATES_CONFIRMATION: http://gateway/emails/confirmation.html
+      GOTRUE_MAILER_TEMPLATES_RECOVERY: http://gateway/emails/recovery.html
+      GOTRUE_SMTP_HOST: mail
+      GOTRUE_SMTP_PORT: "1025"
+      GOTRUE_SMTP_ADMIN_EMAIL: cadans@example.com
+      GOTRUE_SMTP_SENDER_NAME: Cadans
+      GOTRUE_SMTP_MAX_FREQUENCY: 1s
+      GOTRUE_RATE_LIMIT_EMAIL_SENT: "100000"
+      GOTRUE_RATE_LIMIT_VERIFY: "100000"
+      GOTRUE_RATE_LIMIT_OTP: "100000"
       GOTRUE_PASSWORD_MIN_LENGTH: "10"
       GOTRUE_RATE_LIMIT_TOKEN_REFRESH: "1000"
 
@@ -50,4 +60,11 @@ services:
     image: nginx:1.29-alpine
     depends_on: [auth, rest]
     ports: ["127.0.0.1:54321:80"]
-    volumes: ["./gateway.conf:/etc/nginx/conf.d/default.conf:ro"]
+    volumes:
+      - "./gateway.conf:/etc/nginx/conf.d/default.conf:ro"
+      - "./emails:/usr/share/nginx/html/emails:ro"
+
+  # Catches every e-mail. Read them at http://localhost:54325.
+  mail:
+    image: axllent/mailpit:v1.30
+    ports: ["127.0.0.1:54325:8025"]

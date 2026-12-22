@@ -2,6 +2,7 @@ package app.cadans.android
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -16,6 +17,7 @@ import androidx.compose.ui.test.performTextInput
 import app.cadans.android.ui.Route
 import app.cadans.model.Meal
 import app.cadans.model.Nutrient
+import app.cadans.store.Days
 import app.cadans.text.T
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -54,6 +56,33 @@ class FoodFlowTest : AppTest() {
         ui.onAllNodesWithText(t[T.Undo]).onLast().performClick()
         ui.waitForIdle()
         assertTrue(app.core.nutrition.logs(app.now.today()).any { it.id == log.id })
+    }
+
+    @Test
+    fun aPlannedMealGoesOnTheShoppingListAndIsTickedOffWhenEaten() {
+        val app = Harness().apply { fill() }.show(Route.Food())
+        val t = app.core.texts()
+        val tomorrow = Days.shift(app.now.today(), 1)
+        ui.onNodeWithContentDescription(t.relative(tomorrow)).performClick()
+        ui.onNodeWithText(t[T.PlannedBody]).assertIsDisplayed()
+        app.core.nutrition.copyDay(app.now.today(), tomorrow, null)
+        ui.waitForIdle()
+        val planned = app.core.nutrition.planned(tomorrow)
+        shoot("food-planned")
+        ui.onNodeWithContentDescription(t[T.ShoppingList]).performClick()
+        val item = app.core.nutrition.shoppingList().first()
+        ui.onNodeWithText(item.food.name).performClick()
+        ui.waitForIdle()
+        assertTrue(app.core.nutrition.shoppingList().first().bought)
+        shoot("shopping")
+        app.now.time += 86_400_000L
+        ui.onNodeWithContentDescription(t[T.Back]).performClick()
+        val label = "${t[T.MarkEaten]}: ${planned.first().food.name}"
+        ui.onNode(hasScrollToNodeAction()).performScrollToNode(hasContentDescription(label))
+        ui.onNodeWithContentDescription(label).performClick()
+        ui.waitForIdle()
+        assertEquals(planned.first().id, app.core.nutrition.logs(tomorrow).single().id)
+        shoot("food-planned-today")
     }
 
     @Test

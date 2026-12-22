@@ -55,6 +55,8 @@ data class FoodLog(
     val food: Food,
     val grams: Double,
     val loggedAtMs: Long,
+    /** Meant for later. It counts for nothing until the user says it was eaten. */
+    val planned: Boolean = false,
 ) {
     val nutrients: Nutrients get() = food.per100g.scaled(grams / 100.0)
 }
@@ -75,6 +77,10 @@ data class Recipe(
 /** A set of foods that is logged together, such as a usual breakfast. */
 @Serializable
 data class SavedMeal(val id: String, val name: String, val items: List<Ingredient>)
+
+/** What was ticked off on the shopping list: food code to grams. */
+@Serializable
+data class Bought(val grams: Map<String, Double> = emptyMap())
 
 @Serializable
 data class WaterLog(val id: String, val day: LocalDate, val millilitres: Int, val loggedAtMs: Long)

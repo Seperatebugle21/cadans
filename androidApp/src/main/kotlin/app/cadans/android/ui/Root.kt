@@ -46,6 +46,7 @@ import app.cadans.android.ui.food.FoodDayScreen
 import app.cadans.android.ui.food.NutrientsScreen
 import app.cadans.android.ui.food.RecipeEditorScreen
 import app.cadans.android.ui.food.RecipesScreen
+import app.cadans.android.ui.food.ShoppingScreen
 import app.cadans.android.ui.food.TargetsScreen
 import app.cadans.android.ui.health.ActivitiesScreen
 import app.cadans.android.ui.health.CheckInScreen
@@ -177,6 +178,7 @@ private fun Screens(controller: NavHostController, go: Navigator, start: Route) 
         composable<Route.Nutrients> { NutrientsScreen(go, LocalDate.parse(it.toRoute<Route.Nutrients>().day)) }
         composable<Route.Targets> { TargetsScreen(go) }
         composable<Route.Recipes> { RecipesScreen(go) }
+        composable<Route.Shopping> { ShoppingScreen(go) }
         composable<Route.RecipeEditor> { RecipeEditorScreen(go, it.toRoute<Route.RecipeEditor>().id) }
 
         composable<Route.Recovery> { RecoveryScreen(go) }

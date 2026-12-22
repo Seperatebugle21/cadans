@@ -99,6 +99,7 @@ jobs:
         run: ./gradlew :shared:embedAndSignAppleFrameworkForXcode
         env:
           CONFIGURATION: Debug
+          BUILT_PRODUCTS_DIR: ${{ runner.temp }}/framework
           SDK_NAME: ${{ env.SDK }}
           ARCHS: arm64
           TARGET_BUILD_DIR: ${{ runner.temp }}/framework

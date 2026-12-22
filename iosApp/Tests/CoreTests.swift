@@ -39,6 +39,10 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(open().profiles.profile()?.trainingDaysPerWeek, 4)
     }
 
+    func testHealthDataStaysOutOfTheBackupsOfThePhone() throws {
+        XCTAssertEqual(try AppModel.dataFolder().resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup, true)
+    }
+
     func testDaysGoToSwiftAndBack() {
         for iso in ["2026-01-01", "2026-03-29", "2026-10-25", "2028-02-29", "2026-12-31"] {
             let day = Days.shared.parse(iso: iso)

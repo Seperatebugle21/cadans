@@ -13,6 +13,7 @@ import app.cadans.model.Food
 import app.cadans.model.FoodSource
 import app.cadans.model.Goal
 import app.cadans.model.GoalType
+import app.cadans.model.Ingredient
 import app.cadans.model.Meal
 import app.cadans.model.Measurement
 import app.cadans.model.Metric
@@ -129,6 +130,36 @@ class AppCoreTest {
     }
 
     @Test
+    fun aPlannedMealOnlyCountsOnceItIsEaten() {
+        val banana = core.nutrition.search("banana").first()
+        val oats = core.nutrition.search("oats").first()
+        val tomorrow = Days.shift(today, 1)
+        val porridge = core.nutrition.saveRecipe(null, "Porridge", listOf(Ingredient(banana, 100.0), Ingredient(oats, 60.0)), 2.0, 400.0)
+        core.nutrition.log(core.nutrition.search("porridge").first(), 200.0, Meal.Breakfast, tomorrow)
+        core.nutrition.log(banana, 120.0, Meal.Snack, tomorrow)
+        assertTrue(core.nutrition.logs(tomorrow).isEmpty())
+        assertTrue(core.nutrition.summary(tomorrow)[Nutrient.Energy] > 100, "A coming day shows what the plan adds up to")
+
+        // Half a recipe needs half of its ingredients, and the same food is added up.
+        val list = core.nutrition.shoppingList().associate { it.food.code to it.grams }
+        assertEquals(mapOf(banana.code to 170.0, oats.code to 30.0), list)
+        core.nutrition.setBought(core.nutrition.shoppingList().first { it.food.code == banana.code }, true)
+        assertEquals(setOf(banana.code), core.nutrition.shoppingList().filter { it.bought }.map { it.food.code }.toSet())
+        assertTrue(oats.name in core.texts().shoppingText(core.nutrition.shoppingList()))
+        assertTrue(banana.name !in core.texts().shoppingText(core.nutrition.shoppingList()))
+        core.nutrition.log(banana, 100.0, Meal.Lunch, Days.shift(today, 3))
+        assertTrue(core.nutrition.shoppingList().none { it.bought }, "More is needed than was bought")
+
+        now.time += 86_400_000L
+        assertEquals(0, core.nutrition.summary(tomorrow).items)
+        assertTrue(core.nutrition.recent().isEmpty())
+        core.nutrition.markEaten(core.nutrition.planned(tomorrow).first().id)
+        assertEquals(1, core.nutrition.summary(tomorrow).items)
+        assertEquals("recipe:${porridge.id}", core.nutrition.logs(tomorrow).single().food.code)
+        assertEquals(1, core.nutrition.planned(tomorrow).size)
+    }
+
+    @Test
     fun aDayOfEatingAndDrinking() {
         val banana = core.nutrition.search("banana").first()
         val entry = core.nutrition.log(banana, 118.0, Meal.Breakfast, today)
@@ -140,7 +171,7 @@ class AppCoreTest {
         assertEquals(2, core.nutrition.logs(today).size)
         core.nutrition.saveMeal("Usual", today, Meal.Breakfast)
         core.nutrition.logMeal(core.nutrition.savedMeals().single(), Meal.Lunch, Days.shift(today, 1))
-        assertEquals(1, core.nutrition.logs(Days.shift(today, 1)).size)
+        assertEquals(1, core.nutrition.planned(Days.shift(today, 1)).size)
         assertEquals(banana.code, core.nutrition.recent().first().food.code)
         core.nutrition.addWater(250, today)
         core.nutrition.addWater(500, today)

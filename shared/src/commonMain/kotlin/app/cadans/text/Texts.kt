@@ -1,6 +1,7 @@
 package app.cadans.text
 
 import app.cadans.app.Reminder
+import app.cadans.app.ShoppingItem
 import app.cadans.coach.Amount
 import app.cadans.coach.Fact
 import app.cadans.coach.Insight
@@ -83,6 +84,11 @@ class Texts(language: String, private val now: Now) {
 
     fun kg(value: Double): String = "${number(value, 2)} kg"
     fun kcal(value: Double): String = "${number(value)} kcal"
+
+    /** The shopping list as plain text, to send to someone. */
+    fun shoppingText(items: List<ShoppingItem>): String =
+        items.filter { !it.bought }.joinToString("\n") { "- ${listOfNotNull(it.food.name, it.food.brand).joinToString(", ")}: ${number(it.grams)} g" }
+
     fun percent(value: Double): String = number(value) + if (language == "en" || language == "nl") "%" else " %"
 
     fun amount(nutrient: Nutrient, value: Double): String =

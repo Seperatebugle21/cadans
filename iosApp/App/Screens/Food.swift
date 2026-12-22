@@ -3,6 +3,7 @@ import SwiftUI
 
 private struct FoodDay {
     let logs: [FoodLog]
+    let planned: [FoodLog]
     let summary: DayNutrition
     let target: NutritionTarget
     let water: Int
@@ -31,6 +32,7 @@ struct FoodDayScreen: View {
     @State private var name = ""
 
     private var day: Day { chosen ?? app.core.today }
+    private var coming: Bool { day > app.core.today }
 
     var body: some View {
         let t = app.t
@@ -41,21 +43,22 @@ struct FoodDayScreen: View {
         } main: {
             if let data { ForEach(Meal.entries, id: \.self) { meal(meal: $0, data) } }
         } side: {
-            if let data {
+            if let data, !coming {
                 Block(title: t[.cardWater], symbol: "drop.fill", tint: Palette.recover) { WaterBlock(day: day, water: data.water, goal: Int(data.target.waterMl)) }
             }
         }
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
-                Button(t[.targets], systemImage: "target") { router.open(.targets) }
+                Button(t[.shoppingList], systemImage: "cart") { router.open(.shopping) }
                 Menu(t[.more], systemImage: "ellipsis") {
                     Button(t[.recipes], systemImage: "book") { router.open(.recipes) }
+                    Button(t[.targets], systemImage: "target") { router.open(.targets) }
                     Button(t[.allNutrients], systemImage: "list.bullet") { router.open(.nutrients(day)) }
                     Button(t[.theCopyFromYesterday], systemImage: "doc.on.doc") { app.core.nutrition.doCopyDay(from: day.shifted(-1), to: day, meal: nil) }
                 }
             }
         }
-        .reads($data, key: day) { FoodDay(logs: $0.nutrition.logs(day: day), summary: $0.nutrition.summary(day: day), target: $0.profiles.target(), water: Int($0.nutrition.water(day: day))) }
+        .reads($data, key: day) { FoodDay(logs: $0.nutrition.logs(day: day), planned: $0.nutrition.planned(day: day), summary: $0.nutrition.summary(day: day), target: $0.profiles.target(), water: Int($0.nutrition.water(day: day))) }
         .sheet(item: $sheet) { sheet in
             switch sheet {
             case let .add(meal): AddFood(day: day, meal: meal)
@@ -76,11 +79,11 @@ struct FoodDayScreen: View {
         return HStack {
             IconButton(symbol: "chevron.backward", label: t.relative(day: day.shifted(-1))) { chosen = day.shifted(-1) }
             Button(t.relative(day: day)) { sheet = .day }.font(.headline).buttonStyle(.borderless).frame(maxWidth: .infinity, minHeight: 44)
-            IconButton(symbol: "chevron.forward", label: t.relative(day: day.shifted(1)), tint: day == today ? Palette.rule : Palette.accent) {
+            IconButton(symbol: "chevron.forward", label: t.relative(day: day.shifted(1)), tint: day == app.core.nutrition.lastPlanDay ? Palette.rule : Palette.accent) {
                 let next = day.shifted(1)
                 chosen = next == today ? nil : next
             }
-            .disabled(day == today)
+            .disabled(day == app.core.nutrition.lastPlanDay)
         }
     }
 
@@ -88,6 +91,12 @@ struct FoodDayScreen: View {
         let t = app.t
         let parts: [(Nutrient, KotlinInt?)] = [(.protein, data.target.proteinG), (.carbs, data.target.carbsG), (.fat, data.target.fatG)]
         return VStack(alignment: .leading, spacing: 16) {
+            if coming {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(t[.planned]).font(.headline).foregroundStyle(Palette.fuel)
+                    Quiet(t[.plannedBody])
+                }
+            }
             EnergyLine(food: data.summary, target: data.target)
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .top, spacing: 16) { macros(parts, data) }
@@ -116,30 +125,44 @@ struct FoodDayScreen: View {
     private func meal(meal: Meal, _ data: FoodDay) -> some View {
         let t = app.t
         let logs = data.logs.filter { $0.meal == meal }
+        let planned = data.planned.filter { $0.meal == meal }
+        let energy = data.summary.byMeal[meal]?.doubleValue ?? 0
         HStack {
             Text(t.name(value: meal)).font(.headline).accessibilityAddTraits(.isHeader)
             Spacer()
-            if !logs.isEmpty { Text(t.kcal(value: data.summary.byMeal[meal]?.doubleValue ?? 0)).monospacedDigit() }
+            if energy > 0 { Text(t.kcal(value: energy)).monospacedDigit() }
             IconButton(symbol: "plus", label: "\(t[.addFood]): \(t.name(value: meal))") { sheet = .add(meal) }
         }
         .padding(.top, 10)
         .listRowSeparator(.hidden, edges: .bottom)
-        ForEach(logs, id: \.id) { log in
-            let amount = log.food.source == .quickadd ? nil : "\(t.number(value: log.grams, decimals: 0)) g"
-            Button { sheet = .edit(log) } label: {
-                Line(label: log.food.name, value: log.nutrients[.energy].map { t.kcal(value: $0) } ?? "–", note: [log.food.brand, amount].compactMap { $0 }.joined(separator: " · ").nonEmpty)
+        ForEach(logs, id: \.id) { row($0) }
+        ForEach(planned, id: \.id) { log in
+            if coming { row(log) } else {
+                HStack {
+                    row(log, state: t[.planned])
+                    IconButton(symbol: "checkmark", label: "\(t[.markEaten]): \(log.food.name)") { app.core.nutrition.markEaten(id: log.id) }
+                }
+                .listRowSeparator(.hidden)
             }
-            .buttonStyle(.plain)
-            .listRowSeparator(.hidden)
-            .swipeActions { Button(t[.delete_], systemImage: "trash", role: .destructive) { delete(log) } }
         }
-        if logs.count > 1 {
+        if (coming ? planned : logs).count > 1 {
             Button(t[.saveAsMeal]) {
                 name = t.name(value: meal)
                 naming = meal
             }
             .buttonStyle(.borderless).padding(.vertical, 10).listRowSeparator(.hidden)
         }
+    }
+
+    private func row(_ log: FoodLog, state: String? = nil) -> some View {
+        let t = app.t
+        let amount = log.food.source == .quickadd ? nil : "\(t.number(value: log.grams, decimals: 0)) g"
+        return Button { sheet = .edit(log) } label: {
+            Line(label: log.food.name, value: log.nutrients[.energy].map { t.kcal(value: $0) } ?? "–", note: [state, log.food.brand, amount].compactMap { $0 }.joined(separator: " · ").nonEmpty)
+        }
+        .buttonStyle(.plain)
+        .listRowSeparator(.hidden)
+        .swipeActions { Button(t[.delete_], systemImage: "trash", role: .destructive) { delete(log) } }
     }
 
     private func delete(_ log: FoodLog) {
@@ -181,10 +204,40 @@ private struct DaySheet: View {
         DatePicker(app.t[.dateLabel], selection: Binding { day.date } set: {
             onPick(Day.from($0))
             dismiss()
-        }, in: ...app.core.today.date, displayedComponents: .date)
+        }, in: ...app.core.nutrition.lastPlanDay.date, displayedComponents: .date)
             .datePickerStyle(.graphical)
             .padding()
             .presentationDetents([.medium, .large])
+    }
+}
+
+struct ShoppingScreen: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.dismiss) private var dismiss
+    @State private var list: [ShoppingItem]?
+
+    var body: some View {
+        let t = app.t
+        Page(title: t[.shoppingList]) {
+            if let list {
+                if list.isEmpty { EmptyNote(text: t[.shoppingEmpty], action: t[.tabFood]) { dismiss() } }
+                ForEach(list, id: \.food.code) { item in
+                    Button { app.core.nutrition.setBought(item: item, bought: !item.bought) } label: {
+                        HStack(spacing: 14) {
+                            Image(systemName: item.bought ? "checkmark.circle.fill" : "circle").font(.title3).foregroundStyle(item.bought ? Palette.accent : Palette.quiet).accessibilityHidden(true)
+                            Line(label: item.food.name, value: "\(t.number(value: item.grams, decimals: 0)) g", note: item.food.brand).strikethrough(item.bought)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(item.bought ? .isSelected : [])
+                }
+            }
+        }
+        .toolbar {
+            if let list, list.contains(where: { !$0.bought }) { ShareLink(item: t.shoppingText(items: list)) { Label(t[.share], systemImage: "square.and.arrow.up") } }
+        }
+        .reads($list) { $0.nutrition.shoppingList() }
     }
 }
 

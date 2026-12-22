@@ -110,7 +110,7 @@ extension Routine {
 }
 
 extension FoodLog {
-    func with(grams: Double) -> FoodLog { doCopy(id: id, day: day, meal: meal, food: food, grams: grams, loggedAtMs: loggedAtMs) }
+    func with(grams: Double) -> FoodLog { doCopy(id: id, day: day, meal: meal, food: food, grams: grams, loggedAtMs: loggedAtMs, planned: planned) }
 }
 
 extension NutritionTarget {

@@ -1,0 +1,71 @@
+# Architecture
+
+```mermaid
+flowchart TD
+    subgraph phone[On the phone]
+        ios[iOS app<br/>SwiftUI, widgets, live activity]
+        android[Android app<br/>Compose, widgets, workout notification]
+        core[Shared core in Kotlin<br/>rules, storage, texts, sync]
+        user[(User data<br/>SQLite)]
+        food[(Food and exercises<br/>read-only SQLite)]
+    end
+    cloud[(Supabase<br/>encrypted items only)]
+    ios --> core
+    android --> core
+    core --> user
+    core --> food
+    core <-->|optional, encrypted| cloud
+```
+
+## Parts
+
+| Folder | What it is |
+| --- | --- |
+| `shared/` | The core. Everything that decides or calculates something, and every text. |
+| `androidApp/` | Android interface, Health Connect, widgets (Glance), workout service |
+| `iosApp/` | iOS interface, Apple Health, widgets, live activity. `project.yml` describes the Xcode project. |
+| `backend/` | Database migration, access rules, their tests and a local server in Docker |
+| `data/`, `tools/` | Food and exercise data as text, and the scripts that build the databases |
+| `i18n/strings.psv` | All interface texts in English, Dutch, French and German |
+
+## Rules that keep it maintainable
+
+1. **The core decides, the apps show.** A screen never calculates a target or a record. If both platforms need it, it goes in `shared/`.
+2. **Everything works offline.** Screens only read and write the local database. Sync is a separate process.
+3. **Unknown is not zero.** Missing nutrients, sleep stages and measurements stay empty all the way to the screen.
+4. **The coach proposes, the user decides.** Only `CoachBook.approve` can carry out a proposal.
+5. **Texts only in `strings.psv`.** The build fails when a language is missing or a placeholder differs.
+
+## The core
+
+`AppCore` is the single entrance. It hands out one "book" per subject:
+
+| Book | Responsible for |
+| --- | --- |
+| `training` | Exercises, routines, workouts, records, plans |
+| `nutrition` | Food search, meals, recipes, water |
+| `health` | Measurements, sleep, check-in, activities, recovery |
+| `profiles` | Profile, targets, permissions, arrangement of the first screen |
+| `coach` | Insights, proposals, notes |
+| `reminders`, `trash`, `backup`, `account` | What their names say; `account` only exists when a server is configured |
+
+Calculations are pure functions without storage (`Recovery`, `Targets`, `Progression`, `PlanGenerator`, `Coach`), which makes them easy to test.
+
+## Data flow
+
+Every change goes to `RecordStore`, which raises a counter. A visible screen follows that counter and reads again on a background thread. There is no second copy of the data in memory to keep up to date.
+
+## iOS and Kotlin
+
+Kotlin reaches Swift through an Objective-C framework, `CadansCore`. `shared/src/iosMain/.../SwiftNames.kt` and `iosApp/App/Core/Bridge.swift` hold the few additions that make it pleasant to use. Widgets do not contain the core: the app writes a small file with ready-made texts for them.
+
+## Decisions
+
+| Decision | Alternative | Why |
+| --- | --- | --- |
+| Documents in one table | A table per type | Sync, trash, history, backup and export work for every type without extra code |
+| Last change wins, the loser is kept | Asking the user, or merging fields | Conflicts are rare for one person with a few devices, and nothing is lost |
+| End-to-end encryption | Readable data on the server | Health data. The price: no web version that reads data without the code, and no recovery without the code. |
+| Bundled food database | Online search | Works offline, no rate limits, no one sees what you look up. The price: 107,590 products, updated with the app. |
+| Metric units only | Also pounds and miles | The first audience is Belgium and its neighbours |
+| No dependency injection framework | Koin, Hilt | One object with a handful of parts does not need one |

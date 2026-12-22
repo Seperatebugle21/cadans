@@ -108,12 +108,32 @@ fun AccountContent(signInOnly: Boolean = false) {
             AccountStep.ConfirmEmail -> {
                 Text(t[T.ConfirmEmailTitle], style = MaterialTheme.typography.headlineSmall)
                 Quiet(t.with(T.ConfirmEmailBody, email))
-                Button({ step = null }) { Text(t[T.SignIn]) }
+                var code by remember { mutableStateOf("") }
+                MailCode(code) { code = it }
+                Button({ run { account.confirmEmail(email, code) } }, Modifier.heightIn(min = 48.dp), enabled = !busy && code.isNotBlank()) { Text(t[T.Confirm]) }
+                Flush({ run { account.sendConfirmationAgain(email) } }, enabled = !busy) { Text(t[T.SendAgain]) }
+                Flush({ step = null }, enabled = !busy) { Text(t[T.Cancel]) }
+            }
+            AccountStep.NewPassword -> {
+                Text(t[T.NewPassword], style = MaterialTheme.typography.headlineSmall)
+                Quiet(t.with(T.ResetSent, email))
+                var code by remember { mutableStateOf("") }
+                val field = remember { TextFieldState() }
+                val password = field.text.toString()
+                MailCode(code) { code = it }
+                PasswordField(t[T.NewPassword], field)
+                Button({ run { account.choosePassword(email, code, password) } }, Modifier.heightIn(min = 48.dp), enabled = !busy && code.isNotBlank() && password.isNotEmpty()) { Text(t[T.Save]) }
+                Flush({ step = null }, enabled = !busy) { Text(t[T.Cancel]) }
             }
             else -> if (account.signedIn) SignedIn(account, busy, ::run) else SignIn(account, signInOnly, busy, email, { email = it }, ::run)
         }
     }
 }
+
+@Composable
+private fun MailCode(code: String, onChange: (String) -> Unit) = OutlinedTextField(
+    code, onChange, Modifier.fillMaxWidth(), label = { Text(LocalTexts.current[T.EmailCode]) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+)
 
 @Composable
 private fun Code(code: String) {
@@ -138,7 +158,6 @@ private fun SignIn(account: AccountBook, signInOnly: Boolean, busy: Boolean, ema
     val t = LocalTexts.current
     val field = remember { TextFieldState() }
     val password = field.text.toString()
-    var sent by remember { mutableStateOf(false) }
     val allowed = signInOnly || account.oldEnough(LocalConfiguration.current.locales[0].country)
     if (!allowed) return Quiet(t[T.TooYoungForAccount])
     val filled = '@' in email && password.isNotEmpty() && !busy
@@ -149,8 +168,7 @@ private fun SignIn(account: AccountBook, signInOnly: Boolean, busy: Boolean, ema
         Button({ run { account.signIn(email, password) } }, Modifier.heightIn(min = 48.dp), enabled = filled) { Text(t[T.SignIn]) }
         if (!signInOnly) OutlinedButton({ run { account.signUp(email, password) } }, Modifier.heightIn(min = 48.dp), enabled = filled) { Text(t[T.SignUp]) }
     }
-    Flush({ run { account.requestPasswordReset(email); sent = true; null } }, enabled = '@' in email && !busy) { Text(t[T.ForgotPassword]) }
-    if (sent) Quiet(t[T.ResetSent])
+    Flush({ run { account.requestPasswordReset(email) } }, enabled = '@' in email && !busy) { Text(t[T.ForgotPassword]) }
 }
 
 @Composable

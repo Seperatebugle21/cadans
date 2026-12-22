@@ -35,7 +35,7 @@ abstract class EveryScreen : AppTest() {
             Route.Today, Route.Training, Route.Food(), Route.Health, Route.Arrange, Route.Coach, Route.ActiveWorkout,
             Route.WorkoutDetail(core.training.history().first().id, true), Route.RoutineEditor(core.training.routines().first().id), Route.RoutineEditor(),
             Route.Plan, Route.Exercises, Route.ExerciseDetail(core.training.history().first().exercises.first().exerciseId), Route.Muscles,
-            Route.AddFood(day, Meal.Lunch.name), Route.Nutrients(day), Route.Targets, Route.Recipes, Route.RecipeEditor(recipe), Route.RecipeEditor(),
+            Route.AddFood(day, Meal.Lunch.name), Route.Nutrients(day), Route.Targets, Route.Recipes, Route.Shopping, Route.Food(core.nutrition.lastPlanDay.toString()), Route.RecipeEditor(recipe), Route.RecipeEditor(),
             Route.Recovery, Route.Sleep, Route.MetricDetail(Metric.Weight.name), Route.MetricDetail(Metric.Waist.name), Route.Activities, Route.CheckIn(day), Route.Links,
             Route.Settings, Route.ProfileSettings, Route.Permissions, Route.Reminders, Route.HealthData, Route.Backup, Route.Trash, Route.Account, Route.About,
         )

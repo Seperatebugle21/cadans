@@ -20,6 +20,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
@@ -31,7 +32,10 @@ data class CloudConfig(val url: String, val publicKey: String) {
     }
 }
 
-enum class CloudProblem { Offline, WrongCredentials, EmailNotConfirmed, EmailTaken, WeakPassword, SignedOut, TooManyRequests, StorageFull, Server }
+enum class CloudProblem { Offline, WrongCredentials, WrongCode, EmailNotConfirmed, EmailTaken, WeakPassword, SignedOut, TooManyRequests, StorageFull, Server }
+
+/** What a code from an e-mail is for. */
+enum class CodePurpose(internal val type: String) { ConfirmEmail("signup"), NewPassword("recovery") }
 
 class CloudException(val problem: CloudProblem, detail: String = "") : Exception("$problem $detail".trim())
 
@@ -75,10 +79,12 @@ class Cloud(private val config: CloudConfig, engine: HttpClientEngine, private v
     var session: Session? = secrets.read(SESSION)?.let { runCatching { json.decodeFromString<Session>(it) }.getOrNull() }
         private set
 
-    /** Returns false when the address still has to be confirmed by e-mail. */
+    /** Returns false when the address still has to be confirmed by e-mail, which is written in [language]. */
     @Throws(Exception::class)
-    suspend fun signUp(email: String, password: String): Boolean {
-        val response = send(HttpMethod.Post, "auth/v1/signup", mapOf("email" to email.trim(), "password" to password))
+    suspend fun signUp(email: String, password: String, language: String): Boolean {
+        val about = JsonObject(mapOf("language" to JsonPrimitive(language)))
+        val request = JsonObject(mapOf("email" to JsonPrimitive(email.trim()), "password" to JsonPrimitive(password), "data" to about))
+        val response = send(HttpMethod.Post, "auth/v1/signup", request)
         val body = json.parseToJsonElement(response.bodyAsText()).jsonObject
         if ("access_token" !in body) return false
         keep(json.decodeFromJsonElement(Session.serializer(), body))
@@ -97,6 +103,26 @@ class Cloud(private val config: CloudConfig, engine: HttpClientEngine, private v
     @Throws(Exception::class)
     suspend fun requestPasswordReset(email: String) {
         send(HttpMethod.Post, "auth/v1/recover", mapOf("email" to email.trim()))
+    }
+
+    @Throws(Exception::class)
+    suspend fun sendConfirmationAgain(email: String) {
+        send(HttpMethod.Post, "auth/v1/resend", mapOf("type" to "signup", "email" to email.trim()))
+    }
+
+    /** Signs in with a code from an e-mail. A code works once. */
+    @Throws(Exception::class)
+    suspend fun signInWithCode(email: String, code: String, purpose: CodePurpose) =
+        keep(send(HttpMethod.Post, "auth/v1/verify", mapOf("type" to purpose.type, "email" to email.trim(), "token" to code)).body())
+
+    @Throws(Exception::class)
+    suspend fun changePassword(password: String) {
+        try {
+            authorized(HttpMethod.Put, "auth/v1/user", JsonObject(mapOf("password" to JsonPrimitive(password))))
+        } catch (e: CloudException) {
+            // The old password was typed again, so it already is what the user wants.
+            if (!e.message.orEmpty().contains("same_password")) throw e
+        }
     }
 
     /** [everywhere] also ends the sessions on all other devices. The local session always ends. */
@@ -189,7 +215,7 @@ class Cloud(private val config: CloudConfig, engine: HttpClientEngine, private v
             is KeyEnvelope -> setBody(payload)
             is RegisterDevice -> setBody(payload)
             is JsonObject -> setBody(payload)
-            is Map<*, *> -> setBody(JsonObject(payload.entries.associate { (k, v) -> k.toString() to kotlinx.serialization.json.JsonPrimitive(v.toString()) }))
+            is Map<*, *> -> setBody(JsonObject(payload.entries.associate { (k, v) -> k.toString() to JsonPrimitive(v.toString()) }))
             else -> error("Unsupported payload ${payload::class}")
         }
     }
@@ -201,6 +227,7 @@ class Cloud(private val config: CloudConfig, engine: HttpClientEngine, private v
         val problem = when {
             code == "email_not_confirmed" -> CloudProblem.EmailNotConfirmed
             code in setOf("user_already_exists", "email_exists") -> CloudProblem.EmailTaken
+            code == "otp_expired" -> CloudProblem.WrongCode
             code == "weak_password" -> CloudProblem.WeakPassword
             code == "CDN01" -> CloudProblem.StorageFull
             code in setOf("invalid_credentials", "invalid_grant", "refresh_token_not_found", "refresh_token_already_used") -> CloudProblem.WrongCredentials

@@ -35,7 +35,7 @@ private struct AccountSteps: View {
     @State private var email = ""
     @State private var password = ""
     @State private var code = ""
-    @State private var sent = false
+    @State private var mail = ""
 
     var body: some View {
         let t = app.t
@@ -97,10 +97,30 @@ private struct AccountSteps: View {
                 Text(t[.confirmEmailTitle]).font(.headline)
                 Text(t.with(key: .confirmEmailBody, first: email))
             }
-            Button(t[.signIn]) { step = nil }
+            Section {
+                mailCode
+                Button(t[.confirm]) { start { try await account.confirmEmail(email: email, code: mail) } }.disabled(mail.isEmpty)
+                Button(t[.sendAgain]) { start { try await account.sendConfirmationAgain(email: email) } }
+                Button(t[.cancel]) { step = nil }
+            }
+        case is AccountStepNewPassword:
+            Section {
+                Text(t[.theNewPassword]).font(.headline)
+                Text(t.with(key: .resetSent, first: email))
+            }
+            Section {
+                mailCode
+                PasswordField(label: t[.theNewPassword], text: $password)
+                Button(t[.save]) { start { try await account.choosePassword(email: email, code: mail, password: password) } }.disabled(mail.isEmpty || password.isEmpty)
+                Button(t[.cancel]) { step = nil }
+            }
         default:
             if account.signedIn { SignedIn(account: account, start: start) } else { signIn }
         }
+    }
+
+    private var mailCode: some View {
+        TextField(app.t[.emailCode], text: $mail).textContentType(.oneTimeCode).keyboardType(.numberPad)
     }
 
     private func explain(_ title: T, _ text: T) -> some View {
@@ -126,13 +146,11 @@ private struct AccountSteps: View {
             Section {
                 Button(t[.forgotPassword]) {
                     start {
-                        try await account.requestPasswordReset(email: email.trimmed)
-                        sent = true
-                        return nil
+                        password = ""
+                        return try await account.requestPasswordReset(email: email.trimmed)
                     }
                 }
                 .disabled(!email.contains("@"))
-                if sent { Quiet(t[.resetSent]) }
             }
         }
     }

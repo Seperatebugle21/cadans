@@ -43,7 +43,7 @@ import kotlin.time.Instant
  * One name for all the `of` functions of [Texts]. Kotlin tells them apart by type, but in Swift
  * they would be called `of(value:)`, `of(value_:)`, `of(value__:)` and so on.
  */
-fun Texts.name(value: Enum<*>): String = when (value) {
+fun Texts.name(value: Any): String = when (value) {
     is GoalType -> of(value)
     is Experience -> of(value)
     is EnergySex -> of(value)

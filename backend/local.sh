@@ -12,7 +12,7 @@ case "${1:-}" in
     # The service roles exist in the image without the password from the compose file.
     docker compose exec -T -e PGPASSWORD=local-test-only db psql -h localhost -U supabase_admin -d postgres -q \
       -c "alter role authenticator password 'local-test-only'" -c "alter role supabase_auth_admin password 'local-test-only'"
-    docker compose up -d auth
+    docker compose up -d auth mail
     for _ in $(seq 60); do
       [ "$(sql -At -c "select to_regclass('auth.users') is not null and to_regclass('auth.flow_state') is not null")" = t ] && break
       sleep 1

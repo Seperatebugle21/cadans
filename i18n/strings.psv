@@ -339,6 +339,12 @@ CookedWeight | Weight after cooking | Gewicht na het koken | Poids après cuisso
 RecipesEmpty | Save a dish once and log it by the portion. | Bewaar een gerecht één keer en noteer het per portie. | Enregistre un plat une fois et note-le par portion. | Speichere ein Gericht einmal und trage es portionsweise ein.
 SavedMeals | Saved meals | Bewaarde maaltijden | Repas enregistrés | Gespeicherte Mahlzeiten
 SaveAsMeal | Save as a meal | Bewaren als maaltijd | Enregistrer comme repas | Als Mahlzeit speichern
+Planned | Planned | Gepland | Prévu | Geplant
+PlannedBody | A plan does not count until you mark it as eaten that day. | Een planning telt pas mee als je die dag aanduidt dat je het gegeten hebt. | Un repas prévu ne compte que si tu le marques comme mangé ce jour-là. | Geplantes zählt erst, wenn du es an dem Tag als gegessen markierst.
+MarkEaten | Mark as eaten | Als gegeten aanduiden | Marquer comme mangé | Als gegessen markieren
+ShoppingList | Shopping list | Boodschappenlijst | Liste de courses | Einkaufsliste
+ShoppingEmpty | Go to a coming day and add what you want to eat. What you need then appears here. | Ga naar een komende dag en voeg toe wat je wilt eten. Wat je nodig hebt, verschijnt dan hier. | Va à un jour à venir et ajoute ce que tu veux manger. Ce qu’il te faut apparaît alors ici. | Gehe zu einem kommenden Tag und füge hinzu, was du essen möchtest. Was du brauchst, erscheint dann hier.
+Share | Share | Delen | Partager | Teilen
 CopyFromYesterday | Copy from yesterday | Kopiëren van gisteren | Copier d’hier | Von gestern kopieren
 Remaining | {0} left | nog {0} | reste {0} | noch {0}
 OverBy | {0} over | {0} erboven | {0} au-dessus | {0} darüber
@@ -640,9 +646,13 @@ ShowPassword | Show password | Wachtwoord tonen | Afficher le mot de passe | Pas
 SignIn | Sign in | Inloggen | Se connecter | Anmelden
 SignUp | Create account | Account maken | Créer un compte | Konto erstellen
 ForgotPassword | Forgot password? | Wachtwoord vergeten? | Mot de passe oublié ? | Passwort vergessen?
-ResetSent | If this address has an account, an e-mail is on its way. | Als dit adres een account heeft, is er een e-mail onderweg. | Si cette adresse a un compte, un e-mail est en route. | Falls es zu dieser Adresse ein Konto gibt, ist eine E-Mail unterwegs.
+ResetSent | If {0} has an account, an e-mail with a code is on its way. | Als {0} een account heeft, is er een e-mail met een code onderweg. | Si {0} a un compte, un e-mail avec un code est en route. | Falls es zu {0} ein Konto gibt, ist eine E-Mail mit einem Code unterwegs.
+NewPassword | New password | Nieuw wachtwoord | Nouveau mot de passe | Neues Passwort
+EmailCode | Code from the e-mail | Code uit de e-mail | Code reçu par e-mail | Code aus der E-Mail
+Confirm | Confirm | Bevestigen | Confirmer | Bestätigen
+SendAgain | Send again | Opnieuw versturen | Renvoyer | Erneut senden
 ConfirmEmailTitle | Confirm your e-mail | Bevestig je e-mail | Confirme ton e-mail | Bestätige deine E-Mail
-ConfirmEmailBody | Open the link we sent to {0}, then sign in here. | Open de link die we naar {0} stuurden en log dan hier in. | Ouvre le lien envoyé à {0}, puis connecte-toi ici. | Öffne den Link, den wir an {0} geschickt haben, und melde dich dann hier an.
+ConfirmEmailBody | Enter the code we sent to {0}. No e-mail? You may already have an account: try signing in. | Vul de code in die we naar {0} stuurden. Geen e-mail? Misschien heb je al een account: probeer in te loggen. | Saisis le code envoyé à {0}. Pas d’e-mail ? Tu as peut-être déjà un compte : essaie de te connecter. | Gib den Code ein, den wir an {0} geschickt haben. Keine E-Mail? Vielleicht hast du schon ein Konto: Versuche dich anzumelden.
 RecoveryCodeTitle | Save your recovery code | Bewaar je herstelcode | Garde ton code de récupération | Bewahre deinen Wiederherstellungscode auf
 RecoveryCodeBody | Your data is encrypted with a key that only you have. On a new device you need this code. If you lose it and all your devices, the synced data is lost for good. | Je gegevens zijn versleuteld met een sleutel die enkel jij hebt. Op een nieuw toestel heb je deze code nodig. Raak je de code en al je toestellen kwijt, dan zijn de gesynchroniseerde gegevens voorgoed weg. | Tes données sont chiffrées avec une clé que toi seul possèdes. Sur un nouvel appareil, il te faut ce code. Si tu le perds avec tous tes appareils, les données synchronisées sont perdues. | Deine Daten sind mit einem Schlüssel verschlüsselt, den nur du hast. Auf einem neuen Gerät brauchst du diesen Code. Verlierst du ihn und alle Geräte, sind die synchronisierten Daten endgültig weg.
 CopyCode | Copy code | Code kopiëren | Copier le code | Code kopieren
@@ -670,6 +680,7 @@ DeleteAccount | Delete account | Account verwijderen | Supprimer le compte | Kon
 DeleteAccountBody | This removes your account and all synced data from the server at once. The data on this device stays. | Dit verwijdert je account en alle gesynchroniseerde gegevens meteen van de server. De gegevens op dit toestel blijven staan. | Ton compte et toutes les données synchronisées sont supprimés immédiatement du serveur. Les données de cet appareil restent. | Dein Konto und alle synchronisierten Daten werden sofort vom Server gelöscht. Die Daten auf diesem Gerät bleiben.
 Cloud_Offline | No connection. Your changes are safe on this device. | Geen verbinding. Je wijzigingen staan veilig op dit toestel. | Pas de connexion. Tes modifications sont en sécurité sur cet appareil. | Keine Verbindung. Deine Änderungen sind sicher auf diesem Gerät.
 Cloud_WrongCredentials | E-mail or password is not correct | E-mail of wachtwoord klopt niet | E-mail ou mot de passe incorrect | E-Mail oder Passwort ist falsch
+Cloud_WrongCode | This code is not correct or has expired | Deze code klopt niet of is verlopen | Ce code est incorrect ou a expiré | Dieser Code ist falsch oder abgelaufen
 Cloud_EmailNotConfirmed | Confirm your e-mail address first | Bevestig eerst je e-mailadres | Confirme d’abord ton adresse e-mail | Bestätige zuerst deine E-Mail-Adresse
 Cloud_EmailTaken | This address already has an account. Sign in instead. | Dit adres heeft al een account. Log in. | Cette adresse a déjà un compte. Connecte-toi. | Zu dieser Adresse gibt es schon ein Konto. Melde dich an.
 Cloud_WeakPassword | Choose a longer password, at least 10 characters | Kies een langer wachtwoord, minstens 10 tekens | Choisis un mot de passe plus long, au moins 10 caractères | Wähle ein längeres Passwort mit mindestens 10 Zeichen

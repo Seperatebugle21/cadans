@@ -5,7 +5,7 @@ import SwiftUI
 enum Route: Hashable {
     case settings, profile, permissions, reminders, healthData, account, backup, trash, about, arrange
     case plan, routine(String?), workout(String, justFinished: Bool), exercises, exercise(String), muscles
-    case recipes, recipe(String?), targets, nutrients(Day)
+    case recipes, shopping, recipe(String?), targets, nutrients(Day)
     case recovery, sleep, metric(Metric), activities, links, checkIn(Day), coach
 }
 
@@ -53,6 +53,7 @@ struct Destination: View {
         case let .exercise(id): ExerciseScreen(id: id)
         case .muscles: MusclesScreen()
         case .recipes: RecipesScreen()
+        case .shopping: ShoppingScreen()
         case let .recipe(id): RecipeEditor(id: id)
         case .targets: TargetsScreen()
         case let .nutrients(day): NutrientsScreen(day: day)

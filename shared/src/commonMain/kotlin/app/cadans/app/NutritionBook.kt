@@ -2,6 +2,7 @@ package app.cadans.app
 
 import app.cadans.catalog.Catalog
 import app.cadans.coach.IntakeWeek
+import app.cadans.model.Bought
 import app.cadans.model.Food
 import app.cadans.model.FoodLog
 import app.cadans.model.FoodSource
@@ -21,6 +22,9 @@ import kotlinx.datetime.LocalDate
 
 data class DayValue(val day: LocalDate, val value: Double)
 
+/** Something to buy for the planned meals, added up over all of them. */
+data class ShoppingItem(val food: Food, val grams: Double, val bought: Boolean)
+
 class NutritionBook internal constructor(private val store: RecordStore, private val shelves: Shelves, private val catalog: Catalog) {
     private val now get() = store.now
 
@@ -32,15 +36,31 @@ class NutritionBook internal constructor(private val store: RecordStore, private
         else -> Meal.Snack
     }
 
-    fun logs(day: LocalDate): List<FoodLog> = store.between(shelves.foodLogs, day, day).sortedBy { it.loggedAtMs }
+    private fun eaten(from: LocalDate, to: LocalDate) = store.between(shelves.foodLogs, from, to).filter { !it.planned }
 
-    fun summary(day: LocalDate): DayNutrition = NutritionMath.summarize(logs(day))
+    /** What was eaten. Planned food is left out, also when its day has passed. */
+    fun logs(day: LocalDate): List<FoodLog> = eaten(day, day).sortedBy { it.loggedAtMs }
+
+    fun planned(day: LocalDate): List<FoodLog> = store.between(shelves.foodLogs, day, day).filter { it.planned }.sortedBy { it.loggedAtMs }
+
+    val lastPlanDay: LocalDate get() = Days.shift(now.today(), PLAN_DAYS)
+
+    /** What a day is about: the plan for a coming day, and otherwise what was eaten. */
+    private fun entries(day: LocalDate) = if (day > now.today()) planned(day) else logs(day)
+
+    fun summary(day: LocalDate): DayNutrition = NutritionMath.summarize(entries(day))
 
     fun log(food: Food, grams: Double, meal: Meal, day: LocalDate): FoodLog {
         require(grams > 0) { "A portion needs a weight" }
-        val entry = FoodLog(store.newId(), day, meal, food, grams, now.ms())
+        val entry = FoodLog(store.newId(), day, meal, food, grams, now.ms(), day > now.today())
         store.save(shelves.foodLogs, entry)
         return entry
+    }
+
+    /** Turns a planned food into an eaten one. */
+    fun markEaten(id: String) {
+        val entry = store.get(shelves.foodLogs, id) ?: return
+        store.save(shelves.foodLogs, entry.copy(planned = false, loggedAtMs = now.ms()))
     }
 
     fun update(entry: FoodLog) = store.save(shelves.foodLogs, entry)
@@ -51,7 +71,7 @@ class NutritionBook internal constructor(private val store: RecordStore, private
 
     fun copyDay(from: LocalDate, to: LocalDate, meal: Meal?) {
         val time = now.ms()
-        store.saveAll(shelves.foodLogs, logs(from).filter { meal == null || it.meal == meal }.map { it.copy(id = store.newId(), day = to, loggedAtMs = time) })
+        store.saveAll(shelves.foodLogs, entries(from).filter { meal == null || it.meal == meal }.map { it.copy(id = store.newId(), day = to, loggedAtMs = time, planned = to > now.today()) })
     }
 
     /** Own foods and recipes first, because the user made them on purpose. */
@@ -66,7 +86,7 @@ class NutritionBook internal constructor(private val store: RecordStore, private
 
     /** Foods from the last 60 days, most used first, each with the portion used last. */
     fun recent(max: Int = 25): List<FoodLog> =
-        store.between(shelves.foodLogs, Days.shift(now.today(), -60), now.today())
+        eaten(Days.shift(now.today(), -60), now.today())
             .groupBy { it.food.code }.values
             .sortedWith(compareByDescending<List<FoodLog>> { it.size }.thenByDescending { entries -> entries.maxOf { it.loggedAtMs } })
             .take(max).map { entries -> entries.sortedBy { it.loggedAtMs }.last() }
@@ -94,17 +114,45 @@ class NutritionBook internal constructor(private val store: RecordStore, private
     fun savedMeals(): List<SavedMeal> = store.all(shelves.savedMeals).sortedBy { it.name.lowercase() }
 
     fun saveMeal(name: String, day: LocalDate, meal: Meal): SavedMeal? {
-        val items = logs(day).filter { it.meal == meal }.map { Ingredient(it.food, it.grams) }
+        val items = entries(day).filter { it.meal == meal }.map { Ingredient(it.food, it.grams) }
         if (items.isEmpty() || name.isBlank()) return null
         return SavedMeal(store.newId(), name.trim(), items).also { store.save(shelves.savedMeals, it) }
     }
 
     fun logMeal(saved: SavedMeal, meal: Meal, day: LocalDate) {
         val time = now.ms()
-        store.saveAll(shelves.foodLogs, saved.items.map { FoodLog(store.newId(), day, meal, it.food, it.grams, time) })
+        store.saveAll(shelves.foodLogs, saved.items.map { FoodLog(store.newId(), day, meal, it.food, it.grams, time, day > now.today()) })
     }
 
     fun deleteMeal(id: String) = store.delete(shelves.savedMeals, id)
+
+    // Shopping
+
+    /** Everything needed for the planned meals from today on. Recipes are split into their ingredients. */
+    fun shoppingList(): List<ShoppingItem> {
+        val bought = store.get(shelves.bought, Shelves.ONLY)?.grams.orEmpty()
+        val recipes = recipes().associateBy { "recipe:${it.id}" }
+        return store.between(shelves.foodLogs, now.today(), lastPlanDay)
+            .filter { it.planned && it.food.source != FoodSource.QuickAdd }
+            .flatMap { log ->
+                val recipe = recipes[log.food.code] ?: return@flatMap listOf(Ingredient(log.food, log.grams))
+                val part = log.grams / (recipe.cookedGrams ?: recipe.ingredients.sumOf { it.grams })
+                recipe.ingredients.map { it.copy(grams = it.grams * part) }
+            }
+            .groupBy { it.food.code }.values
+            .map { same ->
+                val grams = same.sumOf { it.grams }
+                // Planning more of something puts it back on the list.
+                ShoppingItem(same.first().food, grams, (bought[same.first().food.code] ?: 0.0) >= grams - 0.5)
+            }
+            .sortedBy { it.food.name.lowercase() }
+    }
+
+    fun setBought(item: ShoppingItem, bought: Boolean) {
+        // Only what is still on the list is kept, so old ticks do not pile up.
+        val ticked = shoppingList().filter { it.bought && it.food.code != item.food.code }.associate { it.food.code to it.grams }
+        store.save(shelves.bought, Bought(if (bought) ticked + (item.food.code to item.grams) else ticked))
+    }
 
     // Water
 
@@ -123,15 +171,19 @@ class NutritionBook internal constructor(private val store: RecordStore, private
 
     /** Only days with something logged. A day without entries is unknown, not zero. */
     fun trend(nutrient: Nutrient, from: LocalDate, to: LocalDate): List<DayValue> =
-        store.between(shelves.foodLogs, from, to).groupBy { it.day }.entries.sortedBy { it.key }
+        eaten(from, to).groupBy { it.day }.entries.sortedBy { it.key }
             .mapNotNull { (day, items) -> NutritionMath.summarize(items).totals[nutrient]?.let { DayValue(day, it.amount) } }
 
     internal fun lastWeek(): IntakeWeek? {
         val today = now.today()
         // Today is still going on, so it would pull every average down.
-        val days = store.between(shelves.foodLogs, Days.shift(today, -7), Days.shift(today, -1)).groupBy { it.day }.values.map(NutritionMath::summarize)
+        val days = eaten(Days.shift(today, -7), Days.shift(today, -1)).groupBy { it.day }.values.map(NutritionMath::summarize)
         if (days.isEmpty()) return null
         val fiber = days.mapNotNull { d -> d.totals[Nutrient.Fiber]?.takeIf { it.knownFor * 2 >= it.items }?.amount }
         return IntakeWeek(days.size, days.map { it[Nutrient.Energy] }.average(), days.map { it[Nutrient.Protein] }.average(), if (fiber.size * 2 >= days.size) fiber.average() else null)
+    }
+
+    companion object {
+        const val PLAN_DAYS = 14
     }
 }

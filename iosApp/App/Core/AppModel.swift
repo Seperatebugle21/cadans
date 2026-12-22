@@ -108,9 +108,13 @@ final class AppModel {
         )
     }
 
-    nonisolated private static func dataFolder() -> URL {
-        let folder = URL.applicationSupportDirectory.appending(path: "Data", directoryHint: .isDirectory)
+    /// Health data may not end up in iCloud, so the folder is left out of the backups of the phone.
+    nonisolated static func dataFolder() -> URL {
+        var folder = URL.applicationSupportDirectory.appending(path: "Data", directoryHint: .isDirectory)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try? folder.setResourceValues(values)
         return folder
     }
 

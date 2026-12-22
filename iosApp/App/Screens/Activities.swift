@@ -79,13 +79,9 @@ private struct ActivitySheet: View {
         SheetFrame(title: t[.addActivity], action: t[.save], enabled: length != nil && farOk, onAction: save) {
             Form {
                 Section { Choices(items: types, isOn: { $0 == type }, name: { t.name(value: $0) }) { type = $0 } }
-                Section {
-                    NumberField(label: t[.duration], text: $minutes, unit: "min", whole: true, problem: minutes.isEmpty || length != nil ? nil : t[.checkNumber])
-                    NumberField(label: "\(t[.distance]) (\(t[.optional]))", text: $distance, unit: "km", problem: farOk ? nil : t[.checkNumber])
-                    DatePicker(t[.startTime], selection: $start, in: ...Date(ms: app.core.nowMs))
-                }
+                numbers
                 Section(t[.howHard]) { EffortSlider(value: $effort) }
-                TextField("\(t[.noteLabel]) (\(t[.optional]))", text: $note, axis: .vertical)
+                TextField(optional(.noteLabel), text: $note, axis: .vertical)
             }
             .scrollDismissesKeyboard(.interactively)
         }
@@ -95,6 +91,20 @@ private struct ActivitySheet: View {
             types = favourites + ActivityType.entries.filter { !favourites.contains($0) }
             type = favourites.first { $0 != .gym } ?? .running
             start = Date(ms: app.core.nowMs)
+        }
+    }
+
+    private func optional(_ label: T) -> String { "\(app.t[label]) (\(app.t[.optional]))" }
+
+    private var numbers: some View {
+        let t = app.t
+        let wrong: String? = t[.checkNumber]
+        let timeOk = minutes.isEmpty || length != nil
+        let latest = Date(ms: app.core.nowMs)
+        return Section {
+            NumberField(label: t[.duration], text: $minutes, unit: "min", whole: true, problem: timeOk ? nil : wrong)
+            NumberField(label: optional(.distance), text: $distance, unit: "km", problem: farOk ? nil : wrong)
+            DatePicker(t[.startTime], selection: $start, in: ...latest)
         }
     }
 

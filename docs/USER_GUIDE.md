@@ -1,0 +1,52 @@
+# User guide
+
+## Starting
+
+The app asks for your date of birth, your goals and how you like to train. It then makes a first training plan and arranges the Today screen. You can change every answer later under *Settings, Profile and goals*. You do not need an account.
+
+## Today
+
+The most important thing of the moment is at the top. The app moves cards by itself, for instance your running workout to the top. Prefer your own order? Use *Arrange cards*.
+
+The strokes show how long you moved each day of this week.
+
+## Training
+
+- **Start** with the next routine, or with an empty workout.
+- **Fill in** weight and repetitions and tick the set. The rest timer starts by itself and also shows on your lock screen.
+- **Tap the set number** to make it a warm-up, drop set or set to failure, or to note how many repetitions you had left.
+- **The menu of an exercise** lets you swap it, add warm-up sets or remove it.
+- **Supersets**: link two exercises in the routine. The timer waits until you have done both.
+- When you finish, you see your records. The history is on the Training screen.
+
+## Food
+
+- Tap the plus next to a meal to search, scan a barcode, pick a recent food, a recipe or a saved meal, or enter only the numbers.
+- Tap a logged food to change the amount or remove it.
+- *All nutrients* shows vitamins and minerals. "Known for 3 of 5" means that two foods do not state the value, so the real amount may be higher.
+- Not in the list? Create the food yourself from the label.
+
+## Health
+
+- **Recovery** explains how the score was made. It needs at least two kinds of data and becomes more reliable after a week.
+- **Check-in** takes ten seconds and also works without a watch.
+- **Connecting your watch**: *Settings, Health data*. The app reads from Apple Health or Health Connect, so your watch has to send its data there first.
+- Import again later with *Read new data* on the same screen.
+
+## Coach
+
+The coach only sees what you allow. It works with fixed rules, not with a chatbot. A proposal changes nothing until you approve it.
+
+## Backup
+
+*Settings, Backup* makes one encrypted file. Keep the password: nobody can open the file without it. Do this before you remove the app or change phones.
+
+## Common questions
+
+**A value says "Unknown".** The label or database does not mention it. The app does not guess.
+
+**There are no calorie targets.** You are under 18, or your height or weight is missing.
+
+**Something was deleted by accident.** *Settings, Trash* keeps it for 30 days.
+
+**I lost my recovery code.** Look it up under *Account* on a device that is still signed in. Without such a device the synced data cannot be opened.

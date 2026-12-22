@@ -1,6 +1,7 @@
 package app.cadans.android.ui.food
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -54,6 +55,7 @@ import app.cadans.android.ui.parts.Section
 import app.cadans.android.ui.today.EnergyLine
 import app.cadans.android.ui.today.WaterBlock
 import app.cadans.model.FoodLog
+import app.cadans.model.FoodSource
 import app.cadans.model.Meal
 import app.cadans.model.Nutrient
 import app.cadans.model.NutritionTarget
@@ -65,7 +67,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 
-private data class DayData(val logs: List<FoodLog>, val summary: DayNutrition, val target: NutritionTarget, val water: Int)
+private data class DayData(val logs: List<FoodLog>, val planned: List<FoodLog>, val summary: DayNutrition, val target: NutritionTarget, val water: Int)
 
 @Composable
 fun FoodDayScreen(go: Navigator, start: LocalDate?) {
@@ -79,7 +81,7 @@ fun FoodDayScreen(go: Navigator, start: LocalDate?) {
     var menu by remember { mutableStateOf(false) }
     val messages = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val data = live(day) { DayData(it.nutrition.logs(day), it.nutrition.summary(day), it.profiles.target(), it.nutrition.water(day)) }
+    val data = live(day) { DayData(it.nutrition.logs(day), it.nutrition.planned(day), it.nutrition.summary(day), it.profiles.target(), it.nutrition.water(day)) }
 
     fun delete(log: FoodLog) {
         core.nutrition.delete(log.id)
@@ -90,6 +92,7 @@ fun FoodDayScreen(go: Navigator, start: LocalDate?) {
     Screen(
         t[T.TabFood],
         actions = {
+            Action(R.drawable.ic_shopping_cart, t[T.ShoppingList]) { go.open(Route.Shopping) }
             Action(R.drawable.ic_menu_book, t[T.Recipes]) { go.open(Route.Recipes) }
             Action(R.drawable.ic_tune, t[T.Targets]) { go.open(Route.Targets) }
             Action(R.drawable.ic_more_vert, t[T.More]) { menu = true }
@@ -103,10 +106,14 @@ fun FoodDayScreen(go: Navigator, start: LocalDate?) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Action(R.drawable.ic_chevron_left, t.relative(day.minus(1, DateTimeUnit.DAY))) { dayText = day.minus(1, DateTimeUnit.DAY).toString() }
                 TextButton({ picking = true }, Modifier.weight(1f)) { Text(t.relative(day), style = MaterialTheme.typography.titleMedium) }
-                IconButton({ dayText = day.plus(1, DateTimeUnit.DAY).toString() }, enabled = day < today) { Icon(painterResource(R.drawable.ic_chevron_right), t.relative(day.plus(1, DateTimeUnit.DAY))) }
+                IconButton({ dayText = day.plus(1, DateTimeUnit.DAY).toString() }, enabled = day < core.nutrition.lastPlanDay) { Icon(painterResource(R.drawable.ic_chevron_right), t.relative(day.plus(1, DateTimeUnit.DAY))) }
             }
             if (data != null) {
                 Column(Modifier.padding(vertical = 8.dp)) {
+                    if (day > today) Column(Modifier.padding(bottom = 12.dp)) {
+                        Text(t[T.Planned], color = LocalDomains.current.fuel, style = MaterialTheme.typography.titleMedium)
+                        Quiet(t[T.PlannedBody])
+                    }
                     EnergyLine(data.summary, data.target)
                     Macros(data.summary, data.target)
                     Flush({ go.open(Route.Nutrients(day.toString())) }) { Text(t[T.AllNutrients]) }
@@ -114,18 +121,18 @@ fun FoodDayScreen(go: Navigator, start: LocalDate?) {
             }
         },
         trail = {
-            if (data != null) Section(t[T.Card_Water], R.drawable.ic_water_drop, LocalDomains.current.recover) { WaterBlock(day, data.water, data.target.waterMl) }
+            if (data != null && day <= today) Section(t[T.Card_Water], R.drawable.ic_water_drop, LocalDomains.current.recover) { WaterBlock(day, data.water, data.target.waterMl) }
         },
     ) {
         if (data == null) return@Screen
         Meal.entries.forEach { meal ->
             item {
                 Rule()
-                MealBlock(meal, data.logs.filter { it.meal == meal }, data.summary.byMeal[meal] ?: 0.0, day, go, onEdit = { editing = it }, onDelete = ::delete)
+                MealBlock(meal, data.logs.filter { it.meal == meal }, data.planned.filter { it.meal == meal }, data.summary.byMeal[meal] ?: 0.0, day, go, onEdit = { editing = it }, onDelete = ::delete)
             }
         }
     }
-    if (picking) DayPicker(day, today, { picking = false }) { dayText = it.toString() }
+    if (picking) DayPicker(day, core.nutrition.lastPlanDay, { picking = false }) { dayText = it.toString() }
     editing?.let { log ->
         PortionSheet(log.food, log.grams, t[T.Save], { editing = null }, onDelete = { editing = null; delete(log) }) { grams ->
             core.nutrition.update(log.copy(grams = grams))
@@ -155,22 +162,34 @@ private fun Macros(food: DayNutrition, target: NutritionTarget) {
 }
 
 @Composable
-private fun MealBlock(meal: Meal, logs: List<FoodLog>, energy: Double, day: LocalDate, go: Navigator, onEdit: (FoodLog) -> Unit, onDelete: (FoodLog) -> Unit) {
+private fun MealBlock(meal: Meal, logs: List<FoodLog>, planned: List<FoodLog>, energy: Double, day: LocalDate, go: Navigator, onEdit: (FoodLog) -> Unit, onDelete: (FoodLog) -> Unit) {
     val core = LocalCore.current
     val t = LocalTexts.current
     var naming by remember { mutableStateOf(false) }
     Column(Modifier.padding(vertical = 8.dp)) {
         Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(t.of(meal), Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
-            if (logs.isNotEmpty()) Text(t.kcal(energy), Modifier.padding(end = 4.dp), style = MaterialTheme.typography.bodyLarge)
+            if (energy > 0) Text(t.kcal(energy), Modifier.padding(end = 4.dp), style = MaterialTheme.typography.bodyLarge)
             IconButton({ go.open(Route.AddFood(day.toString(), meal.name)) }) { Icon(painterResource(R.drawable.ic_add), "${t[T.AddFood]}: ${t.of(meal)}", tint = MaterialTheme.colorScheme.primary) }
         }
-        logs.forEach { log ->
-            Line(log.food.name, log.nutrients[Nutrient.Energy]?.let(t::kcal) ?: "–", listOfNotNull(log.food.brand, "${t.number(log.grams)} g".takeIf { log.food.source != app.cadans.model.FoodSource.QuickAdd }).joinToString(" · ").ifEmpty { null }, onClick = { onEdit(log) })
+        logs.forEach { LogLine(it, onEdit) }
+        val coming = day > core.store.now.today()
+        planned.forEach { log ->
+            if (coming) LogLine(log, onEdit) else Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) { LogLine(log, onEdit, t[T.Planned]) }
+                Action(R.drawable.ic_check, "${t[T.MarkEaten]}: ${log.food.name}") { core.nutrition.markEaten(log.id) }
+            }
         }
-        if (logs.size > 1) Flush({ naming = true }) { Text(t[T.SaveAsMeal]) }
+        if ((if (coming) planned else logs).size > 1) Flush({ naming = true }) { Text(t[T.SaveAsMeal]) }
     }
     if (naming) NameDialog(t[T.SaveAsMeal], t.of(meal), { naming = false }) { core.nutrition.saveMeal(it, day, meal) }
+}
+
+@Composable
+private fun LogLine(log: FoodLog, onEdit: (FoodLog) -> Unit, state: String? = null) {
+    val t = LocalTexts.current
+    val amount = "${t.number(log.grams)} g".takeIf { log.food.source != FoodSource.QuickAdd }
+    Line(log.food.name, log.nutrients[Nutrient.Energy]?.let(t::kcal) ?: "–", listOfNotNull(state, log.food.brand, amount).joinToString(" · ").ifEmpty { null }, onClick = { onEdit(log) })
 }
 
 @Composable

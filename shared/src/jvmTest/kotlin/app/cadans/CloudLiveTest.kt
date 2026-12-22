@@ -16,8 +16,14 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assume
 import org.junit.Before
+import java.net.URI
+import java.net.URLEncoder
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -42,9 +48,27 @@ class CloudLiveTest {
     private val AppCore.me get() = checkNotNull(account)
     private val AppCore.api get() = checkNotNull(cloud)
 
+    /** Reads the code from the newest e-mail to [address], after waiting for e-mail [number]. */
+    private suspend fun mail(address: String, heading: String, number: Int = 1): String {
+        val inbox = System.getenv("CADANS_TEST_MAIL") ?: "http://localhost:54325"
+        repeat(50) {
+            val found = Json.parseToJsonElement(URI("$inbox/api/v1/search?query=${URLEncoder.encode("to:\"$address\"", "UTF-8")}").toURL().readText())
+                .jsonObject.getValue("messages").jsonArray
+            if (found.size >= number) {
+                val id = found.first().jsonObject.getValue("ID").jsonPrimitive.content
+                val text = Json.parseToJsonElement(URI("$inbox/api/v1/message/$id").toURL().readText()).jsonObject.getValue("HTML").jsonPrimitive.content
+                assertTrue(heading in text, text)
+                return checkNotNull(Regex(">(\\d{6,10})<").find(text)) { text }.groupValues[1]
+            }
+            delay(100)
+        }
+        error("No e-mail arrived for $address")
+    }
+
     private suspend fun newAccount(): Pair<AppCore, String> {
         val a = device()
-        val step = assertIs<AccountStep.SaveRecoveryCode>(a.me.signUp(email, password))
+        assertEquals(AccountStep.ConfirmEmail, a.me.signUp(email, password))
+        val step = assertIs<AccountStep.SaveRecoveryCode>(a.me.confirmEmail(email, mail(email, "Confirm your e-mail address")))
         return a to step.code
     }
 
@@ -81,9 +105,31 @@ class CloudLiveTest {
     @Test
     fun problemsAreReportedByName() = runBlocking {
         newAccount()
-        assertEquals(CloudProblem.EmailTaken, assertFailsWith<CloudException> { device().me.signUp(email, password) }.problem)
+        assertEquals(AccountStep.ConfirmEmail, device().me.signUp(email, password), "The server does not tell strangers who has an account")
         assertEquals(CloudProblem.WeakPassword, assertFailsWith<CloudException> { device().me.signUp("x$email", "short") }.problem)
         assertEquals(CloudProblem.WrongCredentials, assertFailsWith<CloudException> { device().me.signIn(email, "wrong-password") }.problem)
+    }
+
+    @Test
+    fun aForgottenPasswordIsReplacedWithACode() = runBlocking {
+        val (a, _) = newAccount()
+        assertEquals(AccountStep.NewPassword, a.me.requestPasswordReset(email))
+        val code = mail(email, "Choose a new password")
+        assertEquals(CloudProblem.WeakPassword, assertFailsWith<CloudException> { device().me.choosePassword(email, code, "short") }.problem)
+        assertEquals(CloudProblem.WrongCode, assertFailsWith<CloudException> { device().me.choosePassword(email, "000000", "a-new-long-password") }.problem)
+        assertEquals(AccountStep.EnterRecoveryCode, device().me.choosePassword(email, " $code ", "a-new-long-password"))
+        assertEquals(CloudProblem.WrongCredentials, assertFailsWith<CloudException> { device().me.signIn(email, password) }.problem)
+        assertEquals(AccountStep.EnterRecoveryCode, device().me.signIn(email, "a-new-long-password"))
+    }
+
+    @Test
+    fun signingInBeforeConfirmingAsksForTheCodeInTheLanguageOfTheApp(): Unit = runBlocking {
+        val a = core(now, TestPlatform(OkHttp.create(), CloudConfig(server!!, "local"), lang = "nl", platformName = "ios"))
+        assertEquals(AccountStep.ConfirmEmail, a.me.signUp(email, password))
+        mail(email, "Bevestig je e-mailadres")
+        delay(1100) // The server sends at most one e-mail a second to the same person.
+        assertEquals(AccountStep.ConfirmEmail, a.me.signIn(email, password))
+        assertIs<AccountStep.SaveRecoveryCode>(a.me.confirmEmail(email, mail(email, "Bevestig je e-mailadres", number = 2)))
     }
 
     @Test
@@ -91,7 +137,8 @@ class CloudLiveTest {
         val (a, _) = newAccount()
         a.health.add(Metric.Weight, 81.25, now.today())
         a.me.signOut(everywhere = false)
-        assertEquals(AccountStep.OtherAccountsData, a.me.signUp("other-$email", password))
+        a.me.signUp("other-$email", password)
+        assertEquals(AccountStep.OtherAccountsData, a.me.confirmEmail("other-$email", mail("other-$email", "Confirm")))
         assertIs<AccountStep.SaveRecoveryCode>(a.me.replaceOtherAccountsData())
         assertNull(a.profiles.latestWeight())
         a.me.sync()

@@ -72,7 +72,7 @@ struct TrainingScreen: View {
         let t = app.t
         HStack {
             Heading(title: t[.routines])
-            IconButton(symbol: "plus", label: t[.newRoutine]) { router.open(.routine(nil)) }
+            IconButton(symbol: "plus", label: t[.theNewRoutine]) { router.open(.routine(nil)) }
         }
         .padding(.top, 14)
         .listRowSeparator(.hidden)
