@@ -12,6 +12,7 @@ Every push runs everything below on GitHub. With `[iphone]` or `[android]` in th
 | Android | `./gradlew :androidApp:testDebugUnitTest :androidApp:lintDebug` | Screens and whole flows, run with Robolectric |
 | iOS | `xcodebuild test`, see `ci.yml` | Core inside the app, storage, reminders, and flows in a simulator |
 | Android on an emulator | `python3 tools/try_android.py app.apk pictures/` | The released app on Android 8 and 17: introduction, a workout that is interrupted, notifications, camera, food and the app lock. Before that `:androidApp:connectedDebugAndroidTest`: a photo and a video lose their place, and a body is found in a photo. |
+| The real server | `python3 tools/check_server.py` | From outside, without an account: is the database complete and closed to strangers, does signing in work, and does the browser return to the app |
 | Code style | `./gradlew ktlint` | |
 | Security | `python3 tools/check_dependencies.py` | Known leaks in shipped libraries |
 
@@ -36,5 +37,6 @@ Sample data only exists in test code and debug builds. Release builds do not con
 
 - Real phones. The owner has the iPhone app on a phone, but no test runs there.
 - Health data from a real watch, scanning and counting with a real camera, and reminders over several days.
+- Accounts, friends and files on the hosted Supabase project. Only its settings are checked from outside.
 - Load on a hosted Supabase project. The numbers above come from a small local server.
 - TalkBack and VoiceOver by a person who uses them.
