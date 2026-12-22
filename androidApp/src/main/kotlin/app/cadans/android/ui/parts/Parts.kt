@@ -53,6 +53,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.input.InputTransformation
@@ -461,12 +462,12 @@ private fun Modifier.ring(source: InteractionSource, wrong: Boolean): Modifier {
 fun Field(
     value: String, onValueChange: (String) -> Unit, modifier: Modifier = Modifier, label: @Composable (() -> Unit)? = null, placeholder: @Composable (() -> Unit)? = null,
     leadingIcon: @Composable (() -> Unit)? = null, trailingIcon: @Composable (() -> Unit)? = null, suffix: @Composable (() -> Unit)? = null, supportingText: @Composable (() -> Unit)? = null,
-    isError: Boolean = false, enabled: Boolean = true, singleLine: Boolean = false, minLines: Int = 1, keyboardOptions: KeyboardOptions = KeyboardOptions.Default, textStyle: TextStyle = LocalTextStyle.current,
+    isError: Boolean = false, enabled: Boolean = true, singleLine: Boolean = false, minLines: Int = 1, keyboardOptions: KeyboardOptions = KeyboardOptions.Default, keyboardActions: KeyboardActions = KeyboardActions.Default, textStyle: TextStyle = LocalTextStyle.current,
 ) {
     val source = remember { MutableInteractionSource() }
     TextField(
         value, onValueChange, modifier.ring(source, isError), enabled = enabled, textStyle = textStyle, label = label, placeholder = placeholder, leadingIcon = leadingIcon, trailingIcon = trailingIcon, suffix = suffix,
-        supportingText = supportingText, isError = isError, singleLine = singleLine, minLines = minLines, keyboardOptions = keyboardOptions, interactionSource = source, shape = fieldShape, colors = fieldColors(),
+        supportingText = supportingText, isError = isError, singleLine = singleLine, minLines = minLines, keyboardOptions = keyboardOptions, keyboardActions = keyboardActions, interactionSource = source, shape = fieldShape, colors = fieldColors(),
     )
 }
 

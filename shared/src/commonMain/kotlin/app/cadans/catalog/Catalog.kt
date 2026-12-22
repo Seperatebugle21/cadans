@@ -40,6 +40,12 @@ class Catalog(generic: SqlDriver, openFoodFacts: SqlDriver, private val language
         return null
     }
 
+    /** One of the common foods from USDA. */
+    fun common(code: String): Food? = genericQueries.foodByCode(code).executeAsOneOrNull()?.let { food(it, FoodSource.Generic) }
+
+    /** The foods with a name in every language. */
+    fun common(): List<Food> = genericQueries.commonFood().executeAsList().map { food(it, FoodSource.Generic) }
+
     fun search(text: String, max: Int = 40): List<Food> {
         val query = matchQuery(text) ?: return emptyList()
         val generic = genericQueries.searchFood(query, max.toLong()).executeAsList()

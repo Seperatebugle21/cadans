@@ -1,8 +1,10 @@
 package app.cadans.text
 
+import app.cadans.app.CoachStep
 import app.cadans.app.MilestoneBook
 import app.cadans.app.MilestonePace
 import app.cadans.app.MilestoneProgress
+import app.cadans.app.PlannedDay
 import app.cadans.app.Reminder
 import app.cadans.app.Report
 import app.cadans.app.ReportBook
@@ -18,6 +20,7 @@ import app.cadans.coach.Fact
 import app.cadans.coach.Insight
 import app.cadans.coach.InsightKind
 import app.cadans.coach.ProposedChange
+import app.cadans.coach.Topic
 import app.cadans.health.Confidence
 import app.cadans.health.LinkStrength
 import app.cadans.health.RecoveryBand
@@ -41,11 +44,14 @@ import app.cadans.model.MilestoneKind
 import app.cadans.model.MovementPattern
 import app.cadans.model.Muscle
 import app.cadans.model.Nutrient
+import app.cadans.model.Repeat
 import app.cadans.model.RoutineExercise
+import app.cadans.model.Schedule
 import app.cadans.model.SetEntry
 import app.cadans.model.SetKind
 import app.cadans.nutrition.MealIdea
 import app.cadans.nutrition.TargetNote
+import app.cadans.nutrition.TargetProposal
 import app.cadans.nutrition.Targets
 import app.cadans.social.BreakReason
 import app.cadans.social.BreakRule
@@ -71,6 +77,8 @@ import app.cadans.social.ScoreState
 import app.cadans.store.Now
 import app.cadans.sync.CloudProblem
 import app.cadans.training.PersonalRecord
+import app.cadans.training.PlannedState
+import app.cadans.training.PlannedTraining
 import app.cadans.training.ProgressStep
 import app.cadans.training.RecordKind
 import app.cadans.training.Split
@@ -98,6 +106,7 @@ class Texts(language: String, private val now: Now) {
     fun with(key: T, first: Any): String = fill(key, listOf(first))
     fun with(key: T, first: Any, second: Any): String = fill(key, listOf(first, second))
     fun with(key: T, first: Any, second: Any, third: Any): String = fill(key, listOf(first, second, third))
+    internal fun with(key: T, first: Any, second: Any, third: Any, fourth: Any): String = fill(key, listOf(first, second, third, fourth))
 
     private fun fill(key: T, values: List<Any>): String =
         values.foldIndexed(this[key]) { i, text, value -> text.replace("{$i}", if (value is Int) number(value.toDouble()) else value.toString()) }
@@ -240,6 +249,14 @@ class Texts(language: String, private val now: Now) {
         -1 -> this[T.Tomorrow]
         in 2..6 -> weekday(day)
         else -> with(T.DateWithWeekday, weekdayShort(day), date(day)) + if (ago > 300 || (ago < -14 && day.year != now.today().year)) " ${day.year}" else ""
+    }
+
+    /** A day that is still to come, in the middle of a sentence. */
+    fun soon(day: LocalDate): String = when (now.today().daysUntil(day)) {
+        0 -> within(this[T.Today])
+        1 -> within(this[T.Tomorrow])
+        in 2..6 -> weekday(day)
+        else -> "${weekday(day)} ${date(day)}"
     }
 
     fun time(epochMs: Long): String = now.minuteOfDay(epochMs).let { "${it / 60}:${(it % 60).toString().padStart(2, '0')}" }
@@ -391,6 +408,41 @@ class Texts(language: String, private val now: Now) {
     }
 
     // Names of choices
+
+    fun of(value: Repeat) = named("Repeat", value)
+    fun of(value: PlannedState) = named("Planned", value)
+
+    /** The days of a routine in a few words. */
+    fun of(schedule: Schedule?): String {
+        val every = schedule?.everyDays
+        return when {
+            schedule == null || schedule.isEmpty -> this[T.Repeat_None]
+            every == 1 || schedule.weekdays.size == 7 -> this[T.EveryDay]
+            every != null -> with(T.EveryDays, every)
+            else -> schedule.weekdays.sorted().joinToString { list(T.WeekdaysShort)[it - 1].removeSuffix(".") }
+        }
+    }
+
+    /** The first training from now on, with its day. */
+    fun next(planned: PlannedTraining): String = with(T.Day_Rest_Body, planned.routine.name, soon(planned.day))
+
+    /** One day of the plan, read aloud. */
+    fun spoken(day: PlannedDay): String =
+        (listOf(weekday(day.day)) + day.trainings.map { "${it.routine.name}, ${of(it.state)}" }).joinToString(": ")
+
+    fun weekdayShort(iso: Int): String = list(T.WeekdaysShort)[iso - 1].removeSuffix(".")
+    fun weekday(iso: Int): String = list(T.WeekdaysLong)[iso - 1]
+
+    /** Why somebody should not eat this little, with their own numbers when those are known. */
+    fun whyNotLower(proposal: TargetProposal?, lowest: Int?): List<String> {
+        val resting = proposal?.restingKcal
+        val maintenance = proposal?.maintenanceKcal
+        val own = if (resting == null || maintenance == null || lowest == null) null else with(T.Say_LowGoal_Own, kcal(resting.toDouble()), kcal(maintenance.toDouble()), kcal(lowest.toDouble()))
+        return listOfNotNull(this[T.Say_LowGoal], own)
+    }
+
+    fun of(value: Topic) = named("Ask", value)
+    fun of(value: CoachStep) = named("Do", value)
 
     fun of(value: MilestoneKind) = named("MilestoneKind", value)
     fun of(value: MilestoneBook.Problem) = named("MilestoneProblem", value)

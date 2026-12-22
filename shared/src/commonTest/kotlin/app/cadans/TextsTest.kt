@@ -1,11 +1,13 @@
 package app.cadans
 
+import app.cadans.app.CoachStep
 import app.cadans.app.MilestoneBook
 import app.cadans.app.Reminder
 import app.cadans.coach.Amount
 import app.cadans.coach.Fact
 import app.cadans.coach.Insight
 import app.cadans.coach.InsightKind
+import app.cadans.coach.Topic
 import app.cadans.health.Confidence
 import app.cadans.health.LinkStrength
 import app.cadans.health.RecoveryBand
@@ -27,6 +29,7 @@ import app.cadans.model.MilestoneKind
 import app.cadans.model.MovementPattern
 import app.cadans.model.Muscle
 import app.cadans.model.Nutrient
+import app.cadans.model.Repeat
 import app.cadans.model.SetKind
 import app.cadans.nutrition.TargetNote
 import app.cadans.nutrition.Targets
@@ -51,6 +54,7 @@ import app.cadans.store.Now
 import app.cadans.sync.CloudProblem
 import app.cadans.text.T
 import app.cadans.text.Texts
+import app.cadans.training.PlannedState
 import app.cadans.training.ProgressStep
 import app.cadans.training.RecordKind
 import app.cadans.training.Split
@@ -81,7 +85,7 @@ class TextsTest {
                 CoachPermission.entries.map(t::of) + CoachPermission.entries.map(t::about) + CloudProblem.entries.map(t::of) +
                 ReportReason.entries.map(t::of) + FeedbackKind.entries.map(t::of) + ChallengeMode.entries.map(t::of) + DecisionKind.entries.map(t::of) + Measure.entries.map(t::of) + Measure.entries.map(t::rule) + PeriodState.entries.map(t::of) +
                 Period.entries.map(t::of) + BreakRule.entries.map(t::of) + ProofRule.entries.map(t::of) + BreakReason.entries.map(t::of) + BreakState.entries.map(t::of) + ScoreState.entries.map(t::of) + ReactionKind.entries.map(t::of) +
-                MilestoneKind.entries.map(t::of) + MilestoneBook.Problem.entries.map(t::of) + Reminder.entries.map(t::of) + Reminder.entries.map(t::message) +
+                Topic.entries.map(t::of) + CoachStep.entries.map(t::of) + Repeat.entries.map(t::of) + PlannedState.entries.map(t::of) + MilestoneKind.entries.map(t::of) + MilestoneBook.Problem.entries.map(t::of) + Reminder.entries.map(t::of) + Reminder.entries.map(t::message) +
                 Split.entries.flatMap { s -> (0..5).map { t.planDay(s, it) } } + MovementPattern.entries.flatMap(t::cues)
             assertTrue(names.all { it.isNotBlank() && '{' !in it })
         }

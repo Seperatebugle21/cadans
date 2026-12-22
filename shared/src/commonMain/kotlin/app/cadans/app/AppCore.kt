@@ -68,6 +68,7 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
     private val language = platform::language
 
     val trash = TrashBook(store, shelves) { texts() }
+    val talk = CoachTalk(store, profiles, training, nutrition, health) { texts() }
     val reports = ReportBook(store, training, nutrition, health, profiles) { texts() }
 
     /** The texts for the current language. */

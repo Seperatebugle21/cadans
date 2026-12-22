@@ -34,6 +34,9 @@ CREATE VIRTUAL TABLE food_text USING fts4(name, brand, tokenize=unicode61);
 allExercises:
 SELECT * FROM exercise ORDER BY name;
 
+commonFood:
+SELECT * FROM food WHERE popularity > 0 ORDER BY popularity DESC;
+
 foodByCode:
 SELECT * FROM food WHERE code = ?;
 

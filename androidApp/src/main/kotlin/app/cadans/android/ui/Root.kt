@@ -36,6 +36,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -74,6 +75,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -224,6 +226,7 @@ private class Tab(val route: Route, val icon: Int, val label: T)
 private val tabs = listOf(
     Tab(Route.Today, R.drawable.ic_today, T.TabToday),
     Tab(Route.Training, R.drawable.ic_exercise, T.TabTraining),
+    Tab(Route.Coach, R.drawable.ic_chat_bubble, T.TabCoach),
     Tab(Route.Food(), R.drawable.ic_restaurant, T.TabFood),
     Tab(Route.Health, R.drawable.ic_monitor_heart, T.TabHealth),
 )
@@ -272,12 +275,12 @@ private fun MainScreens(start: Route) {
     BoxWithConstraints(Modifier.fillMaxSize().background(side)) {
         val wide = maxWidth >= 720.dp
         CompositionLocalProvider(LocalBarRoom provides if (!wide && current >= 0) BAR + 28.dp else 0.dp) {
-            // On a wide window the bar stands at the side and stays, on a phone it belongs to the four main screens.
+            // On a wide window the bar stands at the side and stays, on a phone it belongs to the main screens.
             Box(Modifier.fillMaxSize().padding(start = if (wide) BAR + 40.dp else 0.dp)) { Screens(controller, navigator, start, touched) }
         }
         val shown by animateFloatAsState(if (wide || current >= 0) 1f else 0f, if (LocalReducedMotion.current) snap() else settle(), label = "bar")
         if (shown > 0.01f) TabBar(
-            current, wide,
+            current, wide, onNight = places[last] == Place.Night,
             Modifier.align(if (wide) Alignment.CenterStart else Alignment.BottomCenter).graphicsLayer { translationY = (1 - shown) * 160.dp.toPx() },
         ) { index, at ->
             touched = at
@@ -287,25 +290,26 @@ private fun MainScreens(start: Route) {
 }
 
 private val BAR = 68.dp
-private val places = listOf(Place.Training, Place.Training, Place.Food, Place.Health)
+private val places = listOf(Place.Training, Place.Training, Place.Night, Place.Food, Place.Health)
 
-/** The four parts of the app. The bright pill jumps to the chosen one and shows its name. */
+/** The five parts of the app. The bright pill jumps to the chosen one and shows its name. */
 @Composable
-private fun TabBar(current: Int, upright: Boolean, modifier: Modifier, onPick: (Int, Offset) -> Unit) {
+private fun TabBar(current: Int, upright: Boolean, onNight: Boolean, modifier: Modifier, onPick: (Int, Offset) -> Unit) {
     val t = LocalTexts.current
     val haptics = LocalHapticFeedback.current
     val still = LocalReducedMotion.current
     val ground = LocalGround.current
-    val back = if (ground.dark) Color(0xFF3A2A24) else Night
-    val pill by animateColorAsState(if (current == 0) Color.White else groundOf(places[current.coerceAtLeast(0)]).let { if (ground.dark) it.pop else it.field }, label = "pill")
-    val weights = tabs.indices.map { i -> animateFloatAsState(if (i == current && !upright) 2.1f else 1f, if (still) snap() else spring(0.7f, 380f), label = "weight").value }
+    // On a dark screen the bar is lighter, or nobody would see where it ends.
+    val back by animateColorAsState(if (ground.dark || onNight) Color(0xFF3A2A24) else Night, settle(), label = "bar colour")
+    val pill by animateColorAsState(if (current == 0) Color.White else groundOf(places[current.coerceAtLeast(0)]).let { if (ground.dark || places[current.coerceAtLeast(0)] == Place.Night) it.pop else it.field }, label = "pill")
+    val weights = tabs.indices.map { i -> animateFloatAsState(if (i == current && !upright) 2.6f else 1f, if (still) snap() else spring(0.7f, 380f), label = "weight").value }
     val place by animateFloatAsState(current.coerceAtLeast(0).toFloat(), if (still) snap() else spring(0.66f, 360f), label = "place")
-    val middles = remember { mutableStateListOf(Offset.Zero, Offset.Zero, Offset.Zero, Offset.Zero) }
+    val middles = remember { mutableStateListOf(*Array(tabs.size) { Offset.Zero }) }
     val shape = Modifier.background(back, CircleShape).padding(6.dp).drawBehind {
         if (current < 0) return@drawBehind
         // Between two parts the pill has a size between theirs.
-        val low = floor(place.coerceIn(0f, 3f)).toInt()
-        val high = (low + 1).coerceAtMost(3)
+        val low = floor(place.coerceIn(0f, tabs.lastIndex.toFloat())).toInt()
+        val high = (low + 1).coerceAtMost(tabs.lastIndex)
         val part = place - low
         val whole = weights.sum()
         fun start(i: Int) = weights.take(i).sum() / whole
@@ -330,13 +334,15 @@ private fun TabBar(current: Int, upright: Boolean, modifier: Modifier, onPick: (
             ) {
                 Icon(painterResource(tab.icon), null, Modifier.size(26.dp), ink)
                 AnimatedVisibility(on && !upright, enter = fadeIn(tween(200, 80)) + expandHorizontally(settle()), exit = fadeOut(tween(80)) + shrinkHorizontally(settle())) {
-                    Text(name, Modifier.padding(start = 8.dp, end = 4.dp).clearAndSetSemantics { }, color = ink, maxLines = 1, softWrap = false, style = MaterialTheme.typography.labelLarge.let { it.copy(fontSize = it.fontSize / LocalDensity.current.fontScale.coerceAtLeast(1f)) })
+                    val style = MaterialTheme.typography.labelLarge
+                    val largest = style.fontSize / LocalDensity.current.fontScale.coerceAtLeast(1f)
+                    Text(name, Modifier.padding(start = 6.dp, end = 4.dp).clearAndSetSemantics { }, color = ink, maxLines = 1, softWrap = false, style = style, autoSize = TextAutoSize.StepBased(largest * 0.7f, largest, 0.5.sp))
                 }
             }
         }
     }
-    val outside = modifier.windowInsetsPadding(WindowInsets.navigationBars).padding(14.dp)
-    if (upright) Column(outside.width(BAR).height(BAR * 4).then(shape)) { items { Modifier.fillMaxWidth().weight(it) } }
+    val outside = modifier.windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = if (upright) 14.dp else 10.dp, vertical = 14.dp)
+    if (upright) Column(outside.width(BAR).height(BAR * tabs.size).then(shape)) { items { Modifier.fillMaxWidth().weight(it) } }
     else Row(outside.widthIn(max = 460.dp).fillMaxWidth().height(BAR).then(shape)) { items { Modifier.fillMaxHeight().weight(it) } }
 }
 
@@ -373,9 +379,9 @@ private fun NavGraphBuilder.screens(go: Navigator, touched: Offset?) {
     at<Route.Training>(Place.Training, go, touched) { TrainingScreen(go) }
     at<Route.Food>(Place.Food, go, touched) { FoodDayScreen(go, it.day?.let(LocalDate::parse)) }
     at<Route.Health>(Place.Health, go, touched) { HealthScreen(go) }
+    at<Route.Coach>(Place.Night, go, touched) { CoachScreen(go) }
 
     at<Route.Arrange>(Place.Home, go) { ArrangeScreen(go) }
-    at<Route.Coach>(Place.Home, go) { CoachScreen(go) }
 
     at<Route.ActiveWorkout>(Place.Training, go) { WorkoutScreen(go) }
     at<Route.WorkoutDetail>(Place.Training, go) { WorkoutDetailScreen(go, it.id, it.justFinished) }

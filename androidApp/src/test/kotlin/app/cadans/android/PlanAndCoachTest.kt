@@ -1,0 +1,225 @@
+package app.cadans.android
+
+import android.app.NotificationManager
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performTextInput
+import androidx.core.content.getSystemService
+import app.cadans.android.platform.Reminders
+import app.cadans.android.ui.Route
+import app.cadans.app.CoachStep
+import app.cadans.app.DayCall
+import app.cadans.app.PlanState
+import app.cadans.app.Reminder
+import app.cadans.coach.Topic
+import app.cadans.model.CoachPermission
+import app.cadans.model.Repeat
+import app.cadans.model.Schedule
+import app.cadans.text.T
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.minus
+import org.junit.Test
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** Routines on days, going below the advice for calories, and the coach page. */
+class PlanAndCoachTest : AppTest() {
+    @Test
+    @Config(sdk = [32])
+    fun aRoutineGetsDays() {
+        val app = Harness("nl").apply { fill() }
+        val t = app.core.texts()
+        val routine = app.core.training.nextRoutine()!!
+        app.show(Route.RoutineEditor(routine.id))
+        tap(t.of(Repeat.Weekdays))
+        // It is Wednesday, and that day is chosen to begin with.
+        ui.onNodeWithContentDescription("woensdag").assertIsOn()
+        ui.onNodeWithContentDescription("vrijdag").assertIsOff().performClick()
+        shoot("routine-days")
+        ui.onNode(hasText(t[T.RemindOpen]) and isToggleable()).assertIsOn()
+        tap(t[T.Save])
+        assertEquals(setOf(3, 5), app.core.training.routine(routine.id)!!.schedule!!.weekdays)
+        assertEquals(19 * 60, app.core.reminders.time(Reminder.Training), "an hour after the usual start")
+    }
+
+    @Test
+    fun aPlannedTrainingCanBeSkipped() {
+        val app = Harness("nl").apply { fill() }
+        val t = app.core.texts()
+        val routine = app.core.training.routines().first()
+        app.core.training.saveRoutine(routine.copy(schedule = Schedule(app.now.today().minus(9, DateTimeUnit.DAY), setOf(1, 3, 6))))
+        app.show(Route.Training)
+        ui.onNodeWithContentDescription("woensdag: ${routine.name}, nog te doen").assertExists()
+        shoot("training-plan")
+        tap(t[T.Do_Skip])
+        see(t[T.Do_Unskip])
+        ui.onNodeWithContentDescription("woensdag: ${routine.name}, overgeslagen").assertExists()
+        assertEquals(PlanState.Skipped, app.core.training.planToday().state)
+        shoot("training-skipped")
+        tap(t[T.Do_Unskip])
+        assertEquals(PlanState.Open, app.core.training.planToday().state)
+    }
+
+    @Test
+    fun everySoManyDaysStartsWhenChosen() {
+        val app = Harness("en").apply { fill() }
+        val t = app.core.texts()
+        val routine = app.core.training.routines().first()
+        app.show(Route.RoutineEditor(routine.id))
+        tap(t.of(Repeat.Every))
+        tapIcon("${t[T.RepeatDays]} +1")
+        ui.onNode(hasText(t[T.RemindOpen]) and isToggleable()).assertIsOn().performClick()
+        tap(t[T.Save])
+        assertEquals(Schedule(app.now.today(), everyDays = 3), app.core.training.routine(routine.id)!!.schedule)
+        assertNull(app.core.reminders.time(Reminder.Training), "switched off is off")
+    }
+
+    @Test
+    fun todaySaysWhenItIsARestDay() {
+        val app = Harness("en").apply { fill() }
+        val t = app.core.texts()
+        val routine = app.core.training.routines().first()
+        app.core.training.saveRoutine(routine.copy(schedule = Schedule(app.now.today(), setOf(5))))
+        app.show()
+        ui.onNodeWithText(t[T.Day_Rest]).assertIsDisplayed()
+        ui.onNodeWithText("Next up: ${routine.name}, Friday.").assertIsDisplayed()
+        shoot("today-rest")
+    }
+
+    @Test
+    fun theReminderNamesWhatIsStillOpen() {
+        val app = Harness("nl").apply { fill() }
+        val routine = app.core.training.routines().first()
+        app.core.training.saveRoutine(routine.copy(schedule = Schedule(app.now.today(), setOf(3))))
+        app.core.reminders.set(Reminder.Training, 19 * 60)
+        val manager = shadowOf(app.context.getSystemService<NotificationManager>())
+        app.core.training.skip(routine.id, app.now.today())
+        Reminders.show(app.context, app.core, Reminder.Training)
+        assertTrue(manager.allNotifications.isEmpty(), "skipped is settled")
+        app.core.training.unskip(routine.id, app.now.today())
+        Reminders.show(app.context, app.core, Reminder.Training)
+        assertEquals("${routine.name} staat vandaag op je schema en is nog niet gedaan.", manager.allNotifications.single().extras.getCharSequence("android.text").toString())
+    }
+
+    @Test
+    fun aLowCalorieGoalTakesAnExtraStep() {
+        val app = Harness("nl").apply { fill() }.show(Route.Targets)
+        val t = app.core.texts()
+        val before = app.core.profiles.target().energyKcal
+        val lowest = app.core.profiles.lowestAdvised()!!
+        val low = lowest - 150
+        reach(hasText("kcal") and hasSetTextAction())
+        type("kcal", "$low")
+        reach(hasText(t[T.Save]))
+        tap(t[T.Save])
+        assertEquals(before, app.core.profiles.target().energyKcal)
+        reach(hasText(t[T.Insist]))
+        tap(t[T.Insist])
+        reach(hasText(t[T.InsistTitle]))
+        ui.onNodeWithText(t[T.Say_LowGoal]).assertExists()
+        assertEquals(before, app.core.profiles.target().energyKcal, "reading the reasons changes nothing")
+        val confirm = t.with(T.InsistConfirm, t.kcal(low.toDouble()))
+        reach(hasText(confirm))
+        shoot("targets-insist")
+        tap(confirm)
+        assertEquals(low, app.core.profiles.target().energyKcal)
+        reach(hasText(t[T.BelowAdvice]))
+        shoot("targets-below")
+
+        // Far too low stays closed, whatever somebody taps.
+        reach(hasText("kcal") and hasSetTextAction())
+        type("kcal", "700")
+        reach(hasText(t[T.Save]))
+        tap(t[T.Save])
+        ui.onNodeWithText(t[T.Problem_FarTooLow]).assertExists()
+        ui.onNodeWithText(t[T.Insist]).assertDoesNotExist()
+        assertEquals(low, app.core.profiles.target().energyKcal)
+    }
+
+    @Test
+    fun theCoachAnswersAndHelps() {
+        val app = Harness("nl").apply { fill() }.show()
+        val t = app.core.texts()
+        tapIcon(t[T.TabCoach])
+        ui.waitForIdle()
+        ui.onNodeWithContentDescription(t[T.TabCoach]).assertIsSelected()
+        ui.onNodeWithText(app.core.talk.day()!!.title).assertIsDisplayed()
+        shoot("coach-nl")
+
+        reach(hasSetTextAction())
+        ui.onNodeWithContentDescription(t[T.AskSend]).assertIsNotEnabled()
+        ui.onNode(hasSetTextAction()).performTextInput("Wat kan ik nog eten met wat ik over heb?")
+        ui.onNode(hasSetTextAction()).performImeAction()
+        val answer = app.core.talk.answers.single()
+        assertEquals(Topic.Eat, answer.topic)
+        see(answer.question)
+        val idea = answer.ideas.first()
+        val add = "${t[T.Do_LogIdea]}: ${idea.name}"
+        reach(hasContentDescription(add))
+        shoot("coach-answer")
+        val before = app.core.nutrition.logs(app.now.today()).size
+        tapIcon(add)
+        assertEquals(before + idea.items.size, app.core.nutrition.logs(app.now.today()).size)
+        ui.onNodeWithContentDescription("${t[T.Do_Logged]}: ${idea.name}").assertIsNotEnabled()
+
+        // A question that follows from the answer, and one that nobody can answer.
+        reach(hasText(t.of(answer.next.first())))
+        tap(t.of(answer.next.first()))
+        assertEquals(listOf(answer.next.first(), Topic.Eat), app.core.talk.answers.map { it.topic })
+        reach(hasSetTextAction())
+        ui.onNode(hasSetTextAction()).performTextInput("wie wint het WK")
+        tapIcon(t[T.AskSend])
+        see(t[T.Say_Unknown])
+        reach(hasText(t[T.AskClear]))
+        tap(t[T.AskClear])
+        assertTrue(app.core.talk.answers.isEmpty())
+    }
+
+    @Test
+    fun theCoachPageFollowsThePlan() {
+        val app = Harness("en").apply { fill() }
+        val t = app.core.texts()
+        val routine = app.core.training.routines().first()
+        app.core.training.saveRoutine(routine.copy(schedule = Schedule(app.now.today().minus(7, DateTimeUnit.DAY), setOf(3))))
+        app.show(Route.Coach)
+        assertTrue(app.core.talk.day()!!.call in setOf(DayCall.Go, DayCall.Lighter))
+        tap(t[T.Do_Skip])
+        see(t[T.Day_Skipped])
+        tap(t[T.Do_Unskip])
+        tap(t[T.Do_Start])
+        assertEquals(routine.id, assertNotNull(app.core.training.activeWorkout()).routineId)
+    }
+
+    @Test
+    fun withoutPermissionTheCoachOnlyAnswersInGeneral() {
+        val app = Harness("en").apply { fill() }
+        CoachPermission.entries.forEach { app.core.profiles.setPermission(it, false) }
+        val t = app.core.texts()
+        app.show(Route.Coach)
+        ui.onNodeWithText(t[T.CoachOffTitle]).assertIsDisplayed()
+        ui.onNodeWithText(t[T.AnalysisTitle]).assertDoesNotExist()
+        reach(hasSetTextAction())
+        ui.onNode(hasSetTextAction()).performTextInput("why is my recovery low")
+        tapIcon(t[T.AskSend])
+        val answer = app.core.talk.answers.single()
+        assertEquals(CoachStep.Permissions, answer.step)
+        assertFalse(answer.lines.any { "/ 100" in it })
+        see(t.of(CoachStep.Permissions))
+    }
+}

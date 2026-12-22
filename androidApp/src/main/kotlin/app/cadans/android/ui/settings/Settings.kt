@@ -16,6 +16,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -55,6 +56,7 @@ import app.cadans.android.ui.parts.Quiet
 import app.cadans.android.ui.parts.Rule
 import app.cadans.android.ui.parts.Screen
 import app.cadans.android.ui.parts.Section
+import app.cadans.android.ui.parts.SoftButton
 import app.cadans.android.ui.parts.Stepper
 import app.cadans.android.ui.parts.TextButton
 import app.cadans.android.ui.parts.TimePick
@@ -187,6 +189,27 @@ fun PermissionsScreen(go: Navigator) {
     }
 }
 
+/** One reminder that can be switched on from another screen. The phone asks for permission when that is still needed. */
+class ReminderSwitch(val on: Boolean, val minute: Int, val set: (on: Boolean, then: () -> Unit) -> Unit)
+
+@Composable
+fun rememberReminderSwitch(kind: Reminder): ReminderSwitch {
+    val core = LocalCore.current
+    val context = LocalContext.current
+    var after by remember { mutableStateOf<() -> Unit>({}) }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { after() }
+    return remember {
+        val time = core.reminders.time(kind)
+        val minute = time ?: core.reminders.suggested(kind)
+        ReminderSwitch(time != null, minute) { on, then ->
+            core.reminders.set(kind, minute.takeIf { on })
+            Reminders.schedule(context, core)
+            after = then
+            if (on && Build.VERSION.SDK_INT >= 33 && !NotificationManagerCompat.from(context).areNotificationsEnabled()) ask.launch(Manifest.permission.POST_NOTIFICATIONS) else then()
+        }
+    }
+}
+
 @Composable
 fun RemindersScreen(go: Navigator) {
     val core = LocalCore.current
@@ -209,7 +232,7 @@ fun RemindersScreen(go: Navigator) {
             val time = times[kind]
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (time != null) TextButton({ picking = kind }) { Text(clockOf(time), style = MaterialTheme.typography.titleMedium) }
-                Column(Modifier.weight(1f)) { Toggle(t.of(kind), null, time != null) { set(kind, if (time == null) kind.defaultMinute else null) } }
+                Column(Modifier.weight(1f)) { Toggle(t.of(kind), null, time != null) { set(kind, if (time == null) core.reminders.suggested(kind) else null) } }
             }
         }
         if (!allowed && times.values.any { it != null }) item {
@@ -233,13 +256,13 @@ fun HealthConnectButton() {
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
+    var older by remember { mutableStateOf(false) }
 
     fun read() {
         scope.launch {
             busy = true
             message = try {
-                val data = withContext(Dispatchers.IO) { reader.read() }
-                val count = core.health.import(data)
+                val count = withContext(Dispatchers.IO) { reader.update(core) }
                 if (count == 0) t[T.HealthNothingNew] else t.with(T.HealthImported, count)
             } catch (e: CancellationException) {
                 throw e
@@ -247,9 +270,11 @@ fun HealthConnectButton() {
                 // Health Connect can be busy, updating or without permission. Trying again is always safe.
                 t[T.HealthUnavailable]
             }
+            older = reader.couldReadMore()
             busy = false
         }
     }
+    LaunchedEffect(Unit) { older = device.healthConnected && reader.couldReadMore() }
     val ask = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
         device.healthConnected = granted.isNotEmpty()
         if (granted.isNotEmpty()) read()
@@ -258,10 +283,11 @@ fun HealthConnectButton() {
         when (reader.status) {
             HealthReader.Status.Unavailable -> Quiet(t[T.HealthUnavailable])
             HealthReader.Status.NeedsUpdate -> Button({ context.openFirst(Intent(Intent.ACTION_VIEW, "market://details?id=$HEALTH_CONNECT".toUri()), Intent(Intent.ACTION_VIEW, "https://play.google.com/store/apps/details?id=$HEALTH_CONNECT".toUri())) }) { Text(t[T.ConnectHealthConnect]) }
-            HealthReader.Status.Ready -> Button({ if (device.healthConnected) read() else ask.launch(HealthReader.permissions) }, enabled = !busy) {
+            HealthReader.Status.Ready -> Button({ if (device.healthConnected) read() else ask.launch(reader.wanted()) }, enabled = !busy) {
                 Text(t[if (busy) T.Loading else if (device.healthConnected) T.HealthImportNow else T.ConnectHealthConnect])
             }
         }
+        if (older) SoftButton({ ask.launch(reader.wanted()) }, Modifier.padding(top = 8.dp), enabled = !busy) { Text(t[T.HealthOlder]) }
         message?.let { Text(it, Modifier.padding(top = 8.dp)) }
         Quiet(t[T.HealthReadOnly], Modifier.padding(top = 8.dp))
     }

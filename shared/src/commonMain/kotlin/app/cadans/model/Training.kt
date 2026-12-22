@@ -94,6 +94,11 @@ data class Schedule(
     val isEmpty: Boolean get() = weekdays.isEmpty() && everyDays == null
 }
 
+/** The ways in which a routine can come back. */
+enum class Repeat { None, Weekdays, Every }
+
+val Schedule?.repeat: Repeat get() = if (this == null) Repeat.None else if (everyDays != null) Repeat.Every else Repeat.Weekdays
+
 /** A planned day that somebody decided to leave out. */
 @Serializable
 data class Skip(val id: String, val routineId: String, val day: LocalDate)

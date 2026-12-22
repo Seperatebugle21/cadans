@@ -50,7 +50,7 @@ object Reminders {
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(t.of(kind))
-            .setContentText(t.message(kind))
+            .setContentText(core.reminders.message(kind, core.store.now.today(), t))
             .setContentIntent(open)
             .setAutoCancel(true)
             // The lock screen shows that there is a reminder, not what it is about.

@@ -20,6 +20,7 @@ import app.cadans.android.platform.hideFromRecents
 import app.cadans.android.ui.CadansRoot
 import app.cadans.android.ui.settings.Lock
 import app.cadans.app.AppCore
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -50,6 +51,7 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         cadans.lock.returned(duringWorkout = core?.training?.activeWorkout() != null)
+        if (DevicePreferences(this).healthConnected) lifecycleScope.launch(Dispatchers.IO) { cadans.refreshHealth() }
     }
 
     override fun onStop() {

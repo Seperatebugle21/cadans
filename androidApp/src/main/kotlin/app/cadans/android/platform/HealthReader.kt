@@ -2,6 +2,7 @@ package app.cadans.android.platform
 
 import android.content.Context
 import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.HealthConnectFeatures
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.BodyFatRecord
@@ -18,6 +19,7 @@ import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
 import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
+import app.cadans.app.AppCore
 import app.cadans.app.HealthImport
 import app.cadans.model.Activity
 import app.cadans.model.ActivityType
@@ -50,8 +52,23 @@ class HealthReader(private val context: Context, private val now: Now = SystemNo
 
     suspend fun granted(): Set<String> = if (status == Status.Ready) client.permissionController.getGrantedPermissions() else emptySet()
 
-    /** Reads only the kinds the user allowed. Health Connect gives apps at most the last 30 days by default. */
-    suspend fun read(days: Long = 30): HealthImport {
+    /** What to ask for. Older versions of Health Connect do not know the last one, and never give more than 30 days. */
+    fun wanted(): Set<String> = if (status == Status.Ready && client.features.getFeatureStatus(HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_HISTORY) == HealthConnectFeatures.FEATURE_STATUS_AVAILABLE)
+        permissions + HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY else permissions
+
+    /** Whether the phone could give older data, but the user has not allowed that yet. */
+    suspend fun couldReadMore(): Boolean = (wanted() - granted()).contains(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY)
+
+    /** Everything there is the first time, and after that the last month. */
+    suspend fun update(core: AppCore): Int {
+        val history = HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY in granted()
+        val count = core.health.import(read(if (history && !core.health.historyRead) HISTORY_DAYS else RECENT_DAYS))
+        if (history) core.health.historyRead = true
+        return count
+    }
+
+    /** Reads only the kinds the user allowed. */
+    suspend fun read(days: Long): HealthImport {
         val allowed = granted()
         fun may(type: KClass<out Record>) = HealthPermission.getReadPermission(type) in allowed
         val to = Instant.ofEpochMilli(now.ms())
@@ -74,21 +91,31 @@ class HealthReader(private val context: Context, private val now: Now = SystemNo
             all(WeightRecord::class).forEach { add(measurement(it.metadata.id, Metric.Weight, it.weight.inKilograms, it.time)) }
             all(BodyFatRecord::class).forEach { add(measurement(it.metadata.id, Metric.BodyFat, it.percentage.value, it.time)) }
             all(RestingHeartRateRecord::class).forEach { add(measurement(it.metadata.id, Metric.RestingHeartRate, it.beatsPerMinute.toDouble(), it.time)) }
-            all(HeartRateVariabilityRmssdRecord::class).forEach { add(measurement(it.metadata.id, Metric.HeartRateVariability, it.heartRateVariabilityMillis, it.time)) }
+            addAll(variability(all(HeartRateVariabilityRmssdRecord::class), to))
             all(Vo2MaxRecord::class).forEach { add(measurement(it.metadata.id, Metric.Vo2Max, it.vo2MillilitersPerMinuteKilogram, it.time)) }
         }
         val nights = all(SleepSessionRecord::class).map(::night)
-        val activities = all(ExerciseSessionRecord::class).map { activity(it, may(DistanceRecord::class), may(ActiveCaloriesBurnedRecord::class)) }
+        // Distance and energy take a question for every activity, and Health Connect only answers so many in a row.
+        val activities = all(ExerciseSessionRecord::class).sortedByDescending { it.startTime }
+            .mapIndexed { i, it -> activity(it, i < DETAILED && may(DistanceRecord::class), i < DETAILED && may(ActiveCaloriesBurnedRecord::class)) }
         return HealthImport(measurements.filter { it.value > 0 }, nights, activities)
     }
 
-    /** Day totals come from the aggregate call, which already removes steps counted by two devices. */
+    /** Watches measure this many times a night. What is older than three months becomes one average a day. */
+    private fun variability(records: List<HeartRateVariabilityRmssdRecord>, to: Instant): List<Measurement> {
+        val (old, recent) = records.partition { it.time < to.minus(Duration.ofDays(90)) }
+        return recent.map { measurement(it.metadata.id, Metric.HeartRateVariability, it.heartRateVariabilityMillis, it.time) } +
+            old.groupBy { now.dayOf(it.time.toEpochMilli()) }.map { (day, values) -> total(day, Metric.HeartRateVariability, values.map { it.heartRateVariabilityMillis }.average()) }
+    }
+
+    /** Day totals come from the aggregate call, which already removes steps counted by two devices. It gets a year at a time. */
     private suspend fun daily(days: Long, steps: Boolean, energy: Boolean): List<Measurement> {
         val metrics = setOfNotNull(StepsRecord.COUNT_TOTAL.takeIf { steps }, ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL.takeIf { energy })
         if (metrics.isEmpty()) return emptyList()
         val end = LocalDateTime.now()
-        val request = AggregateGroupByPeriodRequest(metrics, TimeRangeFilter.between(end.toLocalDate().minusDays(days - 1).atStartOfDay(), end), Period.ofDays(1))
-        return client.aggregateGroupByPeriod(request).flatMap { group ->
+        val first = end.toLocalDate().minusDays(days - 1).atStartOfDay()
+        val years = generateSequence(first) { it.plusDays(365) }.takeWhile { it < end }.map { it to minOf(it.plusDays(365), end) }.toList()
+        return years.flatMap { (from, to) -> client.aggregateGroupByPeriod(AggregateGroupByPeriodRequest(metrics, TimeRangeFilter.between(from, to), Period.ofDays(1))) }.flatMap { group ->
             val day = group.startTime.toLocalDate().toKotlinLocalDate()
             listOfNotNull(
                 group.result[StepsRecord.COUNT_TOTAL]?.let { total(day, Metric.Steps, it.toDouble()) },
@@ -136,6 +163,10 @@ class HealthReader(private val context: Context, private val now: Now = SystemNo
     }
 
     companion object {
+        const val RECENT_DAYS = 30L
+        private const val HISTORY_DAYS = 3650L
+        private const val DETAILED = 200
+
         val permissions: Set<String> = setOf(
             StepsRecord::class, SleepSessionRecord::class, RestingHeartRateRecord::class, HeartRateVariabilityRmssdRecord::class,
             WeightRecord::class, BodyFatRecord::class, ExerciseSessionRecord::class, DistanceRecord::class,

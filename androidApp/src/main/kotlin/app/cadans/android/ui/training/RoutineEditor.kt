@@ -1,11 +1,19 @@
 package app.cadans.android.ui.training
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
@@ -17,24 +25,46 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.cadans.android.R
 import app.cadans.android.ui.LocalCore
+import app.cadans.android.ui.LocalGround
 import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.Navigator
+import app.cadans.android.ui.onboarding.Toggle
 import app.cadans.android.ui.parts.Action
+import app.cadans.android.ui.parts.Choices
+import app.cadans.android.ui.parts.DayLine
 import app.cadans.android.ui.parts.Field
 import app.cadans.android.ui.parts.NumberField
+import app.cadans.android.ui.parts.Panel
 import app.cadans.android.ui.parts.Quiet
 import app.cadans.android.ui.parts.Rule
 import app.cadans.android.ui.parts.Screen
 import app.cadans.android.ui.parts.SoftButton
+import app.cadans.android.ui.parts.Stepper
 import app.cadans.android.ui.parts.TextButton
+import app.cadans.android.ui.parts.clockOf
+import app.cadans.android.ui.parts.settle
+import app.cadans.android.ui.settings.rememberReminderSwitch
 import app.cadans.android.workout.Rest
+import app.cadans.app.Reminder
 import app.cadans.model.RepRange
+import app.cadans.model.Repeat
 import app.cadans.model.RoutineExercise
+import app.cadans.model.Schedule
+import app.cadans.model.repeat
 import app.cadans.text.T
 import app.cadans.training.Supersets
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.plus
 
 @Composable
 fun RoutineEditorScreen(go: Navigator, id: String?) {
@@ -42,6 +72,14 @@ fun RoutineEditorScreen(go: Navigator, id: String?) {
     val t = LocalTexts.current
     var routine by remember { mutableStateOf(id?.let(core.training::routine) ?: core.training.newRoutine("")) }
     var adding by remember { mutableStateOf(false) }
+    val reminders = rememberReminderSwitch(Reminder.Training)
+    // Whoever chooses days for the first time gets the reminder along with it, and can switch it off here.
+    var remind by remember { mutableStateOf(reminders.on || !core.training.hasSchedule()) }
+
+    fun save() {
+        core.training.saveRoutine(routine.copy(name = routine.name.trim(), schedule = routine.schedule?.takeIf { !it.isEmpty }))
+        if (routine.schedule?.isEmpty != false || remind == reminders.on) go.back() else reminders.set(remind, go::back)
+    }
 
     fun change(index: Int, exercise: RoutineExercise?) {
         val list = routine.exercises.toMutableList()
@@ -49,9 +87,10 @@ fun RoutineEditorScreen(go: Navigator, id: String?) {
         routine = routine.copy(exercises = Supersets.tidy(list))
     }
     Screen(t[if (id == null) T.NewRoutine else T.Edit], go::back, actions = {
-        TextButton({ core.training.saveRoutine(routine.copy(name = routine.name.trim())); go.back() }, enabled = routine.name.isNotBlank()) { Text(t[T.Save]) }
+        TextButton(::save, enabled = routine.name.isNotBlank()) { Text(t[T.Save]) }
     }) {
         item { Field(routine.name, { routine = routine.copy(name = it) }, Modifier.fillMaxWidth().padding(bottom = 12.dp), label = { Text(t[T.RoutineName]) }, singleLine = true) }
+        item { When(routine.schedule, core.store.now.today(), remind, reminders.minute, { remind = it }) { routine = routine.copy(schedule = it) } }
         itemsIndexed(routine.exercises, key = { _, e -> e.id }) { index, exercise ->
             Column(Modifier.animateItem()) {
                 if (index > 0) Rule()
@@ -67,6 +106,40 @@ fun RoutineEditorScreen(go: Navigator, id: String?) {
         item { SoftButton({ adding = true }, Modifier.padding(top = 12.dp)) { Text(t[T.AddExercise]) } }
     }
     if (adding) ExercisePicker(t[T.AddExercise], { adding = false }) { routine = routine.copy(exercises = routine.exercises + core.training.planned(it)) }
+}
+
+/** On which days a routine comes back, and whether the phone may say so. */
+@Composable
+private fun When(schedule: Schedule?, today: LocalDate, remind: Boolean, minute: Int, onRemind: (Boolean) -> Unit, onChange: (Schedule?) -> Unit) {
+    val core = LocalCore.current
+    val t = LocalTexts.current
+    Panel(Modifier.padding(bottom = 12.dp).animateContentSize()) {
+        Text(t[T.RoutineWhen], Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+        Choices(Repeat.entries, { it == schedule.repeat }, t::of) { if (it != schedule.repeat) onChange(core.training.schedule(it)) }
+        if (schedule == null) return@Panel
+        val every = schedule.everyDays
+        if (every == null) Column(Modifier.padding(vertical = 8.dp), Arrangement.spacedBy(6.dp)) {
+            for (days in listOf(1..4, 5..7)) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (day in days) DayChoice(t.weekdayShort(day), t.weekday(day), day in schedule.weekdays, Modifier.weight(1f)) { onChange(core.training.toggle(schedule, day)) }
+                // The weekend gets days as wide as the others.
+                repeat(4 - days.count()) { Spacer(Modifier.weight(1f)) }
+            }
+        } else {
+            Stepper(t[T.RepeatDays], every, 1..30) { onChange(schedule.copy(everyDays = it)) }
+            DayLine(t[T.RepeatFrom], maxOf(schedule.from, today), today.plus(60, DateTimeUnit.DAY), today) { onChange(schedule.copy(from = it)) }
+        }
+        if (!schedule.isEmpty) Toggle(t[T.RemindOpen], t.with(T.RemindAt, clockOf(minute)).takeIf { remind }, remind) { onRemind(!remind) }
+    }
+}
+
+@Composable
+private fun DayChoice(short: String, name: String, on: Boolean, modifier: Modifier, onPick: () -> Unit) {
+    val ground = LocalGround.current
+    val back by animateColorAsState(if (on) ground.action else ground.panel, settle(), label = "day")
+    Box(
+        modifier.clip(CircleShape).toggleable(on, role = Role.Checkbox) { onPick() }.background(back).defaultMinSize(48.dp, 48.dp).padding(horizontal = 6.dp).semantics { contentDescription = name },
+        contentAlignment = Alignment.Center,
+    ) { Text(short, Modifier.clearAndSetSemantics { }, color = if (on) ground.onAction else ground.ink, style = MaterialTheme.typography.labelLarge) }
 }
 
 @Composable

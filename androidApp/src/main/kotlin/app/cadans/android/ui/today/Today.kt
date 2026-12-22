@@ -97,10 +97,13 @@ import app.cadans.android.ui.parts.arrive
 import app.cadans.android.ui.parts.grows
 import app.cadans.android.ui.parts.rememberArrival
 import app.cadans.android.ui.parts.rising
+import app.cadans.android.ui.training.PlanChoice
 import app.cadans.app.AppCore
 import app.cadans.app.DayValue
 import app.cadans.app.MilestoneProgress
 import app.cadans.app.MuscleVolume
+import app.cadans.app.PlanState
+import app.cadans.app.PlanToday
 import app.cadans.coach.Coach
 import app.cadans.coach.Insight
 import app.cadans.health.Recovery
@@ -136,6 +139,7 @@ private data class TodayData(
     val cards: List<HomeCard>,
     val active: Workout?,
     val next: Routine?,
+    val plan: PlanToday,
     val rhythm: List<DayValue>,
     val planned: Int,
     val done: Int,
@@ -168,6 +172,7 @@ private fun read(core: AppCore): TodayData {
         cards = core.homeCards(active != null, insight != null),
         active = active,
         next = core.training.nextRoutine(),
+        plan = core.training.planToday(),
         rhythm = core.weekRhythm(),
         planned = core.profiles.profile()?.trainingDaysPerWeek ?: 0,
         done = core.training.trainedDays(week, day).size,
@@ -420,13 +425,25 @@ private fun TrainingCard(data: TodayData, go: Navigator, lead: Boolean) {
     val core = LocalCore.current
     val t = LocalTexts.current
     val exercises = data.active?.exercises?.map { it.name } ?: data.next?.exercises?.map { it.name }
+    // On a day without an open training the card says so, and what comes after it.
+    val calm = if (data.active != null) null else when (data.plan.state) {
+        PlanState.None, PlanState.Open -> null
+        PlanState.Done -> T.Day_Done
+        PlanState.Skipped -> T.Day_Skipped
+        PlanState.Rest -> T.Day_Rest
+    }
     Text(if (data.planned > 0) t.with(T.WorkoutsThisWeek, data.done, data.planned) else t.of(HomeCard.Training), style = MaterialTheme.typography.titleMedium)
-    Headline(data.active?.name ?: data.next?.name ?: t[T.NoRoutinesTitle], Modifier.padding(vertical = 6.dp), if (lead) MaterialTheme.typography.displaySmall.copy(fontSize = 58.sp) else MaterialTheme.typography.headlineLarge)
-    Quiet(exercises?.take(4)?.joinToString()?.ifEmpty { null } ?: t[T.NoRoutinesBody])
+    Headline(data.active?.name ?: calm?.let { t[it] } ?: data.next?.name ?: t[T.NoRoutinesTitle], Modifier.padding(vertical = 6.dp), if (lead) MaterialTheme.typography.displaySmall.copy(fontSize = 58.sp) else MaterialTheme.typography.headlineLarge)
+    Quiet(if (calm != null) data.plan.next?.let(t::next) ?: "" else exercises?.take(4)?.joinToString()?.ifEmpty { null } ?: t[T.NoRoutinesBody])
     WeekRhythm(data.rhythm, data.day, Modifier.padding(vertical = 24.dp), if (lead) 132.dp else 76.dp)
     when {
         data.active != null -> Go(t[T.ResumeWorkout], { go.open(Route.ActiveWorkout) })
-        data.next != null -> Go(t[T.StartWorkout], { core.training.start(data.next, data.next.name); go.open(Route.ActiveWorkout) })
+        data.next != null && calm == null -> {
+            Go(t[T.StartWorkout], { core.training.start(data.next, data.next.name); go.open(Route.ActiveWorkout) })
+            if (data.plan.state == PlanState.Open) Box(Modifier.padding(top = 10.dp)) { PlanChoice(data.plan) }
+        }
+        data.plan.state == PlanState.Skipped -> PlanChoice(data.plan)
+        calm != null -> Unit
         else -> Go(t[T.MakePlan], { go.open(Route.Plan) })
     }
 }

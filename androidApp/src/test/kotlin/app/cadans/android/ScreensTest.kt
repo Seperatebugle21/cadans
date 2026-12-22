@@ -34,6 +34,17 @@ class ScreensTest : AppTest() {
         }
     }
 
+    /** The whole coach page, after a question. */
+    @Test fun coachDeck() {
+        val app = Harness("nl").apply { fill() }
+        app.core.talk.keep(app.core.talk.ask("moet ik vandaag sporten?"))
+        app.show(Route.Coach)
+        repeat(4) { page ->
+            ui.runOnUiThread { ui.onAllNodes(hasScrollToNodeAction()).onFirst().fetchSemanticsNode().config[SemanticsActions.ScrollBy].action!!.invoke(0f, 1300f) }
+            shoot("coach-${page + 2}")
+        }
+    }
+
     @Test fun arrange() = draw("arrange", Route.Arrange, "nl")
     @Test fun welcome() {
         Harness().show()

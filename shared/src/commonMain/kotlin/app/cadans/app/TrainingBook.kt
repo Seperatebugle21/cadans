@@ -7,8 +7,10 @@ import app.cadans.model.Exercise
 import app.cadans.model.Experience
 import app.cadans.model.Muscle
 import app.cadans.model.RepRange
+import app.cadans.model.Repeat
 import app.cadans.model.Routine
 import app.cadans.model.RoutineExercise
+import app.cadans.model.Schedule
 import app.cadans.model.SetEntry
 import app.cadans.model.SetKind
 import app.cadans.model.Skip
@@ -34,6 +36,7 @@ import app.cadans.training.VolumeVerdict
 import app.cadans.training.WorkoutSteps
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
+import kotlinx.datetime.isoDayNumber
 
 data class MuscleVolume(val muscle: Muscle, val sets: Double, val verdict: VolumeVerdict)
 
@@ -42,6 +45,14 @@ data class ProgressPoint(val day: LocalDate, val estimatedMaxKg: Double?, val to
 data class WeekTotal(val weekStart: LocalDate, val workouts: Int, val sets: Int, val volumeKg: Double, val minutes: Int)
 
 data class FinishedWorkout(val workout: Workout, val records: List<PersonalRecord>)
+
+/** One day of the week with what is planned on it. */
+data class PlannedDay(val day: LocalDate, val trainings: List<PlannedTraining>)
+
+enum class PlanState { None, Open, Done, Skipped, Rest }
+
+/** [routine] is what is open or was skipped today, [next] the training that comes first from now on. */
+data class PlanToday(val state: PlanState, val routine: Routine?, val next: PlannedTraining?)
 
 class TrainingBook internal constructor(
     private val store: RecordStore,
@@ -152,6 +163,36 @@ class TrainingBook internal constructor(
 
     /** Today's training while it is open, and otherwise the first one after it. */
     fun nextPlanned(): PlannedTraining? = now.today().let { planned(it, Days.shift(it, 60)) }.firstOrNull { it.state == PlannedState.Open || it.state == PlannedState.Coming }
+
+    /** This week from Monday to Sunday, with what is planned on every day. */
+    fun plannedWeek(): List<PlannedDay> {
+        val monday = Days.shift(now.today(), -now.today().dayOfWeek.ordinal)
+        val all = planned(monday, Days.shift(monday, 6)).groupBy { it.day }
+        return (0..6).map { Days.shift(monday, it) }.map { PlannedDay(it, all[it].orEmpty()) }
+    }
+
+    /** Where somebody stands today. Without days on any routine there is no plan. */
+    fun planToday(): PlanToday {
+        if (!hasSchedule()) return PlanToday(PlanState.None, null, null)
+        val today = plannedToday()
+        fun first(state: PlannedState) = today.firstOrNull { it.state == state }
+        first(PlannedState.Open)?.let { return PlanToday(PlanState.Open, it.routine, it) }
+        val next = nextPlanned()
+        if (now.today() in trainedDays(now.today(), now.today())) return PlanToday(PlanState.Done, null, next)
+        first(PlannedState.Skipped)?.let { return PlanToday(PlanState.Skipped, it.routine, next) }
+        return PlanToday(PlanState.Rest, null, next)
+    }
+
+    /** The schedule for another way of coming back. It starts today, so that nothing before that counts as missed. */
+    fun schedule(repeat: Repeat): Schedule? = when (repeat) {
+        Repeat.None -> null
+        Repeat.Weekdays -> Schedule(now.today(), weekdays = setOf(now.today().dayOfWeek.isoDayNumber))
+        Repeat.Every -> Schedule(now.today(), everyDays = 2)
+    }
+
+    /** The same schedule with one day of the week more or less. */
+    fun toggle(schedule: Schedule, weekday: Int): Schedule =
+        schedule.copy(from = now.today(), weekdays = if (weekday in schedule.weekdays) schedule.weekdays - weekday else schedule.weekdays + weekday)
 
     /** The routines that somebody can still be reminded of on [day]. */
     internal fun waiting(day: LocalDate): List<Routine> {

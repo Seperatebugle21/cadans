@@ -13,7 +13,7 @@ class SpokenTest : AppTest() {
     @Test
     fun theBarTellsWhichPartIsOpen() {
         val t = Harness().apply { fill() }.show().core.texts()
-        val parts = listOf(T.TabToday, T.TabTraining, T.TabFood, T.TabHealth)
+        val parts = listOf(T.TabToday, T.TabTraining, T.TabCoach, T.TabFood, T.TabHealth)
         for (open in parts) {
             tapIcon(t[open])
             ui.waitForIdle()

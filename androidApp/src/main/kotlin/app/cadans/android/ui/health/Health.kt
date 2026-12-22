@@ -300,7 +300,7 @@ fun MetricScreen(go: Navigator, metric: Metric) {
     var adding by remember { mutableStateOf(false) }
     val data = live(metric, span) { c ->
         val from = today.minus(span.days - 1, DateTimeUnit.DAY)
-        c.health.daily(metric, from, today) to c.health.entries(metric, from, today).asReversed().take(30)
+        c.health.daily(metric, from, today) to c.health.entries(metric, from, today).asReversed()
     }
     Screen(t.of(metric), go::back, actions = { Action(R.drawable.ic_add, t[T.AddMeasurement]) { adding = true } }) {
         item {

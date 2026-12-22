@@ -2,6 +2,7 @@ package app.cadans.app
 
 import app.cadans.catalog.Catalog
 import app.cadans.coach.IntakeWeek
+import app.cadans.coach.Questions
 import app.cadans.model.Bought
 import app.cadans.model.Food
 import app.cadans.model.FoodLog
@@ -17,6 +18,7 @@ import app.cadans.model.WaterLog
 import app.cadans.nutrition.DayNutrition
 import app.cadans.nutrition.MealIdea
 import app.cadans.nutrition.MealIdeas
+import app.cadans.nutrition.MealRoom
 import app.cadans.nutrition.NutritionMath
 import app.cadans.store.Days
 import app.cadans.store.RecordStore
@@ -149,6 +151,46 @@ class NutritionBook internal constructor(private val store: RecordStore, private
         return MealIdeas.pick(saved + cooked + eaten, room)
     }
 
+    /** What is left of [day] for one meal. Null when that is unknown or when there is no target for energy. */
+    internal fun room(day: LocalDate, meal: Meal, target: NutritionTarget): MealRoom? = left(day, target)?.let { left ->
+        MealIdeas.room(meal, (target.energyKcal ?: return null).toDouble(), left, target.proteinG?.let { it - summary(day)[Nutrient.Protein] }, entries(day).map { it.meal }.toSet())
+    }
+
+    /** Below zero when more was eaten than the target. Null without a target, or with a food of which nobody knows the energy. */
+    internal fun left(day: LocalDate, target: NutritionTarget): Double? {
+        val energy = target.energyKcal ?: return null
+        val sum = summary(day)
+        return if (sum.items > 0 && sum.totals[Nutrient.Energy]?.complete != true) null else energy - sum[Nutrient.Energy]
+    }
+
+    /** One of the common foods in the list that comes with the app. */
+    internal fun common(code: String): Food? = catalog.common(code)
+
+    /** The food that somebody means with a few words, or null when none of them really carries that name. */
+    internal fun named(words: String, headFirst: Boolean): Food? {
+        val wanted = words.split(' ')
+        fun closeness(food: Food): Int {
+            val name = Questions.plain(food.name).split(' ')
+            // The last word before the comma says what it is: "Whole milk" is milk and "Milk chocolate" is not. The same
+            // goes for compounds, such as "Vollmilch" and "Milchschokolade". In French the first word does that.
+            val head = Questions.plain(food.name.substringBefore(',')).split(' ').let { if (headFirst) it.first() else it.last() }
+            return wanted.minOf { w -> if (stem(head) == stem(w)) 4 else name.maxOf { n -> if (stem(n) == stem(w)) 3 else if (w.length > 3 && n.endsWith(w)) 2 else if (n.startsWith(w) && n.length - w.length > 3) 1 else 0 } }
+        }
+        fun best(foods: List<Food>, least: Int) = foods.filter { it.per100g[Nutrient.Energy] != null }.map { it to closeness(it) }.filter { it.second >= least }
+            .sortedWith(compareByDescending<Pair<Food, Int>> { it.second }.thenBy { it.first.name.count { c -> c == ' ' } }).firstOrNull()?.first
+        val known = best(store.all(shelves.foods) + recipes().map(NutritionMath::asFood) + catalog.common(), 2)
+        return known ?: best(catalog.search(words), 3) ?: best(catalog.common(), 1)
+    }
+
+    /** Enough to see that "frietje" and "frieten", or "egg" and "eggs", are the same thing. */
+    private fun stem(word: String): String = when (word) {
+        "eieren", "eitje", "eitjes", "eier" -> "ei"
+        "kip", "kippen" -> "kippenborst"
+        "hahnchen", "huhn" -> "hahnchenbrust"
+        "patat", "friet", "frietje", "frietjes", "fritten" -> "friet"
+        else -> ENDINGS.firstOrNull { word.length - it.length >= 3 && word.endsWith(it) }?.let(word::removeSuffix) ?: word
+    }
+
     fun logIdea(idea: MealIdea, meal: Meal, day: LocalDate) = logMeal(SavedMeal("", idea.name, idea.items), meal, day)
 
     // Shopping
@@ -210,5 +252,6 @@ class NutritionBook internal constructor(private val store: RecordStore, private
 
     companion object {
         const val PLAN_DAYS = 14
+        private val ENDINGS = listOf("tjes", "tje", "jes", "je", "en", "s", "n", "e", "x")
     }
 }

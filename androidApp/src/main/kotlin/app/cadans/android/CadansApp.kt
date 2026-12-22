@@ -4,11 +4,13 @@ import android.app.Application
 import android.content.Context
 import app.cadans.android.platform.AndroidPlatform
 import app.cadans.android.platform.AppLock
+import app.cadans.android.platform.HealthReader
 import app.cadans.android.platform.News
 import app.cadans.android.platform.Reminders
 import app.cadans.android.platform.backUp
 import app.cadans.android.widget.Widgets
 import app.cadans.app.AppCore
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -29,6 +31,22 @@ class CadansApp : Application() {
 
     /** Belongs to the app and not to its screen, which is made again after every rotation. */
     val lock by lazy { AppLock.of(this) }
+
+    private var healthReadAt = 0L
+
+    /** Whoever connected Health Connect does not have to ask for new data. A failure is quiet: the next time comes soon. */
+    suspend fun refreshHealth() {
+        val now = System.currentTimeMillis()
+        if (now - healthReadAt < 15 * 60_000L) return
+        healthReadAt = now
+        try {
+            HealthReader(this).update(core.await())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            healthReadAt = 0
+        }
+    }
 
     @OptIn(FlowPreview::class)
     override fun onCreate() {
