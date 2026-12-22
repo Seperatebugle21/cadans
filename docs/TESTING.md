@@ -10,6 +10,7 @@ Every push runs everything below on GitHub. The current result is in `PROJECT_ST
 | Core against a real server | `CADANS_TEST_SERVER=http://localhost:54321 ./gradlew :shared:jvmTest` | Account, codes by e-mail, sync between two devices, conflicts, full storage, speed |
 | Android | `./gradlew :androidApp:testDebugUnitTest :androidApp:lintDebug` | Screens and whole flows, run with Robolectric |
 | iOS | `xcodebuild test`, see `ci.yml` | Core inside the app, storage, reminders, and flows in a simulator |
+| Android on an emulator | `python3 tools/try_android.py app.apk pictures/` | The released app on Android 8 and 17: introduction, a workout that is interrupted, notifications, camera, food and the app lock |
 | Code style | `./gradlew ktlint` | |
 | Security | `python3 tools/check_dependencies.py` | Known leaks in shipped libraries |
 
@@ -21,7 +22,7 @@ Sample data only exists in test code and debug builds. Release builds do not con
 
 ## Not tested
 
-- Real phones. The apps have only run in simulators and in Robolectric.
-- Health data from a real watch, scanning with a real camera, and reminders over several days.
+- Real phones. The apps have only run in simulators, an emulator and Robolectric.
+- Health data from a real watch, scanning and counting with a real camera, and reminders over several days.
 - Many users at once. One user with parallel uploads is tested, a loaded server is not.
 - TalkBack and VoiceOver by a person who uses them.

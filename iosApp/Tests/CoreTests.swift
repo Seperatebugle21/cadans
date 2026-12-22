@@ -1,5 +1,6 @@
 @testable import Cadans
 import CadansCore
+import Vision
 import XCTest
 
 /// The Kotlin core as the app uses it on iOS: databases, dates, copies, errors and secrets.
@@ -73,6 +74,19 @@ final class CoreTests: XCTestCase {
         lock.left(at: start)
         XCTAssertFalse(lock.returned(duringWorkout: false, at: start + .seconds(600)))
         XCTAssertFalse(lock.locked)
+    }
+
+    /// The same photo and joints as in the test on Android.
+    func testItFindsTheShouldersInAPhoto() throws {
+        let url = try XCTUnwrap(Bundle(for: CoreTests.self).url(forResource: "portrait", withExtension: "jpg"))
+        let body: PoseReader.Body?
+        do { body = try PoseReader.read(VNImageRequestHandler(url: url), width: 512, height: 512) } catch { throw XCTSkip("Vision does not work in this simulator: \(error)") }
+        let found = try XCTUnwrap(body)
+        for (name, joint, x, y) in [("left", found.left.shoulder, 301.0, 248.0), ("right", found.right.shoulder, 115.0, 224.0)] {
+            // Vision counts from the bottom.
+            XCTAssertLessThan(hypot(joint.x - x, 512 - joint.y - y) / 512, 0.08, "The \(name) shoulder is at \(joint.x), \(512 - joint.y)")
+            XCTAssertGreaterThan(joint.confidence, 0.5)
+        }
     }
 
     func testDaysGoToSwiftAndBack() {

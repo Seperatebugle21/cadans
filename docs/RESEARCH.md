@@ -58,7 +58,7 @@ Comparisons: [UI Bakery](https://uibakery.io/blog/supabase-alternatives), [Appwr
 | --- | --- | --- |
 | Apple Foundation Models | Free, on the device, only on hardware with Apple Intelligence. [WWDC26](https://developer.apple.com/wwdc26/guides/ios/), [Apple ML research](https://machinelearning.apple.com/research/apple-foundation-models-2025-updates) | Possible later as an extra. Dutch support is **unconfirmed**. |
 | LiteRT-LM on Android | Kotlin version stable; Gemma 4 E2B is 2.58 GB. [Overview](https://developers.google.com/edge/litert-lm/overview) | A large download for a small gain. Licence terms of the model are **unconfirmed**. |
-| MediaPipe Pose Landmarker | 33 body points on the device. [Documentation](https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker) | A basis for counting repetitions; the counting itself is own work. The model's licence is **unconfirmed**. |
+| MediaPipe Pose Landmarker | 33 body points on the device. [Documentation](https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker) | Used for counting repetitions; the counting itself is own work. Apache 2.0 according to the [model card](https://storage.googleapis.com/mediapipe-assets/Model%20Card%20BlazePose%20GHUM%203D.pdf). The Android package brings a sender of usage data (`transport-backend-cct`), so the app runs the models directly on LiteRT. |
 | Food recognition | No ready, clearly licensed mobile model was found. See [this study](https://preprints.jmir.org/preprint/116178) for the accuracy problems. | Not built. The barcode scanner and search are more reliable. |
 
 No paid AI service is used, and no health data leaves the device for AI.

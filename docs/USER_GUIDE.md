@@ -16,6 +16,7 @@ The strokes show how long you moved each day of this week.
 - **Fill in** weight and repetitions and tick the set. The rest timer starts by itself and also shows on your lock screen.
 - **Tap the set number** to make it a warm-up, drop set or set to failure, or to note how many repetitions you had left.
 - **The menu of an exercise** lets you swap it, add warm-up sets or remove it.
+- **Count with the camera** (same menu, still being tried out): put your phone at your side, about two metres away, and hold the starting position. The number is only filled in when you tap *Use*, and you can correct it first.
 - **Supersets**: link two exercises in the routine. The timer waits until you have done both.
 - When you finish, you see your records. The history is on the Training screen.
 

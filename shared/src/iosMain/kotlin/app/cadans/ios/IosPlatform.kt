@@ -42,8 +42,8 @@ class IosPlatform(
     override fun language(): String = currentLanguage()
 
     /**
-     * The file already contains its tables, so nothing is created. A write-ahead log would need a
-     * writable folder, which an installed app bundle is not.
+     * An installed app cannot write in its bundle, and the library refuses files that it cannot write to.
+     * So every connection is an empty database in memory with the real file attached, promised never to change.
      */
     private fun catalog(name: String, folder: String): SqlDriver {
         val ready = object : SqlSchema<QueryResult.Value<Unit>> {
@@ -51,11 +51,9 @@ class IosPlatform(
             override fun create(driver: SqlDriver) = QueryResult.Unit
             override fun migrate(driver: SqlDriver, oldVersion: Long, newVersion: Long, vararg callbacks: app.cash.sqldelight.db.AfterVersion) = QueryResult.Unit
         }
-        return NativeSqliteDriver(
-            schema = ready,
-            name = name,
-            onConfiguration = { it.copy(journalMode = JournalMode.DELETE, extendedConfig = DatabaseConfiguration.Extended(basePath = folder)) },
-        )
+        val path = "$folder/$name".replace("%", "%25").replace("?", "%3f").replace("#", "%23").replace("'", "''")
+        val attach = DatabaseConfiguration.Lifecycle(onCreateConnection = { it.rawExecSql("ATTACH 'file:$path?immutable=1' AS catalog") })
+        return NativeSqliteDriver(schema = ready, name = name, onConfiguration = { it.copy(name = null, inMemory = true, journalMode = JournalMode.DELETE, lifecycleConfig = attach) })
     }
 
     fun core(): AppCore = AppCore(this)

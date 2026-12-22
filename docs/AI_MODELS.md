@@ -1,6 +1,6 @@
 # AI and models
 
-**There is no AI model in the app today.** What looks like advice comes from fixed rules, and the app says so.
+**Advice never comes from an AI model.** It comes from fixed rules, and the app says so. The only model is the one that finds joints in the camera picture, to count repetitions. Everything runs on the device.
 
 ## The coach
 
@@ -40,11 +40,28 @@ Apple Health stores heart rate variability as SDNN, Health Connect as RMSSD. The
 
 `PlanGenerator` fills templates (full body, upper/lower, push/pull/legs) with exercises for the available equipment. The same answers always give the same plan.
 
+## Counting repetitions with the camera
+
+Marked in the app as still being tried out.
+
+| Step | Android | iPhone |
+| --- | --- | --- |
+| Find the joints | Google's BlazePose, lite version (5.8 MB), on the LiteRT engine | Body detection of iOS (Vision) |
+| Count | The same shared code, `RepCounter.kt` | The same |
+
+The counter follows one joint: the knee for squats and lunges, the hip for deadlifts, the elbow for pressing, pulling and arms, the shoulder for raises. It waits until you hold the starting position. After that, a clear move away and back is one repetition. Exercises where this does not work, such as crunches and calf raises, do not offer it.
+
+- **You decide.** The count can be corrected, and only fills in the set after a tap.
+- **Privacy.** Each picture is looked at once and then forgotten. Nothing is stored or sent.
+- **Licence.** BlazePose is under Apache 2.0, and its [model card](https://storage.googleapis.com/mediapipe-assets/Model%20Card%20BlazePose%20GHUM%203D.pdf) names repetition counting as an intended use.
+- **Why not MediaPipe itself?** Its Android package includes a part that sends usage data to Google. The app uses the same models without that package.
+- **Tested** with 1,920 simulated sets at different speeds and with faulty pictures, and with two photos that MediaPipe analysed as well. **Not yet tested with real people**, so the accuracy in a gym is unknown.
+
 ## What could be added
 
 | Idea | Condition |
 | --- | --- |
-| Counting repetitions with the camera | Check the licence of the pose model; test with real people |
+| Recognising the exercise or judging form | First show that counting works with real people. Wrong advice about form can hurt. |
 | Conversations with an on-device model | Only where Apple or Android offers one for free; clearly labelled; never able to change data itself |
 | Recognising food on a photo | No clearly licensed model was found. Portion sizes from a photo stay a rough guess. |
 

@@ -9,6 +9,7 @@
 - The food database is a snapshot from 21 December 2026 and is updated together with the app.
 - A product that was entered wrongly in Open Food Facts can look believable. See `DATA_SOURCES.md`.
 - 917 exercises have no pictures or videos, because no source with clear rights was found.
+- Counting with the camera was only tested with simulated movements and photos. It needs a view from the side and can miss or add a repetition.
 - The French and German texts have not been read by a native speaker.
 - The age is not verified.
 - The app lock hides the screens, not the widgets and notifications, and it pauses during a workout.
@@ -29,4 +30,4 @@
 
 ## Not built
 
-Social features, moderation, camera analysis, food recognition, watch apps, direct connections with watch brands, an admin page and a feedback system. The apps do not show buttons for them. See `ROADMAP.md`.
+Social features, moderation, recognising exercises or food with the camera, watch apps, direct connections with watch brands, an admin page and a feedback system. The apps do not show buttons for them. See `ROADMAP.md`.

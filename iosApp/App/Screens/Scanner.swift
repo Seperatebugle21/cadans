@@ -63,22 +63,17 @@ private struct CameraReader: UIViewRepresentable {
 
     func makeCoordinator() -> Reader { Reader(onCode: onCode) }
 
-    func makeUIView(context: Context) -> Preview {
-        let view = Preview()
+    func makeUIView(context: Context) -> CameraPreview {
+        let view = CameraPreview()
         view.preview.session = context.coordinator.session
         view.preview.videoGravity = .resizeAspectFill
         context.coordinator.start()
         return view
     }
 
-    func updateUIView(_ view: Preview, context: Context) {}
+    func updateUIView(_ view: CameraPreview, context: Context) {}
 
-    static func dismantleUIView(_ view: Preview, coordinator: Reader) { coordinator.stop() }
-
-    final class Preview: UIView {
-        override static var layerClass: AnyClass { AVCaptureVideoPreviewLayer.self }
-        var preview: AVCaptureVideoPreviewLayer { layer as! AVCaptureVideoPreviewLayer }
-    }
+    static func dismantleUIView(_ view: CameraPreview, coordinator: Reader) { coordinator.stop() }
 
     final class Reader: NSObject, AVCaptureMetadataOutputObjectsDelegate {
         let session = AVCaptureSession()

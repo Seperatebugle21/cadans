@@ -65,25 +65,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Used to scan barcodes on food packages. Nothing is recorded."
+            "value": "Used to scan barcodes and to count repetitions. Nothing is recorded."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Om streepjescodes op verpakkingen te scannen. Er wordt niets opgenomen."
+            "value": "Om streepjescodes te scannen en herhalingen te tellen. Er wordt niets opgenomen."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pour scanner les codes-barres des emballages. Rien n\u2019est enregistr\u00e9."
+            "value": "Pour scanner les codes-barres et compter les répétitions. Rien n’est enregistré."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zum Scannen von Barcodes auf Verpackungen. Nichts wird aufgezeichnet."
+            "value": "Zum Scannen von Barcodes und zum Zählen von Wiederholungen. Nichts wird aufgezeichnet."
           }
         }
       }
@@ -106,7 +106,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pour d\u00e9verrouiller l\u2019app si tu actives le verrouillage."
+            "value": "Pour déverrouiller l’app si tu actives le verrouillage."
           }
         },
         "de": {
@@ -135,7 +135,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pour afficher ton sommeil, ta fr\u00e9quence cardiaque, tes pas, ton poids et tes s\u00e9ances. Cadans n\u2019\u00e9crit jamais dans Apple Sant\u00e9."
+            "value": "Pour afficher ton sommeil, ta fréquence cardiaque, tes pas, ton poids et tes séances. Cadans n’écrit jamais dans Apple Santé."
           }
         },
         "de": {

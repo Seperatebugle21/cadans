@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.core.content.ContextCompat
 import app.cadans.android.R
 import app.cadans.android.camera.CameraPicture
 import app.cadans.android.camera.PoseReader
@@ -128,7 +129,7 @@ private fun PoseCamera(front: Boolean, modifier: Modifier, see: See) {
                 override fun see(image: ImageProxy) {
                     val ms = SystemClock.elapsedRealtime()
                     val body = reader.read(image.toBitmap(), image.imageInfo.rotationDegrees)
-                    context.mainExecutor.execute { see(ms, body?.left, body?.right) }
+                    ContextCompat.getMainExecutor(context).execute { see(ms, body?.left, body?.right) }
                 }
 
                 override fun close() = reader.close()

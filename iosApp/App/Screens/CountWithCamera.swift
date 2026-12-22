@@ -1,0 +1,106 @@
+import AudioToolbox
+import AVFoundation
+import CadansCore
+import SwiftUI
+
+/// Counts a set through the camera. The person always has the last word about the number.
+struct CountSheet: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.dismiss) private var dismiss
+    let name: String
+    let joint: CountedJoint
+    let onUse: (Int) -> Void
+
+    @State private var counter: RepCounter?
+    @State private var reps = 0
+    @State private var state = CountState.notvisible
+    @State private var allowed: Bool?
+    @State private var front = true
+    @ScaledMetric(relativeTo: .largeTitle) private var figure = 110.0
+
+    static var available: Bool {
+        #if DEBUG
+        if Sample.simulatesPerson { return true }
+        #endif
+        return AVCaptureDevice.default(for: .video) != nil
+    }
+
+    var body: some View {
+        let t = app.t
+        NavigationStack {
+            VStack(alignment: .leading, spacing: 12) {
+                picture
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Palette.well)
+                    .clipShape(RoundedRectangle(cornerRadius: 16))
+                HStack {
+                    IconButton(symbol: "minus", label: "\(t[.reps]) −1") { correct(-1) }
+                    // Has to be readable from a few metres away.
+                    Text("\(reps)").font(.system(size: min(figure, 160), weight: .semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
+                        .contentTransition(.numericText(value: Double(reps)))
+                        .frame(maxWidth: .infinity)
+                        .accessibilityLabel("\(reps) \(t[.reps])")
+                        .accessibilityAddTraits(.updatesFrequently)
+                    IconButton(symbol: "plus", label: "\(t[.reps]) +1") { correct(1) }
+                }
+                Text(t[status]).font(.headline)
+                Quiet("\(t[joint == .shoulder ? .countPlaceShoulder : .countPlaceSide]) \(t[.countPrivacy])")
+                Button { onUse(reps) } label: { Text(t.with(key: .countUse, first: reps.boxed)).frame(maxWidth: .infinity) }
+                    .buttonStyle(.borderedProminent).foregroundStyle(Palette.onAccent).controlSize(.large).disabled(reps == 0)
+            }
+            .padding(16)
+            .navigationTitle(name)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                CloseButton()
+                ToolbarItem(placement: .primaryAction) { Button(t[.otherCamera], systemImage: "arrow.triangle.2.circlepath.camera") { front.toggle() } }
+            }
+        }
+        .task {
+            counter = RepCounter(joint: joint)
+            allowed = await AVCaptureDevice.requestAccess(for: .video)
+        }
+    }
+
+    @ViewBuilder
+    private var picture: some View {
+        #if DEBUG
+        if Sample.simulatesPerson { SimulatedPerson(joint: joint, see: see) } else { camera }
+        #else
+        camera
+        #endif
+    }
+
+    @ViewBuilder
+    private var camera: some View {
+        switch allowed {
+        case true?: PoseCamera(front: front, see: see).accessibilityHidden(true)
+        case false?:
+            EmptyNote(text: app.t[.countCameraDenied], action: app.t[.openSettings]) {
+                if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+            }
+            .padding(16)
+        default: Color.clear
+        }
+    }
+
+    private var status: T {
+        switch state {
+        case .holdstill: .countHoldStill
+        case .counting: .countGoing
+        default: .countStepIntoView
+        }
+    }
+
+    private func see(_ ms: Int64, _ left: BodySide?, _ right: BodySide?) {
+        guard let counter else { return }
+        if counter.see(ms: ms, left: left, right: right) { AudioServicesPlaySystemSound(1057) }
+        if state != counter.state { state = counter.state }
+        if reps != Int(counter.reps) { withAnimation(.snappy) { reps = Int(counter.reps) } }
+    }
+
+    private func correct(_ by: Int32) {
+        counter?.correct(by: by)
+        reps = Int(counter?.reps ?? 0)
+    }
+}

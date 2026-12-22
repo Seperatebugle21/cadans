@@ -154,6 +154,7 @@ private struct ExerciseBlock: View {
     @State private var exercise: Exercise?
     @State private var before: [SetEntry] = []
     @State private var swapping = false
+    @State private var watching = false
     @State private var editing: String?
 
     var body: some View {
@@ -161,6 +162,8 @@ private struct ExerciseBlock: View {
         let steps = WorkoutSteps.shared
         let counting = steps.counting(exercise: exercise, sets: entry.sets + before)
         let marks = steps.marks(sets: entry.sets)
+        let joint = counting != .time && CountSheet.available ? CountedJoint.companion.of(exercise: exercise) : nil
+        let open = entry.sets.first { !$0.done }
         VStack(alignment: .leading, spacing: 4) {
             HStack {
                 Button { router.open(.exercise(entry.exerciseId)) } label: {
@@ -173,6 +176,7 @@ private struct ExerciseBlock: View {
                 }
                 .buttonStyle(.plain)
                 Menu {
+                    if joint != nil, open != nil { Button(t[.countWithCamera], systemImage: "figure.strengthtraining.traditional") { watching = true } }
                     Button(t[.swapExercise], systemImage: "arrow.triangle.2.circlepath") { swapping = true }
                     if steps.warmupTarget(entry: entry) != nil {
                         Button(t[.addWarmup], systemImage: "flame") { onChange(app.core.training.withWarmup(entry: entry)) }
@@ -198,6 +202,14 @@ private struct ExerciseBlock: View {
         .task(id: entry.exerciseId) {
             exercise = app.core.training.exercise(id: entry.exerciseId)
             before = app.core.training.lastSets(exerciseId: entry.exerciseId)
+        }
+        .fullScreenCover(isPresented: $watching) {
+            if let joint, let open {
+                CountSheet(name: entry.name, joint: joint) { reps in
+                    watching = false
+                    change(open.with(reps: .some(reps)))
+                }
+            }
         }
         .sheet(isPresented: $swapping) { SwapSheet(entry: entry) { onChange(app.core.training.swapped(entry: entry, exercise: $0)) } }
         .sheet(isPresented: Binding { editing != nil } set: { if !$0 { editing = nil } }) {

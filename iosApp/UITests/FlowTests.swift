@@ -93,6 +93,20 @@ final class FlowTests: AppTestCase {
         shoot("today-first-day")
     }
 
+    func testTheCameraCountFillsInTheSet() {
+        launch("-sample", "-person")
+        tap("Start workout")
+        allowNotifications()
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "More: ")).firstMatch)
+        tap("Count with the camera")
+        XCTAssertTrue(button("Use 5").waitForExistence(timeout: 30))
+        shoot("count")
+        tap("Use 5")
+        let reps = app.textFields["Reps, Set 1"].firstMatch
+        XCTAssertTrue(reps.waitForExistence(timeout: 5))
+        XCTAssertEqual(reps.value as? String, "5")
+    }
+
     func testAWorkoutFromStartToSummary() {
         launch("-sample")
         tap("Start workout")

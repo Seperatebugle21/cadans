@@ -15,13 +15,13 @@ This describes what the app does. It is the basis for a privacy statement, not a
 | Profile, training, food, health, notes of the coach | Yes | Encrypted |
 | E-mail address, language, device names, time of last use | Yes | Readable |
 | Password | No | As a hash, by the sign-in service |
-| Camera image while scanning | Not stored | No |
+| Camera image while scanning or counting | Not stored | No |
 | Food searches | On the phone only | No |
 | Apple Health and Health Connect | Read, never written | Encrypted, when sync is on |
 
 ## Permissions
 
-Every permission is asked when it is needed, and the app keeps working without it: camera for scanning, notifications for reminders and the rest timer, health data for importing.
+Every permission is asked when it is needed, and the app keeps working without it: camera for scanning and counting, notifications for reminders and the rest timer, health data for importing.
 
 The coach has its own permissions per subject: training, nutrition, sleep, recovery, body, remembering and speaking up by itself. All of them are off until the user turns them on. What the coach remembers can be read, changed and erased.
 
