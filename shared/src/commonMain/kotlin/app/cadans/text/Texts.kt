@@ -1,5 +1,8 @@
 package app.cadans.text
 
+import app.cadans.app.MilestoneBook
+import app.cadans.app.MilestonePace
+import app.cadans.app.MilestoneProgress
 import app.cadans.app.Reminder
 import app.cadans.app.Report
 import app.cadans.app.ReportBook
@@ -33,6 +36,8 @@ import app.cadans.model.FoodSource
 import app.cadans.model.GoalType
 import app.cadans.model.Meal
 import app.cadans.model.Metric
+import app.cadans.model.Milestone
+import app.cadans.model.MilestoneKind
 import app.cadans.model.MovementPattern
 import app.cadans.model.Muscle
 import app.cadans.model.Nutrient
@@ -213,7 +218,7 @@ class Texts(language: String, private val now: Now) {
         1 -> this[T.Yesterday]
         -1 -> this[T.Tomorrow]
         in 2..6 -> weekday(day)
-        else -> with(T.DateWithWeekday, weekdayShort(day), date(day)) + if (ago > 300) " ${day.year}" else ""
+        else -> with(T.DateWithWeekday, weekdayShort(day), date(day)) + if (ago > 300 || (ago < -14 && day.year != now.today().year)) " ${day.year}" else ""
     }
 
     fun time(epochMs: Long): String = now.minuteOfDay(epochMs).let { "${it / 60}:${(it % 60).toString().padStart(2, '0')}" }
@@ -247,7 +252,30 @@ class Texts(language: String, private val now: Now) {
     /** What follows a score, such as "/ 100, good estimate". */
     fun outOfHundred(value: Confidence): String = "/ 100, ${of(value).replaceFirstChar { it.lowercase() }}"
 
+    // Milestones
+
+    /** "Bench Press, 100 kg", "Running, 10 km" or "Body weight, 72 kg". */
+    fun title(milestone: Milestone): String {
+        val what = milestone.exerciseName ?: milestone.activity?.let(::of) ?: of(milestone.kind)
+        return "$what, ${value(milestone, milestone.target)}"
+    }
+
+    fun value(milestone: Milestone, amount: Double): String = if (milestone.kind == MilestoneKind.Distance) distance(amount) else kg(amount)
+
+    /** Where it stands: "Reached on 3 Mar", "On course · By 1 Jun" or "By 1 Jun". */
+    fun status(progress: MilestoneProgress): String {
+        val by = progress.milestone.by?.let { with(T.MilestoneUntil, if (it.year == now.today().year) date(it) else "${date(it)} ${it.year}") }
+        return when (progress.pace) {
+            MilestonePace.Reached -> with(T.MilestoneReached, date(progress.reachedOn ?: now.today()))
+            MilestonePace.Open -> this[T.MilestonePace_Open]
+            else -> listOfNotNull(named("MilestonePace", progress.pace), by).joinToString(" · ")
+        }
+    }
+
     // Names of choices
+
+    fun of(value: MilestoneKind) = named("MilestoneKind", value)
+    fun of(value: MilestoneBook.Problem) = named("MilestoneProblem", value)
 
     fun of(value: GoalType) = named("Goal", value)
     fun of(value: Experience) = named("Experience", value)

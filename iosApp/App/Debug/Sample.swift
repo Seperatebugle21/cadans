@@ -81,6 +81,8 @@ enum Sample {
         clock.stopAt(ms: now)
         health(core, today)
         food(core, today)
+        _ = core.milestones.addDistance(type: .running, metres: 10_000, by: today.shifted(60))
+        _ = core.milestones.addWeight(kg: 79, by: today.shifted(90))
         clock.run()
     }
 

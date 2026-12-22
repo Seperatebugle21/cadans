@@ -108,7 +108,7 @@ fun ChallengeScreen(go: Navigator, id: String) {
         }
     }
     if (leaving) Confirm(t[T.ChallengeLeave], t[T.ChallengeLeaveBody], t[T.ChallengeLeave], { leaving = false }) { requests.run { book.respond(id, false); go.back() } }
-    person?.let { (who, name) -> PersonDialog(who, name, state?.friends?.firstOrNull { it.id == who }, requests) { person = null } }
+    person?.let { (who, name) -> PersonDialog(who, name, state?.friends?.firstOrNull { it.id == who }, requests, go) { person = null } }
 }
 
 @Composable

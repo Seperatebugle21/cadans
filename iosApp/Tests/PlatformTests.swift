@@ -1,6 +1,7 @@
 @testable import Cadans
 import CadansCore
 import HealthKit
+import SwiftUI
 import UserNotifications
 import XCTest
 
@@ -55,9 +56,14 @@ final class PlatformTests: XCTestCase {
         XCTAssertTrue(Reminders.plan(core, now: now).isEmpty)
         core.reminders.set(kind: .bedtime, minuteOfDay: 1320.boxed)
         let planned = Reminders.plan(core, now: now)
-        XCTAssertTrue((13...14).contains(planned.count), "\(planned.count)")
+        XCTAssertTrue((Reminders.daysAhead - 1...Reminders.daysAhead).contains(planned.count), "\(planned.count)")
         XCTAssertEqual(Set(planned.map(\.identifier)).count, planned.count)
         XCTAssertTrue(planned.allSatisfy { !$0.content.title.isEmpty && ($0.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate() != nil || $0.trigger != nil })
+        core.reminders.set(kind: .bedtime, minuteOfDay: nil)
+        core.reminders.set(kind: .week, minuteOfDay: 1140.boxed)
+        let sundays = Reminders.plan(core, now: now).compactMap { ($0.trigger as? UNCalendarNotificationTrigger)?.dateComponents }
+        XCTAssertTrue((1...2).contains(sundays.count))
+        XCTAssertTrue(sundays.allSatisfy { Calendar.gregorian.component(.weekday, from: Calendar.gregorian.date(from: $0)!) == 1 })
     }
 
     func testWidgetsShowTodayAndNothingWithoutAProfile() throws {
@@ -81,5 +87,44 @@ final class PlatformTests: XCTestCase {
             XCTAssertLessThanOrEqual(ticks.count, 6)
         }
         XCTAssertEqual(Ticks.between(5, 5).count, 2)
+    }
+
+    /// Bars once had no width and nobody noticed, because the axes were there.
+    @MainActor
+    func testChartsDrawWhatTheyShow() throws {
+        let points = (0..<4).map { Point(x: Double($0), label: "\($0)", value: 5) }
+        let bars = try redShare(SeriesChart(title: "", points: points, color: Color(red: 1, green: 0, blue: 0), format: { "\(Int($0))" }, bars: true))
+        XCTAssertGreaterThan(bars, 0.2)
+        let line = try redShare(SeriesChart(title: "", points: points, color: Color(red: 1, green: 0, blue: 0), format: { "\(Int($0))" }))
+        XCTAssertGreaterThan(line, 0.001)
+        XCTAssertLessThan(line, 0.05)
+    }
+
+    @MainActor
+    func testAButtonThatIsOffStaysReadable() throws {
+        let off = try pixels(Button("Continue") {}.filled().disabled(true).environment(\.colorScheme, .light).background(.white))
+        let darkest = off.map { Int($0.red) + Int($0.green) + Int($0.blue) }.min() ?? 765
+        XCTAssertLessThan(darkest, 330)
+    }
+
+    @MainActor
+    private func redShare(_ view: some View) throws -> Double {
+        let all = try pixels(view.frame(width: 320).background(.white))
+        return Double(all.filter { $0.red > 200 && $0.green < 170 && $0.blue < 170 }.count) / Double(all.count)
+    }
+
+    @MainActor
+    private func pixels(_ view: some View) throws -> [(red: UInt8, green: UInt8, blue: UInt8)] {
+        let image = try XCTUnwrap(ImageRenderer(content: view).cgImage)
+        var bytes = [UInt8](repeating: 0, count: image.width * image.height * 4)
+        let space = CGColorSpaceCreateDeviceRGB()
+        try bytes.withUnsafeMutableBytes { memory in
+            let canvas = try XCTUnwrap(CGContext(
+                data: memory.baseAddress, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: image.width * 4,
+                space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            ))
+            canvas.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        }
+        return stride(from: 0, to: bytes.count, by: 4).map { (bytes[$0], bytes[$0 + 1], bytes[$0 + 2]) }
     }
 }

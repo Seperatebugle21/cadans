@@ -34,6 +34,7 @@ sealed interface Route {
     @Serializable data object Activities : Route
     @Serializable data class CheckIn(val day: String) : Route
     @Serializable data object Links : Route
+    @Serializable data object Milestones : Route
 
     @Serializable data object Settings : Route
     @Serializable data object ProfileSettings : Route
@@ -49,6 +50,7 @@ sealed interface Route {
     @Serializable data object Friends : Route
     @Serializable data object AddFriend : Route
     @Serializable data object SocialSettings : Route
+    @Serializable data class ReportPerson(val id: String, val name: String) : Route
     @Serializable data class Challenge(val id: String) : Route
     @Serializable data object NewChallenge : Route
 }

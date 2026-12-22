@@ -2,6 +2,7 @@ package app.cadans.ios
 
 import app.cadans.app.AppCore
 import app.cadans.app.HealthBook
+import app.cadans.app.MilestoneBook
 import app.cadans.app.Reminder
 import app.cadans.app.ReportGroup
 import app.cadans.app.ReportKind
@@ -23,6 +24,7 @@ import app.cadans.model.Goal
 import app.cadans.model.GoalType
 import app.cadans.model.Meal
 import app.cadans.model.Metric
+import app.cadans.model.MilestoneKind
 import app.cadans.model.Muscle
 import app.cadans.model.Nutrient
 import app.cadans.model.SetKind
@@ -87,6 +89,8 @@ fun Texts.name(value: Any): String = when (value) {
     is Reminder -> of(value)
     is ReportGroup -> of(value)
     is ReportKind -> of(value)
+    is MilestoneKind -> of(value)
+    is MilestoneBook.Problem -> of(value)
     else -> error("No text for $value")
 }
 

@@ -47,7 +47,8 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
     val coach = CoachBook(store, shelves, profiles, training, nutrition, health)
     val backup = Backup(store)
     val autoBackup = AutoBackup(store, backup, platform.secrets)
-    val reminders = ReminderBook(store, training, nutrition, health)
+    val milestones = MilestoneBook(store, shelves, profiles, training, health)
+    val reminders = ReminderBook(store, training, nutrition, health, profiles)
 
     /** Null when this build has no cloud project configured. The app then works fully offline. */
     val cloud: Cloud? = platform.cloud?.let { Cloud(it, platform.httpEngine, platform.secrets, now::ms) }
@@ -92,22 +93,26 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
 
     fun homeCards(workoutActive: Boolean, coachHasNews: Boolean): List<HomeCard> {
         val profile = profiles.profile() ?: return emptyList()
+        return Home.cards(profile, profiles.homeLayout(), situation(workoutActive, coachHasNews))
+    }
+
+    private fun situation(workoutActive: Boolean, coachHasNews: Boolean): HomeSituation {
         val today = store.now.today()
-        val situation = HomeSituation(
+        return HomeSituation(
             workoutActive = workoutActive,
             checkedIn = health.checkIn(today) != null,
             recoveryLow = health.recovery(today)?.band == RecoveryBand.Low,
             hasSleepData = health.sleepSummary() != null,
             coachHasNews = coachHasNews,
             hasFriends = hasFriends,
+            hasMilestones = milestones.any(),
         )
-        return Home.cards(profile, profiles.homeLayout(), situation)
     }
 
     /** Every card in the order of the arrange screen, also the hidden ones. */
     fun homeArrangement(): HomeLayout {
         val layout = profiles.homeLayout()
-        val order = if (layout.order.isEmpty()) homeCards(workoutActive = false, coachHasNews = false) + layout.hidden else layout.order + HomeCard.entries.filter { it !in layout.order && (it != HomeCard.Friends || hasFriends) }
+        val order = if (layout.order.isEmpty()) homeCards(workoutActive = false, coachHasNews = false) + layout.hidden else layout.order + HomeCard.entries.filter { it !in layout.order && situation(workoutActive = false, coachHasNews = false).offers(it) }
         return HomeLayout(order, layout.hidden)
     }
 

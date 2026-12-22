@@ -50,6 +50,7 @@ import app.cadans.android.ui.LocalDomains
 import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.Navigator
 import app.cadans.android.ui.Route
+import app.cadans.android.ui.health.MilestoneBlock
 import app.cadans.android.ui.live
 import app.cadans.android.ui.parts.Action
 import app.cadans.android.ui.parts.Edge
@@ -61,6 +62,7 @@ import app.cadans.android.ui.parts.Section
 import app.cadans.android.ui.social.progressText
 import app.cadans.app.AppCore
 import app.cadans.app.DayValue
+import app.cadans.app.MilestoneProgress
 import app.cadans.app.MuscleVolume
 import app.cadans.coach.Insight
 import app.cadans.health.RecoveryEstimate
@@ -108,6 +110,7 @@ private data class TodayData(
     val insight: Insight?,
     val social: SocialState?,
     val challenge: ChallengeBoard?,
+    val milestones: List<MilestoneProgress>,
 )
 
 private fun read(core: AppCore): TodayData {
@@ -138,6 +141,7 @@ private fun read(core: AppCore): TodayData {
         insight = insight,
         social = core.social?.state?.value,
         challenge = core.social?.boards()?.firstOrNull { it.phase == ChallengePhase.Running && it.challenge.joined },
+        milestones = core.milestones.all().take(3),
     )
 }
 
@@ -251,6 +255,7 @@ private fun Card(card: HomeCard, data: TodayData, go: Navigator, hero: Boolean) 
             val moment = social.moments.firstOrNull { it.person != social.me?.id }
             if (moment != null) Line(moment.name, "", t.text(moment)) else if (board == null) Quiet(t[T.MomentsNone])
         }
+        HomeCard.Milestones -> Section(t.of(card), R.drawable.ic_flag, ink ?: domains.move, { go.open(Route.Milestones) }) { data.milestones.forEach { MilestoneBlock(it, ink ?: domains.move) } }
         HomeCard.Coach -> Section(t.of(card), R.drawable.ic_lightbulb, ink ?: MaterialTheme.colorScheme.primary, { go.open(Route.Coach) }) {
             val insight = data.insight
             if (insight == null) Quiet(t[if (LocalCore.current.profiles.consents().granted.isEmpty()) T.CoachOffBody else T.CoachQuietTitle]) else {

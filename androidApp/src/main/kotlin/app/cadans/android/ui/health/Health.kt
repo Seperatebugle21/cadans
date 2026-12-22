@@ -92,6 +92,7 @@ fun HealthScreen(go: Navigator) {
             Rule()
             Entry(t.of(app.cadans.home.HomeCard.CheckIn), icon = R.drawable.ic_mood, tint = domains.recover) { go.open(Route.CheckIn(today.toString())) }
             Entry(t[T.Activities], icon = R.drawable.ic_directions_run, tint = domains.move) { go.open(Route.Activities) }
+            Entry(t.of(app.cadans.home.HomeCard.Milestones), icon = R.drawable.ic_flag, tint = domains.move) { go.open(Route.Milestones) }
             Entry(t[T.LinksTitle], icon = R.drawable.ic_link) { go.open(Route.Links) }
             Entry(t[T.ReportTitle], icon = R.drawable.ic_today) { go.open(Route.Report) }
         }

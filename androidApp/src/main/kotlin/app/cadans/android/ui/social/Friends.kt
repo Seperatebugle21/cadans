@@ -27,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -124,7 +125,7 @@ fun FriendsScreen(go: Navigator) {
             overview(book, now, requests, go) { person = it }
         }
     }
-    person?.let { PersonDialog(it.id, it.name, it, requests) { person = null } }
+    person?.let { PersonDialog(it.id, it.name, it, requests, go) { person = null } }
 }
 
 @Composable
@@ -258,7 +259,7 @@ private fun DecisionCard(book: SocialBook, decision: Decision, requests: Request
 
 /** Everything somebody can do about another person. [friend] is null for somebody known from a challenge only. */
 @Composable
-fun PersonDialog(id: String, name: String, friend: Friend?, requests: Requests, onClose: () -> Unit) {
+fun PersonDialog(id: String, name: String, friend: Friend?, requests: Requests, go: Navigator, onClose: () -> Unit) {
     val book = LocalCore.current.social ?: return
     val t = LocalTexts.current
     var asking by remember { mutableStateOf<T?>(null) }
@@ -269,7 +270,6 @@ fun PersonDialog(id: String, name: String, friend: Friend?, requests: Requests, 
     when (asking) {
         T.FriendRemove -> Confirm(t[T.FriendRemove], t.with(T.FriendRemoveBody, name), t[T.FriendRemove], { asking = null }) { leave { book.answer(id, false) } }
         T.BlockPerson -> Confirm(t[T.BlockPerson], t.with(T.BlockBody, name), t[T.BlockPerson], { asking = null }) { leave { book.block(id, true) } }
-        T.ReportPerson -> ReportDialog(name, { asking = null }) { reason, note, block -> leave { book.report(id, reason, note, block) } }
         else -> AlertDialog(
             onDismissRequest = onClose,
             title = { Text(name) },
@@ -280,7 +280,7 @@ fun PersonDialog(id: String, name: String, friend: Friend?, requests: Requests, 
                         Flush({ asking = T.FriendRemove }) { Text(t[T.FriendRemove]) }
                     }
                     Flush({ asking = T.BlockPerson }) { Text(t[T.BlockPerson]) }
-                    Flush({ asking = T.ReportPerson }) { Text(t[T.ReportPerson]) }
+                    Flush({ onClose(); go.open(Route.ReportPerson(id, name)) }) { Text(t[T.ReportPerson]) }
                 }
             },
             confirmButton = { TextButton(onClose) { Text(t[T.Close]) } },
@@ -288,26 +288,29 @@ fun PersonDialog(id: String, name: String, friend: Friend?, requests: Requests, 
     }
 }
 
+/** A page and not a dialog: the form is long, and a text field of several lines keeps a window that wraps its content measuring itself. */
 @Composable
-private fun ReportDialog(name: String, onDismiss: () -> Unit, onSend: (ReportReason, String, Boolean) -> Unit) {
+fun ReportPersonScreen(go: Navigator, id: String, name: String) {
+    val book = LocalCore.current.social ?: return
     val t = LocalTexts.current
-    var reason by remember { mutableStateOf<ReportReason?>(null) }
-    var note by remember { mutableStateOf("") }
-    var block by remember { mutableStateOf(true) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(t[T.ReportPerson]) },
-        text = {
-            androidx.compose.foundation.lazy.LazyColumn {
-                item { Text(t.with(T.ReportPersonBody, name)) }
-                item { Column(Modifier.selectableGroup()) { ReportReason.entries.forEach { r -> Radio(t.of(r), reason == r) { reason = r } } } }
-                item { OutlinedTextField(note, { note = it.take(1000) }, Modifier.fillMaxWidth(), label = { Text(t[T.ReportNote]) }, minLines = 2) }
-                item { Toggle(t[T.ReportBlockToo], null, block) { block = !block } }
-            }
-        },
-        confirmButton = { TextButton({ reason?.let { onSend(it, note, block) } }, enabled = reason != null) { Text(t[T.Send]) } },
-        dismissButton = { TextButton(onDismiss) { Text(t[T.Cancel]) } },
-    )
+    val requests = rememberRequests()
+    var reason by rememberSaveable { mutableStateOf<ReportReason?>(null) }
+    var note by rememberSaveable { mutableStateOf("") }
+    var block by rememberSaveable { mutableStateOf(true) }
+    Screen(t[T.ReportPerson], go::back) {
+        item {
+            Text(t.with(T.ReportPersonBody, name))
+            Column(Modifier.selectableGroup().padding(vertical = 8.dp)) { ReportReason.entries.forEach { r -> Radio(t.of(r), reason == r) { reason = r } } }
+            OutlinedTextField(note, { note = it.take(1000) }, Modifier.fillMaxWidth(), label = { Text(t[T.ReportNote]) }, minLines = 2)
+            Toggle(t[T.ReportBlockToo], null, block) { block = !block }
+            Problem(requests)
+            Button(
+                { reason?.let { requests.run { book.report(id, it, note, block); go.back() } } },
+                Modifier.padding(top = 8.dp).heightIn(min = 48.dp),
+                enabled = reason != null && !requests.busy,
+            ) { Text(t[T.Send]) }
+        }
+    }
 }
 
 @Composable

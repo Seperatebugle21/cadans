@@ -10,16 +10,9 @@ enum class GoalType {
     RunFurther, CycleFurther, Mobility, Recover, BuildHabit,
 }
 
-@Serializable
-data class Milestone(val title: String, val reachedOn: LocalDate? = null)
-
 /** Goals are ranked by their position in [Profile.goals]; the first one matters most. */
 @Serializable
-data class Goal(
-    val type: GoalType,
-    val deadline: LocalDate? = null,
-    val milestones: List<Milestone> = emptyList(),
-)
+data class Goal(val type: GoalType)
 
 @Serializable
 enum class Experience { Beginner, Intermediate, Advanced }

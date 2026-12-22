@@ -11,6 +11,7 @@ import app.cadans.model.Exercise
 import app.cadans.model.Food
 import app.cadans.model.FoodLog
 import app.cadans.model.Measurement
+import app.cadans.model.Milestone
 import app.cadans.model.NutritionTarget
 import app.cadans.model.Profile
 import app.cadans.model.Recipe
@@ -43,6 +44,8 @@ class Shelves(now: Now) {
     val nights = Shelf("sleep_night", SleepNight.serializer(), { it.id }, { it.day })
     val checkIns = Shelf("check_in", CheckIn.serializer(), { it.id }, { it.day })
     val activities = Shelf("activity", Activity.serializer(), { it.id }, { it.day })
+
+    val milestones = Shelf("milestone", Milestone.serializer(), { it.id })
 
     val memories = Shelf("coach_memory", CoachMemory.serializer(), { it.id })
     val proposals = Shelf("coach_proposal", Proposal.serializer(), { it.id })

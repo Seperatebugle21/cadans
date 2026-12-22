@@ -28,6 +28,7 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
+import kotlinx.datetime.plus
 import kotlin.math.sin
 
 /** Replaces the real application, so that tests decide when the databases open. */
@@ -122,6 +123,8 @@ fun Harness.fill() {
         val day = today.minus(back, DateTimeUnit.DAY)
         foods.forEachIndexed { i, (food, grams) -> if (back > 0 || i < 5) core.nutrition.log(food, grams * (1 + (back % 4) * 0.1), if (i < 3) Meal.Breakfast else if (i < 5) Meal.Lunch else Meal.Dinner, day) }
     }
+    core.milestones.addDistance(ActivityType.Running, 10_000.0, today.plus(60, DateTimeUnit.DAY))
+    core.milestones.addWeight(79.0, today.plus(90, DateTimeUnit.DAY))
     core.nutrition.addWater(500, today)
     core.nutrition.addWater(250, today)
     check(t.language == device.language)

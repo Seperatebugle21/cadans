@@ -190,6 +190,23 @@ final class FlowTests: AppTestCase {
         see("Measurements")
     }
 
+    func testAMilestoneIsCheckedAndAppears() {
+        launch("-sample")
+        app.tabBars.buttons["Health"].tap()
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Milestones'")).firstMatch)
+        tap("New milestone")
+        tap("Body weight")
+        type("50", into: app.textFields["Weight"])
+        tap("Save")
+        see("too low for your height")
+        shoot("milestone-refused")
+        tap(app.textFields["Weight"])
+        app.textFields["Weight"].typeText(XCUIKeyboardKey.delete.rawValue + XCUIKeyboardKey.delete.rawValue + "75")
+        tap("Save")
+        see("Body weight, 75 kg")
+        shoot("milestones")
+    }
+
     /// The system asks this itself, outside the app.
     private func allowNotifications() {
         let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow"]

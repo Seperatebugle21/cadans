@@ -23,7 +23,7 @@
 
 - The package from GitHub is **not signed** and cannot be installed as it is.
 - With a free Apple ID the widgets and Apple Health may not work, because Apple limits those rights.
-- Reminders are planned 14 days ahead. If you do not open the app for longer, they stop.
+- Reminders are planned 12 days ahead, because iOS keeps at most 64. If you do not open the app for longer, they stop.
 - Apple Health does not tell an app that reading was refused. The app can then only say that it found nothing.
 - Heart rate variability is SDNN here and RMSSD on Android. The numbers cannot be compared.
 

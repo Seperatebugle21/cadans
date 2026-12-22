@@ -37,8 +37,9 @@ class EverydayTest {
         val now = TestNow()
         val core = core(now).apply { profiles.save(lifter()) }
         val today = now.today()
-        Reminder.entries.forEach { core.reminders.set(it, 600) }
-        assertTrue(Reminder.entries.all(core.reminders::due))
+        val daily = Reminder.entries - Reminder.Week
+        daily.forEach { core.reminders.set(it, 600) }
+        assertTrue(daily.all(core.reminders::due))
 
         core.health.saveCheckIn(today, 4, 4, 4, 4, "")
         assertFalse(core.reminders.due(Reminder.CheckIn))
@@ -51,7 +52,7 @@ class EverydayTest {
         assertFalse(core.reminders.due(Reminder.Training), "not after training")
 
         now.advanceDays(1)
-        assertTrue(Reminder.entries.all(core.reminders::due), "everything is due again tomorrow")
+        assertTrue(daily.all(core.reminders::due), "everything is due again tomorrow")
     }
 
     private fun doneExercise(core: app.cadans.app.AppCore) = core.training.added(core.training.exercises().first { it.primary.contains(Muscle.Chest) })

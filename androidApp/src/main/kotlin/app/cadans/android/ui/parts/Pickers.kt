@@ -25,15 +25,15 @@ import kotlinx.datetime.LocalDate
 private const val DAY_MS = 86_400_000L
 
 @Composable
-fun DayPicker(day: LocalDate?, latest: LocalDate, onDismiss: () -> Unit, typed: Boolean = false, onPick: (LocalDate) -> Unit) {
+fun DayPicker(day: LocalDate?, latest: LocalDate, onDismiss: () -> Unit, typed: Boolean = false, earliest: LocalDate? = null, onPick: (LocalDate) -> Unit) {
     val t = LocalTexts.current
     val state = rememberDatePickerState(
         initialSelectedDateMillis = day?.let { it.toEpochDays() * DAY_MS },
-        yearRange = latest.year - 110..latest.year,
+        yearRange = (earliest?.year ?: (latest.year - 110))..latest.year,
         initialDisplayMode = if (typed) DisplayMode.Input else DisplayMode.Picker,
         selectableDates = object : SelectableDates {
-            override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis <= latest.toEpochDays() * DAY_MS
-            override fun isSelectableYear(year: Int) = year <= latest.year
+            override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis <= latest.toEpochDays() * DAY_MS && (earliest == null || utcTimeMillis >= earliest.toEpochDays() * DAY_MS)
+            override fun isSelectableYear(year: Int) = year <= latest.year && year >= (earliest?.year ?: 0)
         },
     )
     DatePickerDialog(
@@ -58,10 +58,10 @@ fun TimePick(minuteOfDay: Int, onDismiss: () -> Unit, onPick: (Int) -> Unit) {
 }
 
 @Composable
-fun DayLine(label: String, day: LocalDate, latest: LocalDate, onPick: (LocalDate) -> Unit) {
+fun DayLine(label: String, day: LocalDate, latest: LocalDate, earliest: LocalDate? = null, onPick: (LocalDate) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Line(label, LocalTexts.current.relative(day), onClick = { open = true })
-    if (open) DayPicker(day, latest, { open = false }, onPick = onPick)
+    if (open) DayPicker(day, latest, { open = false }, earliest = earliest, onPick = onPick)
 }
 
 @Composable

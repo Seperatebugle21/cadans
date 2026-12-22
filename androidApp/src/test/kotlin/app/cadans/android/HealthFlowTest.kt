@@ -8,11 +8,14 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import app.cadans.android.ui.Route
 import app.cadans.app.ReportPeriod
+import app.cadans.home.HomeCard
 import app.cadans.model.Metric
+import app.cadans.model.MilestoneKind
 import app.cadans.text.T
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
 /** Entering how you feel and what you measured. */
 class HealthFlowTest : AppTest() {
@@ -42,6 +45,31 @@ class HealthFlowTest : AppTest() {
         ui.onNodeWithText(t[T.AllTime]).performClick()
         ui.onNodeWithContentDescription(t[T.PeriodBefore]).assertDoesNotExist()
         shoot("report-all")
+    }
+
+    @Test
+    fun aMilestoneIsCheckedSavedAndShownOnTheFirstScreen() {
+        val app = Harness().apply { core.profiles.finishOnboarding(adult()) }.show(Route.Milestones)
+        val t = app.core.texts()
+        tap(t[T.MilestoneNew])
+        tap(t.of(MilestoneKind.Weight))
+        type(t[T.Metric_Weight], "50")
+        tap(t[T.Save])
+        ui.onNodeWithText(t[T.MilestoneProblem_TooLight]).assertIsDisplayed()
+        type(t[T.Metric_Weight], "72")
+        tap(t[T.MilestoneBy])
+        shoot("milestone-new")
+        tap(t[T.Save])
+        ui.onNodeWithText("Body weight, 72 kg").assertIsDisplayed()
+        assertEquals(1, app.core.milestones.all().size)
+        assertTrue(HomeCard.Milestones in app.core.homeCards(workoutActive = false, coachHasNews = false))
+    }
+
+    @Test
+    fun milestonesShowHowFarYouAre() {
+        Harness().apply { fill() }.show(Route.Milestones)
+        ui.onNodeWithText("Running, 10 km").assertIsDisplayed()
+        shoot("milestones")
     }
 
     @Test

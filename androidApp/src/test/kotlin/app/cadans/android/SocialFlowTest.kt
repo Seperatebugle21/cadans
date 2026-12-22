@@ -30,9 +30,14 @@ class SocialFlowTest : AppTest() {
         scrollTo("Bram")
         tap("Bram")
         tap(t[T.ReportPerson])
+        scrollTo(t[T.Send])
         ui.onNodeWithText(t[T.Send]).assertIsNotEnabled()
+        scrollTo(t[T.ReportReason_Harassment])
         tap(t[T.ReportReason_Harassment])
         shoot("friend-report")
+        scrollTo(t[T.Send])
+        tap(t[T.Send])
+        see(t[T.SocialOffline])
     }
 
     @Test

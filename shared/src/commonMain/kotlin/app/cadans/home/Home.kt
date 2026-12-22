@@ -5,7 +5,7 @@ import app.cadans.model.Profile
 import kotlinx.serialization.Serializable
 
 @Serializable
-enum class HomeCard { Training, Nutrition, Recovery, Sleep, CheckIn, Activity, Water, Weight, Muscles, Coach, Friends }
+enum class HomeCard { Training, Nutrition, Recovery, Sleep, CheckIn, Activity, Water, Weight, Muscles, Coach, Friends, Milestones }
 
 /** The user's own arrangement. An empty [order] means the app decides from the goals. */
 @Serializable
@@ -19,7 +19,15 @@ data class HomeSituation(
     val hasSleepData: Boolean = false,
     val coachHasNews: Boolean = false,
     val hasFriends: Boolean = false,
-)
+    val hasMilestones: Boolean = false,
+) {
+    /** Some cards only make sense once there is something to show. */
+    fun offers(card: HomeCard): Boolean = when (card) {
+        HomeCard.Friends -> hasFriends
+        HomeCard.Milestones -> hasMilestones
+        else -> true
+    }
+}
 
 object Home {
     fun cards(profile: Profile, layout: HomeLayout, situation: HomeSituation): List<HomeCard> {
@@ -29,7 +37,7 @@ object Home {
             val points = points(profile, situation)
             HomeCard.entries.sortedByDescending { points[it] ?: 0 }
         }
-        val visible = base.filter { it !in layout.hidden && (it != HomeCard.Friends || situation.hasFriends) }
+        val visible = base.filter { it !in layout.hidden && situation.offers(it) }
         // A running workout is what the user came for, whatever the layout says.
         return if (situation.workoutActive) listOf(HomeCard.Training) + (visible - HomeCard.Training) else visible
     }
@@ -54,7 +62,7 @@ object Home {
 
     private val BASE = listOf(
         HomeCard.Training, HomeCard.Nutrition, HomeCard.Recovery, HomeCard.Activity, HomeCard.Coach,
-        HomeCard.CheckIn, HomeCard.Friends, HomeCard.Sleep, HomeCard.Water, HomeCard.Weight, HomeCard.Muscles,
+        HomeCard.CheckIn, HomeCard.Milestones, HomeCard.Friends, HomeCard.Sleep, HomeCard.Water, HomeCard.Weight, HomeCard.Muscles,
     )
 
     private fun wants(goal: GoalType): List<HomeCard> = when (goal) {

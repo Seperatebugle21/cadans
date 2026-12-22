@@ -241,14 +241,28 @@ struct Big: View {
 
 /// A number with its name, its unit and, when it cannot be right, a word about that.
 /// The most important button of a screen. While it is off, its text stays readable.
-private struct Filled: ViewModifier {
+/// The main button of a screen. Drawn here, because the one of the system is close to invisible while it is off.
+struct FilledStyle: ButtonStyle {
     @Environment(\.isEnabled) private var on
+    @Environment(\.controlSize) private var size
 
-    func body(content: Content) -> some View { content.buttonStyle(.borderedProminent).foregroundStyle(on ? Palette.onAccent : Palette.quiet) }
+    func makeBody(configuration: Configuration) -> some View {
+        let large = size == .large
+        configuration.label
+            .fontWeight(.medium)
+            .multilineTextAlignment(.center)
+            .foregroundStyle(on ? Palette.onAccent : Palette.quiet)
+            .padding(.horizontal, large ? 20 : 16)
+            .padding(.vertical, large ? 14 : 10)
+            .frame(minHeight: 44)
+            .background(on ? Palette.accent : Palette.rule, in: Capsule())
+            .opacity(configuration.isPressed ? 0.75 : 1)
+            .contentShape(Capsule())
+    }
 }
 
 extension View {
-    func filled() -> some View { modifier(Filled()) }
+    func filled() -> some View { buttonStyle(FilledStyle()) }
 }
 
 struct NumberField: View {

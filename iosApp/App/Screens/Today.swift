@@ -25,6 +25,7 @@ private struct TodayData {
     let coachOff: Bool
     let social: SocialState?
     let challenge: ChallengeBoard?
+    let milestones: [MilestoneProgress]
 
     init(_ core: AppCore) {
         let day = core.today
@@ -51,6 +52,7 @@ private struct TodayData {
         coachOff = core.profiles.consents().granted.isEmpty
         social = core.social?.state.value as? SocialState
         challenge = core.social?.boards().first { $0.phase == .running && $0.challenge.joined }
+        milestones = Array(core.milestones.all().prefix(3))
     }
 }
 
@@ -131,6 +133,7 @@ private struct Card: View {
         case .weight: ("scalemass.fill", Palette.move)
         case .muscles: ("figure.strengthtraining.traditional", Palette.train)
         case .friends: ("person.2.fill", Palette.move)
+        case .milestones: ("flag.fill", Palette.move)
         default: ("lightbulb.fill", Palette.accent)
         }
     }
@@ -145,6 +148,8 @@ private struct Card: View {
         case .activity: router.open(.activities)
         case .weight: router.open(.metric(.weight))
         case .muscles: router.open(.muscles)
+        case .friends: router.open(.friends)
+        case .milestones: router.open(.milestones)
         default: router.open(.coach)
         }
     }
@@ -224,6 +229,7 @@ private struct Card: View {
                 }
             }
         case .friends: friends
+        case .milestones: ForEach(data.milestones, id: \.milestone.id) { MilestoneBlock(progress: $0, color: hero ? Palette.onHero : Palette.move, quiet: hero ? Palette.onHero : Palette.quiet) }
         default:
             if let insight = data.insight {
                 Text(t.title(insight: insight)).font(.headline)

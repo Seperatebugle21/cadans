@@ -24,6 +24,7 @@ Tomorrow | Tomorrow | Morgen | Demain | Morgen
 Estimate | Estimate | Schatting | Estimation | Schätzung
 Measured | Measured | Gemeten | Mesuré | Gemessen
 CheckNumber | Check this number | Controleer dit getal | Vérifie ce nombre | Prüfe diese Zahl
+Choose | Choose | Kiezen | Choisir | Wählen
 NotEnoughData | Not enough data yet | Nog te weinig gegevens | Pas encore assez de données | Noch nicht genug Daten
 Deleted | Deleted | Verwijderd | Supprimé | Gelöscht
 SaveFailed | The file could not be saved. Choose another place. | Het bestand kon niet worden bewaard. Kies een andere plaats. | Le fichier n’a pas pu être enregistré. Choisis un autre emplacement. | Die Datei konnte nicht gespeichert werden. Wähle einen anderen Ort.
@@ -184,6 +185,29 @@ Card_Weight | Weight | Gewicht | Poids | Gewicht
 Card_Muscles | Muscles, last 7 days | Spieren, laatste 7 dagen | Muscles, 7 derniers jours | Muskeln, letzte 7 Tage
 Card_Coach | Coach | Coach | Coach | Coach
 Card_Friends | Friends | Vrienden | Amis | Freunde
+Card_Milestones | Milestones | Mijlpalen | Objectifs chiffrés | Meilensteine
+MilestonesEmpty | Set a weight, a distance or a number for an exercise that you want to reach. | Kies een gewicht, een afstand of een getal bij een oefening dat je wil halen. | Choisis un poids, une distance ou une charge que tu veux atteindre. | Wähle ein Gewicht, eine Strecke oder eine Last, die du erreichen willst.
+MilestonesNote | Progress comes from what you log. | De vooruitgang komt uit wat je noteert. | La progression vient de ce que tu notes. | Der Fortschritt kommt aus dem, was du einträgst.
+MilestoneNew | New milestone | Nieuwe mijlpaal | Nouvel objectif | Neuer Meilenstein
+MilestoneKind_Weight | Body weight | Lichaamsgewicht | Poids corporel | Körpergewicht
+MilestoneKind_Lift | Exercise | Oefening | Exercice | Übung
+MilestoneKind_Distance | Distance | Afstand | Distance | Strecke
+MilestoneTarget | What do you want to reach? | Wat wil je halen? | Que veux-tu atteindre ? | Was willst du erreichen?
+MilestoneBy | Before a certain day | Voor een bepaalde dag | Avant une certaine date | Bis zu einem bestimmten Tag
+MilestoneUntil | By {0} | Tegen {0} | D’ici le {0} | Bis {0}
+MilestoneReached | Reached on {0} | Gehaald op {0} | Atteint le {0} | Erreicht am {0}
+MilestonePace_Open | No end date | Geen einddatum | Sans date limite | Ohne Enddatum
+MilestonePace_OnCourse | On course | Op schema | Dans les temps | Auf Kurs
+MilestonePace_Behind | Behind | Achter op schema | En retard | Im Rückstand
+MilestonePace_Late | The day has passed | De dag is voorbij | La date est passée | Der Tag ist vorbei
+MilestonePace_NoData | Nothing measured yet | Nog niets gemeten | Rien de mesuré pour l’instant | Noch nichts gemessen
+MilestoneProblem_Number | Check this number | Controleer dit getal | Vérifie ce nombre | Prüfe diese Zahl
+MilestoneProblem_AlreadyThere | You are already there. Choose something further. | Daar ben je al. Kies iets verder. | Tu y es déjà. Vise un peu plus loin. | Das hast du schon geschafft. Nimm dir mehr vor.
+MilestoneProblem_PastDay | Choose a day in the future. | Kies een dag in de toekomst. | Choisis une date à venir. | Wähle einen Tag in der Zukunft.
+MilestoneProblem_NotForMinors | Weight goals are not available under 18. | Gewichtsdoelen zijn er niet voor wie jonger is dan 18. | Les objectifs de poids ne sont pas disponibles avant 18 ans. | Gewichtsziele gibt es erst ab 18 Jahren.
+MilestoneProblem_NotNow | Losing weight is not a goal during pregnancy or breastfeeding. | Afvallen is geen doel tijdens zwangerschap of borstvoeding. | Perdre du poids n’est pas un objectif pendant la grossesse ou l’allaitement. | Abnehmen ist kein Ziel während Schwangerschaft oder Stillzeit.
+MilestoneProblem_TooLight | That weight is too low for your height. | Dat gewicht is te laag voor je lengte. | Ce poids est trop bas pour ta taille. | Dieses Gewicht ist zu niedrig für deine Größe.
+MilestoneProblem_TooFast | That is more than 1 percent of your weight a week. Choose a later day. | Dat is meer dan 1 procent van je gewicht per week. Kies een latere dag. | C’est plus de 1 pour cent de ton poids par semaine. Choisis une date plus tardive. | Das ist mehr als 1 Prozent deines Gewichts pro Woche. Wähle einen späteren Tag.
 ResumeWorkout | Resume workout | Training hervatten | Reprendre la séance | Training fortsetzen
 HowAreYou | How do you feel today? | Hoe voel je je vandaag? | Comment te sens-tu aujourd’hui ? | Wie fühlst du dich heute?
 
@@ -606,13 +630,17 @@ ThemeDark | Dark | Donker | Sombre | Dunkel
 Reminders | Reminders | Herinneringen | Rappels | Erinnerungen
 RemindersBody | All off by default. Cadans never sends more than you choose here. | Standaard staat alles uit. Cadans stuurt nooit meer dan wat je hier kiest. | Tout est désactivé par défaut. Cadans n’envoie jamais plus que ce que tu choisis ici. | Standardmäßig ist alles aus. Cadans schickt nie mehr, als du hier auswählst.
 Reminder_CheckIn | Daily check-in | Dagelijkse check-in | Bilan quotidien | Täglicher Check-in
+Reminder_Water | Water | Water | Eau | Wasser
 Reminder_Training | Training | Training | Entraînement | Training
 Reminder_Food | Log your food | Voeding noteren | Noter tes repas | Essen eintragen
 Reminder_Bedtime | Bedtime | Bedtijd | Heure du coucher | Schlafenszeit
+Reminder_Week | Look back at the week, on Sunday | Terugblik op de week, op zondag | Bilan de la semaine, le dimanche | Wochenrückblick, am Sonntag
 ReminderText_CheckIn | How do you feel today? | Hoe voel je je vandaag? | Comment te sens-tu aujourd’hui ? | Wie fühlst du dich heute?
+ReminderText_Water | You have not reached your water goal yet. | Je hebt je waterdoel nog niet gehaald. | Tu n’as pas encore atteint ton objectif d’eau. | Du hast dein Wasserziel noch nicht erreicht.
 ReminderText_Training | Your next workout is ready. | Je volgende training staat klaar. | Ta prochaine séance est prête. | Dein nächstes Training wartet.
 ReminderText_Food | Take a minute to log today’s food. | Neem een minuut om je voeding van vandaag te noteren. | Prends une minute pour noter tes repas du jour. | Nimm dir eine Minute für dein heutiges Essen.
 ReminderText_Bedtime | Time to wind down. | Tijd om tot rust te komen. | C’est l’heure de te détendre. | Zeit, zur Ruhe zu kommen.
+ReminderText_Week | The report under Health shows how your week went. | Het rapport bij Gezondheid toont hoe je week was. | Le bilan sous Santé montre comment s’est passée ta semaine. | Der Bericht unter Gesundheit zeigt, wie deine Woche war.
 NotificationsOff | Notifications are turned off for Cadans on this device. | Meldingen staan uit voor Cadans op dit toestel. | Les notifications sont désactivées pour Cadans sur cet appareil. | Mitteilungen sind für Cadans auf diesem Gerät ausgeschaltet.
 HealthData | Health data | Gezondheidsgegevens | Données de santé | Gesundheitsdaten
 HealthConnected | Connected | Gekoppeld | Connecté | Verbunden

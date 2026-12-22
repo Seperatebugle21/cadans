@@ -6,7 +6,7 @@ enum Route: Hashable {
     case settings, profile, permissions, reminders, healthData, account, backup, trash, about, arrange
     case plan, routine(String?), workout(String, justFinished: Bool), exercises, exercise(String), muscles
     case report, recipes, shopping, recipe(String?), targets, nutrients(Day)
-    case recovery, sleep, metric(Metric), activities, links, checkIn(Day), coach
+    case recovery, sleep, metric(Metric), activities, links, checkIn(Day), coach, milestones
     case friends, addFriend, socialSettings, challenge(String), newChallenge, feedback
 }
 
@@ -72,6 +72,7 @@ struct Destination: View {
         case .links: LinksScreen()
         case let .checkIn(day): CheckInScreen(day: day)
         case .coach: CoachScreen()
+        case .milestones: MilestonesScreen()
         }
     }
 }

@@ -46,6 +46,7 @@ flowchart TD
 | `training` | Exercises, routines, workouts, records, plans |
 | `nutrition` | Food search, meals, planning, shopping list, recipes, water |
 | `health` | Measurements, sleep, check-in, activities, recovery |
+| `milestones` | Goals with a number and a day, and how far along they are |
 | `profiles` | Profile, targets, permissions, arrangement of the first screen |
 | `coach` | Insights, proposals, notes |
 | `reports` | Figures over a month, quarter or year, and the spreadsheet |

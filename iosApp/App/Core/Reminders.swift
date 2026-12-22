@@ -3,11 +3,12 @@ import UserNotifications
 
 /// Daily reminders that the user switched on.
 ///
-/// iOS cannot check at the moment itself whether a reminder is still useful. So the coming two weeks
+/// iOS cannot check at the moment itself whether a reminder is still useful. So the coming days
 /// are planned one by one, and today's is dropped as soon as it is no longer needed.
 enum Reminders {
     private static let prefix = "reminder-"
-    private static let daysAhead = 14
+    /// iOS keeps 64 notifications at most: five daily reminders, the weekly one and the rest timer have to fit.
+    static let daysAhead = 12
 
     static func schedule(_ core: AppCore) async {
         let center = UNUserNotificationCenter.current()
@@ -26,6 +27,7 @@ enum Reminders {
             return (0..<daysAhead).compactMap { ahead in
                 guard let day = Calendar.gregorian.date(byAdding: .day, value: ahead, to: now) else { return nil }
                 let moment = Date.at(minuteOfDay: minute, on: day)
+                if !core.reminders.falls(kind: kind, day: Day.from(moment)) { return nil }
                 if moment <= now || (ahead == 0 && !dueToday) { return nil }
                 let content = UNMutableNotificationContent()
                 content.title = t.name(value: kind)

@@ -55,6 +55,7 @@ import app.cadans.android.ui.health.CheckInScreen
 import app.cadans.android.ui.health.HealthScreen
 import app.cadans.android.ui.health.LinksScreen
 import app.cadans.android.ui.health.MetricScreen
+import app.cadans.android.ui.health.MilestonesScreen
 import app.cadans.android.ui.health.RecoveryScreen
 import app.cadans.android.ui.health.ReportScreen
 import app.cadans.android.ui.health.SleepScreen
@@ -76,6 +77,7 @@ import app.cadans.android.ui.social.AddFriendScreen
 import app.cadans.android.ui.social.ChallengeScreen
 import app.cadans.android.ui.social.FriendsScreen
 import app.cadans.android.ui.social.NewChallengeScreen
+import app.cadans.android.ui.social.ReportPersonScreen
 import app.cadans.android.ui.social.SocialSettingsScreen
 import app.cadans.android.ui.today.ArrangeScreen
 import app.cadans.android.ui.today.TodayScreen
@@ -206,6 +208,7 @@ private fun Screens(controller: NavHostController, go: Navigator, start: Route) 
         composable<Route.Activities> { ActivitiesScreen(go) }
         composable<Route.CheckIn> { CheckInScreen(go, LocalDate.parse(it.toRoute<Route.CheckIn>().day)) }
         composable<Route.Links> { LinksScreen(go) }
+        composable<Route.Milestones> { MilestonesScreen(go) }
         composable<Route.Report> { ReportScreen(go) }
 
         composable<Route.Settings> { SettingsScreen(go) }
@@ -222,6 +225,7 @@ private fun Screens(controller: NavHostController, go: Navigator, start: Route) 
         composable<Route.Friends> { FriendsScreen(go) }
         composable<Route.AddFriend> { AddFriendScreen(go) }
         composable<Route.SocialSettings> { SocialSettingsScreen(go) }
+        composable<Route.ReportPerson> { entry -> entry.toRoute<Route.ReportPerson>().let { ReportPersonScreen(go, it.id, it.name) } }
         composable<Route.Challenge> { ChallengeScreen(go, it.toRoute<Route.Challenge>().id) }
         composable<Route.NewChallenge> { NewChallengeScreen(go) }
     }

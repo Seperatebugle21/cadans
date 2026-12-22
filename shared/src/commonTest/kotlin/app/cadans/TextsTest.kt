@@ -1,5 +1,7 @@
 package app.cadans
 
+import app.cadans.app.MilestoneBook
+import app.cadans.app.Reminder
 import app.cadans.coach.Amount
 import app.cadans.coach.Fact
 import app.cadans.coach.Insight
@@ -21,6 +23,7 @@ import app.cadans.model.FoodSource
 import app.cadans.model.GoalType
 import app.cadans.model.Meal
 import app.cadans.model.Metric
+import app.cadans.model.MilestoneKind
 import app.cadans.model.MovementPattern
 import app.cadans.model.Muscle
 import app.cadans.model.Nutrient
@@ -67,6 +70,7 @@ class TextsTest {
                 RecoveryBand.entries.map(t::of) + Confidence.entries.map(t::of) + RecoveryFactor.entries.map(t::of) + LinkStrength.entries.map(t::of) + DataSource.entries.map(t::of) +
                 CoachPermission.entries.map(t::of) + CoachPermission.entries.map(t::about) + CloudProblem.entries.map(t::of) +
                 ReportReason.entries.map(t::of) + FeedbackKind.entries.map(t::of) + ChallengeMode.entries.map(t::of) + DecisionKind.entries.map(t::of) + Measure.entries.map(t::of) + Measure.entries.map(t::rule) + WeekState.entries.map(t::of) +
+                MilestoneKind.entries.map(t::of) + MilestoneBook.Problem.entries.map(t::of) + Reminder.entries.map(t::of) + Reminder.entries.map(t::message) +
                 Split.entries.flatMap { s -> (0..5).map { t.planDay(s, it) } } + MovementPattern.entries.flatMap(t::cues)
             assertTrue(names.all { it.isNotBlank() && '{' !in it })
         }
@@ -107,6 +111,8 @@ class TextsTest {
         assertEquals("vrijdag", t.relative(Days.of(2026, 12, 18)))
         assertEquals("do 10 dec", t.relative(Days.of(2026, 12, 10)))
         assertEquals("wo 10 dec 2025", t.relative(Days.of(2025, 12, 10)))
+        assertEquals("za 2 jan", t.relative(Days.of(2027, 1, 2)))
+        assertEquals("wo 3 mrt 2027", t.relative(Days.of(2027, 3, 3)))
         assertEquals("Do, 10. Dez.", lang("de").relative(Days.of(2026, 12, 10)))
     }
 

@@ -70,9 +70,10 @@ struct SeriesChart: View {
         return Chart {
             ForEach(known) { point in
                 if bars {
-                    BarMark(x: .value("", point.x), y: .value("", point.value ?? 0), width: .ratio(0.72))
+                    // Not a BarMark: on an axis of numbers it has no step to take its width from, and draws nothing.
+                    RectangleMark(xStart: .value("", point.x - 0.36), xEnd: .value("", point.x + 0.36), yStart: .value("", 0), yEnd: .value("", point.value ?? 0))
                         .foregroundStyle(point == shown ? color : color.opacity(0.45))
-                        .clipShape(UnevenRoundedRectangle(topLeadingRadius: 4, topTrailingRadius: 4))
+                        .cornerRadius(4)
                 } else {
                     LineMark(x: .value("", point.x), y: .value("", point.value ?? 0))
                         .foregroundStyle(color)

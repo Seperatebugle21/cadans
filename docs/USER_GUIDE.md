@@ -33,6 +33,7 @@ The strokes show how long you moved each day of this week.
 
 - **Recovery** explains how the score was made. It needs at least two kinds of data and becomes more reliable after a week.
 - **Check-in** takes ten seconds and also works without a watch.
+- **Milestones**: a body weight, a lift or a distance you want to reach, by a certain day if you like. Progress comes from what you log. A weight that is too low for your height, or too fast, is refused.
 - **Connecting your watch**: *Settings, Health data*. The app reads from Apple Health or Health Connect, so your watch has to send its data there first.
 - Import again later with *Read new data* on the same screen.
 
