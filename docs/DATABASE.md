@@ -43,7 +43,7 @@ Read-only, built by `tools/build_catalog.py` and shipped in the app. Open Food F
 
 Users can only read their own rows, and writing items goes through `push_items`.
 
-### Friends, groups and challenges (`0002_social.sql` and `0003_together.sql`)
+### Friends, groups and challenges (`0002_social.sql` to `0004_growing.sql`)
 
 This data is **not** end-to-end encrypted, because other people see it and moderators have to be able to act. What the app sends by itself is kept small: names, minutes and totals for each day, never food, sleep or health values. Posts, photos and videos hold what somebody chose to share.
 
@@ -56,7 +56,7 @@ This data is **not** end-to-end encrypted, because other people see it and moder
 | `circle`, `circle_member` | Groups, who is in them or invited, and who organises them |
 | `post`, `reaction`, `comment` | Posts for friends, a group or a challenge, with an optional card, photo or video |
 | `notice` | News for one person: an invitation, a reaction, a comment, proof to look at. Gone after 60 days. |
-| `challenge`, `participant`, `score` | The rules, who takes part and in which team, totals for each day, and proof |
+| `challenge`, `participant`, `score` | The rules, how much the goal goes up and how far, who takes part and in which team, totals for each day, and proof |
 | `vote`, `break` | Who confirmed or refused a day, and breaks with their reason |
 | `report`, `decision` | Reports, what a moderator decided and why, and the objection |
 | `tally`, `moderator`, `feedback` | Daily limits, who may moderate, messages to the owner |
@@ -71,4 +71,4 @@ Row level security is on for every table, also as a second lock on the tables th
 
 - Speed with four years of data (measured on a build server, not on a phone): one day 4 to 7 ms, a year's trend 131 to 165 ms, the whole history 30 to 65 ms.
 - `StoreTest` and `SyncTest` cover conflicts, trash, order of changes and interrupted sync.
-- `backend/tests/security.sql` and `backend/tests/social.sql` have 184 checks together, including attempts to read or change another person's rows, to add somebody without a code, and to go over the limits.
+- `backend/tests/security.sql`, `social.sql` and `together.sql` have 192 checks together, including attempts to read or change another person's rows, to add somebody without a code, and to go over the limits.

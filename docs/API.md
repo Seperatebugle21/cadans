@@ -46,6 +46,7 @@ Tables that can be read directly: `key_envelope`, `item` and `device`, each limi
 | `post_create`, `post_delete`, `post_react`, `comment_add`, `comment_delete` | Posts, reactions and comments |
 | `content_report` | Reporting a post or comment. A copy of the text goes along, because it can be removed after that. |
 | `notices_seen` | Marks news as read |
+| `server_level` | Which files the server has run, so that the app only offers what the server knows |
 | `challenge_create`, `challenge_invite`, `challenge_answer`, `challenge_remove`, `challenge_stop` | Making a challenge, inviting, joining or leaving, and ending one that repeats |
 | `challenge_scores`, `challenge_entry`, `challenge_vote` | Totals that the app measured, what somebody entered with proof, and confirming it |
 | `challenge_break`, `break_answer`, `break_cancel` | Breaks |

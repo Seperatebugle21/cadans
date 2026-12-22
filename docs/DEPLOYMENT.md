@@ -78,7 +78,7 @@ The IPA carries a list of what the app may do: read Apple Health, and share data
 This needs your own Supabase project. The free plan is enough to start, and there is no server to look after.
 
 1. Create a project at [supabase.com](https://supabase.com). Choose Frankfurt or another region in the EU, let it make a strong database password, and keep the *Data API* on.
-2. Open the *SQL Editor*. Paste all of [`0001_sync.sql`](../backend/migrations/0001_sync.sql) and run it. Then do the same with [`0002_social.sql`](../backend/migrations/0002_social.sql) and [`0003_together.sql`](../backend/migrations/0003_together.sql). Each may run only once, in this order. When the editor asks about Row Level Security, choose *Run and enable RLS*. The files turn it on themselves as well, which the editor does not see, and a second time does no harm. Afterwards `select count(*), count(*) filter (where rowsecurity) from pg_tables where schemaname in ('app', 'public')` shows 27 twice.
+2. Open the *SQL Editor*. Paste all of [`0001_sync.sql`](../backend/migrations/0001_sync.sql) and run it. Then do the same with [`0002_social.sql`](../backend/migrations/0002_social.sql), [`0003_together.sql`](../backend/migrations/0003_together.sql) and [`0004_growing.sql`](../backend/migrations/0004_growing.sql). Each may run only once, in this order. When the editor asks about Row Level Security, choose *Run and enable RLS*. The files turn it on themselves as well, which the editor does not see, and a second time does no harm. Afterwards `select count(*), count(*) filter (where rowsecurity) from pg_tables where schemaname in ('app', 'public')` shows 27 twice.
 3. Under *Authentication, Sign In / Providers*, open *Email* and set the minimum password length to 10. Turn **Confirm email** off, or keep it on and connect a mail service first, see [below](#later-e-mail).
 4. Copy the project URL and the **publishable** key (`sb_publishable_…`) from *Connect* or *Settings, API Keys*.
 5. On GitHub, add these under *Settings, Secrets and variables, Actions, **Variables***:
@@ -88,9 +88,13 @@ This needs your own Supabase project. The free plan is enough to start, and ther
 | `CADANS_CLOUD_URL` | `https://your-project.supabase.co`, with or without `/rest/v1/` at the end |
 | `CADANS_CLOUD_KEY` | The publishable key. Never the secret or `service_role` key. |
 
-Every build then also looks at your server from outside, under *The real server*: whether the three files were run, whether strangers are kept out, which ways of signing in are on, and whether the browser returns to the app afterwards. It makes no account and changes no data. It cannot see whether the mail service works. The same on your own computer: `python3 tools/check_server.py`.
+Every build then also looks at your server from outside, under *The real server*: whether the files were run, whether strangers are kept out, which ways of signing in are on, and whether the browser returns to the app afterwards. It makes no account and changes no data. It cannot see whether the mail service works. The same on your own computer: `python3 tools/check_server.py`.
 
 The next build has accounts, friends and challenges. Without these variables the app hides them and works on the device only.
+
+### When a new version brings a new file
+
+A project that ran the first files before only needs the new one, in the same way. Nothing in the data changes. `0004_growing.sql` lets the goal of a challenge go up. Until it has run, everything else keeps working, the app does not offer such a goal, and *The real server* gives a warning.
 
 ### Signing in with Google, Microsoft and others
 

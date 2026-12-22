@@ -66,6 +66,10 @@ Only with an account. *Settings, Friends* explains what others will see before y
 
 Pick a ready-made one, such as 100 push-ups a day, or make your own. You can also do one alone.
 
+- **Say what you want**: type one sentence, for example "one push-up more every day for a year, with Anna". The app fills in the form and shows what it understood. Nothing starts before you check it and confirm.
+- **A goal that goes up**: choose how much is added, and every how many days or weeks. The app shows the first goal, the last one and everything together. You can set a highest number.
+- **On Today**: while something is to do, your challenges are near the top. When all of them are done, the card moves down.
+
 - **What counts**: workouts, minutes, steps, repetitions of an exercise, or anything you tick off.
 - **How**: everybody their own goal, one goal together, or who does the most, each day, week or month. Teams are possible in the last one.
 - **Rules** under *More*: rest days, how many days somebody may miss, breaks, proof with a photo or video, and how many others have to confirm.

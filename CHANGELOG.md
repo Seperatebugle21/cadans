@@ -38,6 +38,9 @@ The first version, for Android 8 and newer and iOS 17 and newer.
 
 - Friends through a one-time code, groups, and posts with photos, videos, reactions and comments
 - Challenges by the day, week or month, alone or with others, with rest days, breaks, proof, confirmation, teams and rounds
+- A goal that goes up, for example one push-up more every day for a year
+- Say in one sentence which challenge you want, and the app fills in the form for you to check
+- Challenges on Today: on top while there is something to do, further down when it is done
 - News from friends, also as a notification
 - Hiding, blocking, reporting, objections and a page for moderators
 - Signing in with an e-mail address, or with Google

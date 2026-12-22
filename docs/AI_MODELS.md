@@ -58,6 +58,12 @@ The fixed texts rest on these sources:
 
 The step of about 2.5 kg when every set reaches the top number is a common habit in gyms, not something a source proved. No doctor or dietitian has read the texts.
 
+### A challenge from one sentence
+
+`ChallengeReader.kt` looks for numbers, exercises, a rhythm, a length and the names of friends, in the four languages of the app. It has no language model in it, works offline, and says when it cannot make anything of a sentence. The form is always shown before anything starts, and a goal nobody can reach is lowered with a remark.
+
+When these rules find too little on an iPhone with Apple Intelligence, the model of the phone may fill in the same form. The app says so, and the same limits apply.
+
 ### The language model of the iPhone
 
 On iOS 26 and later, on an iPhone with Apple Intelligence, [Foundation Models](https://developer.apple.com/documentation/foundationmodels/systemlanguagemodel) is free and works offline. `PhoneModel.swift` uses it under strict conditions:
