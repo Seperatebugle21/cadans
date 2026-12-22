@@ -374,6 +374,10 @@ Servings | Servings | Porties | Portions | Portionen
 CookedWeight | Weight after cooking | Gewicht na het koken | Poids après cuisson | Gewicht nach dem Kochen
 RecipesEmpty | Save a dish once and log it by the portion. | Bewaar een gerecht één keer en noteer het per portie. | Enregistre un plat une fois et note-le par portion. | Speichere ein Gericht einmal und trage es portionsweise ein.
 SavedMeals | Saved meals | Bewaarde maaltijden | Repas enregistrés | Gespeicherte Mahlzeiten
+MealIdeas | Fits today | Past bij vandaag | Convient aujourd’hui | Passt zu heute
+MealIdeasPlan | Fits this day | Past bij deze dag | Convient à ce jour | Passt zu diesem Tag
+MealIdeasNote | From what you ate, cooked or saved before, chosen by the energy and protein you have left. | Uit wat je al at, kookte of bewaarde, gekozen op de energie en eiwitten die je over hebt. | Parmi ce que tu as déjà mangé, cuisiné ou enregistré, selon l’énergie et les protéines qu’il te reste. | Aus dem, was du schon gegessen, gekocht oder gespeichert hast, passend zu Energie und Eiweiß, die dir noch bleiben.
+MealIdeaEaten | Eaten: {0} | Gegeten: {0} | Mangé : {0} | Gegessen: {0}
 SaveAsMeal | Save as a meal | Bewaren als maaltijd | Enregistrer comme repas | Als Mahlzeit speichern
 Planned | Planned | Gepland | Prévu | Geplant
 PlannedBody | A plan does not count until you mark it as eaten that day. | Een planning telt pas mee als je die dag aanduidt dat je het gegeten hebt. | Un repas prévu ne compte que si tu le marques comme mangé ce jour-là. | Geplantes zählt erst, wenn du es an dem Tag als gegessen markierst.

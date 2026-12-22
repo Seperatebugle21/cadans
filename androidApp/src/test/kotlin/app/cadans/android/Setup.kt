@@ -14,6 +14,7 @@ import app.cadans.model.DataSource
 import app.cadans.model.Equipment
 import app.cadans.model.Experience
 import app.cadans.model.GoalType
+import app.cadans.model.Ingredient
 import app.cadans.model.Meal
 import app.cadans.model.Measurement
 import app.cadans.model.Metric
@@ -123,6 +124,7 @@ fun Harness.fill() {
         val day = today.minus(back, DateTimeUnit.DAY)
         foods.forEachIndexed { i, (food, grams) -> if (back > 0 || i < 5) core.nutrition.log(food, grams * (1 + (back % 4) * 0.1), if (i < 3) Meal.Breakfast else if (i < 5) Meal.Lunch else Meal.Dinner, day) }
     }
+    core.nutrition.saveRecipe(null, "Chicken with rice", foods.takeLast(2).map { (food, _) -> Ingredient(food, 400.0) }, 2.0, null)
     core.milestones.addDistance(ActivityType.Running, 10_000.0, today.plus(60, DateTimeUnit.DAY))
     core.milestones.addWeight(79.0, today.plus(90, DateTimeUnit.DAY))
     core.nutrition.addWater(500, today)

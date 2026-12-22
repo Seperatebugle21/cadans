@@ -10,10 +10,13 @@ import app.cadans.model.Ingredient
 import app.cadans.model.Meal
 import app.cadans.model.Nutrient
 import app.cadans.model.Nutrients
+import app.cadans.model.NutritionTarget
 import app.cadans.model.Recipe
 import app.cadans.model.SavedMeal
 import app.cadans.model.WaterLog
 import app.cadans.nutrition.DayNutrition
+import app.cadans.nutrition.MealIdea
+import app.cadans.nutrition.MealIdeas
 import app.cadans.nutrition.NutritionMath
 import app.cadans.store.Days
 import app.cadans.store.RecordStore
@@ -125,6 +128,28 @@ class NutritionBook internal constructor(private val store: RecordStore, private
     }
 
     fun deleteMeal(id: String) = store.delete(shelves.savedMeals, id)
+
+    /** Meals that fit what is left of the day, from the user's own meals, recipes and diary. Empty for days that are over, and without a target for energy, so also for minors. */
+    fun ideas(day: LocalDate, meal: Meal, target: NutritionTarget): List<MealIdea> {
+        val energy = target.energyKcal?.takeIf { day >= now.today() } ?: return emptyList()
+        val entries = entries(day)
+        val sum = NutritionMath.summarize(entries)
+        // With a food of unknown energy the rest of the day is unknown too.
+        if (entries.isNotEmpty() && sum.totals[Nutrient.Energy]?.complete != true) return emptyList()
+        val room = MealIdeas.room(meal, energy.toDouble(), energy - sum[Nutrient.Energy], target.proteinG?.let { it - sum[Nutrient.Protein] }, entries.map { it.meal }.toSet()) ?: return emptyList()
+        val saved = savedMeals().mapNotNull { MealIdeas.idea(it.name, it.items) }
+        val cooked = recipes().mapNotNull { recipe ->
+            val food = NutritionMath.asFood(recipe)
+            food.servingGrams?.let { MealIdeas.idea(recipe.name, listOf(Ingredient(food, it))) }
+        }
+        val eaten = eaten(Days.shift(now.today(), -60), now.today())
+            .filter { it.meal == meal && it.day != day && it.food.source != FoodSource.QuickAdd }
+            .groupBy { it.day }.entries.sortedByDescending { it.key }
+            .mapNotNull { (date, logs) -> MealIdeas.idea(logs.joinToString { it.food.name }, logs.map { Ingredient(it.food, it.grams) }, date) }
+        return MealIdeas.pick(saved + cooked + eaten, room)
+    }
+
+    fun logIdea(idea: MealIdea, meal: Meal, day: LocalDate) = logMeal(SavedMeal("", idea.name, idea.items), meal, day)
 
     // Shopping
 

@@ -13,7 +13,7 @@ Last updated on 22 December 2026, version 0.1.0.
 | Introduction with questions that depend on age and goals | Tested | Tested |
 | Home screen that arranges itself, or as you like it | Tested | Tested |
 | Training: exercises, plan, routines, workout, rest timer, records, progress | Tested | Tested |
-| Food: search, barcode, recipes, saved meals, planning, shopping list, nutrients | Tested | Tested |
+| Food: search, barcode, recipes, saved meals, meals that fit the day, planning, shopping list, nutrients | Tested | Tested |
 | Sleep, measurements, check-in, recovery, activities, reports | Tested | Tested |
 | Milestones: a weight, a lift or a distance to reach, with or without a day | Tested | Tested |
 | Coach with fixed rules, permissions, memory and proposals | Tested | Tested |
@@ -32,7 +32,7 @@ Accounts, sync and friends need a server. The code for it is ready, but the owne
 These were in the original plan and are missing. The apps show no buttons for them.
 
 **Coach and camera**
-- Asking the coach a question in your own words, and meal suggestions. That needs a language model. No free one that runs on a phone was good and honest enough, see [AI_MODELS](docs/AI_MODELS.md).
+- Asking the coach a question in your own words, and new dishes you never ate. That needs a language model. No free one that runs on a phone was good and honest enough, see [AI_MODELS](docs/AI_MODELS.md).
 - Recognising exercises, judging technique, and recognising food with the camera
 - Choosing and downloading models
 

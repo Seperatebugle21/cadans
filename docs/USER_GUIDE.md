@@ -26,6 +26,7 @@ The strokes show how long you moved each day of this week.
 - Tap a logged food to change the amount or remove it.
 - *All nutrients* shows vitamins and minerals. "Known for 3 of 5" means that two foods do not state the value, so the real amount may be higher.
 - Not in the list? Create the food yourself from the label.
+- **Fits today**: when you add food, the app offers meals that fit the energy and protein you have left. It only picks from what you ate, cooked or saved before.
 - **Planning ahead**: go to a coming day (up to two weeks) and add what you want to eat. It counts once you mark it as eaten that day.
 - **Shopping list**: adds up what your plans need, with recipes split into their ingredients. Share it with whoever does the shopping.
 

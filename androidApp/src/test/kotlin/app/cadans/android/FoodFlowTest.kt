@@ -45,6 +45,17 @@ class FoodFlowTest : AppTest() {
     }
 
     @Test
+    fun aMealThatFitsTheDayIsLoggedWithOneTap() {
+        val app = Harness().apply { fill() }.show(Route.AddFood("2026-12-09", Meal.Dinner.name))
+        val t = app.core.texts()
+        ui.onNodeWithText(t[T.MealIdeas]).assertIsDisplayed()
+        val idea = app.core.mealIdeas(app.now.today(), Meal.Dinner).first { it.name == "Chicken with rice" }
+        shoot("food-ideas")
+        ui.onNodeWithText(t.about(idea)).performClick()
+        assertEquals(listOf("Chicken with rice"), app.core.nutrition.logs(app.now.today()).filter { it.meal == Meal.Dinner }.map { it.food.name })
+    }
+
+    @Test
     fun aDeletedFoodCanBeUndone() {
         val app = Harness().apply { fill() }.show(Route.Food())
         val t = app.core.texts()

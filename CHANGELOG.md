@@ -18,6 +18,7 @@ The first version, for Android 8 and newer and iOS 17 and newer.
 - 107,590 products and basic foods without internet, with a barcode scanner
 - Recipes, saved meals, your own foods, planning up to two weeks ahead, and a shopping list
 - Vitamins and minerals, with unknown values shown as unknown
+- Meals that fit what is left of the day, chosen from what you already eat
 - Targets that stay within safe limits, and none under 18
 
 ### Health

@@ -8,11 +8,12 @@ struct AddFood: View {
     let day: Day
     let meal: Meal
     @State private var quick = false
+    @State private var ideas: [MealIdea]?
 
     var body: some View {
         let t = app.t
         NavigationStack {
-            FoodSearch(title: t.name(value: meal), action: t[.add]) { food, grams in
+            FoodSearch(title: t.name(value: meal), action: t[.add], ideas: fitting) { food, grams in
                 _ = app.core.nutrition.log(food: food, grams: grams, meal: meal, day: day)
                 done()
             } extra: { choose in
@@ -38,6 +39,7 @@ struct AddFood: View {
                 Button(t[.quickAdd], systemImage: "bolt") { quick = true }
             }
         }
+        .reads($ideas) { $0.mealIdeas(day: day, meal: meal) }
         .sheet(isPresented: $quick) {
             FoodForm(title: t[.quickAdd], barcode: nil, full: false) { made in
                 _ = app.core.nutrition.quickAdd(name: made.name.nonEmpty ?? t[.quickAdd], amounts: made.amounts, meal: meal, day: day)
@@ -46,10 +48,25 @@ struct AddFood: View {
         }
     }
 
+    private var fitting: Fitting? {
+        guard let ideas, !ideas.isEmpty else { return nil }
+        return Fitting(title: app.t[day.isAfter(app.core.today) ? .mealIdeasPlan : .mealIdeas], ideas: ideas) { idea in
+            app.core.nutrition.logIdea(idea: idea, meal: meal, day: day)
+            done()
+        }
+    }
+
     private func done() {
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         dismiss()
     }
+}
+
+/// Meals that fit what is left of the day.
+struct Fitting {
+    let title: String
+    let ideas: [MealIdea]
+    let onPick: (MealIdea) -> Void
 }
 
 /// Search, scan or create a food and choose the amount. Used for meals and for recipes.
@@ -75,6 +92,7 @@ struct FoodSearch<Extra: View>: View {
     @Environment(\.dismiss) private var dismiss
     let title: String
     let action: String
+    var ideas: Fitting?
     let onPick: (Food, Double) -> Void
     @ViewBuilder let extra: (@escaping (Food) -> Void) -> Extra
 
@@ -89,6 +107,13 @@ struct FoodSearch<Extra: View>: View {
         List {
             Button(t[.scanBarcode], systemImage: "barcode.viewfinder") { way = .scan }
             if text.trimmed.isEmpty {
+                if let ideas {
+                    Section {
+                        ForEach(ideas.ideas, id: \.name) { idea in
+                            Button { ideas.onPick(idea) } label: { Entry(title: idea.name, note: t.about(idea: idea)) }.buttonStyle(.plain)
+                        }
+                    } header: { Text(ideas.title) } footer: { Text(t[.mealIdeasNote]) }
+                }
                 Section(t[.recentFoods]) {
                     if recent?.isEmpty == true { Quiet(t[.recentEmpty]) }
                     ForEach(recent ?? [], id: \.id) { log in

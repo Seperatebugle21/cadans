@@ -68,7 +68,13 @@ fun AddFoodScreen(go: Navigator, day: LocalDate, meal: Meal) {
         haptics.performHapticFeedback(HapticFeedbackType.Confirm)
         go.back()
     }
-    FoodSearch(t.of(meal), t[T.Add], go::back, extra = { onChoose ->
+    FoodSearch(t.of(meal), t[T.Add], go::back, first = {
+        val ideas = live(day, meal) { it.mealIdeas(day, meal) }.orEmpty()
+        if (ideas.isNotEmpty()) Section(t[if (day > core.store.now.today()) T.MealIdeasPlan else T.MealIdeas]) {
+            Quiet(t[T.MealIdeasNote], Modifier.padding(bottom = 8.dp))
+            ideas.forEach { idea -> Entry(idea.name, t.about(idea), trailing = { Glyph(R.drawable.ic_add, MaterialTheme.colorScheme.primary) }) { core.nutrition.logIdea(idea, meal, day); done() } }
+        }
+    }, extra = { onChoose ->
         val own = live { it.nutrition.savedMeals() to it.nutrition.recipes() }
         own?.let { (meals, recipes) ->
             if (meals.isNotEmpty()) Section(t[T.SavedMeals]) {
@@ -90,7 +96,14 @@ fun AddFoodScreen(go: Navigator, day: LocalDate, meal: Meal) {
 
 /** Search, scan or create a food and choose the amount. Used for meals and for recipes. */
 @Composable
-fun FoodSearch(title: String, action: String, onBack: () -> Unit, extra: @Composable (onChoose: (Food) -> Unit) -> Unit = {}, onPick: (Food, Double) -> Unit) {
+fun FoodSearch(
+    title: String,
+    action: String,
+    onBack: () -> Unit,
+    first: @Composable () -> Unit = {},
+    extra: @Composable (onChoose: (Food) -> Unit) -> Unit = {},
+    onPick: (Food, Double) -> Unit,
+) {
     val core = LocalCore.current
     val t = LocalTexts.current
     var text by rememberSaveable { mutableStateOf("") }
@@ -111,6 +124,7 @@ fun FoodSearch(title: String, action: String, onBack: () -> Unit, extra: @Compos
         }
         if (text.isBlank()) {
             if (recent == null) return@Screen
+            item { first() }
             item { Section(t[T.RecentFoods]) { if (recent.isEmpty()) Quiet(t[T.RecentEmpty]) } }
             rows(recent, { it.id }) { log -> FoodRow(log.food, "${t.number(log.grams)} g") { chosen = log.food to log.grams } }
             item { extra { chosen = it to null } }

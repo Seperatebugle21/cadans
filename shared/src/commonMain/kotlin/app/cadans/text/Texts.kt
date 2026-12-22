@@ -44,6 +44,7 @@ import app.cadans.model.Nutrient
 import app.cadans.model.RoutineExercise
 import app.cadans.model.SetEntry
 import app.cadans.model.SetKind
+import app.cadans.nutrition.MealIdea
 import app.cadans.nutrition.TargetNote
 import app.cadans.nutrition.Targets
 import app.cadans.social.Challenge
@@ -107,6 +108,11 @@ class Texts(language: String, private val now: Now) {
 
     fun kg(value: Double): String = "${number(value, 2)} kg"
     fun kcal(value: Double): String = "${number(value)} kcal"
+
+    /** What a suggestion holds, and when it was eaten before. */
+    fun about(idea: MealIdea): String = listOfNotNull(
+        kcal(idea.energyKcal), idea.proteinG?.let { "${of(Nutrient.Protein)}: ${number(it)} g" }, idea.eatenOn?.let { with(T.MealIdeaEaten, relative(it)) },
+    ).joinToString(" · ")
 
     /** The shopping list as plain text, to send to someone. */
     fun shoppingText(items: List<ShoppingItem>): String =

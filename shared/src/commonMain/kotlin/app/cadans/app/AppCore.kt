@@ -6,6 +6,8 @@ import app.cadans.home.Home
 import app.cadans.home.HomeCard
 import app.cadans.home.HomeLayout
 import app.cadans.home.HomeSituation
+import app.cadans.model.Meal
+import app.cadans.nutrition.MealIdea
 import app.cadans.onboarding.Onboarding
 import app.cadans.social.SocialState
 import app.cadans.store.Now
@@ -25,6 +27,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 
@@ -90,6 +93,9 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
 
     /** Takes part, and has somebody to share it with. */
     private val hasFriends: Boolean get() = social?.state?.value?.let { it.me != null && it.friends.isNotEmpty() } ?: false
+
+    /** Meals that fit what is left of [day]. */
+    fun mealIdeas(day: LocalDate, meal: Meal): List<MealIdea> = nutrition.ideas(day, meal, profiles.target())
 
     fun homeCards(workoutActive: Boolean, coachHasNews: Boolean): List<HomeCard> {
         val profile = profiles.profile() ?: return emptyList()

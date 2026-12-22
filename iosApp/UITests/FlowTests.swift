@@ -165,6 +165,18 @@ final class FlowTests: AppTestCase {
         XCTAssertTrue(logged.waitForExistence(timeout: 5) || scroll(to: logged))
     }
 
+    func testAMealThatFitsTheDayIsLoggedWithOneTap() {
+        launch("-sample")
+        app.tabBars.buttons["Food"].tap()
+        tap("Add food: Dinner")
+        see("Fits today")
+        shoot("food-ideas")
+        tap(app.cells.buttons.matching(NSPredicate(format: "label CONTAINS 'Chicken with rice' AND label CONTAINS 'kcal'")).firstMatch)
+        XCTAssertTrue(app.navigationBars["Dinner"].waitForNonExistence(timeout: 5))
+        let logged = app.cells.buttons.matching(NSPredicate(format: "label CONTAINS 'Chicken with rice'")).firstMatch
+        XCTAssertTrue(logged.waitForExistence(timeout: 5) || scroll(to: logged))
+    }
+
     func testTheScannerWorksWithoutACamera() {
         launch("-sample")
         app.tabBars.buttons["Food"].tap()
