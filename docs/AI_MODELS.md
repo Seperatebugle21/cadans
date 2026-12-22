@@ -114,7 +114,22 @@ Apple Health stores heart rate variability as SDNN, Health Connect as RMSSD. The
 
 ## The training plan
 
-`PlanGenerator` fills templates (full body, upper/lower, push/pull/legs) with exercises for the available equipment. The same answers always give the same plan.
+`PlanGenerator` makes the first plan after the introduction. It fills templates (full body, upper/lower, push/pull/legs) with exercises for the available equipment. The same answers always give the same plan.
+
+`PlanMaker` makes the plan of *Make a plan for me*, from the muscles, intensity, minutes, days and equipment that somebody chooses. Its rules:
+
+| Subject | Rule |
+| --- | --- |
+| Dividing the week | Up to three days, every session trains everything that was chosen. With more days the muscles are divided in upper and lower body, or in push, pull and legs. |
+| Most days | Six. Three for muscles that work together, and two for a single muscle of a beginner. |
+| Sets a week | Never more sets of its own for a muscle than the range for that level: up to 12, 18 or 22 |
+| Light | 2 sets of 10 to 15, about 4 repetitions left, 60 to 75 seconds of rest |
+| Normal | 2 or 3 sets of 6 to 15, about 2 left, 75 to 120 seconds |
+| Hard | 3 or 4 sets, the large movements with 4 to 6 repetitions (3 to 6 to get stronger), about 1 left, up to 3 minutes. Beginners and people under 18 get an extra set instead of fewer than 6 repetitions. |
+| Length | Counted as 5 minutes to warm up, 5 seconds for a repetition, the rests, and 2 minutes between exercises |
+| Which days | Spread over the week, on days on which somebody often trains (from six workouts in six weeks), around days that already have a routine. Otherwise the weekend stays free. |
+
+When a wish does not fit, the plan says why: fewer days, shorter, a muscle without an exercise of its own, or the same muscles two days in a row. The times and limits are common habits in training, not something a source proved.
 
 ## Counting repetitions with the camera
 

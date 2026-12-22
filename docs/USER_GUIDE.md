@@ -13,6 +13,7 @@ The strokes show how long you moved each day of this week.
 ## Training
 
 - **Start** with the next routine, or with an empty workout.
+- **Make a plan for me**: choose which muscles you want to train, how hard, how long, how many days and with what. The app then shows the plan with days that suit you, which you can change with a tap. If you already have routines, it asks whether the plan goes next to them or takes their place. What it replaces stays in the trash for 30 days.
 - **Days for a routine**: open it, or choose *Choose days* in its menu. Pick fixed days of the week, or every so many days after the last time. *This week* then shows what is planned, done, skipped or missed.
 - **Skip today** leaves out what is planned for today, and *Do it today after all* takes that back. A routine that comes every so many days moves along.
 - **A reminder** comes along with the days: only on a day with a training that is still open, and it names that training. A routine that comes every so many days is brought up on three days at most when nothing happens. The time is an hour after you usually start, and can be changed under *Settings, Reminders*.
