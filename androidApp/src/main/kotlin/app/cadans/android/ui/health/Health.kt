@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
@@ -33,11 +34,11 @@ import app.cadans.android.ui.live
 import app.cadans.android.ui.parts.Action
 import app.cadans.android.ui.parts.Chart
 import app.cadans.android.ui.parts.DayLine
+import app.cadans.android.ui.parts.DialogNumberField
 import app.cadans.android.ui.parts.Empty
 import app.cadans.android.ui.parts.Entry
 import app.cadans.android.ui.parts.Line
 import app.cadans.android.ui.parts.Meter
-import app.cadans.android.ui.parts.NumberField
 import app.cadans.android.ui.parts.Point
 import app.cadans.android.ui.parts.Quiet
 import app.cadans.android.ui.parts.Reference
@@ -70,7 +71,7 @@ fun HealthScreen(go: Navigator) {
     val today = core.store.now.today()
     val data = live { c -> HealthData(c.health.recovery(today), c.health.night(today), Metric.entries.mapNotNull(c.health::latest)) }
     var adding by remember { mutableStateOf(false) }
-    Screen(t[T.TabHealth], aside = {
+    Screen(t[T.TabHealth], trail = {
         if (data != null) Section(t[T.Measurements], R.drawable.ic_scale, domains.move, trailing = { Action(R.drawable.ic_add, t[T.AddMeasurement]) { adding = true } }) {
             if (data.latest.isEmpty()) Empty(null, t[T.NothingLoggedYet], t[T.AddMeasurement]) { adding = true }
             data.latest.forEachIndexed { i, m ->
@@ -227,7 +228,8 @@ private fun MeasurementDialog(metric: Metric?, onDismiss: () -> Unit) {
     val today = core.store.now.today()
     var kind by remember { mutableStateOf(metric ?: Metric.Weight) }
     var choosing by remember { mutableStateOf(false) }
-    var text by remember { mutableStateOf("") }
+    val field = rememberTextFieldState()
+    val text = field.text.toString()
     var day by remember { mutableStateOf(today) }
     val value = t.parse(text)
     val valid = value != null && value in core.health.sensible(kind)
@@ -242,7 +244,7 @@ private fun MeasurementDialog(metric: Metric?, onDismiss: () -> Unit) {
                         Metric.entries.forEach { androidx.compose.material3.DropdownMenuItem({ Text(t.of(it)) }, { kind = it; choosing = false }) }
                     }
                 }
-                NumberField(t.of(kind), text, { text = it }, Modifier.fillMaxWidth(), kind.unit.takeIf { it != "count" }, error = t[T.CheckNumber].takeIf { text.isNotEmpty() && !valid }, last = true)
+                DialogNumberField(t.of(kind), field, Modifier.fillMaxWidth(), kind.unit.takeIf { it != "count" }, error = t[T.CheckNumber].takeIf { text.isNotEmpty() && !valid })
                 DayLine(t[T.DateLabel], day, today) { day = it }
             }
         },

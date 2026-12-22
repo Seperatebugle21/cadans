@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -345,7 +346,7 @@ fun WaterBlock(day: LocalDate, water: Int, goal: Int) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(text, style = Figure.small)
         Meter(water.toDouble(), goal.toDouble(), LocalDomains.current.recover, text)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
             listOf(250, 500).forEach { amount -> OutlinedButton({ core.nutrition.addWater(amount, day) }) { Text(t.with(T.AddWater, amount)) } }
             if (water > 0) TextButton({ core.nutrition.undoWater(day) }) { Text(t[T.Undo]) }
         }

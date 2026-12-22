@@ -3,6 +3,7 @@ package app.cadans.android
 import app.cadans.android.ui.Route
 import app.cadans.model.Metric
 import org.junit.Test
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /** Draws every screen with real data. A crash or a missing text fails the test, the images are for people. */
@@ -26,4 +27,16 @@ class ScreensTest : AppTest() {
 
     @Test @Config(qualifiers = TABLET) fun tabletToday() = draw("tablet-today", Route.Today)
     @Test @Config(qualifiers = TABLET) fun tabletFood() = draw("tablet-food", Route.Food(), theme = "dark")
+
+    @Test @Config(qualifiers = SMALL_PHONE) fun largeText() {
+        RuntimeEnvironment.setFontScale(1.5f)
+        draw("large-text", Route.Food(), "de")
+    }
+
+    @Test fun exercises() = draw("exercises", Route.Exercises, "nl")
+    @Test fun routine() {
+        val app = Harness("nl").apply { fill() }
+        app.show(Route.RoutineEditor(app.core.training.routines().first().id))
+        shoot("routine")
+    }
 }

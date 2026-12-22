@@ -158,6 +158,9 @@ class Texts(language: String, private val now: Now) {
     fun of(value: VolumeVerdict) = named("Verdict", value)
     fun of(value: ProgressStep) = named("Step", value)
     fun of(value: Meal) = named("Meal", value)
+    /** A household measure from our own food list. Free text from a package is not translated, so it reads as a portion. */
+    fun serving(label: String?): String = this[T.entries.firstOrNull { it.name == "Serving_$label" } ?: T.Serving_portion]
+
     fun of(value: FoodSource) = named("FoodSource", value)
     fun of(value: Nutrient) = named("Nutrient", value)
     fun of(value: EnergyAim) = named("Aim", value)

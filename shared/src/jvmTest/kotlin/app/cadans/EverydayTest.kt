@@ -1,0 +1,139 @@
+package app.cadans
+
+import app.cadans.app.Reminder
+import app.cadans.model.ActivityType
+import app.cadans.model.Goal
+import app.cadans.model.GoalType
+import app.cadans.model.Meal
+import app.cadans.model.Metric
+import app.cadans.model.Muscle
+import app.cadans.store.Days
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** Reminders, the trash, the week overview and the small helpers the screens lean on. */
+class EverydayTest {
+    @Test
+    fun remindersAreOffUntilSetAndSurviveOnlyValidTimes() {
+        val core = core()
+        Reminder.entries.forEach {
+            assertNull(core.reminders.time(it))
+            assertFalse(core.reminders.due(it))
+        }
+        core.reminders.set(Reminder.Food, 1230)
+        assertEquals(1230, core.reminders.time(Reminder.Food))
+        assertFailsWith<IllegalArgumentException> { core.reminders.set(Reminder.Food, 1440) }
+        core.reminders.set(Reminder.Food, null)
+        assertNull(core.reminders.time(Reminder.Food))
+    }
+
+    @Test
+    fun aReminderIsNotDueOnceItsTaskIsDone() {
+        val now = TestNow()
+        val core = core(now).apply { profiles.save(lifter()) }
+        val today = now.today()
+        Reminder.entries.forEach { core.reminders.set(it, 600) }
+        assertTrue(Reminder.entries.all(core.reminders::due))
+
+        core.health.saveCheckIn(today, 4, 4, 4, 4, "")
+        assertFalse(core.reminders.due(Reminder.CheckIn))
+        core.nutrition.log(core.nutrition.search("banana").first(), 100.0, Meal.Snack, today)
+        assertFalse(core.reminders.due(Reminder.Food))
+
+        val workout = core.training.start(null, "Test")
+        assertFalse(core.reminders.due(Reminder.Training), "not while training")
+        core.training.finish(workout.copy(exercises = listOf(doneExercise(core))), 6)
+        assertFalse(core.reminders.due(Reminder.Training), "not after training")
+
+        now.advanceDays(1)
+        assertTrue(Reminder.entries.all(core.reminders::due), "everything is due again tomorrow")
+    }
+
+    private fun doneExercise(core: app.cadans.app.AppCore) = core.training.added(core.training.exercises().first { it.primary.contains(Muscle.Chest) })
+        .let { e -> e.copy(sets = e.sets.map { it.copy(weightKg = 60.0, reps = 8, done = true) }) }
+
+    @Test
+    fun theTrashShowsReadableNamesAndGivesItemsBack() {
+        val now = TestNow()
+        val core = core(now).apply { profiles.save(lifter()) }
+        val today = now.today()
+        val banana = core.nutrition.search("banana").first()
+        val log = core.nutrition.log(banana, 100.0, Meal.Snack, today)
+        core.health.add(Metric.Weight, 77.5, today)
+        val weight = assertNotNull(core.health.latest(Metric.Weight))
+        core.nutrition.delete(log.id)
+        core.health.delete(weight.id)
+
+        val items = core.trash.items()
+        assertEquals(2, items.size)
+        assertTrue(items.any { it.title.startsWith(banana.name) })
+        assertTrue(items.any { it.title.startsWith("77.5 kg") }, items.toString())
+        assertTrue(items.all { it.kind.isNotBlank() && it.deletedAtMs == now.time })
+
+        items.forEach(core.trash::restore)
+        assertTrue(core.trash.items().isEmpty())
+        assertEquals(log.id, core.nutrition.logs(today).single().id)
+        assertEquals(77.5, core.health.latest(Metric.Weight)?.value)
+    }
+
+    @Test
+    fun theWeekRhythmAddsTrainingAndMovementPerDayFromMonday() {
+        val now = TestNow() // a Wednesday
+        val core = core(now).apply { profiles.save(lifter()) }
+        val today = now.today()
+        val monday = Days.startOfWeek(today)
+        core.health.addActivity(ActivityType.Running, monday, now.at(monday, 480), 30, 5000.0, 5, "")
+        core.health.addActivity(ActivityType.Walking, monday, now.at(monday, 1100), 20, null, 2, "")
+        core.health.addActivity(ActivityType.Running, Days.shift(monday, -1), now.at(Days.shift(monday, -1), 480), 90, null, 5, "")
+        val workout = core.training.start(null, "Test")
+        now.time += 45 * 60_000L
+        core.training.finish(workout.copy(exercises = listOf(doneExercise(core))), 6)
+
+        val week = core.weekRhythm()
+        assertEquals((0..6).map { Days.shift(monday, it) }, week.map { it.day })
+        assertEquals(listOf(50.0, 0.0, 45.0, 0.0, 0.0, 0.0, 0.0), week.map { it.value })
+    }
+
+    @Test
+    fun aStarterPlanIsOfferedOnlyToPeopleWhoLift() {
+        val core = core()
+        assertNull(core.starterPlan(), "no profile yet")
+        core.profiles.save(lifter().copy(trainingDaysPerWeek = 3))
+        assertEquals(3, assertNotNull(core.starterPlan()).routines.size)
+        core.profiles.save(lifter().copy(goals = listOf(Goal(GoalType.SleepBetter)), activities = listOf(ActivityType.Running)))
+        assertNull(core.starterPlan())
+    }
+
+    @Test
+    fun everyMetricHasLimitsThatAcceptNormalValuesAndRefuseTypingMistakes() {
+        val core = core()
+        val normal = mapOf(
+            Metric.Weight to 76.4, Metric.BodyFat to 18.0, Metric.Waist to 84.0, Metric.Hip to 98.0, Metric.Chest to 102.0, Metric.Arm to 35.0,
+            Metric.Thigh to 58.0, Metric.RestingHeartRate to 56.0, Metric.HeartRateVariability to 60.0, Metric.Steps to 9000.0,
+            Metric.ActiveMinutes to 45.0, Metric.ActiveEnergy to 500.0, Metric.Vo2Max to 48.0,
+        )
+        assertEquals(Metric.entries.toSet(), normal.keys)
+        normal.forEach { (metric, value) ->
+            assertTrue(value in core.health.sensible(metric), "$metric $value")
+            assertFalse(value * 1000 in core.health.sensible(metric), "$metric ${value * 1000}")
+        }
+        assertFalse(764.0 in core.health.sensible(Metric.Weight))
+    }
+
+    @Test
+    fun aTimeOfDayStaysTheSameWhenTheClocksChange() {
+        val now = TestNow()
+        for (day in listOf(Days.of(2026, 10, 25), Days.of(2027, 3, 28), Days.of(2026, 7, 1))) {
+            for (minute in listOf(0, 60, 480, 1439)) {
+                val at = now.at(day, minute)
+                assertEquals(day, now.dayOf(at))
+                assertEquals(minute, now.minuteOfDay(at))
+            }
+        }
+    }
+}

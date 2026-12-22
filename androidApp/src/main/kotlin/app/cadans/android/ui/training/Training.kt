@@ -62,7 +62,7 @@ fun TrainingScreen(go: Navigator) {
     }
     Screen(t[T.TabTraining], actions = {
         Action(R.drawable.ic_menu_book, t[T.ExerciseLibrary]) { go.open(Route.Exercises) }
-    }, aside = {
+    }, trail = {
         if (data != null) {
             if (data.history.isNotEmpty()) Section(t[T.WorkoutsPerWeek]) {
                 Chart(

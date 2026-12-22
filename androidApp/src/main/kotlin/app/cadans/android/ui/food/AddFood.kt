@@ -161,7 +161,7 @@ fun PortionSheet(food: Food, initial: Double, action: String, onDismiss: () -> U
             }
             NumberField(t[T.AmountGrams], text, { text = it }, Modifier.fillMaxWidth(), "g", error = t[T.CheckNumber].takeIf { grams == null }, last = true)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                food.servingGrams?.let { serving -> listOf(1, 2).forEach { n -> AssistChip({ text = t.number(serving * n, 1) }, { Text("$n × ${food.servingLabel ?: t[T.Portion]} (${t.number(serving * n, 1)} g)") }) } }
+                food.servingGrams?.let { serving -> listOf(1, 2).forEach { n -> AssistChip({ text = t.number(serving * n, 1) }, { Text("$n × ${t.serving(food.servingLabel)} (${t.number(serving * n, 1)} g)") }) } }
                 AssistChip({ text = "100" }, { Text("100 g") })
             }
             Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.Bottom) {

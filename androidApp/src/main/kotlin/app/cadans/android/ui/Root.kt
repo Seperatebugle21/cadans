@@ -9,7 +9,10 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
@@ -25,6 +28,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -135,7 +140,7 @@ private fun MainScreens(start: Route) {
         layoutType = layout,
         navigationSuiteItems = {
             tabs.forEach { tab ->
-                item(selected = tab === current, onClick = { navigator.tab(tab.route) }, icon = { Icon(painterResource(tab.icon), null) }, label = { Text(t[tab.label]) })
+                item(selected = tab === current, onClick = { navigator.tab(tab.route) }, icon = { Icon(painterResource(tab.icon), null) }, label = { Text(t[tab.label], Modifier.padding(horizontal = 2.dp), maxLines = 1, autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = MaterialTheme.typography.labelMedium.fontSize)) })
             }
         },
     ) { Box(Modifier.fillMaxSize()) { Screens(controller, navigator, start) } }

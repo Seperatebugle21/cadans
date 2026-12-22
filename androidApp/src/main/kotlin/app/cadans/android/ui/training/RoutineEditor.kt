@@ -131,9 +131,11 @@ private fun EditRow(e: RoutineExercise, first: Boolean, last: Boolean, linked: B
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             NumberField(t[T.Sets], sets, { sets = it; apply() }, Modifier.weight(1f), whole = true, error = wrong.takeIf { sets.toIntOrNull() !in 1..20 })
-            NumberField(t[T.RepsFrom], low, { low = it; apply() }, Modifier.weight(1.2f), whole = true, error = wrong.takeIf { badReps })
-            NumberField(t[T.RepsTo], high, { high = it; apply() }, Modifier.weight(1f), whole = true, error = wrong.takeIf { badReps })
-            NumberField(t[T.Rest], rest, { rest = it; apply() }, Modifier.weight(1.2f), "s", whole = true, last = true)
+            NumberField(t[T.Rest], rest, { rest = it; apply() }, Modifier.weight(1f), "s", whole = true)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            NumberField(t[T.RepsFrom], low, { low = it; apply() }, Modifier.weight(1f), whole = true, error = wrong.takeIf { badReps })
+            NumberField(t[T.RepsTo], high, { high = it; apply() }, Modifier.weight(1f), whole = true, error = wrong.takeIf { badReps }, last = true)
         }
     }
 }

@@ -1,6 +1,8 @@
 package app.cadans.android.ui.food
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,6 +29,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -96,10 +99,9 @@ fun FoodDayScreen(go: Navigator, start: LocalDate?) {
             }
         },
         snackbar = { SnackbarHost(messages) },
-        asideFirst = true,
-        aside = {
+        lead = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Action(R.drawable.ic_arrow_back, t.relative(day.minus(1, DateTimeUnit.DAY))) { dayText = day.minus(1, DateTimeUnit.DAY).toString() }
+                Action(R.drawable.ic_chevron_left, t.relative(day.minus(1, DateTimeUnit.DAY))) { dayText = day.minus(1, DateTimeUnit.DAY).toString() }
                 TextButton({ picking = true }, Modifier.weight(1f)) { Text(t.relative(day), style = MaterialTheme.typography.titleMedium) }
                 IconButton({ dayText = day.plus(1, DateTimeUnit.DAY).toString() }, enabled = day < today) { Icon(painterResource(R.drawable.ic_chevron_right), t.relative(day.plus(1, DateTimeUnit.DAY))) }
             }
@@ -109,15 +111,16 @@ fun FoodDayScreen(go: Navigator, start: LocalDate?) {
                     Macros(data.summary, data.target)
                     Flush({ go.open(Route.Nutrients(day.toString())) }) { Text(t[T.AllNutrients]) }
                 }
-                Rule()
-                Section(t[T.Card_Water], R.drawable.ic_water_drop, LocalDomains.current.recover) { WaterBlock(day, data.water, data.target.waterMl) }
             }
+        },
+        trail = {
+            if (data != null) Section(t[T.Card_Water], R.drawable.ic_water_drop, LocalDomains.current.recover) { WaterBlock(day, data.water, data.target.waterMl) }
         },
     ) {
         if (data == null) return@Screen
         Meal.entries.forEach { meal ->
-            item(meal) {
-                if (meal != Meal.entries.first()) Rule()
+            item {
+                Rule()
                 MealBlock(meal, data.logs.filter { it.meal == meal }, data.summary.byMeal[meal] ?: 0.0, day, go, onEdit = { editing = it }, onDelete = ::delete)
             }
         }
@@ -135,16 +138,20 @@ fun FoodDayScreen(go: Navigator, start: LocalDate?) {
 private fun Macros(food: DayNutrition, target: NutritionTarget) {
     val t = LocalTexts.current
     val color = LocalDomains.current.fuel
-    Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+    val gap = Arrangement.spacedBy(16.dp)
+    val all = @Composable { width: Modifier ->
         listOf(Nutrient.Protein to target.proteinG, Nutrient.Carbs to target.carbsG, Nutrient.Fat to target.fatG).forEach { (nutrient, goal) ->
             val amount = food.totals[nutrient]?.amount ?: 0.0
-            Column(Modifier.weight(1f).semantics(mergeDescendants = true) { }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(width.semantics(mergeDescendants = true) { }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(t.of(nutrient), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(if (goal != null) "${t.number(amount)} / $goal g" else "${t.number(amount)} g", style = MaterialTheme.typography.titleMedium)
                 if (goal != null) Meter(amount, goal.toDouble(), color, "")
             }
         }
     }
+    // Three columns are too narrow for large text.
+    if (LocalDensity.current.fontScale > 1.3f) Column(Modifier.padding(top = 16.dp), gap) { all(Modifier.fillMaxWidth()) }
+    else Row(Modifier.fillMaxWidth().padding(top = 16.dp), gap) { all(Modifier.weight(1f)) }
 }
 
 @Composable
@@ -169,12 +176,13 @@ private fun MealBlock(meal: Meal, logs: List<FoodLog>, energy: Double, day: Loca
 @Composable
 fun NameDialog(title: String, initial: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
     val t = LocalTexts.current
-    var name by remember { mutableStateOf(initial) }
+    val field = rememberTextFieldState(initial)
+    val name = field.text.toString().trim()
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
-        text = { OutlinedTextField(name, { name = it }, label = { Text(t[T.NameLabel]) }, singleLine = true) },
-        confirmButton = { TextButton({ onSave(name.trim()); onDismiss() }, enabled = name.isNotBlank()) { Text(t[T.Save]) } },
+        text = { OutlinedTextField(field, label = { Text(t[T.NameLabel]) }, lineLimits = TextFieldLineLimits.SingleLine) },
+        confirmButton = { TextButton({ onSave(name); onDismiss() }, enabled = name.isNotEmpty()) { Text(t[T.Save]) } },
         dismissButton = { TextButton(onDismiss) { Text(t[T.Cancel]) } },
     )
 }

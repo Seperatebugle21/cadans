@@ -30,6 +30,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -87,8 +89,8 @@ val WideFrom = 840.dp
 val Edge = 16.dp
 
 /**
- * A screen with a title bar. The content starts under the title and keeps a readable width. What is
- * in [aside] stands next to it on a wide window, and before or after it on a phone.
+ * A screen with a title bar. The content starts under the title and keeps a readable width. On a
+ * phone [lead] comes before it and [trail] after it, on a wide window both stand next to it.
  */
 @Composable
 fun Screen(
@@ -98,8 +100,8 @@ fun Screen(
     bottom: @Composable () -> Unit = {},
     fab: @Composable () -> Unit = {},
     snackbar: @Composable () -> Unit = {},
-    asideFirst: Boolean = false,
-    aside: @Composable (ColumnScope.() -> Unit)? = null,
+    lead: @Composable (ColumnScope.() -> Unit)? = null,
+    trail: @Composable (ColumnScope.() -> Unit)? = null,
     content: LazyListScope.() -> Unit,
 ) {
     val scroll = TopAppBarDefaults.pinnedScrollBehavior()
@@ -119,7 +121,7 @@ fun Screen(
         snackbarHost = snackbar,
     ) { inner ->
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            val wide = maxWidth >= WideFrom && aside != null
+            val wide = maxWidth >= WideFrom && (lead != null || trail != null)
             val top = inner.calculateTopPadding() + 4.dp
             val end = inner.calculateBottomPadding() + 32.dp
             Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
@@ -127,12 +129,17 @@ fun Screen(
                     Modifier.weight(1f, fill = false).widthIn(max = PageWidth).fillMaxHeight(),
                     contentPadding = PaddingValues(start = Edge, end = Edge, top = top, bottom = end),
                 ) {
-                    val inline: LazyListScope.() -> Unit = { if (!wide && aside != null) item("aside") { Column(content = aside) } }
-                    if (asideFirst) inline()
+                    // No keys here: a list holds on to the item with the key it showed first, and
+                    // would jump to the end when the content arrives above it.
+                    if (!wide && lead != null) item { Column(content = lead) }
                     content()
-                    if (!asideFirst) inline()
+                    if (!wide && trail != null) item { Column(content = trail) }
                 }
-                if (wide) Column(Modifier.width(400.dp).verticalScroll(rememberScrollState()).padding(top = top, bottom = end, end = Edge), content = aside)
+                if (wide) Column(Modifier.width(400.dp).verticalScroll(rememberScrollState()).padding(top = top, bottom = end, end = Edge)) {
+                    lead?.invoke(this)
+                    if (lead != null && trail != null) Rule()
+                    trail?.invoke(this)
+                }
             }
         }
     }
@@ -264,7 +271,7 @@ fun <V> Choices(options: List<V>, selected: (V) -> Boolean, name: (V) -> String,
 fun NumberField(label: String, text: String, onChange: (String) -> Unit, modifier: Modifier = Modifier, unit: String? = null, whole: Boolean = false, error: String? = null, last: Boolean = false) {
     OutlinedTextField(
         value = text,
-        onValueChange = { new -> if (new.length <= 9 && new.all { it.isDigit() || (!whole && it in ",.") }) onChange(new) },
+        onValueChange = { if (it.isNumberInput(whole)) onChange(it) },
         modifier = modifier,
         label = { Text(label) },
         suffix = unit?.let { { Text(it) } },
@@ -272,6 +279,24 @@ fun NumberField(label: String, text: String, onChange: (String) -> Unit, modifie
         supportingText = error?.let { { Text(it) } },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = if (whole) KeyboardType.Number else KeyboardType.Decimal, imeAction = if (last) ImeAction.Done else ImeAction.Next),
+    )
+}
+
+private fun CharSequence.isNumberInput(whole: Boolean) = length <= 9 && all { it.isDigit() || (!whole && it in ",.") }
+
+/** For dialogs: there the text field above keeps laying itself out and never settles, this newer one does. */
+@Composable
+fun DialogNumberField(label: String, state: TextFieldState, modifier: Modifier = Modifier, unit: String? = null, error: String? = null) {
+    OutlinedTextField(
+        state = state,
+        modifier = modifier,
+        label = { Text(label) },
+        suffix = unit?.let { { Text(it) } },
+        isError = error != null,
+        supportingText = error?.let { { Text(it) } },
+        inputTransformation = { if (!asCharSequence().isNumberInput(whole = false)) revertAllChanges() },
+        lineLimits = TextFieldLineLimits.SingleLine,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
     )
 }
 

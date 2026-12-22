@@ -217,7 +217,7 @@ SetsTimesReps | {0} × {1}–{2} | {0} × {1}–{2} | {0} × {1}–{2} | {0} × 
 RepsCount | {0} reps | {0} herhalingen | {0} répétitions | {0} Wdh.
 Sets | Sets | Sets | Séries | Sätze
 Reps | Reps | Herh. | Rép. | Wdh.
-RepsFrom | Reps from | Herhalingen van | Répétitions de | Wiederholungen von
+RepsFrom | Reps from | Herhalingen van | Répétitions de | Wdh. von
 RepsTo | to | tot | à | bis
 Rest | Rest | Rust | Repos | Pause
 WeightKg | kg | kg | kg | kg
@@ -327,7 +327,6 @@ CreateFood | Create food | Voeding aanmaken | Créer un aliment | Lebensmittel e
 BrandLabel | Brand | Merk | Marque | Marke
 BarcodeLabel | Barcode | Barcode | Code-barres | Barcode
 Per100g | Per 100 g | Per 100 g | Pour 100 g | Pro 100 g
-Portion | Portion | Portie | Portion | Portion
 AmountGrams | Amount in grams | Hoeveelheid in gram | Quantité en grammes | Menge in Gramm
 ServingWeight | Weight of one portion | Gewicht van één portie | Poids d’une portion | Gewicht einer Portion
 QuickAdd | Numbers only | Enkel cijfers | Chiffres seuls | Nur Zahlen
@@ -354,6 +353,16 @@ FoodSource_Generic | USDA reference value | Referentiewaarde USDA | Valeur de r�
 FoodSource_Custom | Your own food | Eigen voeding | Ton aliment | Eigenes Lebensmittel
 FoodSource_Recipe | Your recipe | Eigen recept | Ta recette | Dein Rezept
 FoodSource_QuickAdd | Typed in | Zelf ingevuld | Saisi à la main | Selbst eingegeben
+Portion | Portion | Portie | Portion | Portion
+Serving_portion | portion | portie | portion | Portion
+Serving_piece | piece | stuk | pièce | Stück
+Serving_slice | slice | snee | tranche | Scheibe
+Serving_glass | glass | glas | verre | Glas
+Serving_cup | cup | kop | tasse | Tasse
+Serving_can | can | blikje | canette | Dose
+Serving_scoop | scoop | maatschep | mesurette | Messlöffel
+Serving_tablespoon | tablespoon | eetlepel | cuillère à soupe | Esslöffel
+Serving_teaspoon | teaspoon | koffielepel | cuillère à café | Teelöffel
 AddWater | Add {0} ml | {0} ml toevoegen | Ajouter {0} ml | {0} ml hinzufügen
 WaterGoal | Water goal | Waterdoel | Objectif d’eau | Wasserziel
 Targets | Daily targets | Dagdoelen | Objectifs du jour | Tagesziele

@@ -1,6 +1,13 @@
 package app.cadans.android
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import app.cadans.android.ui.CadansRoot
 import app.cadans.android.ui.Route
@@ -33,6 +40,10 @@ abstract class AppTest {
         ui.waitForIdle()
         return this
     }
+
+    fun tap(text: String) = ui.onAllNodesWithText(text).onFirst().performClick()
+    fun tapIcon(label: String) = ui.onNodeWithContentDescription(label).performClick()
+    fun type(label: String, text: String) = ui.onNode(hasSetTextAction() and hasText(label, substring = true)).performTextReplacement(text)
 
     @OptIn(ExperimentalRoborazziApi::class)
     fun shoot(name: String) {
