@@ -19,6 +19,7 @@ PARTS = {
 # The app works without these, but then lacks what they add.
 LATER = {
     "0004_growing.sql": (("POST", "rest/v1/rpc/server_level", {}), "challenges with a goal that goes up"),
+    "0005_admin.sql": (("POST", "rest/v1/rpc/admin_state", {}), "the developer pages for admins"),
 }
 CLOSED = "42501"
 BACK = "cadans://login"
