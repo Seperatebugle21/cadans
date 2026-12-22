@@ -142,6 +142,7 @@ dependencies {
     implementation(libs.litert)
     constraints {
         implementation(libs.guava) { because("Health Connect brings 33.2.1, which has a known vulnerability (GHSA-xxph-c9ww-hj94)") }
+        implementation(libs.androidx.work) { because("Glance brings 2.7.1, whose shrinking rules lose a constructor: the released app then crashes at once") }
     }
 
     testImplementation(platform(libs.compose.bom))

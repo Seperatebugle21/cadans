@@ -120,7 +120,13 @@ class Phone:
         (self.pictures / f"android-{self.sdk}-{name}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
 
     def start(self):
-        shell(f"am start -W -n {APP}/app.cadans.android.MainActivity")
+        """Returns how long it took in ms. The wait has a limit, because Android waits forever for an app that crashes."""
+        answer = shell(f"timeout 60 am start -W -n {APP}/app.cadans.android.MainActivity", check=False)
+        self.alive()
+        time_taken = re.search(r"TotalTime: (\d+)", answer)
+        if not time_taken:
+            raise AssertionError(f"The app did not start: {answer.strip()[-500:]}")
+        return int(time_taken.group(1))
 
     def stop(self):
         shell(f"am force-stop {APP}")
@@ -270,7 +276,13 @@ def main():
     print(adb("install", package).strip())
     adb("logcat", "-c", check=False)
     failed = []
-    phone.start()
+    try:
+        phone.start()
+    except AssertionError as problem:
+        print(f"FAILED start: {problem}", flush=True)
+        phone.shoot("failed-start")
+        print(adb("logcat", "-d", "-t", "300", "*:W", check=False)[-12000:])
+        sys.exit(1)
     for step in (introduce, train, eat, lock):
         try:
             step(phone, TEXTS)
@@ -281,10 +293,11 @@ def main():
             phone.shoot(f"failed-{step.__name__}")
             if step is introduce:
                 break
+            adb("logcat", "-c", "-b", "crash", check=False)
             phone.stop()
             phone.start()
-    start = shell(f"am force-stop {APP}; am start -W -n {APP}/app.cadans.android.MainActivity")
-    print("Cold start in ms:", re.search(r"TotalTime: (\d+)", start).group(1))
+    phone.stop()
+    print("Cold start in ms:", phone.start())
     print("Memory:", next((line.strip() for line in shell(f"dumpsys meminfo {APP}").splitlines() if "TOTAL PSS" in line or line.strip().startswith("TOTAL")), "?"))
     if failed:
         print(adb("logcat", "-d", "-t", "300", "*:W", check=False)[-12000:])
