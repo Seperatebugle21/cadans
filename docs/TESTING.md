@@ -6,7 +6,7 @@ Every push runs everything below on GitHub. With `[iphone]` or `[android]` in th
 | --- | --- | --- |
 | Core rules | `./gradlew :shared:jvmTest` | Calculations, texts in four languages, storage, sync, food database |
 | The same on iOS | `./gradlew :shared:iosSimulatorArm64Test` (Mac) | Rules that do not need files |
-| Database access | `backend/local.sh up && backend/local.sh test` | 184 checks, including attempts to reach another person's data, guess friend codes and go over limits |
+| Database access | `backend/local.sh up && backend/local.sh test` | 192 checks, including attempts to reach another person's data, guess friend codes and go over limits |
 | Moderation page | `node backend/tests/admin.cjs` | A report, a suspension, an objection and feedback in a real browser, and code in a name that must not run |
 | Core against a real server | `CADANS_TEST_SERVER=http://localhost:54321 ./gradlew :shared:jvmTest` | Account, codes by e-mail, sync between two devices, conflicts, full storage, speed, friends, groups, posts with files, challenges, blocking |
 | Android | `./gradlew :androidApp:testDebugUnitTest :androidApp:lintDebug` | Screens and whole flows, run with Robolectric |
@@ -31,7 +31,11 @@ Every push runs everything below on GitHub. With `[iphone]` or `[android]` in th
 
 Both apps have a test that opens every screen with sample data, in light and dark, with large text, and on Android also on a tablet. The pictures are attached to the build (`android-screens-and-reports`, `ios-screens-macos-26`), so a layout fault can be seen. On iOS every screen also goes through Apple's accessibility audit.
 
-Sample data only exists in test code and debug builds. Release builds do not contain it.
+Sample data only exists in test code and debug builds. Release builds do not contain it. `-products` adds two products from `androidApp/src/test/resources/products.json` that were looked up before, so that a test needs no internet.
+
+## A fault that does not always happen
+
+Under *Actions, CI, Run workflow* one test of the iPhone screens can be repeated: `only` is its name, such as `CoachTests/testTheCoachKnowsTheDayAndAnswers`, and `times` how often. When the app stops, `tools/crashes.py` prints the report of macOS. When it no longer answers, `tools/hangs.py` prints what the main thread was doing.
 
 ## Not tested
 

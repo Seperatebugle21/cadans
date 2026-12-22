@@ -12,11 +12,12 @@ Last updated on 22 December 2026, version 0.1.0.
 | --- | --- | --- |
 | Introduction with questions that depend on age and goals | Tested | Tested |
 | Home screen that arranges itself, or as you like it | Tested | Tested |
-| Training: exercises, plan, routines, fixed days and skipping, workout, rest timer, records, progress | Tested | Tested |
+| Training: exercises, a plan by muscles, intensity, length and days, routines, fixed days and skipping, workout, rest timer, records, progress | Tested | Tested |
 | Food: search, barcode, recipes, saved meals, meals that fit the day, planning, shopping list, nutrients | Tested | Tested |
 | Sleep, measurements, check-in, recovery, activities, reports | Tested | Tested |
 | Milestones: a weight, a lift or a distance to reach, with or without a day | Tested | Tested |
 | Coach with fixed rules: advice for today, analysis, answers to questions, permissions, memory and proposals | Tested | Tested |
+| Scanning a product in the coach: everything on the label, warnings, questions about it | Tested, never with a real camera | Tested, never with a real camera |
 | Language model of the phone for questions that the coach does not know | Not built | Everything around it tested, **its answers never checked** |
 | Reading Health Connect and Apple Health | Conversion tested, never with a real watch | Conversion tested, never with a real watch |
 | Reminders, widgets, app lock | Tested | Tested |
@@ -24,7 +25,7 @@ Last updated on 22 December 2026, version 0.1.0.
 | Encrypted backup, automatic backup, export, erase | Tested | Tested |
 | Account, encrypted sync, devices | Tested against a local server, not yet with people on the real one | Same core and own screens, not yet with people on the real one |
 | Friends, groups, posts with photos and videos, comments, news | Tested against a local server, not yet with people on the real one | Same core and own screens, not yet with people on the real one |
-| Challenges by the day, week or month, with proof, confirmation, breaks, teams and rounds | Tested against a local server, not yet with people on the real one | Same core and own screens, not yet with people on the real one |
+| Challenges by the day, week or month, up to a year and with a goal that goes up, with proof, confirmation, breaks, teams and rounds | Tested against a local server, not yet with people on the real one | Same core and own screens, not yet with people on the real one |
 | Blocking, reporting, objections, moderation, feedback | Tested against a local server, not yet with people on the real one | Same core and own screens, not yet with people on the real one |
 | Dutch, English, French, German; light, dark, large text, tablet | Tested | Tested |
 
