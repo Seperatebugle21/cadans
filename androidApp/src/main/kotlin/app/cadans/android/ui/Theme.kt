@@ -117,7 +117,7 @@ private val eveningSchemes = evenings.mapValues { it.value.scheme() }
 
 val LocalGround = staticCompositionLocalOf { days.getValue(Place.Home) }
 val LocalReducedMotion = staticCompositionLocalOf { false }
-private val LocalEvening = staticCompositionLocalOf { false }
+val LocalEvening = staticCompositionLocalOf { false }
 
 private val funnel = FontFamily(Font(R.font.funnel_medium, FontWeight.Medium), Font(R.font.funnel_bold, FontWeight.Bold), Font(R.font.funnel_black, FontWeight.ExtraBold))
 private val tight = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)

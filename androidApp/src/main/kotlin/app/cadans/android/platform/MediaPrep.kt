@@ -15,9 +15,13 @@ import androidx.annotation.OptIn
 import androidx.annotation.RequiresApi
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
+import androidx.media3.common.util.Clock
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.effect.Presentation
+import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import androidx.media3.transformer.Composition
+import androidx.media3.transformer.DefaultAssetLoaderFactory
+import androidx.media3.transformer.DefaultDecoderFactory
 import androidx.media3.transformer.DefaultEncoderFactory
 import androidx.media3.transformer.EditedMediaItem
 import androidx.media3.transformer.EditedMediaItemSequence
@@ -90,6 +94,7 @@ class MediaPrep(private val context: Context) {
         return whole
     }
 
+    @OptIn(UnstableApi::class)
     internal suspend fun video(uri: Uri): ReadyMedia {
         val shortSide = withContext(Dispatchers.IO) {
             read({ setDataSource(context, uri) }) {
@@ -99,7 +104,13 @@ class MediaPrep(private val context: Context) {
         }
         val out = File.createTempFile("video", ".mp4", context.cacheDir)
         try {
-            transform(uri, shortSide, out)
+            try {
+                transform(uri, shortSide, out)
+            } catch (failed: ExportException) {
+                // Some phones cannot read every video with their own chip. Reading it without that chip is slower but works.
+                if (failed.errorCode !in ExportException.ERROR_CODE_DECODER_INIT_FAILED..ExportException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED) throw failed
+                transform(uri, shortSide, out, chip = false)
+            }
             return withContext(Dispatchers.IO) {
                 read({ setDataSource(out.path) }) {
                     if (extractMetadata(MediaMetadataRetriever.METADATA_KEY_LOCATION) != null || out.length() > MediaFile.MOST_BYTES) throw IOException("Not fit to send")
@@ -125,13 +136,16 @@ class MediaPrep(private val context: Context) {
     }
 
     @OptIn(UnstableApi::class)
-    private suspend fun transform(uri: Uri, shortSide: Int, out: File) = withContext(Dispatchers.Main) {
+    private suspend fun transform(uri: Uri, shortSide: Int, out: File, chip: Boolean = true) = withContext(Dispatchers.Main) {
         val effects = if (shortSide > SHORT_SIDE) listOf(Presentation.createForShortSide(SHORT_SIDE)) else emptyList()
         val item = EditedMediaItem.Builder(MediaItem.fromUri(uri)).setEffects(Effects(emptyList(), effects)).build()
         val whole = Composition.Builder(EditedMediaItemSequence.withAudioAndVideoFrom(listOf(item)))
             .apply { if (Build.VERSION.SDK_INT >= 29) setHdrMode(Composition.HDR_MODE_TONE_MAP_HDR_TO_SDR_USING_OPEN_GL) }.build()
         suspendCancellableCoroutine { waiting ->
+            val decoders = DefaultDecoderFactory.Builder(context).setEnableDecoderFallback(true)
+                .setMediaCodecSelector(if (chip) MediaCodecSelector.DEFAULT else MediaCodecSelector.PREFER_SOFTWARE).build()
             val transformer = Transformer.Builder(context)
+                .setAssetLoaderFactory(DefaultAssetLoaderFactory(context, decoders, Clock.DEFAULT, null))
                 .setVideoMimeType(MimeTypes.VIDEO_H264)
                 .setAudioMimeType(MimeTypes.AUDIO_AAC)
                 // Asking for a bitrate also makes sure that the picture is made again and not copied.

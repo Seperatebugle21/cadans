@@ -75,6 +75,7 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -83,6 +84,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -113,9 +115,11 @@ import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -479,22 +483,37 @@ fun Field(
     )
 }
 
+/** Tapping it selects everything, so that typing replaces the number that was there. */
 @Composable
 fun NumberField(label: String, text: String, onChange: (String) -> Unit, modifier: Modifier = Modifier, unit: String? = null, whole: Boolean = false, error: String? = null, last: Boolean = false) {
-    Field(
-        value = text,
-        onValueChange = { if (it.isNumberInput(whole)) onChange(it) },
-        modifier = modifier,
+    var typed by remember { mutableStateOf(TextFieldValue(text)) }
+    val value = if (typed.text == text) typed else TextFieldValue(text, TextRange(text.length))
+    val source = remember { MutableInteractionSource() }
+    val focused by source.collectIsFocusedAsState()
+    LaunchedEffect(focused) { if (focused) typed = value.copy(selection = TextRange(0, value.text.length)) }
+    TextField(
+        value,
+        {
+            if (it.text.isNumberInput(whole)) {
+                typed = it
+                if (it.text != text) onChange(it.text)
+            }
+        },
+        modifier.ring(source, error != null),
         label = { Text(label) },
         suffix = unit?.let { { Text(it) } },
         isError = error != null,
         supportingText = error?.let { { Text(it) } },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = if (whole) KeyboardType.Number else KeyboardType.Decimal, imeAction = if (last) ImeAction.Done else ImeAction.Next),
+        interactionSource = source,
+        shape = fieldShape,
+        colors = fieldColors(),
     )
 }
 
-private fun CharSequence.isNumberInput(whole: Boolean) = length <= 9 && all { it.isDigit() || (!whole && it in ",.") }
+/** A barcode has up to 14 digits. */
+private fun CharSequence.isNumberInput(whole: Boolean) = length <= 14 && all { it.isDigit() || (!whole && it in ",.") }
 
 @Composable
 fun DialogNumberField(label: String, state: TextFieldState, modifier: Modifier = Modifier, unit: String? = null, error: String? = null) {

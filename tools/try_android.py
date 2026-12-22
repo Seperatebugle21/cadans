@@ -49,7 +49,8 @@ class Phone:
         file = "/sdcard/screen.xml"
         raw = shell(f"rm -f {file}; uiautomator dump {file} > /dev/null; cat {file}", check=False)
         found = re.search(r"<\?xml.*</hierarchy>", raw, re.S)
-        return list(ET.fromstring(found.group(0)).iter("node")) if found else []
+        self.seen = list(ET.fromstring(found.group(0)).iter("node")) if found else []
+        return self.seen
 
     @staticmethod
     def words(node):
@@ -72,7 +73,7 @@ class Phone:
             place = self.find(wanted, part, kind)
             if place:
                 return place
-            passes += 1
+            passes += 1 if self.seen else 0
             if scroll and passes > 2:
                 self.swipe()
         self.shoot("not-found")
@@ -109,9 +110,9 @@ class Phone:
         shell(f"input swipe {middle} {int(self.height * 0.7)} {middle} {int(self.height * 0.4)} 300")
         time.sleep(0.4)
 
-    def gone(self, wanted):
+    def gone(self, wanted, part=False):
         for _ in range(10):
-            if self.find(wanted) is None:
+            if self.find(wanted, part) is None:
                 return
             time.sleep(0.5)
         raise AssertionError(f"Still on screen: {wanted!r}")
@@ -149,9 +150,12 @@ def introduce(phone, t):
     say("Introduction")
     phone.tap(t["GetStarted"])
     phone.tap(t["DateLabel"], part=True)
-    phone.tap("", part=True, kind="EditText")
+    # This field asks for the keyboard itself. A tap while the window moves up for it would land next to it and close it.
+    phone.see("", part=True, kind="EditText", scroll=False)
+    time.sleep(2)
     phone.type("05171994")
-    phone.tap(t["Done"])
+    phone.shoot("born")
+    phone.tap(t["Done"], scroll=False)
     phone.tap(t["Continue"])
     phone.tap(t["Goal_BuildMuscle"])
     phone.tap(t["Continue"])
@@ -187,7 +191,7 @@ def count(phone, t):
     phone.shoot("count")
     phone.alive()
     phone.tap(t["Close"], scroll=False)
-    phone.gone(t["CountPrivacy"])
+    phone.gone(t["CountPrivacy"], part=True)
 
 
 def train(phone, t):

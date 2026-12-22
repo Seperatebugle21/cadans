@@ -55,6 +55,7 @@ import androidx.health.connect.client.records.Record
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.cadans.android.R
 import app.cadans.android.ui.LocalCore
+import app.cadans.android.ui.LocalEvening
 import app.cadans.android.ui.LocalGround
 import app.cadans.android.ui.LocalReducedMotion
 import app.cadans.android.ui.LocalTexts
@@ -100,9 +101,10 @@ import kotlinx.coroutines.launch
 /** The first letter of a name on a colour that stays the same for that name. */
 @Composable
 fun Initial(name: String, size: Dp = 46.dp) {
+    val evening = LocalEvening.current
     val ground = groundOf(faces[name.sumOf { it.code } % faces.size])
-    Box(Modifier.size(size).background(ground.field, CircleShape).clearAndSetSemantics { }, Alignment.Center) {
-        Text(name.take(1).uppercase(), color = ground.ink, style = if (size < 40.dp) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleLarge)
+    Box(Modifier.size(size).background(if (evening) ground.pop else ground.field, CircleShape).clearAndSetSemantics { }, Alignment.Center) {
+        Text(name.take(1).uppercase(), color = if (evening) ground.onPop else ground.ink, style = if (size < 40.dp) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleLarge)
     }
 }
 

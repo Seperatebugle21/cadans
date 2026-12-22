@@ -45,6 +45,31 @@ class FoodFlowTest : AppTest() {
     }
 
     @Test
+    fun aTappedAmountIsReplacedByWhatIsTyped() {
+        val app = Harness().apply { core.profiles.finishOnboarding(adult()) }.show(Route.Food())
+        val t = app.core.texts()
+        ui.onNodeWithContentDescription("${t[T.AddFood]}: ${t.of(Meal.Breakfast)}").performClick()
+        ui.onNode(hasSetTextAction()).performTextInput("banana")
+        ui.waitForIdle()
+        ui.onAllNodes(hasText("banana", substring = true, ignoreCase = true) and hasClickAction() and !hasSetTextAction()).onFirst().performClick()
+        ui.onNode(hasSetTextAction() and hasText(t[T.AmountGrams], substring = true)).performClick()
+        ui.waitForIdle()
+        ui.onNode(hasSetTextAction() and hasText(t[T.AmountGrams], substring = true)).performTextInput("120")
+        ui.onAllNodesWithText(t[T.Add]).onLast().performClick()
+        assertEquals(120.0, app.core.nutrition.logs(app.now.today()).single().grams)
+    }
+
+    @Test
+    fun aWholeBarcodeCanBeTyped() {
+        val app = Harness().apply { core.profiles.finishOnboarding(adult()) }.show(Route.Food())
+        val t = app.core.texts()
+        ui.onNodeWithContentDescription("${t[T.AddFood]}: ${t.of(Meal.Breakfast)}").performClick()
+        tapIcon(t[T.ScanBarcode])
+        ui.onNode(hasSetTextAction() and hasText(t[T.TypeBarcode], substring = true)).performTextInput("5400000000017")
+        ui.onNodeWithText("5400000000017").assertIsDisplayed()
+    }
+
+    @Test
     fun aMealThatFitsTheDayIsLoggedWithOneTap() {
         val app = Harness().apply { fill() }.show(Route.AddFood("2026-12-09", Meal.Dinner.name))
         val t = app.core.texts()
