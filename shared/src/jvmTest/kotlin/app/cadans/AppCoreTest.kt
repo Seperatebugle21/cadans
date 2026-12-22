@@ -352,7 +352,8 @@ class AppCoreTest {
             app.cadans.model.Workout("w$i", "W", now.ms() - i * 2 * 86_400_000L, now.ms() - i * 2 * 86_400_000L + 3_600_000, exercises = List(6) { n -> core.training.added(exercise).copy(id = "$i-$n", sets = List(4) { s -> SetEntry("$i-$n-$s", weightKg = 100.0, reps = 8, done = true) }) })
         }
         core.store.saveAll(app.cadans.store.Shelves(now).workouts, workouts)
-        fun time(block: () -> Unit): Long { block(); val t = System.nanoTime(); block(); return (System.nanoTime() - t) / 1_000_000 }
+        // The fastest of five: a busy machine only makes a run slower, never faster.
+        fun time(block: () -> Unit): Long = (0..5).map { val t = System.nanoTime(); block(); (System.nanoTime() - t) / 1_000_000 }.drop(1).also { println("runs in ms: $it") }.min()
         val day = time { core.nutrition.summary(today) }
         val week = time { core.training.muscleVolume(today) }
         val year = time { core.nutrition.trend(Nutrient.Energy, Days.shift(today, -365), today) }

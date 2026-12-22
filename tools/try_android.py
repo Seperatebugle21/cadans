@@ -25,8 +25,8 @@ for line in (ROOT / "i18n/strings.psv").read_text().splitlines():
         TEXTS[key] = english
 
 
-def adb(*args, check=True, binary=False):
-    done = subprocess.run(["adb", *args], capture_output=True, timeout=120)
+def adb(*args, check=True, binary=False, seconds=120):
+    done = subprocess.run(["adb", *args], capture_output=True, timeout=seconds)
     if check and done.returncode != 0:
         raise RuntimeError(f"adb {' '.join(args)}: {done.stderr.decode()[-500:]}")
     return done.stdout if binary else done.stdout.decode(errors="replace")
@@ -121,7 +121,10 @@ class Phone:
 
     def start(self):
         """Returns how long it took in ms. The wait has a limit, because Android waits forever for an app that crashes."""
-        answer = shell(f"timeout 60 am start -W -n {APP}/app.cadans.android.MainActivity", check=False)
+        try:
+            answer = adb("shell", f"am start -W -n {APP}/app.cadans.android.MainActivity", check=False, seconds=60)
+        except subprocess.TimeoutExpired:
+            answer = "no answer within a minute"
         self.alive()
         time_taken = re.search(r"TotalTime: (\d+)", answer)
         if not time_taken:
