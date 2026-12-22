@@ -12,6 +12,8 @@ enum Hue: Hashable {
 struct Ground: Equatable {
     let dark: Bool
     private(set) var field: Color
+    /// The full colour of the place, also on a sheet where the field is softer.
+    let accent: Color
     let ink: Color
     let quiet: Color
     private(set) var panel: Color
@@ -75,6 +77,7 @@ struct Ground: Equatable {
     private init(dark: Bool, field: UInt32, ink: UInt32, quiet: UInt32, panel: UInt32, outline: UInt32, rule: UInt32, mark: UInt32, pop: UInt32, onPop: UInt32, action: UInt32, onAction: UInt32, sheet: UInt32, error: UInt32) {
         self.dark = dark
         self.field = Color(hex: field)
+        self.accent = Color(hex: field)
         self.ink = Color(hex: ink)
         self.quiet = Color(hex: quiet)
         self.panel = Color(hex: panel)

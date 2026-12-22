@@ -546,7 +546,9 @@ fun Stepper(label: String, value: Int, range: IntRange, step: Int = 1, onChange:
 /** Comes up from below with everything on it, never half. */
 @Composable
 fun Sheet(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) =
-    ModalBottomSheet(onDismiss, sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)), content = content)
+    ModalBottomSheet(onDismiss, sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))) {
+        CompositionLocalProvider(LocalGround provides LocalGround.current.onSheet) { content() }
+    }
 
 /** Asks before something that is hard to take back. */
 @Composable

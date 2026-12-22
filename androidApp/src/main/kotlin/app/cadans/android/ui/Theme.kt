@@ -63,6 +63,9 @@ data class Ground(
     val error: Color,
 ) {
     val dark = field.luminance() < 0.2f
+
+    /** The same place on a sheet. Quiet blocks let the colour behind them through, so they also fit on a colour that rises. */
+    val onSheet: Ground get() = copy(panel = ink.copy(alpha = if (dark) 0.06f else 0.08f))
 }
 
 private val night = Color(0xFF1C0803)

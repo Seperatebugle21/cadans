@@ -77,7 +77,7 @@ struct Go: View {
                     .font(.system(size: 20, weight: .bold))
                     .foregroundStyle(ground.dark ? ground.action : ground.ink)
                     .frame(width: 48, height: 48)
-                    .background(ground.dark ? ground.onAction : ground.field, in: Circle())
+                    .background(ground.dark ? ground.onAction : ground.accent, in: Circle())
                     .opacity(on ? 1 : 0)
                     .accessibilityHidden(true)
             }

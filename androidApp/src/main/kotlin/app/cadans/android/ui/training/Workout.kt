@@ -58,6 +58,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -203,37 +204,39 @@ fun WorkoutScreen(go: Navigator) {
     }
     StatusBarOn(ground)
     // The screen fills up with every set that is done.
-    Column(
-        Modifier.fillMaxSize().background(if (ground.dark) ground.field else ground.sheet).rising(if (all == 0) 0.0 else 1.0 - WorkoutSteps.openSets(current).toDouble() / all, if (ground.dark) Color(0xFF6B2411) else ground.field).imePadding(),
-    ) {
-        Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)).heightIn(min = 64.dp).padding(horizontal = Edge - 4.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-            Round(R.drawable.ic_arrow_back, t[T.Back], go::back)
-            Box(Modifier.weight(1f).padding(start = 4.dp)) { Elapsed(current.startedAtMs) }
-            Button({ finishing = true }) { Text(t[T.Done]) }
-            Box {
-                Round(R.drawable.ic_more_vert, t[T.More], { menu = true })
-                DropdownMenu(menu, { menu = false }) { DropdownMenuItem({ Text(t[T.DiscardWorkout]) }, { menu = false; discarding = true }) }
-            }
-        }
-        Steps(current, pages.currentPage)
-        HorizontalPager(pages, Modifier.weight(1f), key = { current.exercises.getOrNull(it)?.id ?: "more" }) { page ->
-            val exercise = current.exercises.getOrNull(page)
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Edge).padding(bottom = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Column(Modifier.widthIn(max = PageWidth).fillMaxWidth()) {
-                    if (exercise == null) {
-                        Headline(current.name, Modifier.padding(top = 8.dp, bottom = 16.dp))
-                        Go(t[T.AddExercise], { adding = true }, icon = R.drawable.ic_add)
-                    } else ExercisePage(exercise, page, current.exercises.size, go, onChange = { change(page, it) }) { check(page, it) }
+    CompositionLocalProvider(LocalGround provides if (ground.dark) ground else ground.onSheet) {
+        Column(
+            Modifier.fillMaxSize().background(if (ground.dark) ground.field else ground.sheet).rising(if (all == 0) 0.0 else 1.0 - WorkoutSteps.openSets(current).toDouble() / all, if (ground.dark) Color(0xFF6B2411) else ground.field).imePadding(),
+        ) {
+            Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)).heightIn(min = 64.dp).padding(horizontal = Edge - 4.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+                Round(R.drawable.ic_arrow_back, t[T.Back], go::back)
+                Box(Modifier.weight(1f).padding(start = 4.dp)) { Elapsed(current.startedAtMs) }
+                Button({ finishing = true }) { Text(t[T.Done]) }
+                Box {
+                    Round(R.drawable.ic_more_vert, t[T.More], { menu = true })
+                    DropdownMenu(menu, { menu = false }) { DropdownMenuItem({ Text(t[T.DiscardWorkout]) }, { menu = false; discarding = true }) }
                 }
             }
+            Steps(current, pages.currentPage)
+            HorizontalPager(pages, Modifier.weight(1f), key = { current.exercises.getOrNull(it)?.id ?: "more" }) { page ->
+                val exercise = current.exercises.getOrNull(page)
+                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Edge).padding(bottom = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(Modifier.widthIn(max = PageWidth).fillMaxWidth()) {
+                        if (exercise == null) {
+                            Headline(current.name, Modifier.padding(top = 8.dp, bottom = 16.dp))
+                            Go(t[T.AddExercise], { adding = true }, icon = R.drawable.ic_add)
+                        } else ExercisePage(exercise, page, current.exercises.size, go, onChange = { change(page, it) }) { check(page, it) }
+                    }
+                }
+            }
+            val here = current.exercises.getOrNull(pages.currentPage)
+            BottomPanel(
+                current, here,
+                onSet = { check(pages.currentPage, it) },
+                onNext = { show(it) },
+                onFinish = { finishing = true },
+            )
         }
-        val here = current.exercises.getOrNull(pages.currentPage)
-        BottomPanel(
-            current, here,
-            onSet = { check(pages.currentPage, it) },
-            onNext = { show(it) },
-            onFinish = { finishing = true },
-        )
     }
     if (adding) ExercisePicker(t[T.AddExercise], { adding = false }) { save(current.copy(exercises = current.exercises + core.training.added(it))); show(current.exercises.size) }
     if (discarding) Confirm(t[T.DiscardWorkout], t[T.DiscardWorkoutBody], t[T.DiscardWorkout], { discarding = false }) {
