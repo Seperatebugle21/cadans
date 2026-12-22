@@ -16,6 +16,7 @@ sealed interface Route {
     @Serializable data class WorkoutDetail(val id: String, val justFinished: Boolean = false) : Route
     @Serializable data class RoutineEditor(val id: String? = null) : Route
     @Serializable data object Plan : Route
+    @Serializable data class Proposal(val wish: String) : Route
     @Serializable data object Exercises : Route
     @Serializable data class ExerciseDetail(val id: String) : Route
     @Serializable data object Muscles : Route

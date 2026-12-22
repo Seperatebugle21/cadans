@@ -115,7 +115,10 @@ private struct RoutineDays: View {
                     t[.repeatFrom], selection: Binding { max(schedule.from.date, today.date) } set: { onChange(schedule.with(from: Day.from($0))) },
                     in: today.date...today.shifted(60).date, displayedComponents: .date
                 )
-            } else { weekdays(schedule).listRowSeparator(.hidden) }
+            } else {
+                WeekChoice(isOn: { schedule.weekdays.contains($0.boxed) }) { onChange(app.core.training.toggle(schedule: schedule, weekday: Int32($0))) }
+                    .listRowSeparator(.hidden)
+            }
             if !schedule.isEmpty {
                 Toggle(isOn: $remind) {
                     VStack(alignment: .leading, spacing: 2) {
@@ -126,15 +129,24 @@ private struct RoutineDays: View {
             }
         }
     }
+}
 
-    private func weekdays(_ schedule: Schedule) -> some View {
+/// The seven days of the week as buttons.
+struct WeekChoice: View {
+    @Environment(AppModel.self) private var app
+    let isOn: (Int) -> Bool
+    /// No other day can be added.
+    var full = false
+    let pick: (Int) -> Void
+
+    var body: some View {
         VStack(spacing: 6) {
             ForEach([1...4, 5...7], id: \.self) { days in
                 HStack(spacing: 6) {
                     ForEach(days, id: \.self) { day in
-                        DayChoice(short: app.t.weekdayShort(iso: Int32(day)), name: app.t.weekday(iso: Int32(day)), on: schedule.weekdays.contains(day.boxed)) {
-                            onChange(app.core.training.toggle(schedule: schedule, weekday: Int32(day)))
-                        }
+                        DayChoice(short: app.t.weekdayShort(iso: Int32(day)), name: app.t.weekday(iso: Int32(day)), on: isOn(day)) { pick(day) }
+                            .disabled(full && !isOn(day))
+                            .opacity(full && !isOn(day) ? 0.45 : 1)
                     }
                     // The weekend gets days as wide as the others.
                     if days.count < 4 { Color.clear.frame(maxWidth: .infinity, maxHeight: 1).accessibilityHidden(true) }

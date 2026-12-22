@@ -150,6 +150,7 @@ import app.cadans.android.ui.training.ExerciseScreen
 import app.cadans.android.ui.training.ExercisesScreen
 import app.cadans.android.ui.training.MusclesScreen
 import app.cadans.android.ui.training.PlanScreen
+import app.cadans.android.ui.training.ProposalScreen
 import app.cadans.android.ui.training.RoutineEditorScreen
 import app.cadans.android.ui.training.TrainingScreen
 import app.cadans.android.ui.training.WorkoutDetailScreen
@@ -172,6 +173,7 @@ import app.cadans.social.Group
 import app.cadans.social.Post
 import app.cadans.sync.Backup
 import app.cadans.text.T
+import app.cadans.training.PlanWish
 import kotlinx.datetime.LocalDate
 import kotlin.math.floor
 
@@ -193,6 +195,11 @@ class Navigator(private val nav: NavHostController) {
     /** Back to the friends page, past everything opened from there. */
     fun toFriends() {
         if (!nav.popBackStack<Route.Friends>(false)) back()
+    }
+
+    /** Past the page with the wishes, to where somebody asked for a plan. */
+    fun pastPlan() {
+        if (!nav.popBackStack<Route.Plan>(true)) back()
     }
 
     /** Switching tabs keeps the place in each tab. Touching the one that is open goes back to its first screen. */
@@ -389,6 +396,7 @@ private fun NavGraphBuilder.screens(go: Navigator, touched: Offset?) {
     at<Route.WorkoutDetail>(Place.Training, go) { WorkoutDetailScreen(go, it.id, it.justFinished) }
     at<Route.RoutineEditor>(Place.Training, go) { RoutineEditorScreen(go, it.id) }
     at<Route.Plan>(Place.Training, go) { PlanScreen(go) }
+    at<Route.Proposal>(Place.Training, go) { ProposalScreen(go, PlanWish.of(it.wish)) }
     at<Route.Exercises>(Place.Training, go) { ExercisesScreen(go) }
     at<Route.ExerciseDetail>(Place.Training, go) { ExerciseScreen(go, it.id) }
     at<Route.Muscles>(Place.Blush, go) { MusclesScreen(go) }

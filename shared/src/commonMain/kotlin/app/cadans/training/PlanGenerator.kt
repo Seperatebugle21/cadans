@@ -71,25 +71,15 @@ class PlanGenerator(private val library: List<Pair<Exercise, Int>>, private val 
     private fun pick(slot: Slot, profile: Profile, avoid: Set<String>, taken: Set<String>): Exercise? {
         val fits = library.asSequence()
             .filter { (e, rank) -> rank > 0 && e.id !in taken }
-            .filter { (e, _) -> e.equipment == null || e.equipment == Equipment.Bodyweight || e.equipment in profile.equipment }
-            .filter { (e, _) -> e.level <= profile.experience || e.level == Experience.Beginner }
+            .filter { (e, _) -> e.fits(profile.equipment, profile.experience) }
             .filter { (e, _) ->
                 if (slot.pattern != null) e.movement == slot.pattern
                 else slot.muscle in e.primary && e.movement == MovementPattern.Isolation
             }
         // Something not used on another day first, then real load over body weight, then the curated rank.
         return fits.sortedWith(
-            compareBy<Pair<Exercise, Int>>({ it.first.id in avoid }, { preference(it.first.equipment, profile) }, { it.second }, { it.first.id }),
+            compareBy<Pair<Exercise, Int>>({ it.first.id in avoid }, { preference(it.first.equipment, profile.experience) }, { it.second }, { it.first.id }),
         ).firstOrNull()?.first
-    }
-
-    private fun preference(equipment: Equipment?, profile: Profile): Int {
-        val order = if (profile.experience == Experience.Beginner) {
-            listOf(Equipment.Machine, Equipment.Dumbbell, Equipment.Cable, Equipment.PullUpBar, Equipment.Kettlebell, Equipment.Barbell, Equipment.Bands)
-        } else {
-            listOf(Equipment.Barbell, Equipment.PullUpBar, Equipment.Dumbbell, Equipment.Cable, Equipment.Machine, Equipment.Kettlebell, Equipment.Bands)
-        }
-        return order.indexOf(equipment).let { if (it < 0) order.size else it }
     }
 
     private fun scheme(profile: Profile, today: LocalDate): (String, Exercise, Int) -> RoutineExercise {
@@ -146,3 +136,17 @@ class PlanGenerator(private val library: List<Pair<Exercise, Int>>, private val 
         if (it is MovementPattern) Slot(pattern = it) else Slot(muscle = it as Muscle)
     }
 }
+
+/** What to reach for first. Machines and dumbbells are easier to learn than a barbell. */
+internal fun preference(equipment: Equipment?, experience: Experience): Int {
+    val order = if (experience == Experience.Beginner) {
+        listOf(Equipment.Machine, Equipment.Dumbbell, Equipment.Cable, Equipment.PullUpBar, Equipment.Kettlebell, Equipment.Barbell, Equipment.Bands)
+    } else {
+        listOf(Equipment.Barbell, Equipment.PullUpBar, Equipment.Dumbbell, Equipment.Cable, Equipment.Machine, Equipment.Kettlebell, Equipment.Bands)
+    }
+    return order.indexOf(equipment).let { if (it < 0) order.size else it }
+}
+
+/** Whether somebody with this experience can do it with what they have. Body weight is always there. */
+internal fun Exercise.fits(equipment: Set<Equipment>, experience: Experience): Boolean =
+    (this.equipment == null || this.equipment == Equipment.Bodyweight || this.equipment in equipment) && (level <= experience || level == Experience.Beginner)

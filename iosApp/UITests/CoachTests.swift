@@ -64,6 +64,35 @@ final class CoachTests: AppTestCase {
         shoot("goal-below")
     }
 
+    func testAPlanFollowsWhatSomebodyAsksFor() {
+        launch("-sample")
+        open("training")
+        tap("Make a plan for me")
+        see("Nothing chosen")
+        shoot("plan-ask")
+        tap("Chest")
+        tap("Triceps")
+        tap("Hard")
+        see("Long rests")
+        shoot("plan-ask-chosen")
+        tap("Show my plan")
+        see("Chest, triceps A")
+        shoot("plan")
+        let sunday = button("Sunday")
+        XCTAssertTrue(sunday.waitForExistence(timeout: 5))
+        XCTAssertFalse(sunday.isEnabled, "These muscles can take three days at most")
+        tap("Monday")
+        see("Back to the suggestion")
+        shoot("plan-days")
+        tap("Back to the suggestion")
+        tap("Replace my current routines")
+        see("They go to the trash")
+        shoot("plan-replace")
+        tap("Use this plan")
+        see("Chest, triceps")
+        shoot("plan-used")
+    }
+
     func testTheCoachKnowsTheDayAndAnswers() {
         launch("-sample", "-model")
         open("coach")

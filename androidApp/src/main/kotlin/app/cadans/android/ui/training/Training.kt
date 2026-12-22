@@ -262,29 +262,6 @@ fun PlanPreview(plan: TrainingPlan) {
 }
 
 @Composable
-fun PlanScreen(go: Navigator) {
-    val core = LocalCore.current
-    val t = LocalTexts.current
-    val plan = remember { core.training.proposePlan(t[T.PlanTitle], t::planDay) }
-    val existing = remember { core.training.routines().isNotEmpty() }
-    Screen(t[T.PlanTitle], go::back) {
-        item { Quiet(t[T.PlanBody]) }
-        if (plan == null) return@Screen
-        item { PlanPreview(plan) }
-        item {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (existing) {
-                    Button({ core.training.acceptPlan(plan, true); go.back() }) { Text(t[T.ReplaceRoutines]) }
-                    SoftButton({ core.training.acceptPlan(plan, false); go.back() }) { Text(t[T.KeepRoutines]) }
-                } else {
-                    Button({ core.training.acceptPlan(plan, false); go.back() }) { Text(t[T.UsePlan]) }
-                }
-            }
-        }
-    }
-}
-
-@Composable
 fun MusclesScreen(go: Navigator) {
     val t = LocalTexts.current
     val data = live { core -> core.training.muscleVolume(core.store.now.today()) to (core.profiles.profile()?.experience ?: app.cadans.model.Experience.Beginner) }

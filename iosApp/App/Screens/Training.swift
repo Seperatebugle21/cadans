@@ -273,38 +273,6 @@ struct PlanPreview: View {
     }
 }
 
-struct PlanScreen: View {
-    @Environment(AppModel.self) private var app
-    @Environment(Router.self) private var router
-    @State private var plan: TrainingPlan?
-    @State private var existing = false
-
-    var body: some View {
-        let t = app.t
-        Page(title: t[.planTitle]) {
-            Quiet(t[.planBody]).padding(.bottom, 8)
-            if let plan {
-                PlanPreview(plan: plan)
-                VStack(alignment: .leading, spacing: 10) {
-                    Go(t[existing ? .replaceRoutines : .usePlan]) { accept(plan, replace: existing) }
-                    if existing { Button(t[.keepRoutines]) { accept(plan, replace: false) }.soft() }
-                }
-                .padding(.vertical, 12)
-            }
-        }
-        .onAppear {
-            guard plan == nil else { return }
-            plan = app.core.proposePlan()
-            existing = !app.core.training.routines().isEmpty
-        }
-    }
-
-    private func accept(_ plan: TrainingPlan, replace: Bool) {
-        app.core.training.acceptPlan(plan: plan, replace: replace)
-        router.back()
-    }
-}
-
 struct MusclesScreen: View {
     @Environment(AppModel.self) private var app
     @State private var volumes: [MuscleVolume]?

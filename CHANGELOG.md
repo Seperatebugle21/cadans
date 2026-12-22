@@ -12,6 +12,7 @@ The first version, for Android 8 and newer and iOS 17 and newer.
 - Workouts with supersets, warm-ups, drop sets, sets to failure and effort, which survive closing the app
 - Rest timer on the lock screen, records, progress and training per muscle
 - Fixed days for a routine or every so many days, with a way to skip, an overview of the week and a reminder for what is still open
+- A plan that follows what you ask for: muscles, how hard, how long, how often and with what. It suggests the days and goes next to your routines or takes their place.
 - Counting repetitions with the camera, still being tried out
 
 ### Food

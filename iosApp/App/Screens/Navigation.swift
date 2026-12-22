@@ -4,7 +4,7 @@ import SwiftUI
 /// Every place that a tab can open on top of its first screen.
 enum Route: Hashable {
     case settings, profile, permissions, reminders, healthData, account, backup, trash, about, arrange
-    case plan, routine(String?), workout(String, justFinished: Bool), exercises, exercise(String), muscles
+    case plan, proposal(PlanWish), routine(String?), workout(String, justFinished: Bool), exercises, exercise(String), muscles
     case report, recipes, shopping, recipe(String?), targets, nutrients(Day), product(String), avoid
     case recovery, sleep, metric(Metric), activities, links, checkIn(Day), milestones
     case friends, addFriend, socialSettings, news, feedback
@@ -287,6 +287,7 @@ struct Destination: View {
         case .about: AboutScreen()
         case .arrange: ArrangeScreen()
         case .plan: PlanScreen()
+        case .proposal(let wish): ProposalScreen(wish: wish)
         case let .routine(id): RoutineEditor(id: id)
         case let .workout(id, justFinished): WorkoutDetail(id: id, justFinished: justFinished)
         case .exercises: ExerciseLibrary()

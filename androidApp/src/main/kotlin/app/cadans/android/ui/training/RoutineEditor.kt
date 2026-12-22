@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -118,12 +119,8 @@ private fun When(schedule: Schedule?, today: LocalDate, remind: Boolean, minute:
         Choices(Repeat.entries, { it == schedule.repeat }, t::of) { if (it != schedule.repeat) onChange(core.training.schedule(it)) }
         if (schedule == null) return@Panel
         val every = schedule.everyDays
-        if (every == null) Column(Modifier.padding(vertical = 8.dp), Arrangement.spacedBy(6.dp)) {
-            for (days in listOf(1..4, 5..7)) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                for (day in days) DayChoice(t.weekdayShort(day), t.weekday(day), day in schedule.weekdays, Modifier.weight(1f)) { onChange(core.training.toggle(schedule, day)) }
-                // The weekend gets days as wide as the others.
-                repeat(4 - days.count()) { Spacer(Modifier.weight(1f)) }
-            }
+        if (every == null) {
+            WeekChoice({ it in schedule.weekdays }) { onChange(core.training.toggle(schedule, it)) }
         } else {
             Stepper(t[T.RepeatDays], every, 1..30) { onChange(schedule.copy(everyDays = it)) }
             DayLine(t[T.RepeatFrom], maxOf(schedule.from, today), today.plus(60, DateTimeUnit.DAY), today) { onChange(schedule.copy(from = it)) }
@@ -132,12 +129,25 @@ private fun When(schedule: Schedule?, today: LocalDate, remind: Boolean, minute:
     }
 }
 
+/** The seven days of the week as buttons. With [full] no other day can be added. */
 @Composable
-private fun DayChoice(short: String, name: String, on: Boolean, modifier: Modifier, onPick: () -> Unit) {
+fun WeekChoice(isOn: (Int) -> Boolean, full: Boolean = false, onPick: (Int) -> Unit) {
+    val t = LocalTexts.current
+    Column(Modifier.padding(vertical = 8.dp), Arrangement.spacedBy(6.dp)) {
+        for (days in listOf(1..4, 5..7)) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            for (day in days) DayChoice(t.weekdayShort(day), t.weekday(day), isOn(day), !full || isOn(day), Modifier.weight(1f)) { onPick(day) }
+            // The weekend gets days as wide as the others.
+            repeat(4 - days.count()) { Spacer(Modifier.weight(1f)) }
+        }
+    }
+}
+
+@Composable
+private fun DayChoice(short: String, name: String, on: Boolean, enabled: Boolean, modifier: Modifier, onPick: () -> Unit) {
     val ground = LocalGround.current
     val back by animateColorAsState(if (on) ground.action else ground.panel, settle(), label = "day")
     Box(
-        modifier.clip(CircleShape).toggleable(on, role = Role.Checkbox) { onPick() }.background(back).defaultMinSize(48.dp, 48.dp).padding(horizontal = 6.dp).semantics { contentDescription = name },
+        modifier.alpha(if (enabled) 1f else 0.45f).clip(CircleShape).toggleable(on, enabled, Role.Checkbox) { onPick() }.background(back).defaultMinSize(48.dp, 48.dp).padding(horizontal = 6.dp).semantics { contentDescription = name },
         contentAlignment = Alignment.Center,
     ) { Text(short, Modifier.clearAndSetSemantics { }, color = if (on) ground.onAction else ground.ink, style = MaterialTheme.typography.labelLarge) }
 }

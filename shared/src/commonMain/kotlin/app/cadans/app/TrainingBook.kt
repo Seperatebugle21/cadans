@@ -20,10 +20,15 @@ import app.cadans.store.Days
 import app.cadans.store.RecordStore
 import app.cadans.store.Shelves
 import app.cadans.text.T
+import app.cadans.text.Texts
+import app.cadans.text.planDay
 import app.cadans.training.CountedJoint
 import app.cadans.training.NextTarget
 import app.cadans.training.PersonalRecord
 import app.cadans.training.PlanGenerator
+import app.cadans.training.PlanMaker
+import app.cadans.training.PlanProposal
+import app.cadans.training.PlanWish
 import app.cadans.training.PlannedState
 import app.cadans.training.PlannedTraining
 import app.cadans.training.Planner
@@ -33,6 +38,7 @@ import app.cadans.training.Strength
 import app.cadans.training.TrainingPlan
 import app.cadans.training.VolumeGuide
 import app.cadans.training.VolumeVerdict
+import app.cadans.training.WeekFacts
 import app.cadans.training.WorkoutSteps
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
@@ -132,6 +138,44 @@ class TrainingBook internal constructor(
     fun proposePlan(planName: String, dayName: (Split, Int) -> String): TrainingPlan? {
         val profile = profiles.profile() ?: return null
         return PlanGenerator(catalog.ranked(), store::newId).generate(profile, now.today(), planName, dayName)
+    }
+
+    /** What the page for a plan starts with: the time, days and equipment that somebody gave before. */
+    fun planWish(): PlanWish? = profiles.profile()?.let(PlanWish::of)
+
+    /** A plan for [wish] with the days for it. [chosen] are days that somebody picked instead of the suggested ones. */
+    fun propose(wish: PlanWish, chosen: Set<Int>?, replace: Boolean, texts: Texts): PlanProposal? {
+        val profile = profiles.profile() ?: return null
+        val week = WeekFacts(now.today(), if (replace) emptyMap() else takenDays(), usualDays())
+        return PlanMaker(catalog.ranked(), store::newId).make(wish, profile, week, chosen, texts[T.PlanTitle]) { focus, split, letter -> texts.planDay(focus, split, letter) }
+    }
+
+    /** The days of [proposal] with [weekday] more or less. At least one stays, and never more than its muscles can take. */
+    fun toggle(proposal: PlanProposal, weekday: Int): Set<Int> {
+        val days = proposal.weekdays
+        return if (weekday !in days) days + weekday.takeIf { days.size < proposal.most }.let(::setOfNotNull) else if (days.size > 1) days - weekday else days
+    }
+
+    /** Without [fixedDays] the routines are there for whenever somebody wants to train. */
+    fun accept(proposal: PlanProposal, replace: Boolean, fixedDays: Boolean) {
+        val names = if (replace) mutableSetOf() else routines().map { it.name }.toMutableSet()
+        val routines = proposal.sessions.map { (routine) ->
+            // Two routines with one name could not be told apart.
+            val name = generateSequence(2) { it + 1 }.map { "${routine.name} $it" }.let { more -> (sequenceOf(routine.name) + more).first(names::add) }
+            routine.copy(name = name, schedule = routine.schedule.takeIf { fixedDays })
+        }
+        acceptPlan(TrainingPlan(Split.FullBody, routines), replace)
+    }
+
+    /** Days of the week that already have a training, with the names of it. */
+    private fun takenDays(): Map<Int, List<String>> =
+        (1..7).associateWith { day -> scheduled().filter { day in it.schedule!!.weekdays }.map { it.name } }.filterValues { it.isNotEmpty() }
+
+    /** How large a part of the workouts of the last weeks fell on each day, or nothing while there are too few to know. */
+    private fun usualDays(): Map<Int, Double> {
+        val days = store.between(shelves.workouts, Days.shift(now.today(), -42), now.today()).map { now.dayOf(it.startedAtMs) }.distinct()
+        if (days.size < 6) return emptyMap()
+        return days.groupingBy { it.dayOfWeek.isoDayNumber }.eachCount().mapValues { it.value.toDouble() / days.size }
     }
 
     /** With [replace], older routines move to the trash, where they can be restored for 30 days. */

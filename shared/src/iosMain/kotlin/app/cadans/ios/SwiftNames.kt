@@ -57,11 +57,13 @@ import app.cadans.sync.CloudDevice
 import app.cadans.sync.CloudProblem
 import app.cadans.text.T
 import app.cadans.text.Texts
+import app.cadans.text.of
+import app.cadans.training.MuscleFocus
+import app.cadans.training.PlanIntensity
 import app.cadans.training.PlannedState
 import app.cadans.training.ProgressStep
 import app.cadans.training.RecordKind
 import app.cadans.training.Strength
-import app.cadans.training.TrainingPlan
 import app.cadans.training.VolumeVerdict
 import app.cadans.training.WorkoutSteps
 import kotlinx.cinterop.BetaInteropApi
@@ -131,6 +133,8 @@ fun Texts.name(value: Any): String = when (value) {
     is PlannedState -> of(value)
     is Allergen -> of(value)
     is Diet -> of(value)
+    is MuscleFocus -> of(value)
+    is PlanIntensity -> of(value)
     is Judged -> of(value)
     is ProductAsk -> of(value)
     else -> error("No text for $value")
@@ -147,9 +151,6 @@ fun WorkoutSteps.platesPerSide(totalKg: Double): List<Double> = Strength.plates(
 
 /** Which plates go on each side of a 20 kg bar. */
 fun Texts.barHint(totalKg: Double): String = Strength.plates(totalKg).let { (plates, rest) -> plates(plates, rest) }
-
-/** The name of the plan with the days in the current language. */
-fun AppCore.proposePlan(): TrainingPlan? = texts().let { t -> training.proposePlan(t[T.PlanTitle], t::planDay) }
 
 fun AppCore.dayOf(epochMs: Long): LocalDate = store.now.dayOf(epochMs)
 

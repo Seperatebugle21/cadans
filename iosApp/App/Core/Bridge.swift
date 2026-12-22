@@ -140,6 +140,15 @@ extension Schedule {
     }
 }
 
+extension PlanWish {
+    func with(focus: Set<MuscleFocus>? = nil, intensity: PlanIntensity? = nil, minutes: Int? = nil, days: Int? = nil, equipment: Set<Equipment>? = nil) -> PlanWish {
+        doCopy(
+            focus: focus ?? self.focus, intensity: intensity ?? self.intensity, minutes: minutes.map(Int32.init) ?? self.minutes,
+            days: days.map(Int32.init) ?? self.days, equipment: equipment ?? self.equipment
+        )
+    }
+}
+
 extension FoodLog {
     func with(grams: Double) -> FoodLog { doCopy(id: id, day: day, meal: meal, food: food, grams: grams, loggedAtMs: loggedAtMs, planned: planned) }
 }

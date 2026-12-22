@@ -25,12 +25,18 @@ import app.cadans.app.Reminder
 import app.cadans.coach.Diet
 import app.cadans.coach.Topic
 import app.cadans.model.CoachPermission
+import app.cadans.model.Equipment
 import app.cadans.model.Repeat
 import app.cadans.model.Schedule
 import app.cadans.product.Allergen
 import app.cadans.product.Extra
 import app.cadans.product.ProductAsk
 import app.cadans.text.T
+import app.cadans.text.effort
+import app.cadans.text.of
+import app.cadans.training.MuscleFocus
+import app.cadans.training.PlanIntensity
+import app.cadans.training.PlanWish
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
@@ -295,5 +301,67 @@ class PlanAndCoachTest : AppTest() {
         reach(hasText(t[T.CreateFood]))
         tap(t[T.CreateFood])
         see("9999999999994")
+    }
+
+    @Test
+    fun aPlanFollowsWhatSomebodyAsksFor() {
+        val app = Harness("nl").apply { fill() }
+        val t = app.core.texts()
+        val before = app.core.training.routines().map { it.name }
+        app.show(Route.Plan)
+        see(t[T.PlanWholeBody])
+        shoot("plan-ask")
+        tap(t.of(MuscleFocus.Chest))
+        tap(t.of(MuscleFocus.Triceps))
+        tap(t.of(PlanIntensity.Hard))
+        see(t.effort(PlanIntensity.Hard))
+        shoot("plan-ask-chosen")
+        val fewer = "${t[T.DaysPerWeek]} −1"
+        reach(hasContentDescription(fewer))
+        repeat(app.core.training.planWish()!!.days - 2) { tapIcon(fewer) }
+        reach(hasText(t[T.PlanShow]))
+        tap(t[T.PlanShow])
+        see("Borst, triceps A")
+        see(t[T.PlanDaysSpread])
+        shoot("plan")
+        // Another day more, chosen by hand, and back to what was suggested.
+        ui.onNodeWithContentDescription("zaterdag").assertIsOff().performClick()
+        ui.onNodeWithContentDescription("zaterdag").assertIsOn()
+        see(t[T.PlanDaysBack])
+        shoot("plan-days")
+        tap(t[T.PlanDaysBack])
+        ui.onNodeWithContentDescription("zaterdag").assertIsOff()
+        reach(hasText(t[T.PlanKept]))
+        shoot("plan-others")
+        reach(hasText(t[T.UsePlan]))
+        tap(t[T.UsePlan])
+        val after = app.core.training.routines()
+        assertEquals(before.size + 2, after.size, "the routines that were there stay")
+        val new = after.filter { it.name.startsWith("Borst, triceps") }
+        assertEquals(2, new.size)
+        assertTrue(new.all { it.schedule?.weekdays?.size == 1 })
+        assertEquals(4, new.first().exercises.first().sets)
+    }
+
+    @Test
+    fun aPlanCanTakeThePlaceOfTheOldOneWithoutFixedDays() {
+        val app = Harness().apply { fill() }
+        val t = app.core.texts()
+        val old = app.core.training.routines().size
+        app.show(Route.Proposal(PlanWish(setOf(MuscleFocus.Back), days = 5, minutes = 60, equipment = Equipment.entries.toSet()).asText()))
+        ui.onNodeWithContentDescription("Sunday").assertIsNotEnabled()
+        tap(t[T.PlanDays])
+        see(t[T.PlanFree])
+        reach(hasText(t.with(T.PlanNote_FewerDays, 3)))
+        reach(hasText(t[T.ReplaceRoutines]))
+        tap(t[T.ReplaceRoutines])
+        reach(hasText(t[T.PlanReplaced]))
+        shoot("plan-replace")
+        reach(hasText(t[T.UsePlan]))
+        tap(t[T.UsePlan])
+        val now = app.core.training.routines()
+        assertEquals(listOf("Back A", "Back B", "Back C"), now.map { it.name })
+        assertTrue(now.all { it.schedule == null })
+        assertEquals(old, app.core.trash.items().count { it.kind == t[T.Routines] })
     }
 }
