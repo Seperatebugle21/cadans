@@ -90,9 +90,9 @@ fun HealthScreen(go: Navigator) {
     val t = LocalTexts.current
     val today = core.store.now.today()
     val data = live { c ->
-        val latest = Metric.entries.mapNotNull(c.health::latest)
-        val scores = (13 downTo 0).mapNotNull { back -> today.minus(back, DateTimeUnit.DAY).let { day -> c.health.recovery(day)?.let { day to it.score } } }
-        HealthData(c.health.recovery(today), scores, c.health.night(today), latest.firstOrNull { it.metric == Metric.RestingHeartRate }, latest)
+        val latest = c.health.latest()
+        val recoveries = c.health.recoveries(today, 14)
+        HealthData(recoveries.lastOrNull()?.takeIf { it.day == today }, recoveries.map { it.day to it.score }, c.health.night(today), latest.firstOrNull { it.metric == Metric.RestingHeartRate }, latest)
     }
     var adding by remember { mutableStateOf(false) }
     Screen(t[T.TabHealth], trail = {

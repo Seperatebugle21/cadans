@@ -56,7 +56,11 @@ class HealthBook internal constructor(private val store: RecordStore, private va
 
     fun delete(measurementId: String) = store.delete(shelves.measurements, measurementId)
 
-    fun latest(metric: Metric): Measurement? = store.all(shelves.measurements).filter { it.metric == metric }.sortedBy { it.atMs }.lastOrNull()
+    fun latest(metric: Metric): Measurement? = latest().firstOrNull { it.metric == metric }
+
+    /** The newest value of every metric that has one. */
+    fun latest(): List<Measurement> =
+        store.all(shelves.measurements).groupingBy { it.metric }.reduce { _, a, b -> if (b.atMs >= a.atMs) b else a }.values.sortedBy { it.metric }
 
     fun entries(metric: Metric, from: LocalDate, to: LocalDate): List<Measurement> =
         store.between(shelves.measurements, from, to).filter { it.metric == metric }.sortedBy { it.atMs }
@@ -140,13 +144,11 @@ class HealthBook internal constructor(private val store: RecordStore, private va
     // Load and recovery
 
     fun load(until: LocalDate, days: Int): List<LoadState> {
-        val from = Days.shift(until, -180)
+        val from = Days.shift(until, -179 - days)
         val daily = mutableMapOf<LocalDate, Double>()
-        store.between(shelves.workouts, from, until).filter { !it.isActive }.forEach { w ->
-            now.dayOf(w.startedAtMs).let { daily[it] = (daily[it] ?: 0.0) + TrainingLoad.of(w) }
-        }
-        // A strength session logged here is often also in the health platform. Skip the copy.
         val own = store.between(shelves.workouts, from, until).filter { !it.isActive }
+        own.forEach { w -> now.dayOf(w.startedAtMs).let { daily[it] = (daily[it] ?: 0.0) + TrainingLoad.of(w) } }
+        // A strength session logged here is often also in the health platform. Skip the copy.
         store.between(shelves.activities, from, until).filter { a -> a.source == DataSource.Manual || own.none { overlaps(it.startedAtMs, it.endedAtMs, a) } }.forEach { a ->
             daily[a.day] = (daily[a.day] ?: 0.0) + TrainingLoad.of(a)
         }
@@ -155,14 +157,20 @@ class HealthBook internal constructor(private val store: RecordStore, private va
 
     internal fun overlaps(start: Long, end: Long?, a: Activity): Boolean = a.startMs < (end ?: start) && start < a.startMs + a.minutes * 60_000L
 
-    fun recovery(day: LocalDate): RecoveryEstimate? = Recovery.estimate(
-        day = day,
-        nights = nights(day, day),
-        measurements = store.between(shelves.measurements, Days.shift(day, -Recovery.BASELINE_DAYS), day),
-        load = load(Days.shift(day, -1), 1).lastOrNull(),
-        checkIn = checkIn(day),
-        sleepGoalMinutes = sleepGoalMinutes(),
-    )
+    fun recovery(day: LocalDate): RecoveryEstimate? = recoveries(day, 1).firstOrNull()
+
+    /** The last [days] days until [until], without the days that say too little. Reads everything once, which matters with a year of data. */
+    fun recoveries(until: LocalDate, days: Int): List<RecoveryEstimate> {
+        val from = Days.shift(until, 1 - days)
+        val nights = nights(from, until).associateBy { it.day }
+        val measurements = store.between(shelves.measurements, Days.shift(from, -Recovery.BASELINE_DAYS), until)
+        val loads = load(Days.shift(until, -1), days).associateBy { it.day }
+        val checkIns = store.between(shelves.checkIns, from, until).associateBy { it.day }
+        val goal = sleepGoalMinutes()
+        return List(days) { Days.shift(from, it) }.mapNotNull { day ->
+            Recovery.estimate(day, listOfNotNull(nights[day]), measurements, loads[Days.shift(day, -1)], checkIns[day], goal)
+        }
+    }
 
     // Links between habits
 

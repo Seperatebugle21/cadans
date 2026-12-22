@@ -210,6 +210,26 @@ class AppCoreTest {
     }
 
     @Test
+    fun aRowOfDaysGivesWhatEveryDayGivesByItself() {
+        val end = now.time
+        for (back in 40 downTo 0) {
+            now.time = end - back * 86_400_000L
+            val day = now.today()
+            if (back % 3 != 1) core.health.add(Metric.RestingHeartRate, 52.0 + back % 7, day)
+            if (back % 5 != 2) core.health.add(Metric.HeartRateVariability, 60.0 - back % 9, day)
+            if (back % 4 != 0) core.health.addNight(day, now.ms() - 27_000_000 - back * 60_000, now.ms())
+            if (back % 6 == 0) core.health.addActivity(ActivityType.Running, day, now.ms(), 30 + back, 5000.0, 6, "")
+            if (back % 11 == 0) core.health.saveCheckIn(day, 3, 4, null, 2, "")
+        }
+        val alone = (13 downTo 0).mapNotNull { core.health.recovery(Days.shift(today, -it)) }
+        assertTrue(alone.size > 8)
+        assertEquals(alone, core.health.recoveries(today, 14))
+        val latest = core.health.latest()
+        assertEquals(listOf(Metric.RestingHeartRate, Metric.HeartRateVariability).toSet(), latest.map { it.metric }.toSet())
+        latest.forEach { assertEquals(core.health.daily(it.metric, Days.shift(today, -40), today).last().day, it.day) }
+    }
+
+    @Test
     fun importingTwiceChangesNothingAndDeletedItemsStayAway() {
         val data = HealthImport(
             listOf(Measurement("", Metric.Steps, 8000.0, today, now.ms(), DataSource.HealthKit, "s1")),

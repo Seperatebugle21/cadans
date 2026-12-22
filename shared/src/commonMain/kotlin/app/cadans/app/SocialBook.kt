@@ -214,7 +214,9 @@ class SocialBook internal constructor(
     private val feeds = mutableMapOf<Audience, Feed>()
 
     /** The same one every time, so that a screen that comes back shows what was loaded before. */
-    fun feed(audience: Audience = Audience()): Feed = feeds.getOrPut(audience) { Feed(this, audience, if (audience == Audience()) keptPosts() else emptyList()) }
+    fun feed(audience: Audience = Audience()): Feed = feeds.getOrPut(audience) {
+        Feed(this, audience, keptPosts().filter { (audience.group == null || it.group == audience.group) && (audience.challenge == null || it.challenge == audience.challenge) })
+    }
 
     private fun changed(post: Post): Post = post.also { feeds.values.forEach { feed -> feed.put(it) } }
 

@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import app.cadans.android.ui.Route
 import app.cadans.app.postCards
@@ -104,6 +105,9 @@ class SocialFlowTest : AppTest() {
         app.show(Route.Group("g1"))
         see(t.with(T.GroupPeople, 4))
         shoot("group")
+        // Without a connection the posts that the general list showed are there.
+        reach(hasText("Cold but worth it. Who joins on Sunday?"))
+        ui.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToIndex(0)
         tap(t.with(T.GroupPeople, 4))
         see(t[T.GroupOrganizer])
         shoot("group-people")
