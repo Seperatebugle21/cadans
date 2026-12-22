@@ -140,11 +140,12 @@ dependencies {
     implementation(libs.androidx.camera.compose)
     implementation(libs.androidx.media.transformer)
     implementation(libs.androidx.media.effect)
+    // At least 2.12: Glance brings 2.7.1, whose shrinking rules lose a constructor, and then the released app crashes at once.
+    implementation(libs.androidx.work)
     implementation(libs.zxing.cpp)
     implementation(libs.litert)
     constraints {
         implementation(libs.guava) { because("Health Connect brings 33.2.1, which has a known vulnerability (GHSA-xxph-c9ww-hj94)") }
-        implementation(libs.androidx.work) { because("Glance brings 2.7.1, whose shrinking rules lose a constructor: the released app then crashes at once") }
     }
 
     testImplementation(platform(libs.compose.bom))

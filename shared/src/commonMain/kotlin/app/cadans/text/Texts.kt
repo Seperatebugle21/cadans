@@ -55,6 +55,7 @@ import app.cadans.social.ChallengeBoard
 import app.cadans.social.ChallengeDraft
 import app.cadans.social.ChallengeMode
 import app.cadans.social.ChallengePhase
+import app.cadans.social.ChallengePreset
 import app.cadans.social.DecisionKind
 import app.cadans.social.FeedbackKind
 import app.cadans.social.Measure
@@ -229,6 +230,9 @@ class Texts(language: String, private val now: Now) {
     fun weekdayLetters(): List<String> = list(T.WeekdaysLetter)
     fun month(day: LocalDate): String = list(T.MonthsShort)[day.month.number - 1]
 
+    /** From one day to another, or just the day when they are the same. */
+    fun span(from: LocalDate, to: LocalDate): String = if (from == to) date(from) else "${date(from)} – ${date(to)}"
+
     /** Today, yesterday, a weekday within the last week, or a date. */
     fun relative(day: LocalDate): String = when (val ago = day.daysUntil(now.today())) {
         0 -> this[T.Today]
@@ -254,7 +258,7 @@ class Texts(language: String, private val now: Now) {
     fun title(challenge: Challenge): String = challenge.title ?: title(challenge.measure, challenge.mode, challenge.target, challenge.period, challenge.what)
 
     fun title(draft: ChallengeDraft): String =
-        draft.title.trim().ifEmpty { title(draft.measure, draft.mode, draft.target.takeIf { draft.mode != ChallengeMode.Most }, draft.period, draft.what.trim()) }
+        draft.title.trim().ifEmpty { title(draft.measure, draft.mode, draft.target.takeIf { draft.mode != ChallengeMode.Most }, draft.period, draft.what.trim().ifEmpty { null }) }
 
     private fun title(measure: Measure, mode: ChallengeMode, target: Int?, period: Period, what: String?): String {
         val named = what ?: within(of(measure))
@@ -271,6 +275,34 @@ class Texts(language: String, private val now: Now) {
             }
         }
     }
+
+    /** What somebody does in a ready-made challenge that the app does not measure itself. */
+    fun what(preset: ChallengePreset): String = when (preset) {
+        ChallengePreset.PushUps -> this[T.Preset_PushUps]
+        ChallengePreset.Stretching -> this[T.Preset_Stretching]
+        else -> ""
+    }
+
+    fun question(measure: Measure): String = this[if (measure == Measure.Done) T.ChallengeWhat_Done else T.ChallengeWhat_Reps]
+
+    /** What happens when somebody misses more than [allowed] days, weeks or months. */
+    fun misses(allowed: Int?): String = when (allowed) {
+        null -> this[T.ChallengeMissesNone]
+        0 -> this[T.ChallengeMissesZero]
+        else -> with(T.ChallengeMissesSome, allowed)
+    }
+
+    fun confirmations(count: Int): String = this[T.valueOf("ChallengeConfirm_$count")]
+
+    /** Everything that was agreed for a challenge apart from its goal, as a name and a value. */
+    fun agreements(c: Challenge): List<Pair<String, String>> = listOfNotNull(
+        this[T.ChallengeLength] to length(c.period, c.periods),
+        if (c.restDays.isEmpty()) null else this[T.ChallengeRestDays] to c.restDays.joinToString { list(T.WeekdaysShort)[it - 1] },
+        if (c.mode != ChallengeMode.Each) null else this[T.ChallengeMisses] to misses(c.misses),
+        if (c.mode != ChallengeMode.Each) null else this[T.ChallengeBreaks] to of(c.breaks),
+        if (c.proof == ProofRule.None) null else this[T.ChallengeProof] to of(c.proof),
+        if (c.confirmations == 0) null else this[T.ChallengeConfirm] to confirmations(c.confirmations),
+    )
 
     fun length(period: Period, count: Int): String = if (count == 1) this[T.valueOf("LengthOne_${period.name}")] else with(T.valueOf("Length_${period.name}"), count)
 
@@ -297,6 +329,8 @@ class Texts(language: String, private val now: Now) {
     fun text(notice: Notice): String = with(T.valueOf("Notice_${notice.kind.name}"), notice.name)
 
     fun sets(count: Int): String = if (count == 1) this[T.OneSet] else with(T.SetCount, count)
+
+    fun people(count: Int): String = if (count == 1) this[T.GroupPeopleOne] else with(T.GroupPeople, count)
 
     fun comments(count: Int): String = if (count == 1) this[T.CommentCountOne] else with(T.CommentCount, count)
 

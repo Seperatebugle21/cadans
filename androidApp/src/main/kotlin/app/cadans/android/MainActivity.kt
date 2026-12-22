@@ -13,6 +13,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
 import app.cadans.android.platform.DevicePreferences
 import app.cadans.android.platform.DeviceState
+import app.cadans.android.platform.News
 import app.cadans.android.platform.PhoneOwnerCheck
 import app.cadans.android.platform.SignInReturn
 import app.cadans.android.platform.hideFromRecents
@@ -30,6 +31,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         lifecycleScope.launch { core = cadans.core.await() }
         SignInReturn.take(intent)
+        News.take(intent)
         val device = DeviceState(DevicePreferences(this))
         val lock = Lock(cadans.lock, PhoneOwnerCheck(this))
         setContent {
@@ -42,6 +44,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         SignInReturn.take(intent)
+        News.take(intent)
     }
 
     override fun onStart() {

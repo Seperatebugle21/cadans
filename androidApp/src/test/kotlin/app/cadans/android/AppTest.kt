@@ -56,16 +56,17 @@ abstract class AppTest {
 
     fun tap(text: String) = ui.onAllNodesWithText(text).onFirst().performClick()
 
-    /** Scrolls until [what] stands free, above the bar that floats over the end of a screen. */
+    /** Scrolls until [what] stands free of the bars that float over the beginning and the end of a screen. */
     fun reach(what: SemanticsMatcher) {
         val list = ui.onAllNodes(hasScrollToNodeAction()).onFirst()
         list.performScrollToNode(what)
         ui.waitForIdle()
         val far = with(ui.density) { 160.dp.toPx() }
-        if (ui.onAllNodes(what).onFirst().fetchSemanticsNode().boundsInRoot.bottom > list.fetchSemanticsNode().boundsInRoot.bottom - far) {
-            ui.runOnUiThread { list.fetchSemanticsNode().config[SemanticsActions.ScrollBy].action!!.invoke(0f, far) }
-            ui.waitForIdle()
-        }
+        val place = ui.onAllNodes(what).onFirst().fetchSemanticsNode().boundsInRoot
+        val room = list.fetchSemanticsNode().boundsInRoot
+        val more = if (place.bottom > room.bottom - far) far else if (place.top < room.top + far) -far else return
+        ui.runOnUiThread { list.fetchSemanticsNode().config[SemanticsActions.ScrollBy].action!!.invoke(0f, more) }
+        ui.waitForIdle()
     }
 
     fun tapIcon(label: String) = ui.onNodeWithContentDescription(label).performClick()

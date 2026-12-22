@@ -308,6 +308,738 @@
     }
    ],
    "periods": 2
+  },
+  {
+   "id": "c4",
+   "mine": true,
+   "by": "Anna",
+   "measure": "reps",
+   "what": "Push-ups",
+   "mode": "each",
+   "target": 100,
+   "starts": "2026-11-20",
+   "period": "day",
+   "periods": 90,
+   "misses": 3,
+   "breaks": "ask",
+   "proof": "photo",
+   "confirmations": 1,
+   "circle": "g1",
+   "joined": true,
+   "total": 5120,
+   "waiting": 1,
+   "people": [
+    {
+     "id": "me",
+     "name": "Anna",
+     "joined": true,
+     "total": 1710,
+     "scores": [
+      {
+       "day": "2026-11-20",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": true,
+       "state": "counts"
+      },
+      {
+       "day": "2026-11-21",
+       "value": 110,
+       "extra": 110,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-11-22",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-11-23",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-11-25",
+       "value": 120,
+       "extra": 120,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-11-26",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-11-27",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-11-28",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": true,
+       "state": "counts"
+      },
+      {
+       "day": "2026-11-29",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-11-30",
+       "value": 60,
+       "extra": 60,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-12-01",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-12-02",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": true,
+       "state": "counts"
+      },
+      {
+       "day": "2026-12-03",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-12-04",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-12-05",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-12-07",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-12-08",
+       "value": 120,
+       "extra": 120,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-12-09",
+       "value": 40,
+       "extra": 40,
+       "by_hand": true,
+       "camera": false,
+       "state": "waiting",
+       "note": "Slow ones"
+      }
+     ],
+     "breaks": [
+      {
+       "id": 4,
+       "from": "2026-12-06",
+       "to": "2026-12-06",
+       "state": "yes",
+       "reason": "rest"
+      }
+     ]
+    },
+    {
+     "id": "h",
+     "name": "Hanne",
+     "joined": true,
+     "total": 1500,
+     "scores": [
+      {
+       "day": "2026-11-20",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": true,
+       "state": "counts"
+      },
+      {
+       "day": "2026-11-21",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-11-22",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-11-23",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-11-24",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": true,
+       "state": "counts"
+      },
+      {
+       "day": "2026-11-25",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-11-26",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-11-27",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-11-29",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-11-30",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-12-01",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-12-02",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": true,
+       "state": "counts"
+      },
+      {
+       "day": "2026-12-03",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-12-06",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": true,
+       "state": "counts"
+      },
+      {
+       "day": "2026-12-07",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-12-08",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": false,
+       "state": "waiting",
+       "media": "h/1.jpg",
+       "note": "Before breakfast"
+      }
+     ],
+     "breaks": [
+      {
+       "id": 5,
+       "from": "2026-12-10",
+       "to": "2026-12-12",
+       "state": "asked",
+       "reason": "holiday",
+       "note": "A weekend in the Ardennes"
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "name": "Bram",
+     "joined": true,
+     "total": 1910,
+     "scores": [
+      {
+       "day": "2026-11-20",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": true,
+       "state": "counts"
+      },
+      {
+       "day": "2026-11-21",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-11-22",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-11-23",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-11-24",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": true,
+       "state": "counts"
+      },
+      {
+       "day": "2026-11-25",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-11-26",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-11-27",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-11-28",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": true,
+       "state": "counts"
+      },
+      {
+       "day": "2026-11-29",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-11-30",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-12-01",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-12-02",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": true,
+       "state": "counts"
+      },
+      {
+       "day": "2026-12-03",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-12-04",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-12-05",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-12-06",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": true,
+       "state": "counts"
+      },
+      {
+       "day": "2026-12-07",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-12-08",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      },
+      {
+       "day": "2026-12-09",
+       "value": 100,
+       "extra": 100,
+       "by_hand": true,
+       "camera": false,
+       "state": "counts"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c5",
+   "mine": false,
+   "by": "Bram",
+   "measure": "steps",
+   "mode": "most",
+   "target": null,
+   "starts": "2026-12-07",
+   "period": "week",
+   "periods": 1,
+   "repeats": true,
+   "teams": [
+    "Office",
+    "Home"
+   ],
+   "joined": true,
+   "total": 83000,
+   "people": [
+    {
+     "id": "me",
+     "name": "Anna",
+     "joined": true,
+     "team": 0,
+     "total": 24300,
+     "scores": [
+      {
+       "day": "2026-12-07",
+       "value": 11800
+      },
+      {
+       "day": "2026-12-08",
+       "value": 12500
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "name": "Bram",
+     "joined": true,
+     "team": 1,
+     "total": 31200,
+     "scores": [
+      {
+       "day": "2026-12-07",
+       "value": 15200
+      },
+      {
+       "day": "2026-12-08",
+       "value": 16000
+      }
+     ]
+    },
+    {
+     "id": "h",
+     "name": "Hanne",
+     "joined": true,
+     "team": 0,
+     "total": 27500,
+     "scores": [
+      {
+       "day": "2026-12-07",
+       "value": 13500
+      },
+      {
+       "day": "2026-12-08",
+       "value": 14000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c6",
+   "mine": true,
+   "by": "Anna",
+   "measure": "done",
+   "what": "Stretching",
+   "mode": "each",
+   "target": 1,
+   "starts": "2026-12-01",
+   "period": "day",
+   "periods": 30,
+   "joined": true,
+   "total": 7,
+   "people": [
+    {
+     "id": "me",
+     "name": "Anna",
+     "joined": true,
+     "total": 7,
+     "scores": [
+      {
+       "day": "2026-12-01",
+       "value": 1,
+       "extra": 1,
+       "by_hand": true
+      },
+      {
+       "day": "2026-12-02",
+       "value": 1,
+       "extra": 1,
+       "by_hand": true
+      },
+      {
+       "day": "2026-12-03",
+       "value": 1,
+       "extra": 1,
+       "by_hand": true
+      },
+      {
+       "day": "2026-12-05",
+       "value": 1,
+       "extra": 1,
+       "by_hand": true
+      },
+      {
+       "day": "2026-12-06",
+       "value": 1,
+       "extra": 1,
+       "by_hand": true
+      },
+      {
+       "day": "2026-12-07",
+       "value": 1,
+       "extra": 1,
+       "by_hand": true
+      },
+      {
+       "day": "2026-12-08",
+       "value": 1,
+       "extra": 1,
+       "by_hand": true
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "groups": [
+  {
+   "id": "g1",
+   "name": "Sunday runners",
+   "organizer": true,
+   "joined": true,
+   "people": [
+    {
+     "id": "me",
+     "name": "Anna",
+     "organizer": true,
+     "joined": true
+    },
+    {
+     "id": "b",
+     "name": "Bram",
+     "organizer": false,
+     "joined": true
+    },
+    {
+     "id": "h",
+     "name": "Hanne",
+     "organizer": false,
+     "joined": true
+    },
+    {
+     "id": null,
+     "name": null,
+     "organizer": false,
+     "joined": true
+    },
+    {
+     "id": "c",
+     "name": "Cleo",
+     "organizer": false,
+     "joined": false
+    }
+   ]
+  },
+  {
+   "id": "g2",
+   "name": "Team Leuven",
+   "organizer": false,
+   "joined": false,
+   "people": [
+    {
+     "id": "b",
+     "name": "Bram",
+     "organizer": true,
+     "joined": true
+    }
+   ]
+  }
+ ],
+ "notices": [
+  {
+   "id": 9,
+   "kind": "comment",
+   "name": "Bram",
+   "post": "p1",
+   "at": "2026-12-09T16:40:00Z",
+   "seen": false
+  },
+  {
+   "id": 8,
+   "kind": "proof",
+   "name": "Hanne",
+   "challenge": "c4",
+   "at": "2026-12-09T15:05:00Z",
+   "seen": false
+  },
+  {
+   "id": 7,
+   "kind": "group_invite",
+   "name": "Bram",
+   "circle": "g2",
+   "at": "2026-12-09T10:12:00Z",
+   "seen": false
+  },
+  {
+   "id": 6,
+   "kind": "reaction",
+   "name": "Cleo",
+   "post": "p1",
+   "at": "2026-12-08T19:30:00Z",
+   "seen": true
+  },
+  {
+   "id": 5,
+   "kind": "friend_yes",
+   "name": "Cleo",
+   "at": "2026-12-01T08:00:00Z",
+   "seen": true
   }
  ]
 }

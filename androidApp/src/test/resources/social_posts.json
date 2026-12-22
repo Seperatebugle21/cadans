@@ -1,0 +1,89 @@
+[
+ {
+  "id": "p1",
+  "person": "me",
+  "name": "Anna",
+  "body": "Finally over the 100. Thanks for the push, Bram!",
+  "card": {
+   "kind": "record",
+   "title": "Squat",
+   "day": "2026-12-08",
+   "weight_kg": 102.5,
+   "reps": 5
+  },
+  "at": "2026-12-08T19:10:00Z",
+  "mine": true,
+  "reactions": {
+   "bravo": 2,
+   "strong": 1
+  },
+  "reacted": null,
+  "comments": 2,
+  "talk": [
+   {
+    "id": 1,
+    "person": "b",
+    "name": "Bram",
+    "body": "Next stop 110!",
+    "at": "2026-12-08T19:20:00Z",
+    "mine": false
+   },
+   {
+    "id": 2,
+    "person": "me",
+    "name": "Anna",
+    "body": "Give me a week or two.",
+    "at": "2026-12-08T19:25:00Z",
+    "mine": true
+   }
+  ]
+ },
+ {
+  "id": "p2",
+  "person": "b",
+  "name": "Bram",
+  "body": "Cold but worth it. Who joins on Sunday?",
+  "media": "b/1.jpg",
+  "video": false,
+  "width": 1600,
+  "height": 1067,
+  "at": "2026-12-07T08:15:00Z",
+  "circle": "g1",
+  "mine": true,
+  "reactions": {
+   "heart": 3
+  },
+  "reacted": "heart",
+  "comments": 0
+ },
+ {
+  "id": "p3",
+  "person": "c",
+  "name": "Cleo",
+  "body": "Rest day.",
+  "at": "2026-12-06T12:00:00Z",
+  "mine": false,
+  "reactions": {},
+  "comments": 1
+ },
+ {
+  "id": "p4",
+  "person": "b",
+  "name": "Bram",
+  "card": {
+   "kind": "workout",
+   "title": "Push A",
+   "day": "2026-12-05",
+   "minutes": 58,
+   "sets": 18,
+   "volume_kg": 7420.0
+  },
+  "at": "2026-12-05T18:00:00Z",
+  "mine": false,
+  "reactions": {
+   "bravo": 1
+  },
+  "reacted": "bravo",
+  "comments": 0
+ }
+]

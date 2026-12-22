@@ -16,6 +16,8 @@ import app.cadans.model.WorkoutExercise
 import app.cadans.store.Days
 import app.cadans.store.RecordStore
 import app.cadans.store.Shelves
+import app.cadans.text.T
+import app.cadans.training.CountedJoint
 import app.cadans.training.NextTarget
 import app.cadans.training.PersonalRecord
 import app.cadans.training.PlanGenerator
@@ -58,6 +60,15 @@ class TrainingBook internal constructor(
             val name = fold(e.name)
             words.all(name::contains) && (muscle == null || muscle in e.primary) && (equipment == null || e.equipment == equipment)
         }.sortedByDescending { it.id in curated || it.custom }
+    }
+
+    /** How the camera can count something that somebody typed, such as "Push-ups" or "Pompes", or null when it cannot. */
+    fun jointFor(typed: String): CountedJoint? {
+        val name = fold(typed.trim())
+        if (name.length < 3) return null
+        if (T.Preset_PushUps.run { listOf(en, nl, fr, de) }.any { fold(it) == name }) return CountedJoint.Elbow
+        val found = listOf(name, name.removeSuffix("s")).firstNotNullOfOrNull { part -> findExercises(part, null, null).firstOrNull() }
+        return CountedJoint.of(found)
     }
 
     /** Other exercises with the same movement and main muscle, that fit the user's equipment. */

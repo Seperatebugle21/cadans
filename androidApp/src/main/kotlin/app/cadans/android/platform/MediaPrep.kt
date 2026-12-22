@@ -50,7 +50,7 @@ class VideoTooLong : Exception()
 class MediaPrep(private val context: Context) {
     suspend fun prepare(uri: Uri): ReadyMedia = if (context.contentResolver.getType(uri)?.startsWith("video/") == true) video(uri) else photo(uri)
 
-    private suspend fun photo(uri: Uri): ReadyMedia = withContext(Dispatchers.IO) {
+    internal suspend fun photo(uri: Uri): ReadyMedia = withContext(Dispatchers.IO) {
         val picture = opaque(if (Build.VERSION.SDK_INT >= 28) decode(uri) else decodeBefore28(uri))
         val out = ByteArrayOutputStream()
         picture.compress(Bitmap.CompressFormat.JPEG, 84, out)
@@ -90,7 +90,7 @@ class MediaPrep(private val context: Context) {
         return whole
     }
 
-    private suspend fun video(uri: Uri): ReadyMedia {
+    internal suspend fun video(uri: Uri): ReadyMedia {
         val shortSide = withContext(Dispatchers.IO) {
             read({ setDataSource(context, uri) }) {
                 if (number(MediaMetadataRetriever.METADATA_KEY_DURATION) > (MediaFile.LONGEST_VIDEO_SECONDS + 1) * 1000) throw VideoTooLong()

@@ -41,6 +41,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -73,6 +74,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -85,6 +87,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import app.cadans.android.R
 import app.cadans.android.platform.DeviceState
+import app.cadans.android.platform.News
 import app.cadans.android.platform.Reminders
 import app.cadans.android.ui.coach.CoachScreen
 import app.cadans.android.ui.food.AddFoodScreen
@@ -126,7 +129,15 @@ import app.cadans.android.ui.settings.TrashScreen
 import app.cadans.android.ui.social.AddFriendScreen
 import app.cadans.android.ui.social.ChallengeScreen
 import app.cadans.android.ui.social.FriendsScreen
+import app.cadans.android.ui.social.GroupPeopleScreen
+import app.cadans.android.ui.social.GroupScreen
 import app.cadans.android.ui.social.NewChallengeScreen
+import app.cadans.android.ui.social.NewGroupScreen
+import app.cadans.android.ui.social.NewPostScreen
+import app.cadans.android.ui.social.NewsScreen
+import app.cadans.android.ui.social.PostScreen
+import app.cadans.android.ui.social.PostsScreen
+import app.cadans.android.ui.social.ReportContentScreen
 import app.cadans.android.ui.social.ReportPersonScreen
 import app.cadans.android.ui.social.SocialSettingsScreen
 import app.cadans.android.ui.today.ArrangeScreen
@@ -153,6 +164,8 @@ import app.cadans.model.Metric
 import app.cadans.model.Nutrients
 import app.cadans.nutrition.Targets
 import app.cadans.social.Challenge
+import app.cadans.social.Group
+import app.cadans.social.Post
 import app.cadans.sync.Backup
 import app.cadans.text.T
 import kotlinx.datetime.LocalDate
@@ -170,6 +183,11 @@ class Navigator(private val nav: NavHostController) {
 
     fun back() {
         nav.popBackStack()
+    }
+
+    /** Back to the friends page, past everything opened from there. */
+    fun toFriends() {
+        if (!nav.popBackStack<Route.Friends>(false)) back()
     }
 
     /** Switching tabs keeps the place in each tab. */
@@ -232,6 +250,13 @@ private fun Contents(start: Route) {
 private fun MainScreens(start: Route) {
     val controller = rememberNavController()
     val navigator = remember(controller) { Navigator(controller) }
+    val news by News.asked.collectAsStateWithLifecycle()
+    LaunchedEffect(news) {
+        if (!news) return@LaunchedEffect
+        News.asked.value = false
+        navigator.open(Route.Friends)
+        navigator.open(Route.News)
+    }
     val destination = controller.currentBackStackEntryAsState().value?.destination
     val current = tabs.indexOfFirst { tab -> destination?.hasRoute(tab.route::class) == true }
     var touched by remember { mutableStateOf<Offset?>(null) }
@@ -387,5 +412,13 @@ private fun NavGraphBuilder.screens(go: Navigator, touched: Offset?) {
     at<Route.SocialSettings>(Place.Friends, go) { SocialSettingsScreen(go) }
     at<Route.ReportPerson>(Place.Friends, go) { ReportPersonScreen(go, it.id, it.name) }
     at<Route.Challenge>(Place.Friends, go) { ChallengeScreen(go, it.id) }
-    at<Route.NewChallenge>(Place.Friends, go) { NewChallengeScreen(go) }
+    at<Route.NewChallenge>(Place.Friends, go) { NewChallengeScreen(go, it.group) }
+    at<Route.Group>(Place.Friends, go) { GroupScreen(go, it.id) }
+    at<Route.GroupPeople>(Place.Friends, go) { GroupPeopleScreen(go, it.id) }
+    at<Route.NewGroup>(Place.Friends, go) { NewGroupScreen(go) }
+    at<Route.News>(Place.Friends, go) { NewsScreen(go) }
+    at<Route.Post>(Place.Friends, go) { PostScreen(go, it.id) }
+    at<Route.Posts>(Place.Friends, go) { PostsScreen(go, it.challenge) }
+    at<Route.NewPost>(Place.Friends, go) { NewPostScreen(go, it.group, it.challenge) }
+    at<Route.ReportContent>(Place.Friends, go) { ReportContentScreen(go, it.post, it.comment) }
 }

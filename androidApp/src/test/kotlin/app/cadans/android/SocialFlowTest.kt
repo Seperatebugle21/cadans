@@ -1,18 +1,20 @@
 package app.cadans.android
 
-import android.provider.Settings
-import androidx.compose.ui.semantics.text
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import app.cadans.android.ui.Route
+import app.cadans.app.postCards
 import app.cadans.home.HomeCard
-import app.cadans.social.Challenge
 import app.cadans.text.T
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -21,17 +23,27 @@ import kotlin.test.assertTrue
 /** What somebody with friends sees without a connection. The requests themselves are tested against a real server. */
 class SocialFlowTest : AppTest() {
     @Test
-    fun friendsAndChallengesStayReadableWithoutAConnection() {
+    fun friendsAndPostsStayReadableWithoutAConnection() {
         val app = Harness(social = true).apply { fill() }
         val t = app.core.texts()
         app.show(Route.Friends)
         see(t[T.SocialOffline])
         ui.onNodeWithText("Dries").assertIsDisplayed()
         shoot("friends")
-        scrollTo(t[T.SocialSettings])
-        shoot("friends-2")
+        scrollTo("Finally over the 100. Thanks for the push, Bram!")
+        shoot("friends-posts")
+        val challenges = hasText(t[T.Challenges]) and hasClickAction()
+        reach(challenges)
+        ui.onNode(challenges).performClick()
+        scrollTo("100 × Push-ups a day")
+        shoot("friends-challenges")
+        val people = hasText(t[T.Friends]) and hasClickAction()
+        reach(people)
+        ui.onNode(people).performClick()
+        scrollTo(t[T.Groups])
+        shoot("friends-people")
         scrollTo("Bram")
-        tap("Bram")
+        ui.onAllNodesWithText("Bram").onFirst().performClick()
         tap(t[T.ReportPerson])
         scrollTo(t[T.Send])
         ui.onNodeWithText(t[T.Send]).assertIsNotEnabled()
@@ -44,29 +56,122 @@ class SocialFlowTest : AppTest() {
     }
 
     @Test
+    fun aPostKeepsItsCardAndAsksBeforeItGoes() {
+        val app = Harness(social = true).apply { fill() }
+        val t = app.core.texts()
+        app.show(Route.Post("p1"))
+        see("Squat")
+        see("102.5 kg × 5 · Yesterday")
+        shoot("post")
+        ui.onAllNodesWithContentDescription(t[T.More]).onFirst().performClick()
+        tap(t[T.PostDelete])
+        see(t[T.PostDeleteBody])
+        tap(t[T.Cancel])
+    }
+
+    @Test
+    fun aNewPostCanShowAWorkout() {
+        val app = Harness(theme = "dark", social = true).apply { fill() }
+        val t = app.core.texts()
+        app.show(Route.NewPost())
+        ui.onNodeWithText(t[T.PostSend]).assertIsNotEnabled()
+        tap(t[T.PostWorkout])
+        val card = app.core.postCards().first()
+        see(card.title)
+        shoot("post-cards")
+        ui.onAllNodesWithText(card.title).onFirst().performClick()
+        see(t[T.PostShows])
+        shoot("post-new")
+        ui.onNodeWithText(t[T.PostSend]).assertIsEnabled()
+        tap(t[T.PostSend])
+        see(t[T.SocialOffline])
+    }
+
+    @Test
+    fun theNewsLeadsToWhatItIsAbout() {
+        val app = Harness(social = true).apply { fill() }
+        val t = app.core.texts()
+        app.show(Route.News)
+        shoot("news")
+        tap(t.with(T.Notice_Proof, "Hanne"))
+        see("100 × Push-ups a day")
+    }
+
+    @Test
+    fun aGroupHasItsOwnPeople() {
+        val app = Harness(social = true).apply { fill() }
+        val t = app.core.texts()
+        app.show(Route.Group("g1"))
+        see(t.with(T.GroupPeople, 4))
+        shoot("group")
+        tap(t.with(T.GroupPeople, 4))
+        see(t[T.GroupOrganizer])
+        shoot("group-people")
+        tap("Hanne")
+        see(t[T.GroupMakeOrganizer])
+        tap(t[T.GroupRemove])
+        see(t.with(T.GroupRemoveBody, "Hanne"))
+    }
+
+    @Test
     fun aChallengeShowsWhoReachedWhat() {
         val app = Harness(theme = "dark", social = true).apply { fill() }
         val t = app.core.texts()
         app.show(Route.Challenge("c1"))
         see("3 workouts a week")
         see(t.with(T.ChallengeStreak, 2))
-        see(t[T.SomebodyElse])
         shoot("challenge")
         assertTrue(HomeCard.Friends in app.core.homeCards(workoutActive = false, coachHasNews = false))
     }
 
     @Test
-    fun aNewChallengeNeedsSomebodyAndSuggestsAGoal() {
+    fun repetitionsAreEnteredAndConfirmed() {
         val app = Harness(social = true).apply { fill() }
         val t = app.core.texts()
-        app.show(Route.NewChallenge)
-        scrollTo(t[T.ChallengeSend])
-        ui.onNodeWithText(t[T.ChallengeSend]).assertIsNotEnabled()
+        app.show(Route.Challenge("c4"))
+        see(t[T.EntryToday])
+        ui.onNodeWithText(t[T.Save]).assertIsNotEnabled()
+        tap("+25")
+        ui.onNodeWithText(t[T.Save]).assertIsEnabled()
+        shoot("challenge-enter")
+        scrollTo(t[T.ConfirmYes])
+        shoot("challenge-confirm")
+        scrollTo(t.with(T.BreakAnswer, "Hanne"))
+        see("A weekend in the Ardennes")
+        scrollTo(t[T.BreakAskFor])
+        shoot("challenge-people")
+        tap(t[T.BreakAskFor])
+        see(t[T.BreakBody])
+        shoot("challenge-break")
+    }
+
+    @Test
+    fun teamsAreComparedByTheirAverage() {
+        val app = Harness(social = true).apply { fill() }
+        val t = app.core.texts()
+        app.show(Route.Challenge("c5"))
+        see(t.with(T.ChallengeRank, 3))
+        see("1. Home")
+        shoot("challenge-teams")
+    }
+
+    @Test
+    fun aNewChallengeStartsFromAnExampleAndSuggestsAGoal() {
+        val app = Harness(social = true).apply { fill() }
+        val t = app.core.texts()
+        app.show(Route.NewChallenge())
+        see("100 × Push-ups a day")
+        shoot("challenge-ready")
+        tap("3 workouts a week")
         scrollTo("Bram")
         tap("Bram")
+        scrollTo(t[T.Mode_Together])
         tap(t[T.Mode_Together])
-        see("24")
         shoot("challenge-new")
+        scrollTo(t[T.More])
+        tap(t[T.More])
+        scrollTo(t[T.ChallengeProof])
+        shoot("challenge-rules")
         scrollTo(t[T.ChallengeSend])
         tap(t[T.ChallengeSend])
         see(t[T.SocialOffline])

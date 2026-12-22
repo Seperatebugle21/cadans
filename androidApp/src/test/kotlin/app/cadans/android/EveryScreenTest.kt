@@ -38,7 +38,8 @@ abstract class EveryScreen : AppTest() {
             Route.AddFood(day, Meal.Lunch.name), Route.Nutrients(day), Route.Targets, Route.Report, Route.Recipes, Route.Shopping, Route.Food(core.nutrition.lastPlanDay.toString()), Route.RecipeEditor(recipe), Route.RecipeEditor(),
             Route.Recovery, Route.Sleep, Route.MetricDetail(Metric.Weight.name), Route.MetricDetail(Metric.Waist.name), Route.Activities, Route.CheckIn(day), Route.Links, Route.Milestones,
             Route.Settings, Route.ProfileSettings, Route.Permissions, Route.Reminders, Route.HealthData, Route.Backup, Route.Trash, Route.Account, Route.About, Route.Feedback,
-            Route.Friends, Route.AddFriend, Route.SocialSettings, Route.ReportPerson("p1", "Bram"), Route.Challenge("c1"), Route.Challenge("c2"), Route.Challenge("c3"), Route.NewChallenge,
+            Route.Friends, Route.AddFriend, Route.SocialSettings, Route.ReportPerson("p1", "Bram"), Route.Challenge("c1"), Route.Challenge("c2"), Route.Challenge("c3"), Route.Challenge("c4"), Route.Challenge("c5"), Route.Challenge("c6"),
+            Route.NewChallenge(), Route.NewChallenge("g1"), Route.Group("g1"), Route.Group("g2"), Route.GroupPeople("g1"), Route.NewGroup, Route.News, Route.Post("p1"), Route.Posts("c4"), Route.NewPost(), Route.ReportContent("p1", 1),
         )
     }
 

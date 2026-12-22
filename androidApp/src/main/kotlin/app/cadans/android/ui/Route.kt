@@ -52,5 +52,13 @@ sealed interface Route {
     @Serializable data object SocialSettings : Route
     @Serializable data class ReportPerson(val id: String, val name: String) : Route
     @Serializable data class Challenge(val id: String) : Route
-    @Serializable data object NewChallenge : Route
+    @Serializable data class NewChallenge(val group: String? = null) : Route
+    @Serializable data class Group(val id: String) : Route
+    @Serializable data class GroupPeople(val id: String) : Route
+    @Serializable data object NewGroup : Route
+    @Serializable data object News : Route
+    @Serializable data class Post(val id: String) : Route
+    @Serializable data class Posts(val challenge: String) : Route
+    @Serializable data class NewPost(val group: String? = null, val challenge: String? = null) : Route
+    @Serializable data class ReportContent(val post: String, val comment: Long? = null) : Route
 }

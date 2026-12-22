@@ -56,7 +56,8 @@ private class TestPlatform(platform: AndroidPlatform, social: Boolean, server: S
     init {
         if (social) {
             secrets.write("session", """{"access_token":"x","refresh_token":"x","user":{"id":"me","email":"anna@example.com"},"expiresAtMs":9999999999999}""")
-            RecordStore(userDatabase, TestNow()).putSetting("social", checkNotNull(TestApp::class.java.getResource("/social.json")).readText())
+            val store = RecordStore(userDatabase, TestNow())
+            for (name in listOf("social", "social_posts")) store.putSetting(name, checkNotNull(TestApp::class.java.getResource("/$name.json")).readText())
         }
     }
 }

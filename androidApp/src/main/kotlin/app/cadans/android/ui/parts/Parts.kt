@@ -92,6 +92,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -281,11 +282,14 @@ fun Arrow() {
     Box(Modifier.size(36.dp).background(ground.panel, CircleShape), contentAlignment = Alignment.Center) { Glyph(R.drawable.ic_arrow_forward, ground.ink, Modifier.size(18.dp)) }
 }
 
-/** A quiet block for things that belong together. */
+/** A quiet block for things that belong together. Buttons, fields and meters on it are a step darker, or they would disappear. */
 @Composable
 fun Panel(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, color: Color = LocalGround.current.panel, content: @Composable ColumnScope.() -> Unit) {
     val touch = if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier
-    Column(modifier.fillMaxWidth().then(touch).clip(MaterialTheme.shapes.large).background(color).padding(20.dp), content = content)
+    val ground = LocalGround.current
+    CompositionLocalProvider(LocalGround provides ground.copy(panel = ground.ink.copy(alpha = 0.09f).compositeOver(color))) {
+        Column(modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).then(touch).background(color).padding(20.dp), content = content)
+    }
 }
 
 @Composable

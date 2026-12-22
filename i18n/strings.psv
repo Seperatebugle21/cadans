@@ -860,6 +860,7 @@ ChallengeInvite | {0} invites you | {0} nodigt je uit | {0} t’invite | {0} lä
 ChallengeJoin | Join | Meedoen | Participer | Mitmachen
 ChallengeLeave | Leave challenge | Uitdaging verlaten | Quitter le défi | Challenge verlassen
 ChallengeLeaveBody | Your results disappear from this challenge. | Je resultaten verdwijnen uit deze uitdaging. | Tes résultats disparaissent de ce défi. | Deine Ergebnisse verschwinden aus dieser Challenge.
+ChallengeRemove | Remove from the challenge | Uit de uitdaging halen | Retirer du défi | Aus der Challenge entfernen
 ChallengeSees | The others see your total for each day, and what you add yourself. | De anderen zien je totaal per dag, en wat je zelf toevoegt. | Les autres voient ton total par jour et ce que tu ajoutes toi-même. | Die anderen sehen deine Summe pro Tag und was du selbst hinzufügst.
 ChallengeMeasure | What counts | Wat telt | Ce qui compte | Was zählt
 Measure_Workouts | Workouts | Trainingen | Séances | Trainings
@@ -917,6 +918,7 @@ ChallengeTeamAverage | On average {0} for each person | Gemiddeld {0} per persoo
 ChallengeRepeats | Start again when it ends | Opnieuw beginnen na het einde | Recommencer à la fin | Am Ende neu beginnen
 ChallengeRound | Round {0} | Ronde {0} | Manche {0} | Runde {0}
 ChallengeRoundBefore | Previous round | Vorige ronde | Manche précédente | Vorige Runde
+ChallengeRoundNext | Next round | Volgende ronde | Manche suivante | Nächste Runde
 ChallengeStop | Stop after this round | Stoppen na deze ronde | Arrêter après cette manche | Nach dieser Runde aufhören
 ChallengeStopBody | The challenge ends on {0}. After that no new round starts. | De uitdaging eindigt op {0}. Daarna begint er geen nieuwe ronde. | Le défi se termine le {0}. Aucune nouvelle manche ne commence ensuite. | Die Challenge endet am {0}. Danach beginnt keine neue Runde.
 ChallengeAlone | Only you | Alleen jij | Toi seul | Nur du
@@ -967,6 +969,7 @@ GroupRemoveBody | The posts of {0} in this group disappear too. | De berichten v
 GroupLeave | Leave group | Groep verlaten | Quitter le groupe | Gruppe verlassen
 GroupLeaveBody | You no longer see this group. Somebody has to invite you to come back. | Je ziet deze groep niet meer. Iemand moet je uitnodigen om terug te komen. | Tu ne vois plus ce groupe. Il faudra une invitation pour revenir. | Du siehst diese Gruppe nicht mehr. Zum Zurückkommen brauchst du eine Einladung.
 GroupPeople | {0} people | {0} personen | {0} personnes | {0} Personen
+GroupPeopleOne | 1 person | 1 persoon | 1 personne | 1 Person
 Posts | Posts | Berichten | Messages | Beiträge
 PostNew | New post | Nieuw bericht | Nouveau message | Neuer Beitrag
 PostHint | How did it go? | Hoe ging het? | Comment ça s’est passé ? | Wie lief es?
