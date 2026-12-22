@@ -34,11 +34,14 @@ targets:
       - path: ../build/catalog/off.db
         buildPhase: resources
         group: Catalog
-      # Friends for the tests and the pictures. A release leaves them out.
+      # Friends and two scanned products for the tests and the pictures. A release leaves them out.
       - path: ../androidApp/src/test/resources/social.json
         buildPhase: resources
         group: Sample
       - path: ../androidApp/src/test/resources/social_posts.json
+        buildPhase: resources
+        group: Sample
+      - path: ../androidApp/src/test/resources/products.json
         buildPhase: resources
         group: Sample
     preBuildScripts:
@@ -66,7 +69,7 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
       configs:
         Release:
-          EXCLUDED_SOURCE_FILE_NAMES: [social.json, social_posts.json]
+          EXCLUDED_SOURCE_FILE_NAMES: [social.json, social_posts.json, products.json]
     entitlements:
       path: App/Cadans.entitlements
       properties:

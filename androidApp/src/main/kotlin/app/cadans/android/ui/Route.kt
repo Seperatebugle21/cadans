@@ -23,6 +23,8 @@ sealed interface Route {
     @Serializable data class AddFood(val day: String, val meal: String) : Route
     @Serializable data class Nutrients(val day: String) : Route
     @Serializable data object Targets : Route
+    @Serializable data class Product(val code: String) : Route
+    @Serializable data object Avoid : Route
     @Serializable data object Recipes : Route
     @Serializable data object Report : Route
     @Serializable data object Shopping : Route

@@ -29,13 +29,14 @@ abstract class EveryScreen : AppTest() {
             core.nutrition.saveRecipe(null, "Pap", logs.take(2).map { Ingredient(it.food, it.grams) }, 2.0, null)
             core.nutrition.recipes().first().id
         }
+        scanned()
         core.training.start(core.training.nextRoutine(), "Test")
         core.nutrition.delete(core.nutrition.logs(now.today()).last().id)
         return listOf(
             Route.Today, Route.Training, Route.Food(), Route.Health, Route.Arrange, Route.Coach, Route.ActiveWorkout,
             Route.WorkoutDetail(core.training.history().first().id, true), Route.RoutineEditor(core.training.routines().first().id), Route.RoutineEditor(),
             Route.Plan, Route.Exercises, Route.ExerciseDetail(core.training.history().first().exercises.first().exerciseId), Route.Muscles,
-            Route.AddFood(day, Meal.Lunch.name), Route.Nutrients(day), Route.Targets, Route.Report, Route.Recipes, Route.Shopping, Route.Food(core.nutrition.lastPlanDay.toString()), Route.RecipeEditor(recipe), Route.RecipeEditor(),
+            Route.AddFood(day, Meal.Lunch.name), Route.Nutrients(day), Route.Targets, Route.Report, Route.Recipes, Route.Shopping, Route.Food(core.nutrition.lastPlanDay.toString()), Route.RecipeEditor(recipe), Route.RecipeEditor(), Route.Product("3017620422003"), Route.Product("9999999999994"), Route.Avoid,
             Route.Recovery, Route.Sleep, Route.MetricDetail(Metric.Weight.name), Route.MetricDetail(Metric.Waist.name), Route.Activities, Route.CheckIn(day), Route.Links, Route.Milestones,
             Route.Settings, Route.ProfileSettings, Route.Permissions, Route.Reminders, Route.HealthData, Route.Backup, Route.Trash, Route.Account, Route.About, Route.Feedback,
             Route.Friends, Route.AddFriend, Route.SocialSettings, Route.ReportPerson("p1", "Bram"), Route.Challenge("c1"), Route.Challenge("c2"), Route.Challenge("c3"), Route.Challenge("c4"), Route.Challenge("c5"), Route.Challenge("c6"),

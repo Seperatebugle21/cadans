@@ -69,6 +69,12 @@ class Harness(language: String = "en", theme: String = "light", val now: TestNow
     val core = AppCore(TestPlatform(AndroidPlatform(context), social, server), now)
 }
 
+/** Two products that were looked up before, the same as in the iPhone tests. The first one is Nutella. */
+fun Harness.scanned() {
+    core.products.online = true
+    core.store.putSetting("products_recent", checkNotNull(TestApp::class.java.getResource("/products.json")).readText())
+}
+
 fun adult(goals: List<GoalType> = listOf(GoalType.BuildMuscle, GoalType.SleepBetter)) = OnboardingAnswers(
     birthDate = LocalDate(1994, 5, 17), goals = goals, activities = setOf(ActivityType.Gym, ActivityType.Running, ActivityType.Cycling),
     experience = Experience.Intermediate, trainingDays = 4, sessionMinutes = 60, equipment = Equipment.entries.toSet(),

@@ -22,13 +22,18 @@ import app.cadans.app.CoachStep
 import app.cadans.app.DayCall
 import app.cadans.app.PlanState
 import app.cadans.app.Reminder
+import app.cadans.coach.Diet
 import app.cadans.coach.Topic
 import app.cadans.model.CoachPermission
 import app.cadans.model.Repeat
 import app.cadans.model.Schedule
+import app.cadans.product.Allergen
+import app.cadans.product.Extra
+import app.cadans.product.ProductAsk
 import app.cadans.text.T
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.minus
+import kotlinx.datetime.plus
 import org.junit.Test
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -221,5 +226,74 @@ class PlanAndCoachTest : AppTest() {
         assertEquals(CoachStep.Permissions, answer.step)
         assertFalse(answer.lines.any { "/ 100" in it })
         see(t.of(CoachStep.Permissions))
+    }
+
+    @Test
+    fun aScannedProductShowsEverythingAndAnswers() {
+        val app = Harness("nl").apply { fill(); scanned() }.show(Route.Coach)
+        val t = app.core.texts()
+        reach(hasText(t[T.ScanProduct]))
+        tap(t[T.ScanProduct])
+        ui.onNode(hasText(t[T.TypeBarcode]) and hasSetTextAction()).performTextInput("3017620422003")
+        tap(t[T.Search])
+        ui.onNodeWithText(t[T.Judged_Sometimes]).assertExists()
+        shoot("product")
+
+        reach(hasText(t.of(ProductAsk.Tomorrow)))
+        tap(t.of(ProductAsk.Tomorrow))
+        val answer = app.core.talk.answers.single()
+        assertEquals(app.now.today().plus(1, DateTimeUnit.DAY), answer.day)
+        val plan = "${t[T.ProductTomorrow]}: ${answer.ideas.single().name}"
+        reach(hasContentDescription(plan))
+        shoot("product-tomorrow")
+        val before = app.core.nutrition.planned(answer.day!!).size
+        tapIcon(plan)
+        assertEquals(before + 1, app.core.nutrition.planned(answer.day!!).size, "planned for tomorrow and not eaten today")
+
+        reach(hasSetTextAction())
+        ui.onNode(hasSetTextAction()).performTextInput("zit er palmolie in?")
+        ui.onNode(hasSetTextAction()).performImeAction()
+        see("Ja, het bevat palmolie.")
+        for ((name, words) in listOf("product-values" to t.of(Extra.AddedSugar), "product-ingredients" to t[T.ProductAllergens], "product-scores" to t.nova(4), "product-more" to "3017620422003")) {
+            reach(hasText(words))
+            shoot(name)
+        }
+        reach(hasText(t[T.AvoidTitle]))
+        tap(t[T.AvoidTitle])
+        reach(hasText(t.of(Allergen.Nuts)) and isToggleable())
+        ui.onNode(hasText(t.of(Allergen.Nuts)) and isToggleable()).assertIsOff().performClick().assertIsOn()
+        assertEquals(setOf(Allergen.Nuts), app.core.products.wishes().avoids)
+        shoot("avoid")
+        tapIcon(t[T.Back])
+        reach(hasText("noten", substring = true))
+        assertTrue(app.core.talk.product.card(app.core.products.last()!!).warning)
+    }
+
+    @Test
+    fun theWarningAndTheLastProductAreEasyToFind() {
+        val app = Harness("nl", theme = "dark").apply { fill(); scanned() }
+        app.core.products.saveWishes(setOf(Allergen.Nuts), Diet.Vegan)
+        val t = app.core.texts()
+        app.show(Route.Coach)
+        reach(hasText(t[T.LastProduct]))
+        shoot("coach-scan")
+        tap("Nutella")
+        see(app.core.talk.product.card(app.core.products.last()!!).lines.first())
+        shoot("product-warning")
+    }
+
+    @Test
+    fun nothingIsLookedUpBeforeSomebodyChoseThat() {
+        val app = Harness("nl").apply { fill() }
+        val t = app.core.texts()
+        app.show(Route.Product("9999999999994"))
+        see(t[T.ProductUnknown])
+        reach(hasText(t[T.ProductOnlineYes]))
+        shoot("product-ask")
+        assertFalse(app.core.products.online)
+        assertTrue(app.core.products.unasked)
+        reach(hasText(t[T.CreateFood]))
+        tap(t[T.CreateFood])
+        see("9999999999994")
     }
 }

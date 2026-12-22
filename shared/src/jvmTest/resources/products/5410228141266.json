@@ -1,0 +1,56 @@
+{
+ "product": {
+  "code": "5410228141266",
+  "lang": "en",
+  "product_name": "Stella Artois 330ml",
+  "brands": "Stella Artois",
+  "quantity": "330ml",
+  "product_quantity_unit": "ml",
+  "ingredients_text": "water, barley malt, hops, alcohol",
+  "allergens_tags": [
+   "en:gluten"
+  ],
+  "traces_tags": [],
+  "nutriscore_grade": "not-applicable",
+  "nova_group": 3,
+  "ecoscore_grade": "c",
+  "ingredients_analysis_tags": [
+   "en:palm-oil-free",
+   "en:maybe-vegan",
+   "en:vegetarian"
+  ],
+  "nutriments": {
+   "added-sugars_100g": 0,
+   "fruits-vegetables-legumes-estimate-from-ingredients_100g": 9.92,
+   "fruits-vegetables-nuts-estimate-from-ingredients_100g": 0,
+   "nova-group_100g": 3
+  },
+  "nutrition_data_per": "100ml",
+  "labels_tags": [
+   "en:not-advised-for-specific-people",
+   "en:not-advised-for-pregnant-women"
+  ],
+  "categories_tags": [
+   "en:beverages-and-beverages-preparations",
+   "en:beverages",
+   "en:alcoholic-beverages",
+   "en:beers"
+  ],
+  "additives_tags_nl": [],
+  "labels_tags_nl": [
+   "Niet aanbevolen voor specifieke mensen",
+   "Niet aanbevolen voor zwangere vrouwen"
+  ],
+  "categories_tags_nl": [
+   "Dranken en drankbereidingen",
+   "Dranken",
+   "Alcoholische dranken",
+   "Bieren"
+  ],
+  "origins_tags_nl": [],
+  "packaging_tags_nl": [
+   "en:glass-bottle"
+  ]
+ },
+ "status": 1
+}

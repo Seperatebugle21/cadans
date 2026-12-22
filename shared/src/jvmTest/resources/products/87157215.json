@@ -1,0 +1,100 @@
+{
+ "product": {
+  "code": "87157215",
+  "lang": "en",
+  "product_name": "Tomato Ketchup",
+  "brands": "Heinz",
+  "quantity": "250g",
+  "product_quantity_unit": "g",
+  "serving_quantity": 10,
+  "ingredients_text": "tomatoes, vinegar, sugar, salt, extracts of herbs (celery), extracts of spices, spice",
+  "allergens_tags": [
+   "en:celery"
+  ],
+  "traces_tags": [],
+  "nutriscore_grade": "d",
+  "nova_group": 3,
+  "ecoscore_grade": "a",
+  "ingredients_analysis_tags": [
+   "en:palm-oil-free",
+   "en:vegan",
+   "en:vegetarian"
+  ],
+  "nutriments": {
+   "added-sugars_100g": 21.39,
+   "carbohydrates_100g": 23.2,
+   "energy-kcal_100g": 102,
+   "energy-kj_100g": 418.5,
+   "energy_100g": 418.5,
+   "fat_100g": 0.1,
+   "fruits-vegetables-legumes-estimate-from-ingredients_100g": 59.76,
+   "fruits-vegetables-nuts-estimate-from-ingredients_100g": 59.76,
+   "nova-group_100g": 3,
+   "proteins_100g": 1.2,
+   "salt_100g": 1.8,
+   "saturated-fat_100g": 0.1,
+   "sodium_100g": 0.708,
+   "sugars_100g": 22.8
+  },
+  "nutrition_data_per": "100g",
+  "labels_tags": [
+   "en:vegetarian",
+   "en:no-gluten",
+   "en:no-preservatives",
+   "en:vegan",
+   "en:green-dot",
+   "en:natural-flavors",
+   "en:no-thickening-agent",
+   "fr:triman"
+  ],
+  "categories_tags": [
+   "en:plant-based-foods-and-beverages",
+   "en:plant-based-foods",
+   "en:fruits-and-vegetables-based-foods",
+   "en:vegetable-based-foods-and-beverages",
+   "en:condiments",
+   "en:vegetables-based-foods",
+   "en:tomatoes-and-their-products",
+   "en:sauces",
+   "en:tomato-sauces",
+   "en:ketchup",
+   "en:tomato-ketchup"
+  ],
+  "additives_tags_nl": [],
+  "labels_tags_nl": [
+   "Vegetarisch",
+   "Glutenvrij",
+   "Conserveermiddelvrij",
+   "Veganistisch",
+   "Groene Punt",
+   "Natuurlijke aromas",
+   "Verdikkingsmiddelvrij",
+   "Triman"
+  ],
+  "categories_tags_nl": [
+   "Plantaardige levensmiddelen en dranken",
+   "Plantaardige levensmiddelen",
+   "Voedsel op basis van fruit en groenten",
+   "Voedsel en dranken op basis van groenten",
+   "Smaakmakers",
+   "Groente en afgeleide producten",
+   "Tomaten en afgeleide producten",
+   "Sauzen",
+   "Tomatensauzen",
+   "Ketchups",
+   "en:Tomato Ketchup"
+  ],
+  "origins_tags_nl": [
+   "Niet-gespecificeerd"
+  ],
+  "packaging_tags_nl": [
+   "en:Lid or cap",
+   "Plastic",
+   "Dop",
+   "Fles of flacon",
+   "PET 1 - Polyethyleentereftalaat",
+   "PET - transparant"
+  ]
+ },
+ "status": 1
+}

@@ -4,7 +4,7 @@ This describes what the app does. It is the basis for a privacy statement, not a
 
 ## In short
 
-- The app works without an account. All data then stays on the phone.
+- The app works without an account. All data then stays on the phone, except the barcode of a product you let the app look up.
 - No ads, no trackers, no analytics, no sale of data, no training of AI on personal data.
 - Synced data is encrypted on the phone. The server cannot read it. Friends, groups, posts and challenges are the exception, and nobody has to use them.
 
@@ -24,6 +24,8 @@ This describes what the app does. It is the basis for a privacy statement, not a
 | Camera image while scanning or counting | Not stored | No |
 | Photos in your library | The app only gets the one you pick | No |
 | Food searches | On the phone only | No |
+| A scanned product, after you allow looking it up | The last 20 products | No. The barcode and the language of the app go to Open Food Facts, an outside database, which also sees the internet address of the phone like any website. Nothing about you goes with it. |
+| What you do not eat | Yes | Encrypted, when sync is on |
 | Apple Health and Health Connect, back to the first day if you allow it | Read, never written | Encrypted, when sync is on |
 | Questions to the coach and its answers | Only while the app runs | No |
 
@@ -32,6 +34,8 @@ This describes what the app does. It is the basis for a privacy statement, not a
 Every permission is asked when it is needed, and the app keeps working without it: camera for scanning and counting, notifications for reminders and the rest timer, health data for importing.
 
 The coach has its own permissions per subject: training, nutrition, sleep, recovery, body, remembering and speaking up by itself. All of them are off until the user turns them on. What the coach remembers can be read, changed and erased. On an iPhone with Apple Intelligence, a question that the fixed rules do not know goes to the language model of the phone itself, together with the analysis on that page. It does not leave the phone.
+
+Looking up products on the internet is off until you choose it, on the page of a scanned product or with *What the coach may see*. Without it the app shows what it knows by itself.
 
 ## Friends and challenges
 

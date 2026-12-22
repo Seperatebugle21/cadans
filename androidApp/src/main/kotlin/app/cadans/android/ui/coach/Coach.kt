@@ -43,6 +43,7 @@ import app.cadans.android.ui.Navigator
 import app.cadans.android.ui.Painted
 import app.cadans.android.ui.Route
 import app.cadans.android.ui.food.NameDialog
+import app.cadans.android.ui.food.ScannerDialog
 import app.cadans.android.ui.live
 import app.cadans.android.ui.parts.Action
 import app.cadans.android.ui.parts.Button
@@ -52,6 +53,7 @@ import app.cadans.android.ui.parts.Entry
 import app.cadans.android.ui.parts.Field
 import app.cadans.android.ui.parts.Fitted
 import app.cadans.android.ui.parts.Flush
+import app.cadans.android.ui.parts.Glyph
 import app.cadans.android.ui.parts.Go
 import app.cadans.android.ui.parts.Headline
 import app.cadans.android.ui.parts.Line
@@ -81,6 +83,8 @@ import app.cadans.model.CoachPermission
 import app.cadans.model.Metric
 import app.cadans.model.Nutrient
 import app.cadans.model.Routine
+import app.cadans.product.Product
+import app.cadans.product.ProductAsk
 import app.cadans.text.T
 import kotlinx.coroutines.launch
 
@@ -180,37 +184,61 @@ private fun DayCard(day: DayAdvice, go: Navigator) {
     }
 }
 
-/** A field for a question, questions that make sense now, and the answers with the newest first. */
+/**
+ * A field for a question, questions that make sense now, and the answers with the newest first. With a [product]
+ * everything is about that product.
+ */
 @Composable
-private fun Ask(suggestions: List<Topic>, go: Navigator) {
+internal fun Ask(suggestions: List<Topic>, go: Navigator, product: Product? = null) {
     val core = LocalCore.current
     val t = LocalTexts.current
     val keyboard = LocalSoftwareKeyboardController.current
     var typed by rememberSaveable { mutableStateOf("") }
-    var answers by remember { mutableStateOf(core.talk.answers) }
+    fun kept() = core.talk.answers.filter { product == null || it.product?.code == product.code }
+    var answers by remember(product?.code) { mutableStateOf(kept()) }
+    var scanning by remember { mutableStateOf(false) }
 
     fun put(answer: CoachAnswer) {
         core.talk.keep(answer)
-        answers = core.talk.answers
+        answers = kept()
         keyboard?.hide()
     }
 
     fun send() {
         if (typed.isBlank()) return
-        put(core.talk.ask(typed))
+        put(if (product == null) core.talk.ask(typed) else core.talk.product.ask(typed, product))
         typed = ""
     }
-    Section(t[T.AskTitle]) {
+    Section(t[if (product == null) T.AskTitle else T.ProductAskTitle]) {
         Field(
-            typed, { typed = it.take(300) }, Modifier.fillMaxWidth(), placeholder = { Text(t[T.AskHint]) }, keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences, imeAction = ImeAction.Send),
+            typed, { typed = it.take(300) }, Modifier.fillMaxWidth(), placeholder = { Text(t[if (product == null) T.AskHint else T.ProductAskHint]) }, keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences, imeAction = ImeAction.Send),
             keyboardActions = KeyboardActions { send() }, trailingIcon = { Round(R.drawable.ic_send, t[T.AskSend], ::send, Modifier.padding(end = 4.dp), strong = typed.isNotBlank(), enabled = typed.isNotBlank()) },
         )
-        Quiet(t[T.AskRules], Modifier.padding(top = 8.dp, bottom = 8.dp))
-        if (answers.isEmpty()) Topics(suggestions) { put(core.talk.ask(it)) }
+        Quiet(t[if (product == null) T.AskRules else T.ProductAskRules], Modifier.padding(top = 8.dp, bottom = 8.dp))
+        if (product == null) {
+            SoftButton({ scanning = true }, Modifier.padding(bottom = 8.dp)) {
+                Glyph(R.drawable.ic_barcode_scanner)
+                Text(t[T.ScanProduct], Modifier.padding(start = 8.dp))
+            }
+            remember { core.products.last() }?.let { last -> Entry(last.food.name, t[T.LastProduct]) { go.open(Route.Product(last.code)) } }
+        }
+        if (answers.isEmpty()) if (product == null) Topics(suggestions) { put(core.talk.ask(it)) } else Asks(core.talk.product.asks(product)) { put(core.talk.product.ask(it, product)) }
         Column(Modifier.animateContentSize(), Arrangement.spacedBy(10.dp)) {
-            answers.forEachIndexed { index, answer -> key(System.identityHashCode(answer)) { AnswerBlock(answer, newest = index == 0, go) { put(core.talk.ask(it)) } } }
+            answers.forEachIndexed { index, answer -> key(System.identityHashCode(answer)) { AnswerBlock(answer, newest = index == 0, onPage = product != null, go, { ask, about -> put(core.talk.product.ask(ask, about)) }) { put(core.talk.ask(it)) } } }
         }
         if (answers.isNotEmpty()) Flush({ core.talk.clear(); answers = emptyList() }) { Text(t[T.AskClear]) }
+    }
+    if (scanning) ScannerDialog({ scanning = false }) { code ->
+        scanning = false
+        go.open(Route.Product(code))
+    }
+}
+
+@Composable
+private fun Asks(asks: List<ProductAsk>, onPick: (ProductAsk) -> Unit) {
+    val t = LocalTexts.current
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        asks.forEach { ask -> SoftButton({ onPick(ask) }) { Text(t.of(ask)) } }
     }
 }
 
@@ -222,8 +250,9 @@ private fun Topics(topics: List<Topic>, onPick: (Topic) -> Unit) {
     }
 }
 
+/** [onPage] is true on the page of the product itself, so there is no need to lead to it. */
 @Composable
-private fun AnswerBlock(answer: CoachAnswer, newest: Boolean, go: Navigator, onAsk: (Topic) -> Unit) {
+private fun AnswerBlock(answer: CoachAnswer, newest: Boolean, onPage: Boolean, go: Navigator, onAskProduct: (ProductAsk, Product) -> Unit, onAsk: (Topic) -> Unit) {
     val core = LocalCore.current
     val t = LocalTexts.current
     var logged by remember { mutableStateOf(emptySet<Int>()) }
@@ -239,8 +268,8 @@ private fun AnswerBlock(answer: CoachAnswer, newest: Boolean, go: Navigator, onA
                         Text(idea.name, style = MaterialTheme.typography.titleMedium)
                         Quiet(listOfNotNull(t.kcal(idea.energyKcal), idea.proteinG?.let { "${t.number(it)} g ${t.within(t.of(Nutrient.Protein))}" }).joinToString(" · "))
                     }
-                    Round(if (done) R.drawable.ic_check else R.drawable.ic_add, "${t[if (done) T.Do_Logged else T.Do_LogIdea]}: ${idea.name}", {
-                        core.nutrition.logIdea(idea, answer.meal, core.store.now.today())
+                    Round(if (done) R.drawable.ic_check else R.drawable.ic_add, "${t[if (answer.day == null) if (done) T.Do_Logged else T.Do_LogIdea else if (done) T.ProductAdded else T.ProductTomorrow]}: ${idea.name}", {
+                        core.nutrition.logIdea(idea, answer.meal, answer.day ?: core.store.now.today())
                         logged = logged + index
                     }, strong = !done, enabled = !done)
                 }
@@ -248,6 +277,10 @@ private fun AnswerBlock(answer: CoachAnswer, newest: Boolean, go: Navigator, onA
         }
         answer.exercises.forEach { exercise -> Entry(exercise.name) { go.open(Route.ExerciseDetail(exercise.id)) } }
         answer.step?.let { step -> Button({ follow(step, core, go) }, Modifier.padding(top = 14.dp)) { Text(t.of(step)) } }
+        answer.product?.let { product ->
+            if (!onPage) Entry(product.food.name) { go.open(Route.Product(product.code)) }
+            if (newest && answer.asks.isNotEmpty()) Column(Modifier.padding(top = 14.dp)) { Asks(answer.asks) { onAskProduct(it, product) } }
+        }
         if (newest && answer.next.isNotEmpty()) Column(Modifier.padding(top = 14.dp)) { Topics(answer.next, onAsk) }
     }
 }

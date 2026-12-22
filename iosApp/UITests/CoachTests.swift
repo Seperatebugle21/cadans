@@ -100,6 +100,52 @@ final class CoachTests: AppTestCase {
         XCTAssertTrue(button("Start workout").waitForExistence(timeout: 10))
     }
 
+    func testAScannedProductShowsEverythingAndAnswers() {
+        launch("-sample", "-products")
+        open("coach")
+        tap("Scan a product")
+        let field = app.textFields["barcode"].firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        type("3017620422003", into: field)
+        tap("Search")
+        see("Something for now and then")
+        see("Watch out for")
+        shoot("product")
+        tap("Can I have this tomorrow?")
+        see("Tomorrow you have")
+        shoot("product-tomorrow")
+        let plan = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Plan for tomorrow: '")).firstMatch
+        XCTAssertTrue(plan.waitForExistence(timeout: 10) || scroll(to: plan))
+        tap(plan)
+        for (name, words) in [("product-values", "Added sugar"), ("product-ingredients", "palm oil"), ("product-scores", "Ultra-processed"), ("product-more", "3017620422003")] {
+            see(words)
+            shoot(name)
+        }
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'What I do not eat'")).firstMatch)
+        let nuts = app.switches["Nuts"].firstMatch
+        XCTAssertTrue(nuts.waitForExistence(timeout: 10) || scroll(to: nuts))
+        nuts.switches.firstMatch.tap()
+        shoot("avoid")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        toTheTop()
+        see("Better not: it contains nuts")
+        shoot("product-warning")
+    }
+
+    func testNothingIsLookedUpBeforeSomebodyChoseThat() {
+        launch("-sample")
+        open("coach")
+        tap("Scan a product")
+        let field = app.textFields["barcode"].firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        type("9999999999994", into: field)
+        tap("Search")
+        see("Look up products")
+        XCTAssertTrue(button("Look up products").exists)
+        XCTAssertTrue(button("Create food").exists)
+        shoot("product-unknown")
+    }
+
     private func clear() {
         tap("Clear the conversation")
         toTheTop()

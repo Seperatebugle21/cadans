@@ -58,6 +58,26 @@ The fixed texts rest on these sources:
 
 The step of about 2.5 kg when every set reaches the top number is a common habit in gyms, not something a source proved. No doctor or dietitian has read the texts.
 
+### Questions about a product
+
+`ProductTalk.kt` answers thirteen kinds of questions about a scanned product with fixed rules, and `ProductQuestions.kt` recognises them in the four languages of the app.
+
+| What it says | Rule |
+| --- | --- |
+| Low, medium or high fat, saturated fat, sugars and salt | The [British guide for labels](https://assets.publishing.service.gov.uk/media/5a80cd03ed915d74e33fc7c5/FoP_Nutrition_labelling_UK_guidance.pdf): per 100 g low up to 3, 1.5, 5 and 0.3 g, high above 17.5, 5, 22.5 and 1.5 g. Half of that for a drink. A large portion with more than 30 % of what an adult needs also counts as high. |
+| Rich in protein or fibre | The [European rules for claims](https://food.ec.europa.eu/food-safety/labelling-and-nutrition/nutrition-and-health-claims/nutrition-claims_en): protein from 12 and 20 % of the energy, fibre from 3 and 6 g per 100 g |
+| Something for now and then | Nutri-Score D or E, two of saturated fat, sugars and salt high, or a drink with a lot of sugar. Fat by itself does not count, because of nuts and oil. |
+| Fine for every day | Nothing high, and Nutri-Score A, B or unknown |
+| The less, the better | Alcohol above 0.5 %. For minors and during pregnancy it says no. |
+| Whether it fits today or tomorrow | One portion against what is left of the goal. Without a portion on the label it reckons with a glass of 250 ml, 30 g of something above 400 kcal per 100 g, or 100 g. |
+| Caffeine | The amount when it is known, the limit of 400 mg a day for adults, and six to eight hours before sleep |
+
+What it does not do:
+
+- It never says that something is safe with an allergy. It says what is listed, what is not known, and to read the label.
+- It never calls a product healthy or unhealthy by itself, and never gives a number that is not in the data.
+- The British and European pages could not be opened from the build environment. The limits come from search results that quote them, and should be compared with the originals once.
+
 ### A challenge from one sentence
 
 `ChallengeReader.kt` looks for numbers, exercises, a rhythm, a length and the names of friends, in the four languages of the app. It has no language model in it, works offline, and says when it cannot make anything of a sentence. The form is always shown before anything starts, and a goal nobody can reach is lowered with a remark.

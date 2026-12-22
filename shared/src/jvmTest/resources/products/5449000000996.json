@@ -1,0 +1,81 @@
+{
+ "product": {
+  "code": "5449000000996",
+  "lang": "en",
+  "product_name": "Coca-Cola Original",
+  "brands": "COCA-COLA SERVICES SA/NV",
+  "quantity": "330 ml",
+  "product_quantity_unit": "ml",
+  "serving_quantity": 330,
+  "ingredients_text": "Agua carbonatada, azúcar, colorante (E-150d), acidulante (ácido fosfórico), aromas naturales (contiene cafeína).",
+  "allergens_tags": [],
+  "traces_tags": [],
+  "nutriscore_grade": "e",
+  "nova_group": 4,
+  "ecoscore_grade": "not-applicable",
+  "ingredients_analysis_tags": [
+   "en:palm-oil-content-unknown",
+   "en:vegan-status-unknown",
+   "en:vegetarian-status-unknown"
+  ],
+  "nutriments": {
+   "added-sugars_100g": 10.9,
+   "carbohydrates_100g": 10.9,
+   "energy-kcal_100g": 44,
+   "energy-kj_100g": 185,
+   "energy_100g": 185,
+   "fat_100g": 0,
+   "fruits-vegetables-legumes-estimate-from-ingredients_100g": 0,
+   "fruits-vegetables-nuts-estimate-from-ingredients_100g": 0,
+   "nova-group_100g": 4,
+   "proteins_100g": 0,
+   "salt_100g": 0,
+   "saturated-fat_100g": 0,
+   "sodium_100g": 0,
+   "sugars_100g": 10.9
+  },
+  "nutrition_data_per": "100g",
+  "labels_tags": [
+   "fr:triman",
+   "en:Hecho en la UE"
+  ],
+  "categories_tags": [
+   "en:beverages-and-beverages-preparations",
+   "en:beverages",
+   "en:non-alcoholic-beverages",
+   "en:soft-drinks",
+   "en:carbonated-drinks",
+   "en:flavoured-soft-drinks",
+   "en:sodas",
+   "en:colas",
+   "en:caffeinated-colas",
+   "pt:bebidas cafeína"
+  ],
+  "additives_tags_nl": [
+   "E150d - Sulfiet-ammoniakkaramel"
+  ],
+  "labels_tags_nl": [
+   "Triman",
+   "en:Hecho en la UE"
+  ],
+  "categories_tags_nl": [
+   "Dranken en drankbereidingen",
+   "Dranken",
+   "Alcoholvrije dranken",
+   "en:Soft drinks",
+   "Koolzuurhoudende dranken",
+   "en:Flavoured soft drinks",
+   "Frisdranken",
+   "Cola's",
+   "en:Caffeinated colas",
+   "pt:bebidas cafeína"
+  ],
+  "origins_tags_nl": [
+   "Verenigd Koninkrijk"
+  ],
+  "packaging_tags_nl": [
+   "en:unknown-packaging"
+  ]
+ },
+ "status": 1
+}

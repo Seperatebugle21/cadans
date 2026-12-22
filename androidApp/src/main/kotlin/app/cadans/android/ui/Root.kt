@@ -93,8 +93,10 @@ import app.cadans.android.platform.News
 import app.cadans.android.platform.Reminders
 import app.cadans.android.ui.coach.CoachScreen
 import app.cadans.android.ui.food.AddFoodScreen
+import app.cadans.android.ui.food.AvoidScreen
 import app.cadans.android.ui.food.FoodDayScreen
 import app.cadans.android.ui.food.NutrientsScreen
+import app.cadans.android.ui.food.ProductScreen
 import app.cadans.android.ui.food.RecipeEditorScreen
 import app.cadans.android.ui.food.RecipesScreen
 import app.cadans.android.ui.food.ShoppingScreen
@@ -394,6 +396,8 @@ private fun NavGraphBuilder.screens(go: Navigator, touched: Offset?) {
     at<Route.AddFood>(Place.Food, go) { AddFoodScreen(go, LocalDate.parse(it.day), Meal.valueOf(it.meal)) }
     at<Route.Nutrients>(Place.Food, go) { NutrientsScreen(go, LocalDate.parse(it.day)) }
     at<Route.Targets>(Place.Food, go) { TargetsScreen(go) }
+    at<Route.Product>(Place.Food, go) { ProductScreen(go, it.code) }
+    at<Route.Avoid>(Place.Food, go) { AvoidScreen(go) }
     at<Route.Recipes>(Place.Food, go) { RecipesScreen(go) }
     at<Route.Shopping>(Place.Food, go) { ShoppingScreen(go) }
     at<Route.RecipeEditor>(Place.Food, go) { RecipeEditorScreen(go, it.id) }

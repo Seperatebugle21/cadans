@@ -20,6 +20,11 @@ enum Sample {
         // The address leads nowhere, so everything social shows what was known last.
         let core = AppModel.platform(folder: folder, device: device, secrets: secrets, cloudUrl: arguments.contains("-friends") ? "http://127.0.0.1:9" : nil).core(clock: clock)
         if arguments.contains("-sample") { fill(core, clock, now: Date.now.ms) }
+        // Two products that were looked up before, so that a test does not depend on the internet.
+        if arguments.contains("-products") {
+            core.products.online = true
+            core.store.putSetting(name: "products_recent", content: try! String(contentsOf: Bundle.main.url(forResource: "products", withExtension: "json")!, encoding: .utf8))
+        }
         return core
     }
 

@@ -22,6 +22,9 @@ import app.cadans.model.Muscle
 import app.cadans.model.Nutrient
 import app.cadans.model.Routine
 import app.cadans.nutrition.MealIdea
+import app.cadans.product.Product
+import app.cadans.product.ProductAsk
+import app.cadans.product.ProductQuestions
 import app.cadans.store.Days
 import app.cadans.store.RecordStore
 import app.cadans.text.T
@@ -30,6 +33,7 @@ import app.cadans.training.PlannedState
 import app.cadans.training.PlannedTraining
 import app.cadans.training.ProgressStep
 import app.cadans.training.VolumeGuide
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -60,6 +64,11 @@ data class CoachAnswer(
     val step: CoachStep? = null,
     val next: List<Topic> = emptyList(),
     val modelled: Boolean = false,
+    /** The scanned product that this is about, with what else can be asked about it. */
+    val product: Product? = null,
+    val asks: List<ProductAsk> = emptyList(),
+    /** The day that [ideas] are for, or null for today. */
+    val day: LocalDate? = null,
 )
 
 /**
@@ -72,8 +81,11 @@ class CoachTalk internal constructor(
     private val training: TrainingBook,
     private val nutrition: NutritionBook,
     private val health: HealthBook,
+    private val products: ProductBook,
     private val texts: () -> Texts,
 ) {
+    val product = ProductTalk(store, profiles, nutrition, products, texts)
+
     private val now get() = store.now
     private val t get() = texts()
 
@@ -293,11 +305,21 @@ class CoachTalk internal constructor(
     fun ask(typed: String): CoachAnswer {
         val question = typed.trim().take(300)
         val meant = Questions.understand(question)
+        aboutLast(question, meant)?.let { return it }
         // Something that needs a name, such as a food, passes the question on when that name is missing.
         // "A breakfast with a lot of protein" asks for a meal, not for an explanation about protein.
         val topics = if (meant.meal != null && Topic.Eat in meant.topics && meant.topics.first() in setOf(Topic.Protein, Topic.Fiber)) listOf(Topic.Eat) + meant.topics else meant.topics
         return topics.firstNotNullOfOrNull { answer(it, meant, question, strict = it != topics.last()) }
             ?: meant.muscle?.let { exercises(meant, question) } ?: nameOnly(meant, question) ?: unknown(question)
+    }
+
+    /** "Can I eat this" is about the product that was scanned last. Anything about health and safety still comes first. */
+    private fun aboutLast(question: String, meant: Understood): CoachAnswer? {
+        val last = products.last() ?: return null
+        val named = Questions.plain(last.food.name).split(' ').first().let { it.length > 3 && " $it " in " ${Questions.plain(question)} " }
+        if (!named && !ProductQuestions.points(question)) return null
+        if (meant.topics.any { it.fixed || it !in OF_PRODUCTS }) return null
+        return product.ask(question, last).takeIf { it.topic != null }
     }
 
     /** Somebody who types only "banana" or "deadlift" wants to know about that. */
@@ -390,18 +412,21 @@ class CoachTalk internal constructor(
         val meal = meant.meal ?: nutrition.mealNow().let { if (it in logged) Meal.Snack else it }
         val left = nutrition.left(today, target)
         val room = nutrition.room(today, meal, target)
-        val wished = Plates.all.filter { meal in it.meals && Plates.suits(it, meant.diet) }
+        val wishes = products.wishes()
+        val diet = maxOf(meant.diet, wishes.diet)
+        val wished = Plates.all.filter { meal in it.meals && Plates.suits(it, diet, wishes.avoids) }
         // Whoever names a food gets the meals with that food, if there are any.
         val words = meant.rest.split(' ').filter { it.length > 2 }
         val named = wished.filter { plate -> plate.parts.any { (code, _) -> nutrition.common(code)?.let { food -> words.any { it in Questions.plain(food.name) } } == true } }
         val simple = Plates.pick(named.ifEmpty { wished }, room, today.toEpochDays().toInt(), nutrition::common)
         // Own meals come first, but a wish such as "without meat" or "with chicken" can only be checked on the simple ones.
-        val own = if (meant.diet == Diet.Everything && named.isEmpty()) nutrition.ideas(today, meal, target).filter { meal == Meal.Snack || it.items.size > 1 || it.items.any { item -> item.food.source == FoodSource.Recipe } }.take(2) else emptyList()
+        val own = if (diet == Diet.Everything && wishes.avoids.isEmpty() && named.isEmpty()) nutrition.ideas(today, meal, target).filter { meal == Meal.Snack || it.items.size > 1 || it.items.any { item -> item.food.source == FoodSource.Recipe } }.take(2) else emptyList()
         val toGo = target.proteinG?.let { it - nutrition.summary(today)[Nutrient.Protein] } ?: 0.0
+        val care = if (wishes.avoids.isEmpty()) t[T.Say_Eat_Allergy] else t.with(T.Say_Eat_Avoid, t.allergens(wishes.avoids))
         val lines = when {
             left != null && room == null -> listOf(t[T.Say_Eat_Used])
-            room == null -> listOf(t[T.Say_Eat_Normal], t[T.Say_Eat_Allergy])
-            else -> listOf(if (toGo >= 1) t.with(T.Say_Eat_Left, t.kcal(left ?: 0.0), toGo.roundToInt()) else t.with(T.Say_Eat_LeftOnly, t.kcal(left ?: 0.0)), t[T.Say_Eat_Allergy], t[T.Say_Eat_Fits])
+            room == null -> listOf(t[T.Say_Eat_Normal], care)
+            else -> listOf(if (toGo >= 1) t.with(T.Say_Eat_Left, t.kcal(left ?: 0.0), toGo.roundToInt()) else t.with(T.Say_Eat_LeftOnly, t.kcal(left ?: 0.0)), care, t[T.Say_Eat_Fits])
         }
         val ideas = if (left != null && room == null) emptyList() else (own + simple).take(IDEAS)
         return CoachAnswer(question, Topic.Eat, lines, ideas, meal, step = CoachStep.Food, next = listOf(Topic.Protein, Topic.Goals, Topic.EatAround))
@@ -415,7 +440,8 @@ class CoachTalk internal constructor(
         if (goal == null) return CoachAnswer(question, Topic.Protein, listOf(t[T.Say_Protein]), next = next)
         val toGo = goal - had
         if (toGo < 1) return CoachAnswer(question, Topic.Protein, listOf(t.with(T.Say_Protein_Done, had.roundToInt(), goal), t[T.Say_Protein]), next = next)
-        val foods = Plates.protein.filter { Plates.suits(it, meant.diet) }
+        val wishes = products.wishes()
+        val foods = Plates.protein.filter { Plates.suits(it, maxOf(meant.diet, wishes.diet), wishes.avoids) }
         val turn = today.toEpochDays().toInt()
         val ideas = List(minOf(IDEAS, foods.size)) { foods[(turn + it).mod(foods.size)] }.mapNotNull { Plates.idea(it, null, nutrition::common) }
         val meal = nutrition.mealNow()
@@ -540,5 +566,11 @@ class CoachTalk internal constructor(
         const val SHORT_NIGHT = 300
         const val SUGGESTIONS = 6
         const val IDEAS = 3
+
+        /** What a question about a product can look like to the general rules. */
+        val OF_PRODUCTS = setOf(
+            Topic.Food, Topic.Eat, Topic.Protein, Topic.Fiber, Topic.Macros, Topic.CalorieGoal, Topic.EatAround, Topic.LateEating, Topic.Alcohol, Topic.Caffeine,
+            Topic.LoseFat, Topic.BuildMuscle, Topic.Supplements, Topic.Overeaten, Topic.LowGoal, Topic.Goals, Topic.Water, Topic.TrainNow,
+        )
     }
 }

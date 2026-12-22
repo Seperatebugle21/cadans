@@ -162,10 +162,12 @@ struct FoodSearch<Extra: View>: View {
 
     private func scanned(_ code: String) {
         way = nil
-        let food = app.core.nutrition.byBarcode(code: code)
         // The next sheet can only open once this one has gone.
         Task {
-            try? await Task.sleep(for: .milliseconds(450))
+            async let gone: Void? = try? Task.sleep(for: .milliseconds(450))
+            var food = app.core.nutrition.byBarcode(code: code)
+            if food == nil, app.core.products.online { food = try? await app.core.products.find(code: code).product?.food }
+            _ = await gone
             if let food { chosen = Chosen(food: food) } else { way = .unknown(code) }
         }
     }

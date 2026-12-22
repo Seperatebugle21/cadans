@@ -1382,3 +1382,200 @@ ContinueWith | Continue with {0} | Verder met {0} | Continuer avec {0} | Weiter 
 OrWithEmail | Or with your e-mail address | Of met je e-mailadres | Ou avec ton adresse e-mail | Oder mit deiner E-Mail-Adresse
 SignInWaysBody | Your browser opens and brings you back. We only receive your name, e-mail address and profile picture. | Je browser opent en brengt je terug. Wij krijgen alleen je naam, je e-mailadres en je profielfoto. | Ton navigateur s’ouvre et te ramène ici. Nous recevons seulement ton nom, ton adresse e-mail et ta photo de profil. | Dein Browser öffnet sich und bringt dich zurück. Wir erhalten nur deinen Namen, deine E-Mail-Adresse und dein Profilbild.
 Cloud_NoAccountYet | You have no Cadans account yet. Answer the questions first, then you can make one in the settings. | Je hebt nog geen Cadans-account. Beantwoord eerst de vragen, daarna maak je er een in de instellingen. | Tu n’as pas encore de compte Cadans. Réponds d’abord aux questions, puis crée-en un dans les réglages. | Du hast noch kein Cadans-Konto. Beantworte zuerst die Fragen, danach erstellst du eines in den Einstellungen.
+
+# Products
+ScanProduct | Scan a product | Scan een product | Scanner un produit | Produkt scannen
+LastProduct | Last product | Laatste product | Dernier produit | Letztes Produkt
+ProductOnlineTitle | See everything about this product? | Alles over dit product zien? | Tout voir sur ce produit ? | Alles über dieses Produkt sehen?
+ProductOnlineBody | Ingredients, allergens, additives and scores come from Open Food Facts, a free database on the internet. Only the number under the barcode is sent, nothing about you. | Ingrediënten, allergenen, E-nummers en scores komen van Open Food Facts, een gratis databank op het internet. Alleen het nummer onder de barcode gaat mee, niets over jou. | Les ingrédients, allergènes, additifs et scores viennent d’Open Food Facts, une base gratuite sur internet. Seul le numéro du code-barres est envoyé, rien sur toi. | Zutaten, Allergene, Zusatzstoffe und Bewertungen kommen von Open Food Facts, einer freien Datenbank im Internet. Nur die Nummer des Barcodes wird gesendet, nichts über dich.
+ProductOnlineYes | Look up products | Producten opzoeken | Chercher les produits | Produkte nachschlagen
+ProductOnlineSwitch | Look up products on the internet | Producten opzoeken op het internet | Chercher les produits sur internet | Produkte im Internet nachschlagen
+ProductOffline | I cannot reach the database now. This is what the app knows by itself. | Ik geraak nu niet aan de databank. Dit is wat de app zelf weet. | Je n’arrive pas à joindre la base. Voici ce que l’app sait elle-même. | Die Datenbank ist gerade nicht erreichbar. Das weiß die App selbst.
+ProductNowhere | I cannot reach the database, and the app does not know this product by itself. | Ik geraak nu niet aan de databank, en de app kent dit product zelf niet. | Je n’arrive pas à joindre la base, et l’app ne connaît pas ce produit. | Die Datenbank ist nicht erreichbar, und die App kennt dieses Produkt nicht.
+ProductLoading | Looking it up | Aan het opzoeken | Recherche en cours | Wird nachgeschlagen
+ProductFrom | From Open Food Facts, filled in by volunteers, so it can be wrong or outdated. With an allergy, always read the label. | Van Open Food Facts, ingevuld door vrijwilligers, dus het kan fout of verouderd zijn. Lees bij een allergie altijd het etiket. | D’après Open Food Facts, rempli par des bénévoles : il peut y avoir des erreurs. En cas d’allergie, lis toujours l’étiquette. | Von Open Food Facts, von Freiwilligen ausgefüllt, es kann also falsch oder veraltet sein. Lies bei einer Allergie immer das Etikett.
+ProductChanged | Last changed {0} | Laatst aangepast: {0} | Dernière modification : {0} | Zuletzt geändert: {0}
+And | and | en | et | und
+ProductAskTitle | Ask about this product | Vraag iets over dit product | Pose une question sur ce produit | Frag etwas zu diesem Produkt
+ProductAskHint | For example: can I have this tomorrow? | Bijvoorbeeld: kan ik dit morgen eten? | Par exemple : puis-je en manger demain ? | Zum Beispiel: Kann ich das morgen essen?
+ProductAskRules | Fixed answers from the label and your own numbers. Your question stays on your device. | Vaste antwoorden, met het etiket en jouw cijfers. Je vraag blijft op je toestel. | Des réponses fixes, avec l’étiquette et tes chiffres. Ta question reste sur ton appareil. | Feste Antworten mit dem Etikett und deinen Zahlen. Deine Frage bleibt auf deinem Gerät.
+ProductToday | Add to today | Toevoegen aan vandaag | Ajouter à aujourd’hui | Zu heute hinzufügen
+ProductTomorrow | Plan for tomorrow | Plannen voor morgen | Prévoir pour demain | Für morgen planen
+ProductAdded | Added | Toegevoegd | Ajouté | Hinzugefügt
+ProductValues | Nutritional values | Voedingswaarden | Valeurs nutritionnelles | Nährwerte
+Per100ml | Per 100 ml | Per 100 ml | Pour 100 ml | Pro 100 ml
+PerAmount | Per {0} | Per {0} | Par {0} | Pro {0}
+ProductPortion | Per portion of {0} | Per portie van {0} | Par portion de {0} | Pro Portion von {0}
+ProductNoValues | Nobody filled in the nutritional values yet. | Niemand vulde de voedingswaarden al in. | Personne n’a encore indiqué les valeurs nutritionnelles. | Die Nährwerte hat noch niemand eingetragen.
+ProductIngredients | Ingredients | Ingrediënten | Ingrédients | Zutaten
+ProductNoIngredients | Nobody filled in the ingredients yet. | Niemand vulde de ingrediënten al in. | Personne n’a encore indiqué les ingrédients. | Die Zutaten hat noch niemand eingetragen.
+ProductAllergens | Allergens | Allergenen | Allergènes | Allergene
+ProductContains | Contains | Bevat | Contient | Enthält
+ProductTraces | May contain traces | Mogelijk sporen van | Traces possibles | Kann Spuren enthalten
+ProductAllergensNone | None listed | Geen vermeld | Aucun indiqué | Keine angegeben
+ProductAllergensUnknown | Unknown, read the label | Onbekend, lees het etiket | Inconnu, lis l’étiquette | Unbekannt, lies das Etikett
+ProductAdditives | Additives | E-nummers | Additifs | Zusatzstoffe
+ProductAdditivesNone | None found | Geen gevonden | Aucun trouvé | Keine gefunden
+ProductScores | Scores | Scores | Scores | Bewertungen
+NutriScore | Nutri-Score | Nutri-Score | Nutri-Score | Nutri-Score
+NutriScoreNote | A is the best and E the worst within the same kind of food. | A is het best en E het slechtst binnen hetzelfde soort voeding. | A est le meilleur et E le moins bon pour un même type d’aliment. | A ist am besten und E am schlechtesten innerhalb derselben Art von Lebensmitteln.
+Nova | How processed | Hoe bewerkt | Degré de transformation | Verarbeitung
+Nova_1 | Hardly or not processed | Niet of nauwelijks bewerkt | Pas ou peu transformé | Kaum oder nicht verarbeitet
+Nova_2 | An ingredient to cook with | Een ingrediënt om mee te koken | Un ingrédient de cuisine | Eine Zutat zum Kochen
+Nova_3 | Processed | Bewerkt | Transformé | Verarbeitet
+Nova_4 | Ultra-processed | Ultrabewerkt | Ultra-transformé | Hochverarbeitet
+NovaNote | Group {0} of 4 | Groep {0} van 4 | Groupe {0} sur 4 | Gruppe {0} von 4
+GreenScore | Environment | Milieu | Environnement | Umwelt
+GreenScoreNote | A is the best for the environment, F the worst. | A is het best voor het milieu, F het slechtst. | A est le meilleur pour l’environnement, F le moins bon. | A ist am besten für die Umwelt, F am schlechtesten.
+ProductFit | Suitable for | Geschikt voor | Convient à | Geeignet für
+Diet_Everything | I eat everything | Ik eet alles | Je mange de tout | Ich esse alles
+Diet_Vegetarian | Vegetarian | Vegetarisch | Végétarien | Vegetarisch
+Diet_Vegan | Vegan | Vegan | Végane | Vegan
+PalmOil | Palm oil | Palmolie | Huile de palme | Palmöl
+Suits_Yes | Yes | Ja | Oui | Ja
+Suits_No | No | Nee | Non | Nein
+Suits_Maybe | Not certain | Niet zeker | Pas certain | Nicht sicher
+ProductMore | More about it | Meer erover | En savoir plus | Mehr dazu
+ProductLabels | Labels | Labels | Labels | Label
+ProductKind | Kind | Soort | Type | Art
+ProductOrigin | Origin | Herkomst | Origine | Herkunft
+ProductPackaging | Packaging | Verpakking | Emballage | Verpackung
+ProductCode | Barcode | Barcode | Code-barres | Barcode
+Level_Low | Low | Laag | Faible | Niedrig
+Level_Medium | Medium | Middelmatig | Moyen | Mittel
+Level_High | High | Hoog | Élevé | Hoch
+Extra_Salt | Salt | Zout | Sel | Salz
+Extra_AddedSugar | Added sugar | Toegevoegde suiker | Sucres ajoutés | Zugesetzter Zucker
+Extra_Starch | Starch | Zetmeel | Amidon | Stärke
+Extra_Polyols | Polyols | Polyolen | Polyols | Mehrwertige Alkohole
+Extra_Monounsaturated | Monounsaturated fat | Enkelvoudig onverzadigd vet | Graisses mono-insaturées | Einfach ungesättigtes Fett
+Extra_Polyunsaturated | Polyunsaturated fat | Meervoudig onverzadigd vet | Graisses polyinsaturées | Mehrfach ungesättigtes Fett
+Extra_Omega3 | Omega-3 | Omega 3 | Oméga-3 | Omega-3
+Extra_Omega6 | Omega-6 | Omega 6 | Oméga-6 | Omega-6
+Extra_TransFat | Trans fat | Transvet | Graisses trans | Transfett
+Extra_Cholesterol | Cholesterol | Cholesterol | Cholestérol | Cholesterin
+Extra_Alcohol | Alcohol | Alcohol | Alcool | Alkohol
+Extra_Caffeine | Caffeine | Cafeïne | Caféine | Koffein
+Extra_Taurine | Taurine | Taurine | Taurine | Taurin
+Extra_Biotin | Biotin | Biotine | Biotine | Biotin
+Extra_Pantothenic | Pantothenic acid | Pantotheenzuur | Acide pantothénique | Pantothensäure
+Extra_Phosphorus | Phosphorus | Fosfor | Phosphore | Phosphor
+Extra_Iodine | Iodine | Jodium | Iode | Jod
+Extra_Selenium | Selenium | Selenium | Sélénium | Selen
+Extra_Copper | Copper | Koper | Cuivre | Kupfer
+Extra_Manganese | Manganese | Mangaan | Manganèse | Mangan
+Extra_Chromium | Chromium | Chroom | Chrome | Chrom
+Extra_Molybdenum | Molybdenum | Molybdeen | Molybdène | Molybdän
+Extra_Chloride | Chloride | Chloride | Chlorure | Chlorid
+Extra_Fluoride | Fluoride | Fluoride | Fluorure | Fluorid
+Extra_Bicarbonate | Bicarbonate | Bicarbonaat | Bicarbonate | Hydrogencarbonat
+Extra_Sulphate | Sulphate | Sulfaat | Sulfate | Sulfat
+Extra_Nitrate | Nitrate | Nitraat | Nitrate | Nitrat
+Extra_Silica | Silica | Silica | Silice | Kieselsäure
+Allergen_Gluten | Gluten | Gluten | Gluten | Gluten
+Allergen_Milk | Milk | Melk | Lait | Milch
+Allergen_Egg | Egg | Ei | Œuf | Ei
+Allergen_Nuts | Nuts | Noten | Fruits à coque | Schalenfrüchte
+Allergen_Peanut | Peanut | Pinda | Arachide | Erdnuss
+Allergen_Soy | Soy | Soja | Soja | Soja
+Allergen_Fish | Fish | Vis | Poisson | Fisch
+Allergen_Crustaceans | Crustaceans | Schaaldieren | Crustacés | Krebstiere
+Allergen_Molluscs | Molluscs | Weekdieren | Mollusques | Weichtiere
+Allergen_Sesame | Sesame | Sesam | Sésame | Sesam
+Allergen_Mustard | Mustard | Mosterd | Moutarde | Senf
+Allergen_Celery | Celery | Selder | Céleri | Sellerie
+Allergen_Lupin | Lupin | Lupine | Lupin | Lupine
+Allergen_Sulphites | Sulphites | Sulfiet | Sulfites | Sulfite
+AvoidTitle | What I do not eat | Wat ik niet eet | Ce que je ne mange pas | Was ich nicht esse
+AvoidBody | The coach warns you when a scanned product has one of these in it, and leaves it out of the meals it suggests. | De coach verwittigt je als een gescand product dit bevat, en laat het weg uit de maaltijden die hij voorstelt. | Le coach te prévient si un produit scanné en contient, et l’écarte des repas qu’il propose. | Der Coach warnt dich, wenn ein gescanntes Produkt das enthält, und lässt es bei den vorgeschlagenen Mahlzeiten weg.
+AvoidNone | Nothing chosen yet | Nog niets gekozen | Encore rien choisi | Noch nichts ausgewählt
+NotForYou | Not for you | Niets voor jou | Pas pour toi | Nichts für dich
+Judged_Daily | Fine for every day | Prima voor elke dag | Très bien au quotidien | Gut für jeden Tag
+Judged_Fine | Fine now and again | Gerust af en toe | Sans souci de temps en temps | Gerne ab und zu
+Judged_Sometimes | Something for now and then | Iets voor eens af en toe | Plutôt pour une petite envie | Eher als Ausnahme
+Judged_Little | The less, the better | Hoe minder, hoe beter | Le moins possible | Je weniger, desto besser
+Judged_Unknown | I know too little to judge | Ik weet te weinig om te oordelen | J’en sais trop peu pour juger | Ich weiß zu wenig zum Beurteilen
+ProductAsk_Eat | Can I have this? | Mag ik dit? | Puis-je en prendre ? | Darf ich das?
+ProductAsk_Healthy | Is this healthy? | Is dit gezond? | Est-ce sain ? | Ist das gesund?
+ProductAsk_Tomorrow | Can I have this tomorrow? | Kan ik dit morgen eten? | Et demain ? | Kann ich das morgen essen?
+ProductAsk_Amount | How much of it? | Hoeveel ervan? | Quelle quantité ? | Wie viel davon?
+ProductAsk_Inside | What is in it? | Wat zit erin? | Que contient-il ? | Was ist drin?
+ProductAsk_Contains | Is something in it? | Zit er iets in? | Contient-il quelque chose ? | Ist etwas drin?
+ProductAsk_Allergy | Which allergens? | Welke allergenen? | Quels allergènes ? | Welche Allergene?
+ProductAsk_Diet | Is it vegan or vegetarian? | Is het vegan of vegetarisch? | Végane ou végétarien ? | Vegan oder vegetarisch?
+ProductAsk_Additives | Which additives? | Welke E-nummers? | Quels additifs ? | Welche Zusatzstoffe?
+ProductAsk_Processed | How processed is it? | Hoe bewerkt is het? | Est-il très transformé ? | Wie stark verarbeitet?
+ProductAsk_Training | Good around training? | Goed rond het trainen? | Bien autour de la séance ? | Gut rund ums Training?
+ProductAsk_LoseFat | Good for losing fat? | Goed om af te vallen? | Bien pour perdre du gras ? | Gut zum Abnehmen?
+ProductAsk_BuildMuscle | Good for muscle? | Goed voor je spieren? | Bien pour les muscles ? | Gut für die Muskeln?
+Pro_Avoid | Better not: it contains {0}, and you told me that you do not eat that. | Beter niet: het bevat {0}, en jij gaf aan dat je dat niet eet. | Plutôt non : il contient ceci : {0}, et tu m’as dit que tu n’en manges pas. | Lieber nicht: Es enthält {0}, und du hast gesagt, dass du das nicht isst.
+Pro_AvoidTraces | There can be traces of {0} in it. With an allergy you had better leave it. | Er kunnen sporen van {0} in zitten. Bij een allergie laat je het beter staan. | Il peut contenir des traces de : {0}. En cas d’allergie, mieux vaut s’en passer. | Es kann Spuren von {0} enthalten. Bei einer Allergie lässt du es besser stehen.
+Pro_AvoidDiet | Better not: this is not {0}. | Beter niet: dit is niet {0}. | Plutôt non : ce n’est pas {0}. | Lieber nicht: Das ist nicht {0}.
+Pro_AvoidUnknown | I do not know which allergens are in it, so read the label first. | Ik weet niet welke allergenen erin zitten, dus lees eerst het etiket. | Je ne sais pas quels allergènes il contient, lis d’abord l’étiquette. | Ich weiß nicht, welche Allergene drin sind, lies also zuerst das Etikett.
+Pro_Label | Always check the label too, because recipes change. | Kijk ook altijd zelf op het etiket, want recepten veranderen. | Vérifie toujours l’étiquette, car les recettes changent. | Schau immer auch aufs Etikett, denn Rezepte ändern sich.
+Pro_AlcoholMinor | There is alcohol in it. That is not for you while you are under 18. | Er zit alcohol in. Dat is niet voor jou zolang je geen 18 bent. | Il contient de l’alcool. Ce n’est pas pour toi avant 18 ans. | Es enthält Alkohol. Das ist nichts für dich, solange du nicht 18 bist.
+Pro_AlcoholPregnant | There is alcohol in it. While pregnant or nursing you had better drink none at all. | Er zit alcohol in. Als je zwanger bent of borstvoeding geeft, drink je beter helemaal niets. | Il contient de l’alcool. Enceinte ou en allaitant, mieux vaut ne pas en boire du tout. | Es enthält Alkohol. In Schwangerschaft und Stillzeit trinkst du am besten gar keinen.
+Pro_Alcohol | There is alcohol in it. It makes you sleep worse and recover more slowly, so less is always better. | Er zit alcohol in. Daarvan slaap je slechter en herstel je trager, dus minder is altijd beter. | Il contient de l’alcool, qui nuit au sommeil et à la récupération. Moins, c’est toujours mieux. | Es enthält Alkohol. Davon schläfst du schlechter und erholst dich langsamer, also ist weniger immer besser.
+Pro_Caffeine | There is caffeine in it. Leave it in the six to eight hours before you sleep. | Er zit cafeïne in. Laat het staan in de zes tot acht uur voor je gaat slapen. | Il contient de la caféine. Évite-le six à huit heures avant de dormir. | Es enthält Koffein. Lass es sechs bis acht Stunden vor dem Schlafen weg.
+Pro_CaffeineMg | One portion has {0} mg of caffeine. For healthy adults up to 400 mg a day is fine. Leave it in the six to eight hours before you sleep. | In één portie zit {0} mg cafeïne. Voor gezonde volwassenen is tot 400 mg per dag oké. Laat het staan in de zes tot acht uur voor je gaat slapen. | Une portion contient {0} mg de caféine. Jusqu’à 400 mg par jour conviennent à un adulte en bonne santé. Évite-le six à huit heures avant de dormir. | Eine Portion hat {0} mg Koffein. Für gesunde Erwachsene sind bis 400 mg am Tag in Ordnung. Lass es sechs bis acht Stunden vor dem Schlafen weg.
+Pro_CaffeineCare | There is caffeine in it. For children, teenagers and anybody who is pregnant or nursing that is best kept very low. | Er zit cafeïne in. Voor kinderen, jongeren en wie zwanger is of borstvoeding geeft, hou je dat best heel laag. | Il contient de la caféine. Pour les enfants, les ados, et enceinte ou en allaitant, il vaut mieux en prendre très peu. | Es enthält Koffein. Für Kinder, Jugendliche und in Schwangerschaft oder Stillzeit hält man das am besten sehr niedrig.
+Pro_Pregnant | I cannot tell whether this is safe while pregnant or nursing. Read the label, and ask your doctor or midwife when in doubt. | Of dit veilig is als je zwanger bent of borstvoeding geeft, kan ik niet zeggen. Lees het etiket, en vraag het bij twijfel aan je arts of vroedvrouw. | Je ne peux pas dire si c’est sans risque enceinte ou en allaitant. Lis l’étiquette et, en cas de doute, demande à ton médecin ou à ta sage-femme. | Ob das in Schwangerschaft oder Stillzeit unbedenklich ist, kann ich nicht sagen. Lies das Etikett und frag im Zweifel deinen Arzt oder deine Hebamme.
+Pro_Portion | One portion of {0} is {1} and {2} g of protein. | Eén portie van {0} is {1} en {2} g eiwit. | Une portion de {0} fait {1} et {2} g de protéines. | Eine Portion von {0} hat {1} und {2} g Eiweiß.
+Pro_Grams | {0} is {1} and {2} g of protein. | {0} is {1} en {2} g eiwit. | {0}, c’est {1} et {2} g de protéines. | {0} sind {1} und {2} g Eiweiß.
+Pro_NoEnergy | I do not know how much energy is in it, so I cannot say whether it fits your day. | Ik weet niet hoeveel energie erin zit, dus of het in je dag past kan ik niet zeggen. | Je ne connais pas son énergie, donc je ne peux pas dire s’il rentre dans ta journée. | Ich weiß nicht, wie viel Energie drin ist, also auch nicht, ob es in deinen Tag passt.
+Pro_TomorrowFits | Tomorrow you have {0}, and it takes {1} of that. So it fits. | Morgen heb je {0}, en dit neemt daar {1} van. Dat past dus. | Demain tu as {0}, et ceci en prend {1}. Ça passe donc. | Morgen hast du {0}, und das nimmt {1} davon. Es passt also.
+Pro_TomorrowLeft | You already planned something for tomorrow, and {0} is left. This takes {1}. | Je plande al iets voor morgen, en er is nog {0} over. Dit neemt {1}. | Tu as déjà prévu quelque chose pour demain, et il reste {0}. Ceci en prend {1}. | Du hast für morgen schon etwas geplant, und {0} sind noch übrig. Das hier nimmt {1}.
+Pro_TomorrowFree | Tomorrow is a new day, so one normal portion is fine. | Morgen is een nieuwe dag, dus een gewone portie kan zeker. | Demain est un nouveau jour, une portion normale convient très bien. | Morgen ist ein neuer Tag, eine normale Portion passt also gut.
+Pro_TomorrowPlan | Tap the plus to plan it for tomorrow. It only counts once you eat it. | Tik op de plus om het te plannen voor morgen. Het telt pas mee als je het eet. | Touche le plus pour le prévoir demain. Il ne compte que quand tu le manges. | Tippe auf das Plus, um es für morgen zu planen. Es zählt erst, wenn du es isst.
+Pro_Good | Good about it: {0}. | Goed eraan: {0}. | Points positifs : {0}. | Gut daran: {0}.
+Pro_Bad | Watch out for: {0}. | Let op: {0}. | À surveiller : {0}. | Achte auf: {0}.
+Pro_High | a lot of {0} | veel {0} | beaucoup de {0} | viel {0}
+Pro_Low | little {0} | weinig {0} | peu de {0} | wenig {0}
+Pro_Source | a fair amount of {0} | behoorlijk wat {0} | pas mal de {0} | einiges an {0}
+Pro_Score | Its Nutri-Score is {0}. | De Nutri-Score is {0}. | Son Nutri-Score est {0}. | Der Nutri-Score ist {0}.
+Pro_Whole | One product never makes you healthy or unhealthy. What you eat on most days is what counts. | Eén product maakt je nooit gezond of ongezond. Wat je op de meeste dagen eet, dat telt. | Un seul produit ne rend jamais sain ou malsain. Ce que tu manges la plupart des jours, voilà ce qui compte. | Ein einzelnes Produkt macht dich nie gesund oder ungesund. Es zählt, was du an den meisten Tagen isst.
+Pro_AmountFits | Up to about {0} still fits in what you have left today. A normal portion is {1}. | Tot ongeveer {0} past nog in wat je vandaag over hebt. Een gewone portie is {1}. | Jusqu’à environ {0} rentre dans ce qu’il te reste aujourd’hui. Une portion normale fait {1}. | Bis etwa {0} passt noch in das, was du heute übrig hast. Eine normale Portion ist {1}.
+Pro_AmountOnly | Up to about {0} still fits in what you have left today. | Tot ongeveer {0} past nog in wat je vandaag over hebt. | Jusqu’à environ {0} rentre dans ce qu’il te reste aujourd’hui. | Bis etwa {0} passt noch in das, was du heute übrig hast.
+Pro_AmountNone | You have nothing left today. A small portion does no harm, or keep it for tomorrow. | Je hebt vandaag niets meer over. Een kleine portie kan geen kwaad, of hou het voor morgen. | Il ne te reste rien aujourd’hui. Une petite portion ne fait pas de mal, ou garde-le pour demain. | Du hast heute nichts mehr übrig. Eine kleine Portion schadet nicht, oder heb es für morgen auf.
+Pro_AmountUnknown | The database does not say how big a portion is. The label does. | In de databank staat niet hoe groot een portie is. Op het etiket wel. | La base n’indique pas la taille d’une portion. L’étiquette, oui. | In der Datenbank steht nicht, wie groß eine Portion ist. Auf dem Etikett schon.
+Pro_AmountPlain | A normal portion is {0}. | Een gewone portie is {0}. | Une portion normale fait {0}. | Eine normale Portion ist {0}.
+Pro_AmountSometimes | Because it is something for now and then, one portion is enough. | Omdat dit iets voor af en toe is, is één portie genoeg. | Comme c’est plutôt une petite envie, une portion suffit. | Weil das eher die Ausnahme ist, reicht eine Portion.
+Pro_Inside | Per 100 {0}: {1}. | Per 100 {0}: {1}. | Pour 100 {0} : {1}. | Pro 100 {0}: {1}.
+Pro_InsideList | Ingredients: {0} | Ingrediënten: {0} | Ingrédients : {0} | Zutaten: {0}
+Pro_InsideAll | Everything is further down on the page of this product. | Alles staat verder op de pagina van dit product. | Tout est plus bas sur la page de ce produit. | Alles steht weiter unten auf der Seite dieses Produkts.
+Pro_Has | Yes, it contains {0}. | Ja, het bevat {0}. | Oui, il contient ceci : {0}. | Ja, {0} ist drin.
+Pro_HasAmount | {0}: {1} per 100 {2}. | {0}: {1} per 100 {2}. | {0} : {1} pour 100 {2}. | {0}: {1} pro 100 {2}.
+Pro_HasTraces | Not as an ingredient, but there can be traces of {0} in it. | Niet als ingrediënt, maar er kunnen sporen van {0} in zitten. | Pas comme ingrédient, mais il peut contenir des traces de : {0}. | Nicht als Zutat, aber es kann Spuren von {0} enthalten.
+Pro_HasNot | I do not find {0} in the ingredients. | Ik vind {0} niet terug bij de ingrediënten. | Je ne trouve pas ceci dans les ingrédients : {0}. | {0} finde ich nicht bei den Zutaten.
+Pro_HasUnknown | I cannot tell, because nobody filled in the ingredients yet. The label tells you. | Dat weet ik niet, want niemand vulde de ingrediënten al in. Het staat op het etiket. | Je ne sais pas, car personne n’a encore indiqué les ingrédients. L’étiquette te le dira. | Das weiß ich nicht, denn die Zutaten hat noch niemand eingetragen. Es steht auf dem Etikett.
+Pro_OtherLanguage | The ingredients are in another language there, so I can miss something. | De ingrediënten staan er in een andere taal, dus ik kan iets missen. | Les ingrédients y sont dans une autre langue, je peux donc passer à côté de quelque chose. | Die Zutaten stehen dort in einer anderen Sprache, ich kann also etwas übersehen.
+Pro_Allergens | Contains: {0}. | Bevat: {0}. | Contient : {0}. | Enthält: {0}.
+Pro_AllergensNone | No allergens are listed. That is no guarantee. | Er staan geen allergenen bij. Dat is geen garantie. | Aucun allergène n’est indiqué. Ce n’est pas une garantie. | Es sind keine Allergene angegeben. Das ist keine Garantie.
+Pro_AllergensTraces | Possible traces: {0}. | Mogelijke sporen: {0}. | Traces possibles : {0}. | Mögliche Spuren: {0}.
+Pro_AllergensOwn | Under "What I do not eat" you can choose yours, and then I warn you by myself. | Bij "Wat ik niet eet" kan je de jouwe kiezen, dan verwittig ik je vanzelf. | Sous « Ce que je ne mange pas », choisis les tiens et je te préviendrai. | Unter „Was ich nicht esse“ kannst du deine auswählen, dann warne ich dich von selbst.
+Pro_Diet | {0}: {1}. | {0}: {1}. | {0} : {1}. | {0}: {1}.
+Pro_DietUnknown | Nobody filled in enough to know that. | Niemand vulde genoeg in om dat te weten. | Il n’y a pas assez d’informations pour le savoir. | Dafür hat noch niemand genug eingetragen.
+Pro_DietFrom | The database works this out from the ingredients, so a label on the package is more certain. | De databank leidt dat af uit de ingrediënten, dus een label op de verpakking is zekerder. | La base le déduit des ingrédients ; un label sur l’emballage est plus sûr. | Die Datenbank leitet das aus den Zutaten ab, ein Label auf der Packung ist also sicherer.
+Pro_LabelYes | There is a {0} label on it. | Er staat een label {0} op. | Il porte un label {0}. | Es trägt ein Label: {0}.
+Pro_LabelNo | I do not see a {0} label, and without one I cannot tell. | Ik zie geen label {0}, en zonder kan ik het niet zeggen. | Je ne vois pas de label {0}, et sans cela je ne peux pas le dire. | Ein Label {0} sehe ich nicht, und ohne kann ich es nicht sagen.
+Pro_Additives | These are in it: {0}. | Deze zitten erin: {0}. | Il contient : {0}. | Das ist drin: {0}.
+Pro_AdditivesNote | An additive with an E number has been checked and allowed in the European Union, up to a limit. Many of them do say that something is quite processed. | Een stof met een E-nummer is gecontroleerd en toegelaten in de Europese Unie, tot een bepaalde hoeveelheid. Veel ervan zegt wel dat iets behoorlijk bewerkt is. | Un additif avec un numéro E a été évalué et autorisé dans l’Union européenne, dans une certaine limite. En avoir beaucoup indique un produit assez transformé. | Ein Stoff mit E-Nummer ist in der Europäischen Union geprüft und bis zu einer Grenze erlaubt. Viele davon sprechen aber für starke Verarbeitung.
+Pro_AdditivesNone | I find no additives in it. | Ik vind er geen E-nummers in. | Je n’y trouve aucun additif. | Ich finde keine Zusatzstoffe darin.
+Pro_Processed | {0}: group {1} of 4. | {0}: groep {1} van 4. | {0} : groupe {1} sur 4. | {0}: Gruppe {1} von 4.
+Pro_ProcessedNote | Group 1 is hardly processed, such as fruit or milk. Group 4 is made in a factory from many separate substances, such as soft drinks and most biscuits. Base your days on the lower groups. | Groep 1 is nauwelijks bewerkt, zoals fruit of melk. Groep 4 is in een fabriek gemaakt uit veel losse stoffen, zoals frisdrank en de meeste koeken. Bouw je dagen op de lagere groepen. | Le groupe 1 est à peine transformé, comme les fruits ou le lait. Le groupe 4 est fabriqué en usine à partir de nombreuses substances, comme les sodas et la plupart des biscuits. Base tes journées sur les groupes les plus bas. | Gruppe 1 ist kaum verarbeitet, wie Obst oder Milch. Gruppe 4 entsteht in der Fabrik aus vielen einzelnen Stoffen, wie Limonade und die meisten Kekse. Bau deine Tage auf die niedrigeren Gruppen.
+Pro_Before | Before training it is a good choice: carbs for energy, and little that lies heavy on your stomach. | Voor het trainen is het een goede keuze: koolhydraten voor energie, en weinig wat zwaar op je maag ligt. | Avant la séance, c’est un bon choix : des glucides pour l’énergie, et peu de choses qui pèsent sur l’estomac. | Vor dem Training ist es eine gute Wahl: Kohlenhydrate für Energie und wenig, was schwer im Magen liegt.
+Pro_BeforeQuick | Right before training the sugar gives you quick energy, but a banana or some bread is a better choice. | Vlak voor het trainen geeft de suiker je snel energie, maar een banaan of wat brood is een betere keuze. | Juste avant la séance, le sucre donne vite de l’énergie, mais une banane ou un peu de pain est un meilleur choix. | Direkt vor dem Training gibt dir der Zucker schnell Energie, aber eine Banane oder etwas Brot ist die bessere Wahl.
+Pro_APortion | one portion | één portie | une portion | eine Portion
+Pro_BeforeHeavy | Right before training it lies heavy, because of the fat or fibre. Keep two to three hours in between. | Vlak voor het trainen ligt het zwaar, door het vet of de vezels. Laat er twee tot drie uur tussen. | Juste avant la séance, il pèse sur l’estomac à cause des graisses ou des fibres. Laisse deux à trois heures entre les deux. | Direkt vor dem Training liegt es schwer im Magen, wegen Fett oder Ballaststoffen. Lass zwei bis drei Stunden dazwischen.
+Pro_BeforeLittle | Before training it does not give you much energy, because there are few carbs in it. | Voor het trainen geeft het je weinig energie, want er zitten weinig koolhydraten in. | Avant la séance, il apporte peu d’énergie, car il contient peu de glucides. | Vor dem Training gibt es dir wenig Energie, denn es enthält wenig Kohlenhydrate.
+Pro_After | After training it is good: {1} gives you {0} g of protein. | Na het trainen is het goed: {1} geeft je {0} g eiwit. | Après la séance, c’est bien : {1} t’apporte {0} g de protéines. | Nach dem Training ist es gut: {1} gibt dir {0} g Eiweiß.
+Pro_AfterLittle | After training there is little protein in it, {0} g in {1}. Add something such as yoghurt, eggs, tofu or chicken. | Na het trainen zit er weinig eiwit in, {0} g in {1}. Neem er iets bij zoals yoghurt, eieren, tofu of kip. | Après la séance, il contient peu de protéines, {0} g dans {1}. Ajoute par exemple du yaourt, des œufs, du tofu ou du poulet. | Nach dem Training enthält es wenig Eiweiß, {0} g in {1}. Nimm etwas dazu wie Joghurt, Eier, Tofu oder Hähnchen.
+Pro_AlcoholTraining | Around training alcohol is never a good idea. | Rond een training is alcohol nooit een goed idee. | Autour d’une séance, l’alcool n’est jamais une bonne idée. | Rund ums Training ist Alkohol nie eine gute Idee.
+Pro_Slim | No product makes you lose or gain weight. It is about all you eat in a day. | Geen enkel product doet je afvallen of aankomen. Het gaat om alles wat je op een dag eet. | Aucun produit ne fait maigrir ou grossir. C’est l’ensemble de la journée qui compte. | Kein Produkt macht dich schlank oder dick. Es geht um alles, was du an einem Tag isst.
+Pro_SlimFull | It does keep you full for longer, thanks to {0}. | Je zit er wel langer mee vol, dankzij {0}. | Il cale plus longtemps, grâce à ceci : {0}. | Es hält dich aber länger satt, dank {0}.
+Pro_SlimEmpty | It does not keep you full for long, because there is little protein and fibre in it. | Je zit er niet lang mee vol, want er zitten weinig eiwit en vezels in. | Il ne cale pas longtemps, car il contient peu de protéines et de fibres. | Es hält nicht lange satt, denn es enthält wenig Eiweiß und Ballaststoffe.
+Pro_MuscleYes | Yes: a good part of its energy comes from protein, {0} g in {1}. | Ja: een flink deel van de energie komt uit eiwit, {0} g in {1}. | Oui : une bonne part de son énergie vient des protéines, {0} g dans {1}. | Ja: Ein guter Teil der Energie kommt aus Eiweiß, {0} g in {1}.
+Pro_MuscleSome | A bit: there are {0} g of protein in {1}. Put something with more protein next to it. | Een beetje: er zit {0} g eiwit in {1}. Zet er iets met meer eiwit naast. | Un peu : il y a {0} g de protéines dans {1}. Ajoute quelque chose de plus riche. | Ein bisschen: {0} g Eiweiß in {1}. Iss etwas mit mehr Eiweiß dazu.
+Pro_MuscleNo | Not really: there are only {0} g of protein in {1}. | Niet echt: er zit maar {0} g eiwit in {1}. | Pas vraiment : seulement {0} g de protéines dans {1}. | Eher nicht: Es sind nur {0} g Eiweiß in {1}.
+Pro_Unclear | I do not know that about this product. Tap one of these questions, or ask whether something is in it. | Dat weet ik niet over dit product. Tik op een van deze vragen, of vraag of er iets in zit. | Je ne sais pas cela sur ce produit. Touche une de ces questions, ou demande s’il contient quelque chose. | Das weiß ich über dieses Produkt nicht. Tippe auf eine dieser Fragen oder frag, ob etwas drin ist.
+Say_Eat_Avoid | I left out everything with {0}. Do check the label yourself. | Ik liet alles met {0} weg. Kijk wel zelf nog het etiket na. | J’ai écarté tout ce qui contient ceci : {0}. Vérifie quand même l’étiquette. | Alles mit {0} habe ich weggelassen. Schau trotzdem selbst aufs Etikett.

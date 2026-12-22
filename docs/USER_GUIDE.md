@@ -83,6 +83,8 @@ The coach has its own place in the middle of the bar, between Training and Food.
 
 - **Today**: whether it is a day to train, to take it lighter or to rest, and why.
 - **Ask the coach**: type a question or tap one. For example what you can still eat with what is left, how to reach a goal that is still open, whether you can train with sore muscles or late in the evening, or why something is not a good idea. Meals it suggests can be added to today with one tap.
+- **Scan a product**: point the camera at a barcode, or type the number. You see whether it is something for every day, and everything that is known: values per 100 g and per portion, ingredients, allergens, additives, scores and labels. Then ask about it, for example whether you can eat it tomorrow, whether it is healthy or whether there is palm oil in it. You can add it to today or plan it for tomorrow. The first time, the app asks whether it may look the product up on the internet.
+- **What I do not eat**, in the settings: choose allergens, vegetarian or vegan. The coach then warns you about a scanned product and leaves it out of the meals it suggests.
 - **Your full analysis**: training, food, recovery, sleep, movement and weight. Tap a card to open that part.
 - **What stands out**: remarks with the numbers behind them. A proposal changes nothing until you approve it.
 

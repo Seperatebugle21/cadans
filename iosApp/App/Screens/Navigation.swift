@@ -5,7 +5,7 @@ import SwiftUI
 enum Route: Hashable {
     case settings, profile, permissions, reminders, healthData, account, backup, trash, about, arrange
     case plan, routine(String?), workout(String, justFinished: Bool), exercises, exercise(String), muscles
-    case report, recipes, shopping, recipe(String?), targets, nutrients(Day)
+    case report, recipes, shopping, recipe(String?), targets, nutrients(Day), product(String), avoid
     case recovery, sleep, metric(Metric), activities, links, checkIn(Day), milestones
     case friends, addFriend, socialSettings, news, feedback
     case group(String), groupPeople(String), newGroup
@@ -16,7 +16,7 @@ enum Route: Hashable {
         switch self {
         case .settings, .profile, .permissions, .reminders, .healthData, .account, .backup, .trash, .about, .arrange, .feedback: .home
         case .plan, .routine, .workout, .exercises, .exercise: .training
-        case .recipes, .shopping, .recipe, .targets, .nutrients: .food
+        case .recipes, .shopping, .recipe, .targets, .nutrients, .product, .avoid: .food
         case .recovery, .metric, .links, .report: .health
         case .muscles, .checkIn: .blush
         case .sleep, .milestones: .sky
@@ -297,6 +297,8 @@ struct Destination: View {
         case .shopping: ShoppingScreen()
         case let .recipe(id): RecipeEditor(id: id)
         case .targets: TargetsScreen()
+        case let .product(code): ProductScreen(code: code)
+        case .avoid: AvoidScreen()
         case let .nutrients(day): NutrientsScreen(day: day)
         case .friends: FriendsScreen()
         case .addFriend: AddFriendScreen()

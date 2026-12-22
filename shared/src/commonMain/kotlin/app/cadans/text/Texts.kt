@@ -16,6 +16,7 @@ import app.cadans.app.ShoppingItem
 import app.cadans.app.SocialBook
 import app.cadans.app.StrengthChange
 import app.cadans.coach.Amount
+import app.cadans.coach.Diet
 import app.cadans.coach.Fact
 import app.cadans.coach.Insight
 import app.cadans.coach.InsightKind
@@ -53,6 +54,14 @@ import app.cadans.nutrition.MealIdea
 import app.cadans.nutrition.TargetNote
 import app.cadans.nutrition.TargetProposal
 import app.cadans.nutrition.Targets
+import app.cadans.product.Allergen
+import app.cadans.product.Extra
+import app.cadans.product.Judged
+import app.cadans.product.Level
+import app.cadans.product.Product
+import app.cadans.product.ProductAsk
+import app.cadans.product.Suits
+import app.cadans.product.Watched
 import app.cadans.social.BreakReason
 import app.cadans.social.BreakRule
 import app.cadans.social.BreakState
@@ -432,7 +441,7 @@ class Texts(language: String, private val now: Now) {
     }
 
     /** A name in the middle of a line. German nouns keep their capital. */
-    fun within(noun: String): String = if (language == "de") noun else noun.replaceFirstChar { it.lowercase() }
+    fun within(noun: String): String = if (language == "de" && !GERMAN_ADJECTIVE.containsMatchIn(noun)) noun else noun.replaceFirstChar { it.lowercase() }
 
     /** What follows a score, such as "/ 100, good estimate". */
     fun outOfHundred(value: Confidence): String = "/ 100, ${of(value).replaceFirstChar { it.lowercase() }}"
@@ -515,6 +524,36 @@ class Texts(language: String, private val now: Now) {
     fun serving(label: String?): String = this[T.entries.firstOrNull { it.name == "Serving_$label" } ?: T.Serving_portion]
 
     fun of(value: FoodSource) = named("FoodSource", value)
+    fun of(value: Allergen) = named("Allergen", value)
+    fun of(value: Extra) = named("Extra", value)
+    fun of(value: Level) = named("Level", value)
+    fun of(value: Suits) = named("Suits", value)
+    fun of(value: Judged) = named("Judged", value)
+    fun of(value: Diet) = named("Diet", value)
+    fun of(value: ProductAsk) = named("ProductAsk", value)
+
+    /** Salt is on every label, but the app itself counts sodium. */
+    fun of(value: Watched) = if (value == Watched.Salt) this[T.Extra_Salt] else of(value.nutrient!!)
+
+    fun nova(group: Int): String = this[T.valueOf("Nova_$group")]
+
+    fun amount(extra: Extra, value: Double): String = "${number(value, if (extra.unit == "g" && value < 1) 2 else 1)} ${extra.unit}"
+
+    /** A portion in the unit of the package. */
+    fun portion(product: Product, amount: Double = product.portion): String = "${number(amount, 1)} ${product.unit}"
+
+    internal fun much(key: T, noun: String): String = elide(with(key, within(noun)))
+
+    internal fun grams(value: Double, noun: String): String = elide("${number(value, if (value < 1) 2 else 1)} g ${if (language == "fr") "de " else ""}${within(noun)}")
+
+    /** French writes "d’acides" and not "de acides". */
+    private fun elide(text: String): String = if (language == "fr") text.replace(BEFORE_VOWEL, "d’") else text
+
+    /** Names in a sentence, such as "milk, nuts and soy". */
+    fun allergens(values: Collection<Allergen>): String = and(values.sorted().map { within(of(it)) })
+
+    internal fun and(words: List<String>): String = if (words.size < 2) words.joinToString() else "${words.dropLast(1).joinToString()} ${this[T.And]} ${words.last()}"
+
     fun of(value: Nutrient) = named("Nutrient", value)
     fun of(value: EnergyAim) = named("Aim", value)
     fun of(value: TargetNote) = named("Note", value)
@@ -636,6 +675,10 @@ class Texts(language: String, private val now: Now) {
     companion object {
         val SUPPORTED = listOf("en", "nl", "fr", "de")
         val ownNames = mapOf("en" to "English", "nl" to "Nederlands", "fr" to "Français", "de" to "Deutsch")
+        private val BEFORE_VOWEL = Regex("\\bde (?=[aeiouyàâéèêëîïôûœ])")
+
+        /** Such as "Gesättigtes Fett", which starts with a small letter inside a sentence. */
+        private val GERMAN_ADJECTIVE = Regex("^\\p{Lu}\\p{L}*(?:es|er) \\p{Lu}")
         private val GROUPS = mapOf("en" to ",", "nl" to ".", "fr" to "\u202F", "de" to ".")
     }
 }

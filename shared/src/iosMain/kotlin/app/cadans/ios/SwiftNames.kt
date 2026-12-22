@@ -8,6 +8,7 @@ import app.cadans.app.Reminder
 import app.cadans.app.ReportGroup
 import app.cadans.app.ReportKind
 import app.cadans.app.SocialBook
+import app.cadans.coach.Diet
 import app.cadans.coach.Topic
 import app.cadans.health.Confidence
 import app.cadans.health.LinkStrength
@@ -35,6 +36,9 @@ import app.cadans.model.SetKind
 import app.cadans.nutrition.TargetNote
 import app.cadans.nutrition.Targets
 import app.cadans.onboarding.OnboardingAnswers
+import app.cadans.product.Allergen
+import app.cadans.product.Judged
+import app.cadans.product.ProductAsk
 import app.cadans.social.BreakReason
 import app.cadans.social.BreakRule
 import app.cadans.social.BreakState
@@ -125,6 +129,10 @@ fun Texts.name(value: Any): String = when (value) {
     is CoachStep -> of(value)
     is Repeat -> of(value)
     is PlannedState -> of(value)
+    is Allergen -> of(value)
+    is Diet -> of(value)
+    is Judged -> of(value)
+    is ProductAsk -> of(value)
     else -> error("No text for $value")
 }
 

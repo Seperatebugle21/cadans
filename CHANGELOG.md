@@ -32,6 +32,7 @@ The first version, for Android 8 and newer and iOS 17 and newer.
 
 - Its own page in the middle of the bar: what to do today, a full analysis, and answers to questions about training, food, sleep and recovery
 - Advice from fixed rules, with permission for each subject, and proposals that wait for approval
+- Scanning a product: everything on the label, scores, allergens and additives, with answers to questions about that product, and a warning for what you do not eat
 - On an iPhone with Apple Intelligence, the language model of the phone for questions that the rules do not know, clearly marked
 
 ### Friends

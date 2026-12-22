@@ -12,6 +12,7 @@ struct SettingsScreen: View {
             Section {
                 link(.profile, .profileAndGoals, "person")
                 link(.permissions, .coachPermissions, "lightbulb")
+                link(.avoid, .avoidTitle, "leaf")
                 link(.reminders, .reminders, "bell")
                 link(.healthData, .healthData, "heart.text.square")
             }
@@ -135,6 +136,7 @@ struct ProfileScreen: View {
 struct PermissionsScreen: View {
     @Environment(AppModel.self) private var app
     @State private var granted: Set<CoachPermission>?
+    @State private var online = false
 
     var body: some View {
         let t = app.t
@@ -146,7 +148,14 @@ struct PermissionsScreen: View {
                     }
                 }
             } header: { Quiet(t[.coachBody]).textCase(nil).padding(.bottom, 8) }
+            Section {
+                Toggle(t[.productOnlineSwitch], isOn: Binding { online } set: { on in
+                    app.core.products.online = on
+                    online = on
+                })
+            } footer: { Quiet(t[.productOnlineBody]) }
         }
+        .onAppear { online = app.core.products.online }
         .reads($granted) { $0.profiles.consents().granted }
     }
 }

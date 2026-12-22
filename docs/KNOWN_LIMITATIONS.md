@@ -12,6 +12,8 @@
 - Signing in with Google, Microsoft and others opens the browser instead of the sheet of the phone itself, and needs the app registered with each company. It works with Google on the real server. The others were only tested against a stand-in.
 - The food database is a snapshot from 21 December 2026 and is updated together with the app.
 - A product that was entered wrongly in Open Food Facts can look believable. See `DATA_SOURCES.md`.
+- A scanned product only shows what volunteers filled in. The texts and the fixed warning say so, but the app cannot know what is missing. **Never rely on it with an allergy.** The coach leaves out allergens from its own meal ideas, not from foods you ate before with an unclear name.
+- Ingredients stand in the language somebody typed them in. A question such as "is there pork in it" can then miss a word, and the answer says so.
 - 917 exercises have no pictures or videos, because no source with clear rights was found.
 - Automatic backups are made while the app is open, not at night. On Android the folder has to come from an app that offers folders; Google Drive does not.
 - Counting with the camera was only tested with simulated movements and photos. It needs a view from the side and can miss or add a repetition.

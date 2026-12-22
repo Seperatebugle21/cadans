@@ -87,6 +87,9 @@ class NutritionBook internal constructor(private val store: RecordStore, private
         return own + catalog.search(text)
     }
 
+    /** Somebody typed these numbers, so a database must not replace them. */
+    internal fun isOwn(food: Food): Boolean = food.source == FoodSource.Custom
+
     fun byBarcode(code: String): Food? = store.get(shelves.foods, code) ?: catalog.food(code)
 
     /** Foods from the last 60 days, most used first, each with the portion used last. */

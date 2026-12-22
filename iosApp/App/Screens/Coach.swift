@@ -173,21 +173,26 @@ private struct DayCard: View {
 
 // MARK: Questions
 
-/// A field for a question, questions that make sense now, and the answers with the newest first.
-private struct AskCoach: View {
+/// A field for a question, questions that make sense now, and the answers with the newest first. On the page of a
+/// product everything is about that product.
+struct AskCoach: View {
     @Environment(AppModel.self) private var app
+    @Environment(Router.self) private var router
     @Environment(\.accessibilityReduceMotion) private var still
-    let suggestions: [Topic]
+    var suggestions: [Topic] = []
+    var product: Product?
     @State private var typed = ""
     @State private var answers: [CoachAnswer] = []
     /// The question that the model on the phone is thinking about.
     @State private var asked: String?
+    @State private var scanning = false
+    @State private var last: Product?
 
     var body: some View {
         let t = app.t
-        Block(title: t[.askTitle]) {
+        Block(title: t[product == nil ? .askTitle : .productAskTitle]) {
             HStack(alignment: .bottom, spacing: 8) {
-                Words(t[.askHint], text: $typed, axis: .vertical).lineLimit(1...5).submitLabel(.send).padding(.vertical, 13).accessibilityIdentifier("ask")
+                Words(t[product == nil ? .askHint : .productAskHint], text: $typed, axis: .vertical).lineLimit(1...5).submitLabel(.send).padding(.vertical, 13).accessibilityIdentifier("ask")
                 IconButton(symbol: "arrow.up", label: t[.askSend], strong: true, action: send).disabled(typed.trimmed.isEmpty || asked != nil).padding(.trailing, -10)
             }
             .padding(.vertical, -10)
@@ -196,12 +201,15 @@ private struct AskCoach: View {
             .onChange(of: typed) { _, new in
                 if new.contains(where: \.isNewline) { send() } else if new.count > 300 { typed = String(new.prefix(300)) }
             }
-            Quiet(t[.askRules]).padding(.vertical, 4)
-            if answers.isEmpty && asked == nil { Topics(topics: suggestions, pick: ask) }
+            Quiet(t[product == nil ? .askRules : .productAskRules]).padding(.vertical, 4)
+            if product == nil { scan(t) }
+            if answers.isEmpty && asked == nil {
+                if let product { Asks(asks: app.core.talk.product.asks(product: product)) { ask($0, product) } } else { Topics(topics: suggestions, pick: ask) }
+            }
             VStack(spacing: 10) {
                 if let asked { waiting(asked) }
                 ForEach(answers, id: \.identity) { answer in
-                    AnswerBlock(answer: answer, newest: answer === answers.first && asked == nil, ask: ask).transition(.opacity)
+                    AnswerBlock(answer: answer, newest: answer === answers.first && asked == nil, onPage: product != nil, ask: ask, askProduct: ask).transition(.opacity)
                 }
             }
             if !answers.isEmpty {
@@ -212,7 +220,26 @@ private struct AskCoach: View {
                 .flush()
             }
         }
-        .onAppear { answers = app.core.talk.answers }
+        .onAppear {
+            answers = app.core.talk.answers.filter { product == nil || $0.product?.code == product?.code }
+            last = app.core.products.last()
+        }
+        .sheet(isPresented: $scanning) {
+            ScannerSheet { code in
+                scanning = false
+                // The page can only open once the camera has gone.
+                Task {
+                    try? await Task.sleep(for: .milliseconds(450))
+                    router.open(.product(code))
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func scan(_ t: Texts) -> some View {
+        Button { scanning = true } label: { Label(t[.scanProduct], systemImage: "barcode.viewfinder") }.soft()
+        if let last { Leads(.product(last.code), last.food.name, note: t[.lastProduct]) }
     }
 
     private func waiting(_ question: String) -> some View {
@@ -227,13 +254,14 @@ private struct AskCoach: View {
     }
 
     private func ask(_ topic: Topic) { put { $0.talk.ask(topic: topic) } }
+    private func ask(_ ask: ProductAsk, _ product: Product) { put { $0.talk.product.ask(ask: ask, product: product) } }
 
     private func send() {
         let question = typed.trimmed
         typed = asked == nil ? "" : question
         guard !question.isEmpty, asked == nil else { return }
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-        put { $0.talk.ask(typed: question) }
+        if let product { put { $0.talk.product.ask(typed: question, product: product) } } else { put { $0.talk.ask(typed: question) } }
     }
 
     /// The fixed rules answer first. Only what they do not know goes to the model on the phone, and never for somebody under 18.
@@ -244,7 +272,8 @@ private struct AskCoach: View {
             var answer = await Task.detached(priority: .userInitiated) { find(core) }.value
             if answer.topic == nil, PhoneModel.isReady(locale), !core.talk.isMinor {
                 withAnimation(still ? nil : .settle) { asked = answer.question }
-                let facts = await Task.detached { core.talk.facts() }.value
+                let about = answer.product
+                let facts = await Task.detached { core.talk.facts() + (about.map { core.talk.product.facts(product: $0) } ?? "") }.value
                 if let words = await PhoneModel.answer(answer.question, facts: facts, locale: locale) { answer = answer.told(words) }
             }
             core.talk.keep(answer: answer)
@@ -263,7 +292,7 @@ extension CoachAnswer {
 
     /// The same question with the words of the model on the phone.
     fileprivate func told(_ words: String) -> CoachAnswer {
-        CoachAnswer(question: question, topic: nil, lines: [words], ideas: [], meal: meal, exercises: [], step: nil, next: next, modelled: true)
+        CoachAnswer(question: question, topic: nil, lines: [words], ideas: [], meal: meal, exercises: [], step: nil, next: next, modelled: true, product: product, asks: asks, day: nil)
     }
 }
 
@@ -277,6 +306,16 @@ private struct Topics: View {
     }
 }
 
+private struct Asks: View {
+    @Environment(AppModel.self) private var app
+    let asks: [ProductAsk]
+    let pick: (ProductAsk) -> Void
+
+    var body: some View {
+        Flow { ForEach(asks, id: \.self) { ask in Button(app.t.name(value: ask)) { pick(ask) }.soft() } }
+    }
+}
+
 private struct AnswerBlock: View {
     @Environment(AppModel.self) private var app
     @Environment(Router.self) private var router
@@ -284,7 +323,10 @@ private struct AnswerBlock: View {
     @Environment(\.evening) private var evening
     let answer: CoachAnswer
     let newest: Bool
+    /// On the page of the product itself, so there is no need to lead to it.
+    let onPage: Bool
     let ask: (Topic) -> Void
+    let askProduct: (ProductAsk, Product) -> Void
     @State private var logged: Set<Int> = []
     @State private var spot = Spot()
 
@@ -298,9 +340,10 @@ private struct AnswerBlock: View {
                 let done = logged.contains(index)
                 HStack(spacing: 12) {
                     Entry(title: idea.name, note: t.about(idea: idea), leads: false)
-                    IconButton(symbol: done ? "checkmark" : "plus", label: "\(t[done ? .doLogged : .doLogIdea]): \(idea.name)", strong: !done) {
+                    let words: T = answer.day == nil ? (done ? .doLogged : .doLogIdea) : (done ? .productAdded : .productTomorrow)
+                    IconButton(symbol: done ? "checkmark" : "plus", label: "\(t[words]): \(idea.name)", strong: !done) {
                         Feel.done()
-                        app.core.nutrition.logIdea(idea: idea, meal: answer.meal, day: app.core.today)
+                        app.core.nutrition.logIdea(idea: idea, meal: answer.meal, day: answer.day ?? app.core.today)
                         logged.insert(index)
                     }
                     .disabled(done)
@@ -308,6 +351,10 @@ private struct AnswerBlock: View {
             }
             ForEach(answer.exercises, id: \.id) { Leads(.exercise($0.id), $0.name) }
             if let step = answer.step { Button(t.name(value: step)) { follow(step) }.filled().remembers(spot).padding(.top, 6) }
+            if let product = answer.product {
+                if !onPage { Leads(.product(product.code), product.food.name) }
+                if newest && !answer.asks.isEmpty { Asks(asks: answer.asks) { askProduct($0, product) }.padding(.top, 6) }
+            }
             if newest && !answer.next.isEmpty { Topics(topics: answer.next, pick: ask).padding(.top, 6) }
         }
     }

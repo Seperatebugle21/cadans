@@ -7,6 +7,7 @@ import app.cadans.model.Nutrient
 import app.cadans.nutrition.MealIdea
 import app.cadans.nutrition.MealIdeas
 import app.cadans.nutrition.MealRoom
+import app.cadans.product.Allergen
 import kotlin.math.roundToInt
 
 /**
@@ -28,6 +29,8 @@ object Plates {
         Plate(morning, Diet.Vegan, "usda172446" to 250, OATS to 50, "usda167755" to 100),
         Plate(morning, Diet.Vegan, BREAD to 70, "usda172470" to 20, BANANA to 120),
         Plate(morning, Diet.Vegetarian, "usda172187" to 120, "usda172684" to 70),
+        Plate(morning, Diet.Vegetarian, EGG to 100, BANANA to 120, "usda167762" to 100),
+        Plate(morning, Diet.Vegan, "usda172446" to 250, BANANA to 120, "usda170567" to 25),
         Plate(noon, Diet.Everything, BREAD to 105, "usda171496" to 80, "usda170457" to 120),
         Plate(noon, Diet.Everything, "usda173709" to 100, POTATO to 200, BEANS to 150),
         Plate(noon, Diet.Vegan, "usda173757" to 150, "usda169700" to 160, "usda170108" to 120),
@@ -56,7 +59,20 @@ object Plates {
         Plate(between, Diet.Vegetarian, "usda172182" to 150), Plate(between, Diet.Vegan, "usda174272" to 100), Plate(between, Diet.Vegetarian, "usda173180" to 30),
     )
 
-    fun suits(plate: Plate, diet: Diet): Boolean = plate.diet >= diet
+    fun suits(plate: Plate, diet: Diet, avoids: Set<Allergen> = emptySet()): Boolean = plate.diet >= diet && plate.parts.none { (code, _) -> avoids.any { it in allergens[code].orEmpty() } }
+
+    /** What the foods above contain. Oats count as gluten, because most of them were near wheat. */
+    private val allergens: Map<String, Set<Allergen>> = listOf(
+        Allergen.Milk to listOf(YOGHURT, "usda172182", "usda172187", "usda173420", "usda173180"),
+        Allergen.Gluten to listOf(OATS, BREAD, "usda172684", "usda169700", "usda169737", "usda170287"),
+        Allergen.Egg to listOf(EGG, "usda172187"),
+        Allergen.Soy to listOf(TOFU, "usda172446", "usda174272"),
+        Allergen.Peanut to listOf("usda172470"),
+        Allergen.Nuts to listOf("usda170567"),
+        Allergen.Sesame to listOf("usda174289"),
+        Allergen.Fish to listOf("usda173709", "usda175168"),
+        Allergen.Crustaceans to listOf("usda175180"),
+    ).flatMap { (allergen, codes) -> codes.map { it to allergen } }.groupBy({ it.first }, { it.second }).mapValues { it.value.toSet() }
 
     /**
      * The amounts fit [room] as far as that still gives a normal portion. [turn] changes which one comes first, so that

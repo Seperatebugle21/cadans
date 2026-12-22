@@ -1,5 +1,6 @@
 package app.cadans.store
 
+import app.cadans.app.FoodWishes
 import app.cadans.coach.CoachMemory
 import app.cadans.coach.Proposal
 import app.cadans.home.HomeLayout
@@ -40,6 +41,7 @@ class Shelves(now: Now) {
     val recipes = Shelf("recipe", Recipe.serializer(), { it.id })
     val savedMeals = Shelf("saved_meal", SavedMeal.serializer(), { it.id })
     val bought = single("shopping", Bought.serializer())
+    val foodWishes = single("food_wishes", FoodWishes.serializer())
     val water = Shelf("water_log", WaterLog.serializer(), { it.id }, { it.day })
 
     val measurements = Shelf("measurement", Measurement.serializer(), { it.id }, { it.day })

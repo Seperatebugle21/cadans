@@ -18,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -57,6 +58,7 @@ import app.cadans.model.Nutrients
 import app.cadans.nutrition.MealIdeas
 import app.cadans.nutrition.NutritionMath
 import app.cadans.text.T
+import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 
 @Composable
@@ -113,6 +115,7 @@ fun FoodSearch(
     var scanning by remember { mutableStateOf(false) }
     var unknown by remember { mutableStateOf<String?>(null) }
     var creating by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     val recent = live { it.nutrition.recent() }
     val found = live(text) { if (text.isBlank()) emptyList() else it.nutrition.search(text) }
 
@@ -139,8 +142,11 @@ fun FoodSearch(
     chosen?.let { (food, grams) -> PortionSheet(food, grams ?: food.servingGrams ?: 100.0, action, { chosen = null }) { chosen = null; onPick(food, it) } }
     if (scanning) ScannerDialog({ scanning = false }) { code ->
         scanning = false
-        val food = core.nutrition.byBarcode(code)
-        if (food != null) chosen = food to null else unknown = code
+        scope.launch {
+            // What the app does not know by itself is looked up when that is allowed.
+            val food = core.nutrition.byBarcode(code) ?: if (core.products.online) core.products.find(code).product?.food else null
+            if (food != null) chosen = food to null else unknown = code
+        }
     }
     unknown?.let { code ->
         Sheet({ unknown = null }) {
@@ -197,7 +203,7 @@ fun PortionSheet(food: Food, initial: Double, action: String, onDismiss: () -> U
 
 /** With [full] a food per 100 g for the own list, otherwise only the numbers of one meal. */
 @Composable
-private fun FoodForm(title: String, barcode: String?, full: Boolean, onDismiss: () -> Unit, onSave: (String, String?, String?, Nutrients, Double?) -> Unit) {
+internal fun FoodForm(title: String, barcode: String?, full: Boolean, onDismiss: () -> Unit, onSave: (String, String?, String?, Nutrients, Double?) -> Unit) {
     val t = LocalTexts.current
     var name by remember { mutableStateOf("") }
     var brand by remember { mutableStateOf("") }

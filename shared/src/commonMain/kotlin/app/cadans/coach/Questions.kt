@@ -3,6 +3,7 @@ package app.cadans.coach
 import app.cadans.model.CoachPermission
 import app.cadans.model.Meal
 import app.cadans.model.Muscle
+import kotlinx.serialization.Serializable
 
 /**
  * What somebody can ask the coach. The order decides when two fit equally well, so what is about safety comes first
@@ -28,6 +29,7 @@ enum class Topic(val needs: CoachPermission? = null) {
 data class Understood(val topics: List<Topic>, val rest: String, val muscle: Muscle?, val diet: Diet, val meal: Meal?)
 
 /** What somebody said they do not eat. */
+@Serializable
 enum class Diet { Everything, Vegetarian, Vegan }
 
 /**
@@ -208,7 +210,7 @@ object Questions {
         return Understood(sure + likely, rest(text), muscle(text), diet(text), meal(text))
     }
 
-    private fun hits(words: String, text: String): Boolean = words.isNotEmpty() && words.split(',').any { word -> word.split('+').all { has(it.trim(), text) } }
+    internal fun hits(words: String, text: String): Boolean = words.isNotEmpty() && words.split(',').any { word -> word.split('+').all { has(it.trim(), text) } }
 
     private fun has(word: String, text: String): Boolean = when {
         word.startsWith('=') -> " ${word.drop(1)} " in text

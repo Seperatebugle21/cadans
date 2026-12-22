@@ -94,6 +94,7 @@ fun SettingsScreen(go: Navigator) {
         item {
             Entry(t[T.ProfileAndGoals], icon = R.drawable.ic_person) { go.open(Route.ProfileSettings) }
             Entry(t[T.CoachPermissions], icon = R.drawable.ic_lightbulb) { go.open(Route.Permissions) }
+            Entry(t[T.AvoidTitle], icon = R.drawable.ic_restaurant) { go.open(Route.Avoid) }
             Entry(t[T.Reminders], icon = R.drawable.ic_notifications) { go.open(Route.Reminders) }
             Entry(t[T.HealthData], icon = R.drawable.ic_monitor_heart) { go.open(Route.HealthData) }
             Rule()
@@ -182,10 +183,17 @@ fun PermissionsScreen(go: Navigator) {
     val core = LocalCore.current
     val t = LocalTexts.current
     val granted = live { it.profiles.consents().granted }
+    var online by remember { mutableStateOf(core.products.online) }
     Screen(t[T.CoachPermissions], go::back) {
         if (granted == null) return@Screen
         item { Quiet(t[T.CoachBody], Modifier.padding(bottom = 8.dp)) }
         rows(CoachPermission.entries, { it }) { permission -> Toggle(t.of(permission), t.about(permission), permission in granted) { core.profiles.setPermission(permission, permission !in granted) } }
+        item {
+            Toggle(t[T.ProductOnlineSwitch], t[T.ProductOnlineBody], online) {
+                online = !online
+                core.products.online = online
+            }
+        }
     }
 }
 
