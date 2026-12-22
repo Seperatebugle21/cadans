@@ -516,9 +516,9 @@ private fun SwapSheet(entry: WorkoutExercise, onDismiss: () -> Unit, onPick: (Ex
 }
 
 @Composable
-private fun FinishSheet(workout: Workout, onDismiss: () -> Unit, onFinish: (Int, String) -> Unit) {
+private fun FinishSheet(workout: Workout, onDismiss: () -> Unit, onFinish: (Int?, String) -> Unit) {
     val t = LocalTexts.current
-    var effort by remember { mutableStateOf(workout.effort ?: 6) }
+    var effort by remember { mutableStateOf(workout.effort) }
     var note by remember { mutableStateOf(workout.note) }
     val open = WorkoutSteps.openSets(workout)
     Sheet(onDismiss) {

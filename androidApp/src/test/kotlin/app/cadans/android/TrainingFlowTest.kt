@@ -64,6 +64,7 @@ class TrainingFlowTest : AppTest() {
         assertNull(app.core.training.activeWorkout())
         assertEquals(before + 1, app.core.training.history().size)
         assertEquals(1, app.core.training.history().first().workingSets)
+        assertNull(app.core.training.history().first().effort, "Nobody said how hard it was")
     }
 
     @Test

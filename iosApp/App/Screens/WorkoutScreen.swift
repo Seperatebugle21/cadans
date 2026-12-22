@@ -66,10 +66,10 @@ struct WorkoutScreen: View {
         page = added.id
     }
 
-    private func finish(effort: Int, note: String) {
+    private func finish(effort: Int?, note: String) {
         guard let workout else { return }
         RestTimer.shared.stop()
-        let result = app.core.training.finish(workout: workout.with(note: note.trimmed), effort: effort.boxed)
+        let result = app.core.training.finish(workout: workout.with(note: note.trimmed), effort: effort?.boxed)
         RestTimer.shared.refresh()
         guard let result else { return dismiss() }
         Feel.done()
@@ -598,8 +598,8 @@ private struct FinishSheet: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
     let workout: Workout
-    let onFinish: (Int, String) -> Void
-    @State private var effort = 6
+    let onFinish: (Int?, String) -> Void
+    @State private var effort: Int?
     @State private var note = ""
 
     var body: some View {

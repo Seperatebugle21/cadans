@@ -67,7 +67,7 @@ private struct ActivitySheet: View {
     @State private var start = Date.now
     @State private var minutes = ""
     @State private var distance = ""
-    @State private var effort = 5
+    @State private var effort: Int?
     @State private var note = ""
 
     private var length: Int? { Int(minutes).flatMap { (1...1440).contains($0) ? $0 : nil } }
@@ -110,7 +110,7 @@ private struct ActivitySheet: View {
     private func save() {
         guard let length else { return }
         let far = metres.flatMap { $0 > 0 ? $0.boxed : nil }
-        _ = app.core.health.addActivity(type: type, day: Day.from(start), startMs: start.ms, minutes: Int32(length), distanceM: far, effort: effort.boxed, note: note.trimmed)
+        _ = app.core.health.addActivity(type: type, day: Day.from(start), startMs: start.ms, minutes: Int32(length), distanceM: far, effort: effort?.boxed, note: note.trimmed)
         dismiss()
     }
 }

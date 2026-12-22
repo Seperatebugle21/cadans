@@ -680,21 +680,21 @@ struct Flow: Layout {
     }
 }
 
-/// How hard something felt, from 1 to 10: ten bars that grow taller. Tap or drag.
+/// How hard something felt, from 1 to 10: ten bars that grow taller. Tap or drag. Without an answer nothing is chosen.
 struct EffortBars: View {
     @Environment(AppModel.self) private var app
     @Environment(\.ground) private var ground
     @Environment(\.accessibilityReduceMotion) private var still
     @State private var width: CGFloat = 1
-    @Binding var value: Int
+    @Binding var value: Int?
 
     var body: some View {
         let t = app.t
         VStack(alignment: .leading, spacing: 8) {
-            Rolling("\(value)").accessibilityHidden(true)
+            Rolling(value.map(String.init) ?? "–").accessibilityHidden(true)
             HStack(alignment: .bottom, spacing: 6) {
                 ForEach(1..<11) { step in
-                    Capsule().fill(step <= value ? ground.mark : ground.ink.opacity(0.14))
+                    Capsule().fill(step <= value ?? 0 ? ground.mark : ground.ink.opacity(0.14))
                         .frame(height: 96 * (0.3 + 0.07 * CGFloat(step)) * (step == value ? 1 : 0.86))
                         .frame(maxWidth: .infinity)
                 }
@@ -706,8 +706,8 @@ struct EffortBars: View {
             .animation(still ? nil : .bounce, value: value)
             .accessibilityElement()
             .accessibilityLabel(t[.howHard])
-            .accessibilityValue(t.with(key: .effortValue, first: value))
-            .accessibilityAdjustableAction { set(value + ($0 == .increment ? 1 : -1)) }
+            .accessibilityValue(value.map { t.with(key: .effortValue, first: $0) } ?? t[.notAnswered])
+            .accessibilityAdjustableAction { set((value ?? 5) + ($0 == .increment ? 1 : -1)) }
             Quiet(t[.effortScale])
         }
     }

@@ -62,8 +62,8 @@ fun WorkoutDetailScreen(go: Navigator, id: String, justFinished: Boolean) {
                 Total("${workout.workingSets}", t[T.Sets])
                 if (workout.volumeKg > 0) Total("${t.number(workout.volumeKg)} kg", t[T.Volume])
             }
-            workout.effort?.let { Quiet(t.with(T.EffortValue, it)) }
-            if (workout.note.isNotEmpty()) Text(workout.note, Modifier.padding(top = 8.dp))
+            workout.effort?.let { Quiet(t.with(T.EffortValue, it), Modifier.padding(bottom = 16.dp)) }
+            if (workout.note.isNotEmpty()) Text(workout.note, Modifier.padding(bottom = 16.dp))
         }
         if (records.isNotEmpty()) item {
             Section(t[T.Records]) {

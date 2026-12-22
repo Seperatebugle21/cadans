@@ -346,16 +346,16 @@ fun Entry(title: String, note: String? = null, @DrawableRes icon: Int? = null, t
     }
 }
 
-/** How hard something felt, from 1 to 10: ten bars that grow taller. Tap or drag. */
+/** How hard something felt, from 1 to 10: ten bars that grow taller. Tap or drag. Without an answer nothing is chosen. */
 @Composable
-fun Effort(value: Int, onChange: (Int) -> Unit) {
+fun Effort(value: Int?, onChange: (Int) -> Unit) {
     val t = LocalTexts.current
     val ground = LocalGround.current
     val haptics = LocalHapticFeedback.current
-    val spoken = t.with(T.EffortValue, value)
+    val spoken = value?.let { t.with(T.EffortValue, it) } ?: t[T.NotAnswered]
     val pick by rememberUpdatedState { new: Int -> if (new != value) { haptics.performHapticFeedback(HapticFeedbackType.SegmentTick); onChange(new) } }
     Column {
-        Rolling("$value", Figure.large, Modifier.padding(bottom = 4.dp))
+        Rolling(value?.toString() ?: "–", Figure.large, Modifier.padding(bottom = 4.dp))
         Row(
             Modifier.fillMaxWidth().height(96.dp).pointerInput(Unit) {
                 awaitEachGesture {
@@ -369,13 +369,13 @@ fun Effort(value: Int, onChange: (Int) -> Unit) {
                 }
             }.clearAndSetSemantics {
                 stateDescription = spoken
-                progressBarRangeInfo = ProgressBarRangeInfo(value.toFloat(), 1f..10f, 8)
+                progressBarRangeInfo = ProgressBarRangeInfo((value ?: 1).toFloat(), 1f..10f, 8)
                 setProgress { pick(it.roundToInt().coerceIn(1, 10)); true }
             },
             Arrangement.spacedBy(6.dp), Alignment.Bottom,
         ) {
             for (step in 1..10) {
-                val color by animateColorAsState(if (step <= value) ground.mark else ground.panel, label = "effort")
+                val color by animateColorAsState(if (step <= (value ?: 0)) ground.mark else ground.panel, label = "effort")
                 val tall by animateFloatAsState((0.3f + 0.7f * step / 10) * (if (step == value) 1f else 0.86f), bounce(), label = "tall")
                 Box(Modifier.weight(1f).fillMaxHeight(tall.coerceIn(0f, 1f)).background(color, CircleShape))
             }

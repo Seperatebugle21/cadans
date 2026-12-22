@@ -87,7 +87,7 @@ private fun AddActivity(onDismiss: () -> Unit) {
     var start by remember { mutableStateOf(core.store.now.minuteOfDay(core.store.now.ms())) }
     var minutes by remember { mutableStateOf("") }
     var distance by remember { mutableStateOf("") }
-    var effort by remember { mutableStateOf(5) }
+    var effort by remember { mutableStateOf<Int?>(null) }
     var note by remember { mutableStateOf("") }
     val length = minutes.toIntOrNull()?.takeIf { it in 1..1440 }
     val metres = t.parse(distance)?.let { it * 1000 }

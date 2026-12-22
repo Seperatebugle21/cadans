@@ -294,6 +294,7 @@ FinishWorkout | Finish workout | Training afronden | Terminer la séance | Train
 FinishOpenSets | {0} sets are not checked off and will be left out. | {0} sets zijn niet afgevinkt en vallen weg. | {0} séries non validées seront ignorées. | {0} Sätze sind nicht abgehakt und entfallen.
 HowHard | How hard was it? | Hoe zwaar was het? | C’était difficile ? | Wie anstrengend war es?
 EffortScale | 1 is very easy, 10 is everything you had | 1 is heel licht, 10 is alles wat je had | 1 très facile, 10 le maximum | 1 ist sehr leicht, 10 ist alles gegeben
+NotAnswered | Not filled in | Niet ingevuld | Pas rempli | Nicht ausgefüllt
 EffortValue | Effort {0} of 10 | Inspanning {0} op 10 | Effort {0} sur 10 | Anstrengung {0} von 10
 DiscardWorkout | Discard workout | Training weggooien | Abandonner la séance | Training verwerfen
 DiscardWorkoutBody | It moves to the trash, where you can restore it for 30 days. | Ze gaat naar de prullenbak, waar je ze 30 dagen kunt terughalen. | Elle va dans la corbeille, où tu peux la récupérer pendant 30 jours. | Es kommt in den Papierkorb und lässt sich 30 Tage lang wiederherstellen.
