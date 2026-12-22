@@ -2,7 +2,7 @@
 
 ## Both apps
 
-- **Never run on a real phone.** Everything was tested in simulators and automated tests.
+- **Hardly used on a real phone.** The owner has the iPhone app on a phone; the Android app was never on one. Almost everything was only tested in simulators and automated tests.
 - **Accounts, sync, friends and challenges are switched off** in the builds from GitHub until there is a Supabase project (`DEPLOYMENT.md`). They were tested against a local server.
 - **Metric units only.**
 - Signing in with Google, Microsoft and others opens the browser instead of the sheet of the phone itself, and needs the app registered with each company. It is tested against a stand-in for GitHub, not yet with a real Google or Microsoft account.
@@ -14,8 +14,12 @@
 - The French and German texts have not been read by a native speaker.
 - The age is not verified.
 - Friends and challenges only know what the phone sends. Somebody with a modified app can invent results.
-- There are no separate groups: the people in a challenge are the group. There is no chat, on purpose.
-- News from friends appears when the app is opened. There are no push notifications for it, because those need a server that sends them.
+- There is no chat, on purpose.
+- News from friends is not pushed. The app looks for it in the background, about once an hour at most, and the phone can wait longer. Real push notifications need a paid Apple account and a service that sends them.
+- Videos are at most 30 seconds. Photos and videos have not been sent to a hosted server yet, only to a local one.
+- Photos and videos are not possible under 18.
+- Proof in a challenge can be faked. Only the other people in it can judge it.
+- The free Supabase plan has 1 GB for files. With many videos that fills up.
 - The moderation page is only in English, and somebody has to look at it. Moderators get no message about a new report.
 - The app lock hides the screens, not the widgets and notifications, and it pauses during a workout.
 
@@ -25,11 +29,13 @@
 - With a free Apple ID the widgets and Apple Health may not work, because Apple limits those rights.
 - Reminders are planned 12 days ahead, because iOS keeps at most 64. If you do not open the app for longer, they stop.
 - Apple Health does not tell an app that reading was refused. The app can then only say that it found nothing.
+- News from friends only shows as a notification when iOS lets the app look for it. That happens less with a low battery, and not at all after somebody swipes the app away.
 - Heart rate variability is SDNN here and RMSSD on Android. The numbers cannot be compared.
 
 ## Android
 
 - Without your own key every build is signed differently, so an update needs a removal first. Make a backup before that.
+- While the camera counts, the points on the body wander a little from picture to picture: up to 8% of the picture in a test with one photo. Google's own version does the same.
 - Health Connect only gives older data after a separate permission.
 - Some manufacturers stop apps in the background, which can delay reminders.
 

@@ -5,9 +5,12 @@
 | Situation | Protection |
 | --- | --- |
 | Someone breaks into the server | Synced data is only there as ciphertext (AES-256-GCM). Even the kind of item is hidden: keys are an HMAC. Visible are the e-mail address, device names, times and sizes. |
-| A user tries to read someone else's data | Row level security in the database, tested with 103 checks |
+| A user tries to read someone else's data | Row level security in the database, tested with 184 checks |
 | A stranger looks for people | There is no search. A friendship needs a one-time code (10 characters, valid for 7 days, stored as a hash) and a yes from both sides. Tries are limited. |
 | Somebody writes code into a name or a report | Names cannot contain control characters, and the moderation page only ever shows text as text. A test tries this. |
+| A photo tells where somebody lives | The place, the time and the kind of phone are taken out before sending. Tests with a photo and a video that hold a place check this. |
+| Somebody guesses the address of a photo | Files are private, with a random name. The server checks who is asking each time; the address of a video works for one hour. |
+| Somebody floods friends with posts | Limits for each day, and the same text only twice |
 | Someone steals a backup file | Encrypted with a password of at least 10 characters (PBKDF2-HMAC-SHA256, 600,000 rounds). For automatic backups the phone keeps the key made from the password, not the password. |
 | Someone takes the session from the phone | Tokens and keys are in the iOS keychain or behind the Android Keystore |
 | Ciphertext is moved or swapped | Every ciphertext is bound to its own key, so it cannot be opened in another place |
@@ -24,8 +27,10 @@ Nobody can recover the data without the code or a device that is signed in. This
 
 ## Not covered
 
-- **Friends and challenges are not end-to-end encrypted.** Names, minutes and daily totals of who takes part are readable on the server. The app says so before somebody joins.
+- **Friends, posts and challenges are not end-to-end encrypted.** Names, minutes, daily totals, posts, photos and videos are readable on the server. The app says so before somebody joins.
 - The results in a challenge come from the phone. There are limits for each day and week and a mark for what was entered by hand, but somebody with a modified app can send invented numbers.
+- Somebody who may see a post can take a picture of the screen.
+- Photos and videos are not checked automatically. A moderator only sees them after a report.
 - The moderation page signs in with e-mail and password, without a second factor.
 - Someone with an unlocked phone sees everything, unless the app lock is on (*Settings, App lock*). It asks for a fingerprint, face or phone code at the start and after a minute away, and hides the app in the overview of open apps. The phone does the check; the app never sees the fingerprint. Widgets and notifications stay visible.
 - The database on the phone is not encrypted by the app. It relies on the encryption of iOS and Android, which needs a screen lock. The app data is left out of iCloud and Google backups.

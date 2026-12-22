@@ -6,7 +6,7 @@ This describes what the app does. It is the basis for a privacy statement, not a
 
 - The app works without an account. All data then stays on the phone.
 - No ads, no trackers, no analytics, no sale of data, no training of AI on personal data.
-- Synced data is encrypted on the phone. The server cannot read it. Friends and challenges are the exception, and nobody has to use them.
+- Synced data is encrypted on the phone. The server cannot read it. Friends, groups, posts and challenges are the exception, and nobody has to use them.
 
 ## What goes where
 
@@ -18,8 +18,11 @@ This describes what the app does. It is the basis for a privacy statement, not a
 | Name and address of the profile picture, when you sign in with Google, Microsoft or another company | No | Kept by the sign-in service. The app does not use them. That company sees that you use Cadans, and when you sign in. |
 | Automatic backups | Encrypted, in the folder you choose. If that folder belongs to a cloud service, that service gets the encrypted file. | No |
 | Friends and challenges: display name, under 18 or not, kind, minutes and day of recent activities, daily totals | Yes | Readable, only after joining. Friends see it, and the other people in a challenge see the totals. |
+| Posts, comments, reactions, photos, videos, and notes and proof in a challenge | The last posts | Readable. Friends see a post, or only the group or challenge it was made for. |
+| The reason for a break in a challenge | Yes | Readable. Only the person who may approve it sees it, which is the one who made the challenge. |
 | Reports, decisions and feedback | No | Readable for moderators |
 | Camera image while scanning or counting | Not stored | No |
+| Photos in your library | The app only gets the one you pick | No |
 | Food searches | On the phone only | No |
 | Apple Health and Health Connect | Read, never written | Encrypted, when sync is on |
 
@@ -33,9 +36,10 @@ The coach has its own permissions per subject: training, nutrition, sleep, recov
 
 - Off until somebody joins, and what friends see is a separate switch that starts off.
 - There is no search and no public profile. Friends are only made with a one-time code.
-- Never shared: weight, food, sleep, health values, exercises, routes, or the reason for an excused week.
-- Activities disappear for friends after 14 days.
-- Leaving or deleting the account removes the name, the friendships and the results. A report about somebody stays until a moderator closes it, without a link to the deleted account.
+- Never shared by itself: weight, food, sleep, health values, exercises and routes. A post can show a workout, record or milestone, and then the app says that friends see the numbers.
+- A photo or video is made again before it leaves the phone, without the place, the time and the kind of phone. What can be seen in it stays visible, of course.
+- Posts stay until somebody removes them. Activities disappear for friends after 14 days, and news after 60 days.
+- Leaving or deleting the account removes the name, the friendships, the results, the posts and the files. A report about somebody stays until a moderator closes it, without a link to the deleted account.
 
 ## Your rights in the app
 
@@ -50,11 +54,11 @@ The coach has its own permissions per subject: training, nutrition, sleep, recov
 
 - Under 13 the app cannot be used.
 - Under 18 there are no calorie or weight-loss targets, and the related questions are not asked.
-- With friends: people in a challenge who are not friends with somebody under 18 do not see their name. Challenges have lower limits, and races for the most are not possible with them. Reports about them come first.
+- With friends: people in a challenge who are not friends with somebody under 18 do not see their name. Challenges have lower limits, and races for the most are not possible with them. They cannot send photos or videos. Reports about them come first.
 - An account needs the age at which someone may agree alone: 13 in Belgium, 15 in France, 16 elsewhere.
 
 The age is what the user fills in; it is not verified.
 
 ## Before going live
 
-Decide how long closed reports and feedback are kept: nothing removes them automatically yet. The owner also has to: name the responsible person or company, pick the server region (an EU one), sign the data processing agreement with Supabase, publish a privacy statement, and assess the risks of processing health data (a DPIA).
+Decide how long closed reports and feedback are kept: nothing removes them automatically yet. A report about a post keeps a copy of the text. The owner also has to: name the responsible person or company, pick the server region (an EU one), sign the data processing agreement with Supabase, publish a privacy statement, and assess the risks of processing health data (a DPIA).

@@ -50,7 +50,7 @@ flowchart TD
 | `profiles` | Profile, targets, permissions, arrangement of the first screen |
 | `coach` | Insights, proposals, notes |
 | `reports` | Figures over a month, quarter or year, and the spreadsheet |
-| `social` | Friends, challenges, reports and feedback. Keeps the last known state for when there is no connection. |
+| `social` | Friends, groups, posts, news, challenges, reports and feedback. Keeps the last known state for when there is no connection. |
 | `reminders`, `trash`, `backup`, `account` | What their names say; `account` and `social` only exist when a server is configured |
 
 Calculations are pure functions without storage (`Recovery`, `Targets`, `Progression`, `PlanGenerator`, `Coach`, `Standings`), which makes them easy to test.
@@ -70,7 +70,7 @@ Kotlin reaches Swift through an Objective-C framework, `CadansCore`. `shared/src
 | Documents in one table | A table per type | Sync, trash, history, backup and export work for every type without extra code |
 | Last change wins, the loser is kept | Asking the user, or merging fields | Conflicts are rare for one person with a few devices, and nothing is lost |
 | End-to-end encryption | Readable data on the server | Health data. The price: no web version that reads data without the code, and no recovery without the code. |
-| Friends in separate, readable tables | Encrypting for each friend | Moderators have to be able to act, and people under 18 need protection. Kept small instead: names, minutes and totals. |
+| Friends in separate, readable tables | Encrypting for each friend | Moderators have to be able to act, and people under 18 need protection. Kept small instead: names, minutes and totals, and what somebody chooses to post. |
 | Bundled food database | Online search | Works offline, no rate limits, no one sees what you look up. The price: 107,590 products, updated with the app. |
 | Metric units only | Also pounds and miles | The first audience is Belgium and its neighbours |
 | No dependency injection framework | Koin, Hilt | One object with a handful of parts does not need one |

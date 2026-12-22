@@ -6,14 +6,14 @@ Order: first make what exists trustworthy on real phones, then add.
 
 1. **Trying it on real phones**: Health Connect and Apple Health with a watch, scanning, reminders, a long workout with the screen off.
 2. **Going live with accounts**: a Supabase project, own e-mail provider, privacy statement.
-3. **Sign in with Google and Microsoft**: built. Each needs the app registered with that company, and Apple a paid account.
+3. **Sign in with Google**: built. It needs the app registered with Google. Microsoft and others work the same way later; Apple needs a paid account.
 
 ## Later
 
 | Subject | What it needs |
 | --- | --- |
-| Fixed groups, and messages about news from friends | A server that can send push notifications, with an Apple Developer account and a Firebase project |
-| Proof for a challenge, such as data straight from a watch | Direct connections with the makers of watches |
+| News from friends at once | A server that can send push notifications, with an Apple Developer account and a Firebase project |
+| Proof for a challenge straight from a watch | Direct connections with the makers of watches |
 | Recognising exercises with the camera | First: tests of the counting with real people |
 | Direct connections with Garmin, Oura, WHOOP and Samsung | An application to each company, see `RESEARCH.md` |
 | Watch apps | Separate apps for Apple Watch and Wear OS |

@@ -45,7 +45,7 @@ Sources, mostly blogs and therefore provisional: [Shorebird](https://shorebird.d
 
 | Option | Free allowance | Notes |
 | --- | --- | --- |
-| **Supabase** (chosen) | 500 MB database, 5 GB traffic, 50,000 monthly users, 2 projects. A project pauses after a week without use. | Paid from $25 a month. Open source. [Prices](https://supabase.com/pricing), [billing](https://supabase.com/docs/guides/platform/billing-on-supabase) |
+| **Supabase** (chosen) | 500 MB database, [1 GB for files](https://supabase.com/pricing), 5 GB traffic, 50,000 monthly users, 2 projects. A project pauses after a week without use. | Paid from $25 a month. Open source. [Prices](https://supabase.com/pricing), [billing](https://supabase.com/docs/guides/platform/billing-on-supabase) |
 | Firebase | Free Spark plan | No SQL, closed source |
 | PocketBase | Free software | You run the server yourself |
 | Appwrite | Free plan or your own server | Smaller ecosystem than Postgres |

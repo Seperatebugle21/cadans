@@ -2,7 +2,7 @@
 
 Last updated on 22 December 2026, version 0.1.0.
 
-**Phase:** a first version of both apps. Everything below under *Works* is built, connected to storage and covered by automatic tests. **Nobody has used it on a real phone yet**, and that is the most important next step.
+**Phase:** a first version of both apps. Everything below under *Works* is built, connected to storage and covered by automatic tests. The owner has the iPhone app on a phone; the Android app has not been on a real one yet. Using both for a week is the most important next step.
 
 ## Works
 
@@ -22,7 +22,9 @@ Last updated on 22 December 2026, version 0.1.0.
 | Counting repetitions with the camera | Tested with simulated movement and a real photo | Tested with simulated movement. Finding a body in a photo does not run in the simulator, so **that part is untested** |
 | Encrypted backup, automatic backup, export, erase | Tested | Tested |
 | Account, encrypted sync, devices | Tested against a local server, **off in the builds** | Same core, **off in the builds** |
-| Friends, challenges, blocking, reporting, feedback | Tested against a local server, **off in the builds** | Same core, **off in the builds** |
+| Friends, groups, posts with photos and videos, comments, news | Tested against a local server, **off in the builds** | Same core, **off in the builds** |
+| Challenges by the day, week or month, with proof, confirmation, breaks, teams and rounds | Tested against a local server, **off in the builds** | Same core, **off in the builds** |
+| Blocking, reporting, objections, moderation, feedback | Tested against a local server, **off in the builds** | Same core, **off in the builds** |
 | Dutch, English, French, German; light, dark, large text, tablet | Tested | Tested |
 
 Accounts, sync and friends need a server. The code for it is ready, but the owner has to create a free Supabase project first: [DEPLOYMENT](docs/DEPLOYMENT.md). Until then the apps hide those screens.
@@ -37,9 +39,8 @@ These were in the original plan and are missing. The apps show no buttons for th
 - Choosing and downloading models
 
 **Friends**
-- Posts, photos, videos, comments, and groups apart from challenges
-- Proof with a photo or video, confirmation by a friend, teams, and challenges that repeat
-- Push notifications for news from friends
+- Push notifications. The app looks for news in the background instead, about once an hour at most.
+- Challenges with people outside your friends and groups. That is a choice, for safety.
 
 **Accounts and devices**
 - Sign in with the sheet of the phone itself. Google, Microsoft and others open the browser.
@@ -60,7 +61,7 @@ None that a test reproduces. [KNOWN_LIMITATIONS](docs/KNOWN_LIMITATIONS.md) list
 1. Install the Android app on a phone and use it for a week: a workout, food, a night of sleep, reminders.
 2. Check the trademarks for the name ([BRAND](docs/BRAND.md)), and choose a licence for the code.
 3. Create the Supabase project and turn on accounts.
-4. An Apple Developer account, if the iPhone app has to go on real phones with widgets and Apple Health.
+4. An Apple Developer account, if the iPhone app has to go in the App Store or needs push notifications.
 
 ## Decisions
 

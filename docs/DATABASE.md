@@ -41,9 +41,9 @@ Read-only, built by `tools/build_catalog.py` and shipped in the app. Open Food F
 
 Users can only read their own rows, and writing items goes through `push_items`.
 
-### Friends and challenges (`backend/migrations/0002_social.sql`)
+### Friends, groups and challenges (`0002_social.sql` and `0003_together.sql`)
 
-This data is **not** end-to-end encrypted, because other people see it and moderators have to be able to act. It is therefore kept small: names, minutes and totals for each day, never weights, food, sleep or health values.
+This data is **not** end-to-end encrypted, because other people see it and moderators have to be able to act. What the app sends by itself is kept small: names, minutes and totals for each day, never food, sleep or health values. Posts, photos and videos hold what somebody chose to share.
 
 | Table in `app` | Content |
 | --- | --- |
@@ -51,9 +51,15 @@ This data is **not** end-to-end encrypted, because other people see it and moder
 | `invite` | One-time friend codes, only as a hash |
 | `link`, `block`, `mute` | Who is friends with, blocks or hides whom |
 | `moment`, `cheer` | Kind, minutes and day of recent activities, and who said "Well done" |
-| `challenge`, `participant`, `score` | What counts, who takes part, totals for each day, and excused weeks without a reason |
+| `circle`, `circle_member` | Groups, who is in them or invited, and who organises them |
+| `post`, `reaction`, `comment` | Posts for friends, a group or a challenge, with an optional card, photo or video |
+| `notice` | News for one person: an invitation, a reaction, a comment, proof to look at. Gone after 60 days. |
+| `challenge`, `participant`, `score` | The rules, who takes part and in which team, totals for each day, and proof |
+| `vote`, `break` | Who confirmed or refused a day, and breaks with their reason |
 | `report`, `decision` | Reports, what a moderator decided and why, and the objection |
 | `tally`, `moderator`, `feedback` | Daily limits, who may moderate, messages to the owner |
+
+Photos and videos are files in the private bucket `media`, named `person/random.jpg`. Somebody can only open one when they may see the post or proof it belongs to. Only the storage service can delete files, so the app removes what nothing uses any more: when a post goes, once a day, and before an account is deleted.
 
 Nobody can read these tables directly. Everything goes through functions that check who is asking (`API.md`).
 

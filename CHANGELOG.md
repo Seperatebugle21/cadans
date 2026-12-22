@@ -33,12 +33,17 @@ The first version, for Android 8 and newer and iOS 17 and newer.
 
 ### Friends
 
-- Friends through a one-time code, challenges, blocking, reporting, objections and a page for moderators
+- Friends through a one-time code, groups, and posts with photos, videos, reactions and comments
+- Challenges by the day, week or month, alone or with others, with rest days, breaks, proof, confirmation, teams and rounds
+- News from friends, also as a notification
+- Hiding, blocking, reporting, objections and a page for moderators
+- Signing in with an e-mail address, or with Google
 - Only in builds that are connected to a server
 
 ### Everywhere
 
 - Milestones: a body weight, a lift or a distance to reach, with a day if you like
+- A design with a colour of its own for every part of the app, cards, and movement that can be turned off in the settings of the phone
 - A first screen that arranges itself, widgets, reminders and an app lock
 - Encrypted backups, also automatic, encrypted sync between devices, a trash and an export
 - Dutch, English, French and German, light and dark, phone and tablet

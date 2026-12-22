@@ -42,14 +42,31 @@ The strokes show how long you moved each day of this week.
 
 *Health, Report* sums up a month, quarter, year or everything, next to the period before. A month that is still running is compared with the same days of the previous one. Share it as text, or save it as a spreadsheet with one row for each day.
 
+## Your account
+
+Only when accounts are turned on. *Settings, Account and sync* lets you sign up with an e-mail address, or with Google when the owner has set that up. Write down the recovery code: it opens your data on a new phone, also when you signed in with Google.
+
 ## Friends and challenges
 
-Only when accounts are turned on. *Settings, Friends* explains what others will see before you join.
+Only with an account. *Settings, Friends* explains what others will see before you join.
 
 - **Adding a friend**: make a code and send it to somebody you know. It works once, for seven days, and you still have to accept. Nobody can look you up.
 - **What friends see**: your name and nothing else, until you turn on sharing. Then also the kind, the day and the minutes of your recent activities.
-- **Challenges**: everybody their own goal each week, one goal together, or who does the most. Ill or on holiday? Excuse the week. Your row of weeks stays, and nobody sees why.
-- **Something wrong?** Tap a name to hide, remove, block or report somebody. They do not learn who reported them.
+- **Posts**: write something, add a photo or a video of at most 30 seconds, or show a workout, a record or a milestone. Choose whether all friends see it or one group. Friends can react and comment.
+- **Groups**: for a team, a family or colleagues. An organiser can invite and remove people and choose more organisers.
+- **News**: the bell shows who asked, reacted, commented or sent proof. *Friends, Settings* turns on a notification for it. Your phone decides when the app may look, so it can come later.
+- **Something wrong?** Tap a name to hide, remove, block or report somebody, or use the dots next to a post or comment. They do not learn who reported them.
+
+### Challenges
+
+Pick a ready-made one, such as 100 push-ups a day, or make your own. You can also do one alone.
+
+- **What counts**: workouts, minutes, steps, repetitions of an exercise, or anything you tick off.
+- **How**: everybody their own goal, one goal together, or who does the most, each day, week or month. Teams are possible in the last one.
+- **Rules** under *More*: rest days, how many days somebody may miss, breaks, proof with a photo or video, and how many others have to confirm.
+- **Entering**: type the number, tap +5, +10 or +25, or let the camera count. You can still fill in an earlier day, until three days after the end.
+- **Ill or on holiday?** Take a break. Your row stays. Only the person who approves it sees the reason.
+- **It can repeat.** Each round starts at zero and the earlier ones stay to look at.
 
 ## Coach
 

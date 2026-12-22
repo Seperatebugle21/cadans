@@ -1,17 +1,17 @@
 # Testing
 
-Every push runs everything below on GitHub. The current result is in `PROJECT_STATUS.md` and under *Actions*.
+Every push runs everything below on GitHub. With `[iphone]` or `[android]` in the message of a commit the tests of the other app are left out, and `[pictures]` also puts small pictures of the screens in the log. The current result is in `PROJECT_STATUS.md` and under *Actions*.
 
 | What | Command | Covers |
 | --- | --- | --- |
 | Core rules | `./gradlew :shared:jvmTest` | Calculations, texts in four languages, storage, sync, food database |
 | The same on iOS | `./gradlew :shared:iosSimulatorArm64Test` (Mac) | Rules that do not need files |
-| Database access | `backend/local.sh up && backend/local.sh test` | 103 checks, including attempts to reach another person's data, guess friend codes and go over limits |
+| Database access | `backend/local.sh up && backend/local.sh test` | 184 checks, including attempts to reach another person's data, guess friend codes and go over limits |
 | Moderation page | `node backend/tests/admin.cjs` | A report, a suspension, an objection and feedback in a real browser, and code in a name that must not run |
-| Core against a real server | `CADANS_TEST_SERVER=http://localhost:54321 ./gradlew :shared:jvmTest` | Account, codes by e-mail, sync between two devices, conflicts, full storage, speed, friends, challenges, blocking |
+| Core against a real server | `CADANS_TEST_SERVER=http://localhost:54321 ./gradlew :shared:jvmTest` | Account, codes by e-mail, sync between two devices, conflicts, full storage, speed, friends, groups, posts with files, challenges, blocking |
 | Android | `./gradlew :androidApp:testDebugUnitTest :androidApp:lintDebug` | Screens and whole flows, run with Robolectric |
 | iOS | `xcodebuild test`, see `ci.yml` | Core inside the app, storage, reminders, and flows in a simulator |
-| Android on an emulator | `python3 tools/try_android.py app.apk pictures/` | The released app on Android 8 and 17: introduction, a workout that is interrupted, notifications, camera, food and the app lock |
+| Android on an emulator | `python3 tools/try_android.py app.apk pictures/` | The released app on Android 8 and 17: introduction, a workout that is interrupted, notifications, camera, food and the app lock. Before that `:androidApp:connectedDebugAndroidTest`: a photo and a video lose their place, and a body is found in a photo. |
 | Code style | `./gradlew ktlint` | |
 | Security | `python3 tools/check_dependencies.py` | Known leaks in shipped libraries |
 
@@ -34,7 +34,7 @@ Sample data only exists in test code and debug builds. Release builds do not con
 
 ## Not tested
 
-- Real phones. The apps have only run in simulators, an emulator and Robolectric.
+- Real phones. The owner has the iPhone app on a phone, but no test runs there.
 - Health data from a real watch, scanning and counting with a real camera, and reminders over several days.
 - Load on a hosted Supabase project. The numbers above come from a small local server.
 - TalkBack and VoiceOver by a person who uses them.

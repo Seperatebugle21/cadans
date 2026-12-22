@@ -29,7 +29,7 @@ Every request carries the public project key (`apikey`). All data requests also 
 
 Tables that can be read directly: `key_envelope`, `item` and `device`, each limited to the user's own rows. A device can also be removed.
 
-## Friends, challenges and feedback
+## Friends, groups, challenges and feedback
 
 `shared/src/commonMain/kotlin/app/cadans/app/SocialBook.kt` is the only code that calls these.
 
@@ -41,7 +41,16 @@ Tables that can be read directly: `key_envelope`, `item` and `device`, each limi
 | `friend_attempt` | Counts a try with a code, so that guessing codes has a limit |
 | `person_block`, `person_mute`, `person_report` | Blocking, hiding and reporting somebody |
 | `share_moments`, `cheer` | Recent activities for friends, and "Well done" |
-| `challenge_create`, `challenge_answer`, `challenge_scores`, `challenge_excuse` | Challenges |
+| `group_create`, `group_invite`, `group_answer`, `group_rename`, `group_person` | Groups, and who organises or leaves them |
+| `social_feed`, `post_open` | Twenty posts at a time, and one post with its comments |
+| `post_create`, `post_delete`, `post_react`, `comment_add`, `comment_delete` | Posts, reactions and comments |
+| `content_report` | Reporting a post or comment. A copy of the text goes along, because it can be removed after that. |
+| `notices_seen` | Marks news as read |
+| `challenge_create`, `challenge_invite`, `challenge_answer`, `challenge_remove`, `challenge_stop` | Making a challenge, inviting, joining or leaving, and ending one that repeats |
+| `challenge_scores`, `challenge_entry`, `challenge_vote` | Totals that the app measured, what somebody entered with proof, and confirming it |
+| `challenge_break`, `break_answer`, `break_cancel` | Breaks |
+| `challenge_open` | One challenge with every day of everybody |
+| `media_left` | Files of the caller that nothing uses any more |
 | `decision_seen`, `decision_appeal` | What somebody can do with a decision about them |
 | `send_feedback` | A message to the owner |
 | `moderation_state`, `moderate`, `answer_appeal`, `close_feedback` | Only for people in `app.moderator`. `admin/index.html` uses them. |
@@ -53,6 +62,10 @@ Tables that can be read directly: `key_envelope`, `item` and `device`, each limi
 | `CDN04` | The friend code is wrong or used |
 | `CDN05` | The daily limit was reached |
 | `CDN06` | The person does not take part |
+| `CDN07` | The files have to be removed before the account |
+| `CDN08` | Not for somebody under 18, such as sending a photo |
+
+Photos and videos go through `/storage/v1`, bucket `media`: `POST object/media/…` to send, `GET object/authenticated/media/…` to open, and `POST object/sign/media/…` for the address of a video.
 
 ## Limits
 
@@ -61,5 +74,9 @@ Tables that can be read directly: `key_envelope`, `item` and `device`, each limi
 | One item | 256 KB |
 | One account | 20 MB (error `CDN01`) |
 | Devices | The 20 most recently used |
+| One day | 30 posts, 200 comments, 5 groups, 10 challenges, 20 breaks, 10 reports, 30 files, and the same text at most twice |
+| Text | 1000 characters in a post, 500 in a comment |
+| Files | JPEG or MP4 up to 25 MB, 500 for each person |
+| One challenge | 50 people, 4 teams |
 
 Sending the same version twice does nothing, so a request can always be repeated after a lost connection.
