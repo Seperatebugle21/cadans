@@ -40,11 +40,11 @@ final class CoreTests: XCTestCase {
             for index in 0..<120 {
                 group.addTask {
                     switch index % 6 {
-                    case 0: !core.talk.ask(topic: .eat).lines.isEmpty
-                    case 1: !core.talk.analysis().isEmpty
-                    case 2: !core.talk.suggestions().isEmpty && core.talk.day() != nil
-                    case 3: !core.talk.ask(typed: "Can I still have a banana?").lines.isEmpty
-                    case 4: !core.homeCards(workoutActive: false, coachHasNews: false).isEmpty
+                    case 0: return !core.talk.ask(topic: .eat).lines.isEmpty
+                    case 1: return !core.talk.analysis().isEmpty
+                    case 2: return !core.talk.suggestions().isEmpty && core.talk.day() != nil
+                    case 3: return !core.talk.ask(typed: "Can I still have a banana?").lines.isEmpty
+                    case 4: return !core.homeCards(workoutActive: false, coachHasNews: false).isEmpty
                     default:
                         core.nutrition.addWater(millilitres: 250, day: core.today)
                         return true
