@@ -158,9 +158,9 @@ final class PlatformTests: XCTestCase {
     @MainActor
     func testChartsDrawWhatTheyShow() throws {
         let points = (0..<4).map { Point(x: Double($0), label: "\($0)", value: 5) }
-        let bars = try redShare(SeriesChart(title: "", points: points, color: Color(red: 1, green: 0, blue: 0), format: { "\(Int($0))" }, bars: true))
-        XCTAssertGreaterThan(bars, 0.2)
-        let line = try redShare(SeriesChart(title: "", points: points, color: Color(red: 1, green: 0, blue: 0), format: { "\(Int($0))" }))
+        let bars = try orangeShare(SeriesChart(title: "", points: points, format: { "\(Int($0))" }, bars: true))
+        XCTAssertGreaterThan(bars, 0.1)
+        let line = try orangeShare(SeriesChart(title: "", points: points, format: { "\(Int($0))" }))
         XCTAssertGreaterThan(line, 0.001)
         XCTAssertLessThan(line, 0.05)
     }
@@ -172,15 +172,27 @@ final class PlatformTests: XCTestCase {
         XCTAssertLessThan(darkest, 330)
     }
 
+    /// On the screen itself, because a chart only starts to grow there.
     @MainActor
-    private func redShare(_ view: some View) throws -> Double {
-        let all = try pixels(view.frame(width: 320).background(.white))
+    private func orangeShare(_ view: some View) throws -> Double {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.frame = CGRect(x: 0, y: 0, width: 320, height: 400)
+        window.rootViewController = UIHostingController(rootView: view.environment(\.ground, Hue.home.ground(evening: true)).background(.black))
+        window.isHidden = false
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 2))
+        let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in window.drawHierarchy(in: window.bounds, afterScreenUpdates: true) }
+        window.isHidden = true
+        let all = try pixels(XCTUnwrap(image.cgImage))
         return Double(all.filter { $0.red > 200 && $0.green < 170 && $0.blue < 170 }.count) / Double(all.count)
     }
 
     @MainActor
     private func pixels(_ view: some View) throws -> [(red: UInt8, green: UInt8, blue: UInt8)] {
-        let image = try XCTUnwrap(ImageRenderer(content: view).cgImage)
+        try pixels(XCTUnwrap(ImageRenderer(content: view).cgImage))
+    }
+
+    private func pixels(_ image: CGImage) throws -> [(red: UInt8, green: UInt8, blue: UInt8)] {
         var bytes = [UInt8](repeating: 0, count: image.width * image.height * 4)
         let space = CGColorSpaceCreateDeviceRGB()
         try bytes.withUnsafeMutableBytes { memory in

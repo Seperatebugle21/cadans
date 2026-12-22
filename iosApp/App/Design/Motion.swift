@@ -141,7 +141,10 @@ final class Curtain {
     func draw(from: CGRect, corner: CGFloat? = nil, _ color: Color, swap: @escaping () -> Void) {
         guard !UIAccessibility.isReduceMotionEnabled, from.width > 0 else { return swap() }
         // Somebody who taps again while the colour still spreads, gets what was tapped last.
-        guard cloth == nil else { return self.swap == nil ? swap() : self.swap = swap }
+        guard cloth == nil else {
+            if self.swap == nil { swap() } else { self.swap = swap }
+            return
+        }
         self.swap = swap
         cloth = Cloth(from: from, corner: corner ?? min(from.width, from.height) / 2, color: color)
     }

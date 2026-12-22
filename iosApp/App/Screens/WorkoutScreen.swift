@@ -529,11 +529,8 @@ private struct Cell: View {
             let clean = String(new.filter { $0.isNumber || (decimals && ($0 == "," || $0 == ".")) }.prefix(6))
             if clean != new { text = clean } else if number(clean) != number(value) { onChange(clean) }
         }
-        .onChange(of: focused) { _, now in
-            guard now else { return }
-            onTyping()
-            DispatchQueue.main.async { UIApplication.shared.sendAction(#selector(UIResponder.selectAll(_:)), to: nil, from: nil, for: nil) }
-        }
+        .replacesAll(focused)
+        .onChange(of: focused) { _, now in if now { onTyping() } }
     }
 
     private func number(_ text: String) -> Double? { Double(text.replacingOccurrences(of: ",", with: ".")) }

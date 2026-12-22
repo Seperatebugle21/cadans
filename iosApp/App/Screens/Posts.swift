@@ -41,9 +41,9 @@ struct Initial: View {
         let ground = Self.hues[name.utf16.reduce(0) { $0 + Int($1) } % Self.hues.count].ground(evening: evening)
         Text(name.prefix(1).uppercased()).look(size < 40 ? .label : .title)
             .dynamicTypeSize(...DynamicTypeSize.large)
-            .foregroundStyle(ground.ink)
+            .foregroundStyle(evening ? ground.onPop : ground.ink)
             .frame(width: size, height: size)
-            .background(ground.field, in: Circle())
+            .background(evening ? ground.pop : ground.field, in: Circle())
             .accessibilityHidden(true)
     }
 }

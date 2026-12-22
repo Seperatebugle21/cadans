@@ -12,7 +12,7 @@ private func arc(_ middle: CGPoint, _ radius: CGFloat, from: CGFloat, by: CGFloa
     Path { $0.addArc(center: middle, radius: radius, startAngle: .degrees(Double(from)), endAngle: .degrees(Double(from + by)), clockwise: false) }
 }
 
-private func bar(_ rect: CGRect, _ corner: CGFloat) -> Path { Path(roundedRect: rect, cornerRadius: min(corner, min(rect.width, rect.height) / 2)) }
+private func block(_ rect: CGRect, _ corner: CGFloat) -> Path { Path(roundedRect: rect, cornerRadius: min(corner, min(rect.width, rect.height) / 2)) }
 
 /// A bar with these plates on each side, slid on one after the other.
 struct Barbell: View {
@@ -26,13 +26,13 @@ struct Barbell: View {
         Alive { context, size, grown, _, _ in
             let middle = size.height / 2
             let thick = size.width * 0.07
-            context.fill(bar(CGRect(x: 0, y: middle - size.height * 0.03, width: size.width, height: size.height * 0.06), 99), with: .color(ink))
+            context.fill(block(CGRect(x: 0, y: middle - size.height * 0.03, width: size.width, height: size.height * 0.06), 99), with: .color(ink))
             for (index, kg) in plates.prefix(5).enumerated() {
                 let tall = size.height * (Self.sizes[kg] ?? 0.5)
                 for side in [-1, 1] as [CGFloat] {
                     let rest = size.width / 2 + side * (size.width * 0.23 + CGFloat(index) * thick * 1.18)
                     let x = rest + side * (1 - grown) * size.width * (0.2 + CGFloat(index) * 0.08)
-                    context.fill(bar(CGRect(x: x - thick / 2, y: middle - tall / 2, width: thick, height: tall), thick / 2), with: .color(ink))
+                    context.fill(block(CGRect(x: x - thick / 2, y: middle - tall / 2, width: thick, height: tall), thick / 2), with: .color(ink))
                 }
             }
         }
@@ -168,7 +168,7 @@ struct Bars: View {
             let step = size.width / CGFloat(values.count)
             for (index, value) in values.enumerated() {
                 let tall = max(size.height * CGFloat(value / top) * min(grown, 1), step * 0.3)
-                context.fill(bar(CGRect(x: CGFloat(index) * step + step * 0.13, y: size.height - tall, width: step * 0.74, height: tall), 99), with: .color(index == values.count - 1 ? pop : mark))
+                context.fill(block(CGRect(x: CGFloat(index) * step + step * 0.13, y: size.height - tall, width: step * 0.74, height: tall), 99), with: .color(index == values.count - 1 ? pop : mark))
             }
         }
         .aspectRatio(1.3, contentMode: .fit)
@@ -342,7 +342,7 @@ struct WeekRhythm: View {
                 VStack(spacing: 8) {
                     Alive(share: share, order: index) { context, size, grown, share, _ in
                         let tall = max(size.height * share * min(grown, 1.08), 6)
-                        context.fill(bar(CGRect(x: 0, y: size.height - tall, width: size.width, height: tall), 99), with: .color(color))
+                        context.fill(block(CGRect(x: 0, y: size.height - tall, width: size.width, height: tall), 99), with: .color(color))
                     }
                     .frame(height: height)
                     Text(letters[index]).look(.label).foregroundStyle(now ? ground.ink : ground.quiet)

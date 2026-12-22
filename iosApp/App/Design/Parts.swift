@@ -598,6 +598,7 @@ struct NumberField: View {
     var unit: String?
     var whole = false
     var problem: String?
+    @FocusState private var focused: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -607,6 +608,8 @@ struct NumberField: View {
                 TextField(label, text: $text, prompt: Text(verbatim: "–").foregroundStyle(ground.quiet))
                     .accessibilityLabel(label)
                     .keyboardType(whole ? .numberPad : .decimalPad)
+                    .focused($focused)
+                    .replacesAll(focused)
                     .multilineTextAlignment(.trailing)
                     .look(.name)
                     .monospacedDigit()
@@ -620,6 +623,16 @@ struct NumberField: View {
             if let problem { Text(problem).look(.tiny).foregroundStyle(ground.error) }
         }
         .foregroundStyle(ground.ink)
+    }
+}
+
+extension View {
+    /// Selects what is in the field as soon as somebody taps it, so that typing replaces it.
+    func replacesAll(_ focused: Bool) -> some View {
+        onChange(of: focused) { _, now in
+            guard now else { return }
+            DispatchQueue.main.async { UIApplication.shared.sendAction(#selector(UIResponder.selectAll(_:)), to: nil, from: nil, for: nil) }
+        }
     }
 }
 
