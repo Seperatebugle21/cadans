@@ -3,7 +3,8 @@
 ## Both apps
 
 - **Hardly used on a real phone.** The owner has the iPhone app on a phone; the Android app was never on one. Almost everything was only tested in simulators and automated tests.
-- **Accounts, sync, friends and challenges are switched off** in the builds from GitHub until there is a Supabase project (`DEPLOYMENT.md`). They were tested against a local server.
+- **Accounts, sync, friends and challenges were only tested against a local server.** The builds use a real one since 22 December 2026, but nobody has made an account on it yet.
+- Somebody who signs up needs a code from an e-mail. Supabase itself only writes to members of the project's team, so other people need a mail service first (`DEPLOYMENT.md`), or have to sign in with Google.
 - **Metric units only.**
 - Signing in with Google, Microsoft and others opens the browser instead of the sheet of the phone itself, and needs the app registered with each company. It is tested against a stand-in for GitHub, not yet with a real Google or Microsoft account.
 - The food database is a snapshot from 21 December 2026 and is updated together with the app.

@@ -21,13 +21,13 @@ Last updated on 22 December 2026, version 0.1.0.
 | Reminders, widgets, app lock | Tested | Tested |
 | Counting repetitions with the camera | Tested with simulated movement and a real photo | Tested with simulated movement. Finding a body in a photo does not run in the simulator, so **that part is untested** |
 | Encrypted backup, automatic backup, export, erase | Tested | Tested |
-| Account, encrypted sync, devices | Tested against a local server, **off in the builds** | Same core, **off in the builds** |
-| Friends, groups, posts with photos and videos, comments, news | Tested against a local server, **off in the builds** | Same core, **off in the builds** |
-| Challenges by the day, week or month, with proof, confirmation, breaks, teams and rounds | Tested against a local server, **off in the builds** | Same core, **off in the builds** |
-| Blocking, reporting, objections, moderation, feedback | Tested against a local server, **off in the builds** | Same core, **off in the builds** |
+| Account, encrypted sync, devices | Tested against a local server, not yet with people on the real one | Same core and own screens, not yet with people on the real one |
+| Friends, groups, posts with photos and videos, comments, news | Tested against a local server, not yet with people on the real one | Same core and own screens, not yet with people on the real one |
+| Challenges by the day, week or month, with proof, confirmation, breaks, teams and rounds | Tested against a local server, not yet with people on the real one | Same core and own screens, not yet with people on the real one |
+| Blocking, reporting, objections, moderation, feedback | Tested against a local server, not yet with people on the real one | Same core and own screens, not yet with people on the real one |
 | Dutch, English, French, German; light, dark, large text, tablet | Tested | Tested |
 
-Accounts, sync and friends need a server. The code for it is ready, but the owner has to create a free Supabase project first: [DEPLOYMENT](docs/DEPLOYMENT.md). Until then the apps hide those screens.
+Accounts, sync and friends need a server. The owner made a Supabase project on 22 December 2026, and the builds use it since then. Every build checks from outside that the database is complete, closed to strangers and that signing in is on. **Nobody has made an account on it yet**, so that is the first thing to try. Without the address of a server the apps hide these screens: [DEPLOYMENT](docs/DEPLOYMENT.md).
 
 ## Not built
 
@@ -60,7 +60,7 @@ None that a test reproduces. [KNOWN_LIMITATIONS](docs/KNOWN_LIMITATIONS.md) list
 
 1. Install the Android app on a phone and use it for a week: a workout, food, a night of sleep, reminders.
 2. Check the trademarks for the name ([BRAND](docs/BRAND.md)), and choose a licence for the code.
-3. Create the Supabase project and turn on accounts.
+3. Make a first account on the real server, on two phones, and connect a mail service so that everybody gets the code.
 4. An Apple Developer account, if the iPhone app has to go in the App Store or needs push notifications.
 
 ## Decisions
