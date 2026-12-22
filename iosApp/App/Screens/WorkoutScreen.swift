@@ -136,6 +136,7 @@ private struct RunningWorkout: View {
             .scrollIndicators(.hidden)
             NowPanel(workout: workout, here: here, known: here.flatMap { known[workout.exercises[$0].exerciseId] }, onSet: { if let here { check(here, $0) } }, onNext: { show($0) }, onFinish: onFinish)
         }
+        .environment(\.ground, ground.dark ? ground : ground.onSheet)
         .background {
             // The screen fills up with every set that is done.
             ZStack {
