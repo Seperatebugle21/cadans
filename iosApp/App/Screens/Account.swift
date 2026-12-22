@@ -1,0 +1,227 @@
+import CadansCore
+import SwiftUI
+import UniformTypeIdentifiers
+
+struct AccountScreen: View {
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        Form { AccountContent() }
+            .scrollDismissesKeyboard(.interactively)
+            .navigationTitle(app.t[.account])
+            .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// Sign-up, sign-in and the signed-in state. Each step says what is still needed.
+struct AccountContent: View {
+    @Environment(AppModel.self) private var app
+    var signInOnly = false
+
+    var body: some View {
+        if let account = app.core.account { AccountSteps(account: account, signInOnly: signInOnly) } else {
+            EmptyNote(title: app.t[.noCloudTitle], text: app.t[.noCloudBody])
+        }
+    }
+}
+
+private struct AccountSteps: View {
+    @Environment(AppModel.self) private var app
+    let account: AccountBook
+    let signInOnly: Bool
+    @State private var step: AccountStep?
+    @State private var busy = false
+    @State private var problem: String?
+    @State private var email = ""
+    @State private var password = ""
+    @State private var code = ""
+    @State private var sent = false
+
+    var body: some View {
+        let t = app.t
+        Group {
+            if let problem { Text(problem).foregroundStyle(Palette.danger) }
+            content
+        }
+        .disabled(busy)
+        .task {
+            email = account.email ?? email
+            if account.signedIn { await run { try await account.proceed() } }
+        }
+        .overlay { if busy { ProgressView().accessibilityLabel(t[.loading]) } }
+    }
+
+    private func start(_ action: @escaping () async throws -> AccountStep?) { Task { await run(action) } }
+
+    private func run(_ action: () async throws -> AccountStep?) async {
+        busy = true
+        problem = nil
+        defer { busy = false }
+        do { step = try await action() } catch {
+            switch error.fromKotlin {
+            case let cloud as CloudException: problem = app.t.name(value: cloud.problem)
+            case is WrongSecretException: problem = app.t[.wrongCode]
+            default: problem = app.t.name(value: CloudProblem.server)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        let t = app.t
+        switch step {
+        case let save as AccountStepSaveRecoveryCode:
+            explain(.recoveryCodeTitle, .recoveryCodeBody)
+            RecoveryCode(code: save.code)
+            Button(t[.savedMyCode]) {
+                start {
+                    try await account.sync()
+                    return AccountStepReady.shared
+                }
+            }
+        case is AccountStepEnterRecoveryCode:
+            explain(.enterCodeTitle, .enterCodeBody)
+            TextField(t[.enterCodeTitle], text: $code).textInputAutocapitalization(.characters).autocorrectionDisabled().monospaced()
+            Button(t[.continue_]) { start { try await account.unlock(recoveryCode: code) } }.disabled(code.trimmed.isEmpty)
+        case is AccountStepOtherAccountsData:
+            explain(.otherAccountTitle, .otherAccountBody)
+            Button(t[.eraseAndContinue], role: .destructive) { start { try await account.replaceOtherAccountsData() } }
+            Button(t[.cancel]) {
+                start {
+                    try await account.signOut(everywhere: false)
+                    return nil
+                }
+            }
+        case is AccountStepConfirmEmail:
+            Section {
+                Text(t[.confirmEmailTitle]).font(.headline)
+                Text(t.with(key: .confirmEmailBody, first: email))
+            }
+            Button(t[.signIn]) { step = nil }
+        default:
+            if account.signedIn { SignedIn(account: account, start: start) } else { signIn }
+        }
+    }
+
+    private func explain(_ title: T, _ text: T) -> some View {
+        Section {
+            Text(app.t[title]).font(.headline)
+            Text(app.t[text])
+        }
+    }
+
+    @ViewBuilder
+    private var signIn: some View {
+        let t = app.t
+        let filled = email.contains("@") && !password.isEmpty
+        if !signInOnly && !account.oldEnough(countryCode: Locale.current.region?.identifier) { Text(t[.tooYoungForAccount]) } else {
+            Section {
+                TextField(t[.email], text: $email).textContentType(.username).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled()
+                PasswordField(label: t[.password], text: $password)
+            } header: { Text(t[.accountBody]).textCase(nil).padding(.bottom, 8) }
+            Section {
+                Button(t[.signIn]) { start { try await account.signIn(email: email.trimmed, password: password) } }.disabled(!filled)
+                if !signInOnly { Button(t[.signUp]) { start { try await account.signUp(email: email.trimmed, password: password) } }.disabled(!filled) }
+            }
+            Section {
+                Button(t[.forgotPassword]) {
+                    start {
+                        try await account.requestPasswordReset(email: email.trimmed)
+                        sent = true
+                        return nil
+                    }
+                }
+                .disabled(!email.contains("@"))
+                if sent { Quiet(t[.resetSent]) }
+            }
+        }
+    }
+}
+
+private struct RecoveryCode: View {
+    @Environment(AppModel.self) private var app
+    let code: String
+    @State private var copied = false
+
+    var body: some View {
+        Text(code).font(.title3.monospaced()).textSelection(.enabled)
+        Button(app.t[copied ? .copied : .theCopyCode]) {
+            // Stays on this device, and leaves the clipboard after ten minutes.
+            UIPasteboard.general.setItems([[UTType.plainText.identifier: code]], options: [.localOnly: true, .expirationDate: Date(timeIntervalSinceNow: 600)])
+            copied = true
+        }
+    }
+}
+
+private struct SignedIn: View {
+    @Environment(AppModel.self) private var app
+    let account: AccountBook
+    let start: (@escaping () async throws -> AccountStep?) -> Void
+    @State private var devices: [CloudDevice] = []
+    @State private var showCode = false
+    @State private var leaving = false
+    @State private var everywhere = false
+    @State private var deleting = false
+
+    var body: some View {
+        let t = app.t
+        Section {
+            LabeledContent {
+                Text(status).multilineTextAlignment(.trailing)
+            } label: { Text(account.email ?? "") }
+            Button(t[.syncNow]) {
+                start {
+                    try await account.sync()
+                    return AccountStepReady.shared
+                }
+            }
+            .disabled(app.syncState is SyncStateRunning)
+            Button(t[.showRecoveryCode]) { showCode.toggle() }
+            if showCode, let code = account.recoveryCode { RecoveryCode(code: code) }
+        }
+        Section(t[.devices]) {
+            ForEach(devices, id: \.id) { device in
+                LabeledContent {
+                    if device.id == account.thisDeviceId { Text(t[.thisDevice]) }
+                } label: {
+                    Text(device.name)
+                    if let seen = device.lastSeenDay(core: app.core) { Text(t.with(key: .lastSeen, first: t.relative(day: seen))) }
+                }
+            }
+        }
+        .task { if let list = try? await account.devices() { devices = list } }
+        Section {
+            Button(t[.signOut]) { leave(false) }
+            Button(t[.signOutEverywhere]) { leave(true) }
+        }
+        .confirm(t[everywhere ? .signOutEverywhere : .signOut], t[.signOutNote], action: t[.signOut], shown: $leaving) {
+            start {
+                try await account.signOut(everywhere: everywhere)
+                return nil
+            }
+        }
+        Section { Button(t[.deleteAccount], role: .destructive) { deleting = true }.foregroundStyle(Palette.danger) }
+            .confirm(t[.deleteAccount], t[.deleteAccountBody], action: t[.deleteAccount], shown: $deleting) {
+                start {
+                    try await account.deleteAccount()
+                    return nil
+                }
+            }
+    }
+
+    private func leave(_ all: Bool) {
+        everywhere = all
+        leaving = true
+    }
+
+    private var status: String {
+        let t = app.t
+        switch app.syncState {
+        case is SyncStateRunning: return t[.syncRunning]
+        case is SyncStateLocked: return t[.syncLocked]
+        case let done as SyncStateDone: return t.with(key: .syncDone, first: t.time(epochMs: done.atMs))
+        case let failed as SyncStateFailed: return t.name(value: failed.problem)
+        default: return account.waitingChanges > 0 ? t.with(key: .syncWaiting, first: account.waitingChanges) : ""
+        }
+    }
+}

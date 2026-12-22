@@ -52,7 +52,7 @@ fun PasswordField(label: String, state: TextFieldState, error: String? = null) {
     OutlinedSecureTextField(
         state, Modifier.fillMaxWidth(), label = { Text(label) }, isError = error != null, supportingText = error?.let { { Text(it) } },
         textObfuscationMode = if (shown) TextObfuscationMode.Visible else TextObfuscationMode.RevealLastTyped,
-        trailingIcon = { Action(if (shown) R.drawable.ic_visibility_off else R.drawable.ic_visibility, t[T.Password]) { shown = !shown } },
+        trailingIcon = { Action(if (shown) R.drawable.ic_visibility_off else R.drawable.ic_visibility, t[T.ShowPassword]) { shown = !shown } },
     )
 }
 

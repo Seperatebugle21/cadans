@@ -7,6 +7,11 @@ local.properties
 .DS_Store
 iosApp/*.xcodeproj/
 iosApp/build/
+iosApp/App/Info.plist
+iosApp/App/Cadans.entitlements
+iosApp/Widgets/Info.plist
+iosApp/Widgets/CadansWidgets.entitlements
+out/
 DerivedData/
 *.keystore
 *.jks

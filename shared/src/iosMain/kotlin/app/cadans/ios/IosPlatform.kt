@@ -3,6 +3,7 @@ package app.cadans.ios
 import app.cadans.app.AppCore
 import app.cadans.app.Platform
 import app.cadans.catalog.Catalog
+import app.cadans.store.Now
 import app.cadans.store.RecordStore
 import app.cadans.sync.CloudConfig
 import app.cadans.sync.SecretStore
@@ -11,13 +12,13 @@ import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.db.SqlSchema
 import app.cash.sqldelight.driver.native.NativeSqliteDriver
 import co.touchlab.sqliter.DatabaseConfiguration
+import co.touchlab.sqliter.JournalMode
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.darwin.Darwin
+import kotlinx.datetime.TimeZone
+import kotlin.time.Clock
 
-/**
- * Files live in [folder], which is the shared App Group container so that widgets can read them.
- * [catalogFolder] holds the two read-only databases from the app bundle.
- */
+/** The user's data lives in [folder]. [catalogFolder] holds the two read-only databases from the app bundle. */
 class IosPlatform(
     folder: String,
     catalogFolder: String,
@@ -40,7 +41,10 @@ class IosPlatform(
 
     override fun language(): String = currentLanguage()
 
-    /** The file already contains its tables, so nothing is created and the version check is skipped. */
+    /**
+     * The file already contains its tables, so nothing is created. A write-ahead log would need a
+     * writable folder, which an installed app bundle is not.
+     */
     private fun catalog(name: String, folder: String): SqlDriver {
         val ready = object : SqlSchema<QueryResult.Value<Unit>> {
             override val version = Catalog.schema.version
@@ -50,9 +54,27 @@ class IosPlatform(
         return NativeSqliteDriver(
             schema = ready,
             name = name,
-            onConfiguration = { it.copy(extendedConfig = DatabaseConfiguration.Extended(basePath = folder)) },
+            onConfiguration = { it.copy(journalMode = JournalMode.DELETE, extendedConfig = DatabaseConfiguration.Extended(basePath = folder)) },
         )
     }
 
     fun core(): AppCore = AppCore(this)
+
+    fun core(clock: Now): AppCore = AppCore(this, clock)
+}
+
+/** The clock of tests and sample data. It stands still while a moment is set and runs normally otherwise. */
+class SetClock(private val zoneId: String) : Now {
+    private var moment: Long? = null
+
+    fun stopAt(ms: Long) {
+        moment = ms
+    }
+
+    fun run() {
+        moment = null
+    }
+
+    override fun ms(): Long = moment ?: Clock.System.now().toEpochMilliseconds()
+    override fun zone(): TimeZone = TimeZone.of(zoneId)
 }

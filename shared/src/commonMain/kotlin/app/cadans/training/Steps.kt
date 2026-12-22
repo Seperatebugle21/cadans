@@ -48,10 +48,10 @@ object WorkoutSteps {
     fun barLoad(exercise: Exercise?, entry: WorkoutExercise): Double? =
         if (exercise?.equipment != Equipment.Barbell) null else entry.sets.firstOrNull { !it.done && it.weightKg != null }?.weightKg?.takeIf { it >= 20 }
 
-    /** "1", "2" and so on for the sets that count. Warm-ups have no number. */
-    fun numbers(sets: List<SetEntry>): List<Int?> {
+    /** "1", "2" and so on for the sets that count. A warm-up gets a dot. */
+    fun marks(sets: List<SetEntry>): List<String> {
         var number = 0
-        return sets.map { if (it.kind == SetKind.Warmup) null else ++number }
+        return sets.map { if (it.kind == SetKind.Warmup) "•" else "${++number}" }
     }
 }
 

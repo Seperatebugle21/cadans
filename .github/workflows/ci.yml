@@ -81,21 +81,99 @@ jobs:
   ios:
     name: iOS
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v6
       - uses: ./.github/actions/setup
       - name: Show the tools
         run: |
           xcodebuild -version
-          xcrun simctl list devices available | head -40
-          which xcodegen || brew info xcodegen | head -3
+          echo "SDK=iphonesimulator$(xcrun --sdk iphonesimulator --show-sdk-version)" >> "$GITHUB_ENV"
+      - uses: actions/cache/restore@v5
+        id: framework
+        with:
+          path: shared/build/xcode-frameworks
+          key: core-debug-${{ hashFiles('shared/**', 'i18n/**', 'gradle/**', '*.kts') }}
       - name: Build the shared framework
-        run: ./gradlew :shared:linkDebugFrameworkIosSimulatorArm64
+        if: steps.framework.outputs.cache-hit != 'true'
+        run: ./gradlew :shared:embedAndSignAppleFrameworkForXcode
+        env:
+          CONFIGURATION: Debug
+          SDK_NAME: ${{ env.SDK }}
+          ARCHS: arm64
+          TARGET_BUILD_DIR: ${{ runner.temp }}/framework
+          FRAMEWORKS_FOLDER_PATH: Cadans.app/Frameworks
+      - uses: actions/cache/save@v5
+        if: steps.framework.outputs.cache-hit != 'true'
+        with:
+          path: shared/build/xcode-frameworks
+          key: ${{ steps.framework.outputs.cache-primary-key }}
+      - name: Names of the shared code in Swift
+        run: grep -h "swift_name\|^@interface\|^@protocol" shared/build/xcode-frameworks/Debug/*/CadansCore.framework/Headers/CadansCore.h | sed 's/__attribute__((//; s/"))) *$/"/' | cut -c1-600
+      - name: Create the Xcode project
+        run: |
+          which xcodegen || brew install --quiet xcodegen
+          cd iosApp && xcodegen generate
+      - name: Build the app and its tests
+        run: tools/xcode.sh build-for-testing -destination "$PHONE"
+      - name: Unit tests
+        run: tools/xcode.sh test-without-building -destination "$PHONE" -only-testing:CadansTests -resultBundlePath out/unit.xcresult
+      - name: Tests through the screen
+        run: tools/xcode.sh test-without-building -destination "$PHONE" -only-testing:CadansUITests -resultBundlePath out/screen.xcresult
+      - name: Collect the pictures
+        if: always()
+        run: |
+          [ -d out/screen.xcresult ] || exit 0
+          xcrun xcresulttool export attachments --path out/screen.xcresult --output-path out/screens
+          python3 tools/name_pictures.py out/screens
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: ios-screens
+          path: out/screens
+          if-no-files-found: ignore
+      - name: Small pictures in the log
+        if: always() && contains(github.event.head_commit.message, '[pictures]')
+        run: |
+          mkdir -p out/small
+          for f in out/screens/*.png; do sips -Z 1100 -s format jpeg -s formatOptions 45 "$f" --out "out/small/$(basename "$f" .png).jpg" > /dev/null; done
+          for f in out/small/*.jpg; do echo "PICTURE $(basename "$f") $(base64 -i "$f" | tr -d '\n')"; done
+    env:
+      CADANS_CORE_READY: "YES"
+      PHONE: platform=iOS Simulator,name=iPhone 17 Pro
+
+  ios-package:
+    name: iOS package
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+      - name: Create the Xcode project
+        run: |
+          which xcodegen || brew install --quiet xcodegen
+          cd iosApp && xcodegen generate
+      - name: Build for a real iPhone, without a signature
+        run: |
+          tools/xcode.sh build -configuration Release -destination generic/platform=iOS CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} CADANS_CLOUD_URL="${{ vars.CADANS_CLOUD_URL }}" CADANS_CLOUD_KEY="${{ vars.CADANS_CLOUD_KEY }}"
+          mkdir -p out/Payload
+          cp -R iosApp/build/Build/Products/Release-iphoneos/Cadans.app out/Payload/
+          cd out && zip -qry cadans-ios-unsigned.ipa Payload && ls -lh cadans-ios-unsigned.ipa
       - uses: actions/upload-artifact@v6
         with:
-          name: core-header
-          path: shared/build/bin/iosSimulatorArm64/debugFramework/CadansCore.framework/Headers
+          name: cadans-ios-unsigned-ipa
+          path: out/cadans-ios-unsigned.ipa
+          if-no-files-found: error
+
+  ios-core:
+    name: Shared core on iOS
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+      - name: Run the shared tests in a simulator
+        run: ./gradlew :shared:iosSimulatorArm64Test
 
   security:
     name: Secrets and dependencies

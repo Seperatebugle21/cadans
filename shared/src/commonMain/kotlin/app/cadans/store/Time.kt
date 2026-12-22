@@ -6,6 +6,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.atTime
 import kotlinx.datetime.minus
+import kotlinx.datetime.number
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
@@ -38,6 +39,7 @@ object Days {
     fun shift(day: LocalDate, days: Int): LocalDate = day.plus(days, DateTimeUnit.DAY)
     fun startOfWeek(day: LocalDate): LocalDate = day.minus(day.dayOfWeek.ordinal, DateTimeUnit.DAY)
     fun iso(day: LocalDate): String = day.toString()
+    fun month(day: LocalDate): Int = day.month.number
 }
 
 /**

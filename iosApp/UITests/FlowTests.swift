@@ -1,0 +1,164 @@
+import XCTest
+
+/// The app used like a person would: tap, type and look at the result.
+@MainActor
+class AppTestCase: XCTestCase {
+    var app: XCUIApplication!
+
+    override func setUp() async throws { continueAfterFailure = false }
+
+    func launch(_ start: String, _ extra: String...) {
+        app = XCUIApplication()
+        app.launchArguments = [start, "-language", "en"] + extra
+        app.launch()
+    }
+
+    func button(_ name: String) -> XCUIElement { app.buttons[name].firstMatch }
+
+    func tap(_ name: String, file: StaticString = #filePath, line: UInt = #line) { tap(button(name), file: file, line: line) }
+
+    /// Scrolls until the element can be tapped.
+    func tap(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(element.waitForExistence(timeout: 10) || scroll(to: element), "Not found: \(element)", file: file, line: line)
+        if !element.isHittable { _ = scroll(to: element) }
+        element.tap()
+    }
+
+    func scroll(to element: XCUIElement) -> Bool {
+        for _ in 0..<8 {
+            if element.exists && element.isHittable { return true }
+            app.swipeUp(velocity: .slow)
+        }
+        return element.exists
+    }
+
+    func see(_ text: String, file: StaticString = #filePath, line: UInt = #line) {
+        let found = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+        XCTAssertTrue(found.waitForExistence(timeout: 10), "Not on screen: \(text)", file: file, line: line)
+    }
+
+    func shoot(_ name: String) {
+        let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        picture.name = name
+        picture.lifetime = .keepAlways
+        add(picture)
+    }
+
+    func type(_ text: String, into field: XCUIElement) {
+        tap(field)
+        field.typeText(text)
+    }
+}
+
+final class FlowTests: AppTestCase {
+    func testFromTheFirstStartToAPlan() {
+        launch("-fresh")
+        see("in one rhythm")
+        shoot("onboarding-welcome")
+        tap("Get started")
+        XCTAssertFalse(button("Continue").isEnabled, "An age has to be chosen")
+        let wheels = app.pickerWheels
+        XCTAssertTrue(wheels.element(boundBy: 2).waitForExistence(timeout: 5))
+        wheels.element(boundBy: 2).adjust(toPickerWheelValue: "1994")
+        shoot("onboarding-birthday")
+        tap("Continue")
+        tap("Build muscle")
+        shoot("onboarding-goals")
+        tap("Continue")
+        tap("Strength training")
+        for _ in 0..<4 {
+            shoot("onboarding-step")
+            tap("Continue")
+        }
+        for _ in 0..<4 where !button("Use this plan").exists {
+            shoot("onboarding-step")
+            tap("Continue")
+        }
+        see("Ready to go")
+        shoot("onboarding-ready")
+        tap("Use this plan")
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(button("Start workout").waitForExistence(timeout: 10))
+        shoot("today-first-day")
+    }
+
+    func testAWorkoutFromStartToSummary() {
+        launch("-sample")
+        tap("Start workout")
+        allowNotifications()
+        let weight = app.textFields["kg, Set 1"].firstMatch
+        XCTAssertTrue(weight.waitForExistence(timeout: 10))
+        type("82.5", into: weight)
+        type("8", into: app.textFields["Reps, Set 1"].firstMatch)
+        tap("Mark set 1 as done")
+        XCTAssertTrue(button("Skip rest").waitForExistence(timeout: 5))
+        shoot("workout")
+        tap("Skip rest")
+        XCTAssertTrue(button("Skip rest").waitForNonExistence(timeout: 5))
+        tap("Done")
+        shoot("workout-finish")
+        tap("Finish workout")
+        see("Workout done")
+        see("82.5")
+        shoot("workout-done")
+        tap("Done")
+        XCTAssertTrue(button("Start workout").waitForExistence(timeout: 10))
+    }
+
+    func testAddingChangingAndRemovingFood() {
+        launch("-sample")
+        app.tabBars.buttons["Food"].tap()
+        shoot("food")
+        tap("Add food: Dinner")
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 10))
+        shoot("food-add")
+        type("spaghetti", into: search)
+        let result = app.cells.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'spaghetti'")).firstMatch
+        XCTAssertTrue(result.waitForExistence(timeout: 10))
+        shoot("food-search")
+        result.tap()
+        XCTAssertTrue(app.textFields["Amount in grams"].waitForExistence(timeout: 5))
+        tap("100 g")
+        shoot("food-portion")
+        tap("Add")
+        let logged = app.cells.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'spaghetti'")).firstMatch
+        XCTAssertTrue(logged.waitForExistence(timeout: 10) || scroll(to: logged))
+        tap(logged)
+        tap("Delete")
+        XCTAssertTrue(logged.waitForNonExistence(timeout: 5))
+        tap("Undo")
+        XCTAssertTrue(logged.waitForExistence(timeout: 5) || scroll(to: logged))
+    }
+
+    func testTheScannerWorksWithoutACamera() {
+        launch("-sample")
+        app.tabBars.buttons["Food"].tap()
+        tap("Add food: Breakfast")
+        tap("Scan barcode")
+        let field = app.textFields["barcode"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        type("5449000000996", into: field)
+        shoot("food-barcode")
+        tap("Search")
+        XCTAssertTrue(app.textFields["Amount in grams"].waitForExistence(timeout: 10) || button("Create food").exists)
+        shoot("food-barcode-result")
+    }
+
+    func testTheCheckInIsRemembered() {
+        launch("-sample")
+        app.tabBars.buttons["Health"].tap()
+        shoot("health")
+        tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Check-in'")).firstMatch)
+        tap(app.buttons.matching(NSPredicate(format: "label CONTAINS '4 of 5'")).firstMatch)
+        shoot("health-check-in")
+        tap("Save")
+        see("Measurements")
+    }
+
+    /// The system asks this itself, outside the app.
+    private func allowNotifications() {
+        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow"]
+        if allow.waitForExistence(timeout: 5) { allow.tap() }
+    }
+}

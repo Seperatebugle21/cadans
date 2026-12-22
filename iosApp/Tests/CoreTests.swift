@@ -1,0 +1,96 @@
+@testable import Cadans
+import CadansCore
+import XCTest
+
+/// The Kotlin core as the app uses it on iOS: databases, dates, copies, errors and secrets.
+final class CoreTests: XCTestCase {
+    /// Wednesday 9 December 2026, 18:20 in Brussels.
+    static let moment: Int64 = 1_796_836_800_000
+
+    static func core(filled: Bool = false, catalog: URL = Bundle.main.resourceURL!) -> AppCore {
+        let clock = SetClock(zoneId: "Europe/Brussels")
+        let core = AppModel.platform(folder: Sample.emptyFolder(), device: "Test", catalog: catalog, secrets: MemorySecrets()).core(clock: clock)
+        if filled { Sample.fill(core, clock, now: moment) }
+        clock.stopAt(ms: moment)
+        return core
+    }
+
+    /// An installed app cannot write in its own bundle, which the simulator does not enforce.
+    func testFoodAndExercisesOpenFromAReadOnlyFolder() throws {
+        let files = FileManager.default
+        let folder = Sample.emptyFolder()
+        for name in ["generic.db", "off.db"] {
+            let copy = folder.appending(path: name)
+            try files.copyItem(at: Bundle.main.resourceURL!.appending(path: name), to: copy)
+            try files.setAttributes([.posixPermissions: 0o444], ofItemAtPath: copy.path)
+        }
+        try files.setAttributes([.posixPermissions: 0o555], ofItemAtPath: folder.path)
+        defer { try? files.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder.path) }
+        let core = Self.core(catalog: folder)
+        XCTAssertFalse(core.nutrition.search(text: "melk").isEmpty)
+        XCTAssertGreaterThan(core.training.findExercises(text: "", muscle: nil, equipment: nil).count, 800)
+        XCTAssertEqual(try files.contentsOfDirectory(atPath: folder.path).sorted(), ["generic.db", "off.db"])
+    }
+
+    func testDataSurvivesClosingTheApp() {
+        let folder = Sample.emptyFolder()
+        func open() -> AppCore { AppModel.platform(folder: folder, device: "Test", secrets: MemorySecrets()).core() }
+        open().profiles.finishOnboarding(answers: Sample.adult)
+        XCTAssertEqual(open().profiles.profile()?.trainingDaysPerWeek, 4)
+    }
+
+    func testDaysGoToSwiftAndBack() {
+        for iso in ["2026-01-01", "2026-03-29", "2026-10-25", "2028-02-29", "2026-12-31"] {
+            let day = Days.shared.parse(iso: iso)
+            XCTAssertEqual(Day.from(day.date).iso, iso)
+            XCTAssertEqual(day.shifted(1).shifted(-1), day)
+        }
+    }
+
+    func testCopiesCanEmptyAValueAndLeaveTheRest() {
+        let core = Self.core()
+        let set = core.training.doNewSet(after: nil).with(weightKg: .some(80), reps: .some(5), done: true)
+        XCTAssertEqual(set.weightKg?.doubleValue, 80)
+        let emptied = set.with(weightKg: .some(nil))
+        XCTAssertNil(emptied.weightKg)
+        XCTAssertEqual(emptied.reps?.intValue, 5)
+        XCTAssertTrue(emptied.done)
+        XCTAssertEqual(emptied.id, set.id)
+    }
+
+    func testBackupComesBackAndTellsWhatIsWrong() async throws {
+        let core = Self.core()
+        core.profiles.finishOnboarding(answers: Sample.adult)
+        let file = try await core.backup.create(password: "a long password")
+        XCTAssertFalse(file.contains("1994-05-17"))
+        let other = Self.core()
+        let result = try await other.backup.restore(file: file, password: "a long password")
+        XCTAssertGreaterThan(result.added, 0)
+        XCTAssertEqual(other.profiles.profile()?.birthDate.iso, "1994-05-17")
+        do {
+            _ = try await other.backup.restore(file: file, password: "something else")
+            XCTFail("A wrong password must not open a backup")
+        } catch { XCTAssertTrue(error.fromKotlin is WrongSecretException, "\(error)") }
+        do {
+            _ = try await other.backup.restore(file: "hello", password: "a long password")
+            XCTFail("Any text must not count as a backup")
+        } catch { XCTAssertTrue(error.fromKotlin is NotABackupException, "\(error)") }
+    }
+
+    func testEveryTextExistsInEveryLanguage() {
+        for language in Texts.companion.SUPPORTED {
+            let t = Texts(language: language, now: SetClock(zoneId: "Europe/Brussels"))
+            for key in T.entries { XCTAssertFalse(t[key].isEmpty, "\(key.name) in \(language)") }
+            for permission in CoachPermission.entries { XCTAssertFalse(t.name(value: permission).isEmpty) }
+        }
+    }
+
+    func testTheKeychainKeepsAndForgets() {
+        let keychain = Keychain()
+        keychain.write(name: "test", value: "first")
+        keychain.write(name: "test", value: "second")
+        XCTAssertEqual(keychain.read(name: "test"), "second")
+        keychain.write(name: "test", value: nil)
+        XCTAssertNil(keychain.read(name: "test"))
+    }
+}

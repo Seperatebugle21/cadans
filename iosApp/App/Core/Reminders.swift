@@ -1,0 +1,50 @@
+import CadansCore
+import UserNotifications
+
+/// Daily reminders that the user switched on.
+///
+/// iOS cannot check at the moment itself whether a reminder is still useful. So the coming two weeks
+/// are planned one by one, and today's is dropped as soon as it is no longer needed.
+enum Reminders {
+    private static let prefix = "reminder-"
+    private static let daysAhead = 14
+
+    static func schedule(_ core: AppCore) async {
+        let center = UNUserNotificationCenter.current()
+        let old = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(prefix) }
+        let wanted = plan(core, now: Date(ms: core.nowMs))
+        center.removePendingNotificationRequests(withIdentifiers: old.filter { id in !wanted.contains { $0.identifier == id } })
+        guard !wanted.isEmpty, await center.notificationSettings().authorizationStatus == .authorized else { return }
+        for request in wanted { try? await center.add(request) }
+    }
+
+    static func plan(_ core: AppCore, now: Date) -> [UNNotificationRequest] {
+        let t = core.texts()
+        return Reminder.entries.flatMap { kind -> [UNNotificationRequest] in
+            guard let minute = core.reminders.time(kind: kind)?.intValue else { return [] }
+            let dueToday = core.reminders.due(kind: kind)
+            return (0..<daysAhead).compactMap { ahead in
+                guard let day = Calendar.gregorian.date(byAdding: .day, value: ahead, to: now) else { return nil }
+                let moment = Date.at(minuteOfDay: minute, on: day)
+                if moment <= now || (ahead == 0 && !dueToday) { return nil }
+                let content = UNMutableNotificationContent()
+                content.title = t.name(value: kind)
+                content.body = t.message(value: kind)
+                content.sound = .default
+                let parts = Calendar.gregorian.dateComponents([.year, .month, .day, .hour, .minute], from: moment)
+                return UNNotificationRequest(
+                    identifier: "\(prefix)\(kind.name)-\(ahead)", content: content,
+                    trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
+                )
+            }
+        }
+    }
+
+    static func allowed() async -> Bool {
+        await UNUserNotificationCenter.current().notificationSettings().authorizationStatus != .denied
+    }
+
+    static func ask() async -> Bool {
+        (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
+    }
+}

@@ -68,7 +68,7 @@ class StepsTest {
         val warm = work.copy(sets = listOf(SetEntry("0", SetKind.Warmup)) + work.sets)
         assertNull(WorkoutSteps.warmupTarget(warm))
         assertNull(WorkoutSteps.warmupTarget(work.copy(sets = listOf(SetEntry("1", weightKg = 20.0)))))
-        assertEquals(listOf(null, 1), WorkoutSteps.numbers(warm.sets))
+        assertEquals(listOf("•", "1"), WorkoutSteps.marks(warm.sets))
     }
 
     @Test

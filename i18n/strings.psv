@@ -477,6 +477,7 @@ AddActivity | Add activity | Activiteit toevoegen | Ajouter une activité | Akti
 ActivitiesEmpty | Log a run, a ride or a walk, or connect the health data of your phone. | Noteer een looptocht, fietsrit of wandeling, of koppel de gezondheidsgegevens van je gsm. | Note une course, une sortie à vélo ou une marche, ou connecte les données de santé de ton téléphone. | Trage einen Lauf, eine Radtour oder einen Spaziergang ein oder verbinde die Gesundheitsdaten deines Handys.
 Distance | Distance | Afstand | Distance | Distanz
 DateLabel | Date | Datum | Date | Datum
+TimeLabel | Time | Tijdstip | Heure | Uhrzeit
 StartTime | Start | Start | Début | Start
 Pace | Pace | Tempo | Allure | Tempo
 Speed | Speed | Snelheid | Vitesse | Geschwindigkeit
@@ -635,6 +636,7 @@ NoCloudBody | This build has no server address. Use a backup file to move your d
 TooYoungForAccount | In your country you need to be older to open an account yourself. Everything else works without one. | In jouw land moet je ouder zijn om zelf een account te maken. Al de rest werkt ook zonder. | Dans ton pays, il faut être plus âgé pour ouvrir un compte soi-même. Tout le reste fonctionne sans compte. | In deinem Land musst du älter sein, um selbst ein Konto zu eröffnen. Alles andere geht auch ohne.
 Email | E-mail | E-mail | E-mail | E-Mail
 Password | Password | Wachtwoord | Mot de passe | Passwort
+ShowPassword | Show password | Wachtwoord tonen | Afficher le mot de passe | Passwort anzeigen
 SignIn | Sign in | Inloggen | Se connecter | Anmelden
 SignUp | Create account | Account maken | Créer un compte | Konto erstellen
 ForgotPassword | Forgot password? | Wachtwoord vergeten? | Mot de passe oublié ? | Passwort vergessen?

@@ -1,5 +1,6 @@
 package app.cadans.ios
 
+import app.cadans.app.AppCore
 import app.cadans.app.HealthBook
 import app.cadans.app.Reminder
 import app.cadans.health.Confidence
@@ -16,6 +17,7 @@ import app.cadans.model.EnergySex
 import app.cadans.model.Equipment
 import app.cadans.model.Experience
 import app.cadans.model.FoodSource
+import app.cadans.model.Goal
 import app.cadans.model.GoalType
 import app.cadans.model.Meal
 import app.cadans.model.Metric
@@ -24,11 +26,18 @@ import app.cadans.model.Nutrient
 import app.cadans.model.SetKind
 import app.cadans.nutrition.TargetNote
 import app.cadans.nutrition.Targets
+import app.cadans.onboarding.OnboardingAnswers
+import app.cadans.sync.CloudDevice
 import app.cadans.sync.CloudProblem
+import app.cadans.text.T
 import app.cadans.text.Texts
 import app.cadans.training.ProgressStep
 import app.cadans.training.RecordKind
+import app.cadans.training.Strength
+import app.cadans.training.TrainingPlan
 import app.cadans.training.VolumeVerdict
+import kotlinx.datetime.LocalDate
+import kotlin.time.Instant
 
 /**
  * One name for all the `of` functions of [Texts]. Kotlin tells them apart by type, but in Swift
@@ -65,4 +74,19 @@ fun Texts.name(value: Enum<*>): String = when (value) {
     else -> error("No text for $value")
 }
 
+fun emptyAnswers(): OnboardingAnswers = OnboardingAnswers()
+
+fun goal(type: GoalType): Goal = Goal(type)
+
 fun HealthBook.isSensible(metric: Metric, value: Double): Boolean = value in sensible(metric)
+
+/** Which plates go on each side of a 20 kg bar. */
+fun Texts.barHint(totalKg: Double): String = Strength.plates(totalKg).let { (plates, rest) -> plates(plates, rest) }
+
+/** The name of the plan with the days in the current language. */
+fun AppCore.proposePlan(): TrainingPlan? = texts().let { t -> training.proposePlan(t[T.PlanTitle], t::planDay) }
+
+fun AppCore.dayOf(epochMs: Long): LocalDate = store.now.dayOf(epochMs)
+
+/** The moment a device was last seen, from the text the server sends. */
+fun CloudDevice.lastSeenDay(core: AppCore): LocalDate? = lastSeen?.let { core.store.now.dayOf(Instant.parse(it).toEpochMilliseconds()) }

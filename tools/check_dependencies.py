@@ -34,7 +34,9 @@ def shipped():
     found = set()
     for project, configuration in SHIPPED:
         command = ["./gradlew", "-q", "--console=plain", f"{project}:dependencies", "--configuration", configuration]
-        result = subprocess.run(command, cwd=ROOT, check=True, capture_output=True, text=True)
+        result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
+        if result.returncode != 0:
+            sys.exit(f"Gradle could not list {project} {configuration}:\n{result.stdout[-2000:]}\n{result.stderr[-4000:]}")
         part = parse(result.stdout)
         if not part:
             sys.exit(f"No libraries found in {project} {configuration}, so nothing was checked")

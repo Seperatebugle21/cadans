@@ -224,9 +224,9 @@ private fun ExerciseBlock(entry: WorkoutExercise, go: Navigator, onChange: (Work
             Quiet(t.plates(plates, rest))
         }
         Header(counting)
-        val numbers = WorkoutSteps.numbers(entry.sets)
+        val marks = WorkoutSteps.marks(entry.sets)
         entry.sets.forEachIndexed { index, set ->
-            SetRow(set, numbers[index]?.toString() ?: "•", before.getOrNull(index), counting, onChange = ::change, onOpen = { editing = set }) {
+            SetRow(set, marks[index], before.getOrNull(index), counting, onChange = ::change, onOpen = { editing = set }) {
                 val done = set.copy(done = !set.done)
                 change(done)
                 if (done.done && done.kind != SetKind.Warmup) onDone(done)

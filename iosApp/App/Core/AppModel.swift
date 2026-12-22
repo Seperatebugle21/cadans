@@ -1,0 +1,156 @@
+import CadansCore
+import SwiftUI
+import UIKit
+import WidgetKit
+
+/// Joins the Kotlin core with SwiftUI: which data is current, and the few settings that belong to this device.
+@MainActor
+@Observable
+final class AppModel {
+    let core: AppCore
+
+    /// Goes up after every change in the data. Reading it makes a view follow the data.
+    private(set) var revision = 0
+    private(set) var syncState: SyncState?
+
+    /// True while the introduction still shows its last page, although the profile is already stored.
+    var introducing = false
+    var tab = Tab.today
+    var workoutOpen = false
+
+    /// Empty means: follow the device.
+    var language: String { didSet { Self.defaults.set(language, forKey: Self.languageKey); revision += 1 } }
+    var theme: String { didSet { Self.defaults.set(theme, forKey: "theme") } }
+    var healthConnected: Bool { didSet { Self.defaults.set(healthConnected, forKey: "healthConnected") } }
+
+    enum Tab: String, Hashable { case today, training, food, health }
+
+    @ObservationIgnored private var subscriptions: [Subscription] = []
+    @ObservationIgnored private var publishing: Task<Void, Never>?
+
+    nonisolated private static let languageKey = "language"
+    nonisolated(unsafe) private static let defaults = UserDefaults.standard
+
+    init(core: AppCore) {
+        self.core = core
+        language = Self.defaults.string(forKey: Self.languageKey) ?? ""
+        theme = Self.defaults.string(forKey: "theme") ?? ""
+        healthConnected = Self.defaults.bool(forKey: "healthConnected")
+        subscriptions = [
+            core.observe { [weak self] in self?.changed() },
+            core.observeSync { [weak self] state in self?.syncState = state },
+        ]
+        RestTimer.shared.attach(self)
+        publish()
+    }
+
+    /// The texts in the current language. Follows a change of language at once.
+    var t: Texts {
+        _ = language
+        return core.texts()
+    }
+
+    var locale: Locale { Locale(identifier: Self.currentLanguage()) }
+
+    var colorScheme: ColorScheme? {
+        switch theme {
+        case "light": .light
+        case "dark": .dark
+        default: nil
+        }
+    }
+
+    var hasProfile: Bool {
+        _ = revision
+        return core.profiles.profile() != nil
+    }
+
+    private func changed() {
+        revision += 1
+        publish()
+    }
+
+    /// Widgets and reminders follow the data, but not after every single key press.
+    private func publish() {
+        publishing?.cancel()
+        publishing = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(400))
+            guard !Task.isCancelled, let self else { return }
+            let core = self.core
+            let snapshot = await Task.detached { Snapshot.make(core) }.value
+            if Snapshot.write(snapshot) { WidgetCenter.shared.reloadAllTimelines() }
+            await Reminders.schedule(core)
+        }
+    }
+
+    nonisolated static func currentLanguage() -> String {
+        defaults.string(forKey: languageKey)?.nonEmpty ?? Bundle.main.preferredLocalizations.first.map { String($0.prefix(2)) } ?? "en"
+    }
+
+    /// Opens the databases, which takes a moment, away from the main thread.
+    nonisolated static func open() async -> AppModel {
+        let device = await UIDevice.current.name
+        let core = await Task.detached(priority: .userInitiated) {
+            #if DEBUG
+            if let core = Sample.requestedCore(device: device) { return core }
+            #endif
+            return platform(folder: dataFolder(), device: device).core()
+        }.value
+        return await AppModel(core: core)
+    }
+
+    nonisolated static func platform(folder: URL, device: String, catalog: URL = Bundle.main.resourceURL!, secrets: SecretStore = Keychain()) -> IosPlatform {
+        let info = Bundle.main.infoDictionary
+        return IosPlatform(
+            folder: folder.path, catalogFolder: catalog.path,
+            cloudUrl: info?["CadansCloudUrl"] as? String, cloudKey: info?["CadansCloudKey"] as? String,
+            secrets: secrets, deviceName: device, currentLanguage: { currentLanguage() }
+        )
+    }
+
+    nonisolated private static func dataFolder() -> URL {
+        let folder = URL.applicationSupportDirectory.appending(path: "Data", directoryHint: .isDirectory)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder
+    }
+
+    /// Opens what a widget or the lock screen points to: cadans://food and so on.
+    func open(_ url: URL) {
+        guard hasProfile, !introducing else { return }
+        if url.host() == "workout", core.training.activeWorkout() != nil {
+            workoutOpen = true
+        } else if let tab = Tab(rawValue: url.host() ?? "") {
+            self.tab = tab
+        }
+    }
+}
+
+// MARK: Reading data
+
+extension View {
+    /// Reads from the core away from the main thread: when the view appears, after every change and when `key` changes.
+    func reads<Value>(_ value: Binding<Value?>, key: AnyHashable = 0, _ read: @escaping (AppCore) -> Value) -> some View {
+        modifier(Reads(value: value, key: key, read: read))
+    }
+}
+
+private struct Reads<Value>: ViewModifier {
+    @Environment(AppModel.self) private var app
+    @Binding var value: Value?
+    let key: AnyHashable
+    let read: (AppCore) -> Value
+
+    private struct Stamp: Hashable {
+        let revision: Int
+        let key: AnyHashable
+    }
+
+    func body(content: Content) -> some View {
+        content.task(id: Stamp(revision: app.revision, key: key)) {
+            let core = app.core
+            let read = read
+            let result = await Task.detached(priority: .userInitiated) { read(core) }.value
+            if !Task.isCancelled { value = result }
+        }
+    }
+}
