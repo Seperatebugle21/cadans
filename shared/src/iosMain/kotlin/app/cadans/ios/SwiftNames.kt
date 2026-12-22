@@ -115,11 +115,10 @@ fun goal(type: GoalType): Goal = Goal(type)
 
 fun HealthBook.isSensible(metric: Metric, value: Double): Boolean = value in sensible(metric)
 
-/** Which plates go on each side of a 20 kg bar. */
-
 /** The plates on each side of a bar of 20 kg, the heaviest first. */
 fun WorkoutSteps.platesPerSide(totalKg: Double): List<Double> = Strength.plates(totalKg).first
 
+/** Which plates go on each side of a 20 kg bar. */
 fun Texts.barHint(totalKg: Double): String = Strength.plates(totalKg).let { (plates, rest) -> plates(plates, rest) }
 
 /** The name of the plan with the days in the current language. */
