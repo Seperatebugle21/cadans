@@ -69,6 +69,12 @@ class FoodFlowTest : AppTest() {
     fun theOtherPartsStayWithinReachAfterLogging() {
         val app = Harness().apply { fill() }.show()
         val t = app.core.texts()
+        tap(t[T.StartWorkout])
+        ui.onAllNodes(hasContentDescription(t.with(T.MarkDone, 1))).onFirst().performClick()
+        tap(t[T.Done])
+        tap(t[T.FinishWorkout])
+        ui.onNodeWithText(t[T.WorkoutDone]).assertIsDisplayed()
+        ui.runOnUiThread { ui.activity.onBackPressedDispatcher.onBackPressed() }
         repeat(2) {
             tapIcon(t[T.TabFood])
             ui.onNodeWithContentDescription("${t[T.AddFood]}: ${t.of(Meal.Breakfast)}").performScrollTo().performClick()
