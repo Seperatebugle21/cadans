@@ -7,8 +7,11 @@ import app.cadans.model.GoalType
 import app.cadans.model.Meal
 import app.cadans.model.Metric
 import app.cadans.model.Muscle
+import app.cadans.model.Schedule
 import app.cadans.store.Days
 import app.cadans.training.CountedJoint
+import app.cadans.training.PlannedState
+import kotlinx.datetime.isoDayNumber
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -62,6 +65,66 @@ class EverydayTest {
 
         now.advanceDays(1)
         assertTrue(daily.all(core.reminders::due), "everything is due again tomorrow")
+    }
+
+    @Test
+    fun theTrainingReminderFollowsThePlan() {
+        val now = TestNow()
+        val core = core(now).apply { profiles.save(lifter()) }
+        val training = core.training
+        val today = now.today()
+        val push = training.newRoutine("Push").copy(exercises = listOf(training.planned(training.exercises().first())))
+        val pull = push.copy(id = "pull", name = "Pull")
+        training.saveRoutine(push.copy(schedule = Schedule(today, setOf(today.dayOfWeek.isoDayNumber))))
+        training.saveRoutine(pull.copy(schedule = Schedule(Days.shift(today, 1), everyDays = 3)))
+        core.reminders.set(Reminder.Training, 1020)
+
+        assertTrue(core.reminders.due(Reminder.Training))
+        assertEquals("Push is planned for today and still open.", core.reminders.message(Reminder.Training, today, core.texts()))
+        assertEquals("Pull is planned for today and still open.", core.reminders.message(Reminder.Training, Days.shift(today, 1), core.texts()))
+        assertFalse(core.reminders.falls(Reminder.Training, Days.shift(today, 5)))
+        assertEquals(listOf("Push"), training.plannedToday().map { it.routine.name })
+        assertEquals("Push", training.nextRoutine()?.name)
+
+        training.skip(push.id, today)
+        assertFalse(core.reminders.due(Reminder.Training), "not after skipping")
+        assertEquals("Pull", training.nextRoutine()?.name)
+        training.unskip(push.id, today)
+        assertTrue(core.reminders.due(Reminder.Training))
+        // Doing and undoing a skip more than once keeps working.
+        training.skip(push.id, today)
+        assertEquals(PlannedState.Skipped, training.plannedToday().single().state)
+        training.unskip(push.id, today)
+
+        val workout = training.start(training.routine(push.id), "Test")
+        assertFalse(core.reminders.due(Reminder.Training), "not while training")
+        training.finish(workout.copy(exercises = listOf(doneExercise(core))), 6)
+        assertFalse(core.reminders.due(Reminder.Training), "not after training")
+        assertEquals(PlannedState.Done, training.plannedToday().single().state)
+
+        now.advanceDays(1)
+        assertTrue(core.reminders.due(Reminder.Training), "the next one is planned for tomorrow")
+        now.advanceDays(4)
+        assertFalse(core.reminders.due(Reminder.Training), "no nagging after days without an answer")
+        assertEquals(listOf("Pull" to PlannedState.Open), training.plannedToday().map { it.routine.name to it.state })
+    }
+
+    @Test
+    fun theFirstReminderTimeFollowsWhenSomebodyUsuallyTrains() {
+        val now = TestNow()
+        val core = core(now).apply { profiles.save(lifter()) }
+        assertEquals(17 * 60, core.reminders.suggested(Reminder.Training))
+        now.time += 13 * 3_600_000
+        repeat(5) {
+            val workout = core.training.start(null, "Test")
+            now.time += 3_600_000
+            core.training.finish(workout.copy(exercises = listOf(doneExercise(core))), 6)
+            now.advanceDays(1)
+            now.time -= 3_600_000
+        }
+        val usual = now.minuteOfDay(now.time)
+        assertEquals((usual + 60) / 15 * 15, core.reminders.suggested(Reminder.Training))
+        assertEquals(20 * 60, core.reminders.suggested(Reminder.Food))
     }
 
     private fun doneExercise(core: app.cadans.app.AppCore) = core.training.added(core.training.exercises().first { it.primary.contains(Muscle.Chest) })

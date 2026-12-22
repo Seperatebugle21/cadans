@@ -7,6 +7,7 @@ import app.cadans.model.GoalType
 import app.cadans.model.NutritionTarget
 import app.cadans.model.Profile
 import kotlinx.datetime.LocalDate
+import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -19,15 +20,21 @@ enum class TargetNote {
 data class TargetProposal(val target: NutritionTarget, val restingKcal: Int?, val maintenanceKcal: Int?, val notes: Set<TargetNote>)
 
 /**
- * Energy and macro targets for adults, with limits that no setting can switch off:
- * - minors get no calorie or weight-loss target at all;
+ * Energy and macro targets for adults. What the app calculates keeps to these limits:
  * - the deficit never exceeds 15 %, and the target never drops below resting energy use;
  * - no deficit when underweight, pregnant or nursing.
+ *
+ * An adult can still choose less after reading why it is not advised. Some limits stay closed: minors get no
+ * calorie target at all, nobody who is underweight, pregnant or nursing goes below resting energy use, and
+ * nobody goes below [FLOOR], because doctors only do that with supervision.
  */
 object Targets {
     const val MAX_DEFICIT = 0.15
     const val SURPLUS = 0.08
     const val UNDERWEIGHT_BMI = 18.5
+
+    /** NICE NG246 calls 800 to 1,200 kcal a low-energy diet, for a specialist service and at most twelve weeks. */
+    const val FLOOR = 1200
 
     fun bmi(weightKg: Double, heightCm: Double): Double = weightKg / (heightCm / 100).let { it * it }
 
@@ -107,19 +114,35 @@ object Targets {
         )
     }
 
-    enum class ManualProblem { NotForMinors, BelowResting, DeficitTooLarge }
+    /** With [mayInsist] it is advice, and somebody can choose the number anyway. The others are a firm no. */
+    enum class ManualProblem(val mayInsist: Boolean = false) {
+        NotForMinors, MissingMeasurements, Pregnant, Underweight, FarTooLow, BelowResting(true), DeficitTooLarge(true)
+    }
 
-    /** Checks numbers the user typed. The same limits apply as for calculated targets. */
+    /** Checks a number the user typed against the limits for calculated targets, and against the ones that never move. */
     fun check(energyKcal: Int, profile: Profile, weightKg: Double?, today: LocalDate): ManualProblem? {
         if (profile.ageBandOn(today).isMinor) return ManualProblem.NotForMinors
         val height = profile.heightCm
-        if (weightKg == null || height == null) return if (energyKcal < 1500) ManualProblem.BelowResting else null
+        // Without a height and a weight nobody can tell what is safe.
+        if (weightKg == null || height == null) return if (energyKcal < 1500) ManualProblem.MissingMeasurements else null
         val resting = restingEnergy(weightKg, height, profile.ageOn(today), profile.energySex)
         return when {
+            energyKcal >= lowest(resting, profile) -> null
+            profile.pregnantOrNursing -> ManualProblem.Pregnant
+            bmi(weightKg, height) < UNDERWEIGHT_BMI -> ManualProblem.Underweight
+            energyKcal < minOf(FLOOR.toDouble(), resting - 5) -> ManualProblem.FarTooLow
             energyKcal < resting - 5 -> ManualProblem.BelowResting
-            energyKcal < resting * profile.activityLevel.factor * 0.75 -> ManualProblem.DeficitTooLarge
-            else -> null
+            else -> ManualProblem.DeficitTooLarge
         }
+    }
+
+    private fun lowest(resting: Double, profile: Profile): Double = max(resting - 5, resting * profile.activityLevel.factor * 0.75)
+
+    /** The lowest number that passes without a warning, rounded up to tens. Null when it cannot be calculated. */
+    fun lowestAdvised(profile: Profile, weightKg: Double?, today: LocalDate): Int? {
+        val height = profile.heightCm
+        if (weightKg == null || height == null || profile.ageBandOn(today).isMinor) return null
+        return ceil(lowest(restingEnergy(weightKg, height, profile.ageOn(today), profile.energySex), profile) / 10).toInt() * 10
     }
 
     private val ENERGY_GOALS = setOf(GoalType.LoseFat, GoalType.BuildMuscle)

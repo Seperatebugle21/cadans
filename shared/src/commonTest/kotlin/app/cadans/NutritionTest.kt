@@ -1,5 +1,6 @@
 package app.cadans
 
+import app.cadans.model.ActivityLevel
 import app.cadans.model.EnergyAim
 import app.cadans.model.EnergySex
 import app.cadans.model.Food
@@ -87,9 +88,42 @@ class NutritionTest {
     @Test
     fun manualTargetsKeepTheSameFloor() {
         val adult = person(30, GoalType.LoseFat)
-        assertEquals(Targets.ManualProblem.BelowResting, Targets.check(1000, adult, 80.0, today))
-        assertEquals(Targets.ManualProblem.BelowResting, Targets.check(1000, adult, null, today))
+        assertEquals(Targets.ManualProblem.BelowResting, Targets.check(1500, adult, 80.0, today))
+        assertEquals(Targets.ManualProblem.MissingMeasurements, Targets.check(1000, adult, null, today))
         assertNull(Targets.check(2400, adult, 80.0, today))
+    }
+
+    @Test
+    fun someLimitsStayClosedWhateverSomebodyChooses() {
+        val adult = person(30, GoalType.LoseFat)
+        assertTrue(Targets.check(1300, adult, 80.0, today)!!.mayInsist)
+        val firm = mapOf(
+            Targets.check(1190, adult, 80.0, today) to Targets.ManualProblem.FarTooLow,
+            Targets.check(1300, adult, 55.0, today) to Targets.ManualProblem.Underweight,
+            Targets.check(1300, person(30, GoalType.LoseFat, 168.0, EnergySex.Female, pregnant = true), 75.0, today) to Targets.ManualProblem.Pregnant,
+            Targets.check(1300, person(17, GoalType.LoseFat), 80.0, today) to Targets.ManualProblem.NotForMinors,
+            Targets.check(1300, adult, null, today) to Targets.ManualProblem.MissingMeasurements,
+        )
+        firm.forEach { (found, expected) ->
+            assertEquals(expected, found)
+            assertTrue(!found!!.mayInsist)
+        }
+        // Somebody small and older can rest on less than 1,200, and then resting energy is the lowest number.
+        val small = person(80, GoalType.LoseFat, 150.0, EnergySex.Female)
+        val resting = Targets.restingEnergy(48.0, 150.0, 80, EnergySex.Female)
+        assertTrue(resting < Targets.FLOOR)
+        assertEquals(Targets.ManualProblem.FarTooLow, Targets.check(resting.toInt() - 10, small, 48.0, today))
+    }
+
+    @Test
+    fun theLowestAdvisedNumberPassesAndTenLessDoesNot() {
+        for (weight in 60..140 step 20) for (level in ActivityLevel.entries) {
+            val p = person(35, GoalType.LoseFat).copy(activityLevel = level)
+            val lowest = assertNotNull(Targets.lowestAdvised(p, weight.toDouble(), today))
+            assertNull(Targets.check(lowest, p, weight.toDouble(), today))
+            assertNotNull(Targets.check(lowest - 10, p, weight.toDouble(), today))
+        }
+        assertNull(Targets.lowestAdvised(person(16, GoalType.LoseFat), 80.0, today))
     }
 
     @Test

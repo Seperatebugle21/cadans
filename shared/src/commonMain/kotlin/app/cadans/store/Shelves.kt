@@ -17,6 +17,7 @@ import app.cadans.model.Profile
 import app.cadans.model.Recipe
 import app.cadans.model.Routine
 import app.cadans.model.SavedMeal
+import app.cadans.model.Skip
 import app.cadans.model.SleepNight
 import app.cadans.model.WaterLog
 import app.cadans.model.Workout
@@ -30,6 +31,7 @@ class Shelves(now: Now) {
     val home = single("home_layout", HomeLayout.serializer())
 
     val routines = Shelf("routine", Routine.serializer(), { it.id })
+    val skips = Shelf("routine_skip", Skip.serializer(), { it.id }, { it.day })
     val exercises = Shelf("exercise", Exercise.serializer(), { it.id })
     val workouts = Shelf("workout", Workout.serializer(), { it.id }, { now.dayOf(it.startedAtMs) })
 

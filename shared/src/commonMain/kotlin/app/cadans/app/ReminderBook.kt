@@ -1,6 +1,9 @@
 package app.cadans.app
 
+import app.cadans.model.Routine
 import app.cadans.store.RecordStore
+import app.cadans.text.T
+import app.cadans.text.Texts
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 
@@ -22,8 +25,21 @@ class ReminderBook internal constructor(
         store.putSetting("reminder_${kind.name}", minuteOfDay?.toString())
     }
 
-    /** The look back at the week comes on Sunday, the others every day. */
-    fun falls(kind: Reminder, day: LocalDate): Boolean = kind != Reminder.Week || day.dayOfWeek == DayOfWeek.SUNDAY
+    /** A good moment to start with. For training that is an hour after somebody usually begins. */
+    fun suggested(kind: Reminder): Int = (if (kind == Reminder.Training) training.usualMinute() else null) ?: kind.defaultMinute
+
+    /** The look back at the week comes on Sunday, training on the planned days, and the others every day. */
+    fun falls(kind: Reminder, day: LocalDate): Boolean = when (kind) {
+        Reminder.Week -> day.dayOfWeek == DayOfWeek.SUNDAY
+        Reminder.Training -> !training.hasSchedule() || training.waiting(day).isNotEmpty()
+        else -> true
+    }
+
+    /** What the reminder says on [day]. It names the training that is still open. */
+    fun message(kind: Reminder, day: LocalDate, texts: Texts): String {
+        val names = if (kind == Reminder.Training) training.waiting(day).map(Routine::name) else emptyList()
+        return if (names.isEmpty()) texts.message(kind) else texts.with(T.ReminderText_Planned, names.joinToString(" + "))
+    }
 
     /** A reminder for something that is already done today is only noise. */
     fun due(kind: Reminder): Boolean {
@@ -32,7 +48,8 @@ class ReminderBook internal constructor(
         if (!falls(kind, today)) return false
         return when (kind) {
             Reminder.CheckIn -> health.checkIn(today) == null
-            Reminder.Training -> training.activeWorkout() == null && today !in training.trainedDays(today, today)
+            // With days of its own the plan decides, and [falls] already looked at that.
+            Reminder.Training -> training.activeWorkout() == null && (training.hasSchedule() || today !in training.trainedDays(today, today))
             Reminder.Food -> nutrition.logs(today).isEmpty()
             Reminder.Water -> nutrition.water(today) < profiles.target().waterMl
             Reminder.Bedtime, Reminder.Week -> true

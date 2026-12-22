@@ -47,6 +47,20 @@ SELECT * FROM record
 WHERE collection = :collection AND deletedAt IS NULL AND day >= :fromDay AND day <= :toDay
 ORDER BY day, clock;
 
+-- Reads one kind out of a large collection. Years of measurements are too many to unpack them all for one of them.
+liveBetweenLike:
+SELECT * FROM record
+WHERE collection = :collection AND deletedAt IS NULL AND day >= :fromDay AND day <= :toDay AND payload LIKE :pattern
+ORDER BY day, clock;
+
+-- Everything of one kind on the last day that has it.
+newestLike:
+SELECT * FROM record
+WHERE collection = :collection AND deletedAt IS NULL AND payload LIKE :pattern AND day = (
+    SELECT MAX(day) FROM record WHERE collection = :collection AND deletedAt IS NULL AND payload LIKE :pattern
+)
+ORDER BY clock;
+
 trashed:
 SELECT * FROM record WHERE deletedAt IS NOT NULL AND deletedAt >= :since ORDER BY deletedAt DESC;
 

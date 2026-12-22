@@ -75,6 +75,17 @@ class RecordStore(driver: SqlDriver, val now: Now = SystemNow) {
     fun <T : Any> between(shelf: Shelf<T>, from: LocalDate, to: LocalDate): List<T> =
         queries.liveBetween(shelf.name, from.toString(), to.toString()).executeAsList().mapNotNull { decode(shelf, it) }
 
+    /** Like [between], for the documents in which the text field [field] holds [value]. */
+    fun <T : Any> between(shelf: Shelf<T>, from: LocalDate, to: LocalDate, field: String, value: String): List<T> =
+        queries.liveBetweenLike(shelf.name, from.toString(), to.toString(), holds(field, value)).executeAsList().mapNotNull { decode(shelf, it) }
+
+    /** The documents of the last day that has one in which [field] holds [value]. */
+    fun <T : Any> newest(shelf: Shelf<T>, field: String, value: String): List<T> =
+        queries.newestLike(shelf.name, holds(field, value)).executeAsList().mapNotNull { decode(shelf, it) }
+
+    /** Documents are always written by [json], so a field looks the same everywhere. */
+    private fun holds(field: String, value: String) = "%\"$field\":\"$value\"%"
+
     /** Moves the document to the trash. It stays recoverable for [TRASH_DAYS] days. */
     fun <T : Any> delete(shelf: Shelf<T>, id: String) {
         val row = queries.byId(shelf.name, id).executeAsOneOrNull() ?: return

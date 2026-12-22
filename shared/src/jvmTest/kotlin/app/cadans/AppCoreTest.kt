@@ -22,6 +22,7 @@ import app.cadans.model.Nutrient
 import app.cadans.model.Nutrients
 import app.cadans.model.SetEntry
 import app.cadans.model.SleepNight
+import app.cadans.nutrition.Targets
 import app.cadans.onboarding.OnboardingAnswers
 import app.cadans.store.Days
 import app.cadans.training.Split
@@ -194,11 +195,27 @@ class AppCoreTest {
         val calculated = core.profiles.target().energyKcal!!
         core.health.add(Metric.Weight, 90.0, today)
         assertTrue(core.profiles.target().energyKcal!! > calculated)
-        assertNull(core.profiles.setManualTarget(core.profiles.target().copy(energyKcal = 2600)))
+        assertNull(core.profiles.setManualTarget(core.profiles.target().copy(energyKcal = 2600), insist = false))
         core.health.add(Metric.Weight, 95.0, today)
         assertEquals(2600, core.profiles.target().energyKcal)
-        assertNotNull(core.profiles.setManualTarget(core.profiles.target().copy(energyKcal = 900)))
+        assertNotNull(core.profiles.setManualTarget(core.profiles.target().copy(energyKcal = 900), insist = true))
         assertEquals(2600, core.profiles.target().energyKcal)
+    }
+
+    @Test
+    fun anAdultCanChooseLessThanAdvisedAfterTheWarning() {
+        core.profiles.save(lifter())
+        core.health.add(Metric.Weight, 80.0, today)
+        val low = core.profiles.target().copy(energyKcal = 1500)
+        assertNull(core.profiles.targetWarning())
+        assertEquals(Targets.ManualProblem.BelowResting, core.profiles.setManualTarget(low, insist = false))
+        assertTrue(core.profiles.target().energyKcal!! > 1500, "nothing is saved before somebody read why")
+        assertNull(core.profiles.setManualTarget(low, insist = true))
+        assertEquals(1500, core.profiles.target().energyKcal)
+        assertEquals(Targets.ManualProblem.BelowResting, core.profiles.targetWarning(), "the screen keeps saying it is not advised")
+        val advised = core.profiles.lowestAdvised()!!
+        assertNull(core.profiles.setManualTarget(low.copy(energyKcal = advised), insist = false))
+        assertNotNull(core.profiles.setManualTarget(low.copy(energyKcal = advised - 10), insist = false))
     }
 
     @Test

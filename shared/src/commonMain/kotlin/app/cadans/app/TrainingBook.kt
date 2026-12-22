@@ -11,6 +11,7 @@ import app.cadans.model.Routine
 import app.cadans.model.RoutineExercise
 import app.cadans.model.SetEntry
 import app.cadans.model.SetKind
+import app.cadans.model.Skip
 import app.cadans.model.Workout
 import app.cadans.model.WorkoutExercise
 import app.cadans.store.Days
@@ -21,6 +22,9 @@ import app.cadans.training.CountedJoint
 import app.cadans.training.NextTarget
 import app.cadans.training.PersonalRecord
 import app.cadans.training.PlanGenerator
+import app.cadans.training.PlannedState
+import app.cadans.training.PlannedTraining
+import app.cadans.training.Planner
 import app.cadans.training.Progression
 import app.cadans.training.Split
 import app.cadans.training.Strength
@@ -125,8 +129,52 @@ class TrainingBook internal constructor(
         store.saveAll(shelves.routines, plan.routines)
     }
 
-    /** The routine that was done longest ago, or never. */
+    // Days
+
+    private fun scheduled(): List<Routine> = routines().filter { it.exercises.isNotEmpty() && it.schedule?.isEmpty == false }
+
+    /** True as soon as one routine has days of its own. */
+    fun hasSchedule(): Boolean = scheduled().isNotEmpty()
+
+    private fun pasts(): Map<String, Planner.Past> {
+        val done = history().filter { it.routineId != null }.groupBy({ it.routineId!! }, { now.dayOf(it.startedAtMs) })
+        val skipped = store.all(shelves.skips).groupBy({ it.routineId }, { it.day })
+        return (done.keys + skipped.keys).associateWith { Planner.Past(done[it].orEmpty().toSet(), skipped[it].orEmpty().toSet()) }
+    }
+
+    /** What is planned from one day to another, with what became of it. */
+    fun planned(from: LocalDate, to: LocalDate): List<PlannedTraining> {
+        val past = pasts()
+        return scheduled().flatMap { Planner.plan(it, past[it.id] ?: Planner.Past(), from, to, now.today()) }.sortedBy { it.day }
+    }
+
+    fun plannedToday(): List<PlannedTraining> = now.today().let { planned(it, it) }
+
+    /** Today's training while it is open, and otherwise the first one after it. */
+    fun nextPlanned(): PlannedTraining? = now.today().let { planned(it, Days.shift(it, 60)) }.firstOrNull { it.state == PlannedState.Open || it.state == PlannedState.Coming }
+
+    /** The routines that somebody can still be reminded of on [day]. */
+    internal fun waiting(day: LocalDate): List<Routine> {
+        val past = pasts()
+        return scheduled().filter { Planner.remind(it, past[it.id] ?: Planner.Past(), day) }
+    }
+
+    fun skip(routineId: String, day: LocalDate) = store.save(shelves.skips, Skip(skipId(routineId, day), routineId, day))
+
+    fun unskip(routineId: String, day: LocalDate) = store.delete(shelves.skips, skipId(routineId, day))
+
+    private fun skipId(routineId: String, day: LocalDate) = "$routineId:$day"
+
+    /** An hour after somebody usually starts, on the quarter, or null while there are too few workouts to know. */
+    internal fun usualMinute(): Int? {
+        val starts = store.between(shelves.workouts, Days.shift(now.today(), -60), now.today()).map { now.minuteOfDay(it.startedAtMs) }.sorted()
+        if (starts.size < 4) return null
+        return ((starts[starts.size / 2] + 60) / 15 * 15).coerceIn(8 * 60, 21 * 60)
+    }
+
+    /** What the plan says for today or the next day. Without a plan the routine that was done longest ago, or never. */
     fun nextRoutine(): Routine? {
+        nextPlanned()?.let { return it.routine }
         val last = history().filter { it.routineId != null }.groupBy { it.routineId }.mapValues { (_, w) -> w.maxOf { it.startedAtMs } }
         return routines().filter { it.exercises.isNotEmpty() }.minByOrNull { last[it.id] ?: 0L }
     }

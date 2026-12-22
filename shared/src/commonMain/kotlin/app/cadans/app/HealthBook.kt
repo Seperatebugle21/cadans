@@ -56,14 +56,14 @@ class HealthBook internal constructor(private val store: RecordStore, private va
 
     fun delete(measurementId: String) = store.delete(shelves.measurements, measurementId)
 
-    fun latest(metric: Metric): Measurement? = latest().firstOrNull { it.metric == metric }
+    fun latest(metric: Metric): Measurement? =
+        store.newest(shelves.measurements, "metric", metric.name).reduceOrNull { a, b -> if (b.atMs >= a.atMs) b else a }
 
     /** The newest value of every metric that has one. */
-    fun latest(): List<Measurement> =
-        store.all(shelves.measurements).groupingBy { it.metric }.reduce { _, a, b -> if (b.atMs >= a.atMs) b else a }.values.sortedBy { it.metric }
+    fun latest(): List<Measurement> = Metric.entries.mapNotNull(::latest)
 
     fun entries(metric: Metric, from: LocalDate, to: LocalDate): List<Measurement> =
-        store.between(shelves.measurements, from, to).filter { it.metric == metric }.sortedBy { it.atMs }
+        store.between(shelves.measurements, from, to, "metric", metric.name).sortedBy { it.atMs }
 
     /** One value a day: a total for steps and energy, an average for everything else. */
     fun daily(metric: Metric, from: LocalDate, to: LocalDate): List<DayValue> =
@@ -103,6 +103,11 @@ class HealthBook internal constructor(private val store: RecordStore, private va
         AgeBand.Child, AgeBand.YoungTeen, AgeBand.Teen -> 540
         else -> 480
     }
+
+    /** Whether everything from before the last weeks was read once. Belongs to this phone, like the permission to read. */
+    var historyRead: Boolean
+        get() = store.setting(HISTORY) != null
+        set(value) = store.putSetting(HISTORY, if (value) "1" else null)
 
     fun sleepSummary(days: Int = 7): SleepSummary? {
         val nights = nights(Days.shift(now.today(), -(days - 1)), now.today())
@@ -195,8 +200,11 @@ class HealthBook internal constructor(private val store: RecordStore, private va
      */
     fun import(data: HealthImport): Int {
         val known = store.trash().map { it.collection to it.id }.toSet()
-        fun <T : Any> fresh(shelf: app.cadans.store.Shelf<T>, items: List<T>, id: (T) -> String): List<T> =
-            items.filter { store.get(shelf, id(it)) != it && (shelf.name to id(it)) !in known }
+        fun <T : Any> fresh(shelf: app.cadans.store.Shelf<T>, items: List<T>, id: (T) -> String): List<T> {
+            // Years of data come in at once the first time. Looking up each of them alone would take too long.
+            val have = if (items.size > 200) store.all(shelf).associateBy(id) else null
+            return items.filter { (if (have != null) have[id(it)] else store.get(shelf, id(it))) != it && (shelf.name to id(it)) !in known }
+        }
 
         val measurements = fresh(shelves.measurements, data.measurements.map { it.copy(id = importId(it.source, it.externalId)) }) { it.id }
         val nights = fresh(shelves.nights, data.nights.map { it.copy(id = importId(it.source, it.externalId)) }) { it.id }
@@ -212,6 +220,7 @@ class HealthBook internal constructor(private val store: RecordStore, private va
 
     private companion object {
         const val NOON_MS = 12 * 3_600_000L
+        const val HISTORY = "health_history"
         val TOTALS = setOf(Metric.Steps, Metric.ActiveMinutes, Metric.ActiveEnergy)
     }
 }

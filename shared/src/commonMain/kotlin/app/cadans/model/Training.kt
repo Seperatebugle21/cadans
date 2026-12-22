@@ -1,5 +1,6 @@
 package app.cadans.model
 
+import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -77,7 +78,25 @@ data class Routine(
     val plan: String? = null,
     val order: Int = 0,
     val exercises: List<RoutineExercise> = emptyList(),
+    /** Null when it is done whenever somebody feels like it. */
+    val schedule: Schedule? = null,
 )
+
+/** When a routine is meant to be done: on fixed days of the week, or a number of days after the last time. */
+@Serializable
+data class Schedule(
+    /** The first day that counts. */
+    val from: LocalDate,
+    /** 1 is Monday, 7 is Sunday. */
+    val weekdays: Set<Int> = emptySet(),
+    val everyDays: Int? = null,
+) {
+    val isEmpty: Boolean get() = weekdays.isEmpty() && everyDays == null
+}
+
+/** A planned day that somebody decided to leave out. */
+@Serializable
+data class Skip(val id: String, val routineId: String, val day: LocalDate)
 
 enum class MovementPattern { Squat, Hinge, Lunge, PushHorizontal, PushVertical, PullHorizontal, PullVertical, Core, Isolation, Carry, Jump, Cardio, Stretch }
 
