@@ -9,6 +9,7 @@ import app.cadans.home.HomeSituation
 import app.cadans.model.Meal
 import app.cadans.nutrition.MealIdea
 import app.cadans.onboarding.Onboarding
+import app.cadans.social.Post
 import app.cadans.social.SocialState
 import app.cadans.store.Now
 import app.cadans.store.RecordStore
@@ -137,6 +138,11 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
     fun observeSocial(onChange: (SocialState?) -> Unit): Subscription {
         val book = social ?: return Subscription {}
         val job = scope.launch { book.state.collect { onChange(it) } }
+        return Subscription { job.cancel() }
+    }
+
+    fun observeFeed(feed: Feed, onChange: (List<Post>) -> Unit): Subscription {
+        val job = scope.launch { feed.posts.collect { onChange(it) } }
         return Subscription { job.cancel() }
     }
 

@@ -13,6 +13,7 @@ Back | Back | Terug | Retour | Zurück
 Continue | Continue | Verder | Continuer | Weiter
 Skip | Skip | Overslaan | Passer | Überspringen
 Undo | Undo | Ongedaan maken | Annuler l’action | Rückgängig
+Remove | Remove | Weghalen | Retirer | Entfernen
 Retry | Try again | Opnieuw proberen | Réessayer | Erneut versuchen
 Search | Search | Zoeken | Rechercher | Suchen
 More | More | Meer | Plus | Mehr
@@ -240,6 +241,7 @@ NewExercise | New exercise | Nieuwe oefening | Nouvel exercice | Neue Übung
 CreateNamed | Create “{0}” | “{0}” aanmaken | Créer « {0} » | „{0}“ erstellen
 ExerciseCount | {0} exercises | {0} oefeningen | {0} exercices | {0} Übungen
 SetCount | {0} sets | {0} sets | {0} séries | {0} Sätze
+OneSet | 1 set | 1 set | 1 série | 1 Satz
 SetsTimesReps | {0} × {1}–{2} | {0} × {1}–{2} | {0} × {1}–{2} | {0} × {1}–{2}
 RepsCount | {0} reps | {0} herhalingen | {0} répétitions | {0} Wdh.
 Sets | Sets | Sets | Séries | Sätze
@@ -800,6 +802,7 @@ WidgetTrainingBody | What is up next, and your week | Wat er volgt, en je week |
 WidgetEmpty | Open Cadans to set up | Open Cadans om in te stellen | Ouvre Cadans pour configurer | Cadans zum Einrichten öffnen
 ChannelWorkout | Running workout | Lopende training | Séance en cours | Laufendes Training
 ChannelReminders | Reminders | Herinneringen | Rappels | Erinnerungen
+ChannelNews | Friends and challenges | Vrienden en uitdagingen | Amis et défis | Freunde und Challenges
 Friends | Friends | Vrienden | Amis | Freunde
 SocialOffline | No connection. You see what was known last. | Geen verbinding. Je ziet wat het laatst bekend was. | Pas de connexion. Tu vois les dernières données connues. | Keine Verbindung. Du siehst den letzten bekannten Stand.
 SocialIntro | Train together with people you know. Nobody can look you up: only somebody with your code can ask to be friends. | Train samen met mensen die je kent. Niemand kan je opzoeken: alleen wie jouw code heeft, kan vragen om vrienden te worden. | Entraîne-toi avec des personnes que tu connais. Personne ne peut te chercher : seul quelqu’un qui a ton code peut te demander en ami. | Trainiere mit Leuten, die du kennst. Niemand kann nach dir suchen: Nur wer deinen Code hat, kann dir eine Anfrage schicken.
@@ -999,6 +1002,8 @@ Reaction_Strong | Strong | Sterk | Costaud | Stark
 Reaction_Heart | Love it | Geweldig | J’adore | Toll
 News | News | Nieuws | Nouveautés | Neuigkeiten
 NewsNone | No news. | Geen nieuws. | Rien de nouveau. | Keine Neuigkeiten.
+NewsNotify | Notifications about friends and challenges | Meldingen over vrienden en uitdagingen | Notifications sur les amis et les défis | Mitteilungen über Freunde und Challenges
+NewsNotifyBody | Cadans looks for news now and then in the background, so a notification can come later. | Cadans kijkt nu en dan op de achtergrond of er nieuws is. Een melding kan dus later komen. | Cadans cherche des nouvelles de temps en temps en arrière-plan. Une notification peut donc arriver plus tard. | Cadans sieht ab und zu im Hintergrund nach Neuigkeiten. Eine Mitteilung kann also später kommen.
 Notice_FriendAsk | {0} wants to be friends | {0} wil vrienden worden | {0} veut devenir ton ami | {0} möchte mit dir befreundet sein
 Notice_FriendYes | {0} is now your friend | {0} is nu je vriend | {0} est maintenant ton ami | {0} ist jetzt mit dir befreundet
 Notice_GroupInvite | {0} invites you to a group | {0} nodigt je uit voor een groep | {0} t’invite dans un groupe | {0} lädt dich in eine Gruppe ein

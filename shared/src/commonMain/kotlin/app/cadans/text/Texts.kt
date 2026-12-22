@@ -296,6 +296,8 @@ class Texts(language: String, private val now: Now) {
 
     fun text(notice: Notice): String = with(T.valueOf("Notice_${notice.kind.name}"), notice.name)
 
+    fun sets(count: Int): String = if (count == 1) this[T.OneSet] else with(T.SetCount, count)
+
     fun comments(count: Int): String = if (count == 1) this[T.CommentCountOne] else with(T.CommentCount, count)
 
     /** The numbers of a card, such as "52 min · 18 sets · 6,240 kg". */
@@ -303,7 +305,7 @@ class Texts(language: String, private val now: Now) {
         card.weightKg?.let { "${kg(it)}${card.reps?.let { r -> " × $r" } ?: ""}" },
         card.distanceKm?.let { "${number(it, 1)} km" },
         card.minutes?.let(::duration),
-        card.sets?.let { with(T.SetCount, it) },
+        card.sets?.let(::sets),
         card.volumeKg?.let { "${number(it, 0)} kg" },
         card.day?.let(::relative),
     ).joinToString(" · ")

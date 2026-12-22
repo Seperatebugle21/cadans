@@ -92,7 +92,7 @@ The next build has accounts, friends and challenges. Without these variables the
 
 ### Signing in with Google, Microsoft and others
 
-The app asks the server which of these are on, and shows a button for each. So this works at once, without a new build. It knows Google, Microsoft, Apple, Facebook, Discord and GitHub.
+The app asks the server which of these are on, and shows a button for each. So this works at once, without a new build. It knows Google, Microsoft, Apple, Facebook, Discord and GitHub. You need none of them: signing in with an e-mail address always works. Turn on only what you want, for example just Google. A company that stays off gets no button.
 
 1. Under *Authentication, URL Configuration*, add `cadans://login` to the redirect URLs. Without it the browser does not come back to the app.
 2. Register the app with the company. Each asks where to go after signing in: `https://your-project.supabase.co/auth/v1/callback`.

@@ -1,0 +1,3 @@
+# Two keys for the test server on localhost, signed with the public test secret in the same file. They open nothing else.
+1760a813bdeffff702c7e04af259db85ebb56eff:backend/compose.yml:jwt:67
+1760a813bdeffff702c7e04af259db85ebb56eff:backend/compose.yml:jwt:68

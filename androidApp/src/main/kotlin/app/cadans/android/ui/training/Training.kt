@@ -136,7 +136,7 @@ fun TrainingScreen(go: Navigator) {
 private fun HistoryRow(workout: Workout, onClick: () -> Unit) {
     val t = LocalTexts.current
     val day = LocalCore.current.store.now.dayOf(workout.startedAtMs)
-    Entry(workout.name, listOf(t.relative(day), t.duration(workout.minutes), t.with(T.SetCount, workout.workingSets)).joinToString(" · "), onClick = onClick)
+    Entry(workout.name, listOf(t.relative(day), t.duration(workout.minutes), t.sets(workout.workingSets)).joinToString(" · "), onClick = onClick)
 }
 
 /** A routine as a card that springs open. The next one is the bright one. */

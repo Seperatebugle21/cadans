@@ -414,7 +414,14 @@ class CloudLiveTest {
 
         val liked = bram.friends.react(posts.first(), ReactionKind.Strong)
         assertEquals(mapOf(ReactionKind.Strong to 1), liked.reactions)
+        val feed = bram.friends.feed()
+        assertEquals(posts, feed.posts.value, "Kept from the last time")
+        feed.load()
+        assertEquals(liked, feed.posts.value.first())
+        assertEquals(false, feed.hasOlder)
         val talk = checkNotNull(bram.friends.comment(id, "Great")).talk
+        assertEquals(1, feed.posts.value.first().comments, "A comment shows in the list too")
+        assertEquals(emptyList(), feed.posts.value.first().talk)
         assertEquals("Great", talk.single().body)
         assertEquals(liked.reactions, checkNotNull(anna.friends.post(id)).reactions)
         anna.friends.refresh()
@@ -437,6 +444,7 @@ class CloudLiveTest {
         bram.friends.reportContent(id, null, ReportReason.Content, "test")
         anna.friends.delete(anna.friends.posts().first { it.id == id })
         assertNull(bram.friends.post(id))
+        assertTrue(bram.friends.feed().posts.value.none { it.id == id })
         val again = MediaFile(picture, false, 1200, 900)
         val second = anna.friends.publish("", null, again, Audience())
         val file = checkNotNull(cleo.friends.post(second)?.media)
@@ -475,5 +483,25 @@ class CloudLiveTest {
         assertEquals("Bram" to "The flu", person.name to request.note)
         anna.friends.answerBreak(id, request.id, true)
         assertEquals(listOf(PeriodState.Running, PeriodState.Excused, PeriodState.Excused, PeriodState.Coming), checkNotNull(bram.friends.open(id)).mine?.periods?.take(4)?.map { it.state })
+    }
+
+    @Test
+    fun olderPostsFollowPageByPage() = runBlocking {
+        val anna = person("Anna")
+        val bram = person("Bram")
+        befriend(anna, bram)
+        repeat(23) { anna.friends.publish("Post $it", null, null, Audience()) }
+        val feed = bram.friends.feed()
+        feed.load()
+        assertEquals(20, feed.posts.value.size)
+        assertEquals(true, feed.hasOlder)
+        feed.older()
+        assertEquals((22 downTo 0).map { "Post $it" }, feed.posts.value.map { it.body })
+        assertEquals(false, feed.hasOlder)
+        anna.friends.publish("Newest", null, null, Audience())
+        feed.load()
+        assertEquals(24, feed.posts.value.size, "What was loaded further down stays")
+        assertEquals("Newest", feed.posts.value.first().body)
+        assertEquals(false, feed.hasOlder)
     }
 }

@@ -138,6 +138,8 @@ dependencies {
     implementation(libs.androidx.camera2)
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.compose)
+    implementation(libs.androidx.media.transformer)
+    implementation(libs.androidx.media.effect)
     implementation(libs.zxing.cpp)
     implementation(libs.litert)
     constraints {

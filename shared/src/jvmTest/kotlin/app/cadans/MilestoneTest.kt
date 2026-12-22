@@ -4,11 +4,13 @@ import app.cadans.app.AppCore
 import app.cadans.app.MilestoneBook.Problem
 import app.cadans.app.MilestonePace
 import app.cadans.app.Reminder
+import app.cadans.app.postCards
 import app.cadans.home.HomeCard
 import app.cadans.model.ActivityType
 import app.cadans.model.Metric
 import app.cadans.model.MilestoneKind
 import app.cadans.model.SetEntry
+import app.cadans.social.CardKind
 import app.cadans.store.Days
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -128,5 +130,23 @@ class MilestoneTest {
             core.reminders.due(Reminder.Week)
         }
         assertEquals(1, days)
+    }
+
+    @Test
+    fun whatCanGoWithAPostNeverHoldsBodyWeight() {
+        core.lift(80.0)
+        core.health.add(Metric.Weight, 76.4, today)
+        book.addWeight(76.0, null)
+        now.advanceDays(20)
+        core.health.add(Metric.Weight, 75.0, today)
+        book.addDistance(ActivityType.Running, 10_000.0, null)
+        core.lift(85.0, 3)
+        now.advanceDays(1)
+        core.run(10.5)
+        val t = core.texts()
+        val cards = core.postCards()
+        assertEquals(listOf("Running, 10 km", "Running", "Barbell Bench Press", "Push"), cards.map { it.title })
+        assertEquals(listOf(CardKind.Milestone, CardKind.Workout, CardKind.Record, CardKind.Workout), cards.map { it.kind })
+        assertEquals(listOf("Today", "10.5 km · 30 min · Today", "85 kg × 3 · Yesterday", "1 h · 1 set · 255 kg · Yesterday"), cards.map(t::text))
     }
 }

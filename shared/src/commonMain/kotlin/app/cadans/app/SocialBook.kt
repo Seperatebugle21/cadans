@@ -211,6 +211,13 @@ class SocialBook internal constructor(
 
     // Posts
 
+    private val feeds = mutableMapOf<Audience, Feed>()
+
+    /** The same one every time, so that a screen that comes back shows what was loaded before. */
+    fun feed(audience: Audience = Audience()): Feed = feeds.getOrPut(audience) { Feed(this, audience, if (audience == Audience()) keptPosts() else emptyList()) }
+
+    private fun changed(post: Post): Post = post.also { feeds.values.forEach { feed -> feed.put(it) } }
+
     /** The newest posts that were loaded, also without a connection. */
     fun keptPosts(): List<Post> = store.setting(POSTS)?.let { runCatching { json.decodeFromString<List<Post>>(it) }.getOrNull() }.orEmpty()
 
@@ -223,9 +230,12 @@ class SocialBook internal constructor(
         return posts
     }
 
+    /** The post as far as a list already showed it. */
+    fun knownPost(id: String): Post? = feeds.values.firstNotNullOfOrNull { feed -> feed.posts.value.firstOrNull { it.id == id } }
+
     /** A post with everything said about it, or null when it is gone. */
     @Throws(Exception::class)
-    suspend fun post(id: String): Post? = decode(call("post_open") { put("post", id) })
+    suspend fun post(id: String): Post? = decode<Post?>(call("post_open") { put("post", id) }).also { found -> if (found == null) feeds.values.forEach { it.drop(id) } else changed(found) }
 
     /** Returns the id of the new post. */
     @Throws(Exception::class)
@@ -246,6 +256,7 @@ class SocialBook internal constructor(
     @Throws(Exception::class)
     suspend fun delete(post: Post) {
         call("post_delete") { put("post", post.id) }
+        feeds.values.forEach { it.drop(post.id) }
         post.media?.takeIf { it.startsWith("${state.value?.me?.id}/") }?.let { cloud.removeFiles(listOf(it)) }
     }
 
@@ -257,7 +268,7 @@ class SocialBook internal constructor(
         val counts = post.reactions.toMutableMap()
         post.reacted?.let { counts[it] = (counts[it] ?: 1) - 1 }
         next?.let { counts[it] = (counts[it] ?: 0) + 1 }
-        return post.copy(reacted = next, reactions = counts.filterValues { it > 0 })
+        return changed(post.copy(reacted = next, reactions = counts.filterValues { it > 0 }))
     }
 
     @Throws(Exception::class)
@@ -322,6 +333,11 @@ class SocialBook internal constructor(
         val newest = state.value?.news?.maxOfOrNull { it.id } ?: return
         act("notices_seen") { put("until", newest) }
     }
+
+    /** Whether the phone shows news outside the app. */
+    var notifies: Boolean
+        get() = store.setting(NOTIFIES) != "no"
+        set(value) = store.putSetting(NOTIFIES, if (value) null else "no")
 
     /** News that this device did not show a notification for yet. Asking for it counts as shown. */
     fun freshNews(): List<Notice> {
@@ -440,6 +456,7 @@ class SocialBook internal constructor(
         sent = emptyList()
         opened.clear()
         photos.clear()
+        feeds.clear()
         mutable.value = null
     }
 
@@ -521,6 +538,7 @@ class SocialBook internal constructor(
         private const val KEPT = "social"
         private const val POSTS = "social_posts"
         private const val SHOWN = "social_news_shown"
+        private const val NOTIFIES = "social_news_notify"
         private const val TIDIED = "social_files_tidied"
         private const val MOST_PHOTO_MEMORY = 24 * 1024 * 1024
         private const val MOST_DAYS = 41
