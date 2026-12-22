@@ -57,6 +57,8 @@ jobs:
           fi
           ./gradlew :androidApp:assembleRelease
           mkdir -p out && cp androidApp/build/outputs/apk/release/*.apk out/cadans-android.apk
+          ./gradlew :androidApp:assembleDebug :androidApp:assembleDebugAndroidTest
+          mkdir -p device && cp androidApp/build/outputs/apk/debug/*.apk device/app.apk && cp androidApp/build/outputs/apk/androidTest/debug/*.apk device/tests.apk
         env:
           CADANS_BUILD: ${{ github.run_number }}
           CADANS_CLOUD_URL: ${{ vars.CADANS_CLOUD_URL }}
@@ -71,12 +73,80 @@ jobs:
           path: out/cadans-android.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v6
+        with:
+          name: android-device-tests
+          path: device
+          retention-days: 3
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: android-screens-and-reports
           path: |
             androidApp/build/screens
             androidApp/build/reports
+
+  android-device:
+    name: Android ${{ matrix.version }} on an emulator
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest version the app supports, and a new one with the memory pages of 16 KB that new phones have.
+        include:
+          - { version: "8", image: "system-images;android-26;default;x86_64" }
+          - { version: "17", image: "system-images;android-37.0;google_apis_ps16k;x86_64" }
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          name: cadans-android-apk
+          path: out
+      - uses: actions/download-artifact@v7
+        with:
+          name: android-device-tests
+          path: device
+      - name: Start the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules > /dev/null
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          TOOLS="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$TOOLS/sdkmanager" "emulator" "platform-tools" "${{ matrix.image }}" > /dev/null
+          echo no | "$TOOLS/avdmanager" create avd -n phone -k "${{ matrix.image }}" -d pixel_6
+          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -memory 3072 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-front emulated -camera-back emulated > emulator.log 2>&1 &
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          timeout 420 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done; input keyevent 82' || { tail -50 emulator.log; exit 1; }
+      - name: Find the joints in photos
+        run: |
+          adb install -t device/app.apk && adb install -t device/tests.apk
+          adb shell am instrument -w app.cadans.test/androidx.test.runner.AndroidJUnitRunner | tee joints.txt
+          adb logcat -d | grep "POSE" || true
+          adb uninstall app.cadans.test; adb uninstall app.cadans
+          grep -q "^OK (" joints.txt
+      - name: Install the released app and use it
+        if: always()
+        run: python3 tools/try_android.py out/cadans-android.apk out/pictures
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: android-${{ matrix.version }}-emulator
+          path: out/pictures
+          if-no-files-found: ignore
+      - name: Small pictures in the log
+        if: always() && (failure() || contains(github.event.head_commit.message, '[pictures]'))
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 - <<'PY'
+          import base64, io, pathlib
+          from PIL import Image
+          for f in sorted(pathlib.Path("out/pictures").glob("*.png")):
+              picture = Image.open(f).convert("RGB")
+              picture.thumbnail((900, 900))
+              data = io.BytesIO()
+              picture.save(data, "JPEG", quality=55)
+              print("PICTURE", f.stem + ".jpg", base64.b64encode(data.getvalue()).decode())
+          PY
 
   ios:
     name: iOS

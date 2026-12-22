@@ -121,7 +121,7 @@ struct OnboardingFlow: View {
                 }
             }
         case .body: BodyQuestions(answers: $answers)
-        case .import_:
+        case .import:
             Intro(title: t[.importTitle], text: t[.importBody])
             Section { AppleHealthButton() }
         case .coach:

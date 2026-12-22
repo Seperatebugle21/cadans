@@ -1,6 +1,8 @@
 package app.cadans.android
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
@@ -10,9 +12,19 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
+import app.cadans.android.ui.CadansTheme
+import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.Route
+import app.cadans.android.ui.training.CountDialog
+import app.cadans.android.ui.training.See
 import app.cadans.text.T
+import app.cadans.training.BodyPoint
+import app.cadans.training.BodySide
+import app.cadans.training.CountedJoint
 import org.junit.Test
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -51,6 +63,42 @@ class TrainingFlowTest : AppTest() {
         assertNull(app.core.training.activeWorkout())
         assertEquals(before + 1, app.core.training.history().size)
         assertEquals(1, app.core.training.history().first().workingSets)
+    }
+
+    @Test
+    fun theCameraCountsRepetitionsAndThePersonDecides() {
+        val app = Harness()
+        val t = app.core.texts()
+        var used = 0
+        var see: See = { _, _, _ -> }
+        ui.setContent {
+            CompositionLocalProvider(LocalTexts provides t) {
+                CadansTheme("light") { CountDialog("Squat", CountedJoint.Knee, onDismiss = { }, onUse = { used = it }) { _, _, watch -> see = watch } }
+            }
+        }
+        ui.onNodeWithText(t[T.CountStepIntoView]).assertIsDisplayed()
+        ui.onNodeWithText(t.with(T.CountUse, 0)).assertIsNotEnabled()
+        var ms = 0L
+        fun knee(degrees: Double) {
+            val a = degrees * PI / 180
+            val other = BodyPoint(0.0, 0.0, 0.9)
+            see(ms.also { ms += 50 }, null, BodySide(other, other, other, hip = BodyPoint(0.5, 0.2, 0.9), knee = BodyPoint(0.5, 0.5, 0.9), ankle = BodyPoint(0.5 + 0.3 * sin(a), 0.5 - 0.3 * cos(a), 0.9)))
+        }
+        ui.runOnUiThread { repeat(3) { knee(170.0) } }
+        ui.onNodeWithText(t[T.CountHoldStill]).assertIsDisplayed()
+        ui.runOnUiThread {
+            repeat(30) { knee(170.0) }
+            repeat(9) {
+                for (i in 0..20) knee(170.0 - i * 4)
+                for (i in 0..20) knee(90.0 + i * 4)
+            }
+        }
+        ui.onNodeWithText(t[T.CountGoing]).assertIsDisplayed()
+        ui.onNodeWithText("9").assertIsDisplayed()
+        shoot("count")
+        tapIcon("${t[T.Reps]} −1")
+        tap(t.with(T.CountUse, 8))
+        assertEquals(8, used)
     }
 
     @Test

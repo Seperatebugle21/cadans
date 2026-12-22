@@ -246,6 +246,16 @@ PlatesNone | Empty bar | Lege stang | Barre à vide | Leere Stange
 PlatesRest | {0} kg cannot be loaded | {0} kg kan niet geladen worden | {0} kg impossibles à charger | {0} kg nicht ladbar
 RestOver | Rest is over | Rust is voorbij | Repos terminé | Pause vorbei
 RestNext | Next: {0} | Volgende: {0} | Ensuite : {0} | Als Nächstes: {0}
+CountWithCamera | Count with the camera | Tellen met de camera | Compter avec la caméra | Mit der Kamera zählen
+CountStepIntoView | Step into view | Ga in beeld staan | Place-toi dans le cadre | Geh ins Bild
+CountHoldStill | Hold the starting position for a moment | Houd de beginhouding even vast | Tiens la position de départ un instant | Halte die Startposition einen Moment
+CountGoing | Counting | Aan het tellen | Comptage en cours | Zählt
+CountPlaceSide | Put your phone at your side, about two metres away, with your whole body in view. | Zet je gsm naast je, op ongeveer twee meter, met je hele lichaam in beeld. | Pose ton téléphone à côté de toi, à environ deux mètres, le corps entier dans le cadre. | Stell dein Handy seitlich von dir auf, etwa zwei Meter entfernt, mit dem ganzen Körper im Bild.
+CountPlaceShoulder | Put your phone about two metres away, where it sees your arms go up. | Zet je gsm op ongeveer twee meter, waar hij je armen ziet omhooggaan. | Pose ton téléphone à environ deux mètres, là où il voit tes bras monter. | Stell dein Handy etwa zwei Meter entfernt auf, wo es deine Arme hochgehen sieht.
+CountPrivacy | Still being tried out. The images stay on your phone and are not saved. | Nog in proef. De beelden blijven op je gsm en worden niet bewaard. | Encore à l’essai. Les images restent sur ton téléphone et ne sont pas enregistrées. | Noch in Erprobung. Die Bilder bleiben auf deinem Handy und werden nicht gespeichert.
+CountUse | Use {0} | {0} gebruiken | Utiliser {0} | {0} übernehmen
+CountCameraDenied | Cadans needs the camera to count. You can allow it in the settings of your device. | Cadans heeft de camera nodig om te tellen. Je kunt dat toestaan in de instellingen van je toestel. | Cadans a besoin de l’appareil photo pour compter. Autorise-le dans les réglages de ton appareil. | Cadans braucht die Kamera zum Zählen. Erlaube es in den Einstellungen deines Geräts.
+OtherCamera | Other camera | Andere camera | Autre caméra | Andere Kamera
 SkipRest | Skip rest | Rust overslaan | Passer le repos | Pause überspringen
 AddThirtySeconds | +30 s | +30 s | +30 s | +30 s
 FinishWorkout | Finish workout | Training afronden | Terminer la séance | Training beenden
@@ -611,8 +621,8 @@ HealthNothingNew | Nothing new found | Niets nieuws gevonden | Rien de nouveau |
 HealthUnavailable | Not available on this device | Niet beschikbaar op dit toestel | Indisponible sur cet appareil | Auf diesem Gerät nicht verfügbar
 HealthReadOnly | Cadans only reads. It never writes to your health data. | Cadans leest enkel. Het schrijft nooit in je gezondheidsgegevens. | Cadans lit seulement. Il n’écrit jamais dans tes données de santé. | Cadans liest nur und schreibt nie in deine Gesundheitsdaten.
 AppLock | App lock | App vergrendelen | Verrouiller l’app | App-Sperre
-AppLockBody | Asks for your fingerprint, face or phone code when you open the app or were away for a minute. Not during a workout. | Vraagt je vingerafdruk, gezicht of toestelcode als je de app opent of een minuut weg was. Niet tijdens een training. | Demande votre empreinte, votre visage ou le code du téléphone à l’ouverture ou après une minute d’absence. Pas pendant une séance. | Fragt nach Fingerabdruck, Gesicht oder Gerätecode, wenn du die App öffnest oder eine Minute weg warst. Nicht während eines Trainings.
-AppLockNoCode | Set a code on your phone first. | Stel eerst een code in op je toestel. | Définissez d’abord un code sur votre téléphone. | Richte zuerst einen Code auf deinem Gerät ein.
+AppLockBody | Asks for your fingerprint, face or phone code when you open the app or were away for a minute. Not during a workout. | Vraagt je vingerafdruk, gezicht of toestelcode als je de app opent of een minuut weg was. Niet tijdens een training. | Demande ton empreinte, ton visage ou le code du téléphone à l’ouverture ou après une minute d’absence. Pas pendant une séance. | Fragt nach Fingerabdruck, Gesicht oder Gerätecode, wenn du die App öffnest oder eine Minute weg warst. Nicht während eines Trainings.
+AppLockNoCode | Set a code on your phone first. | Stel eerst een code in op je toestel. | Définis d’abord un code sur ton téléphone. | Richte zuerst einen Code auf deinem Gerät ein.
 LockedTitle | Cadans is locked | Cadans is vergrendeld | Cadans est verrouillé | Cadans ist gesperrt
 UnlockTitle | Unlock Cadans | Cadans ontgrendelen | Déverrouiller Cadans | Cadans entsperren
 Unlock | Unlock | Ontgrendelen | Déverrouiller | Entsperren

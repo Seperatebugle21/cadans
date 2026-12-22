@@ -66,6 +66,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.cadans.android.R
+import app.cadans.android.camera.hasCamera
 import app.cadans.android.ui.Figure
 import app.cadans.android.ui.LocalCore
 import app.cadans.android.ui.LocalDomains
@@ -89,6 +90,7 @@ import app.cadans.model.SetKind
 import app.cadans.model.Workout
 import app.cadans.model.WorkoutExercise
 import app.cadans.text.T
+import app.cadans.training.CountedJoint
 import app.cadans.training.Counting
 import app.cadans.training.Strength
 import app.cadans.training.WorkoutSteps
@@ -202,6 +204,9 @@ private fun ExerciseBlock(entry: WorkoutExercise, go: Navigator, onChange: (Work
     val counting = WorkoutSteps.counting(exercise, entry.sets + before)
     var menu by remember { mutableStateOf(false) }
     var swapping by remember { mutableStateOf(false) }
+    var watching by remember { mutableStateOf(false) }
+    val joint = if (counting != Counting.Time && hasCamera()) CountedJoint.of(exercise) else null
+    val open = entry.sets.firstOrNull { !it.done }
     var editing by remember { mutableStateOf<SetEntry?>(null) }
 
     fun change(set: SetEntry) = onChange(entry.copy(sets = entry.sets.map { if (it.id == set.id) set else it }))
@@ -214,6 +219,7 @@ private fun ExerciseBlock(entry: WorkoutExercise, go: Navigator, onChange: (Work
             }
             Action(R.drawable.ic_more_vert, "${t[T.More]}: ${entry.name}") { menu = true }
             DropdownMenu(menu, { menu = false }) {
+                if (joint != null && open != null) DropdownMenuItem({ Text(t[T.CountWithCamera]) }, { menu = false; watching = true })
                 DropdownMenuItem({ Text(t[T.SwapExercise]) }, { menu = false; swapping = true })
                 if (WorkoutSteps.warmupTarget(entry) != null) DropdownMenuItem({ Text(t[T.AddWarmup]) }, { menu = false; onChange(core.training.withWarmup(entry)) })
                 DropdownMenuItem({ Text(t[T.RemoveExercise]) }, { menu = false; onChange(null) })
@@ -234,6 +240,7 @@ private fun ExerciseBlock(entry: WorkoutExercise, go: Navigator, onChange: (Work
         }
         Flush({ onChange(entry.copy(sets = entry.sets + core.training.newSet(entry.sets.lastOrNull()))) }) { Text(t[T.AddSet]) }
     }
+    if (watching && joint != null && open != null) CountDialog(entry.name, joint, { watching = false }, { reps -> watching = false; change(open.copy(reps = reps)) })
     if (swapping) SwapSheet(entry, { swapping = false }) { new ->
         swapping = false
         onChange(core.training.swapped(entry, new))

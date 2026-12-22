@@ -21,6 +21,9 @@ android {
         targetSdk = 37
         versionCode = setting("CADANS_BUILD").toIntOrNull() ?: 1
         versionName = "0.1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Every phone from the last ten years, and emulators.
+        ndk.abiFilters += setOf("arm64-v8a", "armeabi-v7a", "x86_64")
         // The project address and the public key of Supabase. Both are meant to be public. Empty means no sync.
         buildConfigField("String", "CLOUD_URL", "\"${setting("CADANS_CLOUD_URL")}\"")
         buildConfigField("String", "CLOUD_KEY", "\"${setting("CADANS_CLOUD_KEY")}\"")
@@ -136,6 +139,7 @@ dependencies {
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.compose)
     implementation(libs.zxing.cpp)
+    implementation(libs.litert)
     constraints {
         implementation(libs.guava) { because("Health Connect brings 33.2.1, which has a known vulnerability (GHSA-xxph-c9ww-hj94)") }
     }
@@ -150,4 +154,6 @@ dependencies {
     testImplementation(libs.sqldelight.jvm)
     testImplementation(libs.ktor.client.mock)
     debugImplementation(libs.compose.ui.test.manifest)
+    androidTestImplementation(libs.androidx.test.junit)
+    androidTestImplementation(libs.androidx.test.runner)
 }
