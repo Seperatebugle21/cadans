@@ -66,13 +66,13 @@ struct TodayScreen: View {
     @Environment(\.ground) private var ground
     @Environment(\.rootArrival) private var arrival
     @State private var data: TodayData?
-    /// The card under the clock.
-    @State private var top: HomeCard?
-    @State private var scrolled = false
+    /// The card under the clock, for each deck. The one at the side of a wide window is `true`.
+    @State private var tops: [Bool: HomeCard] = [:]
+    @State private var scrolled: [Bool: Bool] = [:]
 
     var body: some View {
         let t = app.t
-        let under = (top ?? data?.cards.first)?.place.hue.ground(evening: evening) ?? ground
+        let under = (tops[true] ?? data?.cards.first)?.place.hue.ground(evening: evening) ?? ground
         GeometryReader { room in
             let inset = room.safeAreaInsets.top
             HStack(spacing: 0) {
@@ -93,7 +93,7 @@ struct TodayScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) { Text(verbatim: "").accessibilityHidden(true) }
-            if !scrolled {
+            if scrolled[true] != true {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     Button(t[.customizeHome], systemImage: "slider.horizontal.3") { router.open(.arrange) }
                     Button(t[.settings], systemImage: "gearshape.fill") { router.open(.settings) }
@@ -117,13 +117,31 @@ struct TodayScreen: View {
                             .onGeometryChange(for: Bool.self) { proxy in
                                 let frame = proxy.frame(in: .global)
                                 return frame.minY <= 30 && frame.maxY > 30
-                            } action: { if $0 && leads { top = card } }
-                            .onGeometryChange(for: Bool.self) { $0.frame(in: .global).minY < -20 } action: { if leads && index == 0 { scrolled = $0 } }
+                            } action: { if $0 { tops[leads] = card } }
+                            .onGeometryChange(for: Bool.self) { $0.frame(in: .global).minY < -20 } action: { if index == 0 { scrolled[leads] = $0 } }
                     }
                 }
                 .frame(minHeight: room.size.height, alignment: .top)
             }
             .plainEdge()
+            .overlay(alignment: .top) { strip(cards, leads: leads, inset) }
+        }
+    }
+
+    /// Keeps the clock readable while text slides underneath it. It has the colour of the card that is there.
+    @ViewBuilder
+    private func strip(_ cards: [HomeCard], leads: Bool, _ inset: CGFloat) -> some View {
+        if let index = cards.firstIndex(where: { $0 == tops[leads] }) {
+            let ground = cards[index].place.hue.ground(evening: evening)
+            let field = index > 0 && cards[index - 1].place == cards[index].place ? ground.panel : ground.field
+            Rectangle().fill(field)
+                .mask(LinearGradient(stops: [.init(color: .black, location: 0.75), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
+                .frame(height: inset + 6)
+                .opacity(scrolled[leads] == true ? 1 : 0)
+                .animation(.easeOut(duration: 0.18), value: tops[leads])
+                .animation(.easeOut(duration: 0.18), value: scrolled[leads])
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
         }
     }
 
@@ -170,6 +188,7 @@ private struct DeckCard: View {
             }
             CardContents(card: card, data: data, lead: lead, open: card == .water ? nil : open, openWorkout: openWorkout)
         }
+        .environment(\.ground, twin || card == .water ? ground.onCard : ground)
         .frame(maxWidth: pageWidth, alignment: .leading)
         .padding(.horizontal, 24)
         .padding(.top, date != nil ? max(inset - 44, 0) : first ? inset + 8 : 26)
@@ -177,11 +196,11 @@ private struct DeckCard: View {
         .frame(maxWidth: .infinity, minHeight: last ? 240 : 0, alignment: .topLeading)
         .background {
             shape.fill(field)
-            if card == .water { Rising(share: Double(data.water) / Double(max(data.target.waterMl, 1)), color: ground.sheet).clipShape(shape) }
+            if card == .water { Rising(share: Double(data.water) / Double(max(data.target.waterMl, 1)), color: ground.water).clipShape(shape) }
         }
         .background(alignment: .bottom) {
             // It goes on underneath the next one.
-            (card == .water && data.water > 0 ? ground.sheet : field).frame(height: last ? 2000 : 61).offset(y: last ? 1999 : 60).accessibilityHidden(true)
+            (card == .water && data.water > 0 ? ground.water : field).frame(height: last ? 2000 : 61).offset(y: last ? 1999 : 60).accessibilityHidden(true)
         }
         .background(alignment: .top) { if first { field.frame(height: 1000).offset(y: -999).accessibilityHidden(true) } }
         .painted(card.place.hue)

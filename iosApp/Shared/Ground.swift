@@ -30,6 +30,9 @@ struct Ground: Equatable {
     /// For switches and links, where a white one would disappear behind its own white knob.
     var touch: Color { dark ? pop : action }
 
+    /// What rises on the card about water. In the evening the soft colours are too close to the card itself.
+    var water: Color { dark ? Color(hex: 0x1D4F6B) : sheet }
+
     /// The same place on a sheet, where the field is softer.
     var onSheet: Ground {
         var copy = self

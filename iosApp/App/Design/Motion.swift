@@ -230,38 +230,57 @@ extension View {
 
 // MARK: Pictures that move
 
-/// A drawing that grows from 0 to 1 when it appears, follows `share` smoothly and can drift for ever, like water.
+/// A drawing that grows from 0 to 1 when it appears, follows `share` smoothly and can drift, like water. It drifts for a
+/// while when it comes into view or changes, and then lies still. For ever would only cost battery.
 struct Alive: View {
     typealias Draw = (_ context: inout GraphicsContext, _ size: CGSize, _ grown: CGFloat, _ share: CGFloat, _ drift: CGFloat) -> Void
 
     @Environment(\.arrival) private var arrival
     @Environment(\.accessibilityReduceMotion) private var still
     @State private var grown = 0.0
+    @State private var rounds = 0.0
     var share = 1.0
     var order = 0
-    /// Seconds for one round, or nil for a drawing that comes to rest.
+    /// Seconds for one round, or nil for a drawing that only grows.
     var drifts: Double?
     let draw: Draw
 
     var body: some View {
-        Group {
-            if let drifts, !still {
-                TimelineView(.animation(minimumInterval: 1 / 30)) { time in
-                    frame(drift: time.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: drifts) / drifts)
-                }
-            } else { frame(drift: 0) }
-        }
-        .animation(still ? nil : .settle, value: share)
-        .onAppear {
-            if still { return grown = 1 }
-            guard grown == 0 || arrival?.over == false else { return }
-            grown = 0
-            DispatchQueue.main.async { withAnimation(.grow.delay(0.12 + Double(order) * 0.045)) { grown = 1 } }
-        }
-        .accessibilityHidden(true)
+        Drifting(rounds: rounds, grown: grown, share: min(max(share.isFinite ? share : 0, 0), 1), draw: draw)
+            .animation(still ? nil : .settle, value: share)
+            .onGeometryChange(for: Bool.self) { proxy in
+                proxy.bounds(of: .scrollView).map { $0.intersects(CGRect(origin: .zero, size: proxy.size)) } ?? true
+            } action: { if $0 { drift() } }
+            .onChange(of: share) { drift() }
+            .onAppear {
+                if still { return grown = 1 }
+                guard grown == 0 || arrival?.over == false else { return }
+                grown = 0
+                DispatchQueue.main.async { withAnimation(.grow.delay(0.12 + Double(order) * 0.045)) { grown = 1 } }
+            }
+            .accessibilityHidden(true)
     }
 
-    private func frame(drift: Double) -> some View { Frame(grown: grown, share: min(max(share.isFinite ? share : 0, 0), 1), drift: drift, draw: draw) }
+    private func drift() {
+        guard let drifts, !still else { return }
+        // Whole rounds, so that it always ends in the same place. It starts at full speed and slows down.
+        let more = max((12 / drifts).rounded(), 1)
+        withAnimation(.timingCurve(0.3, 0.4, 0.6, 1, duration: more * drifts * 1.35)) { rounds += more }
+    }
+
+    /// Apart from the frame, so that a change of the level does not hurry the waves.
+    private struct Drifting: View, Animatable {
+        var rounds: Double
+        let grown: Double
+        let share: Double
+        let draw: Draw
+        var animatableData: Double {
+            get { rounds }
+            set { rounds = newValue }
+        }
+
+        var body: some View { Frame(grown: grown, share: share, drift: rounds.truncatingRemainder(dividingBy: 1), draw: draw) }
+    }
 
     private struct Frame: View, Animatable {
         var grown: Double

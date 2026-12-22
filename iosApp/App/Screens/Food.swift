@@ -123,12 +123,13 @@ struct FoodDayScreen: View {
             Text(app.t[.cardWater]).look(.name).accessibilityAddTraits(.isHeader)
             WaterBlock(day: day, water: data.water, goal: Int(data.target.waterMl))
         }
+        .environment(\.ground, sky.onCard)
         .padding(24)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             ZStack {
                 sky.field
-                Rising(share: min(Double(data.water) / goal, 1), color: sky.sheet)
+                Rising(share: min(Double(data.water) / goal, 1), color: sky.water)
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: 38, style: .continuous))

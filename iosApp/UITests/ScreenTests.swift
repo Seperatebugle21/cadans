@@ -58,7 +58,7 @@ final class ScreenTests: AppTestCase {
         try keep("today")
         app.swipeUp()
         try keep("today-below")
-        app.swipeDown()
+        toTheTop()
         try visit("Arrange cards", "arrange")
         back()
         try visit("Settings", "settings")

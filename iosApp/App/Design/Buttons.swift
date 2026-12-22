@@ -84,11 +84,14 @@ struct Go: View {
             .padding(.leading, 28).padding([.trailing, .vertical], 12)
             .frame(minHeight: 72)
             .foregroundStyle(on ? ground.onAction : ground.quiet)
-            .background(on ? ground.action : ground.panel, in: Capsule())
-            .contentShape(Capsule())
+            .background(on ? ground.action : ground.panel, in: shape)
+            .contentShape(shape)
         }
         .pressable()
     }
+
+    /// Fully round with one line, and with more lines the words still stay inside.
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 36, style: .circular) }
 }
 
 /// A round button with only a picture. `strong` is for the thing to do, the others stay back.

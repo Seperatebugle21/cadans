@@ -34,19 +34,41 @@ class AppTestCase: XCTestCase {
 
     func tap(_ name: String, file: StaticString = #filePath, line: UInt = #line) { tap(button(name), file: file, line: line) }
 
-    /// Scrolls until the element can be tapped.
+    /// Scrolls until the element can be tapped, and waits until it stands still.
     func tap(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(element.waitForExistence(timeout: 10) || scroll(to: element), "Not found: \(element)", file: file, line: line)
-        if !element.isHittable { _ = scroll(to: element) }
+        // Something that just appears cannot be tapped for a moment. Scrolling then would only move it away.
+        for _ in 0..<10 where !isFree(element) { usleep(200_000) }
+        if !isFree(element) { _ = scroll(to: element) }
+        var before = element.frame
+        for _ in 0..<10 {
+            usleep(150_000)
+            let now = element.frame
+            if now == before { break }
+            before = now
+        }
         element.tap()
     }
 
     func scroll(to element: XCUIElement) -> Bool {
         for _ in 0..<8 {
-            if element.exists && element.isHittable { return true }
+            if element.exists && isFree(element) { return true }
             app.swipeUp(velocity: .slow)
         }
         return element.exists
+    }
+
+    /// Whether a finger can reach it. What lies below the bar with the four parts counts as hittable for XCTest.
+    private func isFree(_ element: XCUIElement) -> Bool {
+        guard element.isHittable else { return false }
+        let bar = part("today")
+        return !bar.exists || !bar.isHittable || element.frame.midY < bar.frame.minY - 4
+    }
+
+    /// Back to the start of the screen, wherever it stands.
+    func toTheTop() {
+        for _ in 0..<3 { app.swipeDown(velocity: .fast) }
+        sleep(1)
     }
 
     func see(_ text: String, file: StaticString = #filePath, line: UInt = #line) {
@@ -106,7 +128,10 @@ final class FlowTests: AppTestCase {
         shoot("onboarding-experience")
         tap("One to three years")
         tap("Continue")
-        for _ in 0..<6 where !button("Use this plan").exists {
+        for _ in 0..<6 {
+            // The next page needs a moment, and the last one has another button.
+            sleep(1)
+            if button("Use this plan").exists { break }
             shoot("onboarding-step")
             tap("Continue")
         }
