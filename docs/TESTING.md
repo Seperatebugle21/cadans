@@ -15,6 +15,17 @@ Every push runs everything below on GitHub. The current result is in `PROJECT_ST
 | Code style | `./gradlew ktlint` | |
 | Security | `python3 tools/check_dependencies.py` | Known leaks in shipped libraries |
 
+## Many people at once
+
+`node backend/tests/load.cjs 200 5` lets 200 people do the same thing at the same moment, five times: send 20 encrypted items, get the new ones, share an activity and look at their friends. Measured on 22 December 2026 on one machine with 4 cores that ran the server, the database and the test together:
+
+| People | Requests a second | Half within | 95% within | Failed |
+| --- | --- | --- | --- | --- |
+| 20 | 470 | 30 to 50 ms | 50 to 100 ms | 0 of 400 |
+| 200 | 440 to 450 | 220 to 410 ms | 0.7 to 1.4 s | 0 of 4000 |
+
+200 people who sign up within the same second are too many for the local sign-in server: part of them gets an error and has to try again.
+
 ## Screens
 
 Both apps have a test that opens every screen with sample data, in light and dark, with large text, and on Android also on a tablet. The pictures are attached to the build (`android-screens-and-reports`, `ios-screens`), so a layout fault can be seen. On iOS every screen also goes through Apple's accessibility audit.
@@ -25,5 +36,5 @@ Sample data only exists in test code and debug builds. Release builds do not con
 
 - Real phones. The apps have only run in simulators, an emulator and Robolectric.
 - Health data from a real watch, scanning and counting with a real camera, and reminders over several days.
-- Many users at once. One user with parallel uploads is tested, a loaded server is not.
+- Load on a hosted Supabase project. The numbers above come from a small local server.
 - TalkBack and VoiceOver by a person who uses them.

@@ -36,6 +36,8 @@ jobs:
           PLAYWRIGHT="$RUNNER_TEMP/browser/node_modules/playwright-core" node backend/tests/admin.cjs
         env:
           CHROME: /usr/bin/google-chrome
+      - name: Many people at once
+        run: node backend/tests/load.cjs 100 5
       - uses: actions/upload-artifact@v6
         if: failure()
         with:
