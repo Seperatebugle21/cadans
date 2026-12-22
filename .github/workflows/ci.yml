@@ -257,7 +257,8 @@ jobs:
 
   ios-package:
     name: iOS package on ${{ matrix.mac }}
-    if: ${{ !contains(github.event.head_commit.message, '[iphone]') && !contains(github.event.head_commit.message, '[android]') }}
+    # Next to the tests and not after them, so that the app is ready when they pass.
+    if: ${{ !contains(github.event.head_commit.message, '[android]') }}
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 60
     strategy:
