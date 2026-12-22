@@ -33,7 +33,7 @@ Every push runs `.github/workflows/ci.yml`:
 | Core and backend | Code style, database access rules, core tests against a real local server, the moderation page | |
 | Android | Lint, tests, release build | `cadans-android-apk` |
 | Android on an emulator | Installs that build on Android 8 and 17 and uses it | `android-8-emulator`, `android-17-emulator` (pictures) |
-| iOS | Builds the app, unit tests, tests through the screen in a simulator | `ios-screens` |
+| iOS | Builds the app, unit tests, tests through the screen in a simulator | `ios-screens-macos-26` |
 | iOS package | Builds for a real iPhone | `cadans-ios-unsigned-ipa` |
 | Shared core on iOS | Runs the core tests on iOS | |
 | Secrets and dependencies | Secrets in the history, known leaks in libraries | |
