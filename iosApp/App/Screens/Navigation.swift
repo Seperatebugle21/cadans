@@ -15,7 +15,7 @@ enum Route: Hashable {
     var hue: Hue {
         switch self {
         case .settings, .profile, .permissions, .reminders, .healthData, .account, .backup, .trash, .about, .arrange, .feedback: .home
-        case .plan, .routine, .workout, .exercises, .exercise: .training
+        case .plan, .proposal, .routine, .workout, .exercises, .exercise: .training
         case .recipes, .shopping, .recipe, .targets, .nutrients, .product, .avoid: .food
         case .recovery, .metric, .links, .report: .health
         case .muscles, .checkIn: .blush
