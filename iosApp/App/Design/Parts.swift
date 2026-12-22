@@ -16,6 +16,7 @@ struct Page<Lead: View, Main: View, Side: View>: View {
     @Environment(\.ground) private var ground
     @Environment(\.barRoom) private var barRoom
     @Environment(\.rootArrival) private var root
+    @Environment(\.whole) private var whole
     @State private var own = Arrival()
     @State private var away = false
     let title: String
@@ -51,7 +52,9 @@ struct Page<Lead: View, Main: View, Side: View>: View {
                     Headline(title).padding(.top, 4).padding(.bottom, 16).arrive()
                         .onGeometryChange(for: Bool.self) { $0.frame(in: .global).maxY < top + 12 } action: { away = $0 }
                 }
-                LazyVStack(alignment: .leading, spacing: 0) { InTurn { content() } }
+                if whole { VStack(alignment: .leading, spacing: 0) { InTurn { content() } } } else {
+                    LazyVStack(alignment: .leading, spacing: 0) { InTurn { content() } }
+                }
             }
             .frame(maxWidth: pageWidth, alignment: .leading)
             .padding(.horizontal, pageEdge)

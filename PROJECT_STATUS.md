@@ -58,7 +58,9 @@ These were in the original plan and are missing. The apps show no buttons for th
 
 ## Known faults
 
-None that a test reproduces. [KNOWN_LIMITATIONS](docs/KNOWN_LIMITATIONS.md) lists what the apps cannot do or what was not measured.
+The coach page of the iPhone app stopped answering in a test while it scrolled back to the top. The cause was not seen. The page is now built all at once instead of piece by piece, and repeated tests still have to show whether that is enough.
+
+[KNOWN_LIMITATIONS](docs/KNOWN_LIMITATIONS.md) lists what the apps cannot do or what was not measured.
 
 ## Next steps
 
