@@ -81,6 +81,7 @@ import kotlinx.coroutines.withContext
 fun SettingsScreen(go: Navigator) {
     val t = LocalTexts.current
     val device = LocalDevice.current
+    val hasCloud = LocalCore.current.social != null
     var picking by remember { mutableStateOf<T?>(null) }
     val themes = listOf("" to t[T.ThemeSystem], "light" to t[T.ThemeLight], "dark" to t[T.ThemeDark])
     val languages = listOf("" to t[T.LanguageSystem]) + Texts.SUPPORTED.map { it to Texts.ownNames.getValue(it) }
@@ -96,9 +97,11 @@ fun SettingsScreen(go: Navigator) {
             LockSwitch()
             Rule()
             Entry(t[T.Account], icon = R.drawable.ic_cloud) { go.open(Route.Account) }
+            if (hasCloud) Entry(t[T.Friends], icon = R.drawable.ic_group) { go.open(Route.Friends) }
             Entry(t[T.BackupTitle], icon = R.drawable.ic_backup) { go.open(Route.Backup) }
             Entry(t[T.Trash], icon = R.drawable.ic_delete) { go.open(Route.Trash) }
             Rule()
+            Entry(t[T.FeedbackTitle], icon = R.drawable.ic_thumb_up) { go.open(Route.Feedback) }
             Entry(t[T.About], icon = R.drawable.ic_info) { go.open(Route.About) }
         }
     }

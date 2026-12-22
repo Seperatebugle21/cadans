@@ -9,7 +9,15 @@ enum Sample {
         let arguments = ProcessInfo.processInfo.arguments
         guard arguments.contains("-sample") || arguments.contains("-fresh") else { return nil }
         let clock = SetClock(zoneId: TimeZone.current.identifier)
-        let core = AppModel.platform(folder: emptyFolder(), device: device, secrets: MemorySecrets()).core(clock: clock)
+        let folder = emptyFolder()
+        let secrets = MemorySecrets()
+        if arguments.contains("-friends") {
+            secrets.write(name: "session", value: #"{"access_token":"x","refresh_token":"x","user":{"id":"me","email":"anna@example.com"},"expiresAtMs":9999999999999}"#)
+            let first = AppModel.platform(folder: folder, device: device, secrets: secrets).core(clock: clock)
+            first.store.putSetting(name: "social", content: friends(today: first.today))
+        }
+        // The address leads nowhere, so everything social shows what was known last.
+        let core = AppModel.platform(folder: folder, device: device, secrets: secrets, cloudUrl: arguments.contains("-friends") ? "http://127.0.0.1:9" : nil).core(clock: clock)
         if arguments.contains("-sample") { fill(core, clock, now: Date.now.ms) }
         return core
     }
@@ -25,6 +33,26 @@ enum Sample {
             asked += 1
             return asked > 1
         })
+    }
+
+    private static func friends(today: Day) -> String {
+        func day(_ back: Int) -> String { today.shifted(-back).iso }
+        func scores(_ list: [(Int, Int, Bool)]) -> String { "[" + list.map { #"{"day":"\#(day($0.0))","value":\#($0.1),"by_hand":\#($0.2)}"# }.joined(separator: ",") + "]" }
+        return #"""
+        {"me":{"id":"me","name":"Anna","minor":false,"shares":true},
+         "decisions":[{"id":1,"kind":"warning","reason":"One of your friends was bothered by several requests in a row."}],
+         "friends":[{"id":"b","name":"Bram","state":"friend"},{"id":"c","name":"Cleo","state":"friend","muted":true},{"id":"d","name":"Dries","state":"asks"}],
+         "blocked":[{"id":"g","name":"Gust"}],
+         "moments":[{"id":3,"person":"b","name":"Bram","kind":"Running","minutes":42,"day":"\#(day(0))","by_hand":false,"cheers":2,"cheered":true},
+                    {"id":2,"person":"me","name":"Anna","kind":"Strength","minutes":55,"day":"\#(day(1))","by_hand":false,"cheers":1},
+                    {"id":1,"person":"b","name":"Bram","kind":"Swimming","minutes":30,"day":"\#(day(3))","by_hand":true}],
+         "challenges":[{"id":"c1","mine":true,"by":"Anna","measure":"workouts","mode":"each","target":3,"starts":"\#(day(16))","weeks":4,"joined":true,"total":13,"people":[
+            {"id":"me","name":"Anna","joined":true,"scores":\#(scores([(16, 1, false), (14, 1, false), (11, 1, false), (9, 1, false), (7, 2, false), (2, 1, false), (1, 1, false)]))},
+            {"id":"b","name":"Bram","joined":true,"excused":[1],"scores":\#(scores([(15, 1, false), (13, 1, false), (10, 1, true), (1, 1, false)]))},
+            {"joined":true,"scores":\#(scores([(15, 1, false)]))},
+            {"id":"c","name":"Cleo","joined":false}]},
+          {"id":"c2","mine":false,"by":"Bram","measure":"steps","mode":"most","starts":"\#(day(-5))","weeks":2,"joined":false,"people":[{"id":"b","name":"Bram","joined":true},{"id":"me","name":"Anna","joined":false}]}]}
+        """#
     }
 
     static func emptyFolder() -> URL {

@@ -27,7 +27,7 @@ case "${1:-}" in
     docker compose logs --tail 40 >&2
     exit 1
     ;;
-  test) sql -q -f - < tests/security.sql ;;
+  test) for name in security social; do cat tests/helpers.sql "tests/$name.sql" | sql -q -f -; done ;;
   down) docker compose down -v ;;
   *) echo "Usage: $0 up | test | down" >&2; exit 2 ;;
 esac

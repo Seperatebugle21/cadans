@@ -23,6 +23,8 @@ private struct TodayData {
     let muscles: [MuscleVolume]
     let insight: Insight?
     let coachOff: Bool
+    let social: SocialState?
+    let challenge: ChallengeBoard?
 
     init(_ core: AppCore) {
         let day = core.today
@@ -47,6 +49,8 @@ private struct TodayData {
         weightChange = core.health.weightChangePerWeek()?.doubleValue
         muscles = core.training.muscleVolume(until: day)
         coachOff = core.profiles.consents().granted.isEmpty
+        social = core.social?.state.value as? SocialState
+        challenge = core.social?.boards().first { $0.phase == .running && $0.challenge.joined }
     }
 }
 
@@ -82,7 +86,7 @@ struct TodayScreen: View {
                 Button(t[.settings], systemImage: "gearshape") { router.open(.settings) }
             }
         }
-        .reads($data) { TodayData($0) }
+        .reads($data, key: app.social?.hash ?? 0) { TodayData($0) }
     }
 
     /// Two columns take turns, so the order from left to right stays the order of importance.
@@ -125,6 +129,7 @@ private struct Card: View {
         case .water: ("drop.fill", Palette.recover)
         case .weight: ("scalemass.fill", Palette.move)
         case .muscles: ("figure.strengthtraining.traditional", Palette.train)
+        case .friends: ("person.2.fill", Palette.move)
         default: ("lightbulb.fill", Palette.accent)
         }
     }
@@ -217,12 +222,30 @@ private struct Card: View {
                     Line(label: t.name(value: volume.muscle), value: t.with(key: .setCount, first: t.number(value: volume.sets, decimals: 1)), note: t.name(value: volume.verdict))
                 }
             }
+        case .friends: friends
         default:
             if let insight = data.insight {
                 Text(t.title(insight: insight)).font(.headline)
                 quiet(t.body(insight: insight))
             } else { quiet(t[data.coachOff ? .coachOffBody : .coachQuietTitle]) }
         }
+    }
+
+    @ViewBuilder
+    private var friends: some View {
+        let t = app.t
+        if let asking = data.social?.asking, !asking.isEmpty { Line(label: t[.friendAsks], value: "\(asking.count)") }
+        if let invitation = data.social?.invitations.first { quiet(t.with(key: .challengeInvite, first: invitation.by ?? t[.somebodyElse])) }
+        if let board = data.challenge {
+            Text(t.title(challenge: board.challenge)).font(.headline)
+            if board.challenge.target == nil { quiet(t.period(board: board)) } else {
+                quiet(board.progressText(t))
+                Meter(value: board.progress?.doubleValue ?? 0, goal: 1, color: hero ? Palette.onHero : Palette.move, label: board.progressText(t))
+            }
+        }
+        if let moment = data.social?.moments.first(where: { $0.person != data.social?.me?.id }) {
+            Line(label: moment.name, value: "", note: t.text(moment: moment))
+        } else if data.challenge == nil { quiet(t[.momentsNone]) }
     }
 
     @ViewBuilder

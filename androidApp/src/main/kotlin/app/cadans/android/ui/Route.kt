@@ -44,4 +44,11 @@ sealed interface Route {
     @Serializable data object Trash : Route
     @Serializable data object Account : Route
     @Serializable data object About : Route
+    @Serializable data object Feedback : Route
+
+    @Serializable data object Friends : Route
+    @Serializable data object AddFriend : Route
+    @Serializable data object SocialSettings : Route
+    @Serializable data class Challenge(val id: String) : Route
+    @Serializable data object NewChallenge : Route
 }

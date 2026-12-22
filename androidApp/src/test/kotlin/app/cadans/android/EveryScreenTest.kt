@@ -37,13 +37,14 @@ abstract class EveryScreen : AppTest() {
             Route.Plan, Route.Exercises, Route.ExerciseDetail(core.training.history().first().exercises.first().exerciseId), Route.Muscles,
             Route.AddFood(day, Meal.Lunch.name), Route.Nutrients(day), Route.Targets, Route.Report, Route.Recipes, Route.Shopping, Route.Food(core.nutrition.lastPlanDay.toString()), Route.RecipeEditor(recipe), Route.RecipeEditor(),
             Route.Recovery, Route.Sleep, Route.MetricDetail(Metric.Weight.name), Route.MetricDetail(Metric.Waist.name), Route.Activities, Route.CheckIn(day), Route.Links,
-            Route.Settings, Route.ProfileSettings, Route.Permissions, Route.Reminders, Route.HealthData, Route.Backup, Route.Trash, Route.Account, Route.About,
+            Route.Settings, Route.ProfileSettings, Route.Permissions, Route.Reminders, Route.HealthData, Route.Backup, Route.Trash, Route.Account, Route.About, Route.Feedback,
+            Route.Friends, Route.AddFriend, Route.SocialSettings, Route.Challenge("c1"), Route.Challenge("c2"), Route.Challenge("c3"), Route.NewChallenge,
         )
     }
 
     protected fun walk(language: String, fontScale: Float) {
         RuntimeEnvironment.setFontScale(fontScale)
-        val app = Harness(language).apply { fill() }
+        val app = Harness(language, social = true).apply { fill() }
         val routes = app.routes()
         var route by mutableStateOf(routes.first())
         ui.setContent { key(route) { CadansRoot(app.core, app.device, route) } }

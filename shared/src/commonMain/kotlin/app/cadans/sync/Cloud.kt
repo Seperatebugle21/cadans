@@ -32,7 +32,7 @@ data class CloudConfig(val url: String, val publicKey: String) {
     }
 }
 
-enum class CloudProblem { Offline, WrongCredentials, WrongCode, EmailNotConfirmed, EmailTaken, WeakPassword, SignedOut, TooManyRequests, StorageFull, Server }
+enum class CloudProblem { Offline, WrongCredentials, WrongCode, EmailNotConfirmed, EmailTaken, WeakPassword, SignedOut, TooManyRequests, StorageFull, Server, Suspended, WrongGroup, UnknownFriendCode, TooOften }
 
 /** What a code from an e-mail is for. */
 enum class CodePurpose(internal val type: String) { ConfirmEmail("signup"), NewPassword("recovery") }
@@ -165,6 +165,9 @@ class Cloud(private val config: CloudConfig, engine: HttpClientEngine, private v
         keep(null)
     }
 
+    /** Calls a function of the database and returns its JSON. */
+    internal suspend fun call(function: String, arguments: JsonObject): String = authorized(HttpMethod.Post, "rest/v1/rpc/$function", arguments).bodyAsText()
+
     private suspend fun authorized(method: HttpMethod, path: String, body: Any?): HttpResponse {
         val current = session ?: throw CloudException(CloudProblem.SignedOut)
         val fresh = if (current.expiresAtMs - nowMs() < 60_000) renew(current) else current
@@ -230,6 +233,10 @@ class Cloud(private val config: CloudConfig, engine: HttpClientEngine, private v
             code == "otp_expired" -> CloudProblem.WrongCode
             code == "weak_password" -> CloudProblem.WeakPassword
             code == "CDN01" -> CloudProblem.StorageFull
+            code == "CDN02" -> CloudProblem.Suspended
+            code == "CDN03" -> CloudProblem.WrongGroup
+            code == "CDN04" -> CloudProblem.UnknownFriendCode
+            code == "CDN05" -> CloudProblem.TooOften
             code in setOf("invalid_credentials", "invalid_grant", "refresh_token_not_found", "refresh_token_already_used") -> CloudProblem.WrongCredentials
             response.status.value == 429 -> CloudProblem.TooManyRequests
             response.status.value == 401 -> CloudProblem.SignedOut

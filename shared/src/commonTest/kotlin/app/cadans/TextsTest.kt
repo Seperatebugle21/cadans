@@ -27,6 +27,12 @@ import app.cadans.model.Nutrient
 import app.cadans.model.SetKind
 import app.cadans.nutrition.TargetNote
 import app.cadans.nutrition.Targets
+import app.cadans.social.ChallengeMode
+import app.cadans.social.DecisionKind
+import app.cadans.social.FeedbackKind
+import app.cadans.social.Measure
+import app.cadans.social.ReportReason
+import app.cadans.social.WeekState
 import app.cadans.store.Days
 import app.cadans.store.Now
 import app.cadans.sync.CloudProblem
@@ -60,6 +66,7 @@ class TextsTest {
                 Nutrient.entries.map(t::of) + EnergyAim.entries.map(t::of) + TargetNote.entries.map(t::of) + Targets.ManualProblem.entries.map(t::of) + Metric.entries.map(t::of) +
                 RecoveryBand.entries.map(t::of) + Confidence.entries.map(t::of) + RecoveryFactor.entries.map(t::of) + LinkStrength.entries.map(t::of) + DataSource.entries.map(t::of) +
                 CoachPermission.entries.map(t::of) + CoachPermission.entries.map(t::about) + CloudProblem.entries.map(t::of) +
+                ReportReason.entries.map(t::of) + FeedbackKind.entries.map(t::of) + ChallengeMode.entries.map(t::of) + DecisionKind.entries.map(t::of) + Measure.entries.map(t::of) + Measure.entries.map(t::rule) + WeekState.entries.map(t::of) +
                 Split.entries.flatMap { s -> (0..5).map { t.planDay(s, it) } } + MovementPattern.entries.flatMap(t::cues)
             assertTrue(names.all { it.isNotBlank() && '{' !in it })
         }

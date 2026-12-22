@@ -87,5 +87,6 @@ extension AppModel {
     func syncQuietly() async {
         guard let account = core.account, account.signedIn else { return }
         try? await account.sync()
+        try? await core.social?.keepUp()
     }
 }

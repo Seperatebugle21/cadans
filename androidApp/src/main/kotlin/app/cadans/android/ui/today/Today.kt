@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.cadans.android.R
 import app.cadans.android.ui.Figure
 import app.cadans.android.ui.LocalCore
@@ -57,6 +58,7 @@ import app.cadans.android.ui.parts.Meter
 import app.cadans.android.ui.parts.Quiet
 import app.cadans.android.ui.parts.Rule
 import app.cadans.android.ui.parts.Section
+import app.cadans.android.ui.social.progressText
 import app.cadans.app.AppCore
 import app.cadans.app.DayValue
 import app.cadans.app.MuscleVolume
@@ -74,6 +76,9 @@ import app.cadans.model.Routine
 import app.cadans.model.SleepNight
 import app.cadans.model.Workout
 import app.cadans.nutrition.DayNutrition
+import app.cadans.social.ChallengeBoard
+import app.cadans.social.ChallengePhase
+import app.cadans.social.SocialState
 import app.cadans.text.T
 import app.cadans.training.VolumeVerdict
 import kotlinx.datetime.DateTimeUnit
@@ -101,6 +106,8 @@ private data class TodayData(
     val weightChange: Double?,
     val muscles: List<MuscleVolume>,
     val insight: Insight?,
+    val social: SocialState?,
+    val challenge: ChallengeBoard?,
 )
 
 private fun read(core: AppCore): TodayData {
@@ -129,13 +136,16 @@ private fun read(core: AppCore): TodayData {
         weightChange = core.health.weightChangePerWeek(),
         muscles = core.training.muscleVolume(day),
         insight = insight,
+        social = core.social?.state?.value,
+        challenge = core.social?.boards()?.firstOrNull { it.phase == ChallengePhase.Running && it.challenge.joined },
     )
 }
 
 @Composable
 fun TodayScreen(go: Navigator) {
     val t = LocalTexts.current
-    val data = live { read(it) }
+    val social = LocalCore.current.social?.state?.collectAsStateWithLifecycle()?.value
+    val data = live(social?.me?.id) { read(it) }
     val scroll = TopAppBarDefaults.pinnedScrollBehavior()
     Scaffold(
         Modifier.nestedScroll(scroll.nestedScrollConnection),
@@ -227,6 +237,19 @@ private fun Card(card: HomeCard, data: TodayData, go: Navigator, hero: Boolean) 
             val low = data.muscles.filter { it.verdict == VolumeVerdict.Low }.sortedBy { it.sets }
             if (data.muscles.all { it.sets == 0.0 }) Quiet(t[T.NothingLoggedYet])
             else low.take(3).forEach { Line(t.of(it.muscle), t.with(T.SetCount, t.number(it.sets, 1)), t.of(it.verdict)) }
+        }
+        HomeCard.Friends -> Section(t.of(card), R.drawable.ic_group, ink ?: domains.move, { go.open(Route.Friends) }) {
+            val social = data.social ?: return@Section
+            val board = data.challenge
+            if (social.asking.isNotEmpty()) Line(t[T.FriendAsks], t.number(social.asking.size.toDouble()))
+            social.invitations.firstOrNull()?.let { Quiet(t.with(T.ChallengeInvite, it.by ?: t[T.SomebodyElse])) }
+            if (board != null) {
+                Text(t.title(board.challenge), style = MaterialTheme.typography.titleMedium)
+                Quiet(if (board.challenge.target == null) t.period(board) else progressText(board), Modifier.padding(bottom = 8.dp))
+                if (board.challenge.target != null) Meter(board.progress ?: 0.0, 1.0, ink ?: domains.move, progressText(board))
+            }
+            val moment = social.moments.firstOrNull { it.person != social.me?.id }
+            if (moment != null) Line(moment.name, "", t.text(moment)) else if (board == null) Quiet(t[T.MomentsNone])
         }
         HomeCard.Coach -> Section(t.of(card), R.drawable.ic_lightbulb, ink ?: MaterialTheme.colorScheme.primary, { go.open(Route.Coach) }) {
             val insight = data.insight

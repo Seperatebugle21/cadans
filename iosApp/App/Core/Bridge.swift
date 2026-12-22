@@ -14,6 +14,15 @@ extension AppCore {
     var nowMs: Int64 { store.now.ms() }
 }
 
+extension ChallengeDraft {
+    func with(measure: Measure? = nil, mode: ChallengeMode? = nil, target: Int? = nil, weeks: Int? = nil, starts: Day? = nil, people: Set<String>? = nil) -> ChallengeDraft {
+        doCopy(
+            measure: measure ?? self.measure, mode: mode ?? self.mode, target: target.map(Int32.init) ?? self.target,
+            weeks: weeks.map(Int32.init) ?? self.weeks, starts: starts ?? self.starts, people: people ?? self.people
+        )
+    }
+}
+
 extension Day {
     func shifted(_ days: Int) -> Day { Days.shared.shift(day: self, days: Int32(days)) }
     var iso: String { Days.shared.iso(day: self) }

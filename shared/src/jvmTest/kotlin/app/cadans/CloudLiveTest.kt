@@ -2,7 +2,12 @@ package app.cadans
 
 import app.cadans.app.AccountStep
 import app.cadans.app.AppCore
+import app.cadans.model.ActivityType
 import app.cadans.model.Metric
+import app.cadans.social.ChallengeMode
+import app.cadans.social.FeedbackKind
+import app.cadans.social.ReportReason
+import app.cadans.social.WeekState
 import app.cadans.store.Days
 import app.cadans.sync.CloudConfig
 import app.cadans.sync.CloudException
@@ -198,5 +203,101 @@ class CloudLiveTest {
         assertEquals(2000, b.nutrition.water(Days.shift(now.today(), -200)))
         println("2920 records: upload $upload ms, download $download ms")
         assertTrue(upload < 30_000 && download < 30_000)
+    }
+
+    private val AppCore.friends get() = checkNotNull(social)
+    private val AppCore.seen get() = checkNotNull(friends.state.value)
+
+    private suspend fun person(name: String, born: Int = 1992): AppCore {
+        val core = device()
+        core.profiles.save(lifter().copy(birthDate = Days.of(born, 3, 4)))
+        val address = "$name-$email"
+        core.me.signUp(address, password)
+        core.me.confirmEmail(address, mail(address, "Confirm your e-mail address"))
+        core.friends.refresh()
+        assertNull(core.seen.me)
+        core.friends.join(name)
+        return core
+    }
+
+    private suspend fun befriend(a: AppCore, b: AppCore) {
+        b.friends.ask(a.friends.code().lowercase())
+        a.friends.refresh()
+        a.friends.answer(a.seen.asking.single().id, true)
+        b.friends.refresh()
+    }
+
+    @Test
+    fun friendsSeeWhatIsSharedAndDoAChallenge() = runBlocking {
+        val anna = person("Anna")
+        val bram = person("Bram")
+        assertEquals(CloudProblem.UnknownFriendCode, assertFailsWith<CloudException> { bram.friends.ask("AAAAA-AAAAA") }.problem)
+        befriend(anna, bram)
+        assertEquals("Anna", bram.seen.accepted.single().name)
+
+        val today = now.today()
+        anna.health.addActivity(ActivityType.Running, today, now.ms() - 3_600_000, 40, 6000.0, null, "secret note")
+        anna.friends.refresh()
+        bram.friends.refresh()
+        assertEquals(emptyList(), bram.seen.moments)
+        anna.friends.update("Anna", shares = true)
+        bram.friends.refresh()
+        val moment = bram.seen.moments.single()
+        assertEquals("Running, 40 min · Today · Entered by hand", bram.texts().text(moment))
+        bram.friends.cheer(moment.id, true)
+        anna.friends.refresh()
+        assertEquals(1, anna.seen.moments.single().cheers)
+
+        val draft = anna.friends.draft().copy(people = setOf(anna.seen.accepted.single().id))
+        val id = anna.friends.create(draft)
+        bram.friends.refresh()
+        assertEquals("Anna", bram.seen.invitations.single().by)
+        bram.friends.respond(id, true)
+        assertEquals("3 workouts a week", bram.texts().title(checkNotNull(bram.friends.challenge(id)).challenge))
+        val board = checkNotNull(bram.friends.challenge(id))
+        assertEquals(listOf("Bram" to 0, "Anna" to 1), board.standings.map { it.person.name to it.total })
+        assertTrue(board.standings.last().byHand)
+        bram.friends.excuse(id, 0, true)
+        assertEquals(WeekState.Excused, bram.friends.challenge(id)?.mine?.weeks?.first()?.state)
+
+        // Something removed in the app disappears for the others too.
+        anna.health.deleteActivity(anna.health.activities(today, today).single().id)
+        anna.friends.refresh()
+        bram.friends.refresh()
+        assertEquals(emptyList(), bram.seen.moments)
+        assertEquals(0, bram.friends.challenge(id)?.standings?.last()?.total)
+
+        assertEquals(CloudProblem.WrongGroup, assertFailsWith<CloudException> { anna.friends.create(draft.copy(target = 7)) }.problem)
+        bram.friends.report(bram.seen.accepted.single().id, ReportReason.Harassment, "test", block = true)
+        assertEquals("Anna", bram.seen.blocked.single().name)
+        assertEquals(emptyList(), bram.seen.challenges)
+        bram.friends.feedback(FeedbackKind.Idea, "A test message", "test")
+        anna.friends.refresh()
+        assertEquals(emptyList(), anna.seen.friends)
+        anna.friends.leave()
+        assertNull(anna.seen.me)
+        anna.me.signOut(everywhere = false)
+        assertNull(anna.friends.state.value)
+    }
+
+    @Test
+    fun somebodyUnder18IsProtected() = runBlocking {
+        val anna = person("Anna")
+        val emma = person("Emma", born = 2010)
+        val bram = person("Bram")
+        befriend(anna, emma)
+        befriend(anna, bram)
+        assertTrue(checkNotNull(emma.seen.me).minor)
+        val people = anna.seen.accepted.map { it.id }.toSet()
+        val draft = anna.friends.draft().copy(people = people)
+        assertEquals(CloudProblem.WrongGroup, assertFailsWith<CloudException> { anna.friends.create(draft.copy(mode = ChallengeMode.Most)) }.problem)
+        val id = anna.friends.create(draft)
+        emma.friends.refresh()
+        emma.friends.respond(id, true)
+        bram.friends.refresh()
+        bram.friends.respond(id, true)
+        assertEquals(listOf("Anna", "Bram", null), checkNotNull(bram.friends.challenge(id)).standings.map { it.person.name }.sortedBy { it ?: "~" })
+        anna.friends.refresh()
+        assertEquals(listOf("Anna", "Bram", "Emma"), checkNotNull(anna.friends.challenge(id)).standings.map { it.person.name }.sortedBy { it ?: "~" })
     }
 }

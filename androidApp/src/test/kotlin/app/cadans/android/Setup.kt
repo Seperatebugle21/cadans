@@ -7,6 +7,7 @@ import app.cadans.android.platform.DevicePreferences
 import app.cadans.android.platform.DeviceState
 import app.cadans.app.AppCore
 import app.cadans.app.HealthImport
+import app.cadans.app.Platform
 import app.cadans.model.ActivityType
 import app.cadans.model.CoachPermission
 import app.cadans.model.DataSource
@@ -20,6 +21,9 @@ import app.cadans.model.SetEntry
 import app.cadans.model.SleepNight
 import app.cadans.onboarding.OnboardingAnswers
 import app.cadans.store.Now
+import app.cadans.store.RecordStore
+import app.cadans.sync.CloudConfig
+import app.cadans.sync.SecretStore
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -35,11 +39,25 @@ class TestNow(var time: Long = 1_796_836_800_000) : Now {
     override fun zone(): TimeZone = TimeZone.of("Europe/Brussels")
 }
 
+/** Signed in with friends and a challenge, as the app last saw them. The address leads nowhere, so every request fails. */
+private class WithFriends(platform: AndroidPlatform) : Platform by platform {
+    override val cloud = CloudConfig("http://127.0.0.1:9", "test")
+    override val secrets = object : SecretStore {
+        private val values = mutableMapOf<String, String?>("session" to """{"access_token":"x","refresh_token":"x","user":{"id":"me","email":"anna@example.com"},"expiresAtMs":9999999999999}""")
+        override fun read(name: String): String? = values[name]
+        override fun write(name: String, value: String?) = values.set(name, value)
+    }
+
+    init {
+        RecordStore(userDatabase, TestNow()).putSetting("social", checkNotNull(TestApp::class.java.getResource("/social.json")).readText())
+    }
+}
+
 /** The real Android platform with the food and exercise data that ships in the app. */
-class Harness(language: String = "en", theme: String = "light", val now: TestNow = TestNow()) {
+class Harness(language: String = "en", theme: String = "light", val now: TestNow = TestNow(), social: Boolean = false) {
     val context: Application = ApplicationProvider.getApplicationContext()
     val device = DeviceState(DevicePreferences(context)).also { it.language = language; it.theme = theme }
-    val core = AppCore(AndroidPlatform(context), now)
+    val core = AppCore(AndroidPlatform(context).let { if (social) WithFriends(it) else it }, now)
 }
 
 fun adult(goals: List<GoalType> = listOf(GoalType.BuildMuscle, GoalType.SleepBetter)) = OnboardingAnswers(

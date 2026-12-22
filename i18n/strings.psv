@@ -183,6 +183,7 @@ Card_Water | Water | Water | Eau | Wasser
 Card_Weight | Weight | Gewicht | Poids | Gewicht
 Card_Muscles | Muscles, last 7 days | Spieren, laatste 7 dagen | Muscles, 7 derniers jours | Muskeln, letzte 7 Tage
 Card_Coach | Coach | Coach | Coach | Coach
+Card_Friends | Friends | Vrienden | Amis | Freunde
 ResumeWorkout | Resume workout | Training hervatten | Reprendre la séance | Training fortsetzen
 HowAreYou | How do you feel today? | Hoe voel je je vandaag? | Comment te sens-tu aujourd’hui ? | Wie fühlst du dich heute?
 
@@ -733,6 +734,10 @@ Cloud_EmailTaken | This address already has an account. Sign in instead. | Dit a
 Cloud_WeakPassword | Choose a longer password, at least 10 characters | Kies een langer wachtwoord, minstens 10 tekens | Choisis un mot de passe plus long, au moins 10 caractères | Wähle ein längeres Passwort mit mindestens 10 Zeichen
 Cloud_SignedOut | You were signed out. Sign in again to sync. | Je bent uitgelogd. Log opnieuw in om te synchroniseren. | Tu as été déconnecté. Reconnecte-toi pour synchroniser. | Du wurdest abgemeldet. Melde dich wieder an, um zu synchronisieren.
 Cloud_TooManyRequests | Too many attempts. Wait a minute. | Te veel pogingen. Wacht een minuut. | Trop de tentatives. Attends une minute. | Zu viele Versuche. Warte eine Minute.
+Cloud_Suspended | You cannot use friends and challenges at the moment. | Je kunt vrienden en uitdagingen nu niet gebruiken. | Tu ne peux pas utiliser les amis et les défis pour le moment. | Du kannst Freunde und Challenges zurzeit nicht nutzen.
+Cloud_WrongGroup | That is not possible with this group. Choose a lower goal or another kind of challenge. | Dat kan niet met deze groep. Kies een lager doel of een ander soort uitdaging. | Ce n’est pas possible avec ce groupe. Choisis un objectif plus bas ou un autre type de défi. | Das geht mit dieser Gruppe nicht. Wähle ein niedrigeres Ziel oder eine andere Art von Challenge.
+Cloud_UnknownFriendCode | This code does not work. Ask your friend for a new one. | Deze code werkt niet. Vraag je vriend een nieuwe. | Ce code ne fonctionne pas. Demande un nouveau code à ton ami. | Dieser Code funktioniert nicht. Bitte deinen Freund um einen neuen.
+Cloud_TooOften | That is enough for today. Try again tomorrow. | Dat is genoeg voor vandaag. Probeer het morgen opnieuw. | C’est assez pour aujourd’hui. Réessaie demain. | Das reicht für heute. Versuche es morgen wieder.
 Cloud_StorageFull | Your storage on the server is full | Je opslag op de server is vol | Ton espace sur le serveur est plein | Dein Speicherplatz auf dem Server ist voll
 Cloud_Server | The server did not respond as expected. Try again later. | De server reageerde niet zoals verwacht. Probeer het later opnieuw. | Le serveur n’a pas répondu comme prévu. Réessaie plus tard. | Der Server hat nicht wie erwartet geantwortet. Versuche es später erneut.
 
@@ -744,3 +749,121 @@ WidgetTrainingBody | What is up next, and your week | Wat er volgt, en je week |
 WidgetEmpty | Open Cadans to set up | Open Cadans om in te stellen | Ouvre Cadans pour configurer | Cadans zum Einrichten öffnen
 ChannelWorkout | Running workout | Lopende training | Séance en cours | Laufendes Training
 ChannelReminders | Reminders | Herinneringen | Rappels | Erinnerungen
+Friends | Friends | Vrienden | Amis | Freunde
+SocialOffline | No connection. You see what was known last. | Geen verbinding. Je ziet wat het laatst bekend was. | Pas de connexion. Tu vois les dernières données connues. | Keine Verbindung. Du siehst den letzten bekannten Stand.
+SocialIntro | Train together with people you know. Nobody can look you up: only somebody with your code can ask to be friends. | Train samen met mensen die je kent. Niemand kan je opzoeken: alleen wie jouw code heeft, kan vragen om vrienden te worden. | Entraîne-toi avec des personnes que tu connais. Personne ne peut te chercher : seul quelqu’un qui a ton code peut te demander en ami. | Trainiere mit Leuten, die du kennst. Niemand kann nach dir suchen: Nur wer deinen Code hat, kann dir eine Anfrage schicken.
+SocialSees | Friends see the name you choose. If you share your activities, they also see what you did, on which day and for how long. Never your weight, food, sleep or other health data. | Vrienden zien de naam die je kiest. Als je je activiteiten deelt, zien ze ook wat je deed, op welke dag en hoe lang. Nooit je gewicht, voeding, slaap of andere gezondheidsgegevens. | Tes amis voient le nom que tu choisis. Si tu partages tes activités, ils voient aussi ce que tu as fait, quel jour et combien de temps. Jamais ton poids, ton alimentation, ton sommeil ni d’autres données de santé. | Freunde sehen den Namen, den du wählst. Wenn du deine Aktivitäten teilst, sehen sie auch, was du gemacht hast, an welchem Tag und wie lange. Niemals dein Gewicht, deine Ernährung, deinen Schlaf oder andere Gesundheitsdaten.
+SocialOpen | Others have to be able to see this, so unlike your other data it is not end-to-end encrypted. | Anderen moeten dit kunnen zien, dus anders dan je andere gegevens is het niet end-to-end versleuteld. | D’autres doivent pouvoir le voir : contrairement à tes autres données, ce n’est donc pas chiffré de bout en bout. | Andere müssen das sehen können, deshalb ist es anders als deine übrigen Daten nicht Ende-zu-Ende-verschlüsselt.
+SocialMinor | You are under 18, so in a challenge only your friends see your name. There are no contests for who does the most. | Je bent jonger dan 18, dus in een uitdaging zien alleen je vrienden je naam. Er zijn geen wedstrijden om wie het meest doet. | Tu as moins de 18 ans : dans un défi, seuls tes amis voient ton nom. Il n’y a pas de concours pour savoir qui en fait le plus. | Du bist unter 18. In einer Challenge sehen deshalb nur deine Freunde deinen Namen. Wettbewerbe, wer am meisten macht, gibt es nicht.
+SocialName | Your name for friends | Je naam voor vrienden | Ton nom pour tes amis | Dein Name für Freunde
+SocialNameHint | 2 to 30 characters. It does not have to be your real name. | 2 tot 30 tekens. Het hoeft niet je echte naam te zijn. | 2 à 30 caractères. Ce n’est pas obligé d’être ton vrai nom. | 2 bis 30 Zeichen. Es muss nicht dein echter Name sein.
+SocialJoin | Take part | Meedoen | Participer | Mitmachen
+SocialNeedsAccount | You need an account for friends and challenges. | Voor vrienden en uitdagingen heb je een account nodig. | Il te faut un compte pour les amis et les défis. | Für Freunde und Challenges brauchst du ein Konto.
+SocialSettings | What friends see | Wat vrienden zien | Ce que voient tes amis | Was Freunde sehen
+SocialShare | Share my activities | Mijn activiteiten delen | Partager mes activités | Meine Aktivitäten teilen
+SocialLeave | Stop taking part | Stoppen met meedoen | Ne plus participer | Nicht mehr mitmachen
+SocialLeaveBody | Your name, friends, shared activities and challenge results are removed from the server. Your own data stays. | Je naam, vrienden, gedeelde activiteiten en resultaten van uitdagingen worden van de server gehaald. Je eigen gegevens blijven. | Ton nom, tes amis, tes activités partagées et tes résultats de défis sont supprimés du serveur. Tes propres données restent. | Dein Name, deine Freunde, geteilte Aktivitäten und Ergebnisse von Challenges werden vom Server entfernt. Deine eigenen Daten bleiben.
+FriendAdd | Add a friend | Vriend toevoegen | Ajouter un ami | Freund hinzufügen
+FriendCodeBody | Give a code to one person. It works once, for seven days, and you still decide whether you become friends. | Geef een code aan één persoon. Ze werkt één keer, zeven dagen lang, en jij beslist nog altijd of jullie vrienden worden. | Donne un code à une seule personne. Il fonctionne une fois, pendant sept jours, et c’est toujours toi qui décides si vous devenez amis. | Gib einer Person einen Code. Er funktioniert einmal, sieben Tage lang, und du entscheidest trotzdem, ob ihr Freunde werdet.
+FriendMakeCode | Make a code | Code maken | Créer un code | Code erstellen
+FriendCodeText | My code for Cadans: {0} It works once, for seven days. | Mijn code voor Cadans: {0} Ze werkt één keer, zeven dagen lang. | Mon code pour Cadans : {0} Il fonctionne une fois, pendant sept jours. | Mein Code für Cadans: {0} Er funktioniert einmal, sieben Tage lang.
+FriendHaveCode | Did you get a code? | Heb je een code gekregen? | Tu as reçu un code ? | Hast du einen Code bekommen?
+FriendCode | Code from your friend | Code van je vriend | Code de ton ami | Code von deinem Freund
+FriendAsk | Ask to be friends | Vragen om vrienden te worden | Demander en ami | Anfrage senden
+FriendAsks | Wants to be friends | Wil vrienden worden | Veut devenir ton ami | Möchte befreundet sein
+FriendWaiting | Has not answered yet | Heeft nog niet geantwoord | N’a pas encore répondu | Hat noch nicht geantwortet
+FriendNone | No friends yet. Make a code and give it to somebody you know. | Nog geen vrienden. Maak een code en geef ze aan iemand die je kent. | Pas encore d’amis. Crée un code et donne-le à quelqu’un que tu connais. | Noch keine Freunde. Erstelle einen Code und gib ihn jemandem, den du kennst.
+FriendRemove | Remove friend | Vriend verwijderen | Retirer cet ami | Freund entfernen
+FriendRemoveBody | You no longer see each other’s activities. {0} gets no message about it. | Jullie zien elkaars activiteiten niet meer. {0} krijgt daar geen bericht van. | Vous ne voyez plus vos activités. {0} n’en est pas informé. | Ihr seht eure Aktivitäten nicht mehr. {0} bekommt keine Nachricht darüber.
+FriendMuted | Activities hidden | Activiteiten verborgen | Activités masquées | Aktivitäten ausgeblendet
+FriendMute | Hide activities | Activiteiten verbergen | Masquer ses activités | Aktivitäten ausblenden
+FriendUnmute | Show activities | Activiteiten tonen | Afficher ses activités | Aktivitäten anzeigen
+AcceptRequest | Accept | Aanvaarden | Accepter | Annehmen
+DeclineRequest | Decline | Weigeren | Refuser | Ablehnen
+BlockPerson | Block | Blokkeren | Bloquer | Blockieren
+BlockBody | You no longer see each other, and {0} can no longer send you a request. {0} gets no message about it. | Jullie zien elkaar niet meer en {0} kan je geen verzoek meer sturen. {0} krijgt daar geen bericht van. | Vous ne vous voyez plus et {0} ne peut plus t’envoyer de demande. {0} n’en est pas informé. | Ihr seht euch nicht mehr, und {0} kann dir keine Anfrage mehr schicken. {0} bekommt keine Nachricht darüber.
+Unblock | Unblock | Deblokkeren | Débloquer | Entsperren
+Blocked | Blocked | Geblokkeerd | Personnes bloquées | Blockiert
+ReportPerson | Report | Melden | Signaler | Melden
+ReportPersonBody | A moderator reads your report. {0} does not learn that it came from you. | Een moderator leest je melding. {0} krijgt niet te horen dat ze van jou komt. | Un modérateur lit ton signalement. {0} ne saura pas qu’il vient de toi. | Jemand aus der Moderation liest deine Meldung. {0} erfährt nicht, dass sie von dir kommt.
+ReportNote | What happened? Not required | Wat is er gebeurd? Niet verplicht | Que s’est-il passé ? Facultatif | Was ist passiert? Nicht nötig
+ReportBlockToo | Block too | Ook blokkeren | Bloquer aussi | Auch blockieren
+ReportSent | Your report was sent. | Je melding is verstuurd. | Ton signalement a été envoyé. | Deine Meldung wurde gesendet.
+ReportReason_BadName | Offensive name | Kwetsende naam | Nom offensant | Beleidigender Name
+ReportReason_Harassment | Harassment | Pesten of lastigvallen | Harcèlement | Belästigung
+ReportReason_Minor | Danger to somebody under 18 | Gevaar voor iemand jonger dan 18 | Danger pour un mineur | Gefahr für jemanden unter 18
+ReportReason_Cheating | Cheating in a challenge | Valsspelen in een uitdaging | Triche dans un défi | Schummeln in einer Challenge
+ReportReason_Other | Something else | Iets anders | Autre chose | Etwas anderes
+Moments | Lately | De laatste tijd | Ces derniers jours | In letzter Zeit
+MomentsNone | Nobody shared anything in the last two weeks. | Niemand deelde iets in de laatste twee weken. | Personne n’a rien partagé ces deux dernières semaines. | In den letzten zwei Wochen hat niemand etwas geteilt.
+Cheer | Well done | Goed gedaan | Bravo | Gut gemacht
+CheeredBy | “Well done” from {0} | “Goed gedaan” van {0} | « Bravo » de {0} | „Gut gemacht“ von {0}
+EnteredByHand | Entered by hand | Zelf ingevuld | Saisi à la main | Von Hand eingetragen
+Challenges | Challenges | Uitdagingen | Défis | Challenges
+ChallengeNew | New challenge | Nieuwe uitdaging | Nouveau défi | Neue Challenge
+ChallengesNone | No challenges. Start one with your friends. | Geen uitdagingen. Begin er een met je vrienden. | Pas de défi. Lances-en un avec tes amis. | Keine Challenges. Starte eine mit deinen Freunden.
+ChallengeInvite | {0} invites you | {0} nodigt je uit | {0} t’invite | {0} lädt dich ein
+ChallengeJoin | Join | Meedoen | Participer | Mitmachen
+ChallengeLeave | Leave challenge | Uitdaging verlaten | Quitter le défi | Challenge verlassen
+ChallengeLeaveBody | Your results disappear from this challenge. | Je resultaten verdwijnen uit deze uitdaging. | Tes résultats disparaissent de ce défi. | Deine Ergebnisse verschwinden aus dieser Challenge.
+ChallengeSees | The others see your total for each day, and nothing else. | De anderen zien je totaal per dag, en verder niets. | Les autres voient ton total par jour, et rien d’autre. | Die anderen sehen deine Summe pro Tag und sonst nichts.
+ChallengeMeasure | What counts | Wat telt | Ce qui compte | Was zählt
+Measure_Workouts | Workouts | Trainingen | Séances | Trainings
+Measure_Minutes | Minutes of movement | Minuten beweging | Minutes de mouvement | Bewegungsminuten
+Measure_Steps | Steps | Stappen | Pas | Schritte
+MeasureNote_Workouts | A workout or activity counts from ten minutes, and at most three a day. | Een training of activiteit telt vanaf tien minuten, en hoogstens drie per dag. | Une séance ou activité compte à partir de dix minutes, et au plus trois par jour. | Ein Training oder eine Aktivität zählt ab zehn Minuten, höchstens drei pro Tag.
+MeasureNote_Minutes | At most three hours a day count, so nobody has to skip rest. | Hoogstens drie uur per dag telt, zodat niemand rust hoeft over te slaan. | Au plus trois heures par jour comptent, pour que personne ne saute le repos. | Höchstens drei Stunden pro Tag zählen, damit niemand auf Pausen verzichten muss.
+MeasureNote_Steps | At most 30,000 steps a day count. | Hoogstens 30.000 stappen per dag tellen. | Au plus 30 000 pas par jour comptent. | Höchstens 30.000 Schritte pro Tag zählen.
+MeasureValue_Workouts | {0} workouts | {0} trainingen | {0} séances | {0} Trainings
+MeasureValue_Minutes | {0} min | {0} min | {0} min | {0} Min.
+MeasureValue_Steps | {0} steps | {0} stappen | {0} pas | {0} Schritte
+OneWorkout | 1 workout | 1 training | 1 séance | 1 Training
+ChallengeMode | How | Hoe | Comment | Wie
+Mode_Each | Everybody their own goal | Iedereen een eigen doel | Chacun son objectif | Jeder sein eigenes Ziel
+Mode_Together | One goal together | Samen één doel | Un objectif ensemble | Ein gemeinsames Ziel
+Mode_Most | Who does the most | Wie het meest doet | Qui en fait le plus | Wer am meisten macht
+ChallengeTitle_Each | {0} a week | {0} per week | {0} par semaine | {0} pro Woche
+ChallengeTitle_Together | {0} together | Samen {0} | {0} ensemble | Zusammen {0}
+ChallengeTitle_Most | Who does the most: {0} | Wie doet het meest: {0} | Qui en fait le plus : {0} | Wer macht am meisten: {0}
+ChallengeGoalWeek | Goal a week, for each person | Doel per week, voor elke persoon | Objectif par semaine et par personne | Ziel pro Woche und Person
+ChallengeGoalTogether | Goal for the whole group | Doel voor de hele groep | Objectif de tout le groupe | Ziel für die ganze Gruppe
+ChallengeWeeks | Number of weeks | Aantal weken | Nombre de semaines | Anzahl Wochen
+ChallengeWho | With whom | Met wie | Avec qui | Mit wem
+ChallengeSend | Send invitations | Uitnodigingen versturen | Envoyer les invitations | Einladungen senden
+ChallengeWeekOf | Week {0} of {1} | Week {0} van {1} | Semaine {0} sur {1} | Woche {0} von {1}
+ChallengeLastDay | Until {0} | Tot en met {0} | Jusqu’au {0} | Bis {0}
+ChallengeStarts | Starts on {0} | Begint op {0} | Commence le {0} | Beginnt am {0}
+ChallengeEnded | Ended on {0} | Geëindigd op {0} | Terminé le {0} | Beendet am {0}
+ChallengeStreak | Weeks in a row: {0} | Weken op rij: {0} | Semaines d’affilée : {0} | Wochen in Folge: {0}
+ChallengeRank | Place {0} | Plaats {0} | Place {0} | Platz {0}
+ChallengeProgress | {0} of {1} | {0} van {1} | {0} sur {1} | {0} von {1}
+ChallengeByHand | Partly entered by hand | Deels zelf ingevuld | En partie saisi à la main | Teilweise von Hand eingetragen
+WeekState_Coming | Still to come | Komt nog | À venir | Kommt noch
+WeekState_Running | Running | Bezig | En cours | Läuft
+WeekState_Reached | Reached | Gehaald | Atteint | Geschafft
+WeekState_Missed | Not reached | Niet gehaald | Pas atteint | Nicht geschafft
+WeekState_Excused | Excused | Vrijgesteld | Excusée | Entschuldigt
+ChallengeExcuse | Excuse this week | Deze week vrijstellen | Excuser cette semaine | Diese Woche entschuldigen
+ChallengeExcuseBody | For illness or a holiday. Your row of weeks stays, and the others see that the week is excused, not why. | Voor ziekte of vakantie. Je weken op rij blijven, en de anderen zien dat de week vrijgesteld is, niet waarom. | Pour une maladie ou des vacances. Ta série reste, et les autres voient que la semaine est excusée, pas pourquoi. | Bei Krankheit oder Urlaub. Deine Wochen in Folge bleiben, und die anderen sehen, dass die Woche entschuldigt ist, aber nicht warum.
+SomebodyElse | Somebody else | Iemand anders | Quelqu’un d’autre | Jemand anderes
+You | You | Jij | Toi | Du
+Decision_Warning | You got a warning | Je kreeg een waarschuwing | Tu as reçu un avertissement | Du hast eine Verwarnung bekommen
+Decision_Rename | Your name was removed | Je naam is verwijderd | Ton nom a été retiré | Dein Name wurde entfernt
+Decision_Suspension | You are suspended | Je bent geschorst | Tu es suspendu | Du bist gesperrt
+DecisionReason | Reason: {0} | Reden: {0} | Motif : {0} | Grund: {0}
+DecisionOver | The decision was withdrawn: {0} | De beslissing is ingetrokken: {0} | La décision a été annulée : {0} | Die Entscheidung wurde zurückgenommen: {0}
+DecisionStands | The decision stands: {0} | De beslissing blijft: {0} | La décision est maintenue : {0} | Die Entscheidung bleibt: {0}
+DecisionWaiting | Your objection was sent. | Je bezwaar is verstuurd. | Ta contestation a été envoyée. | Dein Einspruch wurde gesendet.
+DecisionObject | Object | Bezwaar maken | Contester | Einspruch erheben
+DecisionObjectHint | Why is this wrong? | Waarom klopt dit niet? | Pourquoi est-ce injustifié ? | Warum ist das falsch?
+Understood | Understood | Begrepen | Compris | Verstanden
+FeedbackTitle | Send feedback | Feedback sturen | Envoyer un avis | Feedback senden
+Feedback_Problem | Something does not work | Iets werkt niet | Quelque chose ne marche pas | Etwas funktioniert nicht
+Feedback_Idea | An idea | Een idee | Une idée | Eine Idee
+Feedback_Other | Something else | Iets anders | Autre chose | Etwas anderes
+FeedbackMessage | Your message | Je bericht | Ton message | Deine Nachricht
+FeedbackAlso | Sent along: {0}. No health data. | Wordt meegestuurd: {0}. Geen gezondheidsgegevens. | Envoyé avec : {0}. Aucune donnée de santé. | Wird mitgesendet: {0}. Keine Gesundheitsdaten.
+FeedbackSent | Thank you. Your message was sent. | Bedankt. Je bericht is verstuurd. | Merci. Ton message a été envoyé. | Danke. Deine Nachricht wurde gesendet.
+FeedbackPublic | You can leave your message on GitHub. Everybody can read it there, so do not include health data. | Je kunt je bericht achterlaten op GitHub. Iedereen kan het daar lezen, dus zet er geen gezondheidsgegevens in. | Tu peux laisser ton message sur GitHub. Tout le monde peut l’y lire, donc n’y mets pas de données de santé. | Du kannst deine Nachricht auf GitHub hinterlassen. Dort kann sie jeder lesen, also schreibe keine Gesundheitsdaten hinein.
+FeedbackOpen | Open GitHub | GitHub openen | Ouvrir GitHub | GitHub öffnen
+Send | Send | Versturen | Envoyer | Senden

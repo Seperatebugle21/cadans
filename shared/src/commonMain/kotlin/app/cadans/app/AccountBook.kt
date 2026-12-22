@@ -32,6 +32,7 @@ class AccountBook internal constructor(
     private val store: RecordStore,
     private val cloud: Cloud,
     private val sync: SyncEngine,
+    private val social: SocialBook,
     private val profiles: ProfileBook,
     private val platform: Platform,
 ) {
@@ -130,6 +131,7 @@ class AccountBook internal constructor(
     @Throws(Exception::class)
     suspend fun replaceOtherAccountsData(): AccountStep {
         sync.forget()
+        social.forget()
         store.eraseEverything()
         return proceed()
     }
@@ -151,6 +153,7 @@ class AccountBook internal constructor(
             cloud.signOut(everywhere)
         } finally {
             sync.forget()
+            social.forget()
         }
     }
 
@@ -159,6 +162,7 @@ class AccountBook internal constructor(
     suspend fun deleteAccount() {
         cloud.deleteAccount()
         sync.forget()
+        social.forget()
         store.putSetting(OWNER, null)
     }
 

@@ -5,7 +5,7 @@ import app.cadans.model.Profile
 import kotlinx.serialization.Serializable
 
 @Serializable
-enum class HomeCard { Training, Nutrition, Recovery, Sleep, CheckIn, Activity, Water, Weight, Muscles, Coach }
+enum class HomeCard { Training, Nutrition, Recovery, Sleep, CheckIn, Activity, Water, Weight, Muscles, Coach, Friends }
 
 /** The user's own arrangement. An empty [order] means the app decides from the goals. */
 @Serializable
@@ -18,6 +18,7 @@ data class HomeSituation(
     val recoveryLow: Boolean = false,
     val hasSleepData: Boolean = false,
     val coachHasNews: Boolean = false,
+    val hasFriends: Boolean = false,
 )
 
 object Home {
@@ -28,7 +29,7 @@ object Home {
             val points = points(profile, situation)
             HomeCard.entries.sortedByDescending { points[it] ?: 0 }
         }
-        val visible = base.filter { it !in layout.hidden }
+        val visible = base.filter { it !in layout.hidden && (it != HomeCard.Friends || situation.hasFriends) }
         // A running workout is what the user came for, whatever the layout says.
         return if (situation.workoutActive) listOf(HomeCard.Training) + (visible - HomeCard.Training) else visible
     }
@@ -53,7 +54,7 @@ object Home {
 
     private val BASE = listOf(
         HomeCard.Training, HomeCard.Nutrition, HomeCard.Recovery, HomeCard.Activity, HomeCard.Coach,
-        HomeCard.CheckIn, HomeCard.Sleep, HomeCard.Water, HomeCard.Weight, HomeCard.Muscles,
+        HomeCard.CheckIn, HomeCard.Friends, HomeCard.Sleep, HomeCard.Water, HomeCard.Weight, HomeCard.Muscles,
     )
 
     private fun wants(goal: GoalType): List<HomeCard> = when (goal) {

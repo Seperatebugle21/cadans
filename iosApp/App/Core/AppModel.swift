@@ -13,6 +13,7 @@ final class AppModel {
     /// Goes up after every change in the data. Reading it makes a view follow the data.
     private(set) var revision = 0
     private(set) var syncState: SyncState?
+    private(set) var social: SocialState?
 
     /// True while the introduction still shows its last page, although the profile is already stored.
     var introducing = false
@@ -41,6 +42,7 @@ final class AppModel {
         subscriptions = [
             core.observe { [weak self] in self?.changed() },
             core.observeSync { [weak self] state in self?.syncState = state },
+            core.observeSocial { [weak self] state in self?.social = state },
         ]
         RestTimer.shared.attach(self)
         publish()
@@ -105,11 +107,11 @@ final class AppModel {
         #endif
     }
 
-    nonisolated static func platform(folder: URL, device: String, catalog: URL = Bundle.main.resourceURL!, secrets: SecretStore = Keychain()) -> IosPlatform {
+    nonisolated static func platform(folder: URL, device: String, catalog: URL = Bundle.main.resourceURL!, secrets: SecretStore = Keychain(), cloudUrl: String? = nil) -> IosPlatform {
         let info = Bundle.main.infoDictionary
         return IosPlatform(
             folder: folder.path, catalogFolder: catalog.path,
-            cloudUrl: info?["CadansCloudUrl"] as? String, cloudKey: info?["CadansCloudKey"] as? String,
+            cloudUrl: cloudUrl ?? info?["CadansCloudUrl"] as? String, cloudKey: cloudUrl == nil ? info?["CadansCloudKey"] as? String : "test",
             secrets: secrets, deviceName: device, currentLanguage: { currentLanguage() }
         )
     }

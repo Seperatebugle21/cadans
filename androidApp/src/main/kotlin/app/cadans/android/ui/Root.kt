@@ -62,6 +62,7 @@ import app.cadans.android.ui.onboarding.OnboardingFlow
 import app.cadans.android.ui.settings.AboutScreen
 import app.cadans.android.ui.settings.AccountScreen
 import app.cadans.android.ui.settings.BackupScreen
+import app.cadans.android.ui.settings.FeedbackScreen
 import app.cadans.android.ui.settings.HealthDataScreen
 import app.cadans.android.ui.settings.LocalLock
 import app.cadans.android.ui.settings.Lock
@@ -71,6 +72,11 @@ import app.cadans.android.ui.settings.ProfileScreen
 import app.cadans.android.ui.settings.RemindersScreen
 import app.cadans.android.ui.settings.SettingsScreen
 import app.cadans.android.ui.settings.TrashScreen
+import app.cadans.android.ui.social.AddFriendScreen
+import app.cadans.android.ui.social.ChallengeScreen
+import app.cadans.android.ui.social.FriendsScreen
+import app.cadans.android.ui.social.NewChallengeScreen
+import app.cadans.android.ui.social.SocialSettingsScreen
 import app.cadans.android.ui.today.ArrangeScreen
 import app.cadans.android.ui.today.TodayScreen
 import app.cadans.android.ui.training.ExerciseScreen
@@ -211,5 +217,12 @@ private fun Screens(controller: NavHostController, go: Navigator, start: Route) 
         composable<Route.Trash> { TrashScreen(go) }
         composable<Route.Account> { AccountScreen(go) }
         composable<Route.About> { AboutScreen(go) }
+        composable<Route.Feedback> { FeedbackScreen(go) }
+
+        composable<Route.Friends> { FriendsScreen(go) }
+        composable<Route.AddFriend> { AddFriendScreen(go) }
+        composable<Route.SocialSettings> { SocialSettingsScreen(go) }
+        composable<Route.Challenge> { ChallengeScreen(go, it.toRoute<Route.Challenge>().id) }
+        composable<Route.NewChallenge> { NewChallengeScreen(go) }
     }
 }

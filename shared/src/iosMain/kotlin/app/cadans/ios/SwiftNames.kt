@@ -29,6 +29,12 @@ import app.cadans.model.SetKind
 import app.cadans.nutrition.TargetNote
 import app.cadans.nutrition.Targets
 import app.cadans.onboarding.OnboardingAnswers
+import app.cadans.social.ChallengeMode
+import app.cadans.social.DecisionKind
+import app.cadans.social.FeedbackKind
+import app.cadans.social.Measure
+import app.cadans.social.ReportReason
+import app.cadans.social.WeekState
 import app.cadans.sync.CloudDevice
 import app.cadans.sync.CloudProblem
 import app.cadans.text.T
@@ -72,6 +78,12 @@ fun Texts.name(value: Any): String = when (value) {
     is DataSource -> of(value)
     is CoachPermission -> of(value)
     is CloudProblem -> of(value)
+    is ReportReason -> of(value)
+    is FeedbackKind -> of(value)
+    is ChallengeMode -> of(value)
+    is DecisionKind -> of(value)
+    is Measure -> of(value)
+    is WeekState -> of(value)
     is Reminder -> of(value)
     is ReportGroup -> of(value)
     is ReportKind -> of(value)

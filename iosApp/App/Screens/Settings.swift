@@ -33,10 +33,14 @@ struct SettingsScreen: View {
             } footer: { Text(t[app.lock.available ? .appLockBody : .appLockNoCode]) }
             Section {
                 link(.account, .account, "icloud")
+                if app.core.social != nil { link(.friends, .friends, "person.2") }
                 link(.backup, .backupTitle, "externaldrive")
                 link(.trash, .trash, "trash")
             }
-            Section { link(.about, .about, "info.circle") }
+            Section {
+                link(.feedback, .feedbackTitle, "bubble.left")
+                link(.about, .about, "info.circle")
+            }
         }
         .navigationTitle(t[.settings])
         .navigationBarTitleDisplayMode(.inline)

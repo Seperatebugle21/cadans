@@ -8,6 +8,7 @@ import app.cadans.app.ReportGroup
 import app.cadans.app.ReportKind
 import app.cadans.app.ReportPeriod
 import app.cadans.app.ShoppingItem
+import app.cadans.app.SocialBook
 import app.cadans.app.StrengthChange
 import app.cadans.coach.Amount
 import app.cadans.coach.Fact
@@ -40,6 +41,16 @@ import app.cadans.model.SetEntry
 import app.cadans.model.SetKind
 import app.cadans.nutrition.TargetNote
 import app.cadans.nutrition.Targets
+import app.cadans.social.Challenge
+import app.cadans.social.ChallengeBoard
+import app.cadans.social.ChallengeMode
+import app.cadans.social.ChallengePhase
+import app.cadans.social.DecisionKind
+import app.cadans.social.FeedbackKind
+import app.cadans.social.Measure
+import app.cadans.social.Moment
+import app.cadans.social.ReportReason
+import app.cadans.social.WeekState
 import app.cadans.store.Now
 import app.cadans.sync.CloudProblem
 import app.cadans.training.PersonalRecord
@@ -209,6 +220,30 @@ class Texts(language: String, private val now: Now) {
 
     private fun list(key: T): List<String> = this[key].split(',')
 
+    // Friends and challenges
+
+    fun amount(measure: Measure, value: Int): String =
+        if (measure == Measure.Workouts && value == 1) this[T.OneWorkout] else with(T.valueOf("MeasureValue_${measure.name}"), value)
+
+    fun title(challenge: Challenge): String {
+        val what = challenge.target?.let { amount(challenge.measure, it) } ?: of(challenge.measure).lowercaseFirst(language)
+        return with(T.valueOf("ChallengeTitle_${challenge.mode.name}"), what)
+    }
+
+    fun period(board: ChallengeBoard): String = when (board.phase) {
+        ChallengePhase.Coming -> with(T.ChallengeStarts, date(board.challenge.starts))
+        ChallengePhase.Done -> with(T.ChallengeEnded, date(board.ends))
+        ChallengePhase.Running -> "${with(T.ChallengeWeekOf, (board.week ?: 0) + 1, board.challenge.weeks)} · ${with(T.ChallengeLastDay, date(board.ends))}"
+    }
+
+    fun text(moment: Moment): String {
+        val what = if (moment.kind == SocialBook.STRENGTH) this[T.Activity_Gym] else T.entries.firstOrNull { it.name == "Activity_${moment.kind}" }?.let { this[it] } ?: this[T.Activity_Other]
+        return listOfNotNull("$what, ${duration(moment.minutes)}", relative(moment.day), this[T.EnteredByHand].takeIf { moment.byHand }).joinToString(" · ")
+    }
+
+    /** German nouns keep their capital. */
+    private fun String.lowercaseFirst(language: String) = if (language == "de") this else replaceFirstChar { it.lowercase() }
+
     // Names of choices
 
     fun of(value: GoalType) = named("Goal", value)
@@ -241,6 +276,13 @@ class Texts(language: String, private val now: Now) {
     fun of(value: DataSource) = named("Source", value)
     fun of(value: CoachPermission) = named("Permission", value)
     fun of(value: CloudProblem) = named("Cloud", value)
+    fun of(value: ReportReason) = named("ReportReason", value)
+    fun of(value: FeedbackKind) = named("Feedback", value)
+    fun of(value: ChallengeMode) = named("Mode", value)
+    fun of(value: DecisionKind) = named("Decision", value)
+    fun of(value: Measure) = named("Measure", value)
+    fun rule(measure: Measure) = named("MeasureNote", measure)
+    fun of(value: WeekState) = named("WeekState", value)
     fun of(value: Reminder) = named("Reminder", value)
     fun message(value: Reminder) = named("ReminderText", value)
     fun about(value: CoachPermission) = named("Permission", value, "_Body")

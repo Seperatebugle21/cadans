@@ -7,6 +7,7 @@ import app.cadans.home.HomeCard
 import app.cadans.home.HomeLayout
 import app.cadans.home.HomeSituation
 import app.cadans.onboarding.Onboarding
+import app.cadans.social.SocialState
 import app.cadans.store.Now
 import app.cadans.store.RecordStore
 import app.cadans.store.Shelves
@@ -51,7 +52,10 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
     val sync: SyncEngine? = cloud?.let { SyncEngine(store, it, platform.secrets) }
 
     /** Null together with [cloud]. */
-    val account: AccountBook? = if (cloud != null && sync != null) AccountBook(store, cloud, sync, profiles, platform) else null
+    val social: SocialBook? = cloud?.let { SocialBook(store, it, profiles, training, health) }
+
+    /** Null together with [cloud]. */
+    val account: AccountBook? = if (cloud != null && sync != null && social != null) AccountBook(store, cloud, sync, social, profiles, platform) else null
 
     private var texts = Texts(platform.language(), now)
     private val language = platform::language
@@ -81,6 +85,9 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
         return days.map { day -> DayValue(day, (lifted[day].orEmpty().sumOf { it.minutes } + moved[day].orEmpty().sumOf { it.minutes }).toDouble()) }
     }
 
+    /** Takes part, and has somebody to share it with. */
+    private val hasFriends: Boolean get() = social?.state?.value?.let { it.me != null && it.friends.isNotEmpty() } ?: false
+
     fun homeCards(workoutActive: Boolean, coachHasNews: Boolean): List<HomeCard> {
         val profile = profiles.profile() ?: return emptyList()
         val today = store.now.today()
@@ -90,6 +97,7 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
             recoveryLow = health.recovery(today)?.band == RecoveryBand.Low,
             hasSleepData = health.sleepSummary() != null,
             coachHasNews = coachHasNews,
+            hasFriends = hasFriends,
         )
         return Home.cards(profile, profiles.homeLayout(), situation)
     }
@@ -97,7 +105,7 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
     /** Every card in the order of the arrange screen, also the hidden ones. */
     fun homeArrangement(): HomeLayout {
         val layout = profiles.homeLayout()
-        val order = if (layout.order.isEmpty()) homeCards(workoutActive = false, coachHasNews = false) + layout.hidden else layout.order + HomeCard.entries.filter { it !in layout.order }
+        val order = if (layout.order.isEmpty()) homeCards(workoutActive = false, coachHasNews = false) + layout.hidden else layout.order + HomeCard.entries.filter { it !in layout.order && (it != HomeCard.Friends || hasFriends) }
         return HomeLayout(order, layout.hidden)
     }
 
@@ -113,8 +121,15 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
         return Subscription { job.cancel() }
     }
 
+    fun observeSocial(onChange: (SocialState?) -> Unit): Subscription {
+        val book = social ?: return Subscription {}
+        val job = scope.launch { book.state.collect { onChange(it) } }
+        return Subscription { job.cancel() }
+    }
+
     fun eraseThisDevice() {
         sync?.forget()
+        social?.forget()
         secrets.write("session", null)
         store.eraseEverything()
     }

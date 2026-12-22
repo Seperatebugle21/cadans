@@ -37,7 +37,10 @@ class CadansApp : Application() {
         scope.launch {
             // Shortly after the start and after each pause in the changes. Signed out or offline this does nothing.
             val core = core.await()
-            core.store.revision.debounce(4000).collect { if (core.account?.signedIn == true && core.sync?.hasKey == true) core.sync?.sync() }
+            core.store.revision.debounce(4000).collect {
+                if (core.account?.signedIn == true && core.sync?.hasKey == true) core.sync?.sync()
+                core.social?.keepUp()
+            }
         }
     }
 }

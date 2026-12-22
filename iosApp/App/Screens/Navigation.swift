@@ -7,6 +7,7 @@ enum Route: Hashable {
     case plan, routine(String?), workout(String, justFinished: Bool), exercises, exercise(String), muscles
     case report, recipes, shopping, recipe(String?), targets, nutrients(Day)
     case recovery, sleep, metric(Metric), activities, links, checkIn(Day), coach
+    case friends, addFriend, socialSettings, challenge(String), newChallenge, feedback
 }
 
 /// The path of one tab, so that a screen can also open the next one from code.
@@ -58,6 +59,12 @@ struct Destination: View {
         case let .recipe(id): RecipeEditor(id: id)
         case .targets: TargetsScreen()
         case let .nutrients(day): NutrientsScreen(day: day)
+        case .friends: FriendsScreen()
+        case .addFriend: AddFriendScreen()
+        case .socialSettings: SocialSettingsScreen()
+        case let .challenge(id): ChallengeScreen(id: id)
+        case .newChallenge: NewChallengeScreen()
+        case .feedback: FeedbackScreen()
         case .recovery: RecoveryScreen()
         case .sleep: SleepScreen()
         case let .metric(metric): MetricScreen(metric: metric)
