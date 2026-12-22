@@ -24,6 +24,9 @@ sealed interface SyncState {
 @Serializable
 private data class SealedRecord(val c: String, val i: String, val d: String? = null, val p: String, val x: Long? = null)
 
+@Serializable
+private data class KeyDraft(val wrapped: String, val key: String, val code: String)
+
 /**
  * End-to-end encrypted sync. The server sees an opaque key, a clock and a ciphertext for each
  * document, so it can order versions without knowing what they are.
@@ -36,18 +39,38 @@ class SyncEngine(private val store: RecordStore, private val cloud: Cloud, priva
 
     val hasKey: Boolean get() = secrets.read(KEY) != null
 
-    /** Prepares this account for sync. Returns a recovery code for a new account, or null if one exists already. */
+    /** The code that unlocks the data on a new device. Kept so the user can look it up again here. */
+    val recoveryCode: String? get() = if (hasKey) secrets.read(CODE) else null
+
+    /**
+     * Prepares this account for sync. Returns a recovery code when the data key was made on this
+     * device, or null when the account already has a key from elsewhere.
+     */
     @Throws(Exception::class)
     suspend fun setUp(): String? {
-        if (cloud.envelope() != null) return null
+        cloud.envelope()?.let { return adopt(it) }
         val key = Vault.randomKey()
         val code = RecoveryCode.generate()
         val salt = Vault.salt()
         val wrapped = Vault.seal(Vault.stretch(code.filter { it != '-' }, salt, CODE_ROUNDS), key, ENVELOPE)
-        cloud.saveEnvelope(KeyEnvelope(Base64.encode(salt), CODE_ROUNDS, wrapped))
-        secrets.write(KEY, Base64.encode(key))
-        restart()
-        return code
+        val envelope = KeyEnvelope(Base64.encode(salt), CODE_ROUNDS, wrapped)
+        // Kept before sending: if the reply gets lost, the next attempt recognises its own envelope.
+        // Without this the account would be locked with a code that nobody has seen.
+        secrets.write(DRAFT, json.encodeToString(KeyDraft(wrapped, Base64.encode(key), code)))
+        try {
+            cloud.saveEnvelope(envelope)
+        } catch (e: CloudException) {
+            if (e.problem == CloudProblem.Offline) throw e
+            return adopt(cloud.envelope() ?: throw e)
+        }
+        return adopt(envelope)
+    }
+
+    private fun adopt(envelope: KeyEnvelope): String? {
+        val draft = secrets.read(DRAFT)?.let { json.decodeFromString<KeyDraft>(it) }
+        if (draft == null || draft.wrapped != envelope.wrapped) return null
+        open(draft.key, draft.code)
+        return draft.code
     }
 
     /** Unlocks existing data on a new device. */
@@ -56,11 +79,19 @@ class SyncEngine(private val store: RecordStore, private val cloud: Cloud, priva
         val code = RecoveryCode.normalize(recoveryCode) ?: throw WrongSecretException()
         val envelope = cloud.envelope() ?: throw CloudException(CloudProblem.Server, "no key envelope")
         val key = Vault.open(Vault.stretch(code, Base64.decode(envelope.salt), envelope.rounds), envelope.wrapped, ENVELOPE)
-        secrets.write(KEY, Base64.encode(key))
-        restart()
+        open(Base64.encode(key), code.chunked(4).joinToString("-"))
+    }
+
+    private fun open(key: String, code: String) {
+        secrets.write(KEY, key)
+        secrets.write(CODE, code)
+        secrets.write(DRAFT, null)
+        store.putSetting(CURSOR, null)
+        store.markAllPending()
     }
 
     /** Runs one full sync. Safe to call at any time: a second call while one is running does nothing. */
+    @Throws(Exception::class)
     suspend fun sync() {
         if (cloud.session == null || !running.tryLock()) return
         try {
@@ -86,23 +117,10 @@ class SyncEngine(private val store: RecordStore, private val cloud: Cloud, priva
         }
     }
 
-    suspend fun signOut(everywhere: Boolean) {
-        try {
-            cloud.signOut(everywhere)
-        } finally {
-            forget()
-        }
-    }
-
     fun forget() {
-        secrets.write(KEY, null)
+        listOf(KEY, CODE, DRAFT).forEach { secrets.write(it, null) }
         store.putSetting(CURSOR, null)
         mutable.value = SyncState.Idle
-    }
-
-    private fun restart() {
-        store.putSetting(CURSOR, null)
-        store.markAllPending()
     }
 
     private suspend fun receive(key: ByteArray): Int {
@@ -160,6 +178,8 @@ class SyncEngine(private val store: RecordStore, private val cloud: Cloud, priva
 
     private companion object {
         const val KEY = "data_key"
+        const val CODE = "recovery_code"
+        const val DRAFT = "data_key_draft"
         const val CURSOR = "sync_cursor"
         const val ENVELOPE = "cadans-key"
         const val PAGE = 500

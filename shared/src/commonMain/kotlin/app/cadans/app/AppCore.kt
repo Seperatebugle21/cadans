@@ -10,7 +10,6 @@ import app.cadans.store.RecordStore
 import app.cadans.store.Shelves
 import app.cadans.sync.Backup
 import app.cadans.sync.Cloud
-import app.cadans.sync.CloudDevice
 import app.cadans.sync.SyncEngine
 import app.cadans.store.Now
 import app.cadans.store.SystemNow
@@ -43,8 +42,8 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
     val cloud: Cloud? = platform.cloud?.let { Cloud(it, platform.httpEngine, platform.secrets, now::ms) }
     val sync: SyncEngine? = cloud?.let { SyncEngine(store, it, platform.secrets) }
 
-    private val deviceName = platform.deviceName
-    private val platformName = platform.platformName
+    /** Null together with [cloud]. */
+    val account: AccountBook? = if (cloud != null && sync != null) AccountBook(store, cloud, sync, profiles, platform) else null
 
     fun onboarding(): Onboarding = Onboarding(store.now.today())
 
@@ -73,26 +72,10 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
         return Subscription { job.cancel() }
     }
 
-    @Throws(Exception::class)
-    suspend fun registerThisDevice() {
-        val id = store.setting(DEVICE) ?: store.newId().also { store.putSetting(DEVICE, it) }
-        cloud?.registerDevice(CloudDevice(id, deviceName, platformName))
-    }
-
-    /** Deletes the cloud account and its data first, so a failure leaves everything as it was. */
-    @Throws(Exception::class)
-    suspend fun deleteAccount() {
-        cloud?.deleteAccount()
-        sync?.forget()
-    }
-
     fun eraseThisDevice() {
         sync?.forget()
         secrets.write("session", null)
         store.eraseEverything()
     }
 
-    private companion object {
-        const val DEVICE = "device_id"
-    }
 }

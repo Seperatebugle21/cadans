@@ -43,6 +43,7 @@ private class FakeServer {
     var expiresIn = 3600
     var failNext = 0
     var loseNextPushResponse = false
+    var loseNextEnvelopeResponse = false
     var offline = false
     var emptyPulls = 0
     var refused = 0
@@ -73,7 +74,12 @@ private class FakeServer {
             }
             "auth/v1/logout" -> json("")
             "rest/v1/key_envelope" -> if (request.method.value == "GET") json(JsonArray(listOfNotNull(envelope)).toString()) else {
+                if (envelope != null) return json("""{"code":"23505"}""", HttpStatusCode.Conflict)
                 envelope = body!!.jsonObject
+                if (loseNextEnvelopeResponse) {
+                    loseNextEnvelopeResponse = false
+                    throw IOException("connection reset")
+                }
                 json("", HttpStatusCode.Created)
             }
             "rest/v1/rpc/push_items" -> {
@@ -246,6 +252,24 @@ class SyncTest {
         val wrong = (if (code[0] == '0') "1" else "0") + code.drop(1)
         assertFailsWith<WrongSecretException> { c.engine.unlock(wrong) }
         assertFalse(c.engine.hasKey)
+    }
+
+    @Test
+    fun aLostReplyWhileCreatingTheKeyDoesNotLockTheAccount() = runTest {
+        val a = device()
+        a.api.signIn("a@b.be", "secret-password")
+        server.loseNextEnvelopeResponse = true
+        assertFailsWith<CloudException> { a.engine.setUp() }
+        assertFalse(a.engine.hasKey)
+        val code = assertNotNull(a.engine.setUp(), "The second attempt recognises its own key")
+        assertEquals(code, a.engine.recoveryCode)
+        a.nutrition.addWater(250, now.today())
+        a.engine.sync()
+        val b = device()
+        b.api.signIn("a@b.be", "secret-password")
+        b.engine.unlock(code)
+        b.engine.sync()
+        assertEquals(250, b.nutrition.water(now.today()))
     }
 
     @Test

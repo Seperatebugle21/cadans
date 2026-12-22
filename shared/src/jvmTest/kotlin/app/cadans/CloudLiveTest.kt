@@ -1,0 +1,155 @@
+package app.cadans
+
+import app.cadans.app.AccountStep
+import app.cadans.app.AppCore
+import app.cadans.model.Metric
+import app.cadans.store.Days
+import app.cadans.sync.CloudConfig
+import app.cadans.sync.CloudException
+import app.cadans.sync.CloudItem
+import app.cadans.sync.CloudProblem
+import app.cadans.sync.SyncState
+import io.ktor.client.engine.okhttp.OkHttp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import org.junit.Assume
+import org.junit.Before
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.uuid.Uuid
+
+/** The same client code against real Supabase Auth, PostgREST and Postgres. Start it with backend/local.sh up. */
+class CloudLiveTest {
+    private val server: String? = System.getenv("CADANS_TEST_SERVER")
+    private val now = TestNow(System.currentTimeMillis())
+    private val email = "t-${Uuid.random()}@example.com"
+    private val password = "a-long-test-password"
+
+    @Before
+    fun onlyWithAServer() = Assume.assumeTrue("CADANS_TEST_SERVER is not set", server != null)
+
+    private fun device(): AppCore =
+        core(now, TestPlatform(OkHttp.create(), CloudConfig(server!!, "local"), platformName = "android")).also { it.profiles.save(lifter()) }
+
+    private val AppCore.me get() = checkNotNull(account)
+    private val AppCore.api get() = checkNotNull(cloud)
+
+    private suspend fun newAccount(): Pair<AppCore, String> {
+        val a = device()
+        val step = assertIs<AccountStep.SaveRecoveryCode>(a.me.signUp(email, password))
+        return a to step.code
+    }
+
+    private suspend fun secondDevice(code: String): AppCore {
+        val b = device()
+        assertEquals(AccountStep.EnterRecoveryCode, b.me.signIn(email, password))
+        assertEquals(AccountStep.Ready, b.me.unlock(code))
+        return b
+    }
+
+    @Test
+    fun aWholeAccountFromSignUpToDeletion() = runBlocking {
+        val (a, code) = newAccount()
+        a.health.add(Metric.Weight, 81.25, now.today())
+        a.me.sync()
+        assertIs<SyncState.Done>(a.me.syncState)
+
+        val b = secondDevice(code)
+        now.time += 1000
+        b.me.sync()
+        assertIs<SyncState.Done>(b.me.syncState)
+        assertEquals(81.25, b.profiles.latestWeight())
+        assertEquals(setOf(a.me.thisDeviceId, b.me.thisDeviceId), a.me.devices().map { it.id }.toSet())
+
+        a.me.signOut(everywhere = true)
+        assertEquals(81.25, a.profiles.latestWeight(), "Signing out keeps the data on the device")
+
+        b.me.signIn(email, password)
+        b.me.deleteAccount()
+        assertEquals(CloudProblem.WrongCredentials, assertFailsWith<CloudException> { b.me.signIn(email, password) }.problem)
+        assertEquals(81.25, b.profiles.latestWeight())
+    }
+
+    @Test
+    fun problemsAreReportedByName() = runBlocking {
+        newAccount()
+        assertEquals(CloudProblem.EmailTaken, assertFailsWith<CloudException> { device().me.signUp(email, password) }.problem)
+        assertEquals(CloudProblem.WeakPassword, assertFailsWith<CloudException> { device().me.signUp("x$email", "short") }.problem)
+        assertEquals(CloudProblem.WrongCredentials, assertFailsWith<CloudException> { device().me.signIn(email, "wrong-password") }.problem)
+    }
+
+    @Test
+    fun anotherAccountDoesNotGetThisDevicesData() = runBlocking {
+        val (a, _) = newAccount()
+        a.health.add(Metric.Weight, 81.25, now.today())
+        a.me.signOut(everywhere = false)
+        assertEquals(AccountStep.OtherAccountsData, a.me.signUp("other-$email", password))
+        assertIs<AccountStep.SaveRecoveryCode>(a.me.replaceOtherAccountsData())
+        assertNull(a.profiles.latestWeight())
+        a.me.sync()
+        assertTrue(a.api.pull(0, 100).isEmpty(), "Nothing of the first account may be uploaded")
+    }
+
+    @Test
+    fun refusedVersionsAndStorageErrorsComeThrough() = runBlocking {
+        val (a, _) = newAccount()
+        val key = "ab".repeat(32)
+        assertEquals(emptyList(), a.api.push(listOf(CloudItem(key, "000000000000020-0000-aaaaaaaa", "new"))))
+        assertEquals(listOf(key), a.api.push(listOf(CloudItem(key, "000000000000010-0000-aaaaaaaa", "old"))))
+        assertEquals("new", a.api.pull(0, 10).single().body)
+        val large = "x".repeat(262_000)
+        val problem = assertFailsWith<CloudException> {
+            repeat(3) { batch -> a.api.push((0 until 40).map { CloudItem("%064x".format(batch * 100 + it), "000000000000020-0000-aaaaaaaa", large) }) }
+        }.problem
+        assertEquals(CloudProblem.StorageFull, problem)
+    }
+
+    /** A reader that remembers the highest number it saw must never miss an item that was written at the same time. */
+    @Test
+    fun parallelUploadsNeverHideAnItemFromAReader() = runBlocking(Dispatchers.IO) {
+        val (a, _) = newAccount()
+        val seen = mutableSetOf<String>()
+        var done = false
+        val reader = launch {
+            var cursor = 0L
+            while (true) {
+                val last = done
+                val page = a.api.pull(cursor, 1000)
+                page.forEach { seen += it.key; cursor = it.seq }
+                if (last && page.isEmpty()) break
+                delay(2)
+            }
+        }
+        (0 until 6).map { writer ->
+            async { repeat(25) { n -> a.api.push((0 until 10).map { CloudItem("%064x".format(writer * 10_000 + n * 10 + it), "000000000000020-0000-aaaaaaaa", "body") }) } }
+        }.awaitAll()
+        done = true
+        reader.join()
+        assertEquals(6 * 25 * 10, seen.size)
+    }
+
+    @Test
+    fun aYearOfDataUploadsInReasonableTime() = runBlocking {
+        val (a, code) = newAccount()
+        repeat(365) { d -> repeat(8) { a.nutrition.addWater(250, Days.shift(now.today(), -d)) } }
+        val start = System.nanoTime()
+        a.me.sync()
+        val upload = (System.nanoTime() - start) / 1_000_000
+        assertIs<SyncState.Done>(a.me.syncState)
+        val b = secondDevice(code)
+        val again = System.nanoTime()
+        b.me.sync()
+        val download = (System.nanoTime() - again) / 1_000_000
+        assertEquals(2000, b.nutrition.water(Days.shift(now.today(), -200)))
+        println("2920 records: upload $upload ms, download $download ms")
+        assertTrue(upload < 30_000 && download < 30_000)
+    }
+}

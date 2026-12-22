@@ -3,19 +3,17 @@ package app.cadans.onboarding
 import app.cadans.model.ActivityLevel
 import app.cadans.model.ActivityType
 import app.cadans.model.AgeBand
-import app.cadans.model.Allergen
 import app.cadans.model.CoachPermission
 import app.cadans.model.EnergySex
 import app.cadans.model.Equipment
 import app.cadans.model.Experience
-import app.cadans.model.FoodPattern
 import app.cadans.model.Goal
 import app.cadans.model.GoalType
 import app.cadans.model.Profile
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.yearsUntil
 
-enum class OnboardingStep { Welcome, Birthday, TooYoung, Goals, Activities, Experience, Schedule, Equipment, Food, Body, Import, Coach, Ready }
+enum class OnboardingStep { Welcome, Birthday, TooYoung, Goals, Activities, Experience, Schedule, Equipment, Body, Import, Coach, Ready }
 
 /** What the user has answered so far. Unanswered optional questions stay empty. */
 data class OnboardingAnswers(
@@ -26,8 +24,6 @@ data class OnboardingAnswers(
     val trainingDays: Int = 3,
     val sessionMinutes: Int = 60,
     val equipment: Set<Equipment> = emptySet(),
-    val foodPattern: FoodPattern = FoodPattern.Everything,
-    val allergens: Set<Allergen> = emptySet(),
     val heightCm: Double? = null,
     val weightKg: Double? = null,
     val energySex: EnergySex = EnergySex.Unspecified,
@@ -55,7 +51,6 @@ class Onboarding(private val today: LocalDate) {
             add(OnboardingStep.Schedule)
         }
         if (lifts(a)) add(OnboardingStep.Equipment)
-        add(OnboardingStep.Food)
         // Body data is only asked when a calculation needs it, and never from minors.
         if (!isMinor(a) && usesEnergyTarget(a)) add(OnboardingStep.Body)
         add(OnboardingStep.Import)
@@ -90,8 +85,6 @@ class Onboarding(private val today: LocalDate) {
         trainingDaysPerWeek = a.trainingDays,
         sessionMinutes = a.sessionMinutes,
         equipment = a.equipment + Equipment.Bodyweight,
-        foodPattern = a.foodPattern,
-        allergens = a.allergens,
         pregnantOrNursing = a.pregnantOrNursing,
     )
 

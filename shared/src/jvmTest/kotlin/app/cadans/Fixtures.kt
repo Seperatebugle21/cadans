@@ -50,6 +50,7 @@ class TestPlatform(
     private val engine: HttpClientEngine = MockEngine { respondError(HttpStatusCode.ServiceUnavailable) },
     override val cloud: CloudConfig? = null,
     var lang: String = "en",
+    override val platformName: String = "test",
 ) : Platform {
     override val userDatabase = userDriver()
     override val genericCatalog = catalogDriver("generic.db")
@@ -57,7 +58,6 @@ class TestPlatform(
     override val httpEngine get() = engine
     override val secrets = MemorySecrets()
     override val deviceName = "Test"
-    override val platformName = "test"
     override fun language() = lang
 }
 

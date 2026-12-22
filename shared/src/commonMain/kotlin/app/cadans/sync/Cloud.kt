@@ -76,6 +76,7 @@ class Cloud(private val config: CloudConfig, engine: HttpClientEngine, private v
         private set
 
     /** Returns false when the address still has to be confirmed by e-mail. */
+    @Throws(Exception::class)
     suspend fun signUp(email: String, password: String): Boolean {
         val response = send(HttpMethod.Post, "auth/v1/signup", mapOf("email" to email.trim(), "password" to password))
         val body = json.parseToJsonElement(response.bodyAsText()).jsonObject
@@ -84,18 +85,22 @@ class Cloud(private val config: CloudConfig, engine: HttpClientEngine, private v
         return true
     }
 
+    @Throws(Exception::class)
     suspend fun signIn(email: String, password: String) =
         keep(send(HttpMethod.Post, "auth/v1/token?grant_type=password", mapOf("email" to email.trim(), "password" to password)).body())
 
     /** [provider] is "apple" or "google"; [idToken] comes from the platform's own sign-in sheet. */
+    @Throws(Exception::class)
     suspend fun signInWithToken(provider: String, idToken: String, nonce: String?) =
         keep(send(HttpMethod.Post, "auth/v1/token?grant_type=id_token", buildMap { put("provider", provider); put("id_token", idToken); nonce?.let { put("nonce", it) } }).body())
 
+    @Throws(Exception::class)
     suspend fun requestPasswordReset(email: String) {
         send(HttpMethod.Post, "auth/v1/recover", mapOf("email" to email.trim()))
     }
 
     /** [everywhere] also ends the sessions on all other devices. The local session always ends. */
+    @Throws(Exception::class)
     suspend fun signOut(everywhere: Boolean) {
         try {
             if (session != null) authorized(HttpMethod.Post, "auth/v1/logout?scope=${if (everywhere) "global" else "local"}", null)
@@ -105,23 +110,30 @@ class Cloud(private val config: CloudConfig, engine: HttpClientEngine, private v
     }
 
     /** Returns the keys of items the server refused because it has a newer version. */
+    @Throws(Exception::class)
     suspend fun push(items: List<CloudItem>): List<String> = authorized(HttpMethod.Post, "rest/v1/rpc/push_items", PushRequest(items)).body()
 
+    @Throws(Exception::class)
     suspend fun pull(after: Long, max: Int): List<CloudItem> = authorized(HttpMethod.Post, "rest/v1/rpc/pull_items", PullRequest(after, max)).body()
 
+    @Throws(Exception::class)
     suspend fun envelope(): KeyEnvelope? =
         authorized(HttpMethod.Get, "rest/v1/key_envelope?select=salt,rounds,wrapped", null).body<List<KeyEnvelope>>().firstOrNull()
 
+    @Throws(Exception::class)
     suspend fun saveEnvelope(envelope: KeyEnvelope) {
         authorized(HttpMethod.Post, "rest/v1/key_envelope", envelope)
     }
 
+    @Throws(Exception::class)
     suspend fun registerDevice(device: CloudDevice) {
         authorized(HttpMethod.Post, "rest/v1/rpc/register_device", RegisterDevice(device.id, device.name, device.platform))
     }
 
+    @Throws(Exception::class)
     suspend fun devices(): List<CloudDevice> = authorized(HttpMethod.Get, "rest/v1/device?select=id,name,platform,last_seen&order=last_seen.desc", null).body()
 
+    @Throws(Exception::class)
     suspend fun deleteAccount() {
         authorized(HttpMethod.Post, "rest/v1/rpc/delete_account", JsonObject(emptyMap()))
         keep(null)

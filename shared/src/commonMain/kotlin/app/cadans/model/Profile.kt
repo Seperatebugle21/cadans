@@ -34,12 +34,6 @@ enum class UnitSystem { Metric, Imperial }
 enum class Equipment { Bodyweight, Dumbbell, Barbell, Kettlebell, Cable, Machine, Bands, Bench, PullUpBar }
 
 @Serializable
-enum class FoodPattern { Everything, Pescatarian, Vegetarian, Vegan }
-
-@Serializable
-enum class Allergen { Gluten, Milk, Eggs, Nuts, Peanuts, Fish, Shellfish, Soy, Sesame }
-
-@Serializable
 enum class ActivityLevel(val factor: Double) {
     Seated(1.35), LightlyActive(1.5), Active(1.7), VeryActive(1.9),
 }
@@ -58,8 +52,6 @@ data class Profile(
     val trainingDaysPerWeek: Int = 3,
     val sessionMinutes: Int = 60,
     val equipment: Set<Equipment> = setOf(Equipment.Bodyweight),
-    val foodPattern: FoodPattern = FoodPattern.Everything,
-    val allergens: Set<Allergen> = emptySet(),
     val pregnantOrNursing: Boolean = false,
 ) {
     fun ageOn(day: LocalDate): Int = birthDate.yearsUntil(day)

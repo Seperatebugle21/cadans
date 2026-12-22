@@ -48,6 +48,7 @@ kotlin {
         }
         jvmTest.dependencies {
             implementation(libs.sqldelight.jvm)
+            implementation(libs.ktor.client.okhttp)
         }
         iosMain.dependencies {
             implementation(libs.sqldelight.native)
@@ -69,4 +70,13 @@ sqldelight {
             srcDirs.setFrom("src/commonMain/sqldelight/catalog")
         }
     }
+}
+
+// The live tests in CloudLiveTest talk to backend/compose.yml. They are skipped without an address.
+tasks.withType<Test>().configureEach {
+    maxParallelForks = 4
+    val server = providers.environmentVariable("CADANS_TEST_SERVER").orNull
+    if (server != null) environment("CADANS_TEST_SERVER", server)
+    inputs.property("testServer", server ?: "")
+    inputs.dir(rootProject.layout.buildDirectory.dir("catalog")).withPathSensitivity(PathSensitivity.RELATIVE)
 }
