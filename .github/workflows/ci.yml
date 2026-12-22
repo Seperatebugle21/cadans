@@ -242,13 +242,17 @@ jobs:
         run: |
           repeat=()
           [ -z "$ONLY" ] || repeat=(-test-iterations "$TIMES" -run-tests-until-failure)
+          python3 tools/hangs.py out/hangs &
+          trap "kill $!" EXIT
           tools/xcode.sh test-without-building -destination "$PHONE" "-only-testing:CadansUITests${ONLY:+/$ONLY}" ${repeat[@]+"${repeat[@]}"} -resultBundlePath out/screen.xcresult
         env:
           ONLY: ${{ github.event.inputs.only }}
           TIMES: ${{ github.event.inputs.times }}
       - name: Why the app stopped, if it did
         if: ${{ failure() }}
-        run: python3 tools/crashes.py ~/Library/Logs/DiagnosticReports
+        run: |
+          python3 tools/crashes.py ~/Library/Logs/DiagnosticReports
+          python3 tools/hangs.py --show out/hangs
       - name: Collect the pictures
         if: always()
         run: |
