@@ -50,6 +50,17 @@ class Phone:
         raw = shell(f"rm -f {file}; uiautomator dump {file} > /dev/null; cat {file}", check=False)
         found = re.search(r"<\?xml.*</hierarchy>", raw, re.S)
         self.seen = list(ET.fromstring(found.group(0)).iter("node")) if found else []
+        stuck = next((w for node in self.seen for w in self.words(node) if "isn't responding" in w or "keeps stopping" in w), None)
+        if stuck:
+            # A slow virtual phone says this about its own home screen. About this app it is a fault.
+            if "Cadans" in stuck:
+                raise AssertionError(stuck)
+            print(f"Android says: {stuck}", flush=True)
+            button = next((self.middle(node) for word in ("Wait", "Close app") for node in self.seen if word in self.words(node)), None)
+            if button:
+                shell(f"input tap {button[0]} {button[1]}")
+                time.sleep(1)
+            self.seen = []
         return self.seen
 
     @staticmethod
