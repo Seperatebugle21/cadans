@@ -2,6 +2,7 @@ package app.cadans.app
 
 import app.cadans.home.HomeCard
 import app.cadans.home.HomeLayout
+import app.cadans.model.ActivityType
 import app.cadans.model.CoachPermission
 import app.cadans.model.ConsentLog
 import app.cadans.model.EnergyAim
@@ -42,6 +43,13 @@ class ProfileBook internal constructor(private val store: RecordStore, private v
         val after = before.record(permission, granted, store.now.ms())
         if (after != before) store.save(shelves.consents, after)
     }
+
+    /** Somebody under 18 gets no energy figures. */
+    internal fun hidesEnergy(): Boolean = profile()?.ageBandOn(store.now.today())?.isMinor ?: true
+
+    /** What [minutes] of [type] burn above resting, with the MET formula. Null without a weight, and for somebody under 18. */
+    internal fun energyOf(type: ActivityType, minutes: Int): Double? =
+        if (hidesEnergy()) null else latestWeight()?.let { (type.met - 1) * it * minutes / 60.0 }
 
     fun target(): NutritionTarget = store.get(shelves.target, Shelves.ONLY) ?: NutritionTarget(EnergyAim.Maintain)
 

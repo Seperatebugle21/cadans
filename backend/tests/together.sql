@@ -159,7 +159,7 @@ select pg_temp.check(public.challenge_open(pg_temp.kept('alone')) ->> 'title' = 
 -- A goal that goes up.
 select pg_temp.keep('year', public.challenge_create(pg_temp.plan('{"target": 1, "step": 1, "periods": 365}'), array[pg_temp.id('b')]));
 select pg_temp.check((select c @> '{"target": 1, "step": 1, "step_every": 1, "step_top": null}' from public.challenge_open(pg_temp.kept('year')) c), 'one more every day for a year');
-select pg_temp.check((public.social_state() ->> 'level')::int = 4 and exists (select from jsonb_array_elements(public.social_state() -> 'challenges') c where (c ->> 'step')::int = 1), 'and the app knows that the server can do this');
+select pg_temp.check((public.social_state() ->> 'level')::int >= 4 and exists (select from jsonb_array_elements(public.social_state() -> 'challenges') c where (c ->> 'step')::int = 1), 'and the app knows that the server can do this');
 select pg_temp.refused(format('select public.challenge_create(%L, ''{}'')', pg_temp.plan('{"step": 5}')), 'the last day stays within what is sensible too');
 select pg_temp.check(public.challenge_create(pg_temp.plan('{"step": 5, "step_top": 500}'), '{}') is not null, 'so it stops in time');
 select pg_temp.check(public.challenge_create(pg_temp.plan('{"step": 25, "step_every": 7, "periods": 91}'), '{}') is not null, 'or goes up once a week');

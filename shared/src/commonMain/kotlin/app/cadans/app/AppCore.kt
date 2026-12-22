@@ -61,6 +61,9 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
     /** Null together with [cloud]. */
     val social: SocialBook? = cloud?.let { SocialBook(store, it, profiles, training, health) { texts() } }
 
+    /** Null together with [cloud]. The server decides who may use it. */
+    val admin: AdminBook? = if (cloud != null && social != null) AdminBook(cloud, social) else null
+
     /** Null together with [cloud]. */
     val account: AccountBook? = if (cloud != null && sync != null && social != null) AccountBook(store, cloud, sync, social, profiles, platform) else null
 

@@ -11,6 +11,7 @@ import app.cadans.social.BreakRule
 import app.cadans.social.CardKind
 import app.cadans.social.ChallengeMode
 import app.cadans.social.ChallengePreset
+import app.cadans.social.DecisionKind
 import app.cadans.social.FeedbackKind
 import app.cadans.social.MediaFile
 import app.cadans.social.NoticeKind
@@ -362,7 +363,7 @@ class CloudLiveTest {
         bram.friends.report(bram.seen.accepted.single().id, ReportReason.Harassment, "test", block = true)
         assertEquals("Anna", bram.seen.blocked.single().name)
         assertEquals(emptyList(), bram.seen.challenges)
-        bram.friends.feedback(FeedbackKind.Idea, "A test message", "test")
+        bram.friends.feedback(FeedbackKind.Idea, "A test message", "test", reply = false)
         anna.friends.refresh()
         assertEquals(emptyList(), anna.seen.friends)
         anna.friends.leave()
@@ -484,6 +485,87 @@ class CloudLiveTest {
         assertEquals("Bram" to "The flu", person.name to request.note)
         anna.friends.answerBreak(id, request.id, true)
         assertEquals(listOf(PeriodState.Running, PeriodState.Excused, PeriodState.Excused, PeriodState.Coming), checkNotNull(bram.friends.open(id)).mine?.periods?.take(4)?.map { it.state })
+    }
+
+    /** Only possible in the database itself, just as on the real server. */
+    private fun makeAdmin(core: AppCore) {
+        val insert = "insert into app.moderator values ('${core.api.session!!.user.id}')"
+        val psql = ProcessBuilder("docker", "compose", "-f", "../backend/compose.yml", "exec", "-T", "-e", "PGPASSWORD=local-test-only", "db", "psql", "-h", "localhost", "-U", "postgres", "-d", "postgres", "-c", insert)
+            .redirectErrorStream(true).start()
+        val said = psql.inputStream.bufferedReader().readText()
+        assertEquals(0, psql.waitFor(), said)
+    }
+
+    @Test
+    fun anAdminDeletesWhatWasReported() = runBlocking {
+        val anna = person("Anna")
+        val bram = person("Bram")
+        befriend(anna, bram)
+        bram.friends.feedback(FeedbackKind.Problem, "It does not open. $email", "test", reply = true)
+        anna.friends.feedback(FeedbackKind.Idea, "A darker night. $email", "test", reply = false)
+        val insult = "Something rude $email"
+        val post = anna.friends.publish(insult, null, null, Audience())
+        assertTrue(bram.friends.posts().any { it.id == post })
+        bram.friends.reportContent(post, null, ReportReason.Harassment, "Not nice")
+
+        val desk = checkNotNull(bram.admin)
+        assertFalse(desk.allowed)
+        assertFailsWith<CloudException> { desk.open() }
+        assertFailsWith<CloudException> { desk.people("", 0) }
+        makeAdmin(bram)
+        bram.friends.refresh()
+        assertTrue(desk.allowed && desk.ready)
+        val open = desk.open()
+        assertEquals(listOf("Bram-$email".lowercase(), null), open.feedback.filter { email in it.message }.map { it.email })
+        assertTrue(open.numbers.people >= 2 && open.numbers.dataBytes > 0)
+        val report = open.reports.first { it.quote?.contains(insult) == true }
+        assertEquals("Anna", report.name)
+        assertEquals(DecisionKind.Removal, report.choices.first())
+        val after = desk.decide(report.id, DecisionKind.Removal, bram.texts().reason(DecisionKind.Removal), 0)
+        assertFalse(after.reports.any { it.id == report.id })
+        assertFalse(anna.friends.posts().any { it.id == post }, "The message is gone for everybody")
+        anna.friends.refresh()
+        val decision = anna.seen.decisions.single()
+        assertEquals(DecisionKind.Removal, decision.kind)
+        anna.friends.appeal(decision.id, "It was a joke between friends")
+        val appeal = desk.open().appeals.first { it.id == decision.id }
+        assertFalse(desk.answer(appeal.id, overturn = false, "It stays as it is").appeals.any { it.id == appeal.id })
+        assertFalse(desk.close(open.feedback.first { email in it.message }.id).feedback.size == open.feedback.size)
+
+        val member = checkNotNull(desk.find(" ANNA-$email "))
+        val paused = desk.pause(member, "You did not keep to the rules", 3)
+        assertTrue(paused.paused != null)
+        assertNull(desk.resume(paused).paused)
+    }
+
+    @Test
+    fun anAdminLetsSomebodyInWhoLostTheCode() = runBlocking {
+        val anna = person("Anna")
+        val bram = person("Bram")
+        befriend(anna, bram)
+        anna.nutrition.addWater(250, now.today())
+        checkNotNull(anna.sync).sync()
+        makeAdmin(bram)
+        val desk = checkNotNull(bram.admin)
+        val address = "Anna-$email"
+        val member = checkNotNull(desk.find(address))
+        assertTrue(member.locked && member.confirmed && member.bytes > 0 && !member.helper)
+        assertNull(desk.find("nobody-$email"))
+        assertFailsWith<CloudException> { desk.letIn(desk.find("Bram-$email")!!) }
+
+        // A new phone without the code gets stuck, until somebody helps.
+        val phone = device()
+        assertEquals(AccountStep.EnterRecoveryCode, phone.me.signIn(address, password))
+        val free = desk.letIn(member)
+        assertFalse(free.locked)
+        assertEquals(0, free.bytes)
+        val again = device()
+        val step = assertIs<AccountStep.SaveRecoveryCode>(again.me.signIn(address, password))
+        assertTrue(step.code.length > 10)
+        assertEquals(0, again.nutrition.water(now.today()), "What the old code locked is gone")
+        again.friends.refresh()
+        assertEquals(listOf("Bram"), again.seen.accepted.map { it.name }, "Friends stay")
+        assertTrue(checkNotNull(desk.find(address)).locked)
     }
 
     @Test

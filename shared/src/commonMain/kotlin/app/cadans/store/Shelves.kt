@@ -6,6 +6,7 @@ import app.cadans.coach.Proposal
 import app.cadans.home.HomeLayout
 import app.cadans.model.Activity
 import app.cadans.model.Bought
+import app.cadans.model.ChallengeWork
 import app.cadans.model.CheckIn
 import app.cadans.model.ConsentLog
 import app.cadans.model.Exercise
@@ -35,6 +36,7 @@ class Shelves(now: Now) {
     val skips = Shelf("routine_skip", Skip.serializer(), { it.id }, { it.day })
     val exercises = Shelf("exercise", Exercise.serializer(), { it.id })
     val workouts = Shelf("workout", Workout.serializer(), { it.id }, { now.dayOf(it.startedAtMs) })
+    val challengeWork = Shelf("challenge_work", ChallengeWork.serializer(), { it.id }, { it.day })
 
     val foodLogs = Shelf("food_log", FoodLog.serializer(), { it.id }, { it.day })
     val foods = Shelf("food", Food.serializer(), { it.code })

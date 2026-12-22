@@ -1,5 +1,6 @@
 package app.cadans.app
 
+import app.cadans.model.ChallengeWork
 import app.cadans.model.DataSource
 import app.cadans.model.Metric
 import app.cadans.social.Asks
@@ -78,6 +79,11 @@ class SocialBook internal constructor(
 
     /** What the server already has, so the same is not sent on every start. */
     private var sent: List<Outgoing> = emptyList()
+
+    init {
+        // For who did something for a challenge before the app kept it with the training.
+        mutable.value?.let(::keepOwnWork)
+    }
 
     val signedIn: Boolean get() = cloud.session != null
     private val today get() = store.now.today()
@@ -485,10 +491,30 @@ class SocialBook internal constructor(
     @Throws(Exception::class)
     suspend fun appeal(decision: Long, note: String) = act("decision_appeal") { put("decision", decision); put("note", note.trim().take(1000)) }
 
-    /** Works for everybody with an account, also without taking part. */
+    /** Whether the server can take the address along with feedback, for an answer. */
+    val canReply: Boolean get() = (state.value?.level ?: 0) >= AdminBook.LEVEL
+
+    /** Works for everybody with an account, also without taking part. With [reply] the address goes along. */
     @Throws(Exception::class)
-    suspend fun feedback(kind: FeedbackKind, message: String, about: String) {
-        call("send_feedback") { put("kind", json.encodeToJsonElement(kind)); put("message", message.trim().take(2000)); put("about", about.take(200)) }
+    suspend fun feedback(kind: FeedbackKind, message: String, about: String, reply: Boolean) {
+        call("send_feedback") {
+            put("kind", json.encodeToJsonElement(kind))
+            put("message", message.trim().take(2000))
+            put("about", about.take(200))
+            if (canReply) put("reply", reply)
+        }
+    }
+
+    /** Finds out what this account may do, for somebody who never opened the part with friends. */
+    @Throws(Exception::class)
+    suspend fun look() {
+        if (signedIn && state.value?.me == null && loading.tryLock()) {
+            try {
+                load()
+            } finally {
+                loading.unlock()
+            }
+        }
     }
 
     fun forget() {
@@ -516,6 +542,18 @@ class SocialBook internal constructor(
         val fresh = decode<SocialState>(text)
         store.putSetting(KEPT, text)
         mutable.value = fresh
+        keepOwnWork(fresh)
+    }
+
+    /** Only what this person did. What the others did stays on the page of the challenge. */
+    private fun keepOwnWork(state: SocialState) {
+        val me = state.me?.id ?: return
+        val counted = state.challenges.filter { it.joined && it.measure == Measure.Reps && it.what != null }
+        training.keep(
+            counted.flatMap { c ->
+                c.people.filter { it.id == me }.flatMap { it.scores }.map { ChallengeWork("${c.id}:${it.day}", it.day, c.what.orEmpty(), it.extra, c.id, c.title) }
+            },
+        )
     }
 
     private suspend fun call(function: String, arguments: JsonObjectBuilder.() -> Unit): String = cloud.call(function, buildJsonObject(arguments))

@@ -2,6 +2,8 @@ package app.cadans.app
 
 import app.cadans.catalog.Catalog
 import app.cadans.coach.ExerciseProgress
+import app.cadans.model.ActivityType
+import app.cadans.model.ChallengeWork
 import app.cadans.model.Equipment
 import app.cadans.model.Exercise
 import app.cadans.model.Experience
@@ -49,6 +51,11 @@ data class MuscleVolume(val muscle: Muscle, val sets: Double, val verdict: Volum
 data class ProgressPoint(val day: LocalDate, val estimatedMaxKg: Double?, val topWeightKg: Double?, val volumeKg: Double, val topReps: Int?)
 
 data class WeekTotal(val weekStart: LocalDate, val workouts: Int, val sets: Int, val volumeKg: Double, val minutes: Int)
+
+/** One row of the history: a workout, or what was done for a challenge. */
+data class Logged(val day: LocalDate, val workout: Workout?, val work: ChallengeWork?) {
+    val id: String get() = workout?.id ?: work!!.id
+}
 
 data class FinishedWorkout(val workout: Workout, val records: List<PersonalRecord>)
 
@@ -322,11 +329,46 @@ class TrainingBook internal constructor(
             discard(workout.id)
             return null
         }
-        val done = workout.copy(exercises = kept, endedAtMs = now.ms(), effort = effort)
+        val ended = workout.copy(exercises = kept, endedAtMs = now.ms(), effort = effort)
+        // Somebody who forgot to stop did not train all evening.
+        val done = ended.copy(energyKcal = profiles.energyOf(ActivityType.Gym, ended.minutes.coerceAtMost(LONGEST)), energyEstimated = true)
         val records = Strength.records(done, history())
         store.save(shelves.workouts, done)
         return FinishedWorkout(done, records)
     }
+
+    /** What a device measured during a workout takes the place of the estimate. */
+    fun measured(id: String, energyKcal: Double?, averageHeartRate: Int?) {
+        val workout = workout(id) ?: return
+        val energy = energyKcal?.takeIf { it > 0 && !profiles.hidesEnergy() }
+        store.save(
+            shelves.workouts,
+            workout.copy(
+                energyKcal = energy ?: workout.energyKcal, energyEstimated = if (energy != null) false else workout.energyEstimated,
+                averageHeartRate = averageHeartRate ?: workout.averageHeartRate,
+            ),
+        )
+    }
+
+    // Challenges
+
+    /** What this person did for challenges, newest first. */
+    fun challengeWork(from: LocalDate, to: LocalDate): List<ChallengeWork> = store.between(shelves.challengeWork, from, to).done()
+
+    private fun List<ChallengeWork>.done() = filter { it.reps > 0 }.sortedWith(compareByDescending<ChallengeWork> { it.day }.thenBy { it.what })
+
+    /**
+     * Keeps what the server knows about this person, so that it stays when a challenge is over, and without a connection.
+     * It is no workout: it does not count for the plan, the load or another challenge.
+     */
+    internal fun keep(work: List<ChallengeWork>) {
+        val changed = work.filter { new -> store.get(shelves.challengeWork, new.id).let { old -> if (old == null) new.reps > 0 else old != new } }
+        if (changed.isNotEmpty()) store.saveAll(shelves.challengeWork, changed)
+    }
+
+    /** Workouts and what was done for challenges, newest first. On one day the workouts come first. */
+    fun diary(): List<Logged> =
+        (history().map { Logged(now.dayOf(it.startedAtMs), it, null) } + store.all(shelves.challengeWork).done().map { Logged(it.day, null, it) }).sortedByDescending { it.day }
 
     fun discard(id: String) = store.delete(shelves.workouts, id)
 
@@ -426,6 +468,7 @@ class TrainingBook internal constructor(
     private fun fold(text: String): String = text.lowercase().map { ACCENTS[it] ?: it }.joinToString("").replace('-', ' ')
 
     private companion object {
+        const val LONGEST = 180
         val LOWER = setOf(Muscle.Quads, Muscle.Hamstrings, Muscle.Glutes, Muscle.Adductors)
         val ACCENTS = mapOf('é' to 'e', 'è' to 'e', 'ê' to 'e', 'ë' to 'e', 'à' to 'a', 'â' to 'a', 'ä' to 'a', 'ö' to 'o', 'ô' to 'o', 'ü' to 'u', 'û' to 'u', 'ï' to 'i', 'î' to 'i', 'ç' to 'c')
     }

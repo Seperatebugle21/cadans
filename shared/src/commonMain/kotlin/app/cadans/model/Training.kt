@@ -46,6 +46,11 @@ data class Workout(
     /** How hard the whole session felt, 1 to 10. Drives the training load estimate. */
     val effort: Int? = null,
     val note: String = "",
+    /** What it burned above resting, or null when that is not known. Never for somebody under 18. */
+    val energyKcal: Double? = null,
+    /** True when [energyKcal] comes from a formula and not from a device. */
+    val energyEstimated: Boolean = false,
+    val averageHeartRate: Int? = null,
 ) {
     val isActive: Boolean get() = endedAtMs == null
     val volumeKg: Double get() = exercises.sumOf { e -> e.sets.sumOf { it.volumeKg } }
@@ -127,3 +132,16 @@ data class Exercise(
     val movement: MovementPattern
         get() = MovementPattern.entries.firstOrNull { it.name == pattern } ?: MovementPattern.Isolation
 }
+
+/** What this person did for a challenge on one day. It stands next to the workouts of that day and is not one itself. */
+@Serializable
+data class ChallengeWork(
+    val id: String,
+    val day: LocalDate,
+    /** The exercise, as whoever made the challenge wrote it. */
+    val what: String,
+    val reps: Int,
+    val challengeId: String,
+    /** The name of the challenge, when it has one. */
+    val challenge: String? = null,
+)

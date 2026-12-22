@@ -1,6 +1,7 @@
 package app.cadans.text
 
 import app.cadans.app.CoachStep
+import app.cadans.app.Logged
 import app.cadans.app.MilestoneBook
 import app.cadans.app.MilestonePace
 import app.cadans.app.MilestoneProgress
@@ -30,6 +31,7 @@ import app.cadans.health.RecoveryPart
 import app.cadans.home.HomeCard
 import app.cadans.model.ActivityLevel
 import app.cadans.model.ActivityType
+import app.cadans.model.ChallengeWork
 import app.cadans.model.CoachPermission
 import app.cadans.model.DataSource
 import app.cadans.model.EnergyAim
@@ -75,6 +77,7 @@ import app.cadans.social.DecisionKind
 import app.cadans.social.FeedbackKind
 import app.cadans.social.Growth
 import app.cadans.social.Measure
+import app.cadans.social.Member
 import app.cadans.social.Moment
 import app.cadans.social.Move
 import app.cadans.social.Notice
@@ -85,6 +88,7 @@ import app.cadans.social.ProofRule
 import app.cadans.social.ReactionKind
 import app.cadans.social.ReportReason
 import app.cadans.social.ScoreState
+import app.cadans.social.ServerNumbers
 import app.cadans.store.Now
 import app.cadans.sync.CloudProblem
 import app.cadans.training.PersonalRecord
@@ -215,6 +219,13 @@ class Texts(language: String, private val now: Now) {
         Metric.ActiveMinutes -> duration(value.roundToInt())
         Metric.RestingHeartRate, Metric.HeartRateVariability, Metric.ActiveEnergy -> "${number(value)} ${metric.unit}"
         else -> "${number(value, 1)} ${metric.unit}"
+    }
+
+    /** How much room something takes. */
+    fun size(bytes: Long): String = when {
+        bytes >= 1_000_000_000 -> "${number(bytes / 1e9, 1)} GB"
+        bytes >= 1_000_000 -> "${number(bytes / 1e6, 1)} MB"
+        else -> "${number(bytes / 1e3)} kB"
     }
 
     fun distance(metres: Double): String = if (metres < 1000) "${number(metres)} m" else "${number(metres / 1000, 2)} km"
@@ -571,6 +582,48 @@ class Texts(language: String, private val now: Now) {
     fun of(value: ChallengeMode) = named("Mode", value)
     fun of(value: Move) = named("Move", value)
     fun of(value: DecisionKind) = named("Decision", value)
+
+    /** The same for the admin who decides, and what the person then reads when the admin writes nothing else. */
+    fun choice(kind: DecisionKind) = named("AdminDo", kind)
+    fun reason(kind: DecisionKind) = named("AdminSays", kind)
+
+    fun about(member: Member): String = listOfNotNull(
+        this[T.AdminHelper].takeIf { member.helper },
+        member.paused?.let { with(T.AdminPaused, dayOf(it)) },
+        this[T.AdminUnconfirmed].takeIf { !member.confirmed },
+        with(T.AdminSince, dayOf(member.since)),
+    ).joinToString(" · ")
+
+    /** Everything the server knows about somebody, line by line. */
+    fun facts(member: Member): List<Pair<String, String>> = listOfNotNull(
+        this[T.AdminDevices] to number(member.devices.toDouble()),
+        this[T.AdminStored] to size(member.bytes),
+        (this[T.AdminTimesReported] to number(member.reports.toDouble())).takeIf { member.name != null },
+    )
+
+    fun notes(member: Member): List<String> = listOfNotNull(
+        this[T.AdminHelper].takeIf { member.helper },
+        member.paused?.let { with(T.AdminPaused, dayOf(it)) },
+        this[T.AdminUnconfirmed].takeIf { !member.confirmed },
+        this[T.AdminUnder18].takeIf { member.minor == true },
+        this[T.AdminNoFriends].takeIf { member.name == null },
+        with(T.AdminSince, dayOf(member.since)),
+        member.seen?.let { with(T.AdminSeen, dayOf(it)) },
+        member.ways.takeIf { it.isNotEmpty() }?.let { ways -> with(T.AdminWays, ways.joinToString(", ") { if (it == "email") "e-mail" else it.replaceFirstChar(Char::uppercase) }) },
+    )
+
+    fun numbers(server: ServerNumbers): List<Pair<String, String>> = listOf(
+        this[T.AdminCount_People] to number(server.people.toDouble()),
+        this[T.AdminCount_Fresh] to number(server.fresh.toDouble()),
+        this[T.AdminCount_Active] to number(server.active.toDouble()),
+        this[T.AdminCount_Members] to number(server.members.toDouble()),
+        this[T.AdminCount_Posts] to number(server.posts.toDouble()),
+        this[T.Challenges] to number(server.challenges.toDouble()),
+        this[T.AdminCount_Files] to "${number(server.files.toDouble())}, ${size(server.fileBytes)}",
+        this[T.AdminCount_Data] to size(server.dataBytes),
+    )
+
+    private fun dayOf(at: String): String = dateLong(now.dayOf(Instant.parse(at).toEpochMilliseconds()))
     fun of(value: Measure) = named("Measure", value)
     fun rule(measure: Measure) = named("MeasureNote", measure)
     fun of(value: PeriodState) = named("PeriodState", value)
@@ -604,6 +657,17 @@ class Texts(language: String, private val now: Now) {
         entry.seconds != null -> clock(entry.seconds)
         entry.metres != null -> distance(entry.metres)
         else -> "–"
+    }
+
+    /** "40 × Push-ups" */
+    fun done(work: ChallengeWork): String = "${number(work.reps.toDouble())} × ${work.what}"
+
+    fun why(work: ChallengeWork): String = work.challenge?.let { with(T.ForChallengeNamed, it) } ?: this[T.ForChallenge]
+
+    /** One row of the history, below its name. */
+    fun about(logged: Logged): String {
+        val workout = logged.workout ?: return "${relative(logged.day)} · ${why(logged.work!!)}"
+        return listOf(relative(logged.day), duration(workout.minutes), sets(workout.workingSets)).joinToString(" · ")
     }
 
     fun plan(exercise: RoutineExercise): String = with(T.SetsTimesReps, exercise.sets, exercise.reps.low, exercise.reps.high)

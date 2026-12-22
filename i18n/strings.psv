@@ -294,6 +294,12 @@ SetCount | {0} sets | {0} sets | {0} séries | {0} Sätze
 OneSet | 1 set | 1 set | 1 série | 1 Satz
 SetsTimesReps | {0} × {1}–{2} | {0} × {1}–{2} | {0} × {1}–{2} | {0} × {1}–{2}
 RepsCount | {0} reps | {0} herhalingen | {0} répétitions | {0} Wdh.
+ForChallenge | For a challenge | Voor een uitdaging | Pour un défi | Für eine Challenge
+ForChallengeNamed | For the challenge {0} | Voor de uitdaging {0} | Pour le défi {0} | Für die Challenge {0}
+AlsoThatDay | Done for challenges that day | Die dag voor uitdagingen gedaan | Fait ce jour-là pour des défis | An dem Tag für Challenges gemacht
+Burned | Burned | Verbruikt | Dépensé | Verbrannt
+BurnedAbout | Burned, estimated | Verbruikt, geschat | Dépensé, estimation | Verbrannt, geschätzt
+AverageHeartRate | Average heart rate | Gemiddelde hartslag | Fréquence cardiaque moyenne | Durchschnittliche Herzfrequenz
 Sets | Sets | Sets | Séries | Sätze
 Reps | Reps | Herh. | Rép. | Wdh.
 RepsFrom | Reps from | Herhalingen van | Répétitions de | Wdh. von
@@ -934,6 +940,11 @@ HealthOlder | Also read older data | Ook oudere gegevens lezen | Lire aussi les 
 HealthNothingNew | Nothing new found | Niets nieuws gevonden | Rien de nouveau | Nichts Neues gefunden
 HealthUnavailable | Not available on this device | Niet beschikbaar op dit toestel | Indisponible sur cet appareil | Auf diesem Gerät nicht verfügbar
 HealthReadOnly | Cadans only reads. It never writes to your health data. | Cadans leest enkel. Het schrijft nooit in je gezondheidsgegevens. | Cadans lit seulement. Il n’écrit jamais dans tes données de santé. | Cadans liest nur und schreibt nie in deine Gesundheitsdaten.
+HealthReadsMost | Cadans reads your health data. It writes only your workouts, and only when that is on. | Cadans leest je gezondheidsgegevens. Het schrijft enkel je trainingen, en enkel als dat aanstaat. | Cadans lit tes données de santé. Il n’écrit que tes séances, et seulement si c’est activé. | Cadans liest deine Gesundheitsdaten. Es schreibt nur deine Trainings, und nur wenn das an ist.
+HealthWorkouts | My workouts in Fitness too | Mijn trainingen ook in Conditie | Mes séances aussi dans Forme | Meine Trainings auch in Fitness
+HealthWorkoutsBody | When you start a workout here, one starts in Apple Health too, with the time and the energy. With a heart rate monitor the iPhone measures the energy. Without one it is an estimate. | Start je hier een training, dan start er ook een in Apple Gezondheid, met de tijd en de kcal. Met een hartslagmeter meet de iPhone de kcal. Zonder is het een schatting. | Quand tu commences une séance ici, elle commence aussi dans Apple Santé, avec la durée et les kcal. Avec un capteur cardiaque, l’iPhone mesure les kcal. Sans capteur, c’est une estimation. | Wenn du hier ein Training startest, startet auch eins in Apple Health, mit Zeit und kcal. Mit einem Pulsmesser misst das iPhone die kcal. Ohne ist es eine Schätzung.
+HealthKept | Also kept in Apple Health | Staat ook in Apple Gezondheid | Aussi enregistré dans Apple Santé | Auch in Apple Health gespeichert
+HealthNotKept | Not kept in Apple Health. Allow it in the Health app: your picture, Apps, Cadans. | Niet bewaard in Apple Gezondheid. Sta het toe in de app Gezondheid: je foto, Apps, Cadans. | Pas enregistré dans Apple Santé. Autorise-le dans l’app Santé : ta photo, Apps, Cadans. | Nicht in Apple Health gespeichert. Erlaube es in der App Health: dein Bild, Apps, Cadans.
 AppLock | App lock | App vergrendelen | Verrouiller l’app | App-Sperre
 AppLockBody | Asks for your fingerprint, face or phone code when you open the app or were away for a minute. Not during a workout. | Vraagt je vingerafdruk, gezicht of toestelcode als je de app opent of een minuut weg was. Niet tijdens een training. | Demande ton empreinte, ton visage ou le code du téléphone à l’ouverture ou après une minute d’absence. Pas pendant une séance. | Fragt nach Fingerabdruck, Gesicht oder Gerätecode, wenn du die App öffnest oder eine Minute weg warst. Nicht während eines Trainings.
 AppLockNoCode | Set a code on your phone first. | Stel eerst een code in op je toestel. | Définis d’abord un code sur ton téléphone. | Richte zuerst einen Code auf deinem Gerät ein.
@@ -1406,6 +1417,7 @@ Feedback_Idea | An idea | Een idee | Une idée | Eine Idee
 Feedback_Other | Something else | Iets anders | Autre chose | Etwas anderes
 FeedbackMessage | Your message | Je bericht | Ton message | Deine Nachricht
 FeedbackAlso | Sent along: {0}. No health data. | Wordt meegestuurd: {0}. Geen gezondheidsgegevens. | Envoyé avec : {0}. Aucune donnée de santé. | Wird mitgesendet: {0}. Keine Gesundheitsdaten.
+FeedbackReply | Send my e-mail address along, for an answer | Mijn e-mailadres meesturen, voor een antwoord | Joindre mon adresse e-mail, pour une réponse | Meine E-Mail-Adresse mitsenden, für eine Antwort
 FeedbackSent | Thank you. Your message was sent. | Bedankt. Je bericht is verstuurd. | Merci. Ton message a été envoyé. | Danke. Deine Nachricht wurde gesendet.
 FeedbackPublic | You can leave your message on GitHub. Everybody can read it there, so do not include health data. | Je kunt je bericht achterlaten op GitHub. Iedereen kan het daar lezen, dus zet er geen gezondheidsgegevens in. | Tu peux laisser ton message sur GitHub. Tout le monde peut l’y lire, donc n’y mets pas de données de santé. | Du kannst deine Nachricht auf GitHub hinterlassen. Dort kann sie jeder lesen, also schreibe keine Gesundheitsdaten hinein.
 FeedbackOpen | Open GitHub | GitHub openen | Ouvrir GitHub | GitHub öffnen
@@ -1414,6 +1426,71 @@ ContinueWith | Continue with {0} | Verder met {0} | Continuer avec {0} | Weiter 
 OrWithEmail | Or with your e-mail address | Of met je e-mailadres | Ou avec ton adresse e-mail | Oder mit deiner E-Mail-Adresse
 SignInWaysBody | Your browser opens and brings you back. We only receive your name, e-mail address and profile picture. | Je browser opent en brengt je terug. Wij krijgen alleen je naam, je e-mailadres en je profielfoto. | Ton navigateur s’ouvre et te ramène ici. Nous recevons seulement ton nom, ton adresse e-mail et ta photo de profil. | Dein Browser öffnet sich und bringt dich zurück. Wir erhalten nur deinen Namen, deine E-Mail-Adresse und dein Profilbild.
 Cloud_NoAccountYet | You have no Cadans account yet. Answer the questions first, then you can make one in the settings. | Je hebt nog geen Cadans-account. Beantwoord eerst de vragen, daarna maak je er een in de instellingen. | Tu n’as pas encore de compte Cadans. Réponds d’abord aux questions, puis crée-en un dans les réglages. | Du hast noch kein Cadans-Konto. Beantworte zuerst die Fragen, danach erstellst du eines in den Einstellungen.
+
+# For the people who run the app
+Developer | Developer | Developer | Développeur | Entwickler
+AdminReports | Reports | Meldingen | Signalements | Meldungen
+AdminReportsNone | There are no open reports. | Er zijn geen open meldingen. | Aucun signalement en attente. | Es gibt keine offenen Meldungen.
+AdminAppeals | Objections | Bezwaren | Contestations | Einsprüche
+AdminFeedback | Feedback from people | Feedback van gebruikers | Avis des utilisateurs | Feedback von Nutzern
+AdminFeedbackNone | There is no unread feedback. | Er is geen ongelezen feedback. | Aucun avis non lu. | Es gibt kein ungelesenes Feedback.
+AdminPeople | Everybody with an account | Alle gebruikers | Tous les comptes | Alle Konten
+AdminPeopleNone | Nobody found. | Niemand gevonden. | Personne trouvé. | Niemand gefunden.
+AdminSearch | Name or e-mail address | Naam of e-mailadres | Nom ou adresse e-mail | Name oder E-Mail-Adresse
+AdminServer | The server | De server | Le serveur | Der Server
+AdminOld | This needs an update of the server first. Run the file 0005_admin.sql in Supabase. | Hiervoor moet de server eerst bijgewerkt worden. Voer het bestand 0005_admin.sql uit in Supabase. | Le serveur doit d’abord être mis à jour. Exécute le fichier 0005_admin.sql dans Supabase. | Dafür muss der Server erst aktualisiert werden. Führe die Datei 0005_admin.sql in Supabase aus.
+AdminMinor | Somebody under 18 is involved | Er is iemand jonger dan 18 bij betrokken | Une personne de moins de 18 ans est concernée | Jemand unter 18 ist beteiligt
+AdminEarlier | Earlier reports: {0}. Earlier decisions: {1}. | Eerdere meldingen: {0}. Eerdere beslissingen: {1}. | Signalements précédents : {0}. Décisions précédentes : {1}. | Frühere Meldungen: {0}. Frühere Entscheidungen: {1}.
+AdminNameNow | The name is now {0}. | De naam is nu {0}. | Le nom est maintenant {0}. | Der Name ist jetzt {0}.
+AdminGone | This person has left since. | Deze persoon is intussen weg. | Cette personne est partie depuis. | Diese Person ist inzwischen weg.
+AdminNothingWrong | Nothing wrong | Niets mis | Rien à signaler | Alles in Ordnung
+AdminDo_Removal | Delete the message | Bericht verwijderen | Supprimer le message | Nachricht löschen
+AdminDo_Warning | Give a warning | Waarschuwen | Avertir | Verwarnen
+AdminDo_Rename | Take the name away | Naam weghalen | Retirer le nom | Namen entfernen
+AdminDo_Suspension | Suspend for a while | Tijdelijk schorsen | Suspendre un moment | Zeitweise sperren
+AdminSays_Removal | This message does not fit the rules of Cadans. | Dit bericht past niet bij de regels van Cadans. | Ce message ne respecte pas les règles de Cadans. | Diese Nachricht passt nicht zu den Regeln von Cadans.
+AdminSays_Warning | What you did does not fit the rules of Cadans. Please stop. | Wat je deed past niet bij de regels van Cadans. Stop er alsjeblieft mee. | Ce que tu as fait ne respecte pas les règles de Cadans. Arrête, s’il te plaît. | Was du getan hast, passt nicht zu den Regeln von Cadans. Bitte hör damit auf.
+AdminSays_Rename | This name does not fit the rules of Cadans. Choose another one. | Deze naam past niet bij de regels van Cadans. Kies een andere. | Ce nom ne respecte pas les règles de Cadans. Choisis-en un autre. | Dieser Name passt nicht zu den Regeln von Cadans. Wähle einen anderen.
+AdminSays_Suspension | You did not keep to the rules of Cadans, so you cannot use friends for a while. | Je hield je niet aan de regels van Cadans. Daarom kun je vrienden een tijdje niet gebruiken. | Tu n’as pas respecté les règles de Cadans. Tu ne peux donc pas utiliser les amis pendant un moment. | Du hast dich nicht an die Regeln von Cadans gehalten. Deshalb kannst du Freunde eine Weile nicht nutzen.
+AdminReason | Reason. The person reads this. | Reden. De persoon leest dit. | Motif. La personne le lit. | Grund. Die Person liest das.
+AdminAnswer | Answer. The person reads this. | Antwoord. De persoon leest dit. | Réponse. La personne la lit. | Antwort. Die Person liest das.
+AdminShort | At least {0} characters | Minstens {0} tekens | Au moins {0} caractères | Mindestens {0} Zeichen
+AdminDays | Number of days | Aantal dagen | Nombre de jours | Anzahl der Tage
+AdminStands | The decision stands | De beslissing blijft | La décision reste | Die Entscheidung bleibt
+AdminTakeBack | Take the decision back | Beslissing intrekken | Annuler la décision | Entscheidung zurücknehmen
+AdminMail | Answer by e-mail | Antwoorden per e-mail | Répondre par e-mail | Per E-Mail antworten
+AdminSince | Account since {0} | Account sinds {0} | Compte depuis le {0} | Konto seit {0}
+AdminSeen | Last used on {0} | Laatst gebruikt op {0} | Dernière utilisation le {0} | Zuletzt benutzt am {0}
+AdminWays | Signs in with {0} | Meldt zich aan met {0} | Se connecte avec {0} | Meldet sich an mit {0}
+AdminDevices | Phones and tablets | Toestellen | Appareils | Geräte
+AdminStored | Encrypted data | Versleutelde gegevens | Données chiffrées | Verschlüsselte Daten
+AdminTimesReported | Times reported | Aantal keer gemeld | Nombre de signalements | Wie oft gemeldet
+AdminUnconfirmed | E-mail address not confirmed | E-mailadres niet bevestigd | Adresse e-mail non confirmée | E-Mail-Adresse nicht bestätigt
+AdminHelper | Admin | Beheerder | Administrateur | Admin
+AdminNoFriends | Does not use friends | Gebruikt vrienden niet | N’utilise pas les amis | Nutzt Freunde nicht
+AdminUnder18 | Under 18 | Jonger dan 18 | Moins de 18 ans | Unter 18
+AdminPaused | Suspended until {0} | Geschorst tot {0} | Suspendu jusqu’au {0} | Gesperrt bis {0}
+AdminCannotSee | Food, training and health are encrypted. Nobody can read them on the server, you neither. | Voeding, training en gezondheid zijn versleuteld. Niemand kan ze op de server lezen, jij ook niet. | Repas, séances et santé sont chiffrés. Personne ne peut les lire sur le serveur, toi non plus. | Essen, Training und Gesundheit sind verschlüsselt. Niemand kann sie auf dem Server lesen, du auch nicht.
+AdminLetIn | Let somebody back in | Iemand terug binnenlaten | Laisser quelqu’un revenir | Jemanden wieder hereinlassen
+AdminLetInBody | For somebody who lost the recovery code and is not signed in on any phone. | Voor iemand die de herstelcode kwijt is en op geen enkele gsm nog aangemeld is. | Pour quelqu’un qui a perdu son code de récupération et n’est plus connecté sur aucun téléphone. | Für jemanden, der den Wiederherstellungscode verloren hat und auf keinem Handy mehr angemeldet ist.
+AdminLetInGo | Let in | Binnenlaten | Laisser entrer | Hereinlassen
+AdminLetInSure | {0} gets a new recovery code when signing in. What stood on the server under the old code goes away for good. Friends and challenges stay. | {0} krijgt bij het aanmelden een nieuwe herstelcode. Wat met de oude code op de server stond, verdwijnt voorgoed. Vrienden en uitdagingen blijven. | {0} reçoit un nouveau code de récupération à la connexion. Ce qui était sur le serveur avec l’ancien code disparaît pour de bon. Les amis et les défis restent. | {0} bekommt beim Anmelden einen neuen Wiederherstellungscode. Was mit dem alten Code auf dem Server lag, ist endgültig weg. Freunde und Challenges bleiben.
+AdminLetInDone | {0} can sign in again. The app shows a new recovery code then. Tell them to write it down. | {0} kan zich weer aanmelden. De app toont dan een nieuwe herstelcode. Zeg dat die opgeschreven moet worden. | {0} peut se reconnecter. L’app affiche alors un nouveau code de récupération. Dis de bien le noter. | {0} kann sich wieder anmelden. Die App zeigt dann einen neuen Wiederherstellungscode. Sag, dass er aufgeschrieben werden soll.
+AdminLetInFree | {0} needs no recovery code. Signing in is enough. | {0} heeft geen herstelcode nodig. Aanmelden is genoeg. | {0} n’a pas besoin de code de récupération. Se connecter suffit. | {0} braucht keinen Wiederherstellungscode. Anmelden reicht.
+AdminLetInNobody | There is no account with this address. | Er is geen account met dit adres. | Aucun compte avec cette adresse. | Es gibt kein Konto mit dieser Adresse.
+AdminLetInSelf | This is your own account. You find your code under Account. | Dit is je eigen account. Je vindt je code bij Account. | C’est ton propre compte. Tu trouves ton code sous Compte. | Das ist dein eigenes Konto. Deinen Code findest du unter Konto.
+AdminConfirm | Confirm the address | E-mailadres bevestigen | Confirmer l’adresse | Adresse bestätigen
+AdminConfirmBody | For when the message with the code does not arrive. Only do it when you are sure that this address is theirs. | Voor als de mail met de code niet aankomt. Doe het enkel als je zeker bent dat dit adres van die persoon is. | Quand le message avec le code n’arrive pas. Fais-le seulement si tu es sûr que cette adresse est la sienne. | Falls die Nachricht mit dem Code nicht ankommt. Mach es nur, wenn du sicher bist, dass die Adresse stimmt.
+AdminPassword | Send a mail for a new password | Mail voor een nieuw wachtwoord sturen | Envoyer un e-mail pour un nouveau mot de passe | Mail für ein neues Passwort senden
+AdminPasswordSent | A mail with a code is on its way to {0}. | Er is een mail met een code onderweg naar {0}. | Un e-mail avec un code est en route vers {0}. | Eine Mail mit einem Code ist unterwegs an {0}.
+AdminResume | End the suspension | Schorsing beëindigen | Lever la suspension | Sperre beenden
+AdminCount_People | Accounts | Accounts | Comptes | Konten
+AdminCount_Fresh | New in the last 7 days | Nieuw in de laatste 7 dagen | Nouveaux ces 7 derniers jours | Neu in den letzten 7 Tagen
+AdminCount_Active | Used the app in the last 7 days | Gebruikten de app in de laatste 7 dagen | Ont utilisé l’app ces 7 derniers jours | Nutzten die App in den letzten 7 Tagen
+AdminCount_Members | Use friends | Gebruiken vrienden | Utilisent les amis | Nutzen Freunde
+AdminCount_Posts | Messages | Berichten | Messages | Nachrichten
+AdminCount_Files | Photos and videos | Foto’s en video’s | Photos et vidéos | Fotos und Videos
+AdminCount_Data | Size of the database | Grootte van de database | Taille de la base de données | Größe der Datenbank
 
 # Products
 ScanProduct | Scan a product | Scan een product | Scanner un produit | Produkt scannen

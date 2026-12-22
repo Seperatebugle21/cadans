@@ -131,20 +131,13 @@ class HealthBook internal constructor(private val store: RecordStore, private va
         require(minutes in 1..24 * 60) { "Unlikely duration" }
         val activity = Activity(
             store.newId(), type, day, startMs, minutes, distanceM,
-            energyKcal = estimatedEnergy(type, minutes), energyEstimated = true, effort = effort, note = note.trim(),
+            energyKcal = profiles.energyOf(type, minutes), energyEstimated = true, effort = effort, note = note.trim(),
         )
         store.save(shelves.activities, activity)
         return activity
     }
 
     fun deleteActivity(id: String) = store.delete(shelves.activities, id)
-
-    /** MET formula above resting energy. Null without a weight, and for minors, who get no energy figures. */
-    private fun estimatedEnergy(type: ActivityType, minutes: Int): Double? {
-        val profile = profiles.profile() ?: return null
-        if (profile.ageBandOn(now.today()).isMinor) return null
-        return profiles.latestWeight()?.let { (type.met - 1) * it * minutes / 60.0 }
-    }
 
     // Load and recovery
 
