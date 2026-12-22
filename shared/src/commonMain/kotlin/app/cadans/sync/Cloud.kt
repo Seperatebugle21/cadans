@@ -1,0 +1,219 @@
+package app.cadans.sync
+
+import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.client.engine.HttpClientEngine
+import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.request.HttpRequestBuilder
+import io.ktor.client.request.header
+import io.ktor.client.request.request
+import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
+import io.ktor.http.HttpMethod
+import io.ktor.http.contentType
+import io.ktor.http.isSuccess
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+
+/** Address and public key of the Supabase project. Without it the app simply runs offline. */
+data class CloudConfig(val url: String, val publicKey: String) {
+    companion object {
+        fun orNull(url: String?, publicKey: String?): CloudConfig? =
+            if (url.isNullOrBlank() || publicKey.isNullOrBlank() || !url.startsWith("http")) null else CloudConfig(url.trimEnd('/'), publicKey)
+    }
+}
+
+enum class CloudProblem { Offline, WrongCredentials, EmailNotConfirmed, EmailTaken, WeakPassword, SignedOut, TooManyRequests, StorageFull, Server }
+
+class CloudException(val problem: CloudProblem, detail: String = "") : Exception("$problem $detail".trim())
+
+@Serializable
+data class Session(
+    @SerialName("access_token") val accessToken: String,
+    @SerialName("refresh_token") val refreshToken: String,
+    @SerialName("expires_in") val expiresIn: Long = 3600,
+    val user: SessionUser,
+    val expiresAtMs: Long = 0,
+)
+
+@Serializable
+data class SessionUser(val id: String, val email: String? = null)
+
+@Serializable
+data class CloudItem(val key: String, val clock: String, val body: String, val seq: Long = 0)
+
+@Serializable
+data class KeyEnvelope(val salt: String, val rounds: Int, val wrapped: String)
+
+@Serializable
+data class CloudDevice(val id: String, val name: String, val platform: String, @SerialName("last_seen") val lastSeen: String? = null)
+
+/** Thin client for the Supabase HTTP API. Holds the session and renews it when needed. */
+class Cloud(private val config: CloudConfig, engine: HttpClientEngine, private val secrets: SecretStore, private val nowMs: () -> Long) {
+    private val json = Json {
+        ignoreUnknownKeys = true
+        encodeDefaults = true
+    }
+    private val http = HttpClient(engine) {
+        install(ContentNegotiation) { json(json) }
+        install(HttpTimeout) {
+            requestTimeoutMillis = 30_000
+            connectTimeoutMillis = 10_000
+        }
+        expectSuccess = false
+    }
+    private val renewing = kotlinx.coroutines.sync.Mutex()
+
+    var session: Session? = secrets.read(SESSION)?.let { runCatching { json.decodeFromString<Session>(it) }.getOrNull() }
+        private set
+
+    /** Returns false when the address still has to be confirmed by e-mail. */
+    suspend fun signUp(email: String, password: String): Boolean {
+        val response = send(HttpMethod.Post, "auth/v1/signup", mapOf("email" to email.trim(), "password" to password))
+        val body = json.parseToJsonElement(response.bodyAsText()).jsonObject
+        if ("access_token" !in body) return false
+        keep(json.decodeFromJsonElement(Session.serializer(), body))
+        return true
+    }
+
+    suspend fun signIn(email: String, password: String) =
+        keep(send(HttpMethod.Post, "auth/v1/token?grant_type=password", mapOf("email" to email.trim(), "password" to password)).body())
+
+    /** [provider] is "apple" or "google"; [idToken] comes from the platform's own sign-in sheet. */
+    suspend fun signInWithToken(provider: String, idToken: String, nonce: String?) =
+        keep(send(HttpMethod.Post, "auth/v1/token?grant_type=id_token", buildMap { put("provider", provider); put("id_token", idToken); nonce?.let { put("nonce", it) } }).body())
+
+    suspend fun requestPasswordReset(email: String) {
+        send(HttpMethod.Post, "auth/v1/recover", mapOf("email" to email.trim()))
+    }
+
+    /** [everywhere] also ends the sessions on all other devices. The local session always ends. */
+    suspend fun signOut(everywhere: Boolean) {
+        try {
+            if (session != null) authorized(HttpMethod.Post, "auth/v1/logout?scope=${if (everywhere) "global" else "local"}", null)
+        } finally {
+            keep(null)
+        }
+    }
+
+    /** Returns the keys of items the server refused because it has a newer version. */
+    suspend fun push(items: List<CloudItem>): List<String> = authorized(HttpMethod.Post, "rest/v1/rpc/push_items", PushRequest(items)).body()
+
+    suspend fun pull(after: Long, max: Int): List<CloudItem> = authorized(HttpMethod.Post, "rest/v1/rpc/pull_items", PullRequest(after, max)).body()
+
+    suspend fun envelope(): KeyEnvelope? =
+        authorized(HttpMethod.Get, "rest/v1/key_envelope?select=salt,rounds,wrapped", null).body<List<KeyEnvelope>>().firstOrNull()
+
+    suspend fun saveEnvelope(envelope: KeyEnvelope) {
+        authorized(HttpMethod.Post, "rest/v1/key_envelope", envelope)
+    }
+
+    suspend fun registerDevice(device: CloudDevice) {
+        authorized(HttpMethod.Post, "rest/v1/rpc/register_device", RegisterDevice(device.id, device.name, device.platform))
+    }
+
+    suspend fun devices(): List<CloudDevice> = authorized(HttpMethod.Get, "rest/v1/device?select=id,name,platform,last_seen&order=last_seen.desc", null).body()
+
+    suspend fun deleteAccount() {
+        authorized(HttpMethod.Post, "rest/v1/rpc/delete_account", JsonObject(emptyMap()))
+        keep(null)
+    }
+
+    private suspend fun authorized(method: HttpMethod, path: String, body: Any?): HttpResponse {
+        val current = session ?: throw CloudException(CloudProblem.SignedOut)
+        val fresh = if (current.expiresAtMs - nowMs() < 60_000) renew(current) else current
+        return send(method, path, body, fresh.accessToken)
+    }
+
+    /** One renewal at a time: a refresh token works once, so two parallel calls would sign the user out. */
+    private suspend fun renew(stale: Session): Session {
+        renewing.lock()
+        try {
+            session?.takeIf { it.refreshToken != stale.refreshToken }?.let { return it }
+            try {
+                keep(send(HttpMethod.Post, "auth/v1/token?grant_type=refresh_token", mapOf("refresh_token" to stale.refreshToken)).body())
+            } catch (e: CloudException) {
+                if (e.problem == CloudProblem.WrongCredentials) {
+                    keep(null)
+                    throw CloudException(CloudProblem.SignedOut)
+                }
+                throw e
+            }
+            return session ?: throw CloudException(CloudProblem.SignedOut)
+        } finally {
+            renewing.unlock()
+        }
+    }
+
+    private suspend fun send(method: HttpMethod, path: String, payload: Any?, token: String? = null): HttpResponse {
+        val response = try {
+            http.request("${config.url}/$path") {
+                this.method = method
+                header("apikey", config.publicKey)
+                header("Authorization", "Bearer ${token ?: config.publicKey}")
+                if (payload != null) attach(payload)
+            }
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            throw CloudException(CloudProblem.Offline, e.message ?: "")
+        }
+        if (!response.status.isSuccess()) throw problem(response)
+        return response
+    }
+
+    private fun HttpRequestBuilder.attach(payload: Any) {
+        contentType(ContentType.Application.Json)
+        when (payload) {
+            is PushRequest -> setBody(payload)
+            is PullRequest -> setBody(payload)
+            is KeyEnvelope -> setBody(payload)
+            is RegisterDevice -> setBody(payload)
+            is JsonObject -> setBody(payload)
+            is Map<*, *> -> setBody(JsonObject(payload.entries.associate { (k, v) -> k.toString() to kotlinx.serialization.json.JsonPrimitive(v.toString()) }))
+            else -> error("Unsupported payload ${payload::class}")
+        }
+    }
+
+    private suspend fun problem(response: HttpResponse): CloudException {
+        val text = response.bodyAsText()
+        val body = runCatching { json.parseToJsonElement(text).jsonObject }.getOrNull()
+        val code = listOf("error_code", "code", "error").firstNotNullOfOrNull { key -> runCatching { body?.get(key)?.jsonPrimitive?.content }.getOrNull() } ?: ""
+        val problem = when {
+            code == "email_not_confirmed" -> CloudProblem.EmailNotConfirmed
+            code in setOf("user_already_exists", "email_exists") -> CloudProblem.EmailTaken
+            code == "weak_password" -> CloudProblem.WeakPassword
+            code == "CDN01" -> CloudProblem.StorageFull
+            code in setOf("invalid_credentials", "invalid_grant", "refresh_token_not_found", "refresh_token_already_used") -> CloudProblem.WrongCredentials
+            response.status.value == 429 -> CloudProblem.TooManyRequests
+            response.status.value == 401 -> CloudProblem.SignedOut
+            else -> CloudProblem.Server
+        }
+        return CloudException(problem, "${response.status.value} $code")
+    }
+
+    private fun keep(value: Session?) {
+        session = value?.copy(expiresAtMs = nowMs() + value.expiresIn * 1000)
+        secrets.write(SESSION, session?.let { json.encodeToString(Session.serializer(), it) })
+    }
+
+    private companion object {
+        const val SESSION = "session"
+    }
+}
+
+@Serializable
+internal data class PushRequest(val items: List<CloudItem>)
+
+@Serializable
+internal data class PullRequest(@SerialName("after_seq") val afterSeq: Long, @SerialName("max_items") val maxItems: Int)
+
+@Serializable
+internal data class RegisterDevice(@SerialName("device_id") val deviceId: String, @SerialName("device_name") val deviceName: String, @SerialName("device_platform") val devicePlatform: String)

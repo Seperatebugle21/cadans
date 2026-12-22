@@ -1,0 +1,46 @@
+-- Read-only reference data. The app opens one file per source so that Open Food Facts data
+-- (ODbL, share-alike) is never merged with data under other licences.
+CREATE TABLE exercise (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    -- JSON object: language -> name. NULL when only the English name exists.
+    translations TEXT,
+    category TEXT NOT NULL,
+    level TEXT NOT NULL,
+    compound INTEGER NOT NULL,
+    equipment TEXT,
+    pattern TEXT NOT NULL,
+    primaryMuscles TEXT NOT NULL,
+    secondaryMuscles TEXT NOT NULL,
+    -- 0 = not used by the plan generator, 1 = its first choice.
+    planRank INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE food (
+    number INTEGER NOT NULL PRIMARY KEY,
+    code TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    translations TEXT,
+    brand TEXT,
+    servingGrams REAL,
+    servingLabel TEXT,
+    popularity INTEGER NOT NULL DEFAULT 0,
+    -- JSON object: nutrient key -> amount per 100 g. Unknown nutrients are absent, never zero.
+    nutrients TEXT NOT NULL
+);
+
+CREATE VIRTUAL TABLE food_text USING fts4(name, brand, tokenize=unicode61);
+
+allExercises:
+SELECT * FROM exercise ORDER BY name;
+
+foodByCode:
+SELECT * FROM food WHERE code = ?;
+
+searchFood:
+SELECT food.* FROM food_text JOIN food ON food.number = food_text.rowid
+WHERE food_text MATCH :query
+ORDER BY food.popularity DESC, length(food.name) LIMIT :max;
+
+foodCount:
+SELECT COUNT(*) FROM food;

@@ -1,0 +1,70 @@
+package app.cadans.home
+
+import app.cadans.model.GoalType
+import app.cadans.model.Profile
+import kotlinx.serialization.Serializable
+
+@Serializable
+enum class HomeCard { Training, Nutrition, Recovery, Sleep, CheckIn, Activity, Water, Weight, Muscles, Coach }
+
+/** The user's own arrangement. An empty [order] means the app decides from the goals. */
+@Serializable
+data class HomeLayout(val order: List<HomeCard> = emptyList(), val hidden: Set<HomeCard> = emptySet())
+
+/** Facts that can move a card up for today. */
+data class HomeSituation(
+    val workoutActive: Boolean = false,
+    val checkedIn: Boolean = false,
+    val recoveryLow: Boolean = false,
+    val hasSleepData: Boolean = false,
+    val coachHasNews: Boolean = false,
+)
+
+object Home {
+    fun cards(profile: Profile, layout: HomeLayout, situation: HomeSituation): List<HomeCard> {
+        val base = if (layout.order.isNotEmpty()) {
+            layout.order + HomeCard.entries.filter { it !in layout.order }
+        } else {
+            val points = points(profile, situation)
+            HomeCard.entries.sortedByDescending { points[it] ?: 0 }
+        }
+        val visible = base.filter { it !in layout.hidden }
+        // A running workout is what the user came for, whatever the layout says.
+        return if (situation.workoutActive) listOf(HomeCard.Training) + (visible - HomeCard.Training) else visible
+    }
+
+    private fun points(profile: Profile, s: HomeSituation): Map<HomeCard, Int> {
+        val points = mutableMapOf<HomeCard, Int>()
+        fun add(card: HomeCard, value: Int) {
+            points[card] = (points[card] ?: 0) + value
+        }
+        BASE.forEachIndexed { index, card -> add(card, BASE.size - index) }
+        profile.goals.forEachIndexed { rank, goal ->
+            // The first goal counts most; each next goal half as much.
+            val weight = 48 shr rank.coerceAtMost(4)
+            wants(goal.type).forEachIndexed { index, card -> add(card, weight / (index + 1)) }
+        }
+        if (!s.checkedIn) add(HomeCard.CheckIn, 20)
+        if (s.recoveryLow) add(HomeCard.Recovery, 40)
+        if (s.coachHasNews) add(HomeCard.Coach, 25)
+        if (!s.hasSleepData) add(HomeCard.Sleep, -20)
+        return points
+    }
+
+    private val BASE = listOf(
+        HomeCard.Training, HomeCard.Nutrition, HomeCard.Recovery, HomeCard.Activity, HomeCard.Coach,
+        HomeCard.CheckIn, HomeCard.Sleep, HomeCard.Water, HomeCard.Weight, HomeCard.Muscles,
+    )
+
+    private fun wants(goal: GoalType): List<HomeCard> = when (goal) {
+        GoalType.BuildMuscle -> listOf(HomeCard.Training, HomeCard.Nutrition, HomeCard.Muscles, HomeCard.Recovery)
+        GoalType.GetStronger -> listOf(HomeCard.Training, HomeCard.Recovery, HomeCard.Muscles)
+        GoalType.LoseFat -> listOf(HomeCard.Nutrition, HomeCard.Activity, HomeCard.Training, HomeCard.Weight)
+        GoalType.GeneralHealth -> listOf(HomeCard.Sleep, HomeCard.Activity, HomeCard.CheckIn, HomeCard.Nutrition)
+        GoalType.SleepBetter -> listOf(HomeCard.Sleep, HomeCard.CheckIn, HomeCard.Recovery)
+        GoalType.CardioFitness, GoalType.RunFurther, GoalType.CycleFurther -> listOf(HomeCard.Activity, HomeCard.Recovery, HomeCard.Sleep)
+        GoalType.Mobility -> listOf(HomeCard.Activity, HomeCard.CheckIn)
+        GoalType.Recover -> listOf(HomeCard.Recovery, HomeCard.Sleep, HomeCard.CheckIn)
+        GoalType.BuildHabit -> listOf(HomeCard.Activity, HomeCard.Training, HomeCard.CheckIn)
+    }
+}

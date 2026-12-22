@@ -1,0 +1,81 @@
+# id	rank (1 = first choice of the plan generator)	en	nl	fr	de
+barbell-squat	1	Barbell Back Squat	Squat met halterstang	Squat à la barre	Langhantel-Kniebeuge
+leg-press	1	Leg Press	Leg press	Presse à cuisses	Beinpresse
+goblet-squat	1	Goblet Squat	Goblet squat	Goblet squat	Goblet Squat
+dumbbell-squat	1	Dumbbell Squat	Squat met dumbbells	Squat aux haltères	Kurzhantel-Kniebeuge
+bodyweight-squat	1	Bodyweight Squat	Squat zonder gewicht	Squat au poids du corps	Kniebeuge ohne Gewicht
+squats-with-bands	1	Band Squat	Squat met elastiek	Squat avec élastique	Kniebeuge mit Band
+hack-squat	2	Hack Squat	Hack squat	Hack squat	Hackenschmidt-Kniebeuge
+barbell-deadlift	2	Barbell Deadlift	Deadlift	Soulevé de terre	Kreuzheben
+romanian-deadlift	1	Romanian Deadlift	Roemeense deadlift	Soulevé de terre roumain	Rumänisches Kreuzheben
+romanian-deadlift-dumbbell	1	Dumbbell Romanian Deadlift	Roemeense deadlift met dumbbells	Soulevé de terre roumain aux haltères	Rumänisches Kreuzheben mit Kurzhanteln
+barbell-hip-thrust	3	Barbell Hip Thrust	Hip thrust	Hip thrust à la barre	Hip Thrust
+pull-through	1	Cable Pull-Through	Pull-through aan de kabel	Pull-through à la poulie	Kabel-Pull-Through
+kettlebell-deadlift	1	Kettlebell Deadlift	Deadlift met kettlebell	Soulevé de terre à la kettlebell	Kettlebell-Kreuzheben
+smith-machine-stiff-legged-deadlift	1	Smith Machine Stiff-Legged Deadlift	Deadlift met gestrekte benen (Smith)	Soulevé de terre jambes tendues (Smith)	Kreuzheben gestreckt (Multipresse)
+bodyweight-hip-hinge-good-morning	1	Bodyweight Good Morning	Good morning zonder gewicht	Good morning au poids du corps	Good Morning ohne Gewicht
+single-leg-hip-thrust-bodyweight	2	Single-Leg Hip Thrust	Hip thrust op één been	Hip thrust sur une jambe	Einbeiniger Hip Thrust
+band-good-morning	1	Band Good Morning	Good morning met elastiek	Good morning avec élastique	Good Morning mit Band
+bulgarian-split-squat	1	Bulgarian Split Squat	Bulgaarse split squat	Fente bulgare	Bulgarische Kniebeuge
+dumbbell-lunges	2	Dumbbell Lunge	Uitvalspas met dumbbells	Fentes aux haltères	Ausfallschritt mit Kurzhanteln
+barbell-lunge	1	Barbell Lunge	Uitvalspas met halterstang	Fentes à la barre	Ausfallschritt mit Langhantel
+bodyweight-reverse-lunge	1	Bodyweight Reverse Lunge	Uitvalspas achterwaarts	Fente arrière	Ausfallschritt rückwärts
+bodyweight-bulgarian-split-squat	2	Bodyweight Bulgarian Split Squat	Bulgaarse split squat zonder gewicht	Fente bulgare au poids du corps	Bulgarische Kniebeuge ohne Gewicht
+barbell-bench-press-medium-grip	1	Barbell Bench Press	Bankdrukken	Développé couché	Bankdrücken
+dumbbell-bench-press	1	Dumbbell Bench Press	Bankdrukken met dumbbells	Développé couché aux haltères	Bankdrücken mit Kurzhanteln
+incline-dumbbell-press	2	Incline Dumbbell Press	Schuin bankdrukken met dumbbells	Développé incliné aux haltères	Schrägbankdrücken mit Kurzhanteln
+barbell-incline-bench-press-medium-grip	2	Incline Barbell Bench Press	Schuin bankdrukken	Développé incliné	Schrägbankdrücken
+dumbbell-floor-press	3	Dumbbell Floor Press	Floor press met dumbbells	Développé au sol aux haltères	Floor Press mit Kurzhanteln
+machine-bench-press	1	Machine Chest Press	Chest press	Développé couché à la machine	Brustpresse
+cable-chest-press	1	Cable Chest Press	Chest press aan de kabel	Développé à la poulie	Brustpresse am Kabel
+pushups	1	Push-Up	Opdrukken	Pompes	Liegestütze
+incline-push-up	2	Incline Push-Up	Opdrukken met verhoging	Pompes inclinées	Erhöhte Liegestütze
+band-chest-press	1	Band Chest Press	Chest press met elastiek	Développé avec élastique	Brustdrücken mit Band
+one-arm-kettlebell-floor-press	1	Kettlebell Floor Press	Floor press met kettlebell	Développé au sol à la kettlebell	Floor Press mit Kettlebell
+standing-military-press	1	Overhead Press	Schouderdrukken staand	Développé militaire	Schulterdrücken stehend
+dumbbell-shoulder-press	1	Dumbbell Shoulder Press	Schouderdrukken met dumbbells	Développé épaules aux haltères	Schulterdrücken mit Kurzhanteln
+machine-shoulder-military-press	1	Machine Shoulder Press	Shoulder press	Développé épaules à la machine	Schulterpresse
+cable-shoulder-press	1	Cable Shoulder Press	Schouderdrukken aan de kabel	Développé épaules à la poulie	Schulterdrücken am Kabel
+two-arm-kettlebell-military-press	1	Kettlebell Overhead Press	Schouderdrukken met kettlebells	Développé militaire aux kettlebells	Schulterdrücken mit Kettlebells
+pike-push-up	1	Pike Push-Up	Pike push-up	Pompes piquées	Pike-Liegestütze
+band-overhead-press	1	Band Overhead Press	Schouderdrukken met elastiek	Développé épaules avec élastique	Schulterdrücken mit Band
+bent-over-barbell-row	1	Barbell Row	Voorovergebogen roeien	Rowing barre	Langhantelrudern
+one-arm-dumbbell-row	1	One-Arm Dumbbell Row	Eenarmig roeien met dumbbell	Rowing haltère à un bras	Einarmiges Kurzhantelrudern
+chest-supported-dumbbell-row	2	Chest-Supported Dumbbell Row	Roeien met borststeun	Rowing haltères buste appuyé	Kurzhantelrudern mit Bruststütze
+seated-cable-rows	1	Seated Cable Row	Roeien aan de kabel	Tirage horizontal à la poulie	Kabelrudern sitzend
+leverage-iso-row	1	Machine Row	Roeien aan het toestel	Rowing à la machine	Rudermaschine (Kraft)
+one-arm-kettlebell-row	1	Kettlebell Row	Roeien met kettlebell	Rowing à la kettlebell	Kettlebell-Rudern
+band-seated-row	1	Band Seated Row	Roeien met elastiek	Rowing assis avec élastique	Rudern mit Band
+table-row	1	Table Row	Roeien onder een tafel	Rowing sous une table	Tischrudern
+wide-grip-lat-pulldown	1	Lat Pulldown	Lat pulldown	Tirage vertical	Latzug
+pullups	1	Pull-Up	Optrekken	Tractions pronation	Klimmzüge
+chin-up	2	Chin-Up	Optrekken onderhands	Tractions supination	Klimmzüge im Untergriff
+band-lat-pulldown	1	Band Lat Pulldown	Lat pulldown met elastiek	Tirage vertical avec élastique	Latzug mit Band
+towel-door-row	1	Prone Floor Pull	Trekken in buiklig	Tirage au sol sur le ventre	Bodenziehen in Bauchlage
+side-lateral-raise	1	Lateral Raise	Zijwaarts heffen	Élévations latérales	Seitheben
+face-pull	1	Face Pull	Face pull	Face pull	Face Pull
+dumbbell-bicep-curl	1	Dumbbell Curl	Bicepscurl met dumbbells	Curl aux haltères	Bizepscurl mit Kurzhanteln
+barbell-curl	1	Barbell Curl	Bicepscurl met halterstang	Curl à la barre	Bizepscurl mit Langhantel
+standing-biceps-cable-curl	1	Cable Curl	Bicepscurl aan de kabel	Curl à la poulie	Bizepscurl am Kabel
+machine-bicep-curl	1	Machine Curl	Bicepscurl aan het toestel	Curl à la machine	Bizepscurl an der Maschine
+hammer-curls	2	Hammer Curl	Hamercurl	Curl marteau	Hammercurl
+triceps-pushdown	1	Triceps Pushdown	Triceps pushdown	Extension triceps à la poulie	Trizepsdrücken am Kabel
+dumbbell-one-arm-triceps-extension	1	Dumbbell Triceps Extension	Tricepsextensie met dumbbell	Extension triceps à l'haltère	Trizepsstrecken mit Kurzhantel
+machine-triceps-extension	1	Machine Triceps Extension	Tricepsextensie aan het toestel	Extension triceps à la machine	Trizepsstrecken an der Maschine
+bench-dips	3	Bench Dip	Dips op een bank	Dips sur banc	Dips an der Bank
+leg-extensions	1	Leg Extension	Leg extension	Leg extension	Beinstrecker
+lying-leg-curls	1	Lying Leg Curl	Leg curl liggend	Leg curl allongé	Beinbeuger liegend
+seated-leg-curl	2	Seated Leg Curl	Leg curl zittend	Leg curl assis	Beinbeuger sitzend
+standing-calf-raises	1	Machine Calf Raise	Kuiten aan het toestel	Mollets à la machine	Wadenheben an der Maschine
+standing-dumbbell-calf-raise	1	Dumbbell Calf Raise	Kuiten met dumbbells	Mollets aux haltères	Wadenheben mit Kurzhanteln
+standing-barbell-calf-raise	1	Barbell Calf Raise	Kuiten met halterstang	Mollets à la barre	Wadenheben mit Langhantel
+bodyweight-calf-raise	1	Bodyweight Calf Raise	Kuiten zonder gewicht	Mollets au poids du corps	Wadenheben ohne Gewicht
+plank	1	Plank	Plank	Planche	Unterarmstütz
+dead-bug	2	Dead Bug	Dead bug	Dead bug	Dead Bug
+bird-dog	3	Bird Dog	Bird dog	Bird dog	Bird Dog
+side-bridge	3	Side Plank	Zijwaartse plank	Planche latérale	Seitstütz
+hanging-leg-raise	1	Hanging Leg Raise	Benen heffen hangend	Relevés de jambes suspendu	Hängendes Beinheben
+cable-crunch	1	Cable Crunch	Crunch aan de kabel	Crunch à la poulie	Crunch am Kabel
+hollow-hold	4	Hollow Hold	Hollow hold	Hollow hold	Hollow Hold
+farmers-walk	1	Farmer's Walk	Farmer's walk	Marche du fermier	Farmer's Walk
+one-arm-kettlebell-swings	2	Kettlebell Swing	Kettlebell swing	Kettlebell swing	Kettlebell Swing

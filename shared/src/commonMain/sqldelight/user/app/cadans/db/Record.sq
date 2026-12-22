@@ -1,0 +1,99 @@
+-- Every user-owned entity is stored as one versioned document. Sync, backup, trash and conflict
+-- history work on this table alone, so no feature can forget to support them.
+CREATE TABLE record (
+    collection TEXT NOT NULL,
+    id TEXT NOT NULL,
+    -- Local calendar day as ISO text (yyyy-MM-dd); NULL for documents without a day.
+    day TEXT,
+    payload TEXT NOT NULL,
+    -- Hybrid logical clock, sortable as text. Decides which version is newest.
+    clock TEXT NOT NULL,
+    deletedAt INTEGER,
+    dirty INTEGER NOT NULL DEFAULT 1,
+    PRIMARY KEY (collection, id)
+);
+
+CREATE INDEX record_day ON record(collection, day);
+CREATE INDEX record_dirty ON record(dirty) WHERE dirty = 1;
+
+-- Versions that lost a sync conflict. Kept so that a merge never silently destroys data.
+CREATE TABLE superseded (
+    collection TEXT NOT NULL,
+    id TEXT NOT NULL,
+    payload TEXT NOT NULL,
+    clock TEXT NOT NULL,
+    supersededAt INTEGER NOT NULL,
+    PRIMARY KEY (collection, id, clock)
+);
+
+CREATE TABLE setting (
+    name TEXT NOT NULL PRIMARY KEY,
+    content TEXT NOT NULL
+);
+
+upsert:
+INSERT OR REPLACE INTO record(collection, id, day, payload, clock, deletedAt, dirty)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
+byId:
+SELECT * FROM record WHERE collection = ? AND id = ?;
+
+-- Ordered by clock, so that of two entries with the same time the one written last comes last.
+live:
+SELECT * FROM record WHERE collection = ? AND deletedAt IS NULL ORDER BY day, clock;
+
+liveBetween:
+SELECT * FROM record
+WHERE collection = :collection AND deletedAt IS NULL AND day >= :fromDay AND day <= :toDay
+ORDER BY day, clock;
+
+trashed:
+SELECT * FROM record WHERE deletedAt IS NOT NULL AND deletedAt >= :since ORDER BY deletedAt DESC;
+
+everything:
+SELECT * FROM record ORDER BY collection, id;
+
+dirty:
+SELECT * FROM record WHERE dirty = 1 ORDER BY clock LIMIT :max;
+
+dirtyCount:
+SELECT COUNT(*) FROM record WHERE dirty = 1;
+
+markClean:
+UPDATE record SET dirty = 0 WHERE collection = ? AND id = ? AND clock = ?;
+
+markAllDirty:
+UPDATE record SET dirty = 1;
+
+purgeTrash:
+DELETE FROM record WHERE deletedAt IS NOT NULL AND deletedAt < :before AND dirty = 0;
+
+eraseRecords:
+DELETE FROM record;
+
+archive:
+INSERT OR IGNORE INTO superseded(collection, id, payload, clock, supersededAt) VALUES (?, ?, ?, ?, ?);
+
+supersededFor:
+SELECT * FROM superseded WHERE collection = ? AND id = ? ORDER BY clock DESC;
+
+supersededCount:
+SELECT COUNT(*) FROM superseded;
+
+purgeSuperseded:
+DELETE FROM superseded WHERE supersededAt < :before;
+
+eraseSuperseded:
+DELETE FROM superseded;
+
+putSetting:
+INSERT OR REPLACE INTO setting(name, content) VALUES (?, ?);
+
+getSetting:
+SELECT content FROM setting WHERE name = ?;
+
+deleteSetting:
+DELETE FROM setting WHERE name = ?;
+
+eraseSettings:
+DELETE FROM setting;

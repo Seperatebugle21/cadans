@@ -1,0 +1,20 @@
+bulgarian-split-squat	Bulgarian Split Squat	strength	Intermediate	1	Dumbbell	Lunge	Quads	Glutes,Hamstrings,Adductors
+bodyweight-bulgarian-split-squat	Bodyweight Bulgarian Split Squat	strength	Intermediate	1	Bodyweight	Lunge	Quads	Glutes,Hamstrings,Adductors
+bodyweight-reverse-lunge	Bodyweight Reverse Lunge	strength	Beginner	1	Bodyweight	Lunge	Quads	Glutes,Hamstrings
+romanian-deadlift-dumbbell	Dumbbell Romanian Deadlift	strength	Beginner	1	Dumbbell	Hinge	Hamstrings	Glutes,LowerBack
+kettlebell-deadlift	Kettlebell Deadlift	strength	Beginner	1	Kettlebell	Hinge	Hamstrings	Glutes,LowerBack,Quads
+single-leg-hip-thrust-bodyweight	Single-Leg Hip Thrust	strength	Intermediate	1	Bodyweight	Hinge	Glutes	Hamstrings
+bodyweight-hip-hinge-good-morning	Bodyweight Good Morning	strength	Beginner	1	Bodyweight	Hinge	Hamstrings	Glutes,LowerBack
+pike-push-up	Pike Push-Up	strength	Intermediate	1	Bodyweight	PushVertical	Shoulders	Triceps,Traps
+band-overhead-press	Band Overhead Press	strength	Beginner	1	Bands	PushVertical	Shoulders	Triceps
+band-seated-row	Band Seated Row	strength	Beginner	1	Bands	PullHorizontal	UpperBack	Lats,Biceps
+band-lat-pulldown	Band Lat Pulldown	strength	Beginner	1	Bands	PullVertical	Lats	Biceps,UpperBack
+band-chest-press	Band Chest Press	strength	Beginner	1	Bands	PushHorizontal	Chest	Shoulders,Triceps
+table-row	Table Row	strength	Beginner	1	Bodyweight	PullHorizontal	UpperBack	Lats,Biceps
+towel-door-row	Prone Floor Pull	strength	Beginner	1	Bodyweight	PullVertical	Lats	UpperBack
+dead-hang	Dead Hang	strength	Beginner	0	PullUpBar	Isolation	Forearms	Lats
+bird-dog	Bird Dog	strength	Beginner	0	Bodyweight	Core	Abs	LowerBack,Glutes
+hollow-hold	Hollow Hold	strength	Intermediate	0	Bodyweight	Core	Abs	
+bodyweight-calf-raise	Bodyweight Calf Raise	strength	Beginner	0	Bodyweight	Isolation	Calves	
+chest-supported-dumbbell-row	Chest-Supported Dumbbell Row	strength	Beginner	1	Dumbbell	PullHorizontal	UpperBack	Lats,Biceps
+hack-squat-machine-leg-press-45	45° Leg Press	strength	Beginner	1	Machine	Squat	Quads	Glutes,Hamstrings

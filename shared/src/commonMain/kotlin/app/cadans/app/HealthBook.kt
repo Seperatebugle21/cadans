@@ -1,0 +1,195 @@
+package app.cadans.app
+
+import app.cadans.health.Link
+import app.cadans.health.Links
+import app.cadans.health.Recovery
+import app.cadans.health.RecoveryEstimate
+import app.cadans.health.SleepMath
+import app.cadans.health.SleepSummary
+import app.cadans.health.Statistics
+import app.cadans.model.Activity
+import app.cadans.model.ActivityType
+import app.cadans.model.AgeBand
+import app.cadans.model.CheckIn
+import app.cadans.model.DataSource
+import app.cadans.model.Measurement
+import app.cadans.model.Metric
+import app.cadans.model.SleepNight
+import app.cadans.store.Days
+import app.cadans.store.RecordStore
+import app.cadans.store.Shelves
+import app.cadans.training.LoadState
+import app.cadans.training.TrainingLoad
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
+
+/** Data read from HealthKit or Health Connect. Every item needs the id it has in that source. */
+data class HealthImport(val measurements: List<Measurement>, val nights: List<SleepNight>, val activities: List<Activity>)
+
+class HealthBook internal constructor(private val store: RecordStore, private val shelves: Shelves, private val profiles: ProfileBook) {
+    private val now get() = store.now
+
+    // Measurements
+
+    fun add(metric: Metric, value: Double, day: LocalDate): Measurement {
+        require(value.isFinite() && value > 0) { "A measurement has to be above zero" }
+        val at = if (day == now.today()) now.ms() else now.startOf(day) + NOON_MS
+        val measurement = Measurement(store.newId(), metric, value, day, at)
+        store.save(shelves.measurements, measurement)
+        if (metric == Metric.Weight) profiles.recalculate()
+        return measurement
+    }
+
+    fun delete(measurementId: String) = store.delete(shelves.measurements, measurementId)
+
+    fun latest(metric: Metric): Measurement? = store.all(shelves.measurements).filter { it.metric == metric }.sortedBy { it.atMs }.lastOrNull()
+
+    fun entries(metric: Metric, from: LocalDate, to: LocalDate): List<Measurement> =
+        store.between(shelves.measurements, from, to).filter { it.metric == metric }.sortedBy { it.atMs }
+
+    /** One value a day: a total for steps and energy, an average for everything else. */
+    fun daily(metric: Metric, from: LocalDate, to: LocalDate): List<DayValue> =
+        entries(metric, from, to).groupBy { it.day }.entries.sortedBy { it.key }.map { (day, items) ->
+            DayValue(day, if (metric in TOTALS) total(items) else items.map { it.value }.average())
+        }
+
+    /** A phone and a watch both count the same steps, so the highest single source is used, not the sum. */
+    private fun total(items: List<Measurement>): Double = items.groupBy { it.source }.values.maxOf { s -> s.sumOf { it.value } }
+
+    /** Kilograms a week over the last four weeks, or null with too few or too close measurements. */
+    fun weightChangePerWeek(): Double? {
+        val today = now.today()
+        val points = daily(Metric.Weight, Days.shift(today, -28), today)
+        if (points.size < 4 || points.first().day.daysUntil(points.last().day) < 10) return null
+        return Statistics.slope(points.map { points.first().day.daysUntil(it.day).toDouble() to it.value })?.times(7)
+    }
+
+    // Sleep
+
+    fun nights(from: LocalDate, to: LocalDate): List<SleepNight> = store.between(shelves.nights, from, to).groupBy { it.day }.values.map(::best).sortedBy { it.day }
+
+    /** A typed night wins over an imported one, and otherwise the longest recording counts. */
+    private fun best(same: List<SleepNight>): SleepNight = same.maxWith(compareBy({ it.source == DataSource.Manual }, { it.asleepMinutes }))
+
+    fun night(day: LocalDate): SleepNight? = nights(day, day).firstOrNull()
+
+    fun addNight(day: LocalDate, startMs: Long, endMs: Long): SleepNight {
+        val minutes = ((endMs - startMs) / 60_000).toInt()
+        require(minutes in 30..18 * 60) { "Unlikely length of sleep" }
+        val night = SleepNight("manual:$day", day, startMs, endMs, minutes)
+        store.save(shelves.nights, night)
+        return night
+    }
+
+    fun sleepGoalMinutes(): Int = when (profiles.profile()?.ageBandOn(now.today())) {
+        AgeBand.Child, AgeBand.YoungTeen, AgeBand.Teen -> 540
+        else -> 480
+    }
+
+    fun sleepSummary(days: Int = 7): SleepSummary? {
+        val nights = nights(Days.shift(now.today(), -(days - 1)), now.today())
+        return SleepMath.summarize(nights, nights.map { now.minuteOfDay(it.startMs) })
+    }
+
+    // Check-in
+
+    fun checkIn(day: LocalDate): CheckIn? = store.between(shelves.checkIns, day, day).firstOrNull()
+
+    fun saveCheckIn(day: LocalDate, energy: Int?, mood: Int?, freshness: Int?, calm: Int?, note: String) {
+        require(listOfNotNull(energy, mood, freshness, calm).all { it in 1..5 }) { "Answers run from 1 to 5" }
+        store.save(shelves.checkIns, CheckIn("day:$day", day, energy, mood, freshness, calm, note.trim()))
+    }
+
+    // Activities
+
+    fun activities(from: LocalDate, to: LocalDate): List<Activity> = store.between(shelves.activities, from, to).sortedByDescending { it.startMs }
+
+    fun addActivity(type: ActivityType, day: LocalDate, startMs: Long, minutes: Int, distanceM: Double?, effort: Int?, note: String): Activity {
+        require(minutes in 1..24 * 60) { "Unlikely duration" }
+        val activity = Activity(
+            store.newId(), type, day, startMs, minutes, distanceM,
+            energyKcal = estimatedEnergy(type, minutes), energyEstimated = true, effort = effort, note = note.trim(),
+        )
+        store.save(shelves.activities, activity)
+        return activity
+    }
+
+    fun deleteActivity(id: String) = store.delete(shelves.activities, id)
+
+    /** MET formula above resting energy. Null without a weight, and for minors, who get no energy figures. */
+    private fun estimatedEnergy(type: ActivityType, minutes: Int): Double? {
+        val profile = profiles.profile() ?: return null
+        if (profile.ageBandOn(now.today()).isMinor) return null
+        return profiles.latestWeight()?.let { (type.met - 1) * it * minutes / 60.0 }
+    }
+
+    // Load and recovery
+
+    fun load(until: LocalDate, days: Int): List<LoadState> {
+        val from = Days.shift(until, -180)
+        val daily = mutableMapOf<LocalDate, Double>()
+        store.between(shelves.workouts, from, until).filter { !it.isActive }.forEach { w ->
+            now.dayOf(w.startedAtMs).let { daily[it] = (daily[it] ?: 0.0) + TrainingLoad.of(w) }
+        }
+        // A strength session logged here is often also in the health platform. Skip the copy.
+        val own = store.between(shelves.workouts, from, until).filter { !it.isActive }
+        store.between(shelves.activities, from, until).filter { a -> a.source == DataSource.Manual || own.none { overlaps(it.startedAtMs, it.endedAtMs, a) } }.forEach { a ->
+            daily[a.day] = (daily[a.day] ?: 0.0) + TrainingLoad.of(a)
+        }
+        return TrainingLoad.series(daily, until, days)
+    }
+
+    private fun overlaps(start: Long, end: Long?, a: Activity): Boolean = a.startMs < (end ?: start) && start < a.startMs + a.minutes * 60_000L
+
+    fun recovery(day: LocalDate): RecoveryEstimate? = Recovery.estimate(
+        day = day,
+        nights = nights(day, day),
+        measurements = store.between(shelves.measurements, Days.shift(day, -Recovery.BASELINE_DAYS), day),
+        load = load(Days.shift(day, -1), 1).lastOrNull(),
+        checkIn = checkIn(day),
+        sleepGoalMinutes = sleepGoalMinutes(),
+    )
+
+    // Links between habits
+
+    fun sleepAndEnergy(): Link? = Links.between(
+        nights(yearAgo(), now.today()).associate { it.day to it.asleepMinutes.toDouble() },
+        store.between(shelves.checkIns, yearAgo(), now.today()).mapNotNull { c -> c.energy?.let { c.day to it.toDouble() } }.toMap(),
+    )
+
+    fun sleepAndTraining(): Link? = Links.between(
+        nights(yearAgo(), now.today()).associate { it.day to it.asleepMinutes.toDouble() },
+        store.between(shelves.workouts, yearAgo(), now.today()).filter { !it.isActive && it.volumeKg > 0 }
+            .groupBy { now.dayOf(it.startedAtMs) }.mapValues { (_, w) -> w.sumOf { it.volumeKg } },
+    )
+
+    private fun yearAgo() = Days.shift(now.today(), -365)
+
+    // Import
+
+    /**
+     * Stores imported data under an id made from the source id, so importing twice changes
+     * nothing. Returns how many items were new or different.
+     */
+    fun import(data: HealthImport): Int {
+        val known = store.trash().map { it.collection to it.id }.toSet()
+        fun <T : Any> fresh(shelf: app.cadans.store.Shelf<T>, items: List<T>, id: (T) -> String): List<T> =
+            items.filter { store.get(shelf, id(it)) != it && (shelf.name to id(it)) !in known }
+
+        val measurements = fresh(shelves.measurements, data.measurements.map { it.copy(id = importId(it.source, it.externalId)) }) { it.id }
+        val nights = fresh(shelves.nights, data.nights.map { it.copy(id = importId(it.source, it.externalId)) }) { it.id }
+        val activities = fresh(shelves.activities, data.activities.map { it.copy(id = importId(it.source, it.externalId)) }) { it.id }
+        store.saveAll(shelves.measurements, measurements)
+        store.saveAll(shelves.nights, nights)
+        store.saveAll(shelves.activities, activities)
+        if (measurements.any { it.metric == Metric.Weight }) profiles.recalculate()
+        return measurements.size + nights.size + activities.size
+    }
+
+    private fun importId(source: DataSource, externalId: String?): String = "$source:${requireNotNull(externalId) { "Imported data needs its source id" }}"
+
+    private companion object {
+        const val NOON_MS = 12 * 3_600_000L
+        val TOTALS = setOf(Metric.Steps, Metric.ActiveMinutes, Metric.ActiveEnergy)
+    }
+}
