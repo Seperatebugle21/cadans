@@ -175,22 +175,31 @@ jobs:
           PY
 
   ios:
-    name: iOS
+    name: iOS on ${{ matrix.mac }}
     if: ${{ !contains(github.event.head_commit.message, '[android]') }}
-    runs-on: macos-26
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        # GitHub often has too few Macs. While somebody waits for the iPhone app, two kinds are asked at once.
+        mac: ${{ fromJSON(contains(github.event.head_commit.message, '[iphone]') && '["macos-26", "macos-15"]' || '["macos-26"]') }}
     steps:
       - uses: actions/checkout@v6
       - uses: ./.github/actions/setup
       - name: Show the tools
         run: |
+          if [ "${{ matrix.mac }}" = macos-15 ]; then
+            export DEVELOPER_DIR=/Applications/Xcode_26.3.app/Contents/Developer
+            echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
+          fi
           xcodebuild -version
           echo "SDK=iphonesimulator$(xcrun --sdk iphonesimulator --show-sdk-version)" >> "$GITHUB_ENV"
       - uses: actions/cache/restore@v5
         id: framework
         with:
           path: shared/build/xcode-frameworks
-          key: core-debug-${{ hashFiles('shared/**', 'i18n/**', 'gradle/**', '*.kts') }}
+          key: core-debug-${{ matrix.mac }}-${{ hashFiles('shared/**', 'i18n/**', 'gradle/**', '*.kts') }}
       - name: Build the shared framework
         if: steps.framework.outputs.cache-hit != 'true'
         run: ./gradlew :shared:embedAndSignAppleFrameworkForXcode
@@ -227,7 +236,7 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: ios-screens
+          name: ios-screens-${{ matrix.mac }}
           path: out/screens
           if-no-files-found: ignore
       - name: Small pictures in the log
