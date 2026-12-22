@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only what the system shows itself. All other texts are in i18n/strings.psv. -->
+<resources>
+
+    <string name="widget_food">Ernährung heute</string>
+    <string name="widget_food_about">Energie und Eiweiß bisher</string>
+    <string name="widget_training">Nächstes Training</string>
+    <string name="widget_training_about">Was ansteht und deine Woche</string>
+</resources>

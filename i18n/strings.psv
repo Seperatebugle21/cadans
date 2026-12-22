@@ -23,8 +23,10 @@ Yesterday | Yesterday | Gisteren | Hier | Gestern
 Tomorrow | Tomorrow | Morgen | Demain | Morgen
 Estimate | Estimate | Schatting | Estimation | Schätzung
 Measured | Measured | Gemeten | Mesuré | Gemessen
+CheckNumber | Check this number | Controleer dit getal | Vérifie ce nombre | Prüfe diese Zahl
 NotEnoughData | Not enough data yet | Nog te weinig gegevens | Pas encore assez de données | Noch nicht genug Daten
 Deleted | Deleted | Verwijderd | Supprimé | Gelöscht
+SaveFailed | The file could not be saved. Choose another place. | Het bestand kon niet worden bewaard. Kies een andere plaats. | Le fichier n’a pas pu être enregistré. Choisis un autre emplacement. | Die Datei konnte nicht gespeichert werden. Wähle einen anderen Ort.
 Saved | Saved | Opgeslagen | Enregistré | Gespeichert
 Loading | Loading | Laden | Chargement | Wird geladen
 NoteLabel | Note | Notitie | Note | Notiz
@@ -34,6 +36,7 @@ Month | Month | Maand | Mois | Monat
 ThreeMonths | 3 months | 3 maanden | 3 mois | 3 Monate
 Year | Year | Jaar | An | Jahr
 AllTime | All time | Alles | Tout | Gesamt
+PerWeek | {0} per week | {0} per week | {0} par semaine | {0} pro Woche
 Average | Average | Gemiddeld | Moyenne | Durchschnitt
 Total | Total | Totaal | Total | Gesamt
 Latest | Latest | Laatste | Dernier | Zuletzt
@@ -164,7 +167,7 @@ Muscle_Neck | Neck | Nek | Cou | Nacken
 
 # Today screen
 CustomizeHome | Arrange cards | Kaarten schikken | Organiser les cartes | Karten anordnen
-CustomizeHomeBody | Drag to change the order. Hidden cards stay available in their own tab. | Sleep om de volgorde te wijzigen. Verborgen kaarten blijven beschikbaar in hun eigen tabblad. | Fais glisser pour changer l’ordre. Les cartes masquées restent disponibles dans leur onglet. | Zum Ändern der Reihenfolge ziehen. Ausgeblendete Karten bleiben in ihrem Tab verfügbar.
+CustomizeHomeBody | Choose what comes first. Hidden cards stay available in their own tab. | Kies wat eerst komt. Verborgen kaarten blijven in hun eigen tabblad staan. | Choisis ce qui vient en premier. Les cartes masquées restent dans leur onglet. | Wähle, was zuerst kommt. Ausgeblendete Karten bleiben in ihrem eigenen Tab.
 LetAppDecide | Let my goals decide | Mijn doelen laten beslissen | Laisser mes objectifs décider | Meine Ziele entscheiden lassen
 MoveUp | Move up | Naar boven | Monter | Nach oben
 MoveDown | Move down | Naar onder | Descendre | Nach unten
@@ -177,7 +180,7 @@ Card_CheckIn | Check-in | Check-in | Bilan du jour | Check-in
 Card_Activity | Movement | Beweging | Mouvement | Bewegung
 Card_Water | Water | Water | Eau | Wasser
 Card_Weight | Weight | Gewicht | Poids | Gewicht
-Card_Muscles | Muscles this week | Spieren deze week | Muscles cette semaine | Muskeln diese Woche
+Card_Muscles | Muscles, last 7 days | Spieren, laatste 7 dagen | Muscles, 7 derniers jours | Muskeln, letzte 7 Tage
 Card_Coach | Coach | Coach | Coach | Coach
 ResumeWorkout | Resume workout | Training hervatten | Reprendre la séance | Training fortsetzen
 HowAreYou | How do you feel today? | Hoe voel je je vandaag? | Comment te sens-tu aujourd’hui ? | Wie fühlst du dich heute?
@@ -272,7 +275,7 @@ MainMuscles | Main muscles | Hoofdspieren | Muscles principaux | Hauptmuskeln
 AlsoWorks | Also works | Werkt ook op | Sollicite aussi | Trainiert auch
 EquipmentLabel | Equipment | Materiaal | Matériel | Ausrüstung
 CompoundLabel | Uses several joints | Gebruikt meerdere gewrichten | Sollicite plusieurs articulations | Beansprucht mehrere Gelenke
-MuscleVolumeTitle | Sets per muscle this week | Sets per spier deze week | Séries par muscle cette semaine | Sätze pro Muskel diese Woche
+MuscleVolumeTitle | Sets per muscle, last 7 days | Sets per spier, laatste 7 dagen | Séries par muscle, 7 derniers jours | Sätze pro Muskel, letzte 7 Tage
 MuscleVolumeBody | Guideline for your level: {0} to {1} hard sets a week. Supporting muscles count for half. | Richtlijn voor jouw niveau: {0} tot {1} zware sets per week. Ondersteunende spieren tellen voor de helft. | Repère pour ton niveau : {0} à {1} séries difficiles par semaine. Les muscles secondaires comptent pour moitié. | Richtwert für dein Niveau: {0} bis {1} harte Sätze pro Woche. Unterstützende Muskeln zählen halb.
 Verdict_Low | Below range | Onder het bereik | Sous la plage | Unter dem Bereich
 Verdict_InRange | In range | Binnen het bereik | Dans la plage | Im Bereich
@@ -472,6 +475,9 @@ EnergyEstimated | about {0} kcal, estimated | ongeveer {0} kcal, geschat | envir
 LinksTitle | What goes together | Wat samenhangt | Ce qui va ensemble | Was zusammenhängt
 LinksEmpty | After about three weeks of sleep and check-ins, Cadans shows which days go together. | Na ongeveer drie weken slaap en check-ins toont Cadans wat er samenhangt. | Après environ trois semaines de sommeil et de bilans, Cadans montre ce qui va ensemble. | Nach etwa drei Wochen Schlaf und Check-ins zeigt Cadans, was zusammenhängt.
 LinksNote | These things happen together. That does not prove one causes the other. | Deze dingen gaan samen. Dat bewijst niet dat het ene het andere veroorzaakt. | Ces choses vont de pair. Cela ne prouve pas que l’une cause l’autre. | Das tritt gemeinsam auf. Es beweist nicht, dass eins das andere verursacht.
+LinkUp | More of one goes with more of the other. | Meer van het ene gaat samen met meer van het andere. | Plus de l’un va avec plus de l’autre. | Mehr vom einen geht mit mehr vom anderen einher.
+LinkDown | More of one goes with less of the other. | Meer van het ene gaat samen met minder van het andere. | Plus de l’un va avec moins de l’autre. | Mehr vom einen geht mit weniger vom anderen einher.
+LinkStrength | A {0} link, over {1} days | Een {0} verband, over {1} dagen | Un lien {0}, sur {1} jours | Ein Zusammenhang ({0}), über {1} Tage
 Link_Weak | weak | zwak | faible | schwach
 Link_Moderate | moderate | matig | modéré | mäßig
 Link_Strong | strong | sterk | fort | stark
@@ -497,7 +503,7 @@ Insight_ReadyToProgress | You can go up in weight | Je mag zwaarder gaan | Tu pe
 Insight_ReadyToProgress_Body | You reached the top of your rep range in every set. The new weight is filled in for your next workout. | Je haalde in elke set de bovenkant van je herhalingen. Het nieuwe gewicht staat klaar in je volgende training. | Tu as atteint le haut de ta plage à chaque série. La nouvelle charge est prête pour ta prochaine séance. | Du hast in jedem Satz das obere Ende deiner Wiederholungen erreicht. Das neue Gewicht ist im nächsten Training eingetragen.
 Insight_Stalled | {0} has been flat for a while | {0} staat al een tijdje stil | {0} stagne depuis un moment | {0} stagniert seit einer Weile
 Insight_Stalled_Body | Try a lighter week, another rep range or a similar exercise, and check your sleep and food. | Probeer een lichtere week, een ander aantal herhalingen of een gelijkaardige oefening, en kijk naar je slaap en voeding. | Essaie une semaine plus légère, une autre plage de répétitions ou un exercice proche, et vérifie sommeil et alimentation. | Versuche eine leichtere Woche, einen anderen Wiederholungsbereich oder eine ähnliche Übung und achte auf Schlaf und Essen.
-Insight_MuscleBehind | {0} gets little work | {0}: weinig getraind | {0} : peu de travail | {0}: wenig Training
+Insight_MuscleBehind | {0}: little work lately | {0}: weinig getraind | {0} : peu de travail | {0}: wenig Training
 Insight_MuscleBehind_Body | Over the last four weeks this muscle stayed below the guideline for your level. | De laatste vier weken bleef deze spier onder de richtlijn voor jouw niveau. | Ces quatre dernières semaines, ce muscle est resté sous le repère de ton niveau. | In den letzten vier Wochen blieb dieser Muskel unter dem Richtwert für dein Niveau.
 Insight_ProteinLow | You eat less protein than your target | Je eet minder eiwit dan je doel | Tu manges moins de protéines que prévu | Du isst weniger Eiweiß als geplant
 Insight_ProteinLow_Body | A portion of dairy, fish, eggs, meat, tofu or beans with each meal usually closes the gap. | Een portie zuivel, vis, ei, vlees, tofu of bonen bij elke maaltijd volstaat meestal. | Une portion de produit laitier, poisson, œuf, viande, tofu ou haricots à chaque repas suffit souvent. | Eine Portion Milchprodukte, Fisch, Ei, Fleisch, Tofu oder Bohnen pro Mahlzeit reicht meist aus.

@@ -1,0 +1,316 @@
+package app.cadans.android.ui.settings
+
+import android.Manifest
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.unit.dp
+import androidx.core.app.NotificationManagerCompat
+import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.PermissionController
+import app.cadans.android.BuildConfig
+import app.cadans.android.R
+import app.cadans.android.platform.HealthReader
+import app.cadans.android.platform.Reminders
+import app.cadans.android.ui.LocalCore
+import app.cadans.android.ui.LocalDevice
+import app.cadans.android.ui.LocalTexts
+import app.cadans.android.ui.Navigator
+import app.cadans.android.ui.Route
+import app.cadans.android.ui.live
+import app.cadans.android.ui.onboarding.Label
+import app.cadans.android.ui.onboarding.Pick
+import app.cadans.android.ui.onboarding.Radio
+import app.cadans.android.ui.onboarding.Toggle
+import app.cadans.android.ui.parts.Choices
+import app.cadans.android.ui.parts.Entry
+import app.cadans.android.ui.parts.Flush
+import app.cadans.android.ui.parts.Line
+import app.cadans.android.ui.parts.NumberField
+import app.cadans.android.ui.parts.Quiet
+import app.cadans.android.ui.parts.Rule
+import app.cadans.android.ui.parts.Screen
+import app.cadans.android.ui.parts.Section
+import app.cadans.android.ui.parts.Stepper
+import app.cadans.android.ui.parts.TimePick
+import app.cadans.android.ui.parts.clockOf
+import app.cadans.android.ui.parts.rows
+import app.cadans.app.Reminder
+import app.cadans.model.ActivityLevel
+import app.cadans.model.ActivityType
+import app.cadans.model.CoachPermission
+import app.cadans.model.EnergySex
+import app.cadans.model.Equipment
+import app.cadans.model.Experience
+import app.cadans.model.Goal
+import app.cadans.model.GoalType
+import app.cadans.model.Profile
+import app.cadans.text.T
+import app.cadans.text.Texts
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+@Composable
+fun SettingsScreen(go: Navigator) {
+    val t = LocalTexts.current
+    val device = LocalDevice.current
+    var picking by remember { mutableStateOf<T?>(null) }
+    val themes = listOf("" to t[T.ThemeSystem], "light" to t[T.ThemeLight], "dark" to t[T.ThemeDark])
+    val languages = listOf("" to t[T.LanguageSystem]) + Texts.SUPPORTED.map { it to Texts.ownNames.getValue(it) }
+    Screen(t[T.Settings], go::back) {
+        item {
+            Entry(t[T.ProfileAndGoals], icon = R.drawable.ic_person) { go.open(Route.ProfileSettings) }
+            Entry(t[T.CoachPermissions], icon = R.drawable.ic_lightbulb) { go.open(Route.Permissions) }
+            Entry(t[T.Reminders], icon = R.drawable.ic_notifications) { go.open(Route.Reminders) }
+            Entry(t[T.HealthData], icon = R.drawable.ic_monitor_heart) { go.open(Route.HealthData) }
+            Rule()
+            Entry(t[T.LanguageLabel], languages.first { it.first == device.language }.second, R.drawable.ic_language) { picking = T.LanguageLabel }
+            Entry(t[T.Appearance], themes.first { it.first == device.theme }.second, R.drawable.ic_palette) { picking = T.Appearance }
+            Rule()
+            Entry(t[T.Account], icon = R.drawable.ic_cloud) { go.open(Route.Account) }
+            Entry(t[T.BackupTitle], icon = R.drawable.ic_backup) { go.open(Route.Backup) }
+            Entry(t[T.Trash], icon = R.drawable.ic_delete) { go.open(Route.Trash) }
+            Rule()
+            Entry(t[T.About], icon = R.drawable.ic_info) { go.open(Route.About) }
+        }
+    }
+    picking?.let { what ->
+        val options = if (what == T.Appearance) themes else languages
+        val now = if (what == T.Appearance) device.theme else device.language
+        AlertDialog(
+            onDismissRequest = { picking = null },
+            confirmButton = { TextButton({ picking = null }) { Text(t[T.Close]) } },
+            title = { Text(t[what]) },
+            text = {
+                Column(Modifier.selectableGroup()) {
+                    options.forEach { (value, name) -> Radio(name, value == now) { if (what == T.Appearance) device.theme = value else device.language = value; picking = null } }
+                }
+            },
+        )
+    }
+}
+
+@Composable
+fun ProfileScreen(go: Navigator) {
+    val core = LocalCore.current
+    val t = LocalTexts.current
+    var profile by remember { mutableStateOf(core.profiles.profile()) }
+    val p = profile ?: return
+    val minor = p.ageBandOn(core.store.now.today()).isMinor
+    var height by remember { mutableStateOf(p.heightCm?.let { t.number(it, 1) } ?: "") }
+
+    fun save(new: Profile) {
+        profile = new
+        core.profiles.save(new)
+    }
+    Screen(t[T.ProfileAndGoals], go::back) {
+        item {
+            OutlinedTextField(p.displayName, { save(p.copy(displayName = it.take(40))) }, Modifier.fillMaxWidth(), label = { Text("${t[T.NameLabel]} (${t[T.Optional]})") }, singleLine = true)
+            Label(T.GoalsTitle)
+            Quiet(t[T.GoalsBody])
+        }
+        val goals = GoalType.entries.filter { it != GoalType.LoseFat || !minor }
+        rows(goals, { it }) { goal ->
+            val rank = p.goals.indexOfFirst { it.type == goal }
+            Pick(t.of(goal), rank >= 0, if (rank >= 0) "${rank + 1}" else null) {
+                val next = if (rank >= 0) p.goals.filter { it.type != goal } else p.goals + Goal(goal)
+                if (next.isNotEmpty()) save(p.copy(goals = next))
+            }
+        }
+        item {
+            Label(T.ScheduleTitle)
+            Stepper(t[T.DaysPerWeek], p.trainingDaysPerWeek, 1..6) { save(p.copy(trainingDaysPerWeek = it)) }
+            Stepper(t[T.MinutesPerSession], p.sessionMinutes, 20..120, 10) { save(p.copy(sessionMinutes = it)) }
+            Label(T.ExperienceTitle)
+            Column(Modifier.selectableGroup()) { Experience.entries.forEach { Radio(t.of(it), p.experience == it) { save(p.copy(experience = it)) } } }
+            Label(T.EquipmentTitle)
+            Choices(Equipment.entries, { it in p.equipment }, t::of) { save(p.copy(equipment = if (it in p.equipment) p.equipment - it else p.equipment + it)) }
+            Label(T.ActivitiesTitle)
+            Choices(ActivityType.entries.filter { it != ActivityType.Other }, { it in p.activities }, t::of) { save(p.copy(activities = if (it in p.activities) p.activities - it else p.activities + it)) }
+        }
+        if (!minor) item {
+            Label(T.BodyTitle)
+            val value = t.parse(height)
+            NumberField(t[T.Height], height, { height = it; t.parse(it)?.takeIf { v -> v in 100.0..250.0 }?.let { v -> save(p.copy(heightCm = v)) } }, Modifier.fillMaxWidth(), "cm", error = t[T.CheckNumber].takeIf { value != null && value !in 100.0..250.0 }, last = true)
+            Label(T.EnergySexLabel)
+            Choices(EnergySex.entries, { it == p.energySex }, t::of) { save(p.copy(energySex = it)) }
+            Label(T.ActivityLevelLabel)
+            Column(Modifier.selectableGroup()) { ActivityLevel.entries.forEach { Radio(t.of(it), p.activityLevel == it) { save(p.copy(activityLevel = it)) } } }
+            Toggle(t[T.PregnantLabel], null, p.pregnantOrNursing) { save(p.copy(pregnantOrNursing = !p.pregnantOrNursing)) }
+        }
+    }
+}
+
+@Composable
+fun PermissionsScreen(go: Navigator) {
+    val core = LocalCore.current
+    val t = LocalTexts.current
+    val granted = live { it.profiles.consents().granted }
+    Screen(t[T.CoachPermissions], go::back) {
+        if (granted == null) return@Screen
+        item { Quiet(t[T.CoachBody], Modifier.padding(bottom = 8.dp)) }
+        rows(CoachPermission.entries, { it }) { permission -> Toggle(t.of(permission), t.about(permission), permission in granted) { core.profiles.setPermission(permission, permission !in granted) } }
+    }
+}
+
+@Composable
+fun RemindersScreen(go: Navigator) {
+    val core = LocalCore.current
+    val t = LocalTexts.current
+    val context = LocalContext.current
+    var times by remember { mutableStateOf(Reminder.entries.associateWith { core.reminders.time(it) }) }
+    var picking by remember { mutableStateOf<Reminder?>(null) }
+    var allowed by remember { mutableStateOf(NotificationManagerCompat.from(context).areNotificationsEnabled()) }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed = it }
+
+    fun set(kind: Reminder, minute: Int?) {
+        core.reminders.set(kind, minute)
+        times = times + (kind to minute)
+        Reminders.schedule(context, core)
+        if (minute != null && !allowed && Build.VERSION.SDK_INT >= 33) ask.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+    Screen(t[T.Reminders], go::back) {
+        item { Quiet(t[T.RemindersBody], Modifier.padding(bottom = 8.dp)) }
+        rows(Reminder.entries, { it }) { kind ->
+            val time = times[kind]
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (time != null) TextButton({ picking = kind }) { Text(clockOf(time), style = MaterialTheme.typography.titleMedium) }
+                Column(Modifier.weight(1f)) { Toggle(t.of(kind), null, time != null) { set(kind, if (time == null) kind.defaultMinute else null) } }
+            }
+        }
+        if (!allowed && times.values.any { it != null }) item {
+            Column(Modifier.padding(top = 12.dp)) {
+                Text(t[T.NotificationsOff], color = MaterialTheme.colorScheme.error)
+                Flush({ context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)) }) { Text(t[T.OpenSettings]) }
+            }
+        }
+    }
+    picking?.let { kind -> TimePick(times[kind] ?: kind.defaultMinute, { picking = null }) { set(kind, it) } }
+}
+
+/** Asks permission and reads what was allowed. Shows the result in place. */
+@Composable
+fun HealthConnectButton() {
+    val core = LocalCore.current
+    val t = LocalTexts.current
+    val device = LocalDevice.current
+    val context = LocalContext.current
+    val reader = remember { HealthReader(context, core.store.now) }
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<String?>(null) }
+
+    fun read() {
+        scope.launch {
+            busy = true
+            message = try {
+                val data = withContext(Dispatchers.IO) { reader.read() }
+                val count = core.health.import(data)
+                if (count == 0) t[T.HealthNothingNew] else t.with(T.HealthImported, count)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Health Connect can be busy, updating or without permission. Trying again is always safe.
+                t[T.HealthUnavailable]
+            }
+            busy = false
+        }
+    }
+    val ask = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
+        device.healthConnected = granted.isNotEmpty()
+        if (granted.isNotEmpty()) read()
+    }
+    Column {
+        when (reader.status) {
+            HealthReader.Status.Unavailable -> Quiet(t[T.HealthUnavailable])
+            HealthReader.Status.NeedsUpdate -> Button({ context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.google.android.apps.healthdata"))) }) { Text(t[T.ConnectHealthConnect]) }
+            HealthReader.Status.Ready -> Button({ if (device.healthConnected) read() else ask.launch(HealthReader.permissions) }, enabled = !busy) {
+                Text(t[if (busy) T.Loading else if (device.healthConnected) T.HealthImportNow else T.ConnectHealthConnect])
+            }
+        }
+        message?.let { Text(it, Modifier.padding(top = 8.dp)) }
+        Quiet(t[T.HealthReadOnly], Modifier.padding(top = 8.dp))
+    }
+}
+
+@Composable
+fun HealthDataScreen(go: Navigator) {
+    val t = LocalTexts.current
+    val device = LocalDevice.current
+    val context = LocalContext.current
+    Screen(t[T.HealthData], go::back) {
+        item {
+            if (device.healthConnected) Line("Health Connect", t[T.HealthConnected], onClick = { context.startActivity(Intent(HealthConnectClient.ACTION_HEALTH_CONNECT_SETTINGS)) })
+            HealthConnectButton()
+        }
+    }
+}
+
+@Composable
+fun TrashScreen(go: Navigator) {
+    val core = LocalCore.current
+    val t = LocalTexts.current
+    val items = live { it.trash.items() }
+    Screen(t[T.Trash], go::back) {
+        if (items == null) return@Screen
+        item { Quiet(t[if (items.isEmpty()) T.TrashEmpty else T.TrashBody], Modifier.padding(bottom = 8.dp)) }
+        rows(items, { "${it.collection}/${it.id}" }) { entry ->
+            Entry(entry.title, "${entry.kind} · ${t.relative(core.store.now.dayOf(entry.deletedAtMs))}", trailing = { TextButton({ core.trash.restore(entry) }) { Text(t[T.Restore]) } }) { core.trash.restore(entry) }
+        }
+    }
+}
+
+private class Source(val name: String, val licence: String, val url: String)
+
+private val sources = listOf(
+    Source("Open Food Facts", "ODbL 1.0", "https://world.openfoodfacts.org/"),
+    Source("USDA FoodData Central", "CC0 1.0", "https://fdc.nal.usda.gov/"),
+    Source("Free Exercise DB", "Unlicense", "https://github.com/yuhonas/free-exercise-db"),
+    Source("Roboto Flex", "SIL OFL 1.1", "https://github.com/googlefonts/roboto-flex"),
+    Source("Material Symbols", "Apache 2.0", "https://github.com/google/material-design-icons"),
+    Source("ZXing-C++", "Apache 2.0", "https://github.com/zxing-cpp/zxing-cpp"),
+    Source("Jetpack, Kotlin, Ktor, SQLDelight", "Apache 2.0", "https://github.com/Seperatebugle21/Cadans"),
+)
+
+@Composable
+fun AboutScreen(go: Navigator) {
+    val t = LocalTexts.current
+    val links = LocalUriHandler.current
+    Screen(t[T.About], go::back) {
+        item {
+            Quiet(t.with(T.VersionLabel, BuildConfig.VERSION_NAME))
+            Section(t[T.DataAndPrivacy]) { Text(t[T.PrivacyBody]) }
+            Text(t[T.NotMedical])
+            Section(t[T.SourcesAndLicences]) {
+                Quiet(t[T.FoodAttribution])
+                sources.forEach { source -> Entry(source.name, source.licence) { links.openUri(source.url) } }
+            }
+        }
+    }
+}

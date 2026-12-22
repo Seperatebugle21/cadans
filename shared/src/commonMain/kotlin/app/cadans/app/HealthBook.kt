@@ -40,6 +40,20 @@ class HealthBook internal constructor(private val store: RecordStore, private va
         return measurement
     }
 
+    /** Wide limits that only stop typing mistakes, such as 750 instead of 75.0. */
+    fun sensible(metric: Metric): ClosedFloatingPointRange<Double> = when (metric) {
+        Metric.Weight -> 20.0..400.0
+        Metric.BodyFat -> 2.0..75.0
+        Metric.Waist, Metric.Hip, Metric.Chest -> 30.0..250.0
+        Metric.Arm, Metric.Thigh -> 10.0..150.0
+        Metric.RestingHeartRate -> 25.0..160.0
+        Metric.HeartRateVariability -> 1.0..400.0
+        Metric.Steps -> 1.0..150_000.0
+        Metric.ActiveMinutes -> 1.0..1440.0
+        Metric.ActiveEnergy -> 1.0..15_000.0
+        Metric.Vo2Max -> 10.0..100.0
+    }
+
     fun delete(measurementId: String) = store.delete(shelves.measurements, measurementId)
 
     fun latest(metric: Metric): Measurement? = store.all(shelves.measurements).filter { it.metric == metric }.sortedBy { it.atMs }.lastOrNull()

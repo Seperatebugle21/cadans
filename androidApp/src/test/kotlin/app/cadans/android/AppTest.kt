@@ -1,0 +1,42 @@
+package app.cadans.android
+
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import app.cadans.android.ui.CadansRoot
+import app.cadans.android.ui.Route
+import app.cadans.android.ui.readDispatcher
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
+import com.github.takahirom.roborazzi.captureScreenRoboImage
+import kotlinx.coroutines.Dispatchers
+import org.junit.Before
+import org.junit.Rule
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+const val PHONE = "w411dp-h891dp-xhdpi"
+const val TABLET = "w1280dp-h800dp-xhdpi"
+
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = PHONE)
+abstract class AppTest {
+    @get:Rule
+    val ui = createAndroidComposeRule<ComponentActivity>()
+
+    @Before
+    fun readInPlace() {
+        readDispatcher = Dispatchers.Unconfined
+    }
+
+    fun Harness.show(start: Route = Route.Today): Harness {
+        ui.setContent { CadansRoot(core, device, start) }
+        ui.waitForIdle()
+        return this
+    }
+
+    @OptIn(ExperimentalRoborazziApi::class)
+    fun shoot(name: String) {
+        ui.waitForIdle()
+        captureScreenRoboImage("build/screens/$name.png")
+    }
+}

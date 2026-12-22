@@ -197,9 +197,9 @@ class TrainingBook internal constructor(
 
     // Analysis
 
-    fun muscleVolume(weekOf: LocalDate): List<MuscleVolume> {
-        val start = Days.startOfWeek(weekOf)
-        val sets = setsPerMuscle(start, Days.shift(start, 6))
+    /** The seven days up to and including [until], because half a calendar week always looks like too little. */
+    fun muscleVolume(until: LocalDate): List<MuscleVolume> {
+        val sets = setsPerMuscle(Days.shift(until, -6), until)
         val level = profiles.profile()?.experience ?: Experience.Beginner
         return VolumeGuide.trackedMuscles.map { m -> (sets[m] ?: 0.0).let { MuscleVolume(m, it, VolumeGuide.verdict(it, level)) } }
     }

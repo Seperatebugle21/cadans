@@ -4,8 +4,10 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.atTime
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
+import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -19,6 +21,9 @@ interface Now {
     fun dayOf(epochMs: Long): LocalDate = Instant.fromEpochMilliseconds(epochMs).toLocalDateTime(zone()).date
     fun minuteOfDay(epochMs: Long): Int = Instant.fromEpochMilliseconds(epochMs).toLocalDateTime(zone()).let { it.hour * 60 + it.minute }
     fun startOf(day: LocalDate): Long = day.atStartOfDayIn(zone()).toEpochMilliseconds()
+
+    /** The moment the clock shows [minuteOfDay] on [day], also on days when the clock changes. */
+    fun at(day: LocalDate, minuteOfDay: Int): Long = day.atTime(minuteOfDay / 60, minuteOfDay % 60).toInstant(zone()).toEpochMilliseconds()
 }
 
 object SystemNow : Now {

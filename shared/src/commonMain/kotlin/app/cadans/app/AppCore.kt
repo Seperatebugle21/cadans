@@ -8,12 +8,17 @@ import app.cadans.home.HomeSituation
 import app.cadans.onboarding.Onboarding
 import app.cadans.store.RecordStore
 import app.cadans.store.Shelves
+import app.cadans.text.T
 import app.cadans.text.Texts
+import app.cadans.training.TrainingPlan
 import app.cadans.sync.Backup
 import app.cadans.sync.Cloud
 import app.cadans.sync.SyncEngine
 import app.cadans.store.Now
 import app.cadans.store.SystemNow
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -50,12 +55,29 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
     private var texts = Texts(platform.language(), now)
     private val language = platform::language
 
-    val trash = TrashBook(store, shelves, ::texts)
+    val trash = TrashBook(store, shelves) { texts() }
 
     /** The texts for the current language. */
     fun texts(): Texts = language().let { if (Texts(it, store.now).language != texts.language) texts = Texts(it, store.now); texts }
 
     fun onboarding(): Onboarding = Onboarding(store.now.today())
+
+    /** The plan offered after the introduction, only to people who want to do strength training. */
+    fun starterPlan(): TrainingPlan? {
+        val profile = profiles.profile() ?: return null
+        if (!Onboarding.lifts(profile.goals.map { it.type }, profile.activities)) return null
+        return texts().let { t -> training.proposePlan(t[T.PlanTitle], t::planDay) }
+    }
+
+    /** Minutes of training and other movement for each day of the current week, Monday first. */
+    fun weekRhythm(): List<DayValue> {
+        val today = store.now.today()
+        val monday = today.minus(today.dayOfWeek.ordinal, DateTimeUnit.DAY)
+        val days = (0..6).map { monday.plus(it, DateTimeUnit.DAY) }
+        val lifted = training.history().groupBy { store.now.dayOf(it.startedAtMs) }
+        val moved = health.activities(days.first(), days.last()).groupBy { it.day }
+        return days.map { day -> DayValue(day, (lifted[day].orEmpty().sumOf { it.minutes } + moved[day].orEmpty().sumOf { it.minutes }).toDouble()) }
+    }
 
     fun homeCards(workoutActive: Boolean, coachHasNews: Boolean): List<HomeCard> {
         val profile = profiles.profile() ?: return emptyList()

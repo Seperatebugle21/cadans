@@ -1,0 +1,185 @@
+package app.cadans.android.ui.settings
+
+import android.content.ClipData
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.toClipEntry
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.cadans.android.ui.LocalCore
+import app.cadans.android.ui.LocalTexts
+import app.cadans.android.ui.Navigator
+import app.cadans.android.ui.parts.Confirm
+import app.cadans.android.ui.parts.Empty
+import app.cadans.android.ui.parts.Flush
+import app.cadans.android.ui.parts.Line
+import app.cadans.android.ui.parts.Quiet
+import app.cadans.android.ui.parts.Screen
+import app.cadans.android.ui.parts.Section
+import app.cadans.app.AccountBook
+import app.cadans.app.AccountStep
+import app.cadans.sync.CloudDevice
+import app.cadans.sync.CloudException
+import app.cadans.sync.SyncState
+import app.cadans.sync.WrongSecretException
+import app.cadans.text.T
+import kotlinx.coroutines.launch
+import java.util.Locale
+
+@Composable
+fun AccountScreen(go: Navigator) {
+    Screen(LocalTexts.current[T.Account], go::back) { item { AccountContent() } }
+}
+
+/** Sign-up, sign-in and the signed-in state. Each step says what is still needed. */
+@Composable
+fun AccountContent(signInOnly: Boolean = false) {
+    val core = LocalCore.current
+    val t = LocalTexts.current
+    val account = core.account ?: return Empty(t[T.NoCloudTitle], t[T.NoCloudBody])
+    var step by remember { mutableStateOf<AccountStep?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    var problem by remember { mutableStateOf<String?>(null) }
+    var email by remember { mutableStateOf(account.email ?: "") }
+    val scope = rememberCoroutineScope()
+
+    fun run(action: suspend () -> AccountStep?) {
+        scope.launch {
+            busy = true
+            problem = null
+            try {
+                step = action()
+            } catch (e: CloudException) {
+                problem = t.of(e.problem)
+            } catch (_: WrongSecretException) {
+                problem = t[T.WrongCode]
+            } finally {
+                busy = false
+            }
+        }
+    }
+    LaunchedEffect(Unit) { if (account.signedIn) run(account::proceed) }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        problem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        when (val now = step) {
+            is AccountStep.SaveRecoveryCode -> {
+                Text(t[T.RecoveryCodeTitle], style = MaterialTheme.typography.headlineSmall)
+                Quiet(t[T.RecoveryCodeBody])
+                Code(now.code)
+                Button({ run { account.sync(); AccountStep.Ready } }, enabled = !busy) { Text(t[T.SavedMyCode]) }
+            }
+            AccountStep.EnterRecoveryCode -> {
+                var code by remember { mutableStateOf("") }
+                Text(t[T.EnterCodeTitle], style = MaterialTheme.typography.headlineSmall)
+                Quiet(t[T.EnterCodeBody])
+                OutlinedTextField(code, { code = it }, Modifier.fillMaxWidth(), singleLine = true, keyboardOptions = KeyboardOptions(KeyboardCapitalization.Characters, autoCorrectEnabled = false))
+                Button({ run { account.unlock(code) } }, enabled = !busy && code.isNotBlank()) { Text(t[T.Continue]) }
+            }
+            AccountStep.OtherAccountsData -> {
+                Text(t[T.OtherAccountTitle], style = MaterialTheme.typography.headlineSmall)
+                Quiet(t[T.OtherAccountBody])
+                Button({ run(account::replaceOtherAccountsData) }, enabled = !busy) { Text(t[T.EraseAndContinue]) }
+                Flush({ run { account.signOut(everywhere = false); null } }, enabled = !busy) { Text(t[T.Cancel]) }
+            }
+            AccountStep.ConfirmEmail -> {
+                Text(t[T.ConfirmEmailTitle], style = MaterialTheme.typography.headlineSmall)
+                Quiet(t.with(T.ConfirmEmailBody, email))
+                Button({ step = null }) { Text(t[T.SignIn]) }
+            }
+            else -> if (account.signedIn) SignedIn(account, busy, ::run) else SignIn(account, signInOnly, busy, email, { email = it }, ::run)
+        }
+    }
+}
+
+@Composable
+private fun Code(code: String) {
+    val t = LocalTexts.current
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
+    var copied by remember { mutableStateOf(false) }
+    SelectionContainer { Text(code, style = MaterialTheme.typography.headlineSmall.copy(fontFamily = FontFamily.Monospace)) }
+    OutlinedButton({
+        scope.launch {
+            val clip = ClipData.newPlainText("Cadans", code)
+            // Keeps the code out of the keyboard's clipboard preview.
+            clip.description.extras = android.os.PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
+            clipboard.setClipEntry(clip.toClipEntry())
+            copied = true
+        }
+    }) { Text(t[if (copied) T.Copied else T.CopyCode]) }
+}
+
+@Composable
+private fun SignIn(account: AccountBook, signInOnly: Boolean, busy: Boolean, email: String, onEmail: (String) -> Unit, run: (suspend () -> AccountStep?) -> Unit) {
+    val t = LocalTexts.current
+    val field = remember { TextFieldState() }
+    val password = field.text.toString()
+    var sent by remember { mutableStateOf(false) }
+    val allowed = signInOnly || account.oldEnough(Locale.getDefault().country)
+    if (!allowed) return Quiet(t[T.TooYoungForAccount])
+    val filled = '@' in email && password.isNotEmpty() && !busy
+    Quiet(t[T.AccountBody])
+    OutlinedTextField(email, { onEmail(it.trim()) }, Modifier.fillMaxWidth(), label = { Text(t[T.Email]) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, autoCorrectEnabled = false))
+    PasswordField(t[T.Password], field)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button({ run { account.signIn(email, password) } }, Modifier.heightIn(min = 48.dp), enabled = filled) { Text(t[T.SignIn]) }
+        if (!signInOnly) OutlinedButton({ run { account.signUp(email, password) } }, Modifier.heightIn(min = 48.dp), enabled = filled) { Text(t[T.SignUp]) }
+    }
+    Flush({ run { account.requestPasswordReset(email); sent = true; null } }, enabled = '@' in email && !busy) { Text(t[T.ForgotPassword]) }
+    if (sent) Quiet(t[T.ResetSent])
+}
+
+@Composable
+private fun SignedIn(account: AccountBook, busy: Boolean, run: (suspend () -> AccountStep?) -> Unit) {
+    val core = LocalCore.current
+    val t = LocalTexts.current
+    val state = core.sync?.state?.collectAsStateWithLifecycle()?.value ?: return
+    var devices by remember { mutableStateOf<List<CloudDevice>>(emptyList()) }
+    var code by remember { mutableStateOf(false) }
+    var leaving by remember { mutableStateOf<Boolean?>(null) }
+    var deleting by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { run { devices = account.devices(); AccountStep.Ready } }
+    val status = when (state) {
+        SyncState.Idle -> if (account.waitingChanges > 0) t.with(T.SyncWaiting, account.waitingChanges) else ""
+        SyncState.Running -> t[T.SyncRunning]
+        SyncState.Locked -> t[T.SyncLocked]
+        is SyncState.Done -> t.with(T.SyncDone, t.time(state.atMs))
+        is SyncState.Failed -> t.of(state.problem)
+    }
+    Line(account.email ?: "", "", status.ifEmpty { null })
+    Button({ run { account.sync(); AccountStep.Ready } }, enabled = !busy && state != SyncState.Running) { Text(t[T.SyncNow]) }
+    Flush({ code = !code }) { Text(t[T.ShowRecoveryCode]) }
+    if (code) account.recoveryCode?.let { Code(it) }
+    Section(t[T.Devices]) {
+        devices.forEach { d -> Line(d.name, if (d.id == account.thisDeviceId) t[T.ThisDevice] else "", d.lastSeen?.let { t.with(T.LastSeen, t.relative(core.store.now.dayOf(kotlin.time.Instant.parse(it).toEpochMilliseconds()))) }) }
+    }
+    OutlinedButton({ leaving = false }, enabled = !busy) { Text(t[T.SignOut]) }
+    Flush({ leaving = true }, enabled = !busy) { Text(t[T.SignOutEverywhere]) }
+    Flush({ deleting = true }, enabled = !busy) { Text(t[T.DeleteAccount], color = MaterialTheme.colorScheme.error) }
+    leaving?.let { everywhere -> Confirm(t[if (everywhere) T.SignOutEverywhere else T.SignOut], t[T.SignOutNote], t[T.SignOut], { leaving = null }) { run { account.signOut(everywhere); null } } }
+    if (deleting) Confirm(t[T.DeleteAccount], t[T.DeleteAccountBody], t[T.DeleteAccount], { deleting = false }) { run { account.deleteAccount(); null } }
+}

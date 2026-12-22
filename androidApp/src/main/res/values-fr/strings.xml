@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only what the system shows itself. All other texts are in i18n/strings.psv. -->
+<resources>
+
+    <string name="widget_food">Nutrition du jour</string>
+    <string name="widget_food_about">Énergie et protéines jusqu’ici</string>
+    <string name="widget_training">Prochaine séance</string>
+    <string name="widget_training_about">La suite et ta semaine</string>
+</resources>

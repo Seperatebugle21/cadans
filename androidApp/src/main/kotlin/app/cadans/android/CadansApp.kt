@@ -1,0 +1,41 @@
+package app.cadans.android
+
+import android.app.Application
+import android.content.Context
+import app.cadans.android.platform.AndroidPlatform
+import app.cadans.android.platform.Reminders
+import app.cadans.android.widget.Widgets
+import app.cadans.app.AppCore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
+
+class CadansApp : Application() {
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /** Opening the databases takes a moment on the first launch, when the food data is unpacked. */
+    val core: Deferred<AppCore> by lazy { scope.async(Dispatchers.IO) { AppCore(AndroidPlatform(this@CadansApp)) } }
+
+    @OptIn(FlowPreview::class)
+    override fun onCreate() {
+        super.onCreate()
+        scope.launch {
+            val core = core.await()
+            Reminders.schedule(this@CadansApp, core)
+            core.store.revision.drop(1).debounce(1500).collect { Widgets.refresh(this@CadansApp) }
+        }
+        scope.launch {
+            // Shortly after the start and after each pause in the changes. Signed out or offline this does nothing.
+            val core = core.await()
+            core.store.revision.debounce(4000).collect { if (core.account?.signedIn == true && core.sync?.hasKey == true) core.sync?.sync() }
+        }
+    }
+}
+
+val Context.cadans: CadansApp get() = applicationContext as CadansApp

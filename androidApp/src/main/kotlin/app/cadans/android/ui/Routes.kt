@@ -1,0 +1,45 @@
+package app.cadans.android.ui
+
+import kotlinx.serialization.Serializable
+
+/** Where the app can go. Dates travel as text because navigation stores its arguments. */
+sealed interface Route {
+    @Serializable data object Today : Route
+    @Serializable data object Training : Route
+    @Serializable data class Food(val day: String? = null) : Route
+    @Serializable data object Health : Route
+
+    @Serializable data object Arrange : Route
+    @Serializable data object Coach : Route
+
+    @Serializable data object ActiveWorkout : Route
+    @Serializable data class WorkoutDetail(val id: String, val justFinished: Boolean = false) : Route
+    @Serializable data class RoutineEditor(val id: String? = null) : Route
+    @Serializable data object Plan : Route
+    @Serializable data object Exercises : Route
+    @Serializable data class ExerciseDetail(val id: String) : Route
+    @Serializable data object Muscles : Route
+
+    @Serializable data class AddFood(val day: String, val meal: String) : Route
+    @Serializable data class Nutrients(val day: String) : Route
+    @Serializable data object Targets : Route
+    @Serializable data object Recipes : Route
+    @Serializable data class RecipeEditor(val id: String? = null) : Route
+
+    @Serializable data object Recovery : Route
+    @Serializable data object Sleep : Route
+    @Serializable data class MetricDetail(val metric: String) : Route
+    @Serializable data object Activities : Route
+    @Serializable data class CheckIn(val day: String) : Route
+    @Serializable data object Links : Route
+
+    @Serializable data object Settings : Route
+    @Serializable data object ProfileSettings : Route
+    @Serializable data object Permissions : Route
+    @Serializable data object Reminders : Route
+    @Serializable data object HealthData : Route
+    @Serializable data object Backup : Route
+    @Serializable data object Trash : Route
+    @Serializable data object Account : Route
+    @Serializable data object About : Route
+}

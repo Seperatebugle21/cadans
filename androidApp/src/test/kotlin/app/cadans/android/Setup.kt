@@ -1,0 +1,101 @@
+package app.cadans.android
+
+import android.app.Application
+import androidx.test.core.app.ApplicationProvider
+import app.cadans.android.platform.AndroidPlatform
+import app.cadans.android.platform.DevicePreferences
+import app.cadans.android.platform.DeviceState
+import app.cadans.app.AppCore
+import app.cadans.app.HealthImport
+import app.cadans.model.ActivityType
+import app.cadans.model.CoachPermission
+import app.cadans.model.DataSource
+import app.cadans.model.Equipment
+import app.cadans.model.Experience
+import app.cadans.model.GoalType
+import app.cadans.model.Meal
+import app.cadans.model.Measurement
+import app.cadans.model.Metric
+import app.cadans.model.SetEntry
+import app.cadans.model.SleepNight
+import app.cadans.onboarding.OnboardingAnswers
+import app.cadans.store.Now
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.minus
+import kotlin.math.sin
+
+/** Replaces the real application, so that tests decide when the databases open. */
+class TestApp : Application()
+
+/** Wednesday 9 December 2026, 18:20 in Brussels. */
+class TestNow(var time: Long = 1_796_836_800_000) : Now {
+    override fun ms(): Long = time
+    override fun zone(): TimeZone = TimeZone.of("Europe/Brussels")
+}
+
+/** The real Android platform with the food and exercise data that ships in the app. */
+class Harness(language: String = "en", theme: String = "light", val now: TestNow = TestNow()) {
+    val context: Application = ApplicationProvider.getApplicationContext()
+    val device = DeviceState(DevicePreferences(context)).also { it.language = language; it.theme = theme }
+    val core = AppCore(AndroidPlatform(context), now)
+}
+
+fun adult(goals: List<GoalType> = listOf(GoalType.BuildMuscle, GoalType.SleepBetter)) = OnboardingAnswers(
+    birthDate = LocalDate(1994, 5, 17), goals = goals, activities = setOf(ActivityType.Gym, ActivityType.Running, ActivityType.Cycling),
+    experience = Experience.Intermediate, trainingDays = 4, sessionMinutes = 60, equipment = Equipment.entries.toSet(),
+    heightCm = 178.0, weightKg = 76.4, permissions = CoachPermission.entries.toSet(),
+)
+
+/** Ten weeks of believable use, entered through the same functions the screens call. */
+fun Harness.fill() {
+    val t = core.texts()
+    val end = now.time
+    val today = now.today()
+    core.profiles.finishOnboarding(adult())
+    core.training.acceptPlan(core.starterPlan()!!, false)
+    for (back in 70 downTo 1) {
+        val day = today.minus(back, DateTimeUnit.DAY)
+        if (day.dayOfWeek.ordinal !in listOf(0, 1, 3, 5) || back % 23 == 0) continue
+        now.time = now.at(day, 18 * 60)
+        val routine = core.training.nextRoutine()!!
+        val workout = core.training.start(routine, routine.name)
+        now.time += (52 + back % 14) * 60_000L
+        val week = (70 - back) / 7
+        core.training.finish(
+            workout.copy(exercises = workout.exercises.mapIndexed { i, e ->
+                val base = listOf(60.0, 72.5, 40.0, 25.0, 17.5, 12.5, 30.0, 20.0)[i % 8]
+                e.copy(sets = e.sets.mapIndexed { n, s -> SetEntry(s.id, s.kind, weightKg = base + (week + 1) / 2 * 2.5, reps = 10 - n + week % 2, rir = 2, done = true) })
+            }), 7,
+        )
+    }
+    now.time = end
+    val measurements = mutableListOf<Measurement>()
+    val nights = mutableListOf<SleepNight>()
+    for (back in 90 downTo 0) {
+        val day = today.minus(back, DateTimeUnit.DAY)
+        val wave = sin(back * 0.9)
+        fun add(metric: Metric, value: Double) = measurements.add(Measurement("", metric, value, day, now.at(day, 7 * 60), DataSource.HealthConnect, "$metric$back"))
+        if (back % 3 == 0) add(Metric.Weight, 76.4 + (90 - back) * 0.012 + wave * 0.3)
+        add(Metric.Steps, 7600 + wave * 2600)
+        add(Metric.RestingHeartRate, 56 - wave * 2)
+        add(Metric.HeartRateVariability, 58 + wave * 7)
+        val asleep = (438 + wave * 34).toInt()
+        val wake = now.at(day, 7 * 60 + (wave * 12).toInt())
+        nights += SleepNight("", day, wake - (asleep + 22) * 60_000L, wake, asleep, asleep / 6, asleep / 5, asleep - asleep / 6 - asleep / 5, 22, DataSource.HealthConnect, "n$back")
+        if (back in 1..30) core.health.saveCheckIn(day, 3 + (wave > 0.2).compareTo(false), 4, 3 + (back % 2), 4, "")
+    }
+    core.health.import(HealthImport(measurements, nights, emptyList()))
+    core.health.addActivity(ActivityType.Running, today.minus(3, DateTimeUnit.DAY), now.at(today.minus(3, DateTimeUnit.DAY), 9 * 60), 42, 7400.0, 6, "")
+    core.health.addActivity(ActivityType.Cycling, today.minus(6, DateTimeUnit.DAY), now.at(today.minus(6, DateTimeUnit.DAY), 14 * 60), 95, 38_200.0, 5, "")
+    val foods = listOf("havermout" to 60.0, "melk halfvol" to 200.0, "banaan" to 120.0, "volkoren brood" to 105.0, "kipfilet" to 150.0, "rijst" to 180.0)
+        .mapNotNull { (name, grams) -> core.nutrition.search(name).firstOrNull { it.per100g.amounts.size > 6 }?.let { it to grams } }
+    for (back in 21 downTo 0) {
+        val day = today.minus(back, DateTimeUnit.DAY)
+        foods.forEachIndexed { i, (food, grams) -> if (back > 0 || i < 5) core.nutrition.log(food, grams * (1 + (back % 4) * 0.1), if (i < 3) Meal.Breakfast else if (i < 5) Meal.Lunch else Meal.Dinner, day) }
+    }
+    core.nutrition.addWater(500, today)
+    core.nutrition.addWater(250, today)
+    check(t.language == device.language)
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only what the system shows itself. All other texts are in i18n/strings.psv. -->
+<resources>
+    <string name="app_name" translatable="false">Cadans</string>
+    <string name="widget_food">Food today</string>
+    <string name="widget_food_about">Your energy and protein so far</string>
+    <string name="widget_training">Next workout</string>
+    <string name="widget_training_about">What is up next, and your week</string>
+</resources>

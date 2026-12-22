@@ -1,0 +1,96 @@
+package app.cadans.android.ui.training
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import app.cadans.android.R
+import app.cadans.android.ui.Figure
+import app.cadans.android.ui.LocalCore
+import app.cadans.android.ui.LocalDomains
+import app.cadans.android.ui.LocalTexts
+import app.cadans.android.ui.Navigator
+import app.cadans.android.ui.Route
+import app.cadans.android.ui.live
+import app.cadans.android.ui.parts.Action
+import app.cadans.android.ui.parts.Confirm
+import app.cadans.android.ui.parts.Line
+import app.cadans.android.ui.parts.Quiet
+import app.cadans.android.ui.parts.Rule
+import app.cadans.android.ui.parts.Screen
+import app.cadans.android.ui.parts.Section
+import app.cadans.text.T
+import app.cadans.training.Strength
+
+@Composable
+fun WorkoutDetailScreen(go: Navigator, id: String, justFinished: Boolean) {
+    val core = LocalCore.current
+    val t = LocalTexts.current
+    val haptics = LocalHapticFeedback.current
+    var deleting by remember { mutableStateOf(false) }
+    val data = live(id) { c ->
+        val workout = c.training.workout(id)
+        workout to (workout?.let { w -> Strength.records(w, c.training.history().filter { it.startedAtMs < w.startedAtMs }) } ?: emptyList())
+    } ?: return
+    val workout = data.first ?: return
+    val records = data.second
+    if (justFinished) LaunchedEffect(Unit) { haptics.performHapticFeedback(HapticFeedbackType.Confirm) }
+    Screen(if (justFinished) t[T.WorkoutDone] else workout.name, go::back, actions = { Action(R.drawable.ic_delete, t[T.Delete]) { deleting = true } }) {
+        item {
+            Text(workout.name, style = MaterialTheme.typography.headlineSmall)
+            Quiet("${t.dateLong(core.store.now.dayOf(workout.startedAtMs))}, ${t.time(workout.startedAtMs)}")
+            FlowRow(Modifier.padding(vertical = 16.dp), horizontalArrangement = Arrangement.spacedBy(28.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Total(t.duration(workout.minutes), t[T.Duration])
+                Total("${workout.workingSets}", t[T.Sets])
+                if (workout.volumeKg > 0) Total("${t.number(workout.volumeKg)} kg", t[T.Volume])
+            }
+            workout.effort?.let { Quiet(t.with(T.EffortValue, it)) }
+            if (workout.note.isNotEmpty()) Text(workout.note, Modifier.padding(top = 8.dp))
+        }
+        if (records.isNotEmpty()) item {
+            Section(t[T.Records], R.drawable.ic_star, LocalDomains.current.train) {
+                records.forEach { r -> Line(r.name, t.record(r), listOfNotNull(t.of(r.kind), t.recordBefore(r)).joinToString(", ")) }
+            }
+        }
+        items(workout.exercises.size) { index ->
+            val exercise = workout.exercises[index]
+            Rule()
+            Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(exercise.name, style = MaterialTheme.typography.titleMedium)
+                exercise.sets.forEach { Quiet(listOfNotNull(t.set(it), t.of(it.kind).takeIf { _ -> it.kind != app.cadans.model.SetKind.Working }).joinToString(" · ")) }
+            }
+        }
+        item {
+            FlowRow(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (justFinished) Button(go::back) { Text(t[T.Done]) }
+                OutlinedButton({
+                    if (core.training.activeWorkout() == null) core.training.repeatWorkout(id)
+                    go.replace(Route.ActiveWorkout)
+                }) { Text(t[T.RepeatWorkout]) }
+            }
+        }
+    }
+    if (deleting) Confirm(t[T.Delete], t[T.DiscardWorkoutBody], t[T.Delete], { deleting = false }) { core.training.discard(id); go.back() }
+}
+
+@Composable
+private fun Total(value: String, label: String) = Column(Modifier.semantics(mergeDescendants = true) { }) {
+    Text(value, style = Figure.medium)
+    Quiet(label)
+}

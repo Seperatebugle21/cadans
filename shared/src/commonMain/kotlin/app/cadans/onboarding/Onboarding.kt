@@ -95,13 +95,16 @@ class Onboarding(private val today: LocalDate) {
 
     fun trains(a: OnboardingAnswers): Boolean = lifts(a) || a.activities.isNotEmpty() || a.goals.any { it in SPORT_GOALS }
 
-    fun lifts(a: OnboardingAnswers): Boolean = a.goals.any { it in LIFTING_GOALS } || ActivityType.Gym in a.activities || ActivityType.Calisthenics in a.activities
+    fun lifts(a: OnboardingAnswers): Boolean = lifts(a.goals, a.activities)
 
     private fun usesEnergyTarget(a: OnboardingAnswers): Boolean = a.goals.any { it in ENERGY_GOALS }
 
-    private companion object {
-        val LIFTING_GOALS = setOf(GoalType.BuildMuscle, GoalType.GetStronger, GoalType.LoseFat)
-        val SPORT_GOALS = setOf(GoalType.CardioFitness, GoalType.RunFurther, GoalType.CycleFurther, GoalType.BuildHabit)
-        val ENERGY_GOALS = setOf(GoalType.BuildMuscle, GoalType.LoseFat, GoalType.GeneralHealth, GoalType.GetStronger)
+    companion object {
+        fun lifts(goals: Collection<GoalType>, activities: Collection<ActivityType>): Boolean =
+            goals.any { it in LIFTING_GOALS } || ActivityType.Gym in activities || ActivityType.Calisthenics in activities
+
+        private val LIFTING_GOALS = setOf(GoalType.BuildMuscle, GoalType.GetStronger, GoalType.LoseFat)
+        private val SPORT_GOALS = setOf(GoalType.CardioFitness, GoalType.RunFurther, GoalType.CycleFurther, GoalType.BuildHabit)
+        private val ENERGY_GOALS = setOf(GoalType.BuildMuscle, GoalType.LoseFat, GoalType.GeneralHealth, GoalType.GetStronger)
     }
 }
