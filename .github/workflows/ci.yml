@@ -306,7 +306,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
-      - name: Look at it as a stranger, without changing anything
+      - name: Look at it as a stranger
         run: python3 tools/check_server.py
         env:
           CADANS_CLOUD_URL: ${{ vars.CADANS_CLOUD_URL }}

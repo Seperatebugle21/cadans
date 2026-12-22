@@ -88,7 +88,7 @@ This needs your own Supabase project. The free plan is enough to start, and ther
 | `CADANS_CLOUD_URL` | `https://your-project.supabase.co`, with or without `/rest/v1/` at the end |
 | `CADANS_CLOUD_KEY` | The publishable key. Never the secret or `service_role` key. |
 
-Every build then also looks at your server from outside, under *The real server*: whether the three files were run, whether strangers are kept out, and which ways of signing in are on. It changes nothing. The same on your own computer: `python3 tools/check_server.py`.
+Every build then also looks at your server from outside, under *The real server*: whether the three files were run, whether strangers are kept out, which ways of signing in are on, and whether the browser returns to the app afterwards. It makes no account and changes no data. It cannot see whether the mail service works. The same on your own computer: `python3 tools/check_server.py`.
 
 The next build has accounts, friends and challenges. Without these variables the app hides them and works on the device only.
 

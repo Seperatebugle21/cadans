@@ -1,4 +1,4 @@
-"""Looks from outside whether a Supabase project is ready for Cadans. Changes nothing and needs no account.
+"""Looks from outside whether a Supabase project is ready for Cadans. Makes no account and changes no data.
 
     CADANS_CLOUD_URL=https://….supabase.co CADANS_CLOUD_KEY=sb_publishable_… python3 tools/check_server.py
 """
@@ -7,6 +7,7 @@ import os
 import re
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 
 # One thing from every file. A stranger must be refused, and can still see the difference between closed and missing.
@@ -16,6 +17,13 @@ PARTS = {
     "0003_together.sql": ("POST", "rest/v1/rpc/social_feed", {"before": None, "circle": None, "challenge": None}),
 }
 CLOSED = "42501"
+BACK = "cadans://login"
+COMPANIES = ("google", "azure", "apple", "facebook", "discord", "github")
+
+
+class Stay(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *_):
+        return None
 
 
 def base(address):
@@ -37,6 +45,24 @@ def ask(address, key, method, path, body):
         return status, None
 
 
+def goes_to(url):
+    try:
+        urllib.request.build_opener(Stay).open(url, timeout=30).close()
+    except urllib.error.HTTPError as answer:
+        return answer.headers.get("Location") or ""
+    return ""
+
+
+def returns_to_the_app(address, company):
+    """Starts signing in and stops at once, like somebody who presses Cancel. The server then sends the browser back."""
+    there = goes_to(f"{address}/auth/v1/authorize?" + urllib.parse.urlencode({"provider": company, "redirect_to": BACK}))
+    state = urllib.parse.parse_qs(urllib.parse.urlparse(there).query).get("state")
+    if not state:
+        return None
+    question = {"error": "access_denied", "error_description": "check", "state": state[0]}
+    return goes_to(f"{address}/auth/v1/callback?" + urllib.parse.urlencode(question)).startswith(BACK)
+
+
 def check(address, key):
     """What is wrong, as a list. Prints what is right."""
     if key.startswith("sb_secret_"):
@@ -55,6 +81,16 @@ def check(address, key):
         wrong.append("Nobody can make an account. Turn on 'Allow new users to sign up' in Supabase.")
     if "email" not in ways:
         wrong.append("Signing in with an e-mail address is off.")
+    for company in COMPANIES:
+        if company not in ways:
+            continue
+        back = returns_to_the_app(address, company)
+        if back:
+            print(f"After {company} the browser returns to the app")
+        elif back is None:
+            wrong.append(f"Signing in with {company} does not start. Look at its client ID in Supabase.")
+        else:
+            wrong.append(f"After {company} the browser does not return to the app. Add {BACK} under Authentication, URL Configuration, Redirect URLs.")
     for name, question in PARTS.items():
         status, answer = ask(address, key, *question)
         if isinstance(answer, dict) and answer.get("code") == CLOSED:
