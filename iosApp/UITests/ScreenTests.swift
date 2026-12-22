@@ -23,7 +23,7 @@ final class ScreenTests: AppTestCase {
         app.launchArguments = ["-sample", "-language", "de", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
         app.launch()
         XCTAssertTrue(part("today").waitForExistence(timeout: 20))
-        for (index, name) in ["today", "training", "food", "health"].enumerated() {
+        for (index, name) in ["today", "training", "coach", "food", "health"].enumerated() {
             open(name)
             shoot("large-\(index)")
         }
@@ -77,6 +77,11 @@ final class ScreenTests: AppTestCase {
         back()
         try visit("New routine", "routine")
         back()
+
+        open("coach")
+        try keep("coach")
+        app.swipeUp()
+        try keep("coach-below")
 
         open("food")
         try keep("food")

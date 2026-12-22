@@ -143,7 +143,7 @@ val WideFrom = 840.dp
 /** The same edge everywhere. */
 val Edge = 20.dp
 
-/** Room that the bar with the four parts takes at the bottom of a screen. */
+/** Room that the bar with the parts of the app takes at the bottom of a screen. */
 val LocalBarRoom = compositionLocalOf { 0.dp }
 
 /** Large text that never breaks inside a word: it becomes smaller until the longest word fits. */

@@ -48,7 +48,7 @@ struct Ground: Equatable {
         return copy
     }
 
-    /// The bar with the four parts, and the panel under a workout. They stay dark on every colour.
+    /// The bar with the parts of the app, and the panel under a workout. They stay dark on every colour.
     static let night = Color(hex: 0x1C0803)
     static let blank = day(0xFFFFFF, 0x1B0F0B, 0x6B625F, 0xF1F1F0, 0x96918F, 0xDBD9D8, 0xFFFFFF, 0xB3261E, pop: 0xFF6540)
 

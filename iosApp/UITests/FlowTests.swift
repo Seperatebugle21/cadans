@@ -22,7 +22,7 @@ class AppTestCase: XCTestCase {
 
     func button(_ name: String) -> XCUIElement { app.buttons[name].firstMatch }
 
-    /// One of the four parts in the bar at the bottom.
+    /// One of the parts in the bar at the bottom.
     func part(_ name: String) -> XCUIElement { app.buttons["tab-\(name)"].firstMatch }
 
     func open(_ name: String) {
@@ -58,7 +58,7 @@ class AppTestCase: XCTestCase {
         return element.exists
     }
 
-    /// Whether a finger can reach it. What lies below the bar with the four parts counts as hittable for XCTest.
+    /// Whether a finger can reach it. What lies below the bar with the parts counts as hittable for XCTest.
     private func isFree(_ element: XCUIElement) -> Bool {
         guard element.isHittable else { return false }
         let bar = part("today")
@@ -69,6 +69,12 @@ class AppTestCase: XCTestCase {
     func toTheTop() {
         for _ in 0..<3 { app.swipeDown(velocity: .fast) }
         sleep(1)
+    }
+
+    /// The system asks this itself, outside the app.
+    func allowNotifications() {
+        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow"]
+        if allow.waitForExistence(timeout: 5) { allow.tap() }
     }
 
     func see(_ text: String, file: StaticString = #filePath, line: UInt = #line) {
@@ -259,11 +265,5 @@ final class FlowTests: AppTestCase {
         tap("Save")
         see("Body weight, 75 kg")
         shoot("milestones")
-    }
-
-    /// The system asks this itself, outside the app.
-    private func allowNotifications() {
-        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow"]
-        if allow.waitForExistence(timeout: 5) { allow.tap() }
     }
 }

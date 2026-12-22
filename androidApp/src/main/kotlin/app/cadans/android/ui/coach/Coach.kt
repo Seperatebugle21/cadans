@@ -208,7 +208,7 @@ private fun Ask(suggestions: List<Topic>, go: Navigator) {
         Quiet(t[T.AskRules], Modifier.padding(top = 8.dp, bottom = 8.dp))
         if (answers.isEmpty()) Topics(suggestions) { put(core.talk.ask(it)) }
         Column(Modifier.animateContentSize(), Arrangement.spacedBy(10.dp)) {
-            answers.forEachIndexed { index, answer -> key(answers.size - index) { AnswerBlock(answer, newest = index == 0, go) { put(core.talk.ask(it)) } } }
+            answers.forEachIndexed { index, answer -> key(System.identityHashCode(answer)) { AnswerBlock(answer, newest = index == 0, go) { put(core.talk.ask(it)) } } }
         }
         if (answers.isNotEmpty()) Flush({ core.talk.clear(); answers = emptyList() }) { Text(t[T.AskClear]) }
     }

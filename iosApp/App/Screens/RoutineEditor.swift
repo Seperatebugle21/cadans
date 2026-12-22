@@ -8,12 +8,17 @@ struct RoutineEditor: View {
     let id: String?
     @State private var routine: Routine?
     @State private var adding = false
+    /// Whoever chooses days for the first time gets the reminder along with it, and can switch it off here.
+    @State private var remind = true
+    @State private var minute = 0
+    @State private var reminded = false
 
     var body: some View {
         let t = app.t
         Board(title: t[id == nil ? .theNewRoutine : .edit]) {
             if let routine {
                 Words(t[.routineName], text: Binding { routine.name } set: { self.routine = routine.with(name: $0) })
+                Part(t[.routineWhen]) { RoutineDays(schedule: routine.schedule, minute: minute, remind: $remind) { self.routine = routine.with(schedule: $0) } }
                 ForEach(Array(routine.exercises.enumerated()), id: \.element.id) { index, exercise in
                     Section { PlannedExercise(exercise: exercise) { change(index, $0) } } header: { header(routine, index) }
                 }
@@ -23,7 +28,7 @@ struct RoutineEditor: View {
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button(t[.save]) {
-                    if let routine { app.core.training.saveRoutine(routine: routine.with(name: routine.name.trimmed)) }
+                    if let routine { save(routine) }
                     dismiss()
                 }
                 .disabled(routine?.name.trimmed.nonEmpty == nil)
@@ -34,7 +39,22 @@ struct RoutineEditor: View {
                 if let routine { set(routine.exercises + [app.core.training.planned(exercise: exercise)]) }
             }
         }
-        .onAppear { if routine == nil { routine = id.flatMap { app.core.training.routine(id: $0) } ?? app.core.training.doNewRoutine(name: "") } }
+        .onAppear {
+            guard routine == nil else { return }
+            routine = id.flatMap { app.core.training.routine(id: $0) } ?? app.core.training.doNewRoutine(name: "")
+            let time = app.core.reminders.time(kind: .training)
+            reminded = time != nil
+            remind = reminded || !app.core.training.hasSchedule()
+            minute = time?.intValue ?? Int(app.core.reminders.suggested(kind: .training))
+        }
+    }
+
+    private func save(_ routine: Routine) {
+        let schedule = routine.schedule.flatMap { $0.isEmpty ? nil : $0 }
+        app.core.training.saveRoutine(routine: routine.with(name: routine.name.trimmed).with(schedule: schedule))
+        guard schedule != nil, remind != reminded else { return }
+        let (core, time) = (app.core, remind ? minute : nil)
+        Task { await Reminders.set(.training, time, core) }
     }
 
     private func set(_ exercises: [RoutineExercise]) { routine = routine?.with(exercises: exercises) }
@@ -67,6 +87,87 @@ struct RoutineEditor: View {
             }
         }
         .textCase(nil)
+    }
+}
+
+/// On which days a routine comes back, and whether the phone may say so.
+private struct RoutineDays: View {
+    @Environment(AppModel.self) private var app
+    let schedule: Schedule?
+    let minute: Int
+    @Binding var remind: Bool
+    let onChange: (Schedule?) -> Void
+
+    private var way: Repeat {
+        guard let schedule else { return Repeat.none }
+        return schedule.everyDays == nil ? .weekdays : .every
+    }
+
+    var body: some View {
+        let t = app.t
+        let today = app.core.today
+        Choices(items: Repeat.entries, isOn: { $0 == way }, name: { t.name(value: $0) }) { if $0 != way { onChange(app.core.training.schedule(repeat: $0)) } }
+            .listRowSeparator(.hidden)
+        if let schedule {
+            if let every = schedule.everyDays {
+                CountStepper(title: t[.repeatDays], value: every.intValue, range: 1...30) { onChange(schedule.with(everyDays: $0)) }
+                DatePicker(
+                    t[.repeatFrom], selection: Binding { max(schedule.from.date, today.date) } set: { onChange(schedule.with(from: Day.from($0))) },
+                    in: today.date...today.shifted(60).date, displayedComponents: .date
+                )
+            } else { weekdays(schedule).listRowSeparator(.hidden) }
+            if !schedule.isEmpty {
+                Toggle(isOn: $remind) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(t[.remindOpen])
+                        if remind { Quiet(t.with(key: .remindAt, first: t.time(epochMs: Date.at(minuteOfDay: minute).ms))) }
+                    }
+                }
+            }
+        }
+    }
+
+    private func weekdays(_ schedule: Schedule) -> some View {
+        VStack(spacing: 6) {
+            ForEach([1...4, 5...7], id: \.self) { days in
+                HStack(spacing: 6) {
+                    ForEach(days, id: \.self) { day in
+                        DayChoice(short: app.t.weekdayShort(iso: Int32(day)), name: app.t.weekday(iso: Int32(day)), on: schedule.weekdays.contains(day.boxed)) {
+                            onChange(app.core.training.toggle(schedule: schedule, weekday: Int32(day)))
+                        }
+                    }
+                    // The weekend gets days as wide as the others.
+                    if days.count < 4 { Color.clear.frame(maxWidth: .infinity, maxHeight: 1).accessibilityHidden(true) }
+                }
+            }
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+private struct DayChoice: View {
+    @Environment(\.ground) private var ground
+    let short: String
+    let name: String
+    let on: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button {
+            Feel.tick()
+            action()
+        } label: {
+            Text(short).look(.label).lineLimit(1).minimumScaleFactor(0.5)
+                .padding(.horizontal, 6)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .foregroundStyle(on ? ground.onAction : ground.ink)
+                .background(on ? ground.action : ground.panel, in: Capsule())
+                .contentShape(Capsule())
+                .animation(.settle, value: on)
+        }
+        .pressable()
+        .accessibilityLabel(name)
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 }
 

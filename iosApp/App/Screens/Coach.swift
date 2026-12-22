@@ -1,13 +1,32 @@
 import CadansCore
 import SwiftUI
 
+/// Looks at everything the user allows, says what today asks for and answers questions.
 struct CoachScreen: View {
     private struct Shown {
+        let day: DayAdvice?
+        let parts: [CoachPart]
+        let suggestions: [Topic]
         let on: Bool
+        let all: Bool
         let insights: [Insight]
         let decisions: [Proposal]
         let memories: [CoachMemory]
         let mayRemember: Bool
+
+        init(_ core: AppCore) {
+            let granted = core.profiles.consents().granted
+            let areas = CoachPermission.entries.filter { $0 != .memory && $0 != .proactive }
+            day = core.talk.day()
+            parts = core.talk.analysis()
+            suggestions = core.talk.suggestions()
+            on = areas.contains { granted.contains($0) }
+            all = areas.allSatisfy { granted.contains($0) }
+            insights = core.coach.insights()
+            decisions = core.coach.decisions()
+            memories = core.coach.memories()
+            mayRemember = core.profiles.allows(permission: .memory)
+        }
     }
 
     @Environment(AppModel.self) private var app
@@ -21,12 +40,23 @@ struct CoachScreen: View {
 
     var body: some View {
         let t = app.t
-        Page(title: t.name(value: HomeCard.coach)) {
+        Page(title: t[.tabCoach]) {
             if let data {
-                if !data.on {
-                    EmptyNote(title: t[.coachOffTitle], text: t[.coachOffBody], action: t[.coachPermissions]) { router.open(.permissions) }
-                } else if data.insights.isEmpty {
-                    EmptyNote(title: t[.coachQuietTitle], text: t[.coachQuietBody])
+                if !data.on { EmptyNote(title: t[.coachOffTitle], text: t[.coachOffBody], action: t[.coachPermissions]) { router.open(.permissions) } }
+                if let day = data.day { DayCard(day: day) }
+                AskCoach(suggestions: data.suggestions)
+                if !data.parts.isEmpty {
+                    Block(title: t[.analysisTitle]) {
+                        if !data.all { Quiet(t[.analysisOff]).padding(.bottom, 4) }
+                        VStack(spacing: 10) { ForEach(data.parts, id: \.card) { PartCard(part: $0) } }
+                    }
+                }
+            }
+        } side: {
+            if let data {
+                if data.on {
+                    Heading(title: t[.noticedTitle])
+                    if data.insights.isEmpty { EmptyNote(title: t[.coachQuietTitle], text: t[.coachQuietBody]) }
                 }
                 if let message { Text(message).look(.name).padding(.vertical, 10) }
                 ForEach(data.insights, id: \.self) { insight in
@@ -48,12 +78,7 @@ struct CoachScreen: View {
             }
         }
         .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(t[.coachPermissions], systemImage: "slider.horizontal.3") { router.open(.permissions) } } }
-        .reads($data) { core in
-            Shown(
-                on: core.profiles.consents().granted.contains { $0 != .memory && $0 != .proactive }, insights: core.coach.insights(),
-                decisions: core.coach.decisions(), memories: core.coach.memories(), mayRemember: core.profiles.allows(permission: .memory)
-            )
-        }
+        .reads($data) { Shown($0) }
         .alert(t[.coachNotes], isPresented: $writing) {
             TextField(t[.noteLabel], text: $text)
             Button(t[.cancel], role: .cancel) {}
@@ -93,6 +118,256 @@ struct CoachScreen: View {
     }
 }
 
+extension AppModel {
+    /// Opens the workout that is going on, or starts this one.
+    func train(_ routine: Routine?) {
+        if core.training.activeWorkout() == nil, let routine { _ = core.training.start(routine: routine, name: routine.name) }
+        if core.training.activeWorkout() != nil { workoutOpen = true }
+    }
+}
+
+// MARK: Today
+
+/// What today asks for, why, and the button that goes with it.
+private struct DayCard: View {
+    @Environment(AppModel.self) private var app
+    @Environment(Router.self) private var router
+    let day: DayAdvice
+
+    private var hue: Hue {
+        switch day.call {
+        case .done: .friends
+        case .easy, .rest, .skipped: .sky
+        default: .training
+        }
+    }
+
+    var body: some View {
+        let t = app.t
+        Slab(hue: hue) {
+            Text(t[.today]).look(.name)
+            Headline(day.title, .headline)
+            if !day.body.isEmpty { Text(day.body).fixedSize(horizontal: false, vertical: true) }
+            if !day.reasons.isEmpty { VStack(alignment: .leading, spacing: 4) { ForEach(day.reasons, id: \.self) { Quiet($0) } }.padding(.top, 4) }
+            choices(t)
+        }
+    }
+
+    @ViewBuilder
+    private func choices(_ t: Texts) -> some View {
+        switch day.call {
+        case .busy: Go(t[.doContinue]) { app.train(nil) }.padding(.top, 8)
+        case .go, .lighter, .free: Go(t[.doStart]) { app.train(day.routine) }.padding(.top, 8)
+        case .setup: Go(t[.makePlan]) { router.open(.plan) }.padding(.top, 8)
+        default: EmptyView()
+        }
+        if let routine = day.routine {
+            switch day.call {
+            case .go, .lighter: Button(t[.doSkip]) { app.core.training.skip(routineId: routine.id, day: app.core.today) }.soft()
+            case .skipped: Button(t[.doUnskip]) { app.core.training.unskip(routineId: routine.id, day: app.core.today) }.soft().padding(.top, 8)
+            default: EmptyView()
+            }
+        }
+    }
+}
+
+// MARK: Questions
+
+/// A field for a question, questions that make sense now, and the answers with the newest first.
+private struct AskCoach: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.accessibilityReduceMotion) private var still
+    let suggestions: [Topic]
+    @State private var typed = ""
+    @State private var answers: [CoachAnswer] = []
+    /// The question that the model on the phone is thinking about.
+    @State private var asked: String?
+
+    var body: some View {
+        let t = app.t
+        Block(title: t[.askTitle]) {
+            HStack(alignment: .bottom, spacing: 8) {
+                Words(t[.askHint], text: $typed, axis: .vertical).lineLimit(1...5).submitLabel(.send).padding(.vertical, 13).accessibilityIdentifier("ask")
+                IconButton(symbol: "arrow.up", label: t[.askSend], strong: true, action: send).disabled(typed.trimmed.isEmpty || asked != nil).padding(.trailing, -10)
+            }
+            .padding(.vertical, -10)
+            .framed()
+            // A field of more than one line gets a new line from the key that says "send".
+            .onChange(of: typed) { _, new in
+                if new.contains(where: \.isNewline) { send() } else if new.count > 300 { typed = String(new.prefix(300)) }
+            }
+            Quiet(t[.askRules]).padding(.vertical, 4)
+            if answers.isEmpty && asked == nil { Topics(topics: suggestions, pick: ask) }
+            VStack(spacing: 10) {
+                if let asked { waiting(asked) }
+                ForEach(answers, id: \.identity) { answer in
+                    AnswerBlock(answer: answer, newest: answer === answers.first && asked == nil, ask: ask).transition(.opacity)
+                }
+            }
+            if !answers.isEmpty {
+                Button(t[.askClear]) {
+                    app.core.talk.clear()
+                    withAnimation(still ? nil : .settle) { answers = [] }
+                }
+                .flush()
+            }
+        }
+        .onAppear { answers = app.core.talk.answers }
+    }
+
+    private func waiting(_ question: String) -> some View {
+        Panel {
+            Text(question).look(.name)
+            HStack(spacing: 10) {
+                ProgressView()
+                Quiet(app.t[.askThinking])
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func ask(_ topic: Topic) { put { $0.talk.ask(topic: topic) } }
+
+    private func send() {
+        let question = typed.trimmed
+        typed = asked == nil ? "" : question
+        guard !question.isEmpty, asked == nil else { return }
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        put { $0.talk.ask(typed: question) }
+    }
+
+    /// The fixed rules answer first. Only what they do not know goes to the model on the phone, and never for somebody under 18.
+    private func put(_ find: @escaping (AppCore) -> CoachAnswer) {
+        let core = app.core
+        let locale = app.locale
+        Task {
+            var answer = await Task.detached(priority: .userInitiated) { find(core) }.value
+            if answer.topic == nil, PhoneModel.isReady(locale), !core.talk.isMinor {
+                withAnimation(still ? nil : .settle) { asked = answer.question }
+                let facts = await Task.detached { core.talk.facts() }.value
+                if let words = await PhoneModel.answer(answer.question, facts: facts, locale: locale) { answer = answer.told(words) }
+            }
+            core.talk.keep(answer: answer)
+            withAnimation(still ? nil : .settle) {
+                asked = nil
+                answers = Array(([answer] + answers).prefix(20))
+            }
+            AccessibilityNotification.Announcement(answer.lines.joined(separator: " ")).post()
+        }
+    }
+}
+
+extension CoachAnswer {
+    /// Two equal answers are still two answers.
+    fileprivate var identity: ObjectIdentifier { ObjectIdentifier(self) }
+
+    /// The same question with the words of the model on the phone.
+    fileprivate func told(_ words: String) -> CoachAnswer {
+        CoachAnswer(question: question, topic: nil, lines: [words], ideas: [], meal: meal, exercises: [], step: nil, next: next, modelled: true)
+    }
+}
+
+private struct Topics: View {
+    @Environment(AppModel.self) private var app
+    let topics: [Topic]
+    let pick: (Topic) -> Void
+
+    var body: some View {
+        Flow { ForEach(topics, id: \.self) { topic in Button(app.t.name(value: topic)) { pick(topic) }.soft() } }
+    }
+}
+
+private struct AnswerBlock: View {
+    @Environment(AppModel.self) private var app
+    @Environment(Router.self) private var router
+    @Environment(AppParts.self) private var parts
+    @Environment(\.evening) private var evening
+    let answer: CoachAnswer
+    let newest: Bool
+    let ask: (Topic) -> Void
+    @State private var logged: Set<Int> = []
+    @State private var spot = Spot()
+
+    var body: some View {
+        let t = app.t
+        Panel {
+            Text(answer.question).look(.name).accessibilityAddTraits(.isHeader)
+            ForEach(Array(answer.lines.enumerated()), id: \.offset) { Text($0.element).fixedSize(horizontal: false, vertical: true) }
+            if answer.modelled { Quiet(t[.askModel]) }
+            ForEach(Array(answer.ideas.enumerated()), id: \.offset) { index, idea in
+                let done = logged.contains(index)
+                HStack(spacing: 12) {
+                    Entry(title: idea.name, note: t.about(idea: idea), leads: false)
+                    IconButton(symbol: done ? "checkmark" : "plus", label: "\(t[done ? .doLogged : .doLogIdea]): \(idea.name)", strong: !done) {
+                        Feel.done()
+                        app.core.nutrition.logIdea(idea: idea, meal: answer.meal, day: app.core.today)
+                        logged.insert(index)
+                    }
+                    .disabled(done)
+                }
+            }
+            ForEach(answer.exercises, id: \.id) { Leads(.exercise($0.id), $0.name) }
+            if let step = answer.step { Button(t.name(value: step)) { follow(step) }.filled().remembers(spot).padding(.top, 6) }
+            if newest && !answer.next.isEmpty { Topics(topics: answer.next, pick: ask).padding(.top, 6) }
+        }
+    }
+
+    private func follow(_ step: CoachStep) {
+        switch step {
+        case .food: parts.show(.food, from: spot.frame, evening: evening, app)
+        case .targets: router.open(.targets)
+        case .recovery: router.open(.recovery)
+        case .sleep: router.open(.sleep)
+        case .checkin: router.open(.checkIn(app.core.today))
+        case .training: parts.show(.training, from: spot.frame, evening: evening, app)
+        case .weight: router.open(.metric(.weight))
+        case .permissions: router.open(.permissions)
+        default: app.train(app.core.training.nextRoutine())
+        }
+    }
+}
+
+// MARK: The analysis
+
+/// One part of the analysis, in the colour of the part of the app that it opens.
+private struct PartCard: View {
+    @Environment(AppModel.self) private var app
+    @Environment(Router.self) private var router
+    @Environment(AppParts.self) private var parts
+    @Environment(\.evening) private var evening
+    @State private var spot = Spot()
+    let part: CoachPart
+
+    var body: some View {
+        Button(action: open) {
+            Slab(hue: part.card.place.hue) {
+                Text(part.title).look(.name)
+                Headline(part.value, .subhead).padding(.vertical, -4)
+                ForEach(part.lines, id: \.self) { Quiet($0) }
+            }
+            .multilineTextAlignment(.leading)
+            .accessibilityElement(children: .combine)
+        }
+        .pressable()
+        .remembers(spot)
+    }
+
+    private func open() {
+        switch part.card {
+        case .training: parts.show(.training, from: spot.frame, corner: 38, evening: evening, app)
+        case .nutrition: parts.show(.food, from: spot.frame, corner: 38, evening: evening, app)
+        case .recovery: grow(into: .recovery)
+        case .sleep: grow(into: .sleep)
+        case .activity: grow(into: .activities)
+        default: grow(into: .metric(.weight))
+        }
+    }
+
+    private func grow(into route: Route) {
+        parts.curtain.draw(from: spot.frame, corner: 38, route.hue.ground(evening: evening).field) { router.open(route) }
+    }
+}
+
 private struct InsightBlock: View {
     @Environment(AppModel.self) private var app
     let insight: Insight
@@ -106,7 +381,8 @@ private struct InsightBlock: View {
             Headline(t.title(insight: insight), .subhead)
             Text(t.body(insight: insight)).fixedSize(horizontal: false, vertical: true)
             if let change = insight.proposal {
-                Slab(hue: .night) {
+                // The page itself is dark, so what can be decided stands on a lighter surface.
+                Panel {
                     Quiet(t[.proposalTitle])
                     Text(t.change(change: change)).look(.title)
                     Flow {

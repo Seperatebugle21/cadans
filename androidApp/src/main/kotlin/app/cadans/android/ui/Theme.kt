@@ -110,7 +110,7 @@ private val evenings = mapOf(
     Place.Night to evening(0xFF000000, 0xFFFFEDE6, 0xFF9E8F89, 0xFF1F1512, 0xFF6B5E59, 0xFF2E2320, 0xFFFF7452),
 )
 
-/** The bar with the four parts, and the panel under a workout. They stay dark on every colour. */
+/** The bar with the parts of the app, and the panel under a workout. They stay dark on every colour. */
 val Night = night
 
 private fun Ground.scheme(): ColorScheme = (if (dark) darkColorScheme() else lightColorScheme()).copy(

@@ -27,11 +27,12 @@ enum Reminders {
             return (0..<daysAhead).compactMap { ahead in
                 guard let day = Calendar.gregorian.date(byAdding: .day, value: ahead, to: now) else { return nil }
                 let moment = Date.at(minuteOfDay: minute, on: day)
-                if !core.reminders.falls(kind: kind, day: Day.from(moment)) { return nil }
+                let date = Day.from(moment)
+                if !core.reminders.falls(kind: kind, day: date) { return nil }
                 if moment <= now || (ahead == 0 && !dueToday) { return nil }
                 let content = UNMutableNotificationContent()
                 content.title = t.name(value: kind)
-                content.body = t.message(value: kind)
+                content.body = core.reminders.message(kind: kind, day: date, texts: t)
                 content.sound = .default
                 let parts = Calendar.gregorian.dateComponents([.year, .month, .day, .hour, .minute], from: moment)
                 return UNNotificationRequest(
@@ -40,6 +41,13 @@ enum Reminders {
                 )
             }
         }
+    }
+
+    /// Switches one on or off. The phone asks for permission when that is still needed.
+    static func set(_ kind: Reminder, _ minute: Int?, _ core: AppCore) async {
+        core.reminders.set(kind: kind, minuteOfDay: minute?.boxed)
+        if minute != nil { _ = await ask() }
+        await schedule(core)
     }
 
     static func allowed() async -> Bool {

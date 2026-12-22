@@ -86,6 +86,7 @@ struct RootView: View {
 extension AppModel {
     /// What happens each time the app opens or returns.
     func comeBack() async {
+        await refreshHealth()
         await syncQuietly()
         await backUpWhenDue()
     }

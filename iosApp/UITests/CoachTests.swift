@@ -1,0 +1,106 @@
+import XCTest
+
+/// Days for a routine, a goal below the advice and the page of the coach.
+final class CoachTests: AppTestCase {
+    func testARoutineGetsDaysAndTodayCanBeSkipped() {
+        launch("-sample")
+        open("training")
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "More: ")).firstMatch)
+        tap("Choose days")
+        tap("Fixed days")
+        see("Remind me if it is not done yet")
+        shoot("routine-days")
+        tap("Every so many days")
+        see("Days until the next time")
+        shoot("routine-every")
+        tap("Fixed days")
+        tap("Save")
+        allowNotifications()
+        XCTAssertTrue(button("Skip today").waitForExistence(timeout: 10))
+        see("This week")
+        shoot("training-plan")
+        tap("Skip today")
+        see("Skipped today")
+        shoot("training-skipped")
+        open("today")
+        see("Skipped today")
+        shoot("today-skipped")
+        tap("Do it today after all")
+        XCTAssertTrue(button("Start workout").waitForExistence(timeout: 10))
+        XCTAssertTrue(button("Skip today").exists)
+        shoot("today-planned")
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Settings'")).firstMatch.tap()
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Reminders'")).firstMatch)
+        let on = app.switches.matching(NSPredicate(format: "label CONTAINS 'Training' AND value == '1'")).firstMatch
+        XCTAssertTrue(on.waitForExistence(timeout: 10), "Choosing days also switches the reminder on")
+    }
+
+    func testAGoalBelowTheAdviceNeedsTheReasonsFirst() {
+        launch("-sample")
+        open("food")
+        tap("More")
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Daily targets'")).firstMatch)
+        let field = app.textFields["Energy"].firstMatch
+        setNumber("1000", field)
+        tap("Save")
+        see("only safe with a doctor")
+        XCTAssertFalse(button("Set it anyway").exists, "This limit does not move")
+        setNumber("1400", field)
+        tap("Save")
+        XCTAssertTrue(button("Set it anyway").waitForExistence(timeout: 5))
+        shoot("goal-refused")
+        tap("Set it anyway")
+        see("At rest your body uses about")
+        shoot("goal-reasons")
+        let sure = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'I understand, set'")).firstMatch
+        XCTAssertTrue(sure.waitForExistence(timeout: 5) || scroll(to: sure))
+        XCTAssertTrue(sure.label.contains("400 kcal"), sure.label)
+        tap(sure)
+        toTheTop()
+        see("You chose to go below what I advise.")
+        shoot("goal-below")
+    }
+
+    func testTheCoachKnowsTheDayAndAnswers() {
+        launch("-sample", "-model")
+        open("coach")
+        see("Ask the coach")
+        shoot("coach")
+        let field = app.descendants(matching: .any).matching(identifier: "ask").firstMatch
+        type("Can I still have a banana?\n", into: field)
+        see("g of protein")
+        shoot("coach-banana")
+        tap(field)
+        field.typeText("I have a fever, can I train?\n")
+        see("fever")
+        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Written by the language model'")).firstMatch.exists, "Safety never goes to the model")
+        tap("Clear the conversation")
+        tap("What can I still eat?")
+        let add = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Add to today'")).firstMatch
+        XCTAssertTrue(add.waitForExistence(timeout: 10))
+        shoot("coach-eat")
+        tap(add)
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Added'")).firstMatch.waitForExistence(timeout: 5))
+        tap("Clear the conversation")
+        tap(field)
+        field.typeText("Who won the world cup?\n")
+        see("Written by the language model")
+        shoot("coach-model")
+        tap("Clear the conversation")
+        for index in 0..<4 {
+            app.swipeUp()
+            sleep(1)
+            shoot("coach-below-\(index)")
+        }
+        toTheTop()
+        open("today")
+        XCTAssertTrue(button("Start workout").waitForExistence(timeout: 10))
+    }
+
+    private func setNumber(_ number: String, _ field: XCUIElement) {
+        tap(field)
+        // Whatever was in it is selected, so typing replaces it.
+        sleep(1)
+        field.typeText(number)
+    }
+}

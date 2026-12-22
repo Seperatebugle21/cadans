@@ -74,6 +74,28 @@ final class PlatformTests: XCTestCase {
         XCTAssertTrue(sundays.allSatisfy { Calendar.gregorian.component(.weekday, from: Calendar.gregorian.date(from: $0)!) == 1 })
     }
 
+    func testTheTrainingReminderNamesWhatIsStillOpen() throws {
+        let core = CoreTests.core(filled: true)
+        let now = Date(ms: CoreTests.moment)
+        core.reminders.set(kind: .training, minuteOfDay: 1439.boxed)
+        let routine = try XCTUnwrap(core.training.nextRoutine())
+        core.training.saveRoutine(routine: routine.with(schedule: core.training.schedule(repeat: .every)))
+        func planned() -> [UNNotificationRequest] { Reminders.plan(core, now: now) }
+        let all = planned()
+        XCTAssertEqual(all.count, Reminders.daysAhead / 2, "Every two days, starting today")
+        XCTAssertTrue(all.allSatisfy { $0.content.body.contains(routine.name) }, all.first?.content.body ?? "")
+        XCTAssertTrue(all.contains { $0.identifier.hasSuffix("-0") })
+        core.training.skip(routineId: routine.id, day: core.today)
+        XCTAssertFalse(planned().contains { $0.identifier.hasSuffix("-0") }, "Whoever skips is not reminded")
+        core.training.unskip(routineId: routine.id, day: core.today)
+        XCTAssertTrue(planned().contains { $0.identifier.hasSuffix("-0") })
+    }
+
+    func testTheModelOnThePhoneGetsTheFactsAndTheLimits() {
+        let rules = PhoneModel.rules("- Sleep: 7 h", Locale(identifier: "nl_BE"))
+        for part in ["You MUST respond in Dutch", "nl_BE", "- Sleep: 7 h", "ask a doctor", "Never advise eating less"] { XCTAssertTrue(rules.contains(part), part) }
+    }
+
     func testWidgetsShowTodayAndNothingWithoutAProfile() throws {
         XCTAssertNil(Snapshot.make(CoreTests.core()))
         let snapshot = try XCTUnwrap(Snapshot.make(CoreTests.core(filled: true)))

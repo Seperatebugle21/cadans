@@ -52,6 +52,9 @@ targets:
     dependencies:
       - target: CadansWidgets
       - sdk: HealthKit.framework
+      # Only on iOS 26 and later. The app looks whether it is there.
+      - sdk: FoundationModels.framework
+        weak: true
       - sdk: libsqlite3.tbd
     settings:
       base:

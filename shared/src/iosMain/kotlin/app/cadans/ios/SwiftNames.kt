@@ -1,12 +1,14 @@
 package app.cadans.ios
 
 import app.cadans.app.AppCore
+import app.cadans.app.CoachStep
 import app.cadans.app.HealthBook
 import app.cadans.app.MilestoneBook
 import app.cadans.app.Reminder
 import app.cadans.app.ReportGroup
 import app.cadans.app.ReportKind
 import app.cadans.app.SocialBook
+import app.cadans.coach.Topic
 import app.cadans.health.Confidence
 import app.cadans.health.LinkStrength
 import app.cadans.health.RecoveryBand
@@ -28,6 +30,7 @@ import app.cadans.model.Metric
 import app.cadans.model.MilestoneKind
 import app.cadans.model.Muscle
 import app.cadans.model.Nutrient
+import app.cadans.model.Repeat
 import app.cadans.model.SetKind
 import app.cadans.nutrition.TargetNote
 import app.cadans.nutrition.Targets
@@ -50,6 +53,7 @@ import app.cadans.sync.CloudDevice
 import app.cadans.sync.CloudProblem
 import app.cadans.text.T
 import app.cadans.text.Texts
+import app.cadans.training.PlannedState
 import app.cadans.training.ProgressStep
 import app.cadans.training.RecordKind
 import app.cadans.training.Strength
@@ -117,6 +121,10 @@ fun Texts.name(value: Any): String = when (value) {
     is ReportKind -> of(value)
     is MilestoneKind -> of(value)
     is MilestoneBook.Problem -> of(value)
+    is Topic -> of(value)
+    is CoachStep -> of(value)
+    is Repeat -> of(value)
+    is PlannedState -> of(value)
     else -> error("No text for $value")
 }
 

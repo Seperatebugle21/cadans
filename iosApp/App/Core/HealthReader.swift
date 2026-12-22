@@ -31,13 +31,34 @@ struct HealthReader {
 
     func ask() async throws { try await store.requestAuthorization(toShare: [], read: Self.types) }
 
-    func read(_ core: AppCore, days: Int = 90) async throws -> HealthImport {
+    /// Everything there is the first time or when somebody asks for it, and otherwise the last month.
+    func update(_ core: AppCore, all: Bool) async throws -> Int {
+        let whole = all || !core.health.historyRead
+        let count = core.health.import(data: try await read(core, days: whole ? nil : Self.recentDays))
+        if whole { core.health.historyRead = true }
+        return Int(count)
+    }
+
+    static let recentDays = 30
+    /// Watches measure the heart rate variability many times a day. What is older than this becomes one average a day.
+    private static let detailedDays = 90
+
+    /// Without `days` it goes back to the first thing that Apple Health knows.
+    func read(_ core: AppCore, days: Int?) async throws -> HealthImport {
         let to = Date(ms: core.nowMs)
-        let from = Calendar.gregorian.startOfDay(for: to.addingTimeInterval(-Double(days - 1) * 86_400))
-        let period = HKQuery.predicateForSamples(withStart: from, end: to)
+        func back(_ days: Int) -> Date { Calendar.gregorian.startOfDay(for: to.addingTimeInterval(-Double(days - 1) * 86_400)) }
+        var from = Date.distantPast
+        if let days { from = back(days) } else if let first = try await oldest() { from = Calendar.gregorian.startOfDay(for: first) } else { from = back(Self.recentDays) }
+        let detailed = max(from, back(Self.detailedDays))
 
         var measurements: [CadansCore.Measurement] = []
         for (identifier, metric, unit, factor) in Self.samples {
+            var start = from
+            if metric == .heartratevariability && detailed > from {
+                measurements += try await daily(HKQuantityType(identifier), metric, unit, .discreteAverage, from: from, to: detailed, core)
+                start = detailed
+            }
+            let period = HKQuery.predicateForSamples(withStart: start, end: to, options: .strictStartDate)
             let found = try await HKSampleQueryDescriptor(predicates: [.quantitySample(type: HKQuantityType(identifier), predicate: period)], sortDescriptors: []).result(for: store)
             measurements += found.map { sample in
                 let at = sample.startDate.ms
@@ -45,25 +66,50 @@ struct HealthReader {
             }
         }
         for (identifier, metric, unit) in Self.totals {
-            measurements += try await daily(HKQuantityType(identifier), metric, unit, from: from, to: to, core)
+            measurements += try await daily(HKQuantityType(identifier), metric, unit, .cumulativeSum, from: from, to: to, core)
         }
-        let sleep = try await HKSampleQueryDescriptor(predicates: [.categorySample(type: HKCategoryType(.sleepAnalysis), predicate: period)], sortDescriptors: [SortDescriptor(\.startDate)]).result(for: store)
-        let workouts = try await HKSampleQueryDescriptor(predicates: [.workout(period)], sortDescriptors: []).result(for: store)
+        let workouts = try await HKSampleQueryDescriptor(predicates: [.workout(HKQuery.predicateForSamples(withStart: from, end: to))], sortDescriptors: []).result(for: store)
         return HealthImport(
             measurements: measurements.filter { $0.value > 0 },
-            nights: SleepNights.join(sleep.map(SleepNights.Piece.init), core: core),
+            nights: try await nights(from: from, to: to, core),
             activities: workouts.map { Self.activity($0, core) }
         )
     }
 
-    /// Day totals come from the statistics query, which already removes steps counted by both phone and watch.
-    private func daily(_ type: HKQuantityType, _ metric: Metric, _ unit: HKUnit, from: Date, to: Date, _ core: AppCore) async throws -> [CadansCore.Measurement] {
+    /// When the oldest sample of any kind was made.
+    private func oldest() async throws -> Date? {
+        var first: Date?
+        for case let type as HKSampleType in Self.types {
+            let sample = try await HKSampleQueryDescriptor(predicates: [.sample(type: type)], sortDescriptors: [SortDescriptor(\.startDate)], limit: 1).result(for: store).first
+            if let date = sample?.startDate { first = min(first ?? date, date) }
+        }
+        return first
+    }
+
+    /// A year at a time, because a watch cuts every night into dozens of pieces. Every year starts to look half a day
+    /// early, otherwise the night at the edge would lose its first hours and replace the whole one.
+    private func nights(from: Date, to: Date, _ core: AppCore) async throws -> [SleepNight] {
+        var nights: [SleepNight] = []
+        var start = from
+        while start < to {
+            let noon = Calendar.gregorian.date(bySettingHour: 12, minute: 0, second: 0, of: start.addingTimeInterval(365 * 86_400)) ?? to
+            let end = min(noon, to)
+            let year = HKQuery.predicateForSamples(withStart: start.addingTimeInterval(-12 * 3600), end: end, options: .strictStartDate)
+            let pieces = try await HKSampleQueryDescriptor(predicates: [.categorySample(type: HKCategoryType(.sleepAnalysis), predicate: year)], sortDescriptors: [SortDescriptor(\.startDate)]).result(for: store)
+            nights += SleepNights.join(pieces.map(SleepNights.Piece.init), core: core).filter { $0.endMs >= start.ms }
+            start = end
+        }
+        return nights
+    }
+
+    /// One number a day comes from the statistics query, which already removes steps counted by both phone and watch.
+    private func daily(_ type: HKQuantityType, _ metric: Metric, _ unit: HKUnit, _ how: HKStatisticsOptions, from: Date, to: Date, _ core: AppCore) async throws -> [CadansCore.Measurement] {
         let query = HKStatisticsCollectionQueryDescriptor(
             predicate: .quantitySample(type: type, predicate: HKQuery.predicateForSamples(withStart: from, end: to)),
-            options: .cumulativeSum, anchorDate: from, intervalComponents: DateComponents(day: 1)
+            options: how, anchorDate: from, intervalComponents: DateComponents(day: 1)
         )
         return try await query.result(for: store).statistics().compactMap { day in
-            guard let sum = day.sumQuantity()?.doubleValue(for: unit) else { return nil }
+            guard let sum = (how == .cumulativeSum ? day.sumQuantity() : day.averageQuantity())?.doubleValue(for: unit) else { return nil }
             let at = day.startDate.ms
             let date = core.dayOf(epochMs: at)
             return Self.measurement(metric, sum, day: date, atMs: at, id: "\(metric.name)-\(date.iso)")

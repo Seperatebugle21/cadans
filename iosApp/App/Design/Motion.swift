@@ -28,7 +28,7 @@ extension EnvironmentValues {
     @Entry var carried = false
     /// The one of a part of the app, which starts again when somebody comes back to it.
     @Entry var rootArrival: Arrival?
-    /// Room that the bar with the four parts takes at the bottom of a screen.
+    /// Room that the bar with the parts of the app takes at the bottom of a screen.
     @Entry var barRoom: CGFloat = 40
 }
 

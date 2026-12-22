@@ -27,10 +27,12 @@ final class AppModel {
     var theme: String { didSet { Self.defaults.set(theme, forKey: "theme") } }
     var healthConnected: Bool { didSet { Self.defaults.set(healthConnected, forKey: "healthConnected") } }
 
-    enum Tab: String, CaseIterable { case today, training, food, health }
+    enum Tab: String, CaseIterable { case today, training, coach, food, health }
 
     @ObservationIgnored private var subscriptions: [Subscription] = []
     @ObservationIgnored private var publishing: Task<Void, Never>?
+    @ObservationIgnored private var reading: Task<Int, Error>?
+    @ObservationIgnored private var healthReadAt = Date.distantPast
 
     nonisolated private static let languageKey = "language"
     nonisolated(unsafe) private static let defaults = UserDefaults.standard
@@ -87,6 +89,26 @@ final class AppModel {
             if Snapshot.write(snapshot) { WidgetCenter.shared.reloadAllTimelines() }
             await Reminders.schedule(core)
         }
+    }
+
+    /// Reads Apple Health, one time after the other. Gives back how much was new.
+    func readHealth(all: Bool) async throws -> Int {
+        let before = reading
+        let core = core
+        let task = Task.detached {
+            _ = try? await before?.value
+            return try await HealthReader().update(core, all: all)
+        }
+        reading = task
+        let count = try await task.value
+        healthReadAt = .now
+        return count
+    }
+
+    /// Whoever connected Apple Health does not have to ask for new data. A failure is quiet: the next time comes soon.
+    func refreshHealth() async {
+        guard healthConnected, HealthReader.available, Date.now.timeIntervalSince(healthReadAt) > 15 * 60 else { return }
+        _ = try? await readHealth(all: false)
     }
 
     nonisolated static func currentLanguage() -> String {

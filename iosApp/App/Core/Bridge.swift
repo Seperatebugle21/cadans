@@ -122,7 +122,15 @@ extension RoutineExercise {
 
 extension Routine {
     func with(name: String? = nil, exercises: [RoutineExercise]? = nil) -> Routine {
-        doCopy(id: id, name: name ?? self.name, plan: plan, order: order, exercises: exercises ?? self.exercises)
+        doCopy(id: id, name: name ?? self.name, plan: plan, order: order, exercises: exercises ?? self.exercises, schedule: schedule)
+    }
+
+    func with(schedule: Schedule?) -> Routine { doCopy(id: id, name: name, plan: plan, order: order, exercises: exercises, schedule: schedule) }
+}
+
+extension Schedule {
+    func with(from: Day? = nil, everyDays: Int? = nil) -> Schedule {
+        doCopy(from: from ?? self.from, weekdays: weekdays, everyDays: everyDays?.boxed ?? self.everyDays)
     }
 }
 

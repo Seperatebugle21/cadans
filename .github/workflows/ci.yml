@@ -279,6 +279,8 @@ jobs:
           codesign --force --sign - --entitlements iosApp/Widgets/CadansWidgets.entitlements "$APP/PlugIns/CadansWidgets.appex"
           codesign --force --sign - --entitlements iosApp/App/Cadans.entitlements "$APP"
           for part in "$APP" "$APP/PlugIns/CadansWidgets.appex"; do codesign -d --entitlements - --xml "$part" 2> /dev/null | grep -q "group.app.cadans" || { echo "$part has no app group"; exit 1; }; done
+          # An iPhone without this library would not open the app at all if it were not marked as optional.
+          otool -L "$APP/Cadans" | grep FoundationModels | grep -q weak || { echo "The language model is not optional"; exit 1; }
           echo "Server in the app: $(plutil -extract CadansCloudUrl raw "$APP/Info.plist")"
           cd out && zip -qry cadans-ios-unsigned.ipa Payload && ls -lh cadans-ios-unsigned.ipa
       - uses: actions/upload-artifact@v6

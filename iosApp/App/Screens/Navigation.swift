@@ -6,7 +6,7 @@ enum Route: Hashable {
     case settings, profile, permissions, reminders, healthData, account, backup, trash, about, arrange
     case plan, routine(String?), workout(String, justFinished: Bool), exercises, exercise(String), muscles
     case report, recipes, shopping, recipe(String?), targets, nutrients(Day)
-    case recovery, sleep, metric(Metric), activities, links, checkIn(Day), coach, milestones
+    case recovery, sleep, metric(Metric), activities, links, checkIn(Day), milestones
     case friends, addFriend, socialSettings, news, feedback
     case group(String), groupPeople(String), newGroup
     case post(String), posts(challenge: String), newPost(group: String?, challenge: String?)
@@ -14,7 +14,7 @@ enum Route: Hashable {
 
     var hue: Hue {
         switch self {
-        case .settings, .profile, .permissions, .reminders, .healthData, .account, .backup, .trash, .about, .arrange, .coach, .feedback: .home
+        case .settings, .profile, .permissions, .reminders, .healthData, .account, .backup, .trash, .about, .arrange, .feedback: .home
         case .plan, .routine, .workout, .exercises, .exercise: .training
         case .recipes, .shopping, .recipe, .targets, .nutrients: .food
         case .recovery, .metric, .links, .report: .health
@@ -45,6 +45,7 @@ extension AppModel.Tab {
         switch self {
         case .today: .home
         case .training: .training
+        case .coach: .night
         case .food: .food
         case .health: .health
         }
@@ -54,6 +55,7 @@ extension AppModel.Tab {
         switch self {
         case .today: "calendar"
         case .training: "dumbbell.fill"
+        case .coach: "bubble.left.fill"
         case .food: "fork.knife"
         case .health: "heart.fill"
         }
@@ -63,6 +65,7 @@ extension AppModel.Tab {
         switch self {
         case .today: t[.tabToday]
         case .training: t[.tabTraining]
+        case .coach: t[.tabCoach]
         case .food: t[.tabFood]
         case .health: t[.tabHealth]
         }
@@ -80,10 +83,10 @@ final class Router {
     func back() { if !path.isEmpty { path.removeLast() } }
 }
 
-/// The four parts of the app: where each of them is, and the colour that carries somebody from one to another.
+/// The parts of the app: where each of them is, and the colour that carries somebody from one to another.
 @MainActor
 @Observable
-final class FourParts {
+final class AppParts {
     let curtain = Curtain()
     @ObservationIgnored private let routers = Dictionary(uniqueKeysWithValues: AppModel.Tab.allCases.map { ($0, Router()) })
     @ObservationIgnored private let arrivals = Dictionary(uniqueKeysWithValues: AppModel.Tab.allCases.map { ($0, Arrival()) })
@@ -105,7 +108,7 @@ struct MainTabs: View {
     @Environment(AppModel.self) private var app
     @Environment(\.evening) private var evening
     @Environment(\.accessibilityReduceMotion) private var still
-    @State private var parts = FourParts()
+    @State private var parts = AppParts()
 
     var body: some View {
         @Bindable var app = app
@@ -145,6 +148,7 @@ struct MainTabs: View {
         switch tab {
         case .today: TodayScreen()
         case .training: TrainingScreen()
+        case .coach: CoachScreen()
         case .food: FoodDayScreen()
         case .health: HealthScreen()
         }
@@ -159,7 +163,7 @@ private struct PartsBar: View {
     /// Ahead of the app itself: the pill moves at once, the screen follows when the colour has covered it.
     @State private var chosen: AppModel.Tab?
     @State private var spots = AppModel.Tab.allCases.map { _ in Spot() }
-    let parts: FourParts
+    let parts: AppParts
     /// On a wide window it stands at the side.
     let upright: Bool
 
@@ -168,8 +172,10 @@ private struct PartsBar: View {
         let now = chosen ?? app.tab
         let ground = now.hue.ground(evening: evening)
         let tabs = AppModel.Tab.allCases
+        // On a dark screen the bar is lighter, or nobody would see where it ends.
+        let bright = evening || now == .coach
         Shares(active: tabs.firstIndex(of: now) ?? 0, upright: upright) {
-            Capsule().fill(now == .today ? .white : evening ? ground.pop : ground.field).accessibilityHidden(true)
+            Capsule().fill(now == .today ? .white : bright ? ground.pop : ground.field).accessibilityHidden(true)
             ForEach(Array(tabs.enumerated()), id: \.element) { index, tab in
                 let on = tab == now
                 let name = tab.name(t)
@@ -179,12 +185,12 @@ private struct PartsBar: View {
                     let middle = CGPoint(x: spots[index].frame.midX, y: spots[index].frame.midY)
                     parts.show(tab, from: CGRect(x: middle.x - 12, y: middle.y - 12, width: 24, height: 24), evening: evening, app)
                 } label: {
-                    HStack(spacing: 8) {
+                    HStack(spacing: 6) {
                         Image(systemName: tab.symbol).font(.system(size: 20, weight: .bold)).frame(width: 28)
                         if on && !upright { Text(name).look(.label).lineLimit(1).minimumScaleFactor(0.6).transition(.opacity) }
                     }
-                    .padding(.horizontal, 8)
-                    .foregroundStyle(on && (now == .today || evening || !ground.dark) ? Ground.night : .white)
+                    .padding(.horizontal, 6)
+                    .foregroundStyle(on && (now == .today || bright || !ground.dark) ? Ground.night : .white)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .contentShape(Capsule())
                 }
@@ -197,11 +203,11 @@ private struct PartsBar: View {
             }
         }
         .padding(6)
-        .frame(width: upright ? 68 : nil, height: upright ? 272 : 68)
+        .frame(width: upright ? 68 : nil, height: upright ? 340 : 68)
         .frame(maxWidth: upright ? 68 : 460)
-        .background(evening ? Color(hex: 0x3A2A24) : Ground.night, in: RoundedRectangle(cornerRadius: 34, style: .continuous))
+        .background(bright ? Color(hex: 0x3A2A24) : Ground.night, in: RoundedRectangle(cornerRadius: 34, style: .continuous))
         .dynamicTypeSize(...DynamicTypeSize.large)
-        .padding(.horizontal, 14)
+        .padding(.horizontal, upright ? 14 : 10)
         .padding(.bottom, upright ? 0 : 6)
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isTabBar)
@@ -219,7 +225,7 @@ private struct Shares: Layout {
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize { proposal.replacingUnspecifiedDimensions() }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let weights = (0..<subviews.count - 1).map { index -> CGFloat in !upright && index == active ? 2.1 : 1 }
+        let weights = (0..<subviews.count - 1).map { index -> CGFloat in !upright && index == active ? 2.6 : 1 }
         let whole = weights.reduce(0, +)
         var start: CGFloat = 0
         for (index, weight) in weights.enumerated() {
@@ -312,7 +318,6 @@ struct Destination: View {
         case .activities: ActivitiesScreen()
         case .links: LinksScreen()
         case let .checkIn(day): CheckInScreen(day: day)
-        case .coach: CoachScreen()
         case .milestones: MilestonesScreen()
         }
     }

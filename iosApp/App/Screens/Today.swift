@@ -6,6 +6,7 @@ private struct TodayData {
     let cards: [HomeCard]
     let active: Workout?
     let next: Routine?
+    let plan: PlanToday
     let rhythm: [DayValue]
     let planned: Int
     let done: Int
@@ -35,6 +36,7 @@ private struct TodayData {
         insight = core.profiles.allows(permission: .proactive) ? core.coach.insights().first : nil
         cards = core.homeCards(workoutActive: active != nil, coachHasNews: insight != nil)
         next = core.training.nextRoutine()
+        plan = core.training.planToday()
         rhythm = core.weekRhythm()
         planned = Int(core.profiles.profile()?.trainingDaysPerWeek ?? 0)
         done = core.training.trainedDays(from: Days.shared.startOfWeek(day: day), to: day).count
@@ -162,7 +164,7 @@ extension String {
 private struct DeckCard: View {
     @Environment(AppModel.self) private var app
     @Environment(Router.self) private var router
-    @Environment(FourParts.self) private var parts
+    @Environment(AppParts.self) private var parts
     @Environment(\.evening) private var evening
     @Environment(\.barRoom) private var barRoom
     @Environment(\.accessibilityReduceMotion) private var still
@@ -226,7 +228,7 @@ private struct DeckCard: View {
         case .muscles: grow(into: .muscles)
         case .friends: grow(into: .friends)
         case .milestones: grow(into: .milestones)
-        default: grow(into: .coach)
+        default: parts.show(.coach, from: spot.frame, corner: 38, evening: evening, app)
         }
     }
 
@@ -332,15 +334,20 @@ private struct CardContents: View {
     private var training: some View {
         let t = app.t
         let names = data.active?.exercises.map(\.name) ?? data.next?.exercises.map(\.name) ?? []
+        // On a day without an open training the card says so, and what comes after it.
+        let calm = data.active == nil ? data.plan.calm : nil
         CardName(name: data.planned > 0 ? t.with(key: .workoutsThisWeek, first: data.done, second: data.planned) : t.name(value: HomeCard.training), open: open)
-        Headline(data.active?.name ?? data.next?.name ?? t[.noRoutinesTitle], lead ? .lead : .headline).padding(.vertical, 6)
-        Quiet(names.isEmpty ? t[.noRoutinesBody] : names.prefix(4).joined(separator: ", "))
+        Headline(data.active?.name ?? calm.map { t[$0] } ?? data.next?.name ?? t[.noRoutinesTitle], lead ? .lead : .headline).padding(.vertical, 6)
+        if calm == nil { Quiet(names.isEmpty ? t[.noRoutinesBody] : names.prefix(4).joined(separator: ", ")) } else if let next = data.plan.next { Quiet(t.next(planned: next)) }
         WeekRhythm(days: data.rhythm, today: data.day, height: lead ? 132 : 76).padding(.vertical, 24)
-        if data.active != nil { Go(t[.resumeWorkout], action: openWorkout) } else if let next = data.next {
+        if data.active != nil { Go(t[.resumeWorkout], action: openWorkout) } else if calm != nil {
+            PlanChoice(plan: data.plan)
+        } else if let next = data.next {
             Go(t[.startWorkout]) {
                 _ = app.core.training.start(routine: next, name: next.name)
                 openWorkout()
             }
+            PlanChoice(plan: data.plan).padding(.top, 10)
         } else { Go(t[.makePlan]) { router.open(.plan) } }
     }
 

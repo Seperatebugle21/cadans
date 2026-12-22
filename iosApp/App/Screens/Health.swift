@@ -312,6 +312,8 @@ struct MetricScreen: View {
     @State private var span = Span.quarter
     @State private var data: (days: [DayValue], entries: [CadansCore.Measurement])?
     @State private var adding = false
+    /// Years of steps are thousands of rows, so they come in parts.
+    @State private var shown = 60
 
     var body: some View {
         let t = app.t
@@ -321,7 +323,7 @@ struct MetricScreen: View {
                 if data.days.isEmpty { EmptyNote(text: t[.nothingLoggedYet], action: t[.addMeasurement]) { adding = true } } else {
                     chart(data.days).padding(.vertical, 12)
                     Heading(title: t[.history])
-                    Rows(data.entries, id: \.id) { item in
+                    Rows(Array(data.entries.prefix(shown)), id: \.id) { item in
                         let amount = t.metric(metric: metric, value: item.value)
                         HStack(spacing: 12) {
                             Line(label: amount, value: t.relative(day: item.day), note: t.name(value: item.source))
@@ -330,13 +332,14 @@ struct MetricScreen: View {
                             }
                         }
                     }
+                    if data.entries.count > shown { Button(t[.more]) { shown += 200 }.soft().padding(.vertical, 12) }
                 }
             }
         }
         .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(t[.addMeasurement], systemImage: "plus") { adding = true } } }
         .reads($data, key: span) { core in
             let from = core.today.shifted(1 - span.rawValue)
-            return (core.health.daily(metric: metric, from: from, to: core.today), Array(core.health.entries(metric: metric, from: from, to: core.today).reversed().prefix(30)))
+            return (core.health.daily(metric: metric, from: from, to: core.today), Array(core.health.entries(metric: metric, from: from, to: core.today).reversed()))
         }
         .sheet(isPresented: $adding) { MeasurementSheet(metric: metric) }
     }

@@ -162,7 +162,7 @@ struct RemindersScreen: View {
         Board(title: t[.reminders]) {
             Section {
                 ForEach(Reminder.entries, id: \.self) { kind in
-                    Toggle(t.name(value: kind), isOn: Binding { times[kind] != nil } set: { set(kind, $0 ? Int(kind.defaultMinute) : nil) })
+                    Toggle(t.name(value: kind), isOn: Binding { times[kind] != nil } set: { set(kind, $0 ? Int(app.core.reminders.suggested(kind: kind)) : nil) })
                     if let time = times[kind] {
                         DatePicker(t[.timeLabel], selection: Binding { Date.at(minuteOfDay: time) } set: { set(kind, $0.minuteOfDay) }, displayedComponents: .hourAndMinute)
                     }
@@ -182,14 +182,10 @@ struct RemindersScreen: View {
     }
 
     private func set(_ kind: Reminder, _ minute: Int?) {
-        app.core.reminders.set(kind: kind, minuteOfDay: minute?.boxed)
         times[kind] = minute
         Task {
-            if minute != nil {
-                _ = await Reminders.ask()
-                allowed = await Reminders.allowed()
-            }
-            await Reminders.schedule(app.core)
+            await Reminders.set(kind, minute, app.core)
+            allowed = await Reminders.allowed()
         }
     }
 }
@@ -219,15 +215,13 @@ struct AppleHealthButton: View {
 
     private func read() async {
         let t = app.t
-        let core = app.core
         busy = true
         defer { busy = false }
         do {
-            let reader = HealthReader()
-            try await reader.ask()
+            try await HealthReader().ask()
             app.healthConnected = true
-            let data = try await reader.read(core)
-            let count = await Task.detached { core.health.import(data: data) }.value
+            // Somebody who asks for it gets everything, also what was only allowed later.
+            let count = try await app.readHealth(all: true)
             message = count == 0 ? t[.healthNothingNew] : t.with(key: .healthImported, first: count)
         } catch {
             message = t[.healthUnavailable]

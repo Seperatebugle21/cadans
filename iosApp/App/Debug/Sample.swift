@@ -8,6 +8,7 @@ enum Sample {
     static func requestedCore(device: String) -> AppCore? {
         let arguments = ProcessInfo.processInfo.arguments
         guard arguments.contains("-sample") || arguments.contains("-fresh") else { return nil }
+        if arguments.contains("-model") { PhoneModel.stand = "This is a text for a test." }
         let clock = SetClock(zoneId: TimeZone.current.identifier)
         let folder = emptyFolder()
         let secrets = MemorySecrets()

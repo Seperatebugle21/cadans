@@ -337,6 +337,8 @@ struct TargetsScreen: View {
         let proposal: TargetProposal?
         let minor: Bool
         let energy: [DayValue]
+        let below: Bool
+        let lowest: Int?
     }
 
     @Environment(AppModel.self) private var app
@@ -347,7 +349,7 @@ struct TargetsScreen: View {
         Board(title: t[.targets]) {
             if let data {
                 current(data)
-                if !data.minor { ManualTarget(target: data.target).id(data.target) }
+                if !data.minor { ManualTarget(target: data.target, reasons: t.whyNotLower(proposal: data.proposal, lowest: data.lowest?.boxed), lowest: data.lowest).id(data.target) }
                 Section {
                     CountStepper(title: t[.waterGoal], value: Int(data.target.waterMl), range: 500...6000, step: 250, unit: " ml") { app.core.profiles.setWaterGoal(millilitres: Int32($0)) }
                 }
@@ -358,7 +360,8 @@ struct TargetsScreen: View {
             let today = core.today
             return Shown(
                 target: core.profiles.target(), proposal: core.profiles.suggestedTarget(),
-                minor: core.profiles.profile()?.ageBandOn(day: today).isMinor ?? true, energy: core.nutrition.trend(nutrient: .energy, from: today.shifted(-29), to: today)
+                minor: core.profiles.profile()?.ageBandOn(day: today).isMinor ?? true, energy: core.nutrition.trend(nutrient: .energy, from: today.shifted(-29), to: today),
+                below: core.profiles.targetWarning() != nil, lowest: core.profiles.lowestAdvised()?.intValue
             )
         }
     }
@@ -370,7 +373,8 @@ struct TargetsScreen: View {
         return Section {
             if let energy = target.energyKcal {
                 LabeledContent(t.name(value: Nutrient.energy)) { Text(t.kcal(value: energy.doubleValue)).monospacedDigit() }
-                LabeledContent(t[target.manual ? .targetManual : .targetSuggested], value: t.name(value: target.aim))
+                if !target.manual { LabeledContent(t[.targetSuggested], value: t.name(value: target.aim)) }
+                if data.below { BelowAdvice(reasons: t.whyNotLower(proposal: data.proposal, lowest: data.lowest?.boxed)) }
             }
             ForEach(grams, id: \.0) { nutrient, amount in
                 if let amount { LabeledContent(t.name(value: nutrient), value: "\(amount) g") }
@@ -399,17 +403,39 @@ struct TargetsScreen: View {
     }
 }
 
+/// For a target that somebody set lower than the advice. It says so once and keeps the reasons at hand.
+private struct BelowAdvice: View {
+    @Environment(AppModel.self) private var app
+    let reasons: [String]
+    @State private var why = false
+
+    var body: some View {
+        let t = app.t
+        VStack(alignment: .leading, spacing: 8) {
+            Quiet(t[.belowAdvice])
+            if why { ForEach(reasons, id: \.self) { Text($0).fixedSize(horizontal: false, vertical: true) } }
+            Button(t[why ? .close : .insistTitle]) { withAnimation(.settle) { why.toggle() } }.flush().padding(.vertical, -6)
+        }
+    }
+}
+
 private struct ManualTarget: View {
     @Environment(AppModel.self) private var app
     let target: NutritionTarget
+    /// What speaks against a goal that is lower than the advice, and the lowest one that is not.
+    let reasons: [String]
+    let lowest: Int?
     @State private var energy: String
     @State private var protein: String
     @State private var carbs: String
     @State private var fat: String
-    @State private var problem: String?
+    @State private var problem: Targets.ManualProblem?
+    @State private var warned = false
 
-    init(target: NutritionTarget) {
+    init(target: NutritionTarget, reasons: [String], lowest: Int?) {
         self.target = target
+        self.reasons = reasons
+        self.lowest = lowest
         func text(_ value: KotlinInt?) -> String { value.map { "\($0)" } ?? "" }
         _energy = State(initialValue: text(target.energyKcal))
         _protein = State(initialValue: text(target.proteinG))
@@ -420,16 +446,37 @@ private struct ManualTarget: View {
     var body: some View {
         let t = app.t
         Part(t[.targetManual]) {
-            NumberField(label: t.name(value: Nutrient.energy), text: $energy, unit: "kcal", whole: true, problem: problem).onChange(of: energy) { problem = nil }
+            NumberField(label: t.name(value: Nutrient.energy), text: $energy, unit: "kcal", whole: true, problem: problem.map { t.name(value: $0) }).onChange(of: energy) {
+                problem = nil
+                warned = false
+            }
             NumberField(label: t.name(value: Nutrient.protein), text: $protein, unit: "g", whole: true)
             NumberField(label: t.name(value: Nutrient.carbs), text: $carbs, unit: "g", whole: true)
             NumberField(label: t.name(value: Nutrient.fat), text: $fat, unit: "g", whole: true)
-            Button(t[.save]) {
-                let refused = app.core.profiles.setManualTarget(target: target.manual(energy: Int(energy), protein: Int(protein), carbs: Int(carbs), fat: Int(fat)))
-                problem = refused.map { t.name(value: $0) }
+            if problem?.mayInsist == true && warned { warning } else {
+                Button(t[.save]) { save(Int(energy), insist: false) }.disabled(Int(energy) == nil)
+                if problem?.mayInsist == true { Button(t[.insist]) { withAnimation(.settle) { warned = true } } }
             }
-            .disabled(Int(energy) == nil)
         }
+    }
+
+    /// The decision is theirs, but only after reading what speaks against it.
+    private var warning: some View {
+        let t = app.t
+        return VStack(alignment: .leading, spacing: 10) {
+            Text(t[.insistTitle]).look(.name).accessibilityAddTraits(.isHeader)
+            ForEach(reasons, id: \.self) { Text($0).fixedSize(horizontal: false, vertical: true) }
+            Flow {
+                if let lowest { Button(t.with(key: .insistInstead, first: t.kcal(value: Double(lowest)))) { save(lowest, insist: false) }.filled() }
+                Button(t.with(key: .insistConfirm, first: t.kcal(value: Double(Int(energy) ?? 0)))) { save(Int(energy), insist: true) }.soft()
+            }
+            .padding(.top, 4)
+        }
+        .padding(.vertical, 8)
+    }
+
+    private func save(_ energy: Int?, insist: Bool) {
+        problem = app.core.profiles.setManualTarget(target: target.manual(energy: energy, protein: Int(protein), carbs: Int(carbs), fat: Int(fat)), insist: insist)
     }
 }
 

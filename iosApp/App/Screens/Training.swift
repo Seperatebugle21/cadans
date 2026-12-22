@@ -7,6 +7,8 @@ private struct TrainingData {
     let next: Routine?
     let weeks: [WeekTotal]
     let history: [Workout]
+    let plan: PlanToday
+    let week: [PlannedDay]
 
     init(_ core: AppCore) {
         active = core.training.activeWorkout()
@@ -14,6 +16,8 @@ private struct TrainingData {
         next = core.training.nextRoutine()
         weeks = core.training.weeks(count: 12)
         history = core.training.history()
+        plan = core.training.planToday()
+        week = core.training.plannedWeek()
     }
 }
 
@@ -29,6 +33,7 @@ struct TrainingScreen: View {
         Page(title: t[.tabTraining]) {
             if let data {
                 start(data)
+                if data.plan.state != PlanState.none { Block(title: t[.thisWeek]) { PlannedWeek(days: data.week, today: app.core.today) } }
                 routines(data)
                 history(data)
             }
@@ -55,7 +60,11 @@ struct TrainingScreen: View {
         return VStack(alignment: .leading, spacing: 10) {
             if data.active != nil { Go(t[.resumeWorkout]) { app.workoutOpen = true } } else if let next = data.next {
                 Go("\(t[.startWorkout]): \(next.name)") { begin(next) }
-                Button(t[.emptyWorkout]) { begin(nil) }.soft()
+                Flow {
+                    Button(t[.emptyWorkout]) { begin(nil) }.soft()
+                    PlanChoice(plan: data.plan)
+                }
+                PlanNote(plan: data.plan)
             } else { Go(t[.emptyWorkout]) { begin(nil) } }
         }
         .padding(.bottom, 8)
@@ -121,6 +130,87 @@ struct TrainingScreen: View {
     }
 }
 
+/// Leaves out what is planned for today, or takes that back.
+struct PlanChoice: View {
+    @Environment(AppModel.self) private var app
+    let plan: PlanToday
+
+    var body: some View {
+        if let id = plan.routine?.id {
+            switch plan.state {
+            case .open: Button(app.t[.doSkip]) { app.core.training.skip(routineId: id, day: app.core.today) }.soft()
+            case .skipped: Button(app.t[.doUnskip]) { app.core.training.unskip(routineId: id, day: app.core.today) }.soft()
+            default: EmptyView()
+            }
+        }
+    }
+}
+
+extension PlanToday {
+    /// Why there is nothing left to do today, or nil when there is.
+    var calm: T? {
+        switch state {
+        case .done: .dayDone
+        case .skipped: .daySkipped
+        case .rest: .dayRest
+        default: nil
+        }
+    }
+}
+
+/// Says why there is nothing left to do today, and when the next training is.
+private struct PlanNote: View {
+    @Environment(AppModel.self) private var app
+    let plan: PlanToday
+
+    var body: some View {
+        let t = app.t
+        if let calm = plan.calm { Quiet(["\(t[calm]).", plan.next.map { t.next(planned: $0) }].compactMap { $0 }.joined(separator: " ")) }
+    }
+}
+
+/// The days of this week with what is planned on them. A day tells with its shape what became of it, not only with its colour.
+private struct PlannedWeek: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.ground) private var ground
+    let days: [PlannedDay]
+    let today: Day
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(Array(days.enumerated()), id: \.offset) { index, day in
+                VStack(spacing: 6) {
+                    mark(day.trainings.map(\.state).min { $0.ordinal < $1.ordinal }).frame(width: 42, height: 42)
+                    Text(app.t.weekdayShort(iso: Int32(index + 1))).look(day.day == today ? Look(13, .bold, .footnote) : .tiny)
+                        .foregroundStyle(day.day == today ? ground.ink : ground.quiet).lineLimit(1).minimumScaleFactor(0.6)
+                }
+                .frame(maxWidth: .infinity)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(app.t.spoken(day: day))
+            }
+        }
+        // The edges of the outer circles stand on the edge of the page.
+        .padding(.horizontal, -3)
+        .padding(.vertical, 4)
+    }
+
+    @ViewBuilder
+    private func mark(_ state: PlannedState?) -> some View {
+        switch state {
+        case .some(.done): circle("checkmark", ground.action, ground.onAction)
+        case .some(.open): circle("dumbbell.fill", ground.pop, ground.onPop)
+        case .some(.coming): circle("dumbbell.fill", ground.panel, ground.ink)
+        case .some(.skipped): circle("minus", ground.panel, ground.ink)
+        case .some(.missed): circle("xmark", ground.panel, ground.ink)
+        default: Circle().fill(ground.outline).frame(width: 6, height: 6)
+        }
+    }
+
+    private func circle(_ symbol: String, _ back: Color, _ ink: Color) -> some View {
+        Image(systemName: symbol).font(.system(size: 16, weight: .heavy)).foregroundStyle(ink).frame(width: 42, height: 42).background(back, in: Circle())
+    }
+}
+
 /// A routine as a card that opens. The next one is the bright one.
 private struct RoutineCard: View {
     @Environment(AppModel.self) private var app
@@ -139,6 +229,7 @@ private struct RoutineCard: View {
             Button { router.open(.routine(routine.id)) } label: {
                 VStack(alignment: .leading, spacing: 6) {
                     Headline(routine.name, .subhead)
+                    if let schedule = routine.schedule { Text(app.t.of(schedule: schedule)).look(.label) }
                     Quiet(routine.exercises.isEmpty ? t.with(key: .exerciseCount, first: 0) : routine.exercises.prefix(4).map(\.name).joined(separator: ", "))
                 }
                 .multilineTextAlignment(.leading)
@@ -151,6 +242,7 @@ private struct RoutineCard: View {
                 Spacer(minLength: 0)
                 MoreMenu(label: "\(t[.more]): \(routine.name)") {
                     Button(t[.edit], systemImage: "pencil") { router.open(.routine(routine.id)) }
+                    Button(t[.chooseDays], systemImage: "calendar") { router.open(.routine(routine.id)) }
                     Button(t[.duplicateRoutine], systemImage: "plus.square.on.square", action: onCopy)
                     Button(t[.delete_], systemImage: "trash", role: .destructive, action: onDelete)
                 }
