@@ -58,7 +58,7 @@ None that a test reproduces. [KNOWN_LIMITATIONS](docs/KNOWN_LIMITATIONS.md) list
 ## Next steps
 
 1. Install the Android app on a phone and use it for a week: a workout, food, a night of sleep, reminders.
-2. The owner chooses a name ([BRAND](docs/BRAND.md)) and a licence for the code.
+2. Check the trademarks for the name ([BRAND](docs/BRAND.md)), and choose a licence for the code.
 3. Create the Supabase project and turn on accounts.
 4. An Apple Developer account, if the iPhone app has to go on real phones with widgets and Apple Health.
 
@@ -72,4 +72,4 @@ None that a test reproduces. [KNOWN_LIMITATIONS](docs/KNOWN_LIMITATIONS.md) list
 | Coach with fixed rules | Can be explained and checked, works offline, never invents |
 | No calorie or weight targets under 18, no account under 13 | Safety |
 | Friends only through a code, no search and no chat | Safety, above all for young people |
-| *Cadans* and its colours are provisional | The owner decides |
+| The name is *Cadans* | Chosen by the owner on 22 December 2026 |

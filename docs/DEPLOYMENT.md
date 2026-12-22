@@ -104,7 +104,7 @@ Before many people use it: connect an e-mail provider, because Supabase's own ma
 
 ## Before a store release
 
-- [ ] Final name and package name (`BRAND.md`)
+- [ ] Trademarks checked, and the package name still right (`BRAND.md`)
 - [ ] Own Android key, Apple Developer account
 - [ ] Privacy statement on a public address, privacy forms of both stores
 - [ ] Declaration for Health Connect in the Play Console

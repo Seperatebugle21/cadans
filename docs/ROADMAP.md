@@ -21,7 +21,6 @@ Order: first make what exists trustworthy on real phones, then add.
 
 ## Only with the owner's approval
 
-- The final name
 - Anything that costs money
 - Subscriptions. There are none, and no feature is locked. If this ever changes, the check belongs in one place in `AppCore`.
 - Publishing in a store

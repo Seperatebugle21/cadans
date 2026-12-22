@@ -1,12 +1,12 @@
 # Brand
 
-The app is called **Cadans** for now. That is a working name: the owner chooses the final one. Before a release, check trademarks (BOIP, EUIPO), domain names and both app stores. None of that has been done yet.
+The app is called **Cadans**. The owner chose that name on 22 December 2026. **Still to do before a release:** check trademarks (BOIP, EUIPO) and domain names. A quick search on that day found no app with exactly this name, but there are fitness apps that resemble it, such as *Training Cadence*, *Cadence - Training Companion* and *Cade*. That search does not replace the check.
 
-## Concepts
+## Concepts that were considered
 
 | Name | Idea | Audience | Logo | Colours | Type | Character |
 | --- | --- | --- | --- | --- | --- | --- |
-| **1. Cadans** (recommended) | Training, eating and recovering follow one rhythm | People who train a few times a week and want to keep it up | Four strokes of a rhythm, the third one accented | Petrol, warm red accent, stone white | Wide, sturdy figures; system font for text | Calm, precise, encouraging |
+| **1. Cadans** (chosen) | Training, eating and recovering follow one rhythm | People who train a few times a week and want to keep it up | Four strokes of a rhythm, the third one accented | Petrol, warm red accent, stone white | Wide, sturdy figures; system font for text | Calm, precise, encouraging |
 | **2. Tred** | Every step counts | Beginners and walkers | A footprint made of two steps | Moss green, chalk, dark brown | Rounded and friendly | Down to earth, patient |
 | **3. Havik** | A sharp eye on your progress | Performance-minded athletes | A wing as an upward line | Near-black, signal yellow | Narrow and tall | Focused, direct |
 | **4. Morgen** | What you do today, you feel tomorrow | People who struggle with sleep and energy | A half circle on a horizon | Deep blue, apricot | Classic serif for titles | Warm, reflective |
@@ -14,7 +14,7 @@ The app is called **Cadans** for now. That is a working name: the owner chooses 
 | **6. Kilo** | Plain facts about training and food | Gym-goers who like numbers | A weight plate as the letter O | White, black, one red | Monospaced figures | Dry, honest |
 | **7. Peil** | Know where you stand | People who like measuring | A gauge with one mark | Slate, light blue, orange | Technical, clear | Curious, exact |
 
-## Recommendation
+## Why Cadans
 
 **Cadans** fits all parts of the app: sets and rest, meals over the day, sleep and waking. The word is short, is understood in Dutch, resembles *cadence* in English and French and *Kadenz* in German, and gives a logo that also works as a chart. The week overview on the first screen uses the same strokes.
 

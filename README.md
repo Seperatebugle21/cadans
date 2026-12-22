@@ -1,6 +1,6 @@
 # Cadans
 
-An app for training, food, sleep and recovery, for Android and iPhone. *Cadans* is a working name.
+An app for training, food, sleep and recovery, for Android and iPhone.
 
 It works without an account and without internet. There are no ads, no trackers and no subscription. Your data stays on your phone; if you turn on sync, it is encrypted before it leaves.
 
