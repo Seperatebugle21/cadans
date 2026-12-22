@@ -5,17 +5,15 @@ import SwiftUI
 struct MilestoneBlock: View {
     @Environment(AppModel.self) private var app
     let progress: MilestoneProgress
-    var color = Palette.move
-    var quiet = Palette.quiet
 
     var body: some View {
         let t = app.t
         let status = t.status(progress: progress)
         let now = progress.now.map { t.value(milestone: progress.milestone, amount: $0.doubleValue) }
         VStack(alignment: .leading, spacing: 6) {
-            Text(t.title(milestone: progress.milestone)).font(.headline)
-            Meter(value: progress.share, goal: 1, color: color, label: "")
-            Text([now, status].compactMap { $0 }.joined(separator: " · ")).font(.subheadline).foregroundStyle(quiet).fixedSize(horizontal: false, vertical: true)
+            Text(t.title(milestone: progress.milestone)).look(.name).fixedSize(horizontal: false, vertical: true)
+            Meter(value: progress.share, goal: 1, label: "")
+            Quiet([now, status].compactMap { $0 }.joined(separator: " · "))
         }
         .padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -35,12 +33,12 @@ struct MilestonesScreen: View {
         Page(title: t.name(value: HomeCard.milestones)) {
             if let list {
                 if list.isEmpty { EmptyNote(text: t[.milestonesEmpty], action: t[.milestoneNew]) { adding = true } } else {
-                    Quiet(t[.milestonesNote]).padding(.vertical, 8).listRowSeparator(.hidden)
+                    Quiet(t[.milestonesNote]).padding(.bottom, 8)
                 }
-                ForEach(list, id: \.milestone.id) { progress in
-                    HStack(spacing: 0) {
+                Rows(list, id: \.milestone.id) { progress in
+                    HStack(spacing: 14) {
                         MilestoneBlock(progress: progress)
-                        IconButton(symbol: "trash", label: "\(t[.delete_]): \(t.title(milestone: progress.milestone))", tint: Palette.quiet) { deleting = progress.milestone }
+                        IconButton(symbol: "trash", label: "\(t[.delete_]): \(t.title(milestone: progress.milestone))") { deleting = progress.milestone }
                     }
                 }
             }
@@ -57,6 +55,7 @@ struct MilestonesScreen: View {
 private struct MilestoneSheet: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.ground) private var ground
     @State private var kind = MilestoneKind.lift
     @State private var exercise: Exercise?
     @State private var activity = ActivityType.running
@@ -73,14 +72,14 @@ private struct MilestoneSheet: View {
         let t = app.t
         let ready = value != nil && (kind != .lift || exercise != nil)
         SheetFrame(title: t[.milestoneNew], action: t[.save], enabled: ready, onAction: save) {
-            Form {
-                Section(t[.milestoneTarget]) {
+            Fields {
+                Part(t[.milestoneTarget]) {
                     Choices(items: app.core.milestones.kinds(), isOn: { $0 == kind }, name: { t.name(value: $0) }) {
                         kind = $0
                         number = ""
                     }
                     if kind == .lift {
-                        Button { searching = true } label: { LabeledContent(t.name(value: MilestoneKind.lift), value: exercise?.name ?? t[.choose]) }.tint(Palette.ink)
+                        Button { searching = true } label: { LabeledContent(t.name(value: MilestoneKind.lift), value: exercise?.name ?? t[.choose]) }.pressable()
                     }
                     if kind == .distance { Choices(items: Self.far, isOn: { $0 == activity }, name: { t.name(value: $0) }) { activity = $0 } }
                     NumberField(label: kind == .distance ? t[.distance] : t.name(value: Metric.weight), text: $number, unit: kind == .distance ? "km" : "kg")
@@ -89,10 +88,9 @@ private struct MilestoneSheet: View {
                     Toggle(t[.milestoneBy], isOn: $byDay)
                     if byDay { DatePicker(t[.dateLabel], selection: $day, in: days, displayedComponents: .date) }
                 } footer: {
-                    if let problem { Text(t.name(value: problem)).font(.subheadline).foregroundStyle(Palette.danger) }
+                    if let problem { Text(t.name(value: problem)).look(.note).foregroundStyle(ground.error) }
                 }
             }
-            .scrollDismissesKeyboard(.interactively)
         }
         .sheet(isPresented: $searching) { ExercisePicker(title: t.name(value: MilestoneKind.lift)) { exercise = $0 } }
         .onChange(of: [number, "\(byDay)", "\(day)", kind.name]) { problem = nil }

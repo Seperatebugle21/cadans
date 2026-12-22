@@ -132,15 +132,25 @@ final class Curtain {
         let from: CGRect
         let corner: CGFloat
         let color: Color
-        let swap: () -> Void
     }
 
     fileprivate(set) var cloth: Cloth?
+    @ObservationIgnored private var swap: (() -> Void)?
 
     /// `swap` puts the new screen in place while nobody can see it.
     func draw(from: CGRect, corner: CGFloat? = nil, _ color: Color, swap: @escaping () -> Void) {
-        guard !UIAccessibility.isReduceMotionEnabled, cloth == nil, from.width > 0 else { return swap() }
-        cloth = Cloth(from: from, corner: corner ?? min(from.width, from.height) / 2, color: color, swap: swap)
+        guard !UIAccessibility.isReduceMotionEnabled, from.width > 0 else { return swap() }
+        // Somebody who taps again while the colour still spreads, gets what was tapped last.
+        guard cloth == nil else { return self.swap == nil ? swap() : self.swap = swap }
+        self.swap = swap
+        cloth = Cloth(from: from, corner: corner ?? min(from.width, from.height) / 2, color: color)
+    }
+
+    fileprivate func land() {
+        var quietly = Transaction()
+        quietly.disablesAnimations = true
+        withTransaction(quietly) { swap?() }
+        swap = nil
     }
 }
 
@@ -148,7 +158,7 @@ struct CurtainView: View {
     let curtain: Curtain
 
     var body: some View {
-        ZStack { if let cloth = curtain.cloth { Falling(cloth: cloth) { curtain.cloth = nil }.id(cloth.id) } }
+        ZStack { if let cloth = curtain.cloth { Falling(cloth: cloth, onLand: curtain.land) { curtain.cloth = nil }.id(cloth.id) } }
             .ignoresSafeArea()
             .accessibilityHidden(true)
     }
@@ -156,6 +166,7 @@ struct CurtainView: View {
 
 private struct Falling: View {
     let cloth: Curtain.Cloth
+    let onLand: () -> Void
     let onGone: () -> Void
     @State private var share = 0.0
     @State private var leaving = false
@@ -167,9 +178,7 @@ private struct Falling: View {
             .contentShape(Rectangle())
             .onAppear {
                 withAnimation(.timingCurve(0.35, 0, 0.1, 1, duration: 0.44)) { share = 1 } completion: {
-                    var quietly = Transaction()
-                    quietly.disablesAnimations = true
-                    withTransaction(quietly) { cloth.swap() }
+                    onLand()
                     Task {
                         // The new screen needs a moment to stand.
                         try? await Task.sleep(for: .milliseconds(60))

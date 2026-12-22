@@ -17,16 +17,15 @@ struct FeedbackScreen: View {
 
     var body: some View {
         let t = app.t
-        Form {
+        Board(title: t[.feedbackTitle]) {
             if let book = app.core.social, book.signedIn {
                 if sent { Text(t[.feedbackSent]) } else {
                     Problem(requests: requests)
                     Section {
-                        Picker(t[.feedbackTitle], selection: $kind) { ForEach(FeedbackKind.entries, id: \.ordinal) { Text(t.name(value: $0)).tag($0) } }
-                            .pickerStyle(.inline).labelsHidden()
+                        Choices(items: FeedbackKind.entries, isOn: { $0 == kind }, name: { t.name(value: $0) }) { kind = $0 }
                     }
                     Section {
-                        TextField(t[.feedbackMessage], text: $message, axis: .vertical).lineLimit(5...12)
+                        Words(t[.feedbackMessage], text: $message, axis: .vertical).lineLimit(5...12)
                         Button(t[.send]) {
                             requests.run {
                                 try await book.feedback(kind: kind, message: message, about: about)
@@ -41,8 +40,5 @@ struct FeedbackScreen: View {
                 if let url = URL(string: "https://github.com/Seperatebugle21/Cadans/issues/new") { SwiftUI.Link(t[.feedbackOpen], destination: url) }
             }
         }
-        .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(t[.feedbackTitle])
-        .navigationBarTitleDisplayMode(.inline)
     }
 }

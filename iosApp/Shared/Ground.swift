@@ -118,6 +118,7 @@ struct Look {
 
     /// The numbers and names that lead a screen.
     static let giant = Look(92, .heavy, .largeTitle, -0.04)
+    static let score = Look(128, .heavy, .largeTitle, -0.045)
     static let large = Look(60, .heavy, .largeTitle, -0.035)
     static let medium = Look(36, .heavy, .largeTitle, -0.03)
     static let small = Look(24, .bold, .title2, -0.02)

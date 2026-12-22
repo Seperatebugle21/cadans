@@ -28,7 +28,7 @@ struct CoachScreen: View {
                 } else if data.insights.isEmpty {
                     EmptyNote(title: t[.coachQuietTitle], text: t[.coachQuietBody])
                 }
-                if let message { Text(message).font(.headline).foregroundStyle(Palette.accent).padding(.vertical, 10).listRowSeparator(.hidden) }
+                if let message { Text(message).look(.name).padding(.vertical, 10) }
                 ForEach(data.insights, id: \.self) { insight in
                     InsightBlock(insight: insight) {
                         message = t[app.core.coach.approve(insight: insight) ? .decisionApproved : .proposalOutdated]
@@ -37,8 +37,8 @@ struct CoachScreen: View {
                 }
                 if data.mayRemember { notes(data.memories) }
                 if !data.decisions.isEmpty {
-                    Heading(title: t[.decisions]).padding(.top, 14).listRowSeparator(.hidden)
-                    ForEach(data.decisions.prefix(20), id: \.id) { decision in
+                    Heading(title: t[.decisions])
+                    Rows(Array(data.decisions.prefix(20)), id: \.id) { decision in
                         Line(
                             label: t.change(change: decision.change), value: t[decision.status == .approved ? .decisionApproved : .decisionDeclined],
                             note: decision.decidedAtMs.map { t.relative(day: app.core.dayOf(epochMs: $0.int64Value)) }
@@ -47,7 +47,7 @@ struct CoachScreen: View {
                 }
             }
         }
-        .toolbar { Button(t[.coachPermissions], systemImage: "slider.horizontal.3") { router.open(.permissions) } }
+        .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(t[.coachPermissions], systemImage: "slider.horizontal.3") { router.open(.permissions) } } }
         .reads($data) { core in
             Shown(
                 on: core.profiles.consents().granted.contains { $0 != .memory && $0 != .proactive }, insights: core.coach.insights(),
@@ -80,17 +80,15 @@ struct CoachScreen: View {
             Heading(title: t[.coachNotes])
             IconButton(symbol: "plus", label: "\(t[.add]): \(t[.coachNotes])") { write(nil) }
         }
-        .padding(.top, 14)
-        .listRowSeparator(.hidden)
-        Quiet(t[.coachNotesBody]).padding(.bottom, 8).listRowSeparator(.hidden)
-        ForEach(memories, id: \.id) { memory in
-            HStack(spacing: 0) {
-                Button { write(memory) } label: { Entry(title: memory.text, note: t.relative(day: app.core.dayOf(epochMs: memory.createdAtMs))) }.buttonStyle(.plain)
-                IconButton(symbol: "trash", label: "\(t[.delete_]): \(memory.text)", tint: Palette.quiet) { app.core.coach.forget(id: memory.id) }
+        Quiet(t[.coachNotesBody]).padding(.vertical, 8)
+        Rows(memories, id: \.id) { memory in
+            HStack(spacing: 12) {
+                Button { write(memory) } label: { Entry(title: memory.text, note: t.relative(day: app.core.dayOf(epochMs: memory.createdAtMs)), leads: false) }.pressable()
+                IconButton(symbol: "trash", label: "\(t[.delete_]): \(memory.text)") { app.core.coach.forget(id: memory.id) }
             }
         }
         if !memories.isEmpty {
-            Button(t[.forgetEverything], role: .destructive) { clearing = true }.buttonStyle(.borderless).foregroundStyle(Palette.danger).padding(.vertical, 12).listRowSeparator(.hidden)
+            Button(t[.forgetEverything], role: .destructive) { clearing = true }.flush().padding(.vertical, 8)
         }
     }
 }
@@ -105,24 +103,22 @@ private struct InsightBlock: View {
     var body: some View {
         let t = app.t
         VStack(alignment: .leading, spacing: 8) {
-            Text(t.title(insight: insight)).font(.headline).accessibilityAddTraits(.isHeader)
+            Headline(t.title(insight: insight), .subhead)
             Text(t.body(insight: insight)).fixedSize(horizontal: false, vertical: true)
             if let change = insight.proposal {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(t[.proposalTitle]).font(.subheadline)
-                    Text(t.change(change: change)).font(.headline)
+                Slab(hue: .night) {
+                    Quiet(t[.proposalTitle])
+                    Text(t.change(change: change)).look(.title)
                     Flow {
                         Button(t[.approve], action: onApprove).filled()
-                        Button(t[.decline], action: onDecline).buttonStyle(.bordered)
+                        Button(t[.decline], action: onDecline).soft()
                     }
+                    .padding(.top, 6)
                 }
-                .foregroundStyle(Palette.onHero)
-                .padding(16)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Palette.hero, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .padding(.vertical, 8)
             }
             if why { ForEach(insight.facts, id: \.self) { Line(label: t.label(fact: $0), value: t.value(fact: $0)) } }
-            if !insight.facts.isEmpty { Button(t[why ? .close : .whyThis]) { why.toggle() }.buttonStyle(.borderless).frame(minHeight: 44) }
+            if !insight.facts.isEmpty { Button(t[why ? .close : .whyThis]) { withAnimation(.settle) { why.toggle() } }.flush() }
         }
         .padding(.vertical, 14)
     }

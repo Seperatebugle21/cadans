@@ -310,3 +310,19 @@ struct CountStepper: View {
         onChange(new)
     }
 }
+
+/// A round button with three dots that opens a menu.
+struct MoreMenu<Items: View>: View {
+    @Environment(\.ground) private var ground
+    let label: String
+    var symbol = "ellipsis"
+    @ViewBuilder let items: Items
+
+    var body: some View {
+        Menu { items } label: {
+            Image(systemName: symbol).font(.system(size: 18, weight: .bold)).foregroundStyle(ground.ink)
+                .frame(width: 48, height: 48).background(ground.panel, in: Circle()).contentShape(Circle())
+        }
+        .accessibilityLabel(label)
+    }
+}

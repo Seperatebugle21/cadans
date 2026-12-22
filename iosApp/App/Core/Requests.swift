@@ -21,11 +21,12 @@ final class Requests {
 
 struct Problem: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.ground) private var ground
     let requests: Requests
 
     var body: some View {
         if let problem = requests.problem {
-            Text(problem == .offline ? app.t[.socialOffline] : app.t.name(value: problem)).foregroundStyle(Palette.danger)
+            Text(problem == .offline ? app.t[.socialOffline] : app.t.name(value: problem)).look(.label).foregroundStyle(ground.error)
         }
     }
 }

@@ -17,7 +17,6 @@ struct CadansApp: App {
                     Opening()
                 }
             }
-            .tint(Palette.accent)
             .task { await start() }
         }
         .onChange(of: phase) { _, now in
@@ -40,9 +39,9 @@ struct CadansApp: App {
 }
 
 /// Looks the same as the launch screen, so opening the data does not flash.
-private struct Opening: View {
+struct Opening: View {
     var body: some View {
-        Palette.paper.ignoresSafeArea().overlay { Image("LaunchLogo").accessibilityHidden(true) }
+        Color("Paper").ignoresSafeArea().overlay { Image("LaunchLogo").accessibilityHidden(true) }
     }
 }
 
@@ -60,26 +59,12 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
 
 struct RootView: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        if app.hasProfile && !app.introducing { MainTabs() } else { OnboardingFlow() }
-    }
-}
-
-struct MainTabs: View {
-    @Environment(AppModel.self) private var app
-
-    var body: some View {
-        @Bindable var app = app
-        let t = app.t
-        TabView(selection: $app.tab) {
-            Stack { TodayScreen() }.tabItem { Label(t[.tabToday], systemImage: "calendar") }.tag(AppModel.Tab.today)
-            Stack { TrainingScreen() }.tabItem { Label(t[.tabTraining], systemImage: "dumbbell") }.tag(AppModel.Tab.training)
-            Stack { FoodDayScreen() }.tabItem { Label(t[.tabFood], systemImage: "fork.knife") }.tag(AppModel.Tab.food)
-            Stack { HealthScreen() }.tabItem { Label(t[.tabHealth], systemImage: "heart") }.tag(AppModel.Tab.health)
-        }
-        .fullScreenCover(isPresented: $app.workoutOpen) { WorkoutScreen() }
-        .onOpenURL { app.open($0) }
+        Group { if app.hasProfile && !app.introducing { MainTabs() } else { OnboardingFlow() } }
+            .painted(.home)
+            .environment(\.evening, scheme == .dark)
     }
 }
 

@@ -41,6 +41,7 @@ struct Page<Lead: View, Main: View, Side: View>: View {
         .environment(\.arrival, root ?? own)
         .background(ground.field.ignoresSafeArea())
         .smallTitle(title, away)
+        .bar(ground)
     }
 
     private func column(headline: Bool, _ top: CGFloat, @ViewBuilder _ content: () -> some View) -> some View {
@@ -100,6 +101,70 @@ extension View {
     }
 }
 
+/// A list to search in. The field to type in stays at the top.
+struct SearchPage<Content: View>: View {
+    @Environment(\.ground) private var ground
+    @Environment(\.barRoom) private var barRoom
+    let title: String
+    let prompt: String
+    @Binding var text: String
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) { content }
+                .frame(maxWidth: pageWidth, alignment: .leading)
+                .padding(.horizontal, pageEdge)
+                .padding(.bottom, barRoom)
+                .frame(maxWidth: .infinity)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            SearchBox(prompt: prompt, text: $text)
+                .frame(maxWidth: pageWidth).padding(.horizontal, pageEdge).padding(.top, 4).padding(.bottom, 10)
+                .frame(maxWidth: .infinity)
+                .background(ground.field)
+        }
+        .background(ground.field.ignoresSafeArea())
+        .smallTitle(title, true)
+        .bar(ground)
+    }
+}
+
+struct SearchBox: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.ground) private var ground
+    let prompt: String
+    @Binding var text: String
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "magnifyingglass").font(.system(size: 18, weight: .bold)).accessibilityHidden(true)
+            Words(prompt, text: $text).autocorrectionDisabled().submitLabel(.search).accessibilityIdentifier("search")
+            if !text.isEmpty {
+                Button { text = "" } label: { Image(systemName: "xmark.circle.fill").font(.system(size: 20)).frame(width: 44, height: 44).contentShape(Rectangle()) }
+                    .buttonStyle(.plain).accessibilityLabel(app.t[.clear]).padding(.trailing, -12)
+            }
+        }
+        .framed()
+    }
+}
+
+/// A card in the colour of another part of the app.
+struct Slab<Content: View>: View {
+    @Environment(\.evening) private var evening
+    let hue: Hue
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) { content }
+            .padding(24)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(hue.ground(evening: evening).field, in: RoundedRectangle(cornerRadius: 38, style: .continuous))
+            .painted(hue)
+    }
+}
+
 /// Fields to fill in: the form of the system in the colours of the place.
 struct Fields<Head: View, Content: View>: View {
     @Environment(\.ground) private var ground
@@ -118,6 +183,21 @@ struct Fields<Head: View, Content: View>: View {
             .labeledContentStyle(PlainPair())
             .foregroundStyle(ground.ink)
             .font(Look.body.font)
+            .buttonStyle(RowStyle())
+    }
+}
+
+/// A row of a form that does something.
+private struct RowStyle: ButtonStyle {
+    @Environment(\.ground) private var ground
+    @Environment(\.isEnabled) private var on
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.look(.label)
+            .foregroundStyle(!on ? ground.quiet : configuration.role == .destructive ? ground.error : ground.ink)
+            .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
+            .contentShape(Rectangle())
+            .opacity(configuration.isPressed ? 0.5 : 1)
     }
 }
 
@@ -165,6 +245,7 @@ struct Board<Content: View>: View {
         }
         .background(ground.field.ignoresSafeArea())
         .smallTitle(title, away)
+        .bar(ground)
     }
 }
 
@@ -209,6 +290,25 @@ struct SheetFrame<Content: View>: View {
                 }
                 .bar(ground.onSheet)
         }
+        .sheetLook(ground)
+    }
+}
+
+/// A small sheet from below, with content that explains itself.
+struct Drawer<Content: View>: View {
+    @Environment(\.ground) private var ground
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) { content }
+                .padding(.horizontal, pageEdge).padding(.top, 28).padding(.bottom, 24)
+                .frame(maxWidth: pageWidth, alignment: .leading)
+                .frame(maxWidth: .infinity)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
         .sheetLook(ground)
     }
 }

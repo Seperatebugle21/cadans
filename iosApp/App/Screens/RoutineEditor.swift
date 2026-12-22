@@ -4,24 +4,22 @@ import SwiftUI
 struct RoutineEditor: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.ground) private var ground
     let id: String?
     @State private var routine: Routine?
     @State private var adding = false
 
     var body: some View {
         let t = app.t
-        Form {
+        Board(title: t[id == nil ? .theNewRoutine : .edit]) {
             if let routine {
-                TextField(t[.routineName], text: Binding { routine.name } set: { self.routine = routine.with(name: $0) })
+                Words(t[.routineName], text: Binding { routine.name } set: { self.routine = routine.with(name: $0) })
                 ForEach(Array(routine.exercises.enumerated()), id: \.element.id) { index, exercise in
                     Section { PlannedExercise(exercise: exercise) { change(index, $0) } } header: { header(routine, index) }
                 }
                 Button(t[.addExercise], systemImage: "plus") { adding = true }
             }
         }
-        .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(t[id == nil ? .theNewRoutine : .edit])
-        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button(t[.save]) {
@@ -55,19 +53,18 @@ struct RoutineEditor: View {
         let linked = Supersets.shared.linked(list: list, index: Int32(index))
         return HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text(exercise.name).font(.headline).foregroundStyle(Palette.ink)
+                Text(exercise.name).look(.name).foregroundStyle(ground.ink)
                 if exercise.group != nil { Quiet(t[.superset]) }
             }
             Spacer()
-            Menu {
+            MoreMenu(label: "\(t[.more]): \(exercise.name)") {
                 if index > 0 { Button(t[.moveUp], systemImage: "arrow.up") { set(Supersets.shared.move(list: list, index: Int32(index), by: -1)) } }
                 if !last {
                     Button(t[.moveDown], systemImage: "arrow.down") { set(Supersets.shared.move(list: list, index: Int32(index), by: 1)) }
                     Button(t[linked ? .leaveSuperset : .supersetWithNext], systemImage: "link") { set(Supersets.shared.link(list: list, index: Int32(index), on: !linked)) }
                 }
                 Button(t[.removeExercise], systemImage: "trash", role: .destructive) { set(Supersets.shared.tidy(list: list.filter { $0.id != exercise.id })) }
-            } label: { Image(systemName: "ellipsis").frame(width: 44, height: 44).contentShape(Rectangle()) }
-                .accessibilityLabel("\(t[.more]): \(exercise.name)")
+            }
         }
         .textCase(nil)
     }

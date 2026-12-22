@@ -3,56 +3,82 @@ import SwiftUI
 
 private struct HealthData {
     let recovery: RecoveryEstimate?
+    let scores: [Double]
     let night: SleepNight?
+    let pulse: CadansCore.Measurement?
     let latest: [CadansCore.Measurement]
 }
 
 struct HealthScreen: View {
     @Environment(AppModel.self) private var app
-    @Environment(Router.self) private var router
+    @Environment(\.ground) private var ground
     @State private var data: HealthData?
     @State private var adding = false
 
     var body: some View {
         let t = app.t
-        Page(title: t[.tabHealth], large: true) {
+        Page(title: t[.tabHealth]) {
             if let data {
                 NavigationLink(value: Route.recovery) {
-                    Block(title: t[.recoveryTitle], symbol: "waveform.path.ecg", tint: Palette.recover) {
-                        if let estimate = data.recovery { RecoveryHead(estimate: estimate) } else { Quiet(t[.recoveryNone]) }
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(t[.recoveryTitle]).look(.title)
+                        if let estimate = data.recovery {
+                            RecoveryHead(estimate: estimate)
+                            if data.scores.count > 2 { Spark(values: data.scores).frame(height: 110).padding(.vertical, 16) }
+                        } else { Quiet(t[.recoveryNone]).padding(.vertical, 8) }
                     }
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
                 }
-                NavigationLink(value: Route.sleep) {
-                    Block(title: t[.sleepTitle], symbol: "moon.zzz.fill", tint: Palette.recover) {
-                        if let night = data.night { Text(t.duration(minutes: night.asleepMinutes)).font(.figureMedium) } else { Quiet(t[.sleepEmpty]) }
-                    }
+                .pressable()
+                Flow(spacing: 28) {
+                    fact(data.night.map { t.duration(minutes: $0.asleepMinutes) } ?? "–", t[.sleepTitle], .sleep)
+                    if let pulse = data.pulse { fact(t.metric(metric: pulse.metric, value: pulse.value), t.name(value: pulse.metric), .metric(pulse.metric)) }
                 }
-                NavigationLink(value: Route.checkIn(app.core.today)) { Entry(title: t.name(value: HomeCard.checkin), symbol: "face.smiling", tint: Palette.recover) }
-                NavigationLink(value: Route.activities) { Entry(title: t[.activities], symbol: "figure.run", tint: Palette.move) }
-                NavigationLink(value: Route.milestones) { Entry(title: t.name(value: HomeCard.milestones), symbol: "flag.fill", tint: Palette.move) }
-                NavigationLink(value: Route.links) { Entry(title: t[.linksTitle], symbol: "link") }
-                NavigationLink(value: Route.report) { Entry(title: t[.reportTitle], symbol: "calendar") }
+                .padding(.vertical, 8)
+                Leads(.checkIn(app.core.today), t[.howAreYou])
+                Leads(.activities, t[.activities])
+                Leads(.milestones, t.name(value: HomeCard.milestones))
+                Leads(.links, t[.linksTitle])
+                Leads(.report, t[.reportTitle])
             }
         } side: {
             if let data {
-                HStack {
-                    Heading(title: t[.measurements], symbol: "scalemass.fill", tint: Palette.move)
-                    IconButton(symbol: "plus", label: t[.addMeasurement]) { adding = true }
+                HStack(alignment: .bottom) {
+                    Heading(title: t[.measurements])
+                    IconButton(symbol: "plus", label: t[.addMeasurement], strong: true) { adding = true }
                 }
-                .padding(.top, 14)
-                .listRowSeparator(.hidden)
                 if data.latest.isEmpty { EmptyNote(text: t[.nothingLoggedYet], action: t[.addMeasurement]) { adding = true } }
-                ForEach(data.latest, id: \.id) { item in
+                Rows(data.latest, id: \.id) { item in
                     NavigationLink(value: Route.metric(item.metric)) {
                         Line(label: t.name(value: item.metric), value: t.metric(metric: item.metric, value: item.value), note: t.relative(day: item.day))
                     }
+                    .pressable()
                 }
             }
         }
         .reads($data) { core in
-            HealthData(recovery: core.health.recovery(day: core.today), night: core.health.night(day: core.today), latest: Metric.entries.compactMap { core.health.latest(metric: $0) })
+            let latest = Metric.entries.compactMap { core.health.latest(metric: $0) }
+            return HealthData(
+                recovery: core.health.recovery(day: core.today),
+                scores: (0..<14).compactMap { core.health.recovery(day: core.today.shifted($0 - 13)).map { Double($0.score) } },
+                night: core.health.night(day: core.today), pulse: latest.first { $0.metric == .restingheartrate }, latest: latest
+            )
         }
         .sheet(isPresented: $adding) { MeasurementSheet(metric: nil) }
+    }
+
+    private func fact(_ value: String, _ name: String, _ route: Route) -> some View {
+        NavigationLink(value: route) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(value).look(.medium).monospacedDigit()
+                Quiet(name)
+            }
+            .frame(minHeight: 56).contentShape(Rectangle())
+            .accessibilityElement(children: .combine)
+        }
+        .pressable()
     }
 }
 
@@ -62,13 +88,12 @@ private struct RecoveryHead: View {
 
     var body: some View {
         let t = app.t
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text("\(estimate.score)").font(.figureLarge)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Rolling("\(estimate.score)", .score)
                 Quiet(t.outOfHundred(value: estimate.confidence))
             }
-            Meter(value: Double(estimate.score), goal: 100, color: Palette.recover, label: "")
-            Text(t.name(value: estimate.band)).font(.headline)
+            Text(t.name(value: estimate.band)).look(.subhead)
         }
         .accessibilityElement(children: .combine)
     }
@@ -84,14 +109,14 @@ struct RecoveryScreen: View {
         Page(title: t[.recoveryTitle]) {
             if let data {
                 if let estimate = data.estimate {
-                    RecoveryHead(estimate: estimate).padding(.vertical, 8).listRowSeparator(.hidden)
+                    RecoveryHead(estimate: estimate)
                     Block(title: t[.recoveryHow]) { Quiet(t[.recoveryHowBody]) }
-                    ForEach(estimate.parts, id: \.factor) { part in self.part(part) }
+                    Rows(estimate.parts, id: \.factor) { part in self.part(part) }
                 } else {
                     EmptyNote(text: t[.recoveryNone], action: t.name(value: HomeCard.checkin)) { router.open(.checkIn(app.core.today)) }
                 }
                 if data.load.contains(where: { $0.today > 0 }) { load(data.load) }
-                Quiet(t[.notMedical]).padding(.vertical, 16).listRowSeparator(.hidden)
+                Quiet(t[.notMedical]).padding(.vertical, 16)
             }
         }
         .reads($data) { ($0.health.recovery(day: $0.today), $0.health.load(until: $0.today, days: 42)) }
@@ -102,11 +127,11 @@ struct RecoveryScreen: View {
         let share = t.with(key: .countsFor, first: t.percent(value: part.share * 100))
         return VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text(t.name(value: part.factor)).font(.headline)
+                Text(t.name(value: part.factor)).look(.name)
                 Spacer()
-                Text(t.value(part: part)).monospacedDigit()
+                Text(t.value(part: part)).look(.name).monospacedDigit()
             }
-            Meter(value: Double(part.score), goal: 100, color: Palette.recover, label: "")
+            Meter(value: Double(part.score), goal: 100, label: "")
             Quiet([t.usual(part: part), share, t[part.factor.measured ? .measured : .estimate]].compactMap { $0 }.joined(separator: " · "))
         }
         .padding(.vertical, 12)
@@ -119,7 +144,7 @@ struct RecoveryScreen: View {
             Quiet(t[.loadBody])
             SeriesChart(
                 title: t[.loadTitle], points: load.enumerated().map { Point(x: Double($0.offset), label: t.date(day: $0.element.day), value: $0.element.fatigue) },
-                color: Palette.train, format: { t.number(value: $0, decimals: 0) }, fromZero: true,
+                format: { t.number(value: $0, decimals: 0) }, fromZero: true,
                 reference: load.last.flatMap { $0.fitness > 0 ? Reference(value: $0.fitness, label: t[.loadUsual]) : nil }
             )
             .padding(.top, 10)
@@ -147,8 +172,8 @@ struct SleepScreen: View {
                 if data.nights.isEmpty { EmptyNote(text: t[.sleepEmpty], action: t[.addNight]) { adding = true } } else {
                     chart(data)
                     if let night = data.nights.last(where: { $0.deepMinutes != nil || $0.remMinutes != nil }) { stages(night) }
-                    Heading(title: t[.history]).padding(.top, 14).listRowSeparator(.hidden)
-                    ForEach(data.nights.reversed(), id: \.id) { night in
+                    Heading(title: t[.history])
+                    Rows(data.nights.reversed(), id: \.id) { night in
                         Line(
                             label: t.relative(day: night.day), value: t.duration(minutes: night.asleepMinutes),
                             note: "\(t.time(epochMs: night.startMs)) – \(t.time(epochMs: night.endMs)) · \(t.name(value: night.source))"
@@ -157,7 +182,7 @@ struct SleepScreen: View {
                 }
             }
         }
-        .toolbar { Button(t[.addNight], systemImage: "plus") { adding = true } }
+        .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(t[.addNight], systemImage: "plus") { adding = true } } }
         .reads($data) { core in
             Shown(nights: core.health.nights(from: core.today.shifted(-13), to: core.today), average: core.health.sleepSummary(days: 7)?.averageMinutes, goal: core.health.sleepGoalMinutes())
         }
@@ -172,13 +197,12 @@ struct SleepScreen: View {
         return VStack(alignment: .leading, spacing: 8) {
             SeriesChart(
                 title: t[.sleepTitle], points: days.enumerated().map { Point(x: Double($0.offset), label: t.date(day: $0.element), value: hours[$0.element.iso]) },
-                color: Palette.recover, format: { t.duration(minutes: Int32(($0 * 60).rounded())) }, bars: true,
+                format: { t.duration(minutes: Int32(($0 * 60).rounded())) }, bars: true,
                 reference: Reference(value: Double(data.goal) / 60, label: t.with(key: .goalValue, first: t.duration(minutes: data.goal)))
             )
             if let average = data.average { Line(label: t[.sleepAverage], value: t.duration(minutes: average)) }
         }
         .padding(.vertical, 8)
-        .listRowSeparator(.hidden)
     }
 
     private func stages(_ night: SleepNight) -> some View {
@@ -205,7 +229,7 @@ private struct NightSheet: View {
     var body: some View {
         let t = app.t
         SheetFrame(title: t[.addNight], action: t[.save], enabled: (30...18 * 60).contains(minutes), onAction: save) {
-            Form {
+            Fields {
                 DatePicker(t[.dateLabel], selection: $day, in: ...app.core.today.date, displayedComponents: .date)
                 DatePicker(t[.fellAsleep], selection: $asleep, displayedComponents: .hourAndMinute)
                 DatePicker(t[.wokeUp], selection: $awake, displayedComponents: .hourAndMinute)
@@ -245,7 +269,7 @@ private struct MeasurementSheet: View {
     var body: some View {
         let t = app.t
         SheetFrame(title: t[.addMeasurement], action: t[.save], enabled: value != nil, onAction: save) {
-            Form {
+            Fields {
                 if metric == nil {
                     Picker(t[.measurements], selection: $kind) { ForEach(Metric.entries, id: \.self) { Text(t.name(value: $0)).tag($0) } }
                 }
@@ -289,25 +313,24 @@ struct MetricScreen: View {
     var body: some View {
         let t = app.t
         Page(title: t.name(value: metric)) {
-            Picker(t.name(value: metric), selection: $span) { ForEach(Span.allCases, id: \.self) { Text(t[$0.label]).tag($0) } }
-                .pickerStyle(.segmented).labelsHidden().padding(.vertical, 10).listRowSeparator(.hidden)
+            Segments(items: Span.allCases, selected: span, name: { t[$0.label] }) { span = $0 }
             if let data {
                 if data.days.isEmpty { EmptyNote(text: t[.nothingLoggedYet], action: t[.addMeasurement]) { adding = true } } else {
-                    chart(data.days).padding(.vertical, 8).listRowSeparator(.hidden)
-                    Heading(title: t[.history]).padding(.top, 14).listRowSeparator(.hidden)
-                    ForEach(data.entries, id: \.id) { item in
+                    chart(data.days).padding(.vertical, 12)
+                    Heading(title: t[.history])
+                    Rows(data.entries, id: \.id) { item in
                         let amount = t.metric(metric: metric, value: item.value)
-                        HStack(spacing: 0) {
+                        HStack(spacing: 12) {
                             Line(label: amount, value: t.relative(day: item.day), note: t.name(value: item.source))
                             if item.source == .manual {
-                                IconButton(symbol: "trash", label: "\(t[.delete_]): \(amount)", tint: Palette.quiet) { app.core.health.delete(measurementId: item.id) }
+                                IconButton(symbol: "trash", label: "\(t[.delete_]): \(amount)") { app.core.health.delete(measurementId: item.id) }
                             }
                         }
                     }
                 }
             }
         }
-        .toolbar { Button(t[.addMeasurement], systemImage: "plus") { adding = true } }
+        .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(t[.addMeasurement], systemImage: "plus") { adding = true } } }
         .reads($data, key: span) { core in
             let from = core.today.shifted(1 - span.rawValue)
             return (core.health.daily(metric: metric, from: from, to: core.today), Array(core.health.entries(metric: metric, from: from, to: core.today).reversed().prefix(30)))
@@ -318,10 +341,9 @@ struct MetricScreen: View {
     private func chart(_ days: [DayValue]) -> some View {
         let t = app.t
         let total = [Metric.steps, .activeminutes, .activeenergy].contains(metric)
-        let heart = [Metric.restingheartrate, .heartratevariability].contains(metric)
         return SeriesChart(
             title: t.name(value: metric), points: days.map { Point(x: Double($0.day.toEpochDays()), label: t.date(day: $0.day), value: $0.value) },
-            color: heart ? Palette.recover : Palette.move, format: { t.metric(metric: metric, value: $0) }, fromZero: total
+            format: { t.metric(metric: metric, value: $0) }, fromZero: total
         )
     }
 }
@@ -342,17 +364,17 @@ struct LinksScreen: View {
         let t = app.t
         Page(title: t[.linksTitle]) {
             if let links {
-                if links.isEmpty { Quiet(t[.linksEmpty]).padding(.vertical, 12).listRowSeparator(.hidden) }
-                ForEach(links) { found in
+                if links.isEmpty { Quiet(t[.linksEmpty]).padding(.vertical, 12) }
+                Rows(links, id: \.id) { found in
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(t[found.title]).font(.headline)
+                        Text(t[found.title]).look(.name)
                         Text(t[found.link.positive ? .linkUp : .linkDown])
                         Quiet(t.with(key: .linkStrength, first: t.name(value: found.link.strength), second: found.link.days))
                     }
                     .padding(.vertical, 12)
                     .accessibilityElement(children: .combine)
                 }
-                if !links.isEmpty { Quiet(t[.linksNote]).padding(.vertical, 12).listRowSeparator(.hidden) }
+                if !links.isEmpty { Quiet(t[.linksNote]).padding(.vertical, 12) }
             }
         }
         .reads($links) { core in
@@ -379,30 +401,20 @@ struct CheckInScreen: View {
 
     var body: some View {
         let t = app.t
-        ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                ForEach(questions.indices, id: \.self) { index in
-                    let question = questions[index]
-                    FiveSteps(title: t[question.title], low: t[question.low], high: t[question.high], value: $answers[index])
-                }
-                TextField("\(t[.noteLabel]) (\(t[.optional]))", text: $note, axis: .vertical).textFieldStyle(.roundedBorder)
-                Button {
-                    let boxed = answers.map { $0?.boxed }
-                    app.core.health.saveCheckIn(day: day, energy: boxed[0], mood: boxed[1], freshness: boxed[2], calm: boxed[3], note: note.trimmed)
-                    UINotificationFeedbackGenerator().notificationOccurred(.success)
-                    dismiss()
-                } label: { Text(t[.save]).frame(maxWidth: .infinity) }
-                    .filled().controlSize(.large)
-                    .disabled(answers.allSatisfy { $0 == nil })
+        Page(title: t[.howAreYou]) {
+            ForEach(questions.indices, id: \.self) { index in
+                let question = questions[index]
+                FiveSteps(title: t[question.title], low: t[question.low], high: t[question.high], value: $answers[index])
             }
-            .padding(.horizontal, 16).padding(.vertical, 12)
-            .frame(maxWidth: pageWidth)
-            .frame(maxWidth: .infinity)
+            Words("\(t[.noteLabel]) (\(t[.optional]))", text: $note, axis: .vertical).framed().padding(.vertical, 12)
+            Go(t[.save], symbol: "checkmark") {
+                let boxed = answers.map { $0?.boxed }
+                app.core.health.saveCheckIn(day: day, energy: boxed[0], mood: boxed[1], freshness: boxed[2], calm: boxed[3], note: note.trimmed)
+                Feel.done()
+                dismiss()
+            }
+            .disabled(answers.allSatisfy { $0 == nil })
         }
-        .scrollDismissesKeyboard(.interactively)
-        .background(Palette.paper.ignoresSafeArea())
-        .navigationTitle(t[.howAreYou])
-        .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             guard !loaded else { return }
             loaded = true
@@ -416,6 +428,8 @@ struct CheckInScreen: View {
 /// Five steps that grow like the strokes of the logo. Tapping the chosen one clears the answer.
 private struct FiveSteps: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.ground) private var ground
+    @Environment(\.accessibilityReduceMotion) private var still
     let title: String
     let low: String
     let high: String
@@ -423,27 +437,30 @@ private struct FiveSteps: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.headline).accessibilityAddTraits(.isHeader)
+            Text(title).look(.title).accessibilityAddTraits(.isHeader)
             HStack(alignment: .bottom, spacing: 8) {
                 ForEach(1..<6) { step in
                     let on = step <= (value ?? 0)
                     Button {
                         value = value == step ? nil : step
-                        UISelectionFeedbackGenerator().selectionChanged()
+                        Feel.tick()
                     } label: {
-                        RoundedRectangle(cornerRadius: 8).fill(on ? Palette.recover : Palette.rule)
-                            .frame(height: 20 + CGFloat(step) * 8).frame(height: 60, alignment: .bottom).contentShape(Rectangle())
+                        RoundedRectangle(cornerRadius: 24, style: .continuous).fill(on ? ground.action : ground.panel)
+                            .frame(height: (28 + CGFloat(step) * 12) * (value == step ? 1.14 : 1))
+                            .frame(maxWidth: .infinity).frame(height: 104, alignment: .bottom).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(app.t.with(key: .answerOf, first: title, second: step))
                     .accessibilityAddTraits(value == step ? .isSelected : [])
                 }
             }
+            .animation(still ? nil : .bounce, value: value)
             HStack {
                 Quiet(low)
                 Spacer()
                 Quiet(high)
             }
         }
+        .padding(.vertical, 14)
     }
 }

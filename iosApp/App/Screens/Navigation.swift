@@ -8,6 +8,62 @@ enum Route: Hashable {
     case report, recipes, shopping, recipe(String?), targets, nutrients(Day)
     case recovery, sleep, metric(Metric), activities, links, checkIn(Day), coach, milestones
     case friends, addFriend, socialSettings, challenge(String), newChallenge, feedback
+
+    var hue: Hue {
+        switch self {
+        case .settings, .profile, .permissions, .reminders, .healthData, .account, .backup, .trash, .about, .arrange, .coach, .feedback: .home
+        case .plan, .routine, .workout, .exercises, .exercise: .training
+        case .recipes, .shopping, .recipe, .targets, .nutrients: .food
+        case .recovery, .metric, .links, .report: .health
+        case .muscles, .checkIn: .blush
+        case .sleep, .milestones: .sky
+        case .activities, .friends, .addFriend, .socialSettings, .challenge, .newChallenge: .friends
+        }
+    }
+}
+
+extension Place {
+    var hue: Hue {
+        switch self {
+        case .training: .training
+        case .food: .food
+        case .health: .health
+        case .friends: .friends
+        case .sky: .sky
+        case .blush: .blush
+        case .night: .night
+        default: .home
+        }
+    }
+}
+
+extension AppModel.Tab {
+    var hue: Hue {
+        switch self {
+        case .today: .home
+        case .training: .training
+        case .food: .food
+        case .health: .health
+        }
+    }
+
+    fileprivate var symbol: String {
+        switch self {
+        case .today: "calendar"
+        case .training: "dumbbell.fill"
+        case .food: "fork.knife"
+        case .health: "heart.fill"
+        }
+    }
+
+    fileprivate func name(_ t: Texts) -> String {
+        switch self {
+        case .today: t[.tabToday]
+        case .training: t[.tabTraining]
+        case .food: t[.tabFood]
+        case .health: t[.tabHealth]
+        }
+    }
 }
 
 /// The path of one tab, so that a screen can also open the next one from code.
@@ -20,14 +76,172 @@ final class Router {
     func back() { if !path.isEmpty { path.removeLast() } }
 }
 
+/// The four parts of the app: where each of them is, and the colour that carries somebody from one to another.
+@MainActor
+@Observable
+final class FourParts {
+    let curtain = Curtain()
+    @ObservationIgnored private let routers = Dictionary(uniqueKeysWithValues: AppModel.Tab.allCases.map { ($0, Router()) })
+    @ObservationIgnored private let arrivals = Dictionary(uniqueKeysWithValues: AppModel.Tab.allCases.map { ($0, Arrival()) })
+
+    func router(_ tab: AppModel.Tab) -> Router { routers[tab]! }
+    func arrival(_ tab: AppModel.Tab) -> Arrival { arrivals[tab]! }
+
+    /// Opens a part from the place that was touched. Choosing the part that is open already leads back to its first screen.
+    func show(_ tab: AppModel.Tab, from: CGRect, corner: CGFloat? = nil, evening: Bool, _ app: AppModel) {
+        guard tab != app.tab else { return router(tab).path = [] }
+        curtain.draw(from: from, corner: corner, tab.hue.ground(evening: evening).field) {
+            self.arrival(tab).again()
+            app.tab = tab
+        }
+    }
+}
+
+struct MainTabs: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.evening) private var evening
+    @Environment(\.accessibilityReduceMotion) private var still
+    @State private var parts = FourParts()
+
+    var body: some View {
+        @Bindable var app = app
+        GeometryReader { room in
+            let wide = room.size.width >= 720
+            let shown = wide || parts.router(app.tab).path.isEmpty
+            ZStack {
+                TabView(selection: $app.tab) {
+                    ForEach(AppModel.Tab.allCases, id: \.self) { tab in
+                        Stack(router: parts.router(tab), arrival: parts.arrival(tab), hue: tab.hue, barRoom: wide ? 40 : 104) { first(tab) }.tag(tab)
+                    }
+                }
+                .padding(.leading, wide ? 96 : 0)
+                CurtainView(curtain: parts.curtain)
+                PartsBar(parts: parts, upright: wide)
+                    .offset(y: shown ? 0 : 180)
+                    .animation(still ? nil : .settle, value: shown)
+                    .accessibilityHidden(!shown)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: wide ? .leading : .bottom)
+                    .ignoresSafeArea(.keyboard)
+            }
+        }
+        .background(app.tab.hue.ground(evening: evening).field.ignoresSafeArea())
+        .environment(parts)
+        .fullScreenCover(isPresented: $app.workoutOpen) { WorkoutScreen() }
+        .onOpenURL { app.open($0) }
+    }
+
+    @ViewBuilder
+    private func first(_ tab: AppModel.Tab) -> some View {
+        switch tab {
+        case .today: TodayScreen()
+        case .training: TrainingScreen()
+        case .food: FoodDayScreen()
+        case .health: HealthScreen()
+        }
+    }
+}
+
+/// A dark bar that floats over every colour. A bright pill slides to the part that is open.
+private struct PartsBar: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.evening) private var evening
+    @Environment(\.accessibilityReduceMotion) private var still
+    /// Ahead of the app itself: the pill moves at once, the screen follows when the colour has covered it.
+    @State private var chosen: AppModel.Tab?
+    @State private var spots = AppModel.Tab.allCases.map { _ in Spot() }
+    let parts: FourParts
+    /// On a wide window it stands at the side.
+    let upright: Bool
+
+    var body: some View {
+        let t = app.t
+        let now = chosen ?? app.tab
+        let ground = now.hue.ground(evening: evening)
+        let tabs = AppModel.Tab.allCases
+        Shares(active: tabs.firstIndex(of: now) ?? 0, upright: upright) {
+            Capsule().fill(now == .today ? .white : ground.dark ? ground.pop : ground.field).accessibilityHidden(true)
+            ForEach(Array(tabs.enumerated()), id: \.element) { index, tab in
+                let on = tab == now
+                let name = tab.name(t)
+                Button {
+                    Feel.tick()
+                    withAnimation(slide) { chosen = tab }
+                    let middle = CGPoint(x: spots[index].frame.midX, y: spots[index].frame.midY)
+                    parts.show(tab, from: CGRect(x: middle.x - 12, y: middle.y - 12, width: 24, height: 24), evening: evening, app)
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: tab.symbol).font(.system(size: 20, weight: .bold)).frame(width: 28)
+                        if on && !upright { Text(name).look(.label).lineLimit(1).minimumScaleFactor(0.6).transition(.opacity) }
+                    }
+                    .padding(.horizontal, 8)
+                    .foregroundStyle(on ? Ground.night : .white)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .remembers(spots[index])
+                .accessibilityLabel(name)
+                .accessibilityIdentifier("tab-\(tab.rawValue)")
+                .accessibilityAddTraits(on ? .isSelected : [])
+                .accessibilityShowsLargeContentViewer { Label(name, systemImage: tab.symbol) }
+            }
+        }
+        .padding(6)
+        .frame(width: upright ? 68 : nil, height: upright ? 272 : 68)
+        .frame(maxWidth: upright ? 68 : 460)
+        .background(evening ? Color(hex: 0x3A2A24) : Ground.night, in: RoundedRectangle(cornerRadius: 34, style: .continuous))
+        .dynamicTypeSize(...DynamicTypeSize.large)
+        .padding(.horizontal, 14)
+        .padding(.bottom, upright ? 0 : 6)
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isTabBar)
+        .onChange(of: app.tab) { withAnimation(slide) { chosen = nil } }
+    }
+
+    private var slide: Animation? { still ? nil : .spring(response: 0.33, dampingFraction: 0.68) }
+}
+
+/// Places the parts of the bar. The open one gets more room, and the first view, the pill, lies under it.
+private struct Shares: Layout {
+    let active: Int
+    let upright: Bool
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize { proposal.replacingUnspecifiedDimensions() }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let weights = subviews.dropFirst().indices.map { index -> CGFloat in !upright && index - 1 == active ? 2.1 : 1 }
+        let whole = weights.reduce(0, +)
+        var start: CGFloat = 0
+        for (index, weight) in weights.enumerated() {
+            let (from, long) = (start / whole, weight / whole)
+            let frame = upright
+                ? CGRect(x: bounds.minX, y: bounds.minY + bounds.height * from, width: bounds.width, height: bounds.height * long)
+                : CGRect(x: bounds.minX + bounds.width * from, y: bounds.minY, width: bounds.width * long, height: bounds.height)
+            subviews[index + 1].place(at: frame.origin, proposal: ProposedViewSize(frame.size))
+            if index == active { subviews[0].place(at: frame.origin, proposal: ProposedViewSize(frame.size)) }
+            start += weight
+        }
+    }
+}
+
 struct Stack<Root: View>: View {
-    @State private var router = Router()
+    @Environment(\.evening) private var evening
+    @Bindable var router: Router
+    let arrival: Arrival
+    let hue: Hue
+    let barRoom: CGFloat
     @ViewBuilder let root: Root
 
     var body: some View {
         NavigationStack(path: $router.path) {
-            root.navigationDestination(for: Route.self) { Destination(route: $0) }
+            root
+                .environment(\.rootArrival, arrival)
+                .environment(\.barRoom, barRoom)
+                .toolbar(.hidden, for: .tabBar)
+                .painted(hue)
+                .navigationDestination(for: Route.self) { Destination(route: $0) }
         }
+        .tint((router.path.last?.hue ?? hue).ground(evening: evening).ink)
         .environment(router)
     }
 }
@@ -36,6 +250,15 @@ struct Destination: View {
     let route: Route
 
     var body: some View {
+        screen
+            .environment(\.rootArrival, nil)
+            .environment(\.barRoom, 40)
+            .toolbar(.hidden, for: .tabBar)
+            .painted(route.hue)
+    }
+
+    @ViewBuilder
+    private var screen: some View {
         switch route {
         case .settings: SettingsScreen()
         case .profile: ProfileScreen()

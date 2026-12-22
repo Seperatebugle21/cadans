@@ -32,15 +32,15 @@ struct ActivitiesScreen: View {
         Page(title: t[.activities]) {
             if let list {
                 if list.isEmpty { EmptyNote(text: t[.activitiesEmpty], action: t[.addActivity]) { adding = true } }
-                ForEach(list, id: \.id) { activity in
-                    HStack(spacing: 0) {
-                        Entry(title: t.name(value: activity.type), note: facts(activity), symbol: activity.type.symbol, tint: Palette.move)
-                        IconButton(symbol: "trash", label: "\(t[.delete_]): \(t.name(value: activity.type))", tint: Palette.quiet) { deleting = activity }
+                Rows(list, id: \.id) { activity in
+                    HStack(spacing: 12) {
+                        Entry(title: t.name(value: activity.type), note: facts(activity), symbol: activity.type.symbol, leads: false)
+                        IconButton(symbol: "trash", label: "\(t[.delete_]): \(t.name(value: activity.type))") { deleting = activity }
                     }
                 }
             }
         }
-        .toolbar { Button(t[.addActivity], systemImage: "plus") { adding = true } }
+        .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(t[.addActivity], systemImage: "plus") { adding = true } } }
         .reads($list) { $0.health.activities(from: $0.today.shifted(-365), to: $0.today) }
         .sheet(isPresented: $adding) { ActivitySheet() }
         .confirm("\(t[.delete_]): \(name)", t[.discardWorkoutBody], action: t[.delete_], shown: Binding { deleting != nil } set: { if !$0 { deleting = nil } }) {
@@ -77,13 +77,12 @@ private struct ActivitySheet: View {
     var body: some View {
         let t = app.t
         SheetFrame(title: t[.addActivity], action: t[.save], enabled: length != nil && farOk, onAction: save) {
-            Form {
+            Fields {
                 Section { Choices(items: types, isOn: { $0 == type }, name: { t.name(value: $0) }) { type = $0 } }
                 numbers
-                Section(t[.howHard]) { EffortSlider(value: $effort) }
-                TextField(optional(.noteLabel), text: $note, axis: .vertical)
+                Part(t[.howHard]) { EffortBars(value: $effort) }
+                Words(optional(.noteLabel), text: $note, axis: .vertical)
             }
-            .scrollDismissesKeyboard(.interactively)
         }
         .onAppear {
             guard types.isEmpty else { return }

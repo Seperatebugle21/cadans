@@ -4,6 +4,7 @@ import SwiftUI
 /// Reads a barcode with the camera, or takes the number when there is no camera or no permission.
 struct ScannerSheet: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.ground) private var ground
     let onCode: (String) -> Void
     @State private var allowed: Bool?
     @State private var typed = ""
@@ -15,8 +16,8 @@ struct ScannerSheet: View {
                 switch allowed {
                 case true?:
                     CameraReader(onCode: found)
-                        .clipShape(RoundedRectangle(cornerRadius: 16))
-                        .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(.white.opacity(0.9), lineWidth: 2).frame(width: 260, height: 130) }
+                        .clipShape(RoundedRectangle(cornerRadius: 38, style: .continuous))
+                        .overlay { RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(.white, lineWidth: 4).frame(width: 260, height: 140) }
                         .accessibilityLabel(t[.scanHint])
                     Quiet(t[.scanHint])
                 case false?:
@@ -27,15 +28,17 @@ struct ScannerSheet: View {
                 default: Spacer()
                 }
                 HStack(spacing: 12) {
-                    TextField(t[.typeBarcode], text: $typed).keyboardType(.numberPad).textFieldStyle(.roundedBorder).accessibilityIdentifier("barcode")
+                    Words(t[.typeBarcode], text: $typed).keyboardType(.numberPad).accessibilityIdentifier("barcode").framed()
                     Button(t[.search]) { found(typed.trimmed) }.filled().disabled(typed.trimmed.count < 8)
                 }
             }
             .padding(16)
-            .navigationTitle(t[.scanBarcode])
-            .navigationBarTitleDisplayMode(.inline)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .smallTitle(t[.scanBarcode], true)
             .toolbar { CloseButton() }
+            .bar(ground.onSheet)
         }
+        .sheetLook(ground)
         .task {
             guard AVCaptureDevice.default(for: .video) != nil else { return }
             allowed = await AVCaptureDevice.requestAccess(for: .video)
@@ -43,7 +46,7 @@ struct ScannerSheet: View {
     }
 
     private func found(_ code: String) {
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Feel.done()
         onCode(code)
     }
 }

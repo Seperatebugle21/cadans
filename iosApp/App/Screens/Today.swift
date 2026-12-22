@@ -16,8 +16,9 @@ private struct TodayData {
     let night: SleepNight?
     let sleepGoal: Int32
     let checkIn: CheckIn?
-    let steps: Double?
+    let steps: [DayValue]
     let activity: CadansCore.Activity?
+    let weights: [DayValue]
     let weight: CadansCore.Measurement?
     let weightChange: Double?
     let muscles: [MuscleVolume]
@@ -44,8 +45,9 @@ private struct TodayData {
         night = core.health.night(day: day)
         sleepGoal = core.health.sleepGoalMinutes()
         checkIn = core.health.checkIn(day: day)
-        steps = core.health.daily(metric: .steps, from: day, to: day).first?.value
+        steps = core.health.daily(metric: .steps, from: day.shifted(-6), to: day)
         activity = core.health.activities(from: day.shifted(-6), to: day).first
+        weights = core.health.daily(metric: .weight, from: day.shifted(-90), to: day)
         weight = core.health.latest(metric: .weight)
         weightChange = core.health.weightChangePerWeek()?.doubleValue
         muscles = core.training.muscleVolume(until: day)
@@ -56,275 +58,345 @@ private struct TodayData {
     }
 }
 
+/// A deck of cards that fills the screen. Each has the colour of the part of the app that it grows into.
 struct TodayScreen: View {
     @Environment(AppModel.self) private var app
     @Environment(Router.self) private var router
-    @Environment(\.dynamicTypeSize) private var size
+    @Environment(\.evening) private var evening
+    @Environment(\.ground) private var ground
+    @Environment(\.rootArrival) private var arrival
     @State private var data: TodayData?
+    /// The card under the clock.
+    @State private var top: HomeCard?
+    @State private var scrolled = false
 
     var body: some View {
         let t = app.t
-        let today = app.core.today
+        let under = (top ?? data?.cards.first)?.place.hue.ground(evening: evening) ?? ground
         GeometryReader { room in
-            ScrollView {
-                if let data, let first = data.cards.first {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Card(card: first, data: data, hero: true)
-                            .padding(.horizontal, 20).padding(.top, 6).padding(.bottom, 16)
-                            .foregroundStyle(Palette.onHero)
-                            .background(Palette.hero, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-                        rest(Array(data.cards.dropFirst()), data, columns: room.size.width >= 720 ? 2 : 1)
-                    }
-                    .padding(.horizontal, 16).padding(.bottom, 32)
-                    .frame(maxWidth: 1120)
-                    .frame(maxWidth: .infinity)
+            let inset = room.safeAreaInsets.top
+            HStack(spacing: 0) {
+                if let data {
+                    if room.size.width >= 720 {
+                        // On a wide window the first card stands at the side of the others.
+                        deck(Array(data.cards.prefix(1)), data, inset, leads: true)
+                        deck(Array(data.cards.dropFirst()), data, inset, leads: false)
+                    } else { deck(data.cards, data, inset, leads: true) }
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .ignoresSafeArea(edges: .top)
+        }
+        .environment(\.arrival, arrival)
+        .background(ground.field.ignoresSafeArea())
+        .navigationTitle(t[.tabToday])
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .principal) { Text(verbatim: "").accessibilityHidden(true) }
+            if !scrolled {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Button(t[.customizeHome], systemImage: "slider.horizontal.3") { router.open(.arrange) }
+                    Button(t[.settings], systemImage: "gearshape.fill") { router.open(.settings) }
                 }
             }
         }
-        .background(Palette.paper.ignoresSafeArea())
-        .navigationTitle(t.with(key: .dateWithWeekday, first: (size.isAccessibilitySize ? t.weekdayShort(day: today) : t.weekday(day: today)).capitalizedFirst, second: t.date(day: today)))
-        .toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                Button(t[.customizeHome], systemImage: "slider.horizontal.3") { router.open(.arrange) }
-                Button(t[.settings], systemImage: "gearshape") { router.open(.settings) }
-            }
-        }
+        .tint(under.ink)
+        .toolbarBackground(.clear, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbarColorScheme(under.dark ? .dark : .light, for: .navigationBar)
         .reads($data, key: app.social?.hash ?? 0) { TodayData($0) }
     }
 
-    /// Two columns take turns, so the order from left to right stays the order of importance.
-    @ViewBuilder
-    private func rest(_ cards: [HomeCard], _ data: TodayData, columns: Int) -> some View {
-        HStack(alignment: .top, spacing: 32) {
-            ForEach(0..<columns, id: \.self) { column in
-                let mine = cards.enumerated().filter { $0.offset % columns == column }.map(\.element)
-                VStack(alignment: .leading, spacing: 0) {
-                    ForEach(mine, id: \.self) { card in
-                        if card != mine.first { Divider().overlay(Palette.rule) }
-                        Card(card: card, data: data, hero: false).padding(.top, 8).padding(.bottom, 14)
+    private func deck(_ cards: [HomeCard], _ data: TodayData, _ inset: CGFloat, leads: Bool) -> some View {
+        GeometryReader { room in
+            ScrollView {
+                VStack(spacing: 0) {
+                    if cards.isEmpty { Text(date(data.day)).look(.name).padding(.top, inset + 8).padding(.horizontal, 24).frame(maxWidth: .infinity, alignment: .leading) }
+                    ForEach(Array(cards.enumerated()), id: \.element) { index, card in
+                        DeckCard(card: card, data: data, date: leads && index == 0 ? date(data.day) : nil, inset: index == 0 ? inset : 0, lead: leads && index == 0, twin: index > 0 && cards[index - 1].place == card.place, last: index == cards.count - 1)
+                            .onGeometryChange(for: Bool.self) { proxy in
+                                let frame = proxy.frame(in: .global)
+                                return frame.minY <= 30 && frame.maxY > 30
+                            } action: { if $0 && leads { top = card } }
+                            .onGeometryChange(for: Bool.self) { $0.frame(in: .global).minY < -20 } action: { if leads && index == 0 { scrolled = $0 } }
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(minHeight: room.size.height, alignment: .top)
             }
+            .plainEdge()
         }
     }
+
+    private func date(_ day: Day) -> String { app.t.with(key: .dateWithWeekday, first: app.t.weekday(day: day).capitalizedFirst, second: app.t.date(day: day)) }
+}
+
+extension View {
+    /// Without the blur that iOS lays over the top of a list. The cards have a colour of their own there.
+    @ViewBuilder
+    func plainEdge() -> some View { if #available(iOS 26.0, *) { scrollEdgeEffectHidden(true, for: .top) } else { self } }
 }
 
 extension String {
     var capitalizedFirst: String { prefix(1).uppercased() + dropFirst() }
 }
 
-private struct Card: View {
+/// One card: as wide as the screen, with round corners that lie over the card before it.
+private struct DeckCard: View {
     @Environment(AppModel.self) private var app
     @Environment(Router.self) private var router
+    @Environment(FourParts.self) private var parts
+    @Environment(\.evening) private var evening
+    @Environment(\.barRoom) private var barRoom
+    @Environment(\.accessibilityReduceMotion) private var still
+    @State private var spot = Spot()
     let card: HomeCard
     let data: TodayData
-    let hero: Bool
+    let date: String?
+    let inset: CGFloat
+    let lead: Bool
+    /// Two neighbours of the same colour still have to look like two cards.
+    let twin: Bool
+    let last: Bool
 
-    private var look: (symbol: String, tint: Color) {
-        switch card {
-        case .training: ("dumbbell.fill", Palette.train)
-        case .nutrition: ("fork.knife", Palette.fuel)
-        case .recovery: ("waveform.path.ecg", Palette.recover)
-        case .sleep: ("moon.zzz.fill", Palette.recover)
-        case .checkin: ("face.smiling", Palette.recover)
-        case .activity: ("figure.walk", Palette.move)
-        case .water: ("drop.fill", Palette.recover)
-        case .weight: ("scalemass.fill", Palette.move)
-        case .muscles: ("figure.strengthtraining.traditional", Palette.train)
-        case .friends: ("person.2.fill", Palette.move)
-        case .milestones: ("flag.fill", Palette.move)
-        default: ("lightbulb.fill", Palette.accent)
+    var body: some View {
+        let ground = card.place.hue.ground(evening: evening)
+        let field = twin ? ground.panel : ground.field
+        let first = inset > 0
+        let shape = UnevenRoundedRectangle(topLeadingRadius: first ? 0 : 38, topTrailingRadius: first ? 0 : 38, style: .continuous)
+        VStack(alignment: .leading, spacing: 0) {
+            if let date {
+                Text(date).look(.name).lineLimit(1).minimumScaleFactor(0.6).frame(height: 44).padding(.trailing, 110).padding(.bottom, 14)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            CardContents(card: card, data: data, lead: lead, open: card == .water ? nil : open, openWorkout: openWorkout)
         }
+        .frame(maxWidth: pageWidth, alignment: .leading)
+        .padding(.horizontal, 24)
+        .padding(.top, date != nil ? max(inset - 44, 0) : first ? inset + 8 : 26)
+        .padding(.bottom, last ? barRoom + 56 : 30)
+        .frame(maxWidth: .infinity, minHeight: last ? 240 : 0, alignment: .topLeading)
+        .background {
+            shape.fill(field)
+            if card == .water { Rising(share: Double(data.water) / Double(max(data.target.waterMl, 1)), color: ground.sheet).clipShape(shape) }
+        }
+        .background(alignment: .bottom) {
+            // It goes on underneath the next one.
+            (card == .water && data.water > 0 ? ground.sheet : field).frame(height: last ? 2000 : 61).offset(y: last ? 1999 : 60).accessibilityHidden(true)
+        }
+        .background(alignment: .top) { if first { field.frame(height: 1000).offset(y: -999).accessibilityHidden(true) } }
+        .painted(card.place.hue)
+        .contentShape(Rectangle())
+        .onTapGesture { if card != .water { open() } }
+        .visualEffect { [still] content, proxy in
+            // The card that leaves stays a little behind, so that the next one slides over it.
+            content.offset(y: still ? 0 : max(0, -proxy.frame(in: .global).minY) * 0.38)
+        }
+        .arrive(far: 420, fades: false)
+        .remembers(spot)
     }
 
     private func open() {
         switch card {
-        case .training: app.tab = .training
-        case .nutrition: app.tab = .food
-        case .recovery: router.open(.recovery)
-        case .sleep: router.open(.sleep)
-        case .checkin: router.open(.checkIn(data.day))
-        case .activity: router.open(.activities)
-        case .weight: router.open(.metric(.weight))
-        case .muscles: router.open(.muscles)
-        case .friends: router.open(.friends)
-        case .milestones: router.open(.milestones)
-        default: router.open(.coach)
+        case .training: parts.show(.training, from: spot.frame, corner: 38, evening: evening, app)
+        case .nutrition: parts.show(.food, from: spot.frame, corner: 38, evening: evening, app)
+        case .recovery: grow(into: .recovery)
+        case .sleep: grow(into: .sleep)
+        case .checkin: grow(into: .checkIn(data.day))
+        case .activity: grow(into: .activities)
+        case .weight: grow(into: .metric(.weight))
+        case .muscles: grow(into: .muscles)
+        case .friends: grow(into: .friends)
+        case .milestones: grow(into: .milestones)
+        default: grow(into: .coach)
         }
     }
+
+    private func grow(into route: Route) {
+        parts.curtain.draw(from: spot.frame, corner: 38, route.hue.ground(evening: evening).field) { router.open(route) }
+    }
+
+    private func openWorkout() {
+        parts.curtain.draw(from: spot.frame, corner: 38, Hue.training.ground(evening: evening).field) { app.workoutOpen = true }
+    }
+}
+
+/// The name of the card, its one message in large type, and a picture next to it.
+private struct Told<Picture: View, Message: View>: View {
+    @Environment(\.dynamicTypeSize) private var size
+    let name: String
+    let open: (() -> Void)?
+    @ViewBuilder let message: Message
+    @ViewBuilder let picture: Picture
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            if card == .water { heading(leads: false) } else {
-                Button(action: open) { heading(leads: true) }.buttonStyle(.plain)
+        HStack(spacing: 16) {
+            VStack(alignment: .leading, spacing: 4) {
+                CardName(name: name, open: open)
+                message
             }
-            content
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if Picture.self != EmptyView.self && !size.isAccessibilitySize { picture.frame(width: 116).accessibilityHidden(true) }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
+}
 
-    private func heading(leads: Bool) -> some View {
-        HStack(spacing: 10) {
-            Image(systemName: look.symbol).foregroundStyle(hero ? Palette.onHero : look.tint).accessibilityHidden(true)
-            Text(app.t.name(value: card)).foregroundStyle(hero ? Palette.onHero : Palette.ink)
-            Spacer(minLength: 0)
-            if leads { Image(systemName: "chevron.forward").font(.footnote.bold()).foregroundStyle(hero ? Palette.onHero.opacity(0.7) : Palette.quiet).accessibilityHidden(true) }
-        }
-        .font(.headline)
-        .frame(minHeight: 44)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
+/// The whole card can be touched. A screen reader finds this button.
+private struct CardName: View {
+    let name: String
+    let open: (() -> Void)?
+
+    var body: some View {
+        if let open {
+            Button(action: open) { Text(name).look(.name).multilineTextAlignment(.leading) }.buttonStyle(.plain).accessibilityAddTraits(.isHeader)
+        } else { Text(name).look(.name).accessibilityAddTraits(.isHeader) }
     }
+}
 
-    private func quiet(_ text: String) -> some View {
-        Text(text).font(.subheadline).foregroundStyle(hero ? Palette.onHero : Palette.quiet).fixedSize(horizontal: false, vertical: true)
-    }
+private struct CardContents: View {
+    @Environment(AppModel.self) private var app
+    @Environment(Router.self) private var router
+    @Environment(\.ground) private var ground
+    @State private var adding = false
+    let card: HomeCard
+    let data: TodayData
+    let lead: Bool
+    let open: (() -> Void)?
+    let openWorkout: () -> Void
 
-    private func big(_ value: String, _ note: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(value).font(.figureMedium)
-            quiet(note)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    @ViewBuilder
-    private var content: some View {
+    var body: some View {
         let t = app.t
+        let name = t.name(value: card)
         switch card {
         case .training: training
-        case .nutrition: nutrition
+        case .nutrition: nutrition(name)
         case .recovery:
             if let estimate = data.recovery {
-                Text(t.name(value: estimate.band)).font(.title2.weight(.semibold))
-                quiet("\(estimate.score) \(t.outOfHundred(value: estimate.confidence))")
-            } else { quiet(t[.recoveryNone]) }
+                Told(name: name, open: open) {
+                    Rolling("\(estimate.score)")
+                    Text(t.name(value: estimate.band)).look(.name)
+                } picture: {
+                    Ring(share: Double(estimate.score) / 100, line: 18) { Image(systemName: "waveform.path.ecg").font(.system(size: 30, weight: .bold)) }
+                }
+            } else { Told(name: name, open: open) { Quiet(t[.recoveryNone]) } picture: { EmptyView() } }
         case .sleep:
             if let night = data.night {
-                big(t.duration(minutes: night.asleepMinutes), t.with(key: .goalValue, first: t.duration(minutes: data.sleepGoal)))
-            } else { quiet(t[.sleepEmpty]) }
+                Told(name: name, open: open) {
+                    Headline(t.duration(minutes: night.asleepMinutes), .headline)
+                    Quiet(t.with(key: .goalValue, first: t.duration(minutes: data.sleepGoal)))
+                } picture: { Moon(share: Double(night.asleepMinutes) / Double(max(data.sleepGoal, 1))) }
+            } else { Told(name: name, open: open) { Quiet(t[.sleepEmpty]) } picture: { EmptyView() } }
         case .checkin:
-            if data.checkIn != nil { quiet(t[.checkInDone]) } else {
-                Text(t[.howAreYou])
-                Button(t.name(value: HomeCard.checkin)) { router.open(.checkIn(data.day)) }.buttonStyle(.bordered).padding(.top, 4)
-            }
-        case .activity:
-            if let steps = data.steps { big(t.number(value: steps, decimals: 0), t.within(noun: t.name(value: Metric.steps))) }
-            if let activity = data.activity {
-                Line(label: t.name(value: activity.type), value: t.duration(minutes: activity.minutes), note: t.relative(day: activity.day))
-            }
-            if data.steps == nil && data.activity == nil { quiet(t[.activitiesEmpty]) }
-        case .water: WaterBlock(day: data.day, water: data.water, goal: Int(data.target.waterMl))
-        case .weight:
-            if let weight = data.weight {
-                big(t.kg(value: weight.value), t.relative(day: weight.day))
-                if let change = data.weightChange { quiet(t.with(key: .perWeek, first: "\(change > 0 ? "+" : "")\(t.number(value: change, decimals: 1)) kg")) }
-            } else { quiet(t[.nothingLoggedYet]) }
+            Told(name: name, open: open) { Headline(t[data.checkIn == nil ? .howAreYou : .checkInDone], .subhead) } picture: { Face(mood: Int(data.checkIn?.mood ?? 3)) }
+        case .activity: activity(name)
+        case .water: Told(name: name, open: nil) { WaterBlock(day: data.day, water: data.water, goal: Int(data.target.waterMl)) } picture: { EmptyView() }
+        case .weight: weight(name)
         case .muscles:
-            if data.muscles.allSatisfy({ $0.sets == 0 }) { quiet(t[.nothingLoggedYet]) } else {
-                ForEach(data.muscles.filter { $0.verdict == .low }.sorted { $0.sets < $1.sets }.prefix(3), id: \.muscle) { volume in
-                    Line(label: t.name(value: volume.muscle), value: t.with(key: .setCount, first: t.number(value: volume.sets, decimals: 1)), note: t.name(value: volume.verdict))
+            Told(name: name, open: open) {
+                if data.muscles.allSatisfy({ $0.sets == 0 }) { Quiet(t[.nothingLoggedYet]) } else {
+                    ForEach(data.muscles.filter { $0.verdict == .low }.sorted { $0.sets < $1.sets }.prefix(3), id: \.muscle) { volume in
+                        Line(label: t.name(value: volume.muscle), value: t.with(key: .setCount, first: t.number(value: volume.sets, decimals: 1)), note: t.name(value: volume.verdict))
+                    }
                 }
-            }
-        case .friends: friends
-        case .milestones: ForEach(data.milestones, id: \.milestone.id) { MilestoneBlock(progress: $0, color: hero ? Palette.onHero : Palette.move, quiet: hero ? Palette.onHero : Palette.quiet) }
+            } picture: { EmptyView() }
+        case .friends: friends(name)
+        case .milestones:
+            Told(name: name, open: open) { ForEach(data.milestones, id: \.milestone.id) { MilestoneBlock(progress: $0) } } picture: { EmptyView() }
         default:
-            if let insight = data.insight {
-                Text(t.title(insight: insight)).font(.headline)
-                quiet(t.body(insight: insight))
-            } else { quiet(t[data.coachOff ? .coachOffBody : .coachQuietTitle]) }
+            Told(name: name, open: open) {
+                Headline(data.insight.map { t.title(insight: $0) } ?? t[.coachQuietTitle], .subhead)
+                Quiet(data.insight.map { t.body(insight: $0) } ?? t[data.coachOff ? .coachOffBody : .coachQuietBody]).padding(.top, 2)
+            } picture: { EmptyView() }
         }
-    }
-
-    @ViewBuilder
-    private var friends: some View {
-        let t = app.t
-        if let asking = data.social?.asking, !asking.isEmpty { Line(label: t[.friendAsks], value: "\(asking.count)") }
-        if let invitation = data.social?.invitations.first { quiet(t.with(key: .challengeInvite, first: invitation.by ?? t[.somebodyElse])) }
-        if let board = data.challenge {
-            Text(t.title(challenge: board.challenge)).font(.headline)
-            if board.challenge.target == nil { quiet(t.period(board: board)) } else {
-                quiet(board.progressText(t))
-                Meter(value: board.progress?.doubleValue ?? 0, goal: 1, color: hero ? Palette.onHero : Palette.move, label: board.progressText(t))
-            }
-        }
-        if let moment = data.social?.moments.first(where: { $0.person != data.social?.me?.id }) {
-            Line(label: moment.name, value: "", note: t.text(moment: moment))
-        } else if data.challenge == nil { quiet(t[.momentsNone]) }
     }
 
     @ViewBuilder
     private var training: some View {
         let t = app.t
         let names = data.active?.exercises.map(\.name) ?? data.next?.exercises.map(\.name) ?? []
-        VStack(alignment: .leading, spacing: 14) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(data.active?.name ?? data.next?.name ?? t[.noRoutinesTitle]).font(.title2.weight(.semibold))
-                quiet(names.isEmpty ? t[.noRoutinesBody] : names.prefix(4).joined(separator: ", "))
+        CardName(name: data.planned > 0 ? t.with(key: .workoutsThisWeek, first: data.done, second: data.planned) : t.name(value: HomeCard.training), open: open)
+        Headline(data.active?.name ?? data.next?.name ?? t[.noRoutinesTitle], lead ? .lead : .headline).padding(.vertical, 6)
+        Quiet(names.isEmpty ? t[.noRoutinesBody] : names.prefix(4).joined(separator: ", "))
+        WeekRhythm(days: data.rhythm, today: data.day, height: lead ? 132 : 76).padding(.vertical, 24)
+        if data.active != nil { Go(t[.resumeWorkout], action: openWorkout) } else if let next = data.next {
+            Go(t[.startWorkout]) {
+                _ = app.core.training.start(routine: next, name: next.name)
+                openWorkout()
             }
-            if data.active != nil {
-                Button(t[.resumeWorkout]) { app.workoutOpen = true }.buttonStyle(.borderedProminent).tint(Palette.live).foregroundStyle(Palette.onLive)
-            } else if let next = data.next {
-                Button(t[.startWorkout]) {
-                    _ = app.core.training.start(routine: next, name: next.name)
-                    app.workoutOpen = true
-                }
-                .filled()
-            } else {
-                Button(t[.makePlan]) { router.open(.plan) }.filled()
-            }
-            WeekRhythm(days: data.rhythm, today: data.day, onHero: hero)
-            if data.planned > 0 { quiet(t.with(key: .workoutsThisWeek, first: data.done, second: data.planned)) }
-        }
-        .controlSize(.large)
+        } else { Go(t[.makePlan]) { router.open(.plan) } }
     }
 
-    @State private var adding = false
+    @ViewBuilder
+    private func nutrition(_ name: String) -> some View {
+        let t = app.t
+        let left = t.energyLeft(data.food, data.target)
+        Told(name: name, open: open) {
+            Rolling(left.number)
+            Quiet(left.words)
+        } picture: { FoodPlate(share: data.target.energyKcal.map { data.food.amount(.energy) / max($0.doubleValue, 1) } ?? 0) }
+        Button(t[.addFood]) { adding = true }.filled().padding(.top, 18)
+            .sheet(isPresented: $adding) { AddFood(day: data.day, meal: app.core.nutrition.mealNow()) }
+    }
 
     @ViewBuilder
-    private var nutrition: some View {
+    private func activity(_ name: String) -> some View {
         let t = app.t
-        VStack(alignment: .leading, spacing: 12) {
-            EnergyLine(food: data.food, target: data.target)
-            if let goal = data.target.proteinG?.doubleValue {
-                let protein = data.food.amount(.protein)
-                let text = "\(t.number(value: protein, decimals: 0)) / \(t.number(value: goal, decimals: 0)) g"
-                HStack {
-                    Text(t.name(value: Nutrient.protein))
-                    Spacer()
-                    Text(text).monospacedDigit()
-                }
-                Meter(value: protein, goal: goal, color: Palette.fuel, label: "\(t.name(value: Nutrient.protein)) \(text)")
-            }
-            Button(t[.addFood]) { adding = true }.buttonStyle(.bordered)
+        let steps = data.steps.last { $0.day == data.day }?.value
+        Told(name: name, open: open) {
+            if let steps {
+                Rolling(t.number(value: steps, decimals: 0), .medium)
+                Quiet(t.within(noun: t.name(value: Metric.steps)))
+            } else if data.activity == nil { Quiet(t[.activitiesEmpty]) }
+        } picture: { Bars(values: data.steps.map(\.value)) }
+        if let activity = data.activity { Line(label: t.name(value: activity.type), value: t.duration(minutes: activity.minutes), note: t.relative(day: activity.day)) }
+    }
+
+    @ViewBuilder
+    private func weight(_ name: String) -> some View {
+        let t = app.t
+        Told(name: name, open: open) {
+            if let weight = data.weight {
+                let change = data.weightChange.map { t.with(key: .perWeek, first: "\($0 > 0 ? "+" : "")\(t.number(value: $0, decimals: 1)) kg") }
+                Rolling(t.kg(value: weight.value))
+                Quiet([t.relative(day: weight.day), change].compactMap { $0 }.joined(separator: " · "))
+            } else { Quiet(t[.nothingLoggedYet]) }
+        } picture: { EmptyView() }
+        if data.weights.count > 2 { Spark(values: data.weights.map(\.value), color: ground.pop).frame(height: 84).padding(.top, 16) }
+    }
+
+    @ViewBuilder
+    private func friends(_ name: String) -> some View {
+        let t = app.t
+        let best = data.challenge?.standings.first { !$0.me }
+        Told(name: name, open: open) {
+            if let board = data.challenge {
+                Headline(t.title(challenge: board.challenge), .subhead)
+                Quiet(board.challenge.target == nil ? t.period(board: board) : board.progressText(t))
+            } else if let moment = data.social?.moments.first(where: { $0.person != data.social?.me?.id }) {
+                Headline(moment.name, .subhead)
+                Quiet(t.text(moment: moment))
+            } else { Quiet(t[.momentsNone]) }
+        } picture: { Together(mine: share(data.challenge?.mine), theirs: share(best)) }
+        if let asking = data.social?.asking, !asking.isEmpty { Line(label: t[.friendAsks], value: "\(asking.count)") }
+        if let invitation = data.social?.invitations.first { Quiet(t.with(key: .challengeInvite, first: invitation.by ?? t[.somebodyElse])).padding(.top, 8) }
+    }
+
+    /// How far somebody is: towards the goal of this period, or next to who has the most.
+    private func share(_ standing: Standing?) -> Double {
+        guard let board = data.challenge, let standing else { return 0.5 }
+        guard let target = board.challenge.target?.doubleValue else {
+            return Double(standing.total) / Double(max(board.standings.map(\.total).max() ?? 1, 1))
         }
-        .sheet(isPresented: $adding) { AddFood(day: data.day, meal: app.core.nutrition.mealNow()) }
+        let period = Int(truncating: board.period ?? -1)
+        return standing.periods.indices.contains(period) ? Double(standing.periods[period].total) / max(target, 1) : 0
     }
 }
 
-/// Energy so far, with what is left when there is a target.
-struct EnergyLine: View {
-    @Environment(AppModel.self) private var app
-    let food: DayNutrition
-    let target: NutritionTarget
-
-    var body: some View {
-        let t = app.t
+extension Texts {
+    /// The number that matters now, and what it says: what is left, what was too much, or without a goal what was eaten.
+    func energyLeft(_ food: DayNutrition, _ target: NutritionTarget) -> (number: String, words: String) {
         let energy = food.amount(.energy)
-        let goal = target.energyKcal?.doubleValue
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(t.number(value: energy, decimals: 0)).font(.figureLarge)
-                Quiet(goal.map { "\(t.with(key: .ofTarget, first: t.number(value: $0, decimals: 0))) kcal" } ?? "kcal")
-            }
-            .accessibilityElement(children: .combine)
-            if let goal {
-                Meter(value: energy, goal: goal, color: Palette.fuel, label: "\(t.number(value: energy, decimals: 0)) \(t.with(key: .ofTarget, first: t.kcal(value: goal)))")
-                Quiet(energy <= goal ? t.with(key: .remaining, first: t.kcal(value: goal - energy)) : t.with(key: .overBy, first: t.kcal(value: energy - goal)))
-            }
-        }
+        guard let goal = target.energyKcal?.doubleValue else { return (number(value: energy, decimals: 0), self[.kcalEaten]) }
+        return energy <= goal ? (number(value: goal - energy, decimals: 0), self[.kcalLeft]) : (number(value: energy - goal, decimals: 0), self[.kcalOver])
     }
 }
 
@@ -336,63 +408,98 @@ struct WaterBlock: View {
 
     var body: some View {
         let t = app.t
-        let text = "\(t.number(value: Double(water) / 1000, decimals: 2)) / \(t.number(value: Double(goal) / 1000, decimals: 2)) l"
-        VStack(alignment: .leading, spacing: 10) {
-            Text(text).font(.figureSmall)
-            Meter(value: Double(water), goal: Double(goal), color: Palette.recover, label: text)
+        let drunk = t.number(value: Double(water) / 1000, decimals: 2)
+        let words = "\(t.with(key: .ofTarget, first: t.number(value: Double(goal) / 1000, decimals: 2))) l"
+        VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 6) {
+                Rolling(drunk)
+                Text(words).look(.name)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(drunk) \(words)")
             Flow {
                 ForEach([250, 500], id: \.self) { amount in
                     Button(t.with(key: .addWater, first: amount)) {
                         app.core.nutrition.addWater(millilitres: Int32(amount), day: day)
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Feel.tap()
                     }
-                    .buttonStyle(.bordered)
+                    .filled()
                 }
-                if water > 0 { Button(t[.undo]) { app.core.nutrition.undoWater(day: day) }.buttonStyle(.borderless).padding(8) }
+                if water > 0 { Button(t[.undo]) { app.core.nutrition.undoWater(day: day) }.soft() }
             }
+            .padding(.top, 14)
         }
     }
 }
 
-/// Buttons as well as dragging, so it works the same with a screen reader.
+/// Buttons instead of dragging, so it works the same with a screen reader.
 struct ArrangeScreen: View {
     @Environment(AppModel.self) private var app
     @State private var layout: HomeLayout?
 
     var body: some View {
         let t = app.t
-        List {
-            Section {
-                if let layout {
-                    ForEach(layout.order, id: \.self) { card in
-                        let index = layout.order.firstIndex(of: card) ?? 0
-                        Toggle(t.name(value: card), isOn: Binding { !layout.hidden.contains(card) } set: { shown in
-                            var hidden = layout.hidden
-                            if shown { hidden.remove(card) } else { hidden.insert(card) }
-                            app.core.profiles.saveHomeLayout(order: layout.order, hidden: hidden)
-                        })
-                        .accessibilityAction(named: t[.moveUp]) { move(layout, from: index, to: index - 1) }
-                        .accessibilityAction(named: t[.moveDown]) { move(layout, from: index, to: index + 1) }
-                    }
-                    .onMove { from, to in
-                        var order = layout.order
-                        order.move(fromOffsets: from, toOffset: to)
-                        app.core.profiles.saveHomeLayout(order: order, hidden: layout.hidden)
-                    }
+        Page(title: t[.customizeHome]) {
+            Quiet(t[.customizeHomeBody]).padding(.bottom, 12)
+            if let layout {
+                VStack(spacing: 8) {
+                    ForEach(Array(layout.order.enumerated()), id: \.element) { index, card in row(layout, card, index) }
                 }
-            } header: { Text(t[.customizeHomeBody]).textCase(nil) }
-            Button(t[.letAppDecide]) { app.core.profiles.resetHomeLayout() }
+                .animation(.settle, value: layout.order)
+            }
+            Button(t[.letAppDecide]) { app.core.profiles.resetHomeLayout() }.flush().padding(.top, 12)
         }
-        .environment(\.editMode, .constant(.active))
-        .navigationTitle(t[.customizeHome])
-        .navigationBarTitleDisplayMode(.inline)
         .reads($layout) { $0.homeArrangement() }
     }
 
-    private func move(_ layout: HomeLayout, from: Int, to: Int) {
-        guard layout.order.indices.contains(to) else { return }
-        var order = layout.order
-        order.swapAt(from, to)
-        app.core.profiles.saveHomeLayout(order: order, hidden: layout.hidden)
+    private func row(_ layout: HomeLayout, _ card: HomeCard, _ index: Int) -> some View {
+        ArrangeRow(
+            card: card, shown: !layout.hidden.contains(card), first: index == 0, last: index == layout.order.count - 1,
+            onMove: { by in
+                var order = layout.order
+                order.insert(order.remove(at: index), at: index + by)
+                app.core.profiles.saveHomeLayout(order: order, hidden: layout.hidden)
+            },
+            onShow: { shown in
+                var hidden = layout.hidden
+                if shown { hidden.remove(card) } else { hidden.insert(card) }
+                app.core.profiles.saveHomeLayout(order: layout.order, hidden: hidden)
+            }
+        )
+    }
+}
+
+private struct ArrangeRow: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.evening) private var evening
+    let card: HomeCard
+    let shown: Bool
+    let first: Bool
+    let last: Bool
+    let onMove: (Int) -> Void
+    let onShow: (Bool) -> Void
+
+    var body: some View {
+        let t = app.t
+        let name = t.name(value: card)
+        let home = Hue.home.ground(evening: evening)
+        let ground = card.place.hue.ground(evening: evening)
+        let shape = RoundedRectangle(cornerRadius: 30, style: .continuous)
+        HStack(spacing: 6) {
+            Text(name).look(.name).foregroundStyle(shown ? ground.ink : home.quiet).minimumScaleFactor(0.6).frame(maxWidth: .infinity, alignment: .leading)
+            IconButton(symbol: "chevron.up", label: "\(t[.moveUp]): \(name)") { move(-1) }.disabled(first)
+            IconButton(symbol: "chevron.down", label: "\(t[.moveDown]): \(name)") { move(1) }.disabled(last)
+            Toggle("\(t[.showCard]): \(name)", isOn: Binding { shown } set: { onShow($0) }).labelsHidden().padding(.leading, 6)
+        }
+        .padding(.leading, 20).padding(.trailing, 14).padding(.vertical, 10)
+        .background(ground.field.opacity(shown ? 1 : 0.25), in: shape)
+        .overlay { if card.place == .home { shape.strokeBorder(ground.rule, lineWidth: 2) } }
+        .painted(shown ? card.place.hue : .home)
+        .animation(.settle, value: shown)
+    }
+
+    private func move(_ by: Int) {
+        Feel.tick()
+        onMove(by)
     }
 }

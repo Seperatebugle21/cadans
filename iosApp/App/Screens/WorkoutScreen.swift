@@ -1,57 +1,56 @@
 import CadansCore
 import SwiftUI
 
-/// The running workout. Typing changes the copy on screen at once, and every change is also
-/// stored, so a crash loses nothing.
+/// The running workout: one exercise at a time, and below it always the one thing to do now.
+/// Typing changes the copy on screen at once, and every change is also stored, so a crash loses nothing.
 struct WorkoutScreen: View {
-    @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
+    @Environment(AppModel.self) private var app
+    @State private var router = Router()
+    @State private var arrival = Arrival()
     @State private var workout: Workout?
     @State private var finished: FinishedWorkout?
+    @State private var page: String?
     @State private var adding = false
     @State private var finishing = false
     @State private var discarding = false
 
     var body: some View {
         let t = app.t
-        Stack {
+        Stack(router: router, arrival: arrival, hue: .training, barRoom: 40) {
             Group {
-                if let finished { WorkoutDetail(id: finished.workout.id, justFinished: true) } else if let workout { list(workout) } else { Color.clear }
+                if let finished { WorkoutDetail(id: finished.workout.id, justFinished: true) } else if let workout {
+                    RunningWorkout(workout: workout, page: $page, onChange: save, onAdd: { adding = true }, onFinish: { finishing = true })
+                } else { Color.clear }
             }
-            .background(Palette.paper.ignoresSafeArea())
-            .navigationTitle(finished == nil ? workout?.name ?? "" : t[.workoutDone])
-            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if finished != nil {
                     ToolbarItem(placement: .confirmationAction) { Button(t[.done]) { dismiss() } }
                 } else if let workout {
                     ToolbarItem(placement: .cancellationAction) { Button(t[.close], systemImage: "chevron.down") { dismiss() } }
-                    ToolbarItem(placement: .principal) {
-                        VStack(spacing: 0) {
-                            Text(workout.name).font(.headline).lineLimit(1)
-                            Text(Date(ms: workout.startedAtMs), style: .timer).font(.caption).monospacedDigit().foregroundStyle(Palette.quiet)
-                        }
-                        .accessibilityElement(children: .combine)
+                    ToolbarItem(placement: .principal) { Text(Date(ms: workout.startedAtMs), style: .timer).look(.title).monospacedDigit().multilineTextAlignment(.center) }
+                    ToolbarItemGroup(placement: .topBarTrailing) {
+                        Menu {
+                            Button(t[.discardWorkout], systemImage: "trash", role: .destructive) { discarding = true }
+                        } label: { Label(t[.more], systemImage: "ellipsis") }
+                        Button(t[.done]) { finishing = true }.fontWeight(.bold)
                     }
-                    ToolbarItem(placement: .confirmationAction) { Button(t[.done]) { finishing = true } }
                 }
             }
+            .sheet(isPresented: $adding) { ExercisePicker(title: t[.addExercise], onPick: add) }
+            .sheet(isPresented: $finishing) { if let workout { FinishSheet(workout: workout, onFinish: finish) } }
+            .confirm(t[.discardWorkout], t[.discardWorkoutBody], action: t[.discardWorkout], shown: $discarding, onConfirm: discard)
         }
         .onAppear {
             guard workout == nil, finished == nil else { return }
             workout = app.core.training.activeWorkout()
-            if workout == nil { dismiss() }
+            guard let workout else { return dismiss() }
+            let first = Int(WorkoutSteps.shared.firstOpen(workout: workout))
+            page = workout.exercises.indices.contains(first) ? workout.exercises[first].id : RunningWorkout.more
             UIApplication.shared.isIdleTimerDisabled = true
         }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
         .task { _ = await Reminders.ask() }
-        .sheet(isPresented: $adding) {
-            ExercisePicker(title: t[.addExercise]) { exercise in
-                if let workout { save(workout.with(exercises: workout.exercises + [app.core.training.added(exercise: exercise)])) }
-            }
-        }
-        .sheet(isPresented: $finishing) { if let workout { FinishSheet(workout: workout, onFinish: finish) } }
-        .confirm(t[.discardWorkout], t[.discardWorkoutBody], action: t[.discardWorkout], shown: $discarding, onConfirm: discard)
     }
 
     private func save(_ new: Workout) {
@@ -60,12 +59,22 @@ struct WorkoutScreen: View {
         RestTimer.shared.refresh()
     }
 
+    private func add(_ exercise: Exercise) {
+        guard let workout else { return }
+        let added = app.core.training.added(exercise: exercise)
+        save(workout.with(exercises: workout.exercises + [added]))
+        page = added.id
+    }
+
     private func finish(effort: Int, note: String) {
         guard let workout else { return }
         RestTimer.shared.stop()
-        finished = app.core.training.finish(workout: workout.with(note: note.trimmed), effort: effort.boxed)
+        let result = app.core.training.finish(workout: workout.with(note: note.trimmed), effort: effort.boxed)
         RestTimer.shared.refresh()
-        if finished == nil { dismiss() } else { UINotificationFeedbackGenerator().notificationOccurred(.success) }
+        guard let result else { return dismiss() }
+        Feel.done()
+        arrival.again()
+        withAnimation(.settle) { finished = result }
     }
 
     private func discard() {
@@ -75,84 +84,289 @@ struct WorkoutScreen: View {
         RestTimer.shared.refresh()
         dismiss()
     }
-
-    private func list(_ workout: Workout) -> some View {
-        let t = app.t
-        return ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(workout.exercises.enumerated()), id: \.element.id) { index, entry in
-                    if index > 0 { Divider().overlay(Palette.rule) }
-                    ExerciseBlock(entry: entry) { change(index, $0) } onDone: { set in
-                        guard let current = self.workout else { return }
-                        RestTimer.shared.start(
-                            seconds: Int(WorkoutSteps.shared.restAfter(workout: current, index: Int32(index))),
-                            next: WorkoutSteps.shared.nextUp(workout: current, index: Int32(index), doneId: set.id)
-                        )
-                    }
-                }
-                Button { adding = true } label: { Text(t[.addExercise]).frame(maxWidth: .infinity) }
-                    .buttonStyle(.bordered).controlSize(.large).padding(.top, 16)
-                Button(t[.discardWorkout], role: .destructive) { discarding = true }
-                    .buttonStyle(.borderless).foregroundStyle(Palette.danger).frame(maxWidth: .infinity, minHeight: 44).padding(.top, 20)
-            }
-            .padding(.horizontal, 16).padding(.bottom, 24)
-            .frame(maxWidth: pageWidth)
-            .frame(maxWidth: .infinity)
-        }
-        .scrollDismissesKeyboard(.interactively)
-        .safeAreaInset(edge: .bottom) { RestBar() }
-    }
-
-    private func change(_ index: Int, _ entry: WorkoutExercise?) {
-        guard let workout, workout.exercises.indices.contains(index) else { return }
-        var list = workout.exercises
-        if let entry { list[index] = entry } else { list.remove(at: index) }
-        save(workout.with(exercises: list))
-    }
 }
 
-/// The pause that is running now, at the bottom of the workout.
-private struct RestBar: View {
+/// What the core knows about an exercise next to the sets of today.
+private struct Known {
+    let exercise: Exercise?
+    let before: [SetEntry]
+}
+
+private struct RunningWorkout: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.ground) private var ground
     @Environment(\.accessibilityReduceMotion) private var still
+    @State private var known: [String: Known] = [:]
+    /// The page after the last exercise.
+    static let more = "more"
+    let workout: Workout
+    @Binding var page: String?
+    let onChange: (Workout) -> Void
+    let onAdd: () -> Void
+    let onFinish: () -> Void
+
+    private var here: Int? { workout.exercises.firstIndex { $0.id == page } }
 
     var body: some View {
         let t = app.t
-        let timer = RestTimer.shared
-        Group {
-            if let rest = timer.rest {
-                HStack(spacing: 12) {
-                    Text(timerInterval: rest.started...rest.ends, countsDown: true)
-                        .font(.figureMedium).monospacedDigit()
-                        .frame(minWidth: 84, alignment: .leading)
-                        .accessibilityLabel(t[.rest])
-                    Text(rest.next.map { t.with(key: .restNext, first: $0) } ?? "").font(.subheadline).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
-                    Button(t[.addThirtySeconds]) { timer.extend(30) }.frame(minHeight: 44)
-                    Button(t[.skipRest]) { timer.stop() }.frame(minHeight: 44)
+        let all = workout.exercises.reduce(0) { $0 + $1.sets.count }
+        let open = Int(WorkoutSteps.shared.openSets(workout: workout))
+        VStack(spacing: 0) {
+            strokes
+            ScrollView(.horizontal) {
+                LazyHStack(spacing: 0) {
+                    ForEach(Array(workout.exercises.enumerated()), id: \.element.id) { index, entry in
+                        ExercisePage(entry: entry, known: known[entry.exerciseId], place: t.with(key: .exerciseOf, first: index + 1, second: workout.exercises.count), onChange: { change(index, $0) }, onCheck: { check(index, $0) })
+                            .containerRelativeFrame(.horizontal)
+                    }
+                    VStack(alignment: .leading, spacing: 16) {
+                        Headline(workout.name)
+                        Go(t[.addExercise], symbol: "plus", action: onAdd)
+                        Spacer()
+                    }
+                    .padding(.horizontal, pageEdge).padding(.top, 8)
+                    .frame(maxWidth: pageWidth)
+                    .containerRelativeFrame(.horizontal)
+                    .id(Self.more)
                 }
-                .buttonStyle(.borderless)
-                .fontWeight(.semibold)
-                .foregroundStyle(Palette.onLive)
-                .padding(.horizontal, 20).padding(.vertical, 8)
-                .background(Palette.live.ignoresSafeArea(.container))
-                .transition(still ? .opacity : .move(edge: .bottom))
+                .scrollTargetLayout()
+            }
+            .scrollTargetBehavior(.paging)
+            .scrollPosition(id: $page)
+            .scrollIndicators(.hidden)
+            NowPanel(workout: workout, here: here, known: here.flatMap { known[workout.exercises[$0].exerciseId] }, onSet: { if let here { check(here, $0) } }, onNext: { show($0) }, onFinish: onFinish)
+        }
+        .background {
+            // The screen fills up with every set that is done.
+            ZStack {
+                ground.dark ? ground.field : ground.sheet
+                Rising(share: all == 0 ? 0 : 1 - Double(open) / Double(all), color: ground.dark ? Color(hex: 0x6B2411) : ground.field)
+            }
+            .ignoresSafeArea()
+        }
+        .navigationTitle(workout.name)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(.hidden, for: .navigationBar)
+        .onChange(of: workout.exercises.map(\.exerciseId), initial: true) { _, ids in
+            for id in ids where known[id] == nil { known[id] = Known(exercise: app.core.training.exercise(id: id), before: app.core.training.lastSets(exerciseId: id)) }
+        }
+        .sensoryFeedback(.selection, trigger: page)
+    }
+
+    /// One stroke for each exercise, filled as far as its sets are done.
+    private var strokes: some View {
+        GeometryReader { room in
+            let count = CGFloat(workout.exercises.count)
+            let unit = max((room.size.width - 5 * (count - 1)) / (count + 1.2), 2)
+            HStack(spacing: 5) {
+                ForEach(Array(workout.exercises.enumerated()), id: \.element.id) { index, entry in
+                    let wide = unit * (index == here ? 2.2 : 1)
+                    let done = CGFloat(entry.sets.filter(\.done).count) / CGFloat(max(entry.sets.count, 1))
+                    ground.ink.opacity(0.18)
+                        .overlay(alignment: .leading) { Capsule().fill(ground.ink).frame(width: wide * done) }
+                        .frame(width: wide)
+                        .clipShape(Capsule())
+                }
+            }
+            .animation(still ? nil : .settle, value: here)
+            .animation(still ? nil : .settle, value: workout)
+        }
+        .frame(height: 8)
+        .padding(.horizontal, pageEdge).padding(.vertical, 10)
+        .accessibilityHidden(true)
+    }
+
+    private func change(_ index: Int, _ entry: WorkoutExercise?) {
+        guard workout.exercises.indices.contains(index) else { return }
+        var list = workout.exercises
+        if let entry { list[index] = entry } else {
+            list.remove(at: index)
+            page = list.indices.contains(index) ? list[index].id : list.last?.id ?? Self.more
+        }
+        onChange(workout.with(exercises: list))
+    }
+
+    private func check(_ index: Int, _ set: SetEntry) {
+        let entry = workout.exercises[index]
+        let checked = set.with(done: !set.done)
+        var list = workout.exercises
+        list[index] = entry.with(sets: entry.sets.map { $0.id == set.id ? checked : $0 })
+        let now = workout.with(exercises: list)
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        onChange(now)
+        if checked.done { Feel.done() } else { Feel.tap() }
+        guard checked.countsAsWork else { return }
+        let steps = WorkoutSteps.shared
+        RestTimer.shared.start(seconds: Int(steps.restAfter(workout: now, index: Int32(index))), next: steps.nextUp(workout: now, index: Int32(index), doneId: set.id))
+        if let next = steps.goesTo(workout: now, index: Int32(index)) { show(now.exercises[next.intValue].id, after: .milliseconds(750)) }
+    }
+
+    private func show(_ id: String, after: Duration = .zero) {
+        let before = page
+        Task {
+            try? await Task.sleep(for: after)
+            // Somebody who turned the page in the meantime stays there.
+            guard page == before else { return }
+            withAnimation(still ? nil : .settle) { page = id }
+        }
+    }
+}
+
+// MARK: What to do now
+
+/// Always in the same place: slide to finish the set, rest, go on or stop.
+private struct NowPanel: View {
+    private enum Step { case rest, set, next }
+
+    @Environment(AppModel.self) private var app
+    @Environment(\.evening) private var evening
+    @Environment(\.accessibilityReduceMotion) private var still
+    let workout: Workout
+    let here: Int?
+    let known: Known?
+    let onSet: (SetEntry) -> Void
+    let onNext: (String) -> Void
+    let onFinish: () -> Void
+
+    var body: some View {
+        let night = Hue.night.ground(evening: evening)
+        let entry = here.map { workout.exercises[$0] }
+        let open = entry?.sets.first { !$0.done }
+        let step: Step = RestTimer.shared.rest != nil ? .rest : open != nil ? .set : .next
+        ZStack(alignment: .bottom) {
+            Group {
+                switch step {
+                case .rest: if let rest = RestTimer.shared.rest { Resting(rest: rest) }
+                case .set: if let entry, let open { slide(entry, open).id(open.id) }
+                case .next: next
+                }
+            }
+            .frame(maxWidth: pageWidth)
+            .transition(still ? .opacity : .asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .opacity))
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity)
+        .background(night.field)
+        .clipShape(UnevenRoundedRectangle(topLeadingRadius: 36, topTrailingRadius: 36, style: .continuous))
+        .background { night.field.padding(.top, 60).ignoresSafeArea(.container, edges: .bottom) }
+        .standing(on: night)
+        .animation(still ? nil : .settle, value: step)
+        .animation(still ? nil : .settle, value: open?.id)
+    }
+
+    private func slide(_ entry: WorkoutExercise, _ open: SetEntry) -> some View {
+        let t = app.t
+        let steps = WorkoutSteps.shared
+        let mark = steps.marks(sets: entry.sets)[entry.sets.firstIndex { $0.id == open.id } ?? 0]
+        let ready = steps.canCheck(set: open, counting: steps.counting(exercise: known?.exercise, sets: entry.sets + (known?.before ?? [])))
+        return SlideToFinish(label: t.with(key: ready ? .slideToFinish : .fillInFirst, first: mark), detail: ready ? t.set(entry: open) : nil, enabled: ready) { onSet(open) }
+    }
+
+    @ViewBuilder
+    private var next: some View {
+        let t = app.t
+        let steps = WorkoutSteps.shared
+        let index = here.map { steps.goesTo(workout: workout, index: Int32($0))?.intValue } ?? (steps.openSets(workout: workout) > 0 ? Int(steps.firstOpen(workout: workout)) : nil)
+        if let index { Go(t[.nextExercise]) { onNext(workout.exercises[index].id) } } else { Go(t[.finishWorkout], symbol: "checkmark", action: onFinish) }
+    }
+}
+
+private struct Resting: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.ground) private var ground
+    let rest: RestTimer.Rest
+
+    var body: some View {
+        let t = app.t
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 16) {
+                Text(timerInterval: rest.started...rest.ends, countsDown: true)
+                    .look(.giant).monospacedDigit().foregroundStyle(.white)
+                    .lineLimit(1).minimumScaleFactor(0.5)
+                    .contentTransition(.numericText(countsDown: true))
+                    .fixedSize()
+                    .accessibilityLabel(t[.rest])
+                Text(rest.next.map { t.with(key: .restNext, first: $0) } ?? "").look(.label).foregroundStyle(ground.quiet).lineLimit(3).frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            TimelineView(.periodic(from: .now, by: 0.5)) { time in
+                Meter(value: max(rest.ends.timeIntervalSince(time.date), 0), goal: rest.ends.timeIntervalSince(rest.started), label: "", color: ground.pop)
+            }
+            HStack(spacing: 8) {
+                Button(t[.addThirtySeconds]) { RestTimer.shared.extend(30) }.soft()
+                Button { RestTimer.shared.stop() } label: { Text(t[.skipRest]).frame(maxWidth: .infinity) }.filled()
             }
         }
-        .animation(still ? nil : .snappy, value: timer.rest == nil)
+        .padding(.horizontal, 8)
+    }
+}
+
+/// A handle that has to go all the way. A screen reader and a keyboard can simply press it.
+private struct SlideToFinish: View {
+    @Environment(\.ground) private var ground
+    @State private var far: CGFloat = 0
+    @State private var width: CGFloat = 320
+    let label: String
+    let detail: String?
+    let enabled: Bool
+    let onDone: () -> Void
+    private let handle: CGFloat = 64
+
+    var body: some View {
+        let room = max(width - handle - 16, 1)
+        ZStack(alignment: .leading) {
+            VStack(alignment: .leading, spacing: 2) {
+                if let detail { Text(detail).look(.title).foregroundStyle(.white) }
+                Text(label).look(.label).foregroundStyle(ground.quiet)
+            }
+            .lineLimit(2).minimumScaleFactor(0.7)
+            .padding(.leading, handle + 12).padding(.trailing, 20)
+            .opacity(1 - far)
+            Circle().fill(enabled ? ground.pop : ground.panel).frame(width: handle, height: handle)
+                .overlay {
+                    Image(systemName: far > 0.72 ? "checkmark" : "arrow.forward").font(.system(size: 24, weight: .bold))
+                        .foregroundStyle(enabled ? ground.onPop : ground.outline)
+                }
+                .offset(x: room * far)
+        }
+        .padding(8)
+        .frame(maxWidth: .infinity, minHeight: handle + 16, alignment: .leading)
+        .background(alignment: .leading) { Capsule().fill(ground.pop.opacity(0.32)).frame(width: handle + 16 + room * far) }
+        .background(ground.panel, in: Capsule())
+        .contentShape(Capsule())
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .gesture(
+            DragGesture(minimumDistance: 4)
+                .onChanged { far = min(max($0.translation.width / room, 0), 1) }
+                .onEnded { drag in
+                    if far > 0.72 || (far > 0.3 && drag.velocity.width > 900) { finish() } else { withAnimation(.bounce) { far = 0 } }
+                },
+            isEnabled: enabled
+        )
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { if enabled { finish() } }
+        .disabled(!enabled)
+    }
+
+    private func finish() {
+        withAnimation(.settle) { far = 1 }
+        onDone()
     }
 }
 
 // MARK: One exercise
 
-private struct ExerciseBlock: View {
+private struct ExercisePage: View {
     @Environment(AppModel.self) private var app
     @Environment(Router.self) private var router
+    @Environment(\.ground) private var ground
     let entry: WorkoutExercise
+    let known: Known?
+    let place: String
     let onChange: (WorkoutExercise?) -> Void
-    let onDone: (SetEntry) -> Void
+    let onCheck: (SetEntry) -> Void
 
-    @State private var exercise: Exercise?
-    @State private var before: [SetEntry] = []
     @State private var swapping = false
     @State private var watching = false
     @State private var editing: String?
@@ -160,48 +374,42 @@ private struct ExerciseBlock: View {
     var body: some View {
         let t = app.t
         let steps = WorkoutSteps.shared
-        let counting = steps.counting(exercise: exercise, sets: entry.sets + before)
+        let before = known?.before ?? []
+        let counting = steps.counting(exercise: known?.exercise, sets: entry.sets + before)
         let marks = steps.marks(sets: entry.sets)
-        let joint = counting != .time && CountSheet.available ? CountedJoint.companion.of(exercise: exercise) : nil
+        let joint = counting != .time && CountSheet.available ? CountedJoint.companion.of(exercise: known?.exercise) : nil
         let open = entry.sets.first { !$0.done }
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Button { router.open(.exercise(entry.exerciseId)) } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(entry.name).font(.headline).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
-                        if entry.group != nil { Quiet(t[.superset]) }
+        ScrollViewReader { scroll in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Text([place, entry.group == nil ? nil : t[.superset]].compactMap { $0 }.joined(separator: " · ")).look(.name).frame(maxWidth: .infinity, alignment: .leading)
+                        MoreMenu(label: "\(t[.more]): \(entry.name)") {
+                            if joint != nil, open != nil { Button(t[.countWithCamera], systemImage: "figure.strengthtraining.traditional") { watching = true } }
+                            Button(t[.swapExercise], systemImage: "arrow.triangle.2.circlepath") { swapping = true }
+                            if steps.warmupTarget(entry: entry) != nil {
+                                Button(t[.addWarmup], systemImage: "flame") { onChange(app.core.training.withWarmup(entry: entry)) }
+                            }
+                            Button(t[.removeExercise], systemImage: "trash", role: .destructive) { onChange(nil) }
+                        }
                     }
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                Menu {
-                    if joint != nil, open != nil { Button(t[.countWithCamera], systemImage: "figure.strengthtraining.traditional") { watching = true } }
-                    Button(t[.swapExercise], systemImage: "arrow.triangle.2.circlepath") { swapping = true }
-                    if steps.warmupTarget(entry: entry) != nil {
-                        Button(t[.addWarmup], systemImage: "flame") { onChange(app.core.training.withWarmup(entry: entry)) }
+                    Button { router.open(.exercise(entry.exerciseId)) } label: { Headline(entry.name) }.pressable()
+                    if let load = steps.barLoad(exercise: known?.exercise, entry: entry)?.doubleValue { bar(load) }
+                    ForEach(Array(entry.sets.enumerated()), id: \.element.id) { index, set in
+                        SetRow(set: set, mark: marks[index], before: before.indices.contains(index) ? before[index] : nil, counting: counting, onChange: change, onOpen: { editing = set.id }, onCheck: { onCheck(set) }) {
+                            // The keyboard has to stand before there is a middle to scroll to.
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { withAnimation(.settle) { scroll.scrollTo(set.id, anchor: .center) } }
+                        }
+                        .id(set.id)
                     }
-                    Button(t[.removeExercise], systemImage: "trash", role: .destructive) { onChange(nil) }
-                } label: { Image(systemName: "ellipsis").frame(width: 44, height: 44).contentShape(Rectangle()) }
-                    .accessibilityLabel("\(t[.more]): \(entry.name)")
-            }
-            if let load = steps.barLoad(exercise: exercise, entry: entry)?.doubleValue { Quiet(t.barHint(totalKg: load)) }
-            SetHeader(counting: counting)
-            ForEach(Array(entry.sets.enumerated()), id: \.element.id) { index, set in
-                SetRow(set: set, mark: marks[index], before: before.indices.contains(index) ? before[index] : nil, counting: counting, onChange: change, onOpen: { editing = set.id }) {
-                    let checked = set.with(done: !set.done)
-                    change(checked)
-                    UIImpactFeedbackGenerator(style: checked.done ? .medium : .light).impactOccurred()
-                    if checked.countsAsWork { onDone(checked) }
+                    Button(t[.addSet]) { onChange(entry.with(sets: entry.sets + [app.core.training.doNewSet(after: entry.sets.last)])) }.soft()
                 }
+                .animation(.settle, value: entry.sets.map(\.id))
+                .padding(.horizontal, pageEdge).padding(.bottom, 24)
+                .frame(maxWidth: pageWidth)
+                .frame(maxWidth: .infinity)
             }
-            Button(t[.addSet], systemImage: "plus") { onChange(entry.with(sets: entry.sets + [app.core.training.doNewSet(after: entry.sets.last)])) }
-                .buttonStyle(.borderless).frame(minHeight: 44)
-        }
-        .padding(.top, 14).padding(.bottom, 8)
-        .task(id: entry.exerciseId) {
-            exercise = app.core.training.exercise(id: entry.exerciseId)
-            before = app.core.training.lastSets(exerciseId: entry.exerciseId)
+            .scrollDismissesKeyboard(.interactively)
         }
         .fullScreenCover(isPresented: $watching) {
             if let joint, let open {
@@ -219,38 +427,22 @@ private struct ExerciseBlock: View {
         }
     }
 
-    private func change(_ set: SetEntry) { onChange(entry.with(sets: entry.sets.map { $0.id == set.id ? set : $0 })) }
-}
-
-private enum SetColumns {
-    static let mark: CGFloat = 40
-    static let check: CGFloat = 48
-}
-
-private struct SetHeader: View {
-    @Environment(AppModel.self) private var app
-    let counting: Counting
-
-    var body: some View {
-        let t = app.t
-        HStack(spacing: 8) {
-            Color.clear.frame(width: SetColumns.mark, height: 1)
-            name(t[.previous])
-            if counting == .weightandreps { name(t[.weightKg]) }
-            name(t[counting == .time ? .seconds : .reps])
-            Color.clear.frame(width: SetColumns.check, height: 1)
+    /// The plates that have to go on the bar.
+    private func bar(_ load: Double) -> some View {
+        HStack(spacing: 14) {
+            Barbell(plates: WorkoutSteps.shared.platesPerSide(totalKg: load).map(\.doubleValue)).frame(width: 148)
+            Text(app.t.barHint(totalKg: load)).look(.label).foregroundStyle(ground.quiet)
         }
-        .padding(.top, 6)
-        .accessibilityHidden(true)
+        .frame(minHeight: 72)
+        .accessibilityElement(children: .combine)
     }
 
-    private func name(_ text: String) -> some View {
-        Text(text).font(.caption).foregroundStyle(Palette.quiet).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
-    }
+    private func change(_ set: SetEntry) { onChange(entry.with(sets: entry.sets.map { $0.id == set.id ? set : $0 })) }
 }
 
 private struct SetRow: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.ground) private var ground
     @Environment(\.accessibilityReduceMotion) private var still
     let set: SetEntry
     let mark: String
@@ -259,79 +451,90 @@ private struct SetRow: View {
     let onChange: (SetEntry) -> Void
     let onOpen: () -> Void
     let onCheck: () -> Void
+    let onTyping: () -> Void
 
     var body: some View {
         let t = app.t
         let name = t.with(key: .setLabel, first: mark)
         let ready = WorkoutSteps.shared.canCheck(set: set, counting: counting)
-        HStack(spacing: 8) {
+        HStack(spacing: 0) {
             Button(action: onOpen) {
-                Text(mark + (set.kind == .drop ? "↓" : set.kind == .failure ? "!" : ""))
-                    .font(.headline).foregroundStyle(set.kind == .warmup ? Palette.quiet : Palette.ink)
-                    .frame(width: SetColumns.mark).frame(minHeight: 48).contentShape(Rectangle())
+                Text(mark + (set.kind == .drop ? "↓" : set.kind == .failure ? "!" : "")).look(.name)
+                    .frame(width: 52).frame(minHeight: 60).contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .pressable()
             .accessibilityLabel("\(t[.setKindLabel]): \(t.name(value: set.kind)), \(name)")
-            Text(before.map { t.set(entry: $0) } ?? "–").font(.subheadline).foregroundStyle(Palette.quiet).lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.center).frame(maxWidth: .infinity)
-            if counting == .weightandreps {
-                Cell(label: "\(t[.weightKg]), \(name)", value: set.weightKg.map { t.number(value: $0.doubleValue, decimals: 2) } ?? "", decimals: true) {
-                    onChange(set.with(weightKg: .some(t.parse(text: $0)?.doubleValue)))
+            VStack(spacing: 0) {
+                HStack(spacing: 4) {
+                    if counting == .weightandreps {
+                        Cell(label: "\(t[.weightKg]), \(name)", value: set.weightKg.map { t.number(value: $0.doubleValue, decimals: 2) } ?? "", unit: "kg", decimals: true, onTyping: onTyping) {
+                            onChange(set.with(weightKg: .some(t.parse(text: $0)?.doubleValue)))
+                        }
+                        Text(verbatim: "×").look(.title).accessibilityHidden(true)
+                    }
+                    if counting == .time {
+                        Cell(label: "\(t[.seconds]), \(name)", value: set.seconds.map { "\($0)" } ?? "", unit: "s", onTyping: onTyping) { onChange(set.with(seconds: .some(Int($0)))) }
+                    } else {
+                        Cell(label: "\(t[.reps]), \(name)", value: set.reps.map { "\($0)" } ?? "", onTyping: onTyping) { onChange(set.with(reps: .some(Int($0)))) }
+                    }
                 }
+                if let before { Text("\(t[.previous]): \(t.set(entry: before))").look(.tiny).foregroundStyle(ground.quiet).lineLimit(1).minimumScaleFactor(0.7) }
             }
-            if counting == .time {
-                Cell(label: "\(t[.seconds]), \(name)", value: set.seconds.map { "\($0)" } ?? "", decimals: false) { onChange(set.with(seconds: .some(Int($0)))) }
-            } else {
-                Cell(label: "\(t[.reps]), \(name)", value: set.reps.map { "\($0)" } ?? "", decimals: false) { onChange(set.with(reps: .some(Int($0)))) }
-            }
-            Button(action: onCheck) {
-                Image(systemName: set.done ? "checkmark.square.fill" : "square")
-                    .font(.system(size: 28)).foregroundStyle(set.done ? Palette.train : ready ? Palette.quiet : Palette.rule)
-                    .frame(width: SetColumns.check, height: 48).contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .disabled(!ready)
-            .accessibilityLabel(t.with(key: .markDone, first: mark))
-            .accessibilityAddTraits(set.done ? .isSelected : [])
-            .accessibilityIdentifier("check")
+            .padding(.vertical, 6)
+            Button(action: onCheck) { Tick(on: set.done, size: 44).opacity(ready ? 1 : 0.35).frame(width: 68).frame(minHeight: 60).contentShape(Rectangle()) }
+                .pressable()
+                .disabled(!ready)
+                .accessibilityLabel(t.with(key: .markDone, first: mark))
+                .accessibilityAddTraits(set.done ? .isSelected : [])
+                .accessibilityIdentifier("check")
         }
-        .background(set.done ? Palette.train.opacity(0.14) : .clear, in: RoundedRectangle(cornerRadius: 8))
-        .animation(still ? nil : .easeOut(duration: 0.15), value: set.done)
+        .frame(minHeight: 68)
+        .background(ground.ink.opacity(set.done ? 0.2 : 0.1), in: RoundedRectangle(cornerRadius: 34, style: .continuous))
+        .animation(still ? nil : .settle, value: set.done)
     }
 }
 
 /// A number in the table. Entering it selects everything, so typing replaces the old value.
 private struct Cell: View {
+    @Environment(\.ground) private var ground
     let label: String
     let value: String
-    let decimals: Bool
+    var unit: String?
+    var decimals = false
+    let onTyping: () -> Void
     let onChange: (String) -> Void
     @State private var text = ""
     @FocusState private var focused: Bool
 
     var body: some View {
-        TextField(label, text: $text, prompt: Text(verbatim: ""))
-            .keyboardType(decimals ? .decimalPad : .numberPad)
-            .multilineTextAlignment(.center)
-            .font(.headline).monospacedDigit()
-            .focused($focused)
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .background(Palette.well, in: RoundedRectangle(cornerRadius: 8))
-            .contentShape(Rectangle())
-            .onTapGesture { focused = true }
-            .accessibilityLabel(label)
-            .onAppear { text = value }
-            .onChange(of: value) { _, new in
-                // Follow changes from outside, without fighting the person who is typing "82,".
-                if number(text) != number(new) { text = new }
-            }
-            .onChange(of: text) { _, new in
-                let clean = String(new.filter { $0.isNumber || (decimals && ($0 == "," || $0 == ".")) }.prefix(6))
-                if clean != new { text = clean } else if number(clean) != number(value) { onChange(clean) }
-            }
-            .onChange(of: focused) { _, now in
-                guard now else { return }
-                DispatchQueue.main.async { UIApplication.shared.sendAction(#selector(UIResponder.selectAll(_:)), to: nil, from: nil, for: nil) }
-            }
+        HStack(spacing: 4) {
+            TextField(label, text: $text, prompt: Text(verbatim: "–").foregroundStyle(ground.quiet))
+                .keyboardType(decimals ? .decimalPad : .numberPad)
+                .multilineTextAlignment(unit == nil ? .leading : .trailing)
+                .look(.small).monospacedDigit()
+                .focused($focused)
+                .accessibilityLabel(label)
+            if let unit { Text(unit).look(.label).foregroundStyle(ground.quiet).accessibilityHidden(true) }
+        }
+        .padding(.horizontal, 8)
+        .frame(maxWidth: .infinity, minHeight: 48)
+        .background(ground.ink.opacity(focused ? 0.18 : 0), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .contentShape(Rectangle())
+        .onTapGesture { focused = true }
+        .onAppear { text = value }
+        .onChange(of: value) { _, new in
+            // Follow changes from outside, without fighting the person who is typing "82,".
+            if number(text) != number(new) { text = new }
+        }
+        .onChange(of: text) { _, new in
+            let clean = String(new.filter { $0.isNumber || (decimals && ($0 == "," || $0 == ".")) }.prefix(6))
+            if clean != new { text = clean } else if number(clean) != number(value) { onChange(clean) }
+        }
+        .onChange(of: focused) { _, now in
+            guard now else { return }
+            onTyping()
+            DispatchQueue.main.async { UIApplication.shared.sendAction(#selector(UIResponder.selectAll(_:)), to: nil, from: nil, for: nil) }
+        }
     }
 
     private func number(_ text: String) -> Double? { Double(text.replacingOccurrences(of: ",", with: ".")) }
@@ -348,25 +551,19 @@ private struct SetSheet: View {
 
     var body: some View {
         let t = app.t
-        ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(t[.setKindLabel]).font(.headline)
-                Choices(items: SetKind.entries, isOn: { $0 == set.kind }, name: { t.name(value: $0) }) { onChange(set.with(kind: $0)) }
-                Text(t[.rirLabel]).font(.headline)
-                Choices(items: Array(0...5), isOn: { $0 == set.rir?.intValue }, name: { $0 == 5 ? "5+" : "\($0)" }) {
-                    onChange(set.with(rir: .some(set.rir?.intValue == $0 ? nil : $0)))
-                }
-                Button(t[.removeSet], systemImage: "trash", role: .destructive) {
-                    dismiss()
-                    onRemove()
-                }
-                .foregroundStyle(Palette.danger).frame(minHeight: 44)
+        Drawer {
+            Text(t[.setKindLabel]).look(.name).accessibilityAddTraits(.isHeader)
+            Choices(items: SetKind.entries, isOn: { $0 == set.kind }, name: { t.name(value: $0) }) { onChange(set.with(kind: $0)) }
+            Text(t[.rirLabel]).look(.name).accessibilityAddTraits(.isHeader)
+            Choices(items: Array(0...5), isOn: { $0 == set.rir?.intValue }, name: { $0 == 5 ? "5+" : "\($0)" }) {
+                onChange(set.with(rir: .some(set.rir?.intValue == $0 ? nil : $0)))
             }
-            .padding(20)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            Button(t[.removeSet], role: .destructive) {
+                dismiss()
+                onRemove()
+            }
+            .flush()
         }
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
     }
 }
 
@@ -381,23 +578,18 @@ private struct SwapSheet: View {
     var body: some View {
         let t = app.t
         if searching { ExercisePicker(title: t[.swapExercise], onPick: onPick) } else {
-            NavigationStack {
-                List {
-                    Section(t[.alternatives]) {
-                        ForEach(options, id: \.id) { option in
-                            Button {
-                                onPick(option)
-                                dismiss()
-                            } label: { ExerciseRow(exercise: option) }.buttonStyle(.plain)
-                        }
+            Drawer {
+                Headline(t[.alternatives], .subhead)
+                VStack(spacing: 0) {
+                    Rows(options, id: \.id) { option in
+                        Button {
+                            onPick(option)
+                            dismiss()
+                        } label: { Entry(title: option.name, note: option.equipment.map { t.name(value: $0) }, leads: false) }.pressable()
                     }
-                    Button(t[.search], systemImage: "magnifyingglass") { searching = true }
                 }
-                .navigationTitle(t[.swapExercise])
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar { ToolbarItem(placement: .cancellationAction) { Button(t[.cancel]) { dismiss() } } }
+                Button(t[.search]) { searching = true }.soft()
             }
-            .presentationDetents([.medium, .large])
             .onAppear {
                 options = Array(app.core.training.alternatives(id: entry.exerciseId).prefix(6))
                 searching = options.isEmpty
@@ -417,22 +609,17 @@ private struct FinishSheet: View {
     var body: some View {
         let t = app.t
         let open = WorkoutSteps.shared.openSets(workout: workout)
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                Text(t[.howHard]).font(.title2.weight(.semibold)).accessibilityAddTraits(.isHeader)
-                EffortSlider(value: $effort)
-                TextField(t[.noteLabel], text: $note, axis: .vertical).textFieldStyle(.roundedBorder)
-                if open > 0 { Quiet(t.with(key: .finishOpenSets, first: open)) }
-                Button {
-                    dismiss()
-                    onFinish(effort, note)
-                } label: { Text(t[.finishWorkout]).frame(maxWidth: .infinity) }
-                    .filled().controlSize(.large)
+        Drawer {
+            Headline(t[.howHard], .subhead)
+            EffortBars(value: $effort)
+            Words(t[.noteLabel], text: $note, axis: .vertical).framed()
+            if open > 0 { Quiet(t.with(key: .finishOpenSets, first: open)) }
+            Go(t[.finishWorkout], symbol: "checkmark") {
+                dismiss()
+                onFinish(effort, note)
             }
-            .padding(20)
         }
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
+        .presentationDetents([.large])
         .onAppear { note = workout.note }
     }
 }

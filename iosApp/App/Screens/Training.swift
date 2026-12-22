@@ -26,7 +26,7 @@ struct TrainingScreen: View {
 
     var body: some View {
         let t = app.t
-        Page(title: t[.tabTraining], large: true) {
+        Page(title: t[.tabTraining]) {
             if let data {
                 start(data)
                 routines(data)
@@ -35,7 +35,7 @@ struct TrainingScreen: View {
         } side: {
             if let data { overview(data) }
         }
-        .toolbar { Button(t[.exerciseLibrary], systemImage: "books.vertical") { router.open(.exercises) } }
+        .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(t[.exerciseLibrary], systemImage: "books.vertical.fill") { router.open(.exercises) } } }
         .reads($data) { TrainingData($0) }
         .confirm(
             "\(t[.delete_]): \(deleting?.name ?? "")", t[.discardWorkoutBody], action: t[.delete_],
@@ -52,48 +52,39 @@ struct TrainingScreen: View {
 
     private func start(_ data: TrainingData) -> some View {
         let t = app.t
-        return Flow {
-            if data.active != nil {
-                Button(t[.resumeWorkout]) { app.workoutOpen = true }.buttonStyle(.borderedProminent).tint(Palette.live).foregroundStyle(Palette.onLive)
-            } else {
-                if let next = data.next {
-                    Button("\(t[.startWorkout]): \(next.name)") { begin(next) }.filled()
-                }
-                Button(t[.emptyWorkout]) { begin(nil) }.buttonStyle(.bordered)
-            }
+        return VStack(alignment: .leading, spacing: 10) {
+            if data.active != nil { Go(t[.resumeWorkout]) { app.workoutOpen = true } } else if let next = data.next {
+                Go("\(t[.startWorkout]): \(next.name)") { begin(next) }
+                Button(t[.emptyWorkout]) { begin(nil) }.soft()
+            } else { Go(t[.emptyWorkout]) { begin(nil) } }
         }
-        .controlSize(.large)
-        .padding(.vertical, 8)
-        .listRowSeparator(.hidden)
+        .padding(.bottom, 8)
     }
 
     @ViewBuilder
     private func routines(_ data: TrainingData) -> some View {
         let t = app.t
-        HStack {
+        HStack(alignment: .bottom) {
             Heading(title: t[.routines])
             IconButton(symbol: "plus", label: t[.theNewRoutine]) { router.open(.routine(nil)) }
         }
-        .padding(.top, 14)
-        .listRowSeparator(.hidden)
-        if data.routines.isEmpty { EmptyNote(text: t[.noRoutinesBody], action: t[.makePlan]) { router.open(.plan) } }
-        ForEach(data.routines, id: \.id) { routine in
-            HStack(spacing: 0) {
-                Button { router.open(.routine(routine.id)) } label: {
-                    Entry(title: routine.name, note: routine.exercises.isEmpty ? t.with(key: .exerciseCount, first: 0) : routine.exercises.map(\.name).joined(separator: ", "))
+        .padding(.bottom, 8)
+        if data.routines.isEmpty { EmptyNote(text: t[.noRoutinesBody], action: t[.makePlan]) { router.open(.plan) } } else {
+            // The cards run off both edges of the screen, so it is clear that there are more.
+            ScrollView(.horizontal) {
+                HStack(spacing: 12) {
+                    ForEach(data.routines, id: \.id) { routine in
+                        RoutineCard(routine: routine, canStart: data.active == nil, onStart: { begin(routine) }, onCopy: { duplicate(routine) }, onDelete: { deleting = routine })
+                            .painted(routine.id == data.next?.id ? .night : .blush)
+                    }
                 }
-                .buttonStyle(.plain)
-                if data.active == nil { IconButton(symbol: "play.fill", label: "\(t[.startWorkout]): \(routine.name)") { begin(routine) } }
-                Menu {
-                    Button(t[.edit], systemImage: "pencil") { router.open(.routine(routine.id)) }
-                    Button(t[.duplicateRoutine], systemImage: "plus.square.on.square") { duplicate(routine) }
-                    Button(t[.delete_], systemImage: "trash", role: .destructive) { deleting = routine }
-                } label: { Image(systemName: "ellipsis").frame(width: 44, height: 44).contentShape(Rectangle()) }
-                    .accessibilityLabel("\(t[.more]): \(routine.name)")
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, pageEdge)
             }
-            .swipeActions { Button(t[.delete_], systemImage: "trash") { deleting = routine }.tint(Palette.danger) }
+            .scrollIndicators(.hidden)
+            .padding(.horizontal, -pageEdge)
+            Button(t[.makePlan]) { router.open(.plan) }.flush().padding(.top, 8)
         }
-        if !data.routines.isEmpty { Button(t[.makePlan]) { router.open(.plan) }.buttonStyle(.borderless).padding(.vertical, 12).listRowSeparator(.hidden) }
     }
 
     private func duplicate(_ routine: Routine) {
@@ -103,17 +94,15 @@ struct TrainingScreen: View {
     @ViewBuilder
     private func history(_ data: TrainingData) -> some View {
         let t = app.t
-        Heading(title: t[.history]).padding(.top, 14).listRowSeparator(.hidden)
-        if data.history.isEmpty { Quiet(t[.noHistoryBody]).listRowSeparator(.hidden) }
-        ForEach(all ? data.history : Array(data.history.prefix(8)), id: \.id) { workout in
-            NavigationLink(value: Route.workout(workout.id, justFinished: false)) {
-                Entry(
-                    title: workout.name,
-                    note: [t.relative(day: app.core.dayOf(epochMs: workout.startedAtMs)), t.duration(minutes: workout.minutes), t.with(key: .setCount, first: workout.workingSets)].joined(separator: " · ")
-                )
-            }
+        Heading(title: t[.history])
+        if data.history.isEmpty { Quiet(t[.noHistoryBody]) }
+        Rows(all ? data.history : Array(data.history.prefix(8)), id: \.id) { workout in
+            Leads(
+                .workout(workout.id, justFinished: false), workout.name,
+                note: [t.relative(day: app.core.dayOf(epochMs: workout.startedAtMs)), t.duration(minutes: workout.minutes), t.with(key: .setCount, first: workout.workingSets)].joined(separator: " · ")
+            )
         }
-        if !all && data.history.count > 8 { Button(t[.all]) { all = true }.buttonStyle(.borderless).padding(.vertical, 12).listRowSeparator(.hidden) }
+        if !all && data.history.count > 8 { Button(t[.all]) { all = true }.flush() }
     }
 
     @ViewBuilder
@@ -124,13 +113,55 @@ struct TrainingScreen: View {
                 SeriesChart(
                     title: t[.workoutsPerWeek],
                     points: data.weeks.enumerated().map { Point(x: Double($0.offset), label: t.date(day: $0.element.weekStart), value: Double($0.element.workouts)) },
-                    color: Palette.train, format: { t.number(value: $0, decimals: 0) }, bars: true
+                    format: { t.number(value: $0, decimals: 0) }, bars: true
                 )
             }
         }
-        NavigationLink(value: Route.muscles) {
-            Entry(title: t[.muscleVolumeTitle], symbol: "figure.strengthtraining.traditional", tint: Palette.train)
+        Leads(.muscles, t[.muscleVolumeTitle])
+    }
+}
+
+/// A routine as a card that opens. The next one is the bright one.
+private struct RoutineCard: View {
+    @Environment(AppModel.self) private var app
+    @Environment(Router.self) private var router
+    @Environment(\.ground) private var ground
+    @ScaledMetric(relativeTo: .body) private var width: CGFloat = 248
+    let routine: Routine
+    let canStart: Bool
+    let onStart: () -> Void
+    let onCopy: () -> Void
+    let onDelete: () -> Void
+
+    var body: some View {
+        let t = app.t
+        VStack(alignment: .leading, spacing: 6) {
+            Button { router.open(.routine(routine.id)) } label: {
+                VStack(alignment: .leading, spacing: 6) {
+                    Headline(routine.name, .subhead)
+                    Quiet(routine.exercises.isEmpty ? t.with(key: .exerciseCount, first: 0) : routine.exercises.prefix(4).map(\.name).joined(separator: ", "))
+                }
+                .multilineTextAlignment(.leading)
+                .accessibilityElement(children: .combine)
+            }
+            .buttonStyle(.plain)
+            Spacer(minLength: 16)
+            HStack {
+                if canStart { IconButton(symbol: "play.fill", label: "\(t[.startWorkout]): \(routine.name)", strong: true, action: onStart) }
+                Spacer(minLength: 0)
+                MoreMenu(label: "\(t[.more]): \(routine.name)") {
+                    Button(t[.edit], systemImage: "pencil") { router.open(.routine(routine.id)) }
+                    Button(t[.duplicateRoutine], systemImage: "plus.square.on.square", action: onCopy)
+                    Button(t[.delete_], systemImage: "trash", role: .destructive, action: onDelete)
+                }
+            }
         }
+        .padding(22)
+        .frame(width: min(width, 335))
+        .frame(minHeight: 268, maxHeight: .infinity)
+        .background(ground.field, in: RoundedRectangle(cornerRadius: 38, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: 38, style: .continuous))
+        .onTapGesture { router.open(.routine(routine.id)) }
     }
 }
 
@@ -139,12 +170,12 @@ struct PlanPreview: View {
     let plan: TrainingPlan
 
     var body: some View {
-        ForEach(plan.routines, id: \.id) { routine in
+        Rows(plan.routines, id: \.id) { routine in
             VStack(alignment: .leading, spacing: 4) {
-                Text(routine.name).font(.headline)
+                Text(routine.name).look(.name)
                 ForEach(routine.exercises, id: \.id) { Quiet("\($0.name), \(app.t.plan(exercise: $0))") }
             }
-            .padding(.vertical, 10)
+            .padding(.vertical, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
@@ -159,16 +190,14 @@ struct PlanScreen: View {
     var body: some View {
         let t = app.t
         Page(title: t[.planTitle]) {
-            Quiet(t[.planBody]).padding(.vertical, 8).listRowSeparator(.hidden)
+            Quiet(t[.planBody]).padding(.bottom, 8)
             if let plan {
                 PlanPreview(plan: plan)
-                Flow {
-                    Button(t[existing ? .replaceRoutines : .usePlan]) { accept(plan, replace: existing) }.filled()
-                    if existing { Button(t[.keepRoutines]) { accept(plan, replace: false) }.buttonStyle(.bordered) }
+                VStack(alignment: .leading, spacing: 10) {
+                    Go(t[existing ? .replaceRoutines : .usePlan]) { accept(plan, replace: existing) }
+                    if existing { Button(t[.keepRoutines]) { accept(plan, replace: false) }.soft() }
                 }
-                .controlSize(.large)
                 .padding(.vertical, 12)
-                .listRowSeparator(.hidden)
             }
         }
         .onAppear {
@@ -192,8 +221,8 @@ struct MusclesScreen: View {
         let t = app.t
         let range = VolumeGuide.shared.range(experience: app.core.profiles.profile()?.experience ?? .beginner)
         Page(title: t[.muscleVolumeTitle]) {
-            Quiet(t.with(key: .muscleVolumeBody, first: range.first, second: range.last)).padding(.vertical, 8).listRowSeparator(.hidden)
-            ForEach((volumes ?? []).sorted { $0.sets > $1.sets }, id: \.muscle) { volume in
+            Quiet(t.with(key: .muscleVolumeBody, first: range.first, second: range.last)).padding(.bottom, 12)
+            Rows((volumes ?? []).sorted { $0.sets > $1.sets }, id: \.muscle) { volume in
                 RangeBar(
                     label: t.name(value: volume.muscle), value: volume.sets, range: Double(range.first)...Double(range.last),
                     amount: t.with(key: .setCount, first: t.number(value: volume.sets, decimals: 1)), verdict: t.name(value: volume.verdict)
@@ -220,31 +249,33 @@ struct WorkoutDetail: View {
             if let workout = data?.workout {
                 summary(workout)
                 if let records = data?.records, !records.isEmpty {
-                    Block(title: t[.records], symbol: "star.fill", tint: Palette.train) {
-                        ForEach(records, id: \.self) { record in
+                    Block(title: t[.records]) {
+                        Rows(records, id: \.self) { record in
                             Line(label: record.name, value: t.record(record: record), note: [t.name(value: record.kind), t.recordBefore(record: record)].compactMap { $0 }.joined(separator: ", "))
                         }
                     }
                 }
-                ForEach(workout.exercises, id: \.id) { exercise in
+                RuleLine()
+                Rows(workout.exercises, id: \.id) { exercise in
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(exercise.name).font(.headline)
+                        Text(exercise.name).look(.name)
                         ForEach(exercise.sets, id: \.id) { set in
                             Quiet(set.kind == .working ? t.set(entry: set) : "\(t.set(entry: set)) · \(t.name(value: set.kind))")
                         }
                     }
-                    .padding(.vertical, 12)
+                    .padding(.vertical, 14)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 if !justFinished {
                     Button(t[.repeatWorkout]) {
                         if app.core.training.activeWorkout() == nil { _ = app.core.training.repeatWorkout(id: id) }
                         app.workoutOpen = true
                     }
-                    .buttonStyle(.bordered).controlSize(.large).padding(.vertical, 12).listRowSeparator(.hidden)
+                    .filled().padding(.vertical, 12)
                 }
             }
         }
-        .toolbar { Button(t[.delete_], systemImage: "trash") { deleting = true } }
+        .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(t[.delete_], systemImage: "trash") { deleting = true } } }
         .reads($data) { core in
             let workout = core.training.workout(id: id)
             return (workout, workout.map { core.training.records(workout: $0) } ?? [])
@@ -258,7 +289,7 @@ struct WorkoutDetail: View {
     private func summary(_ workout: Workout) -> some View {
         let t = app.t
         return VStack(alignment: .leading, spacing: 8) {
-            Text(workout.name).font(.title2.weight(.semibold))
+            if justFinished { Text(workout.name).look(.title) }
             Quiet("\(t.dateLong(day: app.core.dayOf(epochMs: workout.startedAtMs))), \(t.time(epochMs: workout.startedAtMs))")
             Flow(spacing: 28) {
                 total(t.duration(minutes: workout.minutes), t[.duration])
@@ -269,13 +300,12 @@ struct WorkoutDetail: View {
             if let effort = workout.effort { Quiet(t.with(key: .effortValue, first: effort)) }
             if !workout.note.isEmpty { Text(workout.note) }
         }
-        .padding(.vertical, 8)
-        .listRowSeparator(.hidden)
+        .padding(.bottom, 16)
     }
 
     private func total(_ value: String, _ label: String) -> some View {
         VStack(alignment: .leading) {
-            Text(value).font(.figureMedium)
+            Rolling(value, .medium)
             Quiet(label)
         }
         .accessibilityElement(children: .combine)

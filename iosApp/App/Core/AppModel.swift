@@ -25,7 +25,7 @@ final class AppModel {
     var theme: String { didSet { Self.defaults.set(theme, forKey: "theme") } }
     var healthConnected: Bool { didSet { Self.defaults.set(healthConnected, forKey: "healthConnected") } }
 
-    enum Tab: String, Hashable { case today, training, food, health }
+    enum Tab: String, CaseIterable { case today, training, food, health }
 
     @ObservationIgnored private var subscriptions: [Subscription] = []
     @ObservationIgnored private var publishing: Task<Void, Never>?

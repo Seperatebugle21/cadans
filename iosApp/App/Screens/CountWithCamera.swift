@@ -7,6 +7,7 @@ import SwiftUI
 struct CountSheet: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.ground) private var ground
     let name: String
     let joint: CountedJoint
     let onUse: (Int) -> Void
@@ -16,7 +17,7 @@ struct CountSheet: View {
     @State private var state = CountState.notvisible
     @State private var allowed: Bool?
     @State private var front = true
-    @ScaledMetric(relativeTo: .largeTitle) private var figure = 110.0
+    @ScaledMetric(relativeTo: .largeTitle) private var figure = 124.0
 
     static var available: Bool {
         #if DEBUG
@@ -31,31 +32,32 @@ struct CountSheet: View {
             VStack(alignment: .leading, spacing: 12) {
                 picture
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(Palette.well)
-                    .clipShape(RoundedRectangle(cornerRadius: 16))
+                    .background(ground.panel)
+                    .clipShape(RoundedRectangle(cornerRadius: 38, style: .continuous))
                 HStack {
                     IconButton(symbol: "minus", label: "\(t[.reps]) −1") { correct(-1) }
                     // Has to be readable from a few metres away.
-                    Text("\(reps)").font(.system(size: min(figure, 160), weight: .semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
+                    Text("\(reps)").font(.custom(Look.Weight.heavy.rawValue, fixedSize: min(figure, 170))).monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
                         .contentTransition(.numericText(value: Double(reps)))
                         .frame(maxWidth: .infinity)
                         .accessibilityLabel("\(reps) \(t[.reps])")
                         .accessibilityAddTraits(.updatesFrequently)
                     IconButton(symbol: "plus", label: "\(t[.reps]) +1") { correct(1) }
                 }
-                Text(t[status]).font(.headline)
+                Text(t[status]).look(.title)
                 Quiet("\(t[joint == .shoulder ? .countPlaceShoulder : .countPlaceSide]) \(t[.countPrivacy])")
-                Button { onUse(reps) } label: { Text(t.with(key: .countUse, first: reps.boxed)).frame(maxWidth: .infinity) }
-                    .filled().controlSize(.large).disabled(reps == 0)
+                Go(t.with(key: .countUse, first: reps.boxed), symbol: "checkmark") { onUse(reps) }.disabled(reps == 0)
             }
             .padding(16)
-            .navigationTitle(name)
-            .navigationBarTitleDisplayMode(.inline)
+            .background(ground.field.ignoresSafeArea())
+            .smallTitle(name, true)
+            .bar(ground)
             .toolbar {
                 CloseButton()
                 ToolbarItem(placement: .primaryAction) { Button(t[.otherCamera], systemImage: "arrow.triangle.2.circlepath.camera") { front.toggle() } }
             }
         }
+        .tint(ground.ink)
         .task {
             counter = RepCounter(joint: joint)
             allowed = await AVCaptureDevice.requestAccess(for: .video)

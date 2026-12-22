@@ -5,33 +5,32 @@ struct ExerciseLibrary: View {
     @Environment(AppModel.self) private var app
     @Environment(Router.self) private var router
 
-    var body: some View {
-        ExerciseSearch { router.open(.exercise($0.id)) }.navigationTitle(app.t[.exerciseLibrary]).navigationBarTitleDisplayMode(.inline)
-    }
+    var body: some View { ExerciseSearch(title: app.t[.exerciseLibrary]) { router.open(.exercise($0.id)) } }
 }
 
 /// The same search on top of a workout or routine.
 struct ExercisePicker: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.ground) private var ground
     let title: String
     let onPick: (Exercise) -> Void
 
     var body: some View {
         NavigationStack {
-            ExerciseSearch {
+            ExerciseSearch(title: title) {
                 onPick($0)
                 dismiss()
             }
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(app.t[.cancel]) { dismiss() } } }
         }
+        .sheetLook(ground)
     }
 }
 
 private struct ExerciseSearch: View {
     @Environment(AppModel.self) private var app
+    let title: String
     let onPick: (Exercise) -> Void
     @State private var text = ""
     @State private var muscle: Muscle?
@@ -47,52 +46,49 @@ private struct ExerciseSearch: View {
 
     var body: some View {
         let t = app.t
-        List {
-            Group {
-                Flow {
-                    filter(t[.mainMuscles], $muscle, Muscle.entries)
-                    filter(t[.equipmentLabel], $equipment, Equipment.entries)
-                }
-                .padding(.vertical, 4)
-                .listRowSeparator(.hidden)
-                if let found {
-                    Quiet(t.with(key: .exerciseCount, first: found.count)).listRowSeparator(.hidden)
-                    if found.isEmpty, let name = text.trimmed.nonEmpty {
-                        Button(t.with(key: .createNamed, first: name), systemImage: "plus") { creating = true }
-                    }
-                    ForEach(found, id: \.id) { exercise in
-                        Button { onPick(exercise) } label: { ExerciseRow(exercise: exercise) }.buttonStyle(.plain)
-                    }
+        SearchPage(title: title, prompt: t[.search], text: $text) {
+            Flow {
+                FilterMenu(label: t[.mainMuscles], value: $muscle, options: Muscle.entries)
+                FilterMenu(label: t[.equipmentLabel], value: $equipment, options: Equipment.entries)
+            }
+            if let found {
+                Quiet(t.with(key: .exerciseCount, first: found.count)).padding(.vertical, 10)
+                if found.isEmpty, let name = text.trimmed.nonEmpty { Button(t.with(key: .createNamed, first: name)) { creating = true }.filled() }
+                Rows(found, id: \.id) { exercise in
+                    Button { onPick(exercise) } label: { ExerciseRow(exercise: exercise) }.pressable()
                 }
             }
-            .listRowBackground(Color.clear)
         }
-        .listStyle(.plain)
-        .scrollContentBackground(.hidden)
-        .background(Palette.paper.ignoresSafeArea())
-        .searchable(text: $text, placement: .navigationBarDrawer(displayMode: .always), prompt: t[.search])
-        .autocorrectionDisabled()
-        .toolbar { Button(t[.theNewExercise], systemImage: "plus") { creating = true } }
+        .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(t[.theNewExercise], systemImage: "plus") { creating = true } } }
         .reads($found, key: Search(text: text, muscle: muscle, equipment: equipment)) { $0.training.findExercises(text: text, muscle: muscle, equipment: equipment) }
         .sheet(isPresented: $creating) { NewExercise(name: text.trimmed) { onPick($0) } }
     }
+}
 
-    private func filter<Value: Hashable & KotlinEnum<Value>>(_ label: String, _ value: Binding<Value?>, _ options: [Value]) -> some View {
+/// A pill that opens a list, and is filled while something is chosen.
+private struct FilterMenu<Value: Hashable & KotlinEnum<Value>>: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.ground) private var ground
+    let label: String
+    @Binding var value: Value?
+    let options: [Value]
+
+    var body: some View {
         Menu {
-            Picker(label, selection: value) {
+            Picker(label, selection: $value) {
                 Text(app.t[.all]).tag(Value?.none)
                 ForEach(options, id: \.self) { Text(app.t.name(value: $0)).tag(Value?.some($0)) }
             }
         } label: {
-            HStack(spacing: 6) {
-                Text(value.wrappedValue.map { app.t.name(value: $0) } ?? label)
-                Image(systemName: "chevron.down").font(.caption.bold())
+            HStack(spacing: 8) {
+                Text(value.map { app.t.name(value: $0) } ?? label).look(.label)
+                Image(systemName: "chevron.down").font(.system(size: 13, weight: .heavy))
             }
-            .padding(.horizontal, 14)
-            .frame(minHeight: 44)
-            .foregroundStyle(value.wrappedValue == nil ? Palette.ink : Palette.onHero)
-            .background(value.wrappedValue == nil ? .clear : Palette.hero, in: Capsule())
-            .overlay { Capsule().strokeBorder(value.wrappedValue == nil ? Palette.rule : .clear) }
+            .padding(.horizontal, 18)
+            .frame(minHeight: 48)
+            .foregroundStyle(value == nil ? ground.ink : ground.onAction)
+            .background(value == nil ? ground.panel : ground.action, in: Capsule())
+            .contentShape(Capsule())
         }
     }
 }
@@ -124,12 +120,12 @@ private struct NewExercise: View {
     var body: some View {
         let t = app.t
         SheetFrame(title: t[.theNewExercise], action: t[.save], enabled: name.trimmed.nonEmpty != nil && !primary.isEmpty, onAction: save) {
-            Form {
-                TextField(t[.nameLabel], text: $name)
-                Section(t[.mainMuscles]) {
+            Fields {
+                Words(t[.nameLabel], text: $name)
+                Part(t[.mainMuscles]) {
                     Choices(items: Muscle.entries, isOn: { primary.contains($0) }, name: { t.name(value: $0) }) { primary.formSymmetricDifference([$0]) }
                 }
-                Section(t[.equipmentLabel]) {
+                Part(t[.equipmentLabel]) {
                     Choices(items: Equipment.entries, isOn: { equipment == $0 }, name: { t.name(value: $0) }) { equipment = $0 }
                 }
                 Toggle(t[.compoundLabel], isOn: $compound)
@@ -176,14 +172,14 @@ struct ExerciseScreen: View {
                 if !exercise.secondary.isEmpty { Line(label: t[.alsoWorks], value: exercise.secondary.map { t.name(value: $0) }.joined(separator: ", ")) }
                 if let equipment = exercise.equipment { Line(label: t[.equipmentLabel], value: t.name(value: equipment)) }
                 if !data.alternatives.isEmpty {
-                    Heading(title: t[.alternatives]).padding(.top, 14).listRowSeparator(.hidden)
-                    ForEach(data.alternatives, id: \.id) { other in
-                        NavigationLink(value: Route.exercise(other.id)) { Entry(title: other.name, note: other.equipment.map { t.name(value: $0) }) }
+                    Heading(title: t[.alternatives])
+                    Rows(data.alternatives, id: \.id) { other in
+                        Leads(.exercise(other.id), other.name, note: other.equipment.map { t.name(value: $0) })
                     }
                 }
             }
         }
-        .toolbar { if data?.exercise?.custom == true { Button(t[.delete_], systemImage: "trash") { deleting = true } } }
+        .toolbar { ToolbarItem(placement: .topBarTrailing) { if data?.exercise?.custom == true { Button(t[.delete_], systemImage: "trash") { deleting = true } } } }
         .reads($data) { core in
             Found(exercise: core.training.exercise(id: id), progress: core.training.progress(exerciseId: id), alternatives: Array(core.training.alternatives(id: id).prefix(6)))
         }
@@ -203,7 +199,7 @@ struct ExerciseScreen: View {
                 SeriesChart(
                     title: t[.progress],
                     points: points.map { Point(x: Double($0.day.toEpochDays()), label: t.date(day: $0.day), value: ofMax ? $0.estimatedMaxKg?.doubleValue : $0.topReps?.doubleValue) }.filter { $0.value != nil },
-                    color: Palette.train, format: { ofMax ? t.kg(value: $0) : t.with(key: .repsCount, first: t.number(value: $0, decimals: 0)) }
+                    format: { ofMax ? t.kg(value: $0) : t.with(key: .repsCount, first: t.number(value: $0, decimals: 0)) }
                 )
                 if ofMax { Quiet(t[.estimatedMaxNote]) }
             }

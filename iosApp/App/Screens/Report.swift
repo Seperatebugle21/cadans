@@ -18,17 +18,16 @@ struct ReportScreen: View {
     var body: some View {
         let t = app.t
         Page(title: t[.reportTitle]) {
-            Picker(t[.reportTitle], selection: Binding { choice.period } set: { choice = Choice(period: $0) }) {
-                ForEach(ReportPeriod.entries, id: \.self) { Text(name($0)).tag($0) }
-            }
-            .pickerStyle(.segmented).labelsHidden().padding(.vertical, 10).listRowSeparator(.hidden)
+            Segments(items: ReportPeriod.entries, selected: choice.period, name: name) { choice = Choice(period: $0) }
             if let report {
-                steps(report).listRowSeparator(.hidden)
+                steps(report)
                 if report.empty { EmptyNote(text: t[.reportEmpty]) } else { content(report) }
             }
         }
         .toolbar {
-            if let report, !report.empty { ShareLink(item: t.reportText(report: report)) { Label(t[.share], systemImage: "square.and.arrow.up") } }
+            ToolbarItem(placement: .topBarTrailing) {
+                if let report, !report.empty { ShareLink(item: t.reportText(report: report)) { Label(t[.share], systemImage: "square.and.arrow.up") } }
+            }
         }
         .reads($report, key: choice) { $0.reports.report(period: choice.period, back: Int32(choice.back)) }
         .fileExporter(isPresented: $saving, document: file, contentType: .commaSeparatedText, defaultFilename: "cadans-\(report?.from.iso ?? "")") { result in
@@ -53,8 +52,8 @@ struct ReportScreen: View {
             if report.period != .everything {
                 HStack {
                     IconButton(symbol: "chevron.backward", label: t[.periodBefore]) { choice.back += 1 }
-                    Text(t.reportTitle(period: report.period, from: report.from)).font(.headline).frame(maxWidth: .infinity, minHeight: 44)
-                    IconButton(symbol: "chevron.forward", label: t[.periodAfter], tint: choice.back == 0 ? Palette.rule : Palette.accent) { choice.back -= 1 }.disabled(choice.back == 0)
+                    Text(t.reportTitle(period: report.period, from: report.from)).look(.title).multilineTextAlignment(.center).frame(maxWidth: .infinity, minHeight: 48)
+                    IconButton(symbol: "chevron.forward", label: t[.periodAfter]) { choice.back -= 1 }.disabled(choice.back == 0)
                 }
             }
             if let from = report.comparedFrom, let to = report.comparedTo, report.figures.contains(where: { $0.before != nil }) {
@@ -66,26 +65,26 @@ struct ReportScreen: View {
     @ViewBuilder
     private func content(_ report: Report) -> some View {
         let t = app.t
-        if report.bars.count > 1, report.bars.contains(where: { $0.minutes > 0 }) { bars(report).padding(.vertical, 8).listRowSeparator(.hidden) }
+        if report.bars.count > 1, report.bars.contains(where: { $0.minutes > 0 }) { bars(report).padding(.vertical, 12) }
         ForEach(ReportGroup.entries, id: \.self) { group in
             let figures = report.figures(group: group)
             if !figures.isEmpty {
-                Heading(title: t.name(value: group)).padding(.top, 14).listRowSeparator(.hidden)
-                ForEach(figures, id: \.kind) { figure in
+                Heading(title: t.name(value: group))
+                Rows(figures, id: \.kind) { figure in
                     Line(label: t.name(value: figure.kind), value: t.figure(kind: figure.kind, value: figure.value), note: figure.before.map { t.with(key: .reportBefore, first: t.figure(kind: figure.kind, value: $0.doubleValue)) })
                 }
             }
         }
         if !report.strength.isEmpty {
-            Heading(title: t[.reportStrength]).padding(.top, 14).listRowSeparator(.hidden)
-            ForEach(report.strength, id: \.name) { Line(label: $0.name, value: t.strengthChange(change: $0)) }
+            Heading(title: t[.reportStrength])
+            Rows(report.strength, id: \.name) { Line(label: $0.name, value: t.strengthChange(change: $0)) }
         }
-        if let message { Text(message).foregroundStyle(Palette.accent) }
+        if let message { Text(message).look(.name) }
         Button(t[.saveSpreadsheet]) {
             file = TextFile(text: app.core.reports.spreadsheet(report: report))
             saving = true
         }
-        .buttonStyle(.bordered).padding(.vertical, 14).listRowSeparator(.hidden)
+        .filled().padding(.vertical, 16)
     }
 
     private func bars(_ report: Report) -> some View {
@@ -95,7 +94,7 @@ struct ReportScreen: View {
         }
         return VStack(alignment: .leading, spacing: 8) {
             Quiet(t[report.barsAreWeeks ? .reportPerWeek : .reportPerMonth])
-            SeriesChart(title: t[report.barsAreWeeks ? .reportPerWeek : .reportPerMonth], points: points, color: Palette.move, format: { t.duration(minutes: Int32($0.rounded())) }, bars: true)
+            SeriesChart(title: t[report.barsAreWeeks ? .reportPerWeek : .reportPerMonth], points: points, format: { t.duration(minutes: Int32($0.rounded())) }, bars: true)
         }
     }
 }
