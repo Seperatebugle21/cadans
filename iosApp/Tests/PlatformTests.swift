@@ -82,11 +82,11 @@ final class PlatformTests: XCTestCase {
         core.training.saveRoutine(routine: routine.with(schedule: core.training.schedule(repeat: .every)))
         func planned() -> [UNNotificationRequest] { Reminders.plan(core, now: now) }
         let all = planned()
-        XCTAssertEqual(all.count, Reminders.daysAhead / 2, "Every two days, starting today")
+        XCTAssertEqual(all.map(\.identifier), (0..<3).map { "reminder-\(Reminder.training.name)-\($0)" }, "It waits until it is done, and is brought up on three days at most")
         XCTAssertTrue(all.allSatisfy { $0.content.body.contains(routine.name) }, all.first?.content.body ?? "")
         XCTAssertTrue(all.contains { $0.identifier.hasSuffix("-0") })
         core.training.skip(routineId: routine.id, day: core.today)
-        XCTAssertFalse(planned().contains { $0.identifier.hasSuffix("-0") }, "Whoever skips is not reminded")
+        XCTAssertEqual(planned().compactMap { $0.identifier.split(separator: "-").last }, ["2", "3", "4"], "Whoever skips is not reminded until it is planned again")
         core.training.unskip(routineId: routine.id, day: core.today)
         XCTAssertTrue(planned().contains { $0.identifier.hasSuffix("-0") })
     }

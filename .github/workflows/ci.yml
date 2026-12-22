@@ -225,10 +225,13 @@ jobs:
       - name: Build the app and its tests
         run: tools/xcode.sh build-for-testing -destination "generic/platform=iOS Simulator" ARCHS=arm64
       - name: Start a virtual iPhone
+        id: phone
         run: tools/virtual_iphone.sh "iPhone 17 Pro"
       - name: Unit tests
         run: tools/xcode.sh test-without-building -destination "$PHONE" -only-testing:CadansTests -resultBundlePath out/unit.xcresult
+      # Also when a unit test failed, because waiting for a Mac takes longer than these tests.
       - name: Tests through the screen
+        if: ${{ !cancelled() && steps.phone.outcome == 'success' }}
         run: tools/xcode.sh test-without-building -destination "$PHONE" -only-testing:CadansUITests -resultBundlePath out/screen.xcresult
       - name: Collect the pictures
         if: always()
