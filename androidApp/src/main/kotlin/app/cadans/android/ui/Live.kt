@@ -23,13 +23,16 @@ val LocalDevice = staticCompositionLocalOf<DeviceState> { error("No device prefe
 /** Reads run one at a time next to the main thread. Tests replace this to stay predictable. */
 var readDispatcher: CoroutineDispatcher = Dispatchers.Default.limitedParallelism(1)
 
-/** The result of [read], again after every change in the data. Null until the first read is done. */
+/**
+ * The result of [read], again after every change in the data. Null until the first read is done, and once more when one
+ * of the [keys] changes. After a change of [also] the old result stays until the new one is there.
+ */
 @Composable
-fun <R : Any> live(vararg keys: Any?, read: (AppCore) -> R): R? {
+fun <R : Any> live(vararg keys: Any?, also: Any? = null, read: (AppCore) -> R): R? {
     val core = LocalCore.current
     val texts = LocalTexts.current
     val revision by core.store.revision.collectAsStateWithLifecycle()
     var value by remember(*keys) { mutableStateOf<R?>(null) }
-    LaunchedEffect(revision, texts, *keys) { value = withContext(readDispatcher) { read(core) } }
+    LaunchedEffect(revision, texts, also, *keys) { value = withContext(readDispatcher) { read(core) } }
     return value
 }

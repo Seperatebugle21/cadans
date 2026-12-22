@@ -232,7 +232,7 @@ struct ChallengeCard: View {
     @ViewBuilder
     private var standing: some View {
         let t = app.t
-        if board.challenge.target?.intValue == 1 {
+        if board.challenge.isHabit {
             // A habit is done or not, so there is nothing to fill a meter with.
             Text(t.progress(board: board)).look(.name).padding(.top, 6)
         } else if board.challenge.target != nil {

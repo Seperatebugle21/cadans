@@ -6,6 +6,9 @@ import kotlinx.datetime.daysUntil
 
 enum class ChallengePhase { Coming, Running, Done }
 
+/** What a challenge asks today of the person who looks. */
+enum class Asks { Something, Done, Nothing }
+
 enum class PeriodState { Coming, Running, Reached, Missed, Excused, Rest }
 
 /** One day, week or month of a round. */
@@ -16,6 +19,12 @@ class Standing(val person: ChallengePerson, val me: Boolean, val total: Int, val
     val streak: Int = periods.filter { it.state == PeriodState.Reached || it.state == PeriodState.Missed }.takeLastWhile { it.state == PeriodState.Reached }.size
     val reached: Int = periods.count { it.state == PeriodState.Reached }
     val missed: Int = periods.count { it.state == PeriodState.Missed }
+
+    /** The periods to draw. Of a long challenge only what is around now, because a year does not fit on a screen. */
+    val near: List<ChallengePeriod> = if (periods.size <= 100) periods else {
+        val now = periods.indexOfLast { it.state != PeriodState.Coming }.coerceAtLeast(0)
+        periods.drop((now - 34).coerceIn(0, periods.size - 42)).take(42)
+    }
 
     /** More missed than the challenge allows. */
     val out: Boolean = misses != null && missed > misses
@@ -41,6 +50,9 @@ class ChallengeBoard(val challenge: Challenge, private val today: LocalDate, meI
 
     /** The current day, week or month of the round from 0, or null outside it. */
     val period: Int? = if (phase == ChallengePhase.Running) (0 until challenge.periods).first { today < challenge.period.after(starts, it + 1) } else null
+
+    /** What everybody has to reach now, or first when it did not start yet. */
+    val goal: Int? = challenge.goal(period ?: if (today < starts) 0 else challenge.periods - 1)
     val daysLeft: Int = if (phase == ChallengePhase.Running) today.daysUntil(ends) + 1 else 0
 
     /** Whether something can still be entered for this day: until three days after the end. */
@@ -74,10 +86,49 @@ class ChallengeBoard(val challenge: Challenge, private val today: LocalDate, meI
     /** Requests for a break that wait for the person who looks. */
     val breaksToAnswer: List<Pair<ChallengePerson, ChallengeBreak>> = challenge.people.filter { it.id != meId }.flatMap { p -> p.breaks.filter { it.state == BreakState.Asked }.map { p to it } }
 
+    /** Whether somebody else waits for an answer. */
+    val waitsForMe: Boolean get() = challenge.waiting > 0 || breaksToAnswer.isNotEmpty()
+
+    /** What this person did today, also when others still have to confirm it. */
+    private val doneToday: Int = mineOn(today)?.takeIf { it.state == ScoreState.Counts || it.state == ScoreState.Waiting }?.value ?: 0
+
+    /**
+     * A day with a goal asks until it is reached. A week or month asks every day until something was done that day, or
+     * until the goal is reached. What the app measures for a whole group goes by itself.
+     */
+    val asks: Asks = run {
+        val now = mine?.periods?.getOrNull(period ?: -1)
+        val away = mine?.person?.breaks.orEmpty().any { it.state == BreakState.Yes && today in it.from..it.to }
+        when {
+            now == null || away || challenge.rests(today) || now.state == PeriodState.Excused -> Asks.Nothing
+            challenge.mode != ChallengeMode.Each -> if (!challenge.measure.entered) Asks.Nothing else if (doneToday > 0) Asks.Done else Asks.Something
+            now.state == PeriodState.Reached -> Asks.Done
+            challenge.period == Period.Day -> if (doneToday >= (goal ?: 1)) Asks.Done else Asks.Something
+            else -> if (doneToday > 0) Asks.Done else Asks.Something
+        }
+    }
+
+    /** What is left of the own goal of this day, week or month. */
+    val left: Int? = if (challenge.mode != ChallengeMode.Each) null else goal?.let { it - maxOf(mine?.periods?.getOrNull(period ?: -1)?.total ?: 0, if (challenge.period == Period.Day) doneToday else 0) }?.takeIf { it > 0 }
+
+    /** How far somebody is, from 0 to 1: towards the goal of this period, or next to who has the most. */
+    fun share(standing: Standing?): Double = when {
+        standing == null -> 0.5
+        goal != null && challenge.mode == ChallengeMode.Each -> (standing.periods.getOrNull(period ?: -1)?.total ?: 0).toDouble() / maxOf(goal, 1)
+        else -> standing.total.toDouble() / maxOf(standings.maxOf { it.total }, 1)
+    }
+
+    /** What to enter for today to be done with it in one go, when nothing has to be proven. */
+    val finish: Int? = if (asks != Asks.Something || challenge.proof != ProofRule.None) null else when {
+        challenge.measure == Measure.Done -> 1
+        challenge.measure == Measure.Reps && challenge.mode == ChallengeMode.Each && challenge.period == Period.Day -> goal
+        else -> null
+    }
+
     /** From 0 to 1: the own goal of this period, or the goal of the group. */
     val progress: Double? = challenge.target?.let { target ->
         when (challenge.mode) {
-            ChallengeMode.Each -> (mine?.periods?.getOrNull(period ?: -1)?.total ?: 0).toDouble() / target
+            ChallengeMode.Each -> (mine?.periods?.getOrNull(period ?: -1)?.total ?: 0).toDouble() / (goal ?: target)
             else -> groupTotal().toDouble() / target
         }.coerceIn(0.0, 1.0)
     }
@@ -102,7 +153,7 @@ class ChallengeBoard(val challenge: Challenge, private val today: LocalDate, meI
             val days = generateSequence(from) { Days.shift(it, 1) }.takeWhile { it <= to }.toList()
             val total = days.sumOf { counted[it] ?: 0 }
             val state = when {
-                challenge.mode == ChallengeMode.Each && challenge.target != null && total >= challenge.target -> PeriodState.Reached
+                challenge.mode == ChallengeMode.Each && total >= (challenge.goal(index) ?: Int.MAX_VALUE) -> PeriodState.Reached
                 // A break takes away the goal of a period when it covers at least half of it.
                 days.count { d -> free.any { d in it.from..it.to } } * 2 >= days.size -> PeriodState.Excused
                 challenge.rests(from) -> PeriodState.Rest

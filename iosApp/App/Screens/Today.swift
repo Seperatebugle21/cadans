@@ -26,7 +26,8 @@ private struct TodayData {
     let insight: Insight?
     let coachOff: Bool
     let social: SocialState?
-    let challenge: ChallengeBoard?
+    /// What runs now, with what still asks something first.
+    let challenges: [ChallengeBoard]
     let milestones: [MilestoneProgress]
 
     init(_ core: AppCore) {
@@ -55,7 +56,7 @@ private struct TodayData {
         muscles = core.training.muscleVolume(until: day)
         coachOff = core.profiles.consents().granted.isEmpty
         social = core.social?.state.value as? SocialState
-        challenge = core.social?.boards().first { $0.phase == .running && $0.challenge.joined }
+        challenges = core.social?.running() ?? []
         milestones = Array(core.milestones.all().prefix(3))
     }
 }
@@ -67,6 +68,7 @@ struct TodayScreen: View {
     @Environment(\.evening) private var evening
     @Environment(\.ground) private var ground
     @Environment(\.rootArrival) private var arrival
+    @Environment(\.accessibilityReduceMotion) private var still
     @State private var data: TodayData?
     /// The card under the clock, for each deck. The one at the side of a wide window is `true`.
     @State private var tops: [Bool: HomeCard] = [:]
@@ -124,6 +126,8 @@ struct TodayScreen: View {
                     }
                 }
                 .frame(minHeight: room.size.height, alignment: .top)
+                // A card that is done slides to its new place.
+                .animation(still ? nil : .settle, value: cards)
             }
             .plainEdge()
             .overlay(alignment: .top) { strip(cards, leads: leads, inset) }
@@ -278,6 +282,7 @@ private struct CardContents: View {
     @Environment(Router.self) private var router
     @Environment(\.ground) private var ground
     @State private var adding = false
+    @State private var requests = Requests()
     let card: HomeCard
     let data: TodayData
     let lead: Bool
@@ -392,28 +397,52 @@ private struct CardContents: View {
     @ViewBuilder
     private func friends(_ name: String) -> some View {
         let t = app.t
-        let best = data.challenge?.standings.first { !$0.me }
+        let board = data.challenges.first
+        let social = data.social?.me == nil ? nil : data.social
+        let moment = social?.moments.first { $0.person != social?.me?.id }
         Told(name: name, open: open) {
-            if let board = data.challenge {
+            if let board {
                 Headline(t.title(challenge: board.challenge), .subhead)
-                Quiet(t.progress(board: board))
-            } else if let moment = data.social?.moments.first(where: { $0.person != data.social?.me?.id }) {
+                if board.asks == .something, let left = board.left {
+                    if !board.challenge.isHabit { Rolling(t.number(value: left.doubleValue, decimals: 0)) }
+                    Quiet(t.left(board: board))
+                } else {
+                    Quiet(board.asks == .done ? t[.challengesDone] : t.progress(board: board))
+                    if let next = t.next(board: board) { Quiet(next) }
+                }
+            } else if let moment {
                 Headline(moment.name, .subhead)
                 Quiet(t.text(moment: moment))
-            } else { Quiet(t[.momentsNone]) }
-        } picture: { Together(mine: share(data.challenge?.mine), theirs: share(best)) }
-        if let asking = data.social?.asking, !asking.isEmpty { Line(label: t[.friendAsks], value: "\(asking.count)") }
-        if let invitation = data.social?.invitations.first { Quiet(t.with(key: .challengeInvite, first: invitation.by ?? t[.somebodyElse])).padding(.top, 8) }
+            } else if social?.friends.isEmpty == false { Quiet(t[.momentsNone]) } else {
+                Headline(t[.friendsStart], .subhead)
+                Quiet(t[.friendsStartBody])
+            }
+        } picture: { Together(mine: board.map { $0.share(standing: $0.mine) } ?? 0.5, theirs: board.map { $0.share(standing: $0.standings.first { !$0.me }) } ?? 0.5) }
+        if let board, board.asks == .something, board.challenge.measure.entered, social?.me?.suspended == false {
+            Group {
+                if let all = board.finish { Button(t.finish(board: board)) { enter(all.int32Value, board) } } else { Button(t[.entryAdd]) { router.open(.challenge(board.challenge.id)) } }
+            }
+            .filled()
+            .disabled(requests.busy)
+            .padding(.top, 18)
+            .padding(.bottom, 10)
+            .accessibilityIdentifier("challenge-finish")
+            Problem(requests: requests)
+        }
+        ForEach(Array(data.challenges.dropFirst().prefix(2)), id: \.challenge.id) { other in
+            Line(label: t.title(challenge: other.challenge), value: other.asks == .done ? t[.challengesDone] : t.progress(board: other))
+        }
+        if let asking = social?.asking, !asking.isEmpty { Line(label: t[.friendAsks], value: "\(asking.count)") }
+        if let invitation = social?.invitations.first { Line(label: t.with(key: .challengeInvite, first: invitation.by ?? t[.somebodyElse]), value: "", note: t.title(challenge: invitation)) }
     }
 
-    /// How far somebody is: towards the goal of this period, or next to who has the most.
-    private func share(_ standing: Standing?) -> Double {
-        guard let board = data.challenge, let standing else { return 0.5 }
-        guard let target = board.challenge.target?.doubleValue else {
-            return Double(standing.total) / Double(max(board.standings.map(\.total).max() ?? 1, 1))
+    /// Everything of today in one tap.
+    private func enter(_ amount: Int32, _ board: ChallengeBoard) {
+        guard let book = app.core.social else { return }
+        requests.run {
+            try await book.enter(challenge: board.challenge.id, day: data.day, amount: amount, camera: false, note: board.mineOn(day: data.day)?.note ?? "", media: nil)
+            Feel.done()
         }
-        let period = Int(truncating: board.period ?? -1)
-        return standing.periods.indices.contains(period) ? Double(standing.periods[period].total) / max(target, 1) : 0
     }
 }
 

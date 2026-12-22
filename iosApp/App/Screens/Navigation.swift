@@ -10,7 +10,7 @@ enum Route: Hashable {
     case friends, addFriend, socialSettings, news, feedback
     case group(String), groupPeople(String), newGroup
     case post(String), posts(challenge: String), newPost(group: String?, challenge: String?)
-    case challenge(String), newChallenge(group: String?), challengeForm(ChallengePreset?, group: String?)
+    case challenge(String), newChallenge(group: String?), challengeForm(ChallengePreset?, group: String?), challengeRead(ReadChallenge, group: String?)
 
     var hue: Hue {
         switch self {
@@ -20,7 +20,7 @@ enum Route: Hashable {
         case .recovery, .metric, .links, .report: .health
         case .muscles, .checkIn: .blush
         case .sleep, .milestones: .sky
-        case .activities, .friends, .addFriend, .socialSettings, .news, .group, .groupPeople, .newGroup, .post, .posts, .newPost, .challenge, .newChallenge, .challengeForm: .friends
+        case .activities, .friends, .addFriend, .socialSettings, .news, .group, .groupPeople, .newGroup, .post, .posts, .newPost, .challenge, .newChallenge, .challengeForm, .challengeRead: .friends
         }
     }
 }
@@ -304,6 +304,7 @@ struct Destination: View {
         case let .challenge(id): ChallengeScreen(id: id)
         case let .newChallenge(group): NewChallengeScreen(group: group)
         case let .challengeForm(preset, group): ChallengeForm(preset: preset, group: group)
+        case let .challengeRead(read, group): ChallengeForm(preset: nil, group: group, read: read)
         case .news: NewsScreen()
         case let .group(id): GroupScreen(id: id)
         case let .groupPeople(id): GroupPeopleScreen(id: id)

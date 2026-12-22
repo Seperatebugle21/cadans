@@ -200,11 +200,12 @@ private struct Header: View {
                     IconButton(symbol: "chevron.right", label: t[.challengeRoundNext]) { onRound(Int(board.round) + 1) }.disabled(board.round >= board.currentRound)
                 }
             }
-            if challenge.target?.intValue == 1, let mine = board.mine {
+            if challenge.isHabit, let mine = board.mine {
                 if mine.streak > 0 { Rolling(t.with(key: .challengeStreak, first: Int(mine.streak)), .medium) }
             } else if challenge.target != nil, board.phase != .coming, challenge.mode == .together || board.phase == .running {
                 Text(t.progress(board: board)).look(.small).fixedSize(horizontal: false, vertical: true)
                 Meter(value: board.progress?.doubleValue ?? 0, goal: 1, label: t.progress(board: board))
+                if let next = t.next(board: board) { Quiet(next) }
             } else if challenge.mode == .most, let mine = board.mine, mine.total > 0 {
                 Rolling(t.with(key: .challengeRank, first: Int(mine.rank)), .medium)
             }
@@ -533,7 +534,7 @@ private struct StandingRow: View {
                 Initial(name: standing.person.name ?? name)
                 Outcome(name: name, note: notes.joined(separator: " · "), amount: t.amount(measure: challenge.measure, value: standing.total))
             }
-            if challenge.mode == .each { Marks(periods: standing.periods) } else { Meter(value: Double(standing.total), goal: max(most, 1), label: "") }
+            if challenge.mode == .each { Marks(periods: standing.near) } else { Meter(value: Double(standing.total), goal: max(most, 1), label: "") }
         }
         .padding(.vertical, 14)
         .contentShape(Rectangle())
@@ -620,7 +621,8 @@ struct NewChallengeScreen: View {
     var body: some View {
         let t = app.t
         Page(title: t[.challengeNew]) {
-            Quiet(t[.challengeReady]).padding(.bottom, 6)
+            SayChallenge(group: group)
+            Heading(title: t[.challengeReady])
             ForEach(app.core.social?.presets() ?? [], id: \.ordinal) { preset in
                 let ready = preset.draft(starts: app.core.today, what: t.what(preset: preset))
                 NavigationLink(value: Route.challengeForm(preset, group: group)) {
@@ -643,12 +645,77 @@ struct NewChallengeScreen: View {
     }
 }
 
+/// What the app made of a sentence, before the person agrees with it.
+struct ReadChallenge: Hashable {
+    let draft: ChallengeDraft
+    /// The wish went further than is sensible.
+    let limited: Bool
+    /// The model on the phone filled it in, and not the fixed rules.
+    let byModel: Bool
+}
+
+/// Somebody says in their own words what they want, and the app fills in the form.
+private struct SayChallenge: View {
+    @Environment(AppModel.self) private var app
+    @Environment(Router.self) private var router
+    @Environment(\.locale) private var locale
+    let group: String?
+    @State private var said = ""
+    @State private var unclear = false
+    @State private var reading = false
+    @FocusState private var typing: Bool
+
+    /// The model never fills in anything for somebody under 18.
+    private var hasModel: Bool { app.social?.me?.minor == false && PhoneModel.isReady(locale) }
+
+    var body: some View {
+        let t = app.t
+        VStack(alignment: .leading, spacing: 10) {
+            Text(t[.sayTitle]).look(.title)
+            TextField(t[.sayHint], text: $said, axis: .vertical).lineLimit(2...4).focused($typing).framed()
+                .accessibilityLabel(t[.sayTitle])
+                .accessibilityIdentifier("say-challenge")
+                .onChange(of: said) { _, new in
+                    if new.count > 300 { said = String(new.prefix(300)) }
+                    // Return means "make it", because a sentence has one line.
+                    if new.contains("\n") {
+                        said = new.replacingOccurrences(of: "\n", with: " ").trimmed
+                        make()
+                    }
+                }
+            if unclear { Text(t[.sayUnclear]).look(.label).fixedSize(horizontal: false, vertical: true).transition(.opacity) }
+            Go(t[.sayMake], symbol: "wand.and.stars") { make() }.disabled(said.trimmed.count < 3 || reading)
+            Quiet(t[hasModel ? .sayRulesModel : .sayRules])
+        }
+    }
+
+    private func make() {
+        guard let book = app.core.social, !reading else { return }
+        typing = false
+        if let read = book.read(typed: said) { return open(read, byModel: false) }
+        guard hasModel else { return withAnimation(.settle) { unclear = true } }
+        reading = true
+        Task {
+            let wish = await PhoneModel.wish(said, locale: locale)
+            reading = false
+            if let wish, let read = book.read(wish: wish) { open(read, byModel: true) } else { withAnimation(.settle) { unclear = true } }
+        }
+    }
+
+    private func open(_ read: Reading, byModel: Bool) {
+        unclear = false
+        Feel.tap()
+        router.open(.challengeRead(ReadChallenge(draft: read.draft, limited: read.limited, byModel: byModel), group: group))
+    }
+}
+
 struct ChallengeForm: View {
     @Environment(AppModel.self) private var app
     @Environment(Router.self) private var router
     /// Nil for somebody who starts from nothing.
     let preset: ChallengePreset?
     let group: String?
+    var read: ReadChallenge?
     @State private var requests = Requests()
     @State private var draft: ChallengeDraft?
     @State private var more = false
@@ -657,7 +724,11 @@ struct ChallengeForm: View {
         let t = app.t
         Page(title: draft.map { t.title(draft: $0) } ?? t[.challengeNew]) {
             if let draft, let book = app.core.social, let me = app.social?.me {
-                fields(draft, me)
+                if let read {
+                    Quiet(t[read.byModel ? .sayModel : .sayCheck])
+                    if read.limited { Text(t[.sayLimits]).look(.name).fixedSize(horizontal: false, vertical: true).padding(.top, 8) }
+                }
+                fields(draft, me, book)
                 Problem(requests: requests)
                 Go(t[draft.people.isEmpty ? .challengeStart : .challengeSend], symbol: draft.people.isEmpty ? "flag.fill" : "paperplane.fill") {
                     requests.run {
@@ -673,9 +744,9 @@ struct ChallengeForm: View {
         }
         .onAppear {
             guard draft == nil, let book = app.core.social else { return }
-            let start = preset.map { $0.draft(starts: app.core.today, what: t.what(preset: $0)) } ?? book.draft()
+            let start = read?.draft ?? preset.map { $0.draft(starts: app.core.today, what: t.what(preset: $0)) } ?? book.draft()
             // A challenge that starts in a group is for everybody there, until somebody chooses otherwise.
-            draft = book.tidy(draft: start.with(people: group == nil ? [] : Set(whoCanJoin(app, group: group).map(\.id)), group: group))
+            draft = book.tidy(draft: start.with(people: group == nil ? start.people : Set(whoCanJoin(app, group: group).map(\.id)), group: group, growth: book.canGrow ? nil : .some(nil)))
         }
     }
 
@@ -686,7 +757,7 @@ struct ChallengeForm: View {
     }
 
     @ViewBuilder
-    private func fields(_ draft: ChallengeDraft, _ me: SocialMe) -> some View {
+    private func fields(_ draft: ChallengeDraft, _ me: SocialMe, _ book: SocialBook) -> some View {
         let t = app.t
         let others = whoCanJoin(app, group: group)
         let together = draft.mode == .together
@@ -701,6 +772,7 @@ struct ChallengeForm: View {
         }
         goal(draft, me)
         length(draft)
+        if draft.canGrow { GrowBlock(draft: draft, minor: me.minor, can: book.canGrow) { set($0) } }
         Button { withAnimation(.settle) { more.toggle() } } label: {
             HStack {
                 Text(t[.more]).look(.title)
@@ -730,7 +802,7 @@ struct ChallengeForm: View {
             Text(t[.challengeEach]).look(.name).padding(.top, 14)
             Segments(items: Period.entries, selected: draft.period, name: { t.name(value: $0) }) { set(draft.with(period: $0, periods: Int($0.suggestion)), goalToo: true) }
             if draft.mode != .most, goals.most > goals.least {
-                CountStepper(title: t[draft.mode == .together ? .challengeGoalTogether : .challengeGoal], value: Int(draft.target), range: Int(goals.least)...Int(goals.most), step: Int(goals.step)) { set(draft.with(target: $0)) }
+                CountStepper(title: t[draft.mode == .together ? .challengeGoalTogether : draft.growth != nil ? .challengeGrowFirst : .challengeGoal], value: Int(draft.target), range: Int(goals.least)...Int(goals.most), step: Int(goals.step)) { set(draft.with(target: $0)) }
             }
             if draft.period == .day { restDays(draft) }
         }
@@ -757,9 +829,41 @@ struct ChallengeForm: View {
         let later = monday == month ? [monday] : month.isAfter(monday) ? [monday, month] : [month, monday]
         return Block(title: t[.challengeLength]) {
             CountStepper(title: t.length(period: draft.period, count: draft.periods), value: Int(draft.periods), range: 1...Int(draft.period.most)) { set(draft.with(periods: $0), goalToo: draft.mode == .together) }
+            Choices(items: draft.period.lengths.map(\.intValue), isOn: { $0 == Int(draft.periods) }, name: { t.length(period: draft.period, count: Int32($0)) }) { set(draft.with(periods: $0), goalToo: draft.mode == .together) }.padding(.bottom, 12)
             Choices(items: [today] + later, isOn: { $0 == draft.starts }, name: { $0 == today ? t[.today] : "\(t.weekdayShort(day: $0)) \(t.date(day: $0))" }) { set(draft.with(starts: $0)) }
-            Toggle(t[.challengeRepeats], isOn: Binding { draft.repeats } set: { set(draft.with(repeats: $0)) }).look(.name).frame(minHeight: 56)
+            if draft.growth == nil { Toggle(t[.challengeRepeats], isOn: Binding { draft.repeats } set: { set(draft.with(repeats: $0)) }).look(.name).frame(minHeight: 56) }
         }
+    }
+}
+
+/// A goal that goes up, and where that leads to.
+private struct GrowBlock: View {
+    @Environment(AppModel.self) private var app
+    let draft: ChallengeDraft
+    let minor: Bool
+    let can: Bool
+    let onChange: (ChallengeDraft) -> Void
+
+    var body: some View {
+        let t = app.t
+        let steps = draft.steps(minor: minor)
+        VStack(alignment: .leading, spacing: 0) {
+            Toggle(t[.challengeGrow], isOn: Binding { draft.growth != nil } set: { on in onChange(draft.with(growth: .some(on ? Growth(step: steps.suggestion, every: 1, top: nil) : nil))) })
+                .look(.name).frame(minHeight: 56).disabled(!can)
+            if !can { Quiet(t[.challengeGrowOld]) }
+            if let growth = draft.growth {
+                CountStepper(title: t[.challengeGrowStep], value: Int(growth.step), range: Int(steps.least)...Int(steps.most), step: Int(steps.step)) { onChange(draft.with(growth: growth.with(step: $0, top: .some(nil)))) }
+                Text(t[.challengeGrowWhen]).look(.name).padding(.top, 10)
+                Choices(items: draft.rhythms.map(\.intValue), isOn: { $0 == Int(growth.every) }, name: { t.every(period: draft.period, count: Int32($0)) }) { onChange(draft.with(growth: growth.with(every: $0, top: .some(nil)))) }
+                VStack(spacing: 0) {
+                    ForEach(Array(t.path(draft: draft).enumerated()), id: \.offset) { _, stop in Line(label: (stop.first as String?) ?? "", value: (stop.second as String?) ?? "") }
+                }
+                .padding(.top, 8)
+                if let top = growth.top { Quiet("\(t[.challengeGrowTop]) \(t.number(value: top.doubleValue, decimals: 0))") }
+                Quiet(t.sum(draft: draft)).padding(.top, 4)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

@@ -945,6 +945,130 @@
      ]
     }
    ]
+  },
+  {
+   "id": "c7",
+   "mine": true,
+   "by": "Anna",
+   "measure": "reps",
+   "what": "Push-ups",
+   "mode": "each",
+   "target": 1,
+   "step": 1,
+   "step_every": 1,
+   "starts": "2026-12-01",
+   "period": "day",
+   "periods": 365,
+   "joined": true,
+   "total": 69,
+   "people": [
+    {
+     "id": "me",
+     "name": "Anna",
+     "joined": true,
+     "total": 36,
+     "scores": [
+      {
+       "day": "2026-12-01",
+       "value": 1,
+       "extra": 1,
+       "by_hand": true
+      },
+      {
+       "day": "2026-12-02",
+       "value": 2,
+       "extra": 2,
+       "by_hand": true
+      },
+      {
+       "day": "2026-12-03",
+       "value": 3,
+       "extra": 3,
+       "by_hand": true
+      },
+      {
+       "day": "2026-12-04",
+       "value": 4,
+       "extra": 4,
+       "by_hand": true
+      },
+      {
+       "day": "2026-12-05",
+       "value": 5,
+       "extra": 5,
+       "by_hand": true
+      },
+      {
+       "day": "2026-12-06",
+       "value": 6,
+       "extra": 6,
+       "by_hand": true
+      },
+      {
+       "day": "2026-12-07",
+       "value": 7,
+       "extra": 7,
+       "by_hand": true
+      },
+      {
+       "day": "2026-12-08",
+       "value": 8,
+       "extra": 8,
+       "by_hand": true
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "name": "Bram",
+     "joined": true,
+     "total": 33,
+     "scores": [
+      {
+       "day": "2026-12-01",
+       "value": 1,
+       "extra": 1,
+       "by_hand": true
+      },
+      {
+       "day": "2026-12-02",
+       "value": 2,
+       "extra": 2,
+       "by_hand": true
+      },
+      {
+       "day": "2026-12-03",
+       "value": 3,
+       "extra": 3,
+       "by_hand": true
+      },
+      {
+       "day": "2026-12-05",
+       "value": 5,
+       "extra": 5,
+       "by_hand": true
+      },
+      {
+       "day": "2026-12-06",
+       "value": 6,
+       "extra": 6,
+       "by_hand": true
+      },
+      {
+       "day": "2026-12-07",
+       "value": 7,
+       "extra": 7,
+       "by_hand": true
+      },
+      {
+       "day": "2026-12-09",
+       "value": 9,
+       "extra": 9,
+       "by_hand": true
+      }
+     ]
+    }
+   ]
   }
  ],
  "groups": [
@@ -1041,5 +1165,6 @@
    "at": "2026-12-01T08:00:00Z",
    "seen": true
   }
- ]
+ ],
+ "level": 4
 }

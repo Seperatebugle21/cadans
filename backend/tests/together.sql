@@ -155,6 +155,17 @@ select pg_temp.refused(format('select public.challenge_create(%L, ''{}'')', pg_t
 select pg_temp.refused(format('select public.challenge_create(%L, ''{}'')', pg_temp.plan('{"target": 900}')), 'and stays within what is sensible');
 select pg_temp.keep('alone', public.challenge_create(pg_temp.plan('{"title": "Only me"}'), '{}'));
 select pg_temp.check(public.challenge_open(pg_temp.kept('alone')) ->> 'title' = 'Only me', 'a challenge alone is possible');
+
+-- A goal that goes up.
+select pg_temp.keep('year', public.challenge_create(pg_temp.plan('{"target": 1, "step": 1, "periods": 365}'), array[pg_temp.id('b')]));
+select pg_temp.check((select c @> '{"target": 1, "step": 1, "step_every": 1, "step_top": null}' from public.challenge_open(pg_temp.kept('year')) c), 'one more every day for a year');
+select pg_temp.check((public.social_state() ->> 'level')::int = 4 and exists (select from jsonb_array_elements(public.social_state() -> 'challenges') c where (c ->> 'step')::int = 1), 'and the app knows that the server can do this');
+select pg_temp.refused(format('select public.challenge_create(%L, ''{}'')', pg_temp.plan('{"step": 5}')), 'the last day stays within what is sensible too');
+select pg_temp.check(public.challenge_create(pg_temp.plan('{"step": 5, "step_top": 500}'), '{}') is not null, 'so it stops in time');
+select pg_temp.check(public.challenge_create(pg_temp.plan('{"step": 25, "step_every": 7, "periods": 91}'), '{}') is not null, 'or goes up once a week');
+select pg_temp.refused(format('select public.challenge_create(%L, ''{}'')', pg_temp.plan('{"step": 1, "step_top": 50}')), 'it never stops below where it starts');
+select pg_temp.refused(format('select public.challenge_create(%L, ''{}'')', pg_temp.plan('{"step": 1, "periods": 7, "repeats": true}')), 'and has no second round');
+select pg_temp.refused(format('select public.challenge_create(%L, array[%L]::uuid[])', pg_temp.plan('{"target": 1, "step": 1, "periods": 365}'), pg_temp.id('e')), 'with somebody under 18 the end is lower');
 select pg_temp.enter(pg_temp.kept('reps'), current_date, 60);
 select pg_temp.check((public.challenge_open(pg_temp.kept('reps')) ->> 'total')::int = 60, 'nobody has to confirm while nobody else joined');
 select pg_temp.as_('b');

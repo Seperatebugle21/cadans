@@ -1294,6 +1294,61 @@ ChallengeEnded | Ended on {0} | Geëindigd op {0} | Terminé le {0} | Beendet am
 ChallengeStreak | In a row: {0} | Op rij: {0} | D’affilée : {0} | In Folge: {0}
 ChallengeRank | Place {0} | Plaats {0} | Place {0} | Platz {0}
 ChallengeProgress | {0} of {1} | {0} van {1} | {0} sur {1} | {0} von {1}
+ChallengeGrows_Day | {0}: {1} more every day | {0}: elke dag {1} meer | {0} : {1} de plus chaque jour | {0}: jeden Tag {1} mehr
+ChallengeGrows_Week | {0}: {1} more every week | {0}: elke week {1} meer | {0} : {1} de plus chaque semaine | {0}: jede Woche {1} mehr
+ChallengeGrows_Month | {0}: {1} more every month | {0}: elke maand {1} meer | {0} : {1} de plus chaque mois | {0}: jeden Monat {1} mehr
+ChallengeGrowsEvery_Day | {0}: {1} more every {2} days | {0}: om de {2} dagen {1} meer | {0} : {1} de plus tous les {2} jours | {0}: alle {2} Tage {1} mehr
+ChallengeGrowsEvery_Week | {0}: {1} more every {2} weeks | {0}: om de {2} weken {1} meer | {0} : {1} de plus toutes les {2} semaines | {0}: alle {2} Wochen {1} mehr
+ChallengeGrowsEvery_Month | {0}: {1} more every {2} months | {0}: om de {2} maanden {1} meer | {0} : {1} de plus tous les {2} mois | {0}: alle {2} Monate {1} mehr
+ChallengeGrow | The goal goes up | Het doel gaat omhoog | L’objectif augmente | Das Ziel steigt
+ChallengeGrowFirst | Goal at the start | Doel in het begin | Objectif au départ | Ziel am Anfang
+ChallengeGrowStep | Added each time | Telkens erbij | Ajouté à chaque fois | Jedes Mal dazu
+ChallengeGrowWhen | How often it goes up | Hoe vaak het omhoog gaat | À quel rythme | Wie oft es steigt
+ChallengeGrowTop | Stops at | Stopt bij | S’arrête à | Bleibt bei
+ChallengeGrowOld | A goal that goes up needs an update of the server first. | Voor een doel dat omhoog gaat, moet de server eerst bijgewerkt worden. | Pour un objectif qui augmente, le serveur doit d’abord être mis à jour. | Für ein steigendes Ziel muss erst der Server aktualisiert werden.
+EveryOne_Day | Every day | Elke dag | Chaque jour | Jeden Tag
+EveryOne_Week | Every week | Elke week | Chaque semaine | Jede Woche
+EveryOne_Month | Every month | Elke maand | Chaque mois | Jeden Monat
+EveryMore_Day | Every {0} days | Om de {0} dagen | Tous les {0} jours | Alle {0} Tage
+EveryMore_Week | Every {0} weeks | Om de {0} weken | Toutes les {0} semaines | Alle {0} Wochen
+EveryMore_Month | Every {0} months | Om de {0} maanden | Tous les {0} mois | Alle {0} Monate
+At_Day | Day {0} | Dag {0} | Jour {0} | Tag {0}
+At_Week | Week {0} | Week {0} | Semaine {0} | Woche {0}
+At_Month | Month {0} | Maand {0} | Mois {0} | Monat {0}
+ChallengeFromTo | From {0} to {1} | Van {0} naar {1} | De {0} à {1} | Von {0} auf {1}
+ChallengeNext_Day | Tomorrow: {0} | Morgen: {0} | Demain : {0} | Morgen: {0}
+ChallengeNext_Week | Next week: {0} | Volgende week: {0} | La semaine prochaine : {0} | Nächste Woche: {0}
+ChallengeNext_Month | Next month: {0} | Volgende maand: {0} | Le mois prochain : {0} | Nächsten Monat: {0}
+ChallengeTotal | Altogether {0} | In totaal {0} | Au total {0} | Insgesamt {0}
+EntryAll | All {0} done | Alle {0} gedaan | J’ai fait les {0} | Alle {0} geschafft
+EntryOne | Done | Gedaan | C’est fait | Geschafft
+ChallengeLeft_Day | still to do today | vandaag nog te doen | encore à faire aujourd’hui | heute noch offen
+ChallengeLeft_Week | still to do this week | deze week nog te doen | encore à faire cette semaine | diese Woche noch offen
+ChallengeLeft_Month | still to do this month | deze maand nog te doen | encore à faire ce mois-ci | diesen Monat noch offen
+ChallengesDone | Done for today | Voor vandaag gedaan | C’est fait pour aujourd’hui | Für heute geschafft
+FriendsStart | Do it together | Doe het samen | À plusieurs, c’est mieux | Zusammen geht es besser
+FriendsStartBody | Invite a friend or start a challenge. | Nodig een vriend uit of begin een uitdaging. | Invite un ami ou lance un défi. | Lade einen Freund ein oder starte eine Challenge.
+SayTitle | Say what you want | Zeg wat je wilt | Dis ce que tu veux | Sag, was du willst
+SayHint | One more push-up every day for a year | Een jaar lang elke dag 1 push-up meer | Une pompe de plus chaque jour pendant un an | Ein Jahr lang jeden Tag 1 Liegestütz mehr
+SayMake | Make it | Maak het | Crée-le | Erstellen
+SayRules | The app reads your sentence with fixed rules on your phone, not with AI. You check everything before it starts. | De app leest je zin met vaste regels op je gsm, niet met AI. Je kijkt alles na voor het begint. | L’app lit ta phrase avec des règles fixes sur ton téléphone, pas avec une IA. Tu vérifies tout avant de commencer. | Die App liest deinen Satz mit festen Regeln auf deinem Handy, nicht mit KI. Du prüfst alles, bevor es losgeht.
+SayRulesModel | Fixed rules on your phone read your sentence first. What they do not know goes to Apple’s AI on this iPhone. Nothing leaves your phone, and you check everything before it starts. | Eerst lezen vaste regels op je gsm je zin. Wat ze niet kennen, gaat naar de AI van Apple op deze iPhone. Niets verlaat je gsm, en je kijkt alles na voor het begint. | Des règles fixes lisent d’abord ta phrase. Ce qu’elles ne connaissent pas va à l’IA d’Apple sur cet iPhone. Rien ne quitte ton téléphone, et tu vérifies tout avant de commencer. | Zuerst lesen feste Regeln deinen Satz. Was sie nicht kennen, geht an Apples KI auf diesem iPhone. Nichts verlässt dein Handy, und du prüfst alles, bevor es losgeht.
+SayUnclear | I do not get that yet. Say what you want to do, how much and for how long, such as “50 squats a day for a month”. | Dat snap ik nog niet. Zeg wat je wilt doen, hoeveel en hoelang, zoals “een maand lang 50 squats per dag”. | Je ne comprends pas encore. Dis ce que tu veux faire, combien et pendant combien de temps, comme « 50 squats par jour pendant un mois ». | Das verstehe ich noch nicht. Sag, was du machen willst, wie viel und wie lange, zum Beispiel „einen Monat lang 50 Kniebeugen am Tag“.
+SayCheck | This is what I understood. Change what is not right. | Dit heb ik begrepen. Pas aan wat niet klopt. | Voilà ce que j’ai compris. Change ce qui ne va pas. | Das habe ich verstanden. Ändere, was nicht stimmt.
+SayLimits | I made it a bit smaller, because more than this is not sensible every time. | Ik heb het wat kleiner gemaakt, want meer dan dit is niet verstandig om telkens te doen. | Je l’ai un peu réduit, car faire plus à chaque fois n’est pas raisonnable. | Ich habe es etwas kleiner gemacht, denn mehr ist auf Dauer nicht vernünftig.
+SayModel | Filled in by the AI on this iPhone, so look at it closely. | Ingevuld door de AI op deze iPhone, dus kijk het goed na. | Rempli par l’IA de cet iPhone, alors vérifie bien. | Von der KI auf diesem iPhone ausgefüllt, also schau genau hin.
+Move_PushUps | Push-ups | Push-ups | Pompes | Liegestütze
+Move_Squats | Squats | Squats | Squats | Kniebeugen
+Move_SitUps | Sit-ups | Sit-ups | Redressements assis | Sit-ups
+Move_Crunches | Crunches | Crunches | Crunchs | Crunches
+Move_PullUps | Pull-ups | Pull-ups | Tractions | Klimmzüge
+Move_Burpees | Burpees | Burpees | Burpees | Burpees
+Move_Lunges | Lunges | Lunges | Fentes | Ausfallschritte
+Move_Dips | Dips | Dips | Dips | Dips
+Move_JumpingJacks | Jumping jacks | Jumping jacks | Jumping jacks | Hampelmänner
+Move_RopeJumps | Rope jumps | Touwtjespringen | Sauts à la corde | Seilsprünge
+Move_Plank | Plank, seconds | Planken, seconden | Planche, secondes | Plank, Sekunden
+Move_WallSit | Wall sit, seconds | Muurzit, seconden | Chaise au mur, secondes | Wandsitz, Sekunden
 ChallengeByHand | Partly entered by hand | Deels zelf ingevuld | En partie saisi à la main | Teilweise von Hand eingetragen
 PeriodState_Coming | Still to come | Komt nog | À venir | Kommt noch
 PeriodState_Running | Running | Bezig | En cours | Läuft

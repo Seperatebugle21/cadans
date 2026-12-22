@@ -16,6 +16,10 @@ PARTS = {
     "0002_social.sql": ("POST", "rest/v1/rpc/social_state", {}),
     "0003_together.sql": ("POST", "rest/v1/rpc/social_feed", {"before": None, "circle": None, "challenge": None}),
 }
+# The app works without these, but then lacks what they add.
+LATER = {
+    "0004_growing.sql": (("POST", "rest/v1/rpc/server_level", {}), "challenges with a goal that goes up"),
+}
 CLOSED = "42501"
 BACK = "cadans://login"
 COMPANIES = ("google", "azure", "apple", "facebook", "discord", "github")
@@ -91,10 +95,12 @@ def check(address, key):
             wrong.append(f"Signing in with {company} does not start. Look at its client ID in Supabase.")
         else:
             wrong.append(f"After {company} the browser does not return to the app. Add {BACK} under Authentication, URL Configuration, Redirect URLs.")
-    for name, question in PARTS.items():
+    for name, question in {**PARTS, **{name: question for name, (question, _) in LATER.items()}}.items():
         status, answer = ask(address, key, *question)
         if isinstance(answer, dict) and answer.get("code") == CLOSED:
             print(f"{name}: done, and closed to strangers")
+        elif status == 404 and name in LATER:
+            print(f"::warning::{name} has not been run yet. Everything else works, only {LATER[name][1]} are not there.")
         elif status == 404:
             wrong.append(f"{name} has not been run.")
         elif status < 300:

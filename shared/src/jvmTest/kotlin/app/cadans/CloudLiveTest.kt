@@ -4,6 +4,7 @@ import app.cadans.app.AccountStep
 import app.cadans.app.AppCore
 import app.cadans.model.ActivityType
 import app.cadans.model.Metric
+import app.cadans.social.Asks
 import app.cadans.social.Audience
 import app.cadans.social.BreakReason
 import app.cadans.social.BreakRule
@@ -483,6 +484,30 @@ class CloudLiveTest {
         assertEquals("Bram" to "The flu", person.name to request.note)
         anna.friends.answerBreak(id, request.id, true)
         assertEquals(listOf(PeriodState.Running, PeriodState.Excused, PeriodState.Excused, PeriodState.Coming), checkNotNull(bram.friends.open(id)).mine?.periods?.take(4)?.map { it.state })
+    }
+
+    @Test
+    fun aChallengeThatGoesUpEveryDay() = runBlocking {
+        val anna = person("Anna")
+        val bram = person("Bram")
+        befriend(anna, bram)
+        val today = now.today()
+        assertTrue(anna.friends.canGrow, "backend/migrations/0004_growing.sql was run")
+        val read = checkNotNull(anna.friends.read("een jaar lang elke dag 1 push-up meer met Bram"))
+        assertEquals(setOf(bram.seen.me!!.id), read.draft.people)
+        val id = anna.friends.create(read.draft.copy(starts = Days.shift(today, -19)))
+        val board = checkNotNull(anna.friends.challenge(id))
+        assertEquals(listOf(20, 20, 365), listOf(board.goal, board.finish, board.challenge.goal(364)))
+        assertEquals(Asks.Something, anna.friends.asks())
+        anna.friends.enter(id, today, checkNotNull(board.finish))
+        assertEquals(Asks.Done, anna.friends.asks())
+        bram.friends.refresh()
+        assertEquals(Asks.Something, bram.friends.asks(), "An invitation waits for an answer")
+        bram.friends.respond(id, true)
+        assertEquals(20, bram.friends.challenge(id)?.left)
+        // The same with a top, and the whole way within the limits.
+        val short = anna.friends.create(anna.friends.tidy(checkNotNull(anna.friends.read("van 100 naar 480 squats in 60 dagen")).draft))
+        assertEquals(480, checkNotNull(anna.friends.challenge(short)).challenge.goal(59))
     }
 
     @Test

@@ -64,8 +64,10 @@ import app.cadans.social.ChallengePhase
 import app.cadans.social.ChallengePreset
 import app.cadans.social.DecisionKind
 import app.cadans.social.FeedbackKind
+import app.cadans.social.Growth
 import app.cadans.social.Measure
 import app.cadans.social.Moment
+import app.cadans.social.Move
 import app.cadans.social.Notice
 import app.cadans.social.Period
 import app.cadans.social.PeriodState
@@ -85,6 +87,7 @@ import app.cadans.training.Split
 import app.cadans.training.VolumeVerdict
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
+import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.number
 import kotlin.math.abs
 import kotlin.math.pow
@@ -274,14 +277,15 @@ class Texts(language: String, private val now: Now) {
         else -> with(T.valueOf("MeasureValue_${measure.name}"), value)
     }
 
-    fun title(challenge: Challenge): String = challenge.title ?: title(challenge.measure, challenge.mode, challenge.target, challenge.period, challenge.what)
+    fun title(challenge: Challenge): String = challenge.title ?: title(challenge.measure, challenge.mode, challenge.target, challenge.period, challenge.what, challenge.growth)
 
     fun title(draft: ChallengeDraft): String =
-        draft.title.trim().ifEmpty { title(draft.measure, draft.mode, draft.target.takeIf { draft.mode != ChallengeMode.Most }, draft.period, draft.what.trim().ifEmpty { null }) }
+        draft.title.trim().ifEmpty { title(draft.measure, draft.mode, draft.target.takeIf { draft.mode != ChallengeMode.Most }, draft.period, draft.what.trim().ifEmpty { null }, draft.growth) }
 
-    private fun title(measure: Measure, mode: ChallengeMode, target: Int?, period: Period, what: String?): String {
+    private fun title(measure: Measure, mode: ChallengeMode, target: Int?, period: Period, what: String?, growth: Growth?): String {
         val named = what ?: within(of(measure))
         return when {
+            growth != null -> grows(what ?: of(measure), growth, period)
             mode == ChallengeMode.Most || target == null -> with(T.ChallengeTitle_Most, named)
             measure == Measure.Done && mode == ChallengeMode.Each && period == Period.Day -> with(T.ChallengeEvery_Day, named)
             else -> {
@@ -295,9 +299,52 @@ class Texts(language: String, private val now: Now) {
         }
     }
 
+    private fun grows(name: String, growth: Growth, period: Period): String {
+        val more = number(growth.step.toDouble(), 0)
+        return when {
+            growth.every == 1 -> with(T.valueOf("ChallengeGrows_${period.name}"), name, more)
+            period == Period.Day && growth.every == 7 -> with(T.ChallengeGrows_Week, name, more)
+            else -> with(T.valueOf("ChallengeGrowsEvery_${period.name}"), name, more, growth.every)
+        }
+    }
+
+    /** After how long a goal goes up again: "Every day", "Every 3 weeks". */
+    fun every(period: Period, count: Int): String = when {
+        count == 1 -> this[T.valueOf("EveryOne_${period.name}")]
+        period == Period.Day && count == 7 -> this[T.EveryOne_Week]
+        else -> with(T.valueOf("EveryMore_${period.name}"), count)
+    }
+
+    /** The goal on a few days from the first to the last, so that somebody sees where it goes. */
+    fun path(draft: ChallengeDraft): List<Pair<String, String>> {
+        val last = draft.periods - 1
+        val named = if (draft.period == Period.Day) listOf(0, 29, last / 2, last) else listOf(0, last / 2, last)
+        return named.filter { it in 0..last }.distinct().sorted().map { with(T.valueOf("At_${draft.period.name}"), it + 1) to number(draft.goal(it).toDouble(), 0) }
+    }
+
+    /** Everything of the whole challenge added up, for who never misses. */
+    fun sum(draft: ChallengeDraft): String {
+        val days = (0 until draft.periods).filter { draft.period != Period.Day || draft.period.after(draft.starts, it).dayOfWeek.isoDayNumber !in draft.restDays }
+        return with(T.ChallengeTotal, number(days.sumOf { draft.goal(it).toDouble() }, 0))
+    }
+
+    /** What comes after this day, week or month when the goal goes up then. */
+    fun next(board: ChallengeBoard): String? {
+        val now = board.period ?: return null
+        val c = board.challenge
+        val next = c.goal(now + 1)?.takeIf { c.growth != null && now + 1 < c.periods && it != board.goal && !c.rests(c.period.after(board.starts, now + 1)) } ?: return null
+        return with(T.valueOf("ChallengeNext_${c.period.name}"), number(next.toDouble(), 0))
+    }
+
+    /** The button that enters what is left of today. */
+    fun finish(board: ChallengeBoard): String = board.finish?.takeIf { it > 1 }?.let { with(T.EntryAll, number(it.toDouble(), 0)) } ?: this[T.EntryOne]
+
+    /** What belongs to the number of [ChallengeBoard.left]. */
+    fun left(board: ChallengeBoard): String = this[T.valueOf("ChallengeLeft_${board.challenge.period.name}")]
+
     /** What somebody does in a ready-made challenge that the app does not measure itself. */
     fun what(preset: ChallengePreset): String = when (preset) {
-        ChallengePreset.PushUps -> this[T.Preset_PushUps]
+        ChallengePreset.PushUps, ChallengePreset.PushUpYear -> this[T.Preset_PushUps]
         ChallengePreset.Stretching -> this[T.Preset_Stretching]
         else -> ""
     }
@@ -315,6 +362,7 @@ class Texts(language: String, private val now: Now) {
 
     /** Everything that was agreed for a challenge apart from its goal, as a name and a value. */
     fun agreements(c: Challenge): List<Pair<String, String>> = listOfNotNull(
+        c.growth?.let { this[T.ChallengeGrow] to with(T.ChallengeFromTo, number((c.target ?: 0).toDouble(), 0), number((c.goal(c.periods - 1) ?: 0).toDouble(), 0)) },
         this[T.ChallengeLength] to length(c.period, c.periods),
         if (c.restDays.isEmpty()) null else this[T.ChallengeRestDays] to c.restDays.joinToString { list(T.WeekdaysShort)[it - 1] },
         if (c.mode != ChallengeMode.Each) null else this[T.ChallengeMisses] to misses(c.misses),
@@ -342,8 +390,8 @@ class Texts(language: String, private val now: Now) {
     fun progress(board: ChallengeBoard): String {
         val challenge = board.challenge
         val mine = board.mine
-        val target = challenge.target ?: return period(board)
-        if (target == 1 && mine != null) return with(T.ChallengeStreak, mine.streak)
+        val target = board.goal ?: return period(board)
+        if (challenge.isHabit && mine != null) return with(T.ChallengeStreak, mine.streak)
         val now = when (challenge.mode) {
             ChallengeMode.Each -> mine?.periods?.getOrNull(board.period ?: -1)?.total ?: 0
             // The share stops at the whole goal, the total of this round goes on.
@@ -482,6 +530,7 @@ class Texts(language: String, private val now: Now) {
     fun of(value: ReportReason) = named("ReportReason", value)
     fun of(value: FeedbackKind) = named("Feedback", value)
     fun of(value: ChallengeMode) = named("Mode", value)
+    fun of(value: Move) = named("Move", value)
     fun of(value: DecisionKind) = named("Decision", value)
     fun of(value: Measure) = named("Measure", value)
     fun rule(measure: Measure) = named("MeasureNote", measure)

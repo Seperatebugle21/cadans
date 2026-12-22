@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -19,6 +20,7 @@ import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -36,11 +38,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -96,12 +102,14 @@ import app.cadans.social.ChallengeMode
 import app.cadans.social.ChallengePeriod
 import app.cadans.social.ChallengePerson
 import app.cadans.social.ChallengePhase
+import app.cadans.social.Growth
 import app.cadans.social.Measure
 import app.cadans.social.MediaFile
 import app.cadans.social.Period
 import app.cadans.social.PeriodState
 import app.cadans.social.Person
 import app.cadans.social.ProofRule
+import app.cadans.social.Reading
 import app.cadans.social.SocialMe
 import app.cadans.social.SocialState
 import app.cadans.social.Standing
@@ -215,11 +223,12 @@ private fun Header(board: ChallengeBoard, onRound: (Int) -> Unit) {
         }
     }
     val mine = board.mine
-    if (challenge.target == 1 && mine != null) {
+    if (challenge.isHabit && mine != null) {
         if (mine.streak > 0) Rolling(t.with(T.ChallengeStreak, mine.streak), Figure.small, Modifier.padding(top = 16.dp))
     } else if (challenge.target != null && board.phase != ChallengePhase.Coming && (challenge.mode == ChallengeMode.Together || board.phase == ChallengePhase.Running)) {
         Text(t.progress(board), Modifier.padding(top = 16.dp, bottom = 10.dp), style = Figure.small)
         Meter(board.progress ?: 0.0, 1.0, t.progress(board))
+        t.next(board)?.let { Quiet(it, Modifier.padding(top = 10.dp)) }
     } else if (challenge.mode == ChallengeMode.Most && mine != null && mine.total > 0) {
         Rolling(t.with(T.ChallengeRank, mine.rank), Figure.medium, Modifier.padding(top = 16.dp))
     }
@@ -419,7 +428,7 @@ private fun StandingRow(board: ChallengeBoard, standing: Standing, onOpen: (() -
             Result(name, notes.joinToString(" · "), t.amount(challenge.measure, standing.total), Modifier.weight(1f).padding(start = 14.dp))
         }
         when (challenge.mode) {
-            ChallengeMode.Each -> Marks(standing.periods, Modifier.padding(top = 12.dp))
+            ChallengeMode.Each -> Marks(standing.near, Modifier.padding(top = 12.dp))
             else -> Meter(standing.total.toDouble(), board.standings.maxOf { it.total }.toDouble(), "$name: ${t.amount(challenge.measure, standing.total)}", Modifier.padding(top = 12.dp))
         }
     }
@@ -467,22 +476,26 @@ fun NewChallengeScreen(go: Navigator, group: String?) {
     val state by book.state.collectAsStateWithLifecycle()
     val requests = rememberRequests()
     var draft by remember { mutableStateOf<ChallengeDraft?>(null) }
+
+    /** What the app made of a sentence, before the person agrees with it. */
+    var read by remember { mutableStateOf<Reading?>(null) }
     val me = state?.me ?: return
     val today = core.store.now.today()
     val others = remember(state) { whoCanJoin(book, state, group) }
 
     // A challenge that starts in a group is for everybody there, until somebody chooses otherwise.
     fun choose(new: ChallengeDraft) {
-        draft = book.tidy(new.copy(group = group, people = if (group != null) others.map { it.id }.toSet() else emptySet()))
+        draft = book.tidy(new.copy(group = group, people = if (group != null) others.map { it.id }.toSet() else new.people, growth = new.growth.takeIf { book.canGrow }))
     }
     BackHandler(draft != null) { draft = null }
     val now = draft
     Screen(if (now == null) t[T.ChallengeNew] else t.title(now), { if (draft != null) draft = null else go.back() }) {
         if (now == null) {
-            item { Quiet(t[T.ChallengeReady], Modifier.padding(bottom = 6.dp)) }
+            item { SayChallenge(book) { read = it; choose(it.draft) } }
+            item { Section(t[T.ChallengeReady]) {} }
             items(book.presets()) { preset ->
                 val ready = remember { preset.draft(today, t.what(preset)) }
-                Panel(Modifier.padding(vertical = 6.dp), { choose(ready) }) {
+                Panel(Modifier.padding(vertical = 6.dp), { read = null; choose(ready) }) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f).padding(end = 12.dp)) {
                             Headline(t.title(ready), style = MaterialTheme.typography.headlineSmall)
@@ -492,9 +505,13 @@ fun NewChallengeScreen(go: Navigator, group: String?) {
                     }
                 }
             }
-            item { Go(t[T.ChallengeOwn], { choose(book.draft()) }, Modifier.padding(top = 16.dp)) }
+            item { Go(t[T.ChallengeOwn], { read = null; choose(book.draft()) }, Modifier.padding(top = 16.dp)) }
         } else {
             item {
+                read?.let {
+                    Quiet(t[T.SayCheck])
+                    if (it.limited) Text(t[T.SayLimits], Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleMedium)
+                }
                 ChallengeForm(book, now, me, others, today) { draft = it }
                 Problem(requests)
                 Go(
@@ -503,6 +520,56 @@ fun NewChallengeScreen(go: Navigator, group: String?) {
                 )
             }
         }
+    }
+}
+
+/** Somebody says in their own words what they want, and the app fills in the form. */
+@Composable
+private fun SayChallenge(book: SocialBook, onRead: (Reading) -> Unit) {
+    val t = LocalTexts.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    var said by rememberSaveable { mutableStateOf("") }
+    var unclear by rememberSaveable { mutableStateOf(false) }
+    fun make() {
+        val read = book.read(said)
+        unclear = read == null
+        if (read != null) {
+            keyboard?.hide()
+            onRead(read)
+        }
+    }
+    val title = t[T.SayTitle]
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+        Field(
+            said, { said = it.take(300) }, Modifier.fillMaxWidth().semantics { contentDescription = title }, placeholder = { Text(t[T.SayHint]) }, minLines = 2,
+            keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences, imeAction = ImeAction.Go), keyboardActions = KeyboardActions(onGo = { make() }),
+        )
+        AnimatedVisibility(unclear) { Text(t[T.SayUnclear], style = MaterialTheme.typography.labelLarge) }
+        Go(t[T.SayMake], ::make, enabled = said.trim().length >= 3, icon = R.drawable.ic_wand_stars)
+        Quiet(t[T.SayRules])
+    }
+}
+
+/** A goal that goes up, and where that leads to. */
+@Composable
+private fun Grow(draft: ChallengeDraft, minor: Boolean, can: Boolean, onChange: (ChallengeDraft) -> Unit) {
+    val t = LocalTexts.current
+    val steps = draft.steps(minor)
+    val growth = draft.growth
+    Column {
+        if (!can) {
+            Quiet(t[T.ChallengeGrowOld], Modifier.padding(vertical = 12.dp))
+            return@Column
+        }
+        Toggle(t[T.ChallengeGrow], null, growth != null) { onChange(draft.copy(growth = if (growth == null) Growth(steps.suggestion) else null)) }
+        if (growth == null) return@Column
+        Stepper(t[T.ChallengeGrowStep], growth.step, steps.least..steps.most, steps.step) { onChange(draft.copy(growth = growth.copy(step = it, top = null))) }
+        Text(t[T.ChallengeGrowWhen], Modifier.padding(top = 10.dp, bottom = 8.dp), style = MaterialTheme.typography.titleMedium)
+        Choices(draft.rhythms, { it == growth.every }, { t.every(draft.period, it) }) { onChange(draft.copy(growth = growth.copy(every = it, top = null))) }
+        Column(Modifier.padding(top = 8.dp)) { t.path(draft).forEach { (at, goal) -> Line(at, goal) } }
+        growth.top?.let { Quiet("${t[T.ChallengeGrowTop]} ${t.number(it.toDouble())}") }
+        Quiet(t.sum(draft), Modifier.padding(top = 4.dp))
     }
 }
 
@@ -529,16 +596,19 @@ private fun ChallengeForm(book: SocialBook, draft: ChallengeDraft, me: SocialMe,
         Segments(Period.entries, draft.period, { t.of(it) }) { set(draft.copy(period = it, periods = it.suggestion), true) }
         val goals = draft.goals(me.minor)
         if (draft.mode != ChallengeMode.Most && goals.most > goals.least) {
-            Stepper(t[if (together) T.ChallengeGoalTogether else T.ChallengeGoal], draft.target, goals.least..goals.most, goals.step) { set(draft.copy(target = it)) }
+            Stepper(t[if (together) T.ChallengeGoalTogether else if (draft.growth != null) T.ChallengeGrowFirst else T.ChallengeGoal], draft.target, goals.least..goals.most, goals.step) { set(draft.copy(target = it)) }
         }
         if (draft.period == Period.Day) RestDays(draft) { set(draft.copy(restDays = it)) }
     }
     Section(t[T.ChallengeLength]) {
         Stepper(t.length(draft.period, draft.periods), draft.periods, 1..draft.period.most) { set(draft.copy(periods = it), together) }
+        Choices(draft.period.lengths, { it == draft.periods }, { t.length(draft.period, it) }) { set(draft.copy(periods = it), together) }
+        Spacer(Modifier.height(12.dp))
         val starts = listOf(today, Days.shift(Days.startOfWeek(today), 7), LocalDate(today.year, today.month, 1).plus(DatePeriod(months = 1))).distinct().sorted()
         Choices(starts, { it == draft.starts }, { if (it == today) t[T.Today] else "${t.weekdayShort(it)} ${t.date(it)}" }) { set(draft.copy(starts = it)) }
-        Toggle(t[T.ChallengeRepeats], null, draft.repeats) { set(draft.copy(repeats = !draft.repeats)) }
+        if (draft.growth == null) Toggle(t[T.ChallengeRepeats], null, draft.repeats) { set(draft.copy(repeats = !draft.repeats)) }
     }
+    if (draft.canGrow) Grow(draft, me.minor, book.canGrow) { set(it) }
     Entry(t[T.More], trailing = { Glyph(if (more) R.drawable.ic_keyboard_arrow_up else R.drawable.ic_keyboard_arrow_down) }) { more = !more }
     AnimatedVisibility(more) { Column { MoreRules(draft, me.minor, ::set) } }
     Quiet(t[T.ChallengeSees], Modifier.padding(top = 12.dp))

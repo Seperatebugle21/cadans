@@ -86,6 +86,43 @@ final class SocialTests: AppTestCase {
         XCTAssertTrue(app.staticTexts[offline].waitForExistence(timeout: 10))
     }
 
+    func testAChallengeOnToday() {
+        app = XCUIApplication()
+        app.launchArguments = ["-sample", "-friends", "-language", "en"]
+        app.launch()
+        XCTAssertTrue(part("today").waitForExistence(timeout: 20))
+        // It asks something today, so it comes right after the training.
+        let all = button("All 9 done")
+        for _ in 0..<4 where !all.isHittable { app.swipeUp() }
+        see("Push-ups: 1 more every day")
+        see("still to do today")
+        keep("today-friends")
+        all.tap()
+        see(offline)
+    }
+
+    func testASentenceBecomesAChallenge() {
+        openFriends()
+        tap("Challenges")
+        tap("New challenge")
+        let field = app.textFields["say-challenge"].exists ? app.textFields["say-challenge"] : app.textViews["say-challenge"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        keep("challenge-say")
+        field.tap()
+        field.typeText("something nice")
+        tap("Make it")
+        XCTAssertTrue(starting("Make it").isEnabled)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'I do not get that yet'")).firstMatch.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 20) + "one more push-up every day for a year with Bram")
+        tap("Make it")
+        see("This is what I understood. Change what is not right.")
+        keep("challenge-read")
+        for _ in 0..<5 where !app.staticTexts["365"].exists { app.swipeUp() }
+        app.swipeUp()
+        keep("challenge-grows")
+    }
+
     func testAGroupAndTheNews() {
         openFriends()
         tap(starting("News"))

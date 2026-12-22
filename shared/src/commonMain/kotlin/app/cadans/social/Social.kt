@@ -18,6 +18,8 @@ data class SocialState(
     val challenges: List<Challenge> = emptyList(),
     val groups: List<Group> = emptyList(),
     val notices: List<Notice> = emptyList(),
+    /** Up to which file in backend/migrations the server is set up. It says so from the fourth on. */
+    val level: Int = 3,
 ) {
     /** People who used this person's code and wait for an answer. */
     val asking: List<Friend> get() = friends.filter { it.state == FriendState.Asks }

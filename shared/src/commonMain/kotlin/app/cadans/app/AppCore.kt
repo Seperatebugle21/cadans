@@ -59,7 +59,7 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
     val sync: SyncEngine? = cloud?.let { SyncEngine(store, it, platform.secrets) }
 
     /** Null together with [cloud]. */
-    val social: SocialBook? = cloud?.let { SocialBook(store, it, profiles, training, health) }
+    val social: SocialBook? = cloud?.let { SocialBook(store, it, profiles, training, health) { texts() } }
 
     /** Null together with [cloud]. */
     val account: AccountBook? = if (cloud != null && sync != null && social != null) AccountBook(store, cloud, sync, social, profiles, platform) else null
@@ -93,9 +93,6 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
         return days.map { day -> DayValue(day, (lifted[day].orEmpty().sumOf { it.minutes } + moved[day].orEmpty().sumOf { it.minutes }).toDouble()) }
     }
 
-    /** Takes part, and has somebody to share it with. */
-    private val hasFriends: Boolean get() = social?.state?.value?.let { it.me != null && it.friends.isNotEmpty() } ?: false
-
     /** Meals that fit what is left of [day]. */
     fun mealIdeas(day: LocalDate, meal: Meal): List<MealIdea> = nutrition.ideas(day, meal, profiles.target())
 
@@ -112,7 +109,8 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
             recoveryLow = health.recovery(today)?.band == RecoveryBand.Low,
             hasSleepData = health.sleepSummary() != null,
             coachHasNews = coachHasNews,
-            hasFriends = hasFriends,
+            hasFriends = social != null,
+            friendsAsk = social?.asks(),
             hasMilestones = milestones.any(),
         )
     }

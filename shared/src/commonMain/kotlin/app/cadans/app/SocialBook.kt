@@ -2,6 +2,7 @@ package app.cadans.app
 
 import app.cadans.model.DataSource
 import app.cadans.model.Metric
+import app.cadans.social.Asks
 import app.cadans.social.Audience
 import app.cadans.social.BreakReason
 import app.cadans.social.Challenge
@@ -10,6 +11,7 @@ import app.cadans.social.ChallengeDraft
 import app.cadans.social.ChallengeMode
 import app.cadans.social.ChallengePhase
 import app.cadans.social.ChallengePreset
+import app.cadans.social.ChallengeReader
 import app.cadans.social.Decision
 import app.cadans.social.FeedbackKind
 import app.cadans.social.Group
@@ -18,16 +20,20 @@ import app.cadans.social.Measure
 import app.cadans.social.MediaFile
 import app.cadans.social.Notice
 import app.cadans.social.Period
+import app.cadans.social.Person
 import app.cadans.social.Post
 import app.cadans.social.PostCard
 import app.cadans.social.ReactionKind
+import app.cadans.social.Reading
 import app.cadans.social.ReportReason
 import app.cadans.social.SocialState
+import app.cadans.social.Wish
 import app.cadans.store.Days
 import app.cadans.store.RecordStore
 import app.cadans.sync.Cloud
 import app.cadans.sync.CloudException
 import app.cadans.sync.CloudProblem
+import app.cadans.text.Texts
 import io.ktor.http.ContentType
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -61,6 +67,7 @@ class SocialBook internal constructor(
     private val profiles: ProfileBook,
     private val training: TrainingBook,
     private val health: HealthBook,
+    private val texts: () -> Texts,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
     private val loading = Mutex()
@@ -97,10 +104,36 @@ class SocialBook internal constructor(
     /** Running and coming challenges first, then what ended. */
     fun boards(): List<ChallengeBoard> = state.value?.challenges.orEmpty().map(::board).sortedWith(compareBy({ it.phase == ChallengePhase.Done }, { it.starts }))
 
+    /** The challenges that run for this person, with the ones that still ask something today first, and of those what takes one tap. */
+    fun running(): List<ChallengeBoard> = state.value?.challenges.orEmpty().filter { it.joined }.map(::board).filter { it.phase == ChallengePhase.Running }.sortedWith(compareBy({ it.asks.ordinal }, { it.finish == null }, { it.challenge.isHabit }, { it.starts }))
+
+    /** What friends and challenges ask of this person today. Null when nothing goes on. */
+    fun asks(): Asks? {
+        val social = state.value ?: return null
+        if (social.me == null) return null
+        if (social.invitations.isNotEmpty() || social.asking.isNotEmpty()) return Asks.Something
+        val now = running()
+        return if (now.any { it.waitsForMe }) Asks.Something else now.minOfOrNull { it.asks }
+    }
+
     fun draft(): ChallengeDraft = ChallengeDraft(Measure.Workouts, ChallengeMode.Each, Measure.Workouts.goals(Period.Week, minor).suggestion, Period.Week, Period.Week.suggestion, today)
 
+    /** Turns a sentence into a challenge that the person still checks. Null when it is not clear. */
+    fun read(typed: String): Reading? = reader().read(typed)
+
+    /** The same for what a model on the phone made of the sentence. */
+    fun read(wish: Wish): Reading? = reader().read(wish)
+
+    private fun reader() = ChallengeReader(today, minor, state.value?.accepted.orEmpty().map { Person(it.id, it.name) }) { texts().of(it) }
+
     /** Ready-made challenges that are possible for this person. */
-    fun presets(): List<ChallengePreset> = ChallengePreset.entries.filter { it.draft(today).tidy(minor).target == it.target || it.mode == ChallengeMode.Together }
+    fun presets(): List<ChallengePreset> = ChallengePreset.entries.filter { it.growth == null || canGrow }.filter { preset ->
+        val ready = preset.draft(today)
+        ready.tidy(minor).let { it.target == ready.target && it.growth == ready.growth } || preset.mode == ChallengeMode.Together
+    }
+
+    /** Whether the server knows goals that go up. One that was set up earlier would keep the goal of the first day for ever. */
+    val canGrow: Boolean get() = (state.value?.level ?: 0) >= GROWING
 
     fun tidy(draft: ChallengeDraft): ChallengeDraft = draft.tidy(minor)
 
@@ -373,6 +406,11 @@ class SocialBook internal constructor(
                 if (ready.teams.isNotEmpty()) putJsonArray("teams") { ready.teams.forEach { add(JsonPrimitive(it.trim())) } }
                 put("repeats", ready.repeats)
                 put("circle", ready.group)
+                ready.growth?.let {
+                    put("step", it.step)
+                    put("step_every", it.every)
+                    put("step_top", it.top)
+                }
             }
             people(ready.people)
         }
@@ -537,6 +575,7 @@ class SocialBook internal constructor(
         /** The [app.cadans.social.Moment.kind] of a strength workout. All others are names of an activity type. */
         const val STRENGTH = "Strength"
         const val SHORTEST_WORKOUT = 10
+        private const val GROWING = 4
         private const val KEPT = "social"
         private const val POSTS = "social_posts"
         private const val SHOWN = "social_news_shown"

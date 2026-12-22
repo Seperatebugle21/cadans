@@ -21,6 +21,13 @@ enum class Period(val most: Int, val suggestion: Int) {
     Month(12, 3),
     ;
 
+    /** Lengths that people often choose. */
+    val lengths: List<Int> get() = when (this) {
+        Day -> listOf(7, 30, 100, 365)
+        Week -> listOf(4, 8, 12, 52)
+        Month -> listOf(1, 3, 6, 12)
+    }
+
     fun after(start: LocalDate, count: Int): LocalDate = when (this) {
         Day -> Days.shift(start, count)
         Week -> Days.shift(start, count * 7)
@@ -213,6 +220,12 @@ data class Challenge(
     val repeats: Boolean = false,
     val stopped: LocalDate? = null,
     @SerialName("circle") val group: String? = null,
+    /** How much the goal goes up. Nothing for a goal that stays the same. */
+    val step: Int = 0,
+    /** After how many days, weeks or months it goes up again. */
+    @SerialName("step_every") val stepEvery: Int = 1,
+    /** Where it stops going up, or null. */
+    @SerialName("step_top") val stepTop: Int? = null,
     val joined: Boolean,
     /** What counts of everybody in the current round. */
     val total: Int = 0,
@@ -238,6 +251,19 @@ data class Challenge(
     val ends: LocalDate? get() = if (repeats) stopped else Days.shift(roundStart(1), -1)
 
     fun rests(day: LocalDate): Boolean = period == Period.Day && day.dayOfWeek.isoDayNumber in restDays
+
+    val growth: Growth? get() = if (step > 0) Growth(step, stepEvery, stepTop) else null
+
+    /** Done or not done, so the days in a row say more than "0 of 1". */
+    val isHabit: Boolean get() = target == 1 && growth == null
+
+    /** The goal of one day, week or month of a round, counted from 0. */
+    fun goal(index: Int): Int? = target?.let { growth?.goal(it, index) ?: it }
+}
+
+/** A goal that goes up by [step] after every [every] days, weeks or months, until [top]. */
+data class Growth(val step: Int, val every: Int = 1, val top: Int? = null) {
+    fun goal(first: Int, index: Int): Int = (first + step * (index.coerceAtLeast(0) / every)).coerceAtMost(maxOf(first, top ?: Int.MAX_VALUE))
 }
 
 /** A new challenge while it is being put together. */
@@ -259,12 +285,36 @@ data class ChallengeDraft(
     val teams: List<String> = emptyList(),
     val repeats: Boolean = false,
     val group: String? = null,
+    val growth: Growth? = null,
 ) {
     private val size get() = people.size + 1
 
     fun goals(minor: Boolean): GoalRange = measure.goals(period, minor).let {
-        if (mode == ChallengeMode.Together) GoalRange(it.least, it.most * periods * size, it.step, it.suggestion * periods * size) else it
+        when {
+            mode == ChallengeMode.Together -> GoalRange(it.least, it.most * periods * size, it.step, it.suggestion * periods * size)
+            // Something that grows can start small.
+            growth != null && mode == ChallengeMode.Each && measure == Measure.Reps -> GoalRange(1, it.most, 1, it.suggestion)
+            else -> it
+        }
     }
+
+    /** A goal can only go up when everybody has one of their own, and when there is something between the lowest and the highest. */
+    val canGrow: Boolean get() = mode == ChallengeMode.Each && periods > 1 && measure.goals(period, false).let { it.most > it.least }
+
+    /** How much more there can be each time. */
+    fun steps(minor: Boolean): GoalRange = measure.goals(period, minor).let {
+        val one = if (measure == Measure.Reps) 1 else it.step
+        GoalRange(one, maxOf(one, it.most / 2 / one * one), one, one)
+    }
+
+    /** After how long the goal can go up again: what people often choose, and what is chosen now. */
+    val rhythms: List<Int> get() = (if (period == Period.Day) listOf(1, 2, 7, 14, 30) else listOf(1, 2, 4)).filter { it < periods }.plus(growth?.every ?: 1).distinct().sorted()
+
+    /** The goal of one day, week or month, counted from 0. */
+    fun goal(index: Int): Int = growth?.goal(target, index) ?: target
+
+    /** The goal of the last day, week or month. */
+    val lastGoal: Int get() = goal(periods - 1)
 
     /** The goal follows everything else, until the person chooses one. */
     fun suggested(): ChallengeDraft = copy(target = goals(false).suggestion)
@@ -278,15 +328,28 @@ data class ChallengeDraft(
         }
         val goals = goals(minor)
         val mode = if (minor && mode == ChallengeMode.Most) ChallengeMode.Each else mode
+        val first = target.coerceIn(goals.least, goals.most)
         return copy(
+            growth = growth?.takeIf { canGrow }?.let { grown(it, first, goals.most, steps(minor)) },
             restDays = rest,
             mode = mode,
             proof = if (minor) ProofRule.None else proof,
             teams = if (mode == ChallengeMode.Most) teams else emptyList(),
-            target = target.coerceIn(goals.least, goals.most),
+            target = first,
+            // A second round would start at the bottom again.
+            repeats = repeats && (growth == null || !canGrow),
             misses = if (mode == ChallengeMode.Each) misses else null,
             starts = if (period == Period.Month && starts.day > 28) Days.shift(starts, 28 - starts.day) else starts,
         )
+    }
+
+    /** Never goes past the [most] that is sensible: when it would get there, it stays there. */
+    private fun grown(wish: Growth, first: Int, most: Int, steps: GoalRange): Growth {
+        val step = wish.step.coerceIn(steps.least, steps.most)
+        val every = wish.every.coerceIn(1, maxOf(1, periods - 1))
+        val end = Growth(step, every).goal(first, periods - 1)
+        val top = wish.top?.coerceIn(first, most) ?: most
+        return Growth(step, every, top.takeIf { it < end })
     }
 
     /** What is still missing: what to do, or the names of the teams. */
@@ -294,13 +357,16 @@ data class ChallengeDraft(
 }
 
 /** Ready-made challenges that somebody can start as they are or change first. */
-enum class ChallengePreset(internal val measure: Measure, internal val period: Period, internal val target: Int, internal val periods: Int, internal val repeats: Boolean = false, internal val mode: ChallengeMode = ChallengeMode.Each) {
+enum class ChallengePreset(internal val measure: Measure, internal val period: Period, internal val target: Int, internal val periods: Int, internal val repeats: Boolean = false, internal val mode: ChallengeMode = ChallengeMode.Each, internal val growth: Growth? = null) {
     PushUps(Measure.Reps, Period.Day, 100, 90),
+
+    /** One on the first day, and one more every day of the year. */
+    PushUpYear(Measure.Reps, Period.Day, 1, 365, growth = Growth(1)),
     ThreeWorkouts(Measure.Workouts, Period.Week, 3, 1, repeats = true),
     DailySteps(Measure.Steps, Period.Day, 8_000, 30),
     Stretching(Measure.Done, Period.Day, 1, 30),
     MillionSteps(Measure.Steps, Period.Week, 1_000_000, 4, mode = ChallengeMode.Together),
     ;
 
-    fun draft(starts: LocalDate, what: String = ""): ChallengeDraft = ChallengeDraft(measure, mode, target, period, periods, starts, what = what, repeats = repeats)
+    fun draft(starts: LocalDate, what: String = ""): ChallengeDraft = ChallengeDraft(measure, mode, target, period, periods, starts, what = what, repeats = repeats, growth = growth)
 }

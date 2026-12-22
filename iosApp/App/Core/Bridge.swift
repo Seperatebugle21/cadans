@@ -18,15 +18,21 @@ extension ChallengeDraft {
     func with(
         measure: Measure? = nil, mode: ChallengeMode? = nil, target: Int? = nil, period: Period? = nil, periods: Int? = nil, starts: Day? = nil, people: Set<String>? = nil,
         what: String? = nil, title: String? = nil, restDays: Set<Int>? = nil, misses: Int?? = nil, breaks: BreakRule? = nil, proof: ProofRule? = nil, confirmations: Int? = nil,
-        teams: [String]? = nil, repeats: Bool? = nil, group: String? = nil
+        teams: [String]? = nil, repeats: Bool? = nil, group: String? = nil, growth: Growth?? = nil
     ) -> ChallengeDraft {
         doCopy(
             measure: measure ?? self.measure, mode: mode ?? self.mode, target: target.map(Int32.init) ?? self.target,
             period: period ?? self.period, periods: periods.map(Int32.init) ?? self.periods, starts: starts ?? self.starts, people: people ?? self.people,
             what: what ?? self.what, title: title ?? self.title, restDays: restDays.map { Set($0.map(\.boxed)) } ?? self.restDays, misses: misses.map { $0?.boxed } ?? self.misses,
             breaks: breaks ?? self.breaks, proof: proof ?? self.proof, confirmations: confirmations.map(Int32.init) ?? self.confirmations,
-            teams: teams ?? self.teams, repeats: repeats ?? self.repeats, group: group ?? self.group
+            teams: teams ?? self.teams, repeats: repeats ?? self.repeats, group: group ?? self.group, growth: growth ?? self.growth
         )
+    }
+}
+
+extension Growth {
+    func with(step: Int? = nil, every: Int? = nil, top: Int?? = nil) -> Growth {
+        doCopy(step: step.map(Int32.init) ?? self.step, every: every.map(Int32.init) ?? self.every, top: top.map { $0?.boxed } ?? self.top)
     }
 }
 

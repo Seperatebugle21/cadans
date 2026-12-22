@@ -13,6 +13,7 @@ import app.cadans.model.Profile
 import app.cadans.onboarding.Onboarding
 import app.cadans.onboarding.OnboardingAnswers
 import app.cadans.onboarding.OnboardingStep
+import app.cadans.social.Asks
 import app.cadans.store.Days
 import app.cadans.sync.RecoveryCode
 import kotlin.test.Test
@@ -83,6 +84,23 @@ class OnboardingTest {
         assertEquals(listOf(HomeCard.Water, HomeCard.Weight), cards(GoalType.BuildMuscle, own).take(2))
         assertFalse(HomeCard.Nutrition in cards(GoalType.BuildMuscle, own))
         assertEquals(HomeCard.Training, cards(GoalType.SleepBetter, own, HomeSituation(workoutActive = true)).first())
+    }
+
+    @Test
+    fun aChallengeStandsOnTopUntilItIsDone() {
+        fun cards(asks: Asks?, layout: HomeLayout = HomeLayout(), goal: GoalType = GoalType.SleepBetter, active: Boolean = false) =
+            Home.cards(Profile(Days.of(1990, 1, 1), goals = listOf(Goal(goal))), layout, HomeSituation(checkedIn = true, hasSleepData = true, hasFriends = true, friendsAsk = asks, workoutActive = active))
+        assertEquals(HomeCard.Friends, cards(Asks.Something).first())
+        assertEquals(1, cards(Asks.Something, goal = GoalType.BuildMuscle).indexOf(HomeCard.Friends), "The training leads for who wants to get stronger")
+        assertEquals(1, cards(Asks.Something, active = true).indexOf(HomeCard.Friends))
+        val done = cards(Asks.Done)
+        assertTrue(done.indexOf(HomeCard.Friends) >= done.size / 2, "$done")
+        assertTrue(HomeCard.Friends in cards(null), "Without a challenge there is a way to start one")
+        // Who chose an order keeps it. Only an open challenge comes up, and a hidden card stays away.
+        val own = HomeLayout(listOf(HomeCard.Water, HomeCard.Friends, HomeCard.Weight))
+        assertEquals(HomeCard.Friends, cards(Asks.Something, own).first())
+        assertEquals(1, cards(Asks.Done, own).indexOf(HomeCard.Friends))
+        assertFalse(HomeCard.Friends in cards(Asks.Something, HomeLayout(hidden = setOf(HomeCard.Friends))))
     }
 
     @Test

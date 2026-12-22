@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -13,6 +14,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import app.cadans.android.ui.Route
 import app.cadans.app.postCards
 import app.cadans.home.HomeCard
@@ -179,6 +182,40 @@ class SocialFlowTest : AppTest() {
         scrollTo(t[T.ChallengeSend])
         tap(t[T.ChallengeSend])
         see(t[T.SocialOffline])
+    }
+
+    @Test
+    fun aChallengeThatIsOpenStandsOnTopOfToday() {
+        val app = Harness(social = true).apply { fill() }
+        val t = app.core.texts()
+        assertEquals(HomeCard.Friends, app.core.homeCards(workoutActive = false, coachHasNews = false)[1])
+        app.show(Route.Today)
+        scrollTo("Push-ups: 1 more every day")
+        see(t[T.ChallengeLeft_Day])
+        shoot("today-friends")
+        tap(t.with(T.EntryAll, 9))
+        see(t[T.SocialOffline])
+    }
+
+    @Test
+    fun aSentenceBecomesAChallenge() {
+        val app = Harness("nl", social = true).apply { fill() }
+        val t = app.core.texts()
+        app.show(Route.NewChallenge())
+        ui.onNodeWithText(t[T.SayMake]).assertIsNotEnabled()
+        shoot("challenge-say")
+        ui.onNode(hasSetTextAction()).performTextInput("iets leuks doen")
+        tap(t[T.SayMake])
+        see(t[T.SayUnclear])
+        ui.onNode(hasSetTextAction()).performTextReplacement("een jaar lang elke dag 1 push-up meer met Bram")
+        tap(t[T.SayMake])
+        see(t[T.SayCheck])
+        ui.onAllNodesWithText("Push-ups: elke dag 1 meer").onFirst().assertIsDisplayed()
+        scrollTo("Dag 365")
+        shoot("challenge-grows")
+        see("365")
+        scrollTo(t[T.ChallengeSend])
+        ui.onNodeWithText(t[T.ChallengeSend]).assertIsEnabled()
     }
 
     @Test

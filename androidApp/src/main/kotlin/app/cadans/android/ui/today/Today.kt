@@ -97,6 +97,8 @@ import app.cadans.android.ui.parts.arrive
 import app.cadans.android.ui.parts.grows
 import app.cadans.android.ui.parts.rememberArrival
 import app.cadans.android.ui.parts.rising
+import app.cadans.android.ui.social.Problem
+import app.cadans.android.ui.social.rememberRequests
 import app.cadans.android.ui.training.PlanChoice
 import app.cadans.app.AppCore
 import app.cadans.app.DayValue
@@ -122,10 +124,9 @@ import app.cadans.model.Routine
 import app.cadans.model.SleepNight
 import app.cadans.model.Workout
 import app.cadans.nutrition.DayNutrition
+import app.cadans.social.Asks
 import app.cadans.social.ChallengeBoard
-import app.cadans.social.ChallengePhase
 import app.cadans.social.SocialState
-import app.cadans.social.Standing
 import app.cadans.text.T
 import app.cadans.training.VolumeVerdict
 import kotlinx.coroutines.flow.drop
@@ -158,7 +159,8 @@ private data class TodayData(
     val muscles: List<MuscleVolume>,
     val insight: Insight?,
     val social: SocialState?,
-    val challenge: ChallengeBoard?,
+    /** What runs now, with what still asks something first. */
+    val challenges: List<ChallengeBoard>,
     val milestones: List<MilestoneProgress>,
 )
 
@@ -191,7 +193,7 @@ private fun read(core: AppCore): TodayData {
         muscles = core.training.muscleVolume(day),
         insight = insight,
         social = core.social?.state?.value,
-        challenge = core.social?.boards()?.firstOrNull { it.phase == ChallengePhase.Running && it.challenge.joined },
+        challenges = core.social?.running().orEmpty(),
         milestones = core.milestones.all().take(3),
     )
 }
@@ -200,7 +202,7 @@ private fun read(core: AppCore): TodayData {
 @Composable
 fun TodayScreen(go: Navigator) {
     val social = LocalCore.current.social?.state?.collectAsStateWithLifecycle()?.value
-    val data = live(social?.me?.id) { read(it) }
+    val data = live(social?.me?.id, also = social) { read(it) }
     val arrival = rememberArrival(data != null)
     val list = rememberLazyListState()
     BoxWithConstraints(Modifier.fillMaxSize().background(LocalGround.current.field)) {
@@ -380,7 +382,7 @@ private fun Contents(card: HomeCard, data: TodayData, go: Navigator, lead: Boole
             if (data.muscles.all { it.sets == 0.0 }) Quiet(t[T.NothingLoggedYet])
             else low.take(3).forEach { Line(t.of(it.muscle), t.with(T.SetCount, t.number(it.sets, 1)), t.of(it.verdict)) }
         }
-        HomeCard.Friends -> FriendsCard(name, data)
+        HomeCard.Friends -> FriendsCard(name, data, go)
         HomeCard.Milestones -> {
             Text(name, style = MaterialTheme.typography.titleMedium)
             data.milestones.forEach { MilestoneBlock(it) }
@@ -394,30 +396,51 @@ private fun Contents(card: HomeCard, data: TodayData, go: Navigator, lead: Boole
 }
 
 @Composable
-private fun FriendsCard(name: String, data: TodayData) {
+private fun FriendsCard(name: String, data: TodayData, go: Navigator) {
     val t = LocalTexts.current
-    val social = data.social ?: return
-    val board = data.challenge
-    val best = board?.standings?.firstOrNull { !it.me }
-    fun share(standing: Standing?): Double = when {
-        board == null || standing == null -> 0.5
-        board.challenge.target != null -> (standing.periods.getOrNull(board.period ?: -1)?.total ?: 0).toDouble() / board.challenge.target!!
-        else -> standing.total.toDouble() / board.standings.maxOf { it.total }.coerceAtLeast(1)
-    }
-    Told(name, { Together(share(board?.mine), share(best)) }) {
-        if (board != null) {
-            Headline(t.title(board.challenge), style = MaterialTheme.typography.headlineMedium)
-            Quiet(t.progress(board))
-        } else {
-            val moment = social.moments.firstOrNull { it.person != social.me?.id }
-            if (moment == null) Quiet(t[T.MomentsNone]) else {
+    val book = LocalCore.current.social ?: return
+    val requests = rememberRequests()
+    val social = data.social?.takeIf { it.me != null }
+    val board = data.challenges.firstOrNull()
+    Told(name, { Together(board?.share(board.mine) ?: 0.5, board?.share(board.standings.firstOrNull { !it.me }) ?: 0.5) }) {
+        val moment = social?.moments?.firstOrNull { it.person != social.me?.id }
+        when {
+            board != null -> {
+                Headline(t.title(board.challenge), style = MaterialTheme.typography.headlineMedium)
+                val left = board.left
+                if (board.asks == Asks.Something && left != null) {
+                    if (!board.challenge.isHabit) Rolling(t.number(left.toDouble()), Figure.large)
+                    Quiet(t.left(board))
+                } else {
+                    Quiet(if (board.asks == Asks.Done) t[T.ChallengesDone] else t.progress(board))
+                    t.next(board)?.let { Quiet(it) }
+                }
+            }
+            moment != null -> {
                 Headline(moment.name, style = MaterialTheme.typography.headlineMedium)
                 Quiet(t.text(moment))
             }
+            social?.friends?.isNotEmpty() == true -> Quiet(t[T.MomentsNone])
+            else -> {
+                Headline(t[T.FriendsStart], style = MaterialTheme.typography.headlineMedium)
+                Quiet(t[T.FriendsStartBody])
+            }
         }
     }
-    if (social.asking.isNotEmpty()) Line(t[T.FriendAsks], t.number(social.asking.size.toDouble()))
-    social.invitations.firstOrNull()?.let { Quiet(t.with(T.ChallengeInvite, it.by ?: t[T.SomebodyElse]), Modifier.padding(top = 8.dp)) }
+    if (board != null && board.asks == Asks.Something && board.challenge.measure.entered && social?.me?.suspended == false) {
+        val all = board.finish
+        Button(
+            {
+                // Everything of today in one tap.
+                if (all == null) go.open(Route.Challenge(board.challenge.id)) else requests.run { book.enter(board.challenge.id, data.day, all, note = board.mineOn(data.day)?.note.orEmpty()) }
+            },
+            Modifier.padding(top = 18.dp, bottom = 10.dp), enabled = !requests.busy,
+        ) { Text(if (all == null) t[T.EntryAdd] else t.finish(board)) }
+        Problem(requests)
+    }
+    data.challenges.drop(1).take(2).forEach { Line(t.title(it.challenge), if (it.asks == Asks.Done) t[T.ChallengesDone] else t.progress(it)) }
+    social?.asking?.size?.takeIf { it > 0 }?.let { Line(t[T.FriendAsks], t.number(it.toDouble())) }
+    social?.invitations?.firstOrNull()?.let { Line(t.with(T.ChallengeInvite, it.by ?: t[T.SomebodyElse]), "", t.title(it)) }
 }
 
 @Composable

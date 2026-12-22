@@ -1,5 +1,6 @@
 package app.cadans
 
+import app.cadans.social.Asks
 import app.cadans.social.BreakState
 import app.cadans.social.Challenge
 import app.cadans.social.ChallengeBoard
@@ -9,6 +10,7 @@ import app.cadans.social.ChallengeMode
 import app.cadans.social.ChallengePerson
 import app.cadans.social.ChallengePhase
 import app.cadans.social.ChallengePreset
+import app.cadans.social.Growth
 import app.cadans.social.Measure
 import app.cadans.social.Period
 import app.cadans.social.PeriodState
@@ -165,6 +167,82 @@ class StandingsTest {
         val monthly = weekly.copy(period = Period.Month, starts = LocalDate(2026, 1, 28))
         for ((date, round) in listOf(LocalDate(2026, 2, 27) to 0, LocalDate(2026, 2, 28) to 1, LocalDate(2027, 1, 27) to 11, LocalDate(2027, 1, 28) to 12)) assertEquals(round, monthly.round(date))
         assertEquals(LocalDate(2026, 2, 27), ChallengeBoard(monthly, LocalDate(2026, 2, 3), "a").ends)
+    }
+
+    private fun pushUps(done: List<Score>, step: Int = 1, every: Int = 1, target: Int = 1, periods: Int = 365) = Challenge(
+        "c", measure = Measure.Reps, what = "Push-ups", mode = ChallengeMode.Each, target = target, starts = start, period = Period.Day, periods = periods, step = step, stepEvery = every, joined = true, people = listOf(person("a", done)),
+    )
+
+    @Test
+    fun aGoalGoesUpEveryDay() {
+        val board = ChallengeBoard(pushUps(scores(0 to 1, 1 to 2, 2 to 2, 3 to 4)), day(19), "a")
+        assertEquals(20, board.goal, "Twenty push-ups on day 20")
+        assertEquals("RRMR", checkNotNull(board.mine).periods.take(4).joinToString("") { it.state.name.take(1) })
+        assertEquals(20 to 20, board.left to board.finish)
+        assertEquals(365, board.challenge.goal(364))
+        assertEquals(42, checkNotNull(board.mine).near.size, "A year does not fit on a screen")
+        assertTrue(checkNotNull(board.mine).near.any { it.state == PeriodState.Running })
+        val half = ChallengeBoard(pushUps(scores(19 to 5)), day(19), "a")
+        assertEquals(0.25, half.progress)
+        assertEquals(15, half.left)
+        assertEquals(listOf(10, 10, 15), listOf(0, 6, 7).map { pushUps(emptyList(), 5, 7, 10).goal(it) })
+    }
+
+    @Test
+    fun aGoalThatGoesUpStaysSensible() {
+        val year = ChallengePreset.PushUpYear.draft(start, "Push-ups")
+        assertEquals(year, year.tidy(minor = false))
+        assertEquals(365, year.lastGoal)
+        val young = year.tidy(minor = true)
+        assertEquals(150 to 150, young.growth?.top to young.lastGoal)
+        assertEquals(500, year.copy(growth = Growth(50)).tidy(minor = false).lastGoal)
+        assertFalse(year.copy(repeats = true).tidy(minor = false).repeats, "A second round would start at the bottom")
+        assertNull(year.copy(mode = ChallengeMode.Together).tidy(minor = false).growth)
+        assertNull(year.copy(measure = Measure.Done).tidy(minor = false).growth, "Done or not done cannot grow")
+        assertNull(year.copy(growth = null).tidy(minor = false).growth)
+        assertEquals(5, year.copy(growth = null).tidy(minor = false).target, "Without growth the lowest goal is the usual one")
+        // What the form can make always fits what the server accepts.
+        for (measure in Measure.entries) for (period in Period.entries) for (minor in listOf(true, false)) for (step in listOf(1, 7, 100_000)) for (periods in listOf(1, 2, period.most)) {
+            val draft = ChallengeDraft(measure, ChallengeMode.Each, 1, period, periods, start, growth = Growth(step, 3)).tidy(minor)
+            assertTrue(draft.lastGoal <= measure.goals(period, minor).most && (draft.growth?.top ?: Int.MAX_VALUE) >= draft.target, "$measure $period $minor $step $periods")
+        }
+    }
+
+    @Test
+    fun aGrowingGoalIsExplained() {
+        val clock = object : Now {
+            override fun ms() = day(19).atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds()
+            override fun zone() = TimeZone.UTC
+        }
+        val nl = Texts("nl", clock)
+        val draft = ChallengePreset.PushUpYear.draft(start, "Push-ups")
+        assertEquals("Push-ups: elke dag 1 meer", nl.title(draft))
+        assertEquals("Push-ups: elke week 5 meer", nl.title(draft.copy(growth = Growth(5, 7))))
+        assertEquals("Push-ups: om de 3 dagen 5 meer", nl.title(draft.copy(growth = Growth(5, 3))))
+        assertEquals(listOf("Dag 1" to "1", "Dag 30" to "30", "Dag 183" to "183", "Dag 365" to "365"), nl.path(draft))
+        assertEquals("In totaal 66.795", nl.sum(draft))
+        val board = ChallengeBoard(pushUps(scores(0 to 1)), day(19), "a")
+        assertEquals("Morgen: 21", nl.next(board))
+        assertEquals("Alle 20 gedaan", nl.finish(board))
+        assertEquals("0 van 20 keer", nl.progress(board))
+    }
+
+    @Test
+    fun aChallengeAsksUntilItIsDone() {
+        fun asks(challenge: Challenge, on: Int) = ChallengeBoard(challenge, day(on), "a").asks
+        assertEquals(Asks.Something, asks(pushUps(scores(2 to 2)), 2))
+        assertEquals(Asks.Done, asks(pushUps(scores(2 to 3)), 2))
+        assertEquals(Asks.Done, asks(pushUps(scores(2 to 3, state = ScoreState.Waiting)), 2), "Others who still have to confirm are not a task for me")
+        assertEquals(Asks.Something, asks(pushUps(scores(2 to 3, state = ScoreState.Refused)), 2))
+        assertEquals(Asks.Nothing, asks(pushUps(emptyList()).copy(restDays = listOf(3)), 2))
+        assertEquals(Asks.Nothing, asks(pushUps(emptyList()).copy(people = listOf(person("a", emptyList(), listOf(pause(1, 4))))), 2))
+        assertEquals(Asks.Nothing, asks(pushUps(emptyList()), -1), "It has not started")
+        // Three workouts a week: not again on a day with a workout, and not when all three are done.
+        val week = challenge(ChallengeMode.Each, 3, 0, person("a", scores(0 to 1, 2 to 1)))
+        assertEquals(listOf(Asks.Done, Asks.Something, Asks.Done, Asks.Something), (0..3).map { asks(week, it) })
+        assertEquals(Asks.Done, asks(challenge(ChallengeMode.Each, 3, 0, person("a", scores(0 to 3))), 3))
+        assertEquals(Asks.Nothing, asks(challenge(ChallengeMode.Together, 30, 0, person("a", emptyList())), 3), "The app counts workouts for the group by itself")
+        assertNull(ChallengeBoard(pushUps(emptyList()).copy(proof = ProofRule.Photo), day(2), "a").finish, "A photo cannot be sent in one tap")
     }
 
     @Test
