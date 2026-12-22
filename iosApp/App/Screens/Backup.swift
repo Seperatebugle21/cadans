@@ -8,7 +8,7 @@ extension UTType {
 
 /// Text that the system file picker saves.
 struct TextFile: FileDocument {
-    static let readableContentTypes: [UTType] = [.json, .cadansBackup]
+    static let readableContentTypes: [UTType] = [.json, .cadansBackup, .commaSeparatedText]
     var text: String
 
     init(text: String) { self.text = text }

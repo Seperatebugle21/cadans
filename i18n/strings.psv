@@ -35,6 +35,7 @@ Week | Week | Week | Semaine | Woche
 Month | Month | Maand | Mois | Monat
 ThreeMonths | 3 months | 3 maanden | 3 mois | 3 Monate
 Year | Year | Jaar | An | Jahr
+Quarter | Quarter | Kwartaal | Trimestre | Quartal
 AllTime | All time | Alles | Tout | Gesamt
 PerWeek | {0} per week | {0} per week | {0} par semaine | {0} pro Woche
 Average | Average | Gemiddeld | Moyenne | Durchschnitt
@@ -619,6 +620,36 @@ PasswordTooShort | Use at least {0} characters | Gebruik minstens {0} tekens | U
 RestoreDone | {0} added, {1} already there, {2} kept because yours is newer | {0} toegevoegd, {1} stonden er al, {2} behouden omdat die van jou nieuwer zijn | {0} ajoutés, {1} déjà présents, {2} conservés car les tiens sont plus récents | {0} hinzugefügt, {1} schon vorhanden, {2} behalten, weil deine neuer sind
 WrongPassword | Wrong password, or the file is damaged | Fout wachtwoord, of het bestand is beschadigd | Mot de passe incorrect ou fichier endommagé | Falsches Passwort oder beschädigte Datei
 NotABackup | This file is not a Cadans backup | Dit bestand is geen back-up van Cadans | Ce fichier n’est pas une sauvegarde Cadans | Diese Datei ist kein Cadans-Backup
+ReportTitle | Report | Rapport | Bilan | Bericht
+QuarterTitle | Q{0} {1} | Kwartaal {0}, {1} | T{0} {1} | {0}. Quartal {1}
+ReportCompared | Compared with {0} to {1} | Vergeleken met {0} tot {1} | Comparé à la période du {0} au {1} | Verglichen mit {0} bis {1}
+ReportBefore | {0} before | {0} ervoor | {0} avant | {0} davor
+PeriodBefore | Previous period | Vorige periode | Période précédente | Vorheriger Zeitraum
+PeriodAfter | Next period | Volgende periode | Période suivante | Nächster Zeitraum
+ReportEmpty | Nothing was recorded in this period. | In deze periode is niets genoteerd. | Rien n’a été noté pendant cette période. | In diesem Zeitraum wurde nichts erfasst.
+ReportMoved | Time moved | Tijd bewogen | Temps d’activité | Bewegungszeit
+ReportPerWeek | Training and activities per week | Trainingen en activiteiten per week | Séances et activités par semaine | Trainings und Aktivitäten pro Woche
+ReportPerMonth | Training and activities per month | Trainingen en activiteiten per maand | Séances et activités par mois | Trainings und Aktivitäten pro Monat
+ReportStrength | Estimated one-rep max, first and last | Geschat maximum voor één herhaling, eerst en laatst | Maximum estimé sur une répétition, au début et à la fin | Geschätztes Maximum für eine Wiederholung, am Anfang und am Ende
+SaveSpreadsheet | Save as spreadsheet | Bewaren als rekenblad | Enregistrer pour un tableur | Als Tabelle speichern
+ReportGroup_Training | Training | Training | Entraînement | Training
+ReportGroup_Movement | Movement | Beweging | Mouvement | Bewegung
+ReportGroup_Food | Food | Voeding | Nutrition | Ernährung
+ReportGroup_Health | Health | Gezondheid | Santé | Gesundheit
+Report_Workouts | Workouts | Trainingen | Séances | Trainings
+Report_TrainingTime | Time trained | Trainingstijd | Temps d’entraînement | Trainingszeit
+Report_WorkingSets | Working sets | Werksets | Séries effectives | Arbeitssätze
+Report_LiftedWeight | Weight lifted | Verplaatst gewicht | Charge soulevée | Bewegtes Gewicht
+Report_ActivityTime | Time in activities | Tijd in activiteiten | Temps en activités | Zeit in Aktivitäten
+Report_Distance | Distance | Afstand | Distance | Distanz
+Report_Steps | Steps a day | Stappen per dag | Pas par jour | Schritte pro Tag
+Report_LoggedDays | Days with food logged | Dagen met voeding genoteerd | Jours avec repas notés | Tage mit erfasstem Essen
+Report_Energy | Energy a day | Energie per dag | Énergie par jour | Energie pro Tag
+Report_Protein | Protein a day | Eiwit per dag | Protéines par jour | Eiweiß pro Tag
+Report_Sleep | Sleep a night | Slaap per nacht | Sommeil par nuit | Schlaf pro Nacht
+Report_RestingHeartRate | Resting heart rate | Hartslag in rust | Fréquence au repos | Ruhepuls
+Report_HeartRateVariability | Heart rate variability | Hartslagvariabiliteit | Variabilité cardiaque | Herzratenvariabilität
+Report_Weight | Weight, last value | Gewicht, laatste waarde | Poids, dernière valeur | Gewicht, letzter Wert
 ExportData | Export my data | Mijn gegevens exporteren | Exporter mes données | Meine Daten exportieren
 ExportBody | A readable JSON file with everything you entered. It is not encrypted. | Een leesbaar JSON-bestand met alles wat je invoerde. Het is niet versleuteld. | Un fichier JSON lisible avec tout ce que tu as saisi. Il n’est pas chiffré. | Eine lesbare JSON-Datei mit allen deinen Eingaben. Sie ist nicht verschlüsselt.
 Trash | Trash | Prullenbak | Corbeille | Papierkorb

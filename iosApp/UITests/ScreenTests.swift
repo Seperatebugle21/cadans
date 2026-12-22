@@ -71,14 +71,20 @@ final class ScreenTests: AppTestCase {
 
         app.tabBars.buttons["Food"].tap()
         try keep("food")
+        try visit("Shopping list", "shopping")
+        back()
+        tap(button("More"))
         try visit("Daily targets", "targets")
         back()
+        tap(app.buttons["Tomorrow"])
+        try keep("food-tomorrow")
+        tap(app.buttons["Today"].firstMatch)
         try visit("All nutrients", "nutrients")
         back()
 
         app.tabBars.buttons["Health"].tap()
         try keep("health")
-        for (row, picture) in [("Recovery", "recovery"), ("Sleep", "sleep"), ("Check-in", "check-in"), ("Activities", "activities"), ("What goes together", "links"), ("Weight", "metric")] {
+        for (row, picture) in [("Recovery", "recovery"), ("Sleep", "sleep"), ("Check-in", "check-in"), ("Activities", "activities"), ("What goes together", "links"), ("Report", "report"), ("Weight", "metric")] {
             try visit(row, picture)
             back()
         }

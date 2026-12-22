@@ -3,6 +3,8 @@ package app.cadans.ios
 import app.cadans.app.AppCore
 import app.cadans.app.HealthBook
 import app.cadans.app.Reminder
+import app.cadans.app.ReportGroup
+import app.cadans.app.ReportKind
 import app.cadans.health.Confidence
 import app.cadans.health.LinkStrength
 import app.cadans.health.RecoveryBand
@@ -71,6 +73,8 @@ fun Texts.name(value: Any): String = when (value) {
     is CoachPermission -> of(value)
     is CloudProblem -> of(value)
     is Reminder -> of(value)
+    is ReportGroup -> of(value)
+    is ReportKind -> of(value)
     else -> error("No text for $value")
 }
 

@@ -54,6 +54,7 @@ import app.cadans.android.ui.health.HealthScreen
 import app.cadans.android.ui.health.LinksScreen
 import app.cadans.android.ui.health.MetricScreen
 import app.cadans.android.ui.health.RecoveryScreen
+import app.cadans.android.ui.health.ReportScreen
 import app.cadans.android.ui.health.SleepScreen
 import app.cadans.android.ui.onboarding.OnboardingFlow
 import app.cadans.android.ui.settings.AboutScreen
@@ -187,6 +188,7 @@ private fun Screens(controller: NavHostController, go: Navigator, start: Route) 
         composable<Route.Activities> { ActivitiesScreen(go) }
         composable<Route.CheckIn> { CheckInScreen(go, LocalDate.parse(it.toRoute<Route.CheckIn>().day)) }
         composable<Route.Links> { LinksScreen(go) }
+        composable<Route.Report> { ReportScreen(go) }
 
         composable<Route.Settings> { SettingsScreen(go) }
         composable<Route.ProfileSettings> { ProfileScreen(go) }

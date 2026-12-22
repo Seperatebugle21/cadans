@@ -153,7 +153,7 @@ class HealthBook internal constructor(private val store: RecordStore, private va
         return TrainingLoad.series(daily, until, days)
     }
 
-    private fun overlaps(start: Long, end: Long?, a: Activity): Boolean = a.startMs < (end ?: start) && start < a.startMs + a.minutes * 60_000L
+    internal fun overlaps(start: Long, end: Long?, a: Activity): Boolean = a.startMs < (end ?: start) && start < a.startMs + a.minutes * 60_000L
 
     fun recovery(day: LocalDate): RecoveryEstimate? = Recovery.estimate(
         day = day,

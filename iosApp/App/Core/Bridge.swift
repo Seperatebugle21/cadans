@@ -17,6 +17,7 @@ extension AppCore {
 extension Day {
     func shifted(_ days: Int) -> Day { Days.shared.shift(day: self, days: Int32(days)) }
     var iso: String { Days.shared.iso(day: self) }
+    func isAfter(_ other: Day) -> Bool { toEpochDays() > other.toEpochDays() }
 
     /// Noon, so that no change of the clock can move it to another day.
     var date: Date {

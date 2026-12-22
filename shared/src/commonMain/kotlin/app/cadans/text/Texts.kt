@@ -1,7 +1,14 @@
 package app.cadans.text
 
 import app.cadans.app.Reminder
+import app.cadans.app.Report
+import app.cadans.app.ReportBook
+import app.cadans.app.ReportDay
+import app.cadans.app.ReportGroup
+import app.cadans.app.ReportKind
+import app.cadans.app.ReportPeriod
 import app.cadans.app.ShoppingItem
+import app.cadans.app.StrengthChange
 import app.cadans.coach.Amount
 import app.cadans.coach.Fact
 import app.cadans.coach.Insight
@@ -88,6 +95,59 @@ class Texts(language: String, private val now: Now) {
     /** The shopping list as plain text, to send to someone. */
     fun shoppingText(items: List<ShoppingItem>): String =
         items.filter { !it.bought }.joinToString("\n") { "- ${listOfNotNull(it.food.name, it.food.brand).joinToString(", ")}: ${number(it.grams)} g" }
+
+    // Reports
+
+    fun of(value: ReportGroup) = named("ReportGroup", value)
+    fun of(value: ReportKind) = named("Report", value)
+
+    fun reportTitle(period: ReportPeriod, from: LocalDate): String = when (period) {
+        ReportPeriod.Month -> "${list(T.MonthsLong)[from.month.number - 1]} ${from.year}"
+        ReportPeriod.Quarter -> with(T.QuarterTitle, ((from.month.number + 2) / 3).toString(), from.year.toString())
+        ReportPeriod.Year -> from.year.toString()
+        ReportPeriod.Everything -> this[T.AllTime]
+    }
+
+    fun figure(kind: ReportKind, value: Double): String = when (kind) {
+        ReportKind.Workouts, ReportKind.WorkingSets, ReportKind.LoggedDays, ReportKind.Steps -> number(value)
+        ReportKind.TrainingTime, ReportKind.ActivityTime, ReportKind.Sleep -> duration(value.roundToInt())
+        ReportKind.LiftedWeight -> "${number(value)} kg"
+        ReportKind.Distance -> distance(value)
+        ReportKind.Energy -> kcal(value)
+        ReportKind.Protein -> "${number(value)} g"
+        ReportKind.RestingHeartRate -> metric(Metric.RestingHeartRate, value)
+        ReportKind.HeartRateVariability -> metric(Metric.HeartRateVariability, value)
+        ReportKind.Weight -> metric(Metric.Weight, value)
+    }
+
+    fun strengthChange(change: StrengthChange): String = "${number(change.first, 1)} → ${number(change.last, 1)} kg"
+
+    /** The whole report as plain text, to send to a trainer for instance. */
+    fun reportText(report: Report): String = buildString {
+        append(reportTitle(report.period, report.from)).append("\n${dateLong(report.from)} – ${dateLong(report.to)}\n")
+        for (group in ReportGroup.entries) {
+            val figures = report.figures(group)
+            if (figures.isEmpty()) continue
+            append("\n${of(group)}\n")
+            for (f in figures) append("- ${of(f.kind)}: ${figure(f.kind, f.value)}${f.before?.let { " (${with(T.ReportBefore, figure(f.kind, it))})" } ?: ""}\n")
+        }
+        if (report.strength.isNotEmpty()) append("\n${this@Texts[T.ReportStrength]}\n")
+        for (change in report.strength) append("- ${change.name}: ${strengthChange(change)}\n")
+    }
+
+    internal fun spreadsheet(days: List<ReportDay>): String {
+        // Spreadsheets split on a semicolon where the comma is the decimal sign.
+        val english = language == "en"
+        val split = if (english) "," else ";"
+        val units = ReportBook.SPREADSHEET_NUTRIENTS.map { "${of(it)} (${it.unit})" } + "${of(ReportKind.Sleep)} (min)" +
+            ReportBook.SPREADSHEET_METRICS.map { if (it.unit.isEmpty()) of(it) else "${of(it)} (${it.unit})" }
+        val head = listOf(this[T.DateLabel], "${this[T.ReportMoved]} (min)") + units
+        val rows = days.map { (day, values) ->
+            listOf(day.toString()) + values.map { v -> v?.let { ((it * 10).roundToLong() / 10.0).toString().removeSuffix(".0").replace('.', if (english) '.' else ',') } ?: "" }
+        }
+        // The mark at the start tells Excel that the file is UTF-8.
+        return "\uFEFF" + (listOf(head) + rows).joinToString("\r\n") { it.joinToString(split) }
+    }
 
     fun percent(value: Double): String = number(value) + if (language == "en" || language == "nl") "%" else " %"
 

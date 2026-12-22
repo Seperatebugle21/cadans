@@ -57,6 +57,7 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
     private val language = platform::language
 
     val trash = TrashBook(store, shelves) { texts() }
+    val reports = ReportBook(store, training, nutrition, health, profiles) { texts() }
 
     /** The texts for the current language. */
     fun texts(): Texts = language().let { if (Texts(it, store.now).language != texts.language) texts = Texts(it, store.now); texts }

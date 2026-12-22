@@ -2,10 +2,12 @@ package app.cadans.android
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import app.cadans.android.ui.Route
+import app.cadans.app.ReportPeriod
 import app.cadans.model.Metric
 import app.cadans.text.T
 import org.junit.Test
@@ -23,6 +25,23 @@ class HealthFlowTest : AppTest() {
         ui.onNodeWithText(t[T.Save]).performScrollTo().performClick()
         val saved = assertNotNull(app.core.health.checkIn(app.now.today()))
         assertEquals(listOf(4, 5, 2, null), listOf(saved.energy, saved.mood, saved.freshness, saved.calm))
+    }
+
+    @Test
+    fun aReportStepsThroughThePeriods() {
+        val app = Harness().apply { fill() }.show(Route.Report)
+        val t = app.core.texts()
+        val month = app.core.reports.report(ReportPeriod.Month, 0)
+        ui.onNodeWithText(t.reportTitle(ReportPeriod.Month, month.from)).assertIsDisplayed()
+        shoot("report")
+        tapIcon(t[T.PeriodBefore])
+        ui.onNodeWithText(t.reportTitle(ReportPeriod.Month, app.core.reports.report(ReportPeriod.Month, 1).from)).assertIsDisplayed()
+        tapIcon(t[T.PeriodAfter])
+        ui.onNodeWithText(t[T.Year]).performClick()
+        ui.onNodeWithText(t.reportTitle(ReportPeriod.Year, app.now.today())).assertIsDisplayed()
+        ui.onNodeWithText(t[T.AllTime]).performClick()
+        ui.onNodeWithContentDescription(t[T.PeriodBefore]).assertDoesNotExist()
+        shoot("report-all")
     }
 
     @Test

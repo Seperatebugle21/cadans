@@ -32,7 +32,7 @@ struct FoodDayScreen: View {
     @State private var name = ""
 
     private var day: Day { chosen ?? app.core.today }
-    private var coming: Bool { day > app.core.today }
+    private var coming: Bool { day.isAfter(app.core.today) }
 
     var body: some View {
         let t = app.t
@@ -140,7 +140,7 @@ struct FoodDayScreen: View {
             if coming { row(log) } else {
                 HStack {
                     row(log, state: t[.planned])
-                    IconButton(symbol: "checkmark", label: "\(t[.markEaten]): \(log.food.name)") { app.core.nutrition.markEaten(id: log.id) }
+                    IconButton(symbol: "checkmark.circle", label: "\(t[.markEaten]): \(log.food.name)") { app.core.nutrition.markEaten(id: log.id) }
                 }
                 .listRowSeparator(.hidden)
             }
@@ -316,7 +316,7 @@ struct TargetsScreen: View {
                 if let amount { LabeledContent(t.name(value: nutrient), value: "\(amount) g") }
             }
             if let proposal = data.proposal {
-                ForEach(proposal.notes, id: \.self) { Quiet(t.name(value: $0)) }
+                ForEach(proposal.notes.sorted { $0.ordinal < $1.ordinal }, id: \.self) { Quiet(t.name(value: $0)) }
                 if let resting = proposal.restingKcal, let maintenance = proposal.maintenanceKcal { Quiet(t.with(key: .targetHow, first: resting, second: maintenance)) }
                 if target.manual { Button(t[.useSuggested]) { app.core.profiles.useSuggestedTarget() } }
             }

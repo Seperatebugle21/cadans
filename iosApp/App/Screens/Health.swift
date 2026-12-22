@@ -30,6 +30,7 @@ struct HealthScreen: View {
                 NavigationLink(value: Route.checkIn(app.core.today)) { Entry(title: t.name(value: HomeCard.checkin), symbol: "face.smiling", tint: Palette.recover) }
                 NavigationLink(value: Route.activities) { Entry(title: t[.activities], symbol: "figure.run", tint: Palette.move) }
                 NavigationLink(value: Route.links) { Entry(title: t[.linksTitle], symbol: "link") }
+                NavigationLink(value: Route.report) { Entry(title: t[.reportTitle], symbol: "calendar") }
             }
         } side: {
             if let data {
