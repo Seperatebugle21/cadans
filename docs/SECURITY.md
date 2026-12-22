@@ -8,7 +8,7 @@
 | A user tries to read someone else's data | Row level security in the database, tested with 103 checks |
 | A stranger looks for people | There is no search. A friendship needs a one-time code (10 characters, valid for 7 days, stored as a hash) and a yes from both sides. Tries are limited. |
 | Somebody writes code into a name or a report | Names cannot contain control characters, and the moderation page only ever shows text as text. A test tries this. |
-| Someone steals a backup file | Encrypted with a password of at least 10 characters (PBKDF2-HMAC-SHA256, 600,000 rounds) |
+| Someone steals a backup file | Encrypted with a password of at least 10 characters (PBKDF2-HMAC-SHA256, 600,000 rounds). For automatic backups the phone keeps the key made from the password, not the password. |
 | Someone takes the session from the phone | Tokens and keys are in the iOS keychain or behind the Android Keystore |
 | Ciphertext is moved or swapped | Every ciphertext is bound to its own key, so it cannot be opened in another place |
 | A secret ends up in the repository | gitleaks scans the whole history on every push |

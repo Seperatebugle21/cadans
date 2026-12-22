@@ -5,6 +5,7 @@ import android.content.Context
 import app.cadans.android.platform.AndroidPlatform
 import app.cadans.android.platform.AppLock
 import app.cadans.android.platform.Reminders
+import app.cadans.android.platform.backUp
 import app.cadans.android.widget.Widgets
 import app.cadans.app.AppCore
 import kotlinx.coroutines.CoroutineScope
@@ -40,6 +41,7 @@ class CadansApp : Application() {
             core.store.revision.debounce(4000).collect {
                 if (core.account?.signedIn == true && core.sync?.hasKey == true) core.sync?.sync()
                 core.social?.keepUp()
+                if (core.autoBackup.due()) core.backUp(this@CadansApp)
             }
         }
     }

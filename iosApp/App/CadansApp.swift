@@ -25,7 +25,7 @@ struct CadansApp: App {
             app.lock.follow(now, app)
             guard now == .active else { return }
             RestTimer.shared.refresh()
-            Task { await app.syncQuietly() }
+            Task { await app.comeBack() }
         }
     }
 
@@ -34,6 +34,7 @@ struct CadansApp: App {
         let opened = await AppModel.open()
         opened.lock.follow(phase, opened)
         app = opened
+        if phase == .active { Task { await opened.comeBack() } }
         if opened.lock.locked { await opened.lock.ask(opened) }
     }
 }
@@ -83,6 +84,12 @@ struct MainTabs: View {
 }
 
 extension AppModel {
+    /// What happens each time the app opens or returns.
+    func comeBack() async {
+        await syncQuietly()
+        await backUpWhenDue()
+    }
+
     /// Being offline is normal, so a failure here is only shown on the account screen.
     func syncQuietly() async {
         guard let account = core.account, account.signedIn else { return }

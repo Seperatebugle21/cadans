@@ -13,7 +13,7 @@ It works without an account and without internet. There are no ads, no trackers 
 - **Health**: sleep, heart rate, weight and activities from Apple Health or Health Connect, and a recovery estimate that shows how it was made
 - **Coach**: advice from fixed rules, with the numbers behind it. It asks before it changes anything.
 - **Friends**: only through a code, with challenges that forgive an ill week. Off until the owner sets up a server, and nobody sees more than you choose.
-- **Everything else**: widgets, reminders, reports, encrypted backup and sync, and Dutch, English, French and German
+- **Everything else**: widgets, reminders, reports, automatic encrypted backups, encrypted sync, and Dutch, English, French and German
 
 Under 18 there are no calorie or weight targets. The app gives no medical advice.
 

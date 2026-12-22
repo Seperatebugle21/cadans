@@ -9,6 +9,7 @@
 - The food database is a snapshot from 21 December 2026 and is updated together with the app.
 - A product that was entered wrongly in Open Food Facts can look believable. See `DATA_SOURCES.md`.
 - 917 exercises have no pictures or videos, because no source with clear rights was found.
+- Automatic backups are made while the app is open, not at night. On Android the folder has to come from an app that offers folders; Google Drive does not.
 - Counting with the camera was only tested with simulated movements and photos. It needs a view from the side and can miss or add a repetition.
 - The French and German texts have not been read by a native speaker.
 - The age is not verified.

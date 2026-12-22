@@ -45,8 +45,11 @@ class RecordStore(driver: SqlDriver, val now: Now = SystemNow) {
         encodeDefaults = false
     }
 
+    /** Names this device in the clock of every change. */
+    val node: String
+
     init {
-        val node = setting(NODE) ?: newId().filter { it != '-' }.take(HybridClock.NODE_LENGTH).also { putSetting(NODE, it) }
+        node = setting(NODE) ?: newId().filter { it != '-' }.take(HybridClock.NODE_LENGTH).also { putSetting(NODE, it) }
         clock = HybridClock(now, node, setting(CLOCK))
     }
 

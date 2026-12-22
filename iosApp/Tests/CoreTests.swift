@@ -40,6 +40,35 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(open().profiles.profile()?.trainingDaysPerWeek, 4)
     }
 
+    @MainActor
+    func testAutomaticBackupsGoToThePickedFolder() async throws {
+        let folder = Sample.emptyFolder()
+        try Data("x".utf8).write(to: folder.appending(path: "holiday.jpg"))
+        let clock = SetClock(zoneId: "Europe/Brussels")
+        clock.stopAt(ms: 1_797_000_000_000)
+        let core = AppModel.platform(folder: Sample.emptyFolder(), device: "Test", secrets: MemorySecrets()).core(clock: clock)
+        core.profiles.finishOnboarding(answers: Sample.adult)
+        let app = AppModel(core: core)
+        let token = try XCTUnwrap(PickedFolder(url: folder).token())
+        try await core.autoBackup.turnOn(password: "correct horse", folder: token, folderName: "Backups")
+        for minute in 1...9 {
+            clock.stopAt(ms: 1_797_000_000_000 + Int64(minute) * 60_000)
+            let worked = await app.backUp()
+            XCTAssertTrue(worked)
+        }
+        let files = try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted()
+        XCTAssertEqual(files.count, 8, files.joined(separator: ", "))
+        let newest = try String(contentsOf: folder.appending(path: files[files.count - 2]), encoding: .utf8)
+        let other = AppModel.platform(folder: Sample.emptyFolder(), device: "Other", secrets: MemorySecrets()).core()
+        let restored = try await other.backup.restore(file: newest, password: "correct horse")
+        XCTAssertGreaterThan(restored.added, 0)
+
+        try FileManager.default.removeItem(at: folder)
+        let worked = await app.backUp()
+        XCTAssertFalse(worked)
+        XCTAssertEqual(core.autoBackup.state?.failing, true)
+    }
+
     func testHealthDataStaysOutOfTheBackupsOfThePhone() throws {
         XCTAssertEqual(try AppModel.dataFolder().resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup, true)
     }

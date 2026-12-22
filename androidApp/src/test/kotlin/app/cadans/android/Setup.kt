@@ -39,17 +39,23 @@ class TestNow(var time: Long = 1_796_836_800_000) : Now {
     override fun zone(): TimeZone = TimeZone.of("Europe/Brussels")
 }
 
-/** Signed in with friends and a challenge, as the app last saw them. The address leads nowhere, so every request fails. */
-private class WithFriends(platform: AndroidPlatform) : Platform by platform {
-    override val cloud = CloudConfig("http://127.0.0.1:9", "test")
+/**
+ * The key store of Android only exists on a phone, so secrets stay in memory here.
+ * With [social] somebody is signed in with friends and a challenge, as the app last saw them. The address leads nowhere, so every request fails.
+ */
+private class TestPlatform(platform: AndroidPlatform, social: Boolean) : Platform by platform {
+    override val cloud = if (social) CloudConfig("http://127.0.0.1:9", "test") else platform.cloud
     override val secrets = object : SecretStore {
-        private val values = mutableMapOf<String, String?>("session" to """{"access_token":"x","refresh_token":"x","user":{"id":"me","email":"anna@example.com"},"expiresAtMs":9999999999999}""")
+        private val values = mutableMapOf<String, String?>()
         override fun read(name: String): String? = values[name]
         override fun write(name: String, value: String?) = values.set(name, value)
     }
 
     init {
-        RecordStore(userDatabase, TestNow()).putSetting("social", checkNotNull(TestApp::class.java.getResource("/social.json")).readText())
+        if (social) {
+            secrets.write("session", """{"access_token":"x","refresh_token":"x","user":{"id":"me","email":"anna@example.com"},"expiresAtMs":9999999999999}""")
+            RecordStore(userDatabase, TestNow()).putSetting("social", checkNotNull(TestApp::class.java.getResource("/social.json")).readText())
+        }
     }
 }
 
@@ -57,7 +63,7 @@ private class WithFriends(platform: AndroidPlatform) : Platform by platform {
 class Harness(language: String = "en", theme: String = "light", val now: TestNow = TestNow(), social: Boolean = false) {
     val context: Application = ApplicationProvider.getApplicationContext()
     val device = DeviceState(DevicePreferences(context)).also { it.language = language; it.theme = theme }
-    val core = AppCore(AndroidPlatform(context).let { if (social) WithFriends(it) else it }, now)
+    val core = AppCore(TestPlatform(AndroidPlatform(context), social), now)
 }
 
 fun adult(goals: List<GoalType> = listOf(GoalType.BuildMuscle, GoalType.SleepBetter)) = OnboardingAnswers(

@@ -12,6 +12,7 @@ import app.cadans.store.Now
 import app.cadans.store.RecordStore
 import app.cadans.store.Shelves
 import app.cadans.store.SystemNow
+import app.cadans.sync.AutoBackup
 import app.cadans.sync.Backup
 import app.cadans.sync.Cloud
 import app.cadans.sync.SyncEngine
@@ -45,6 +46,7 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
     val health = HealthBook(store, shelves, profiles)
     val coach = CoachBook(store, shelves, profiles, training, nutrition, health)
     val backup = Backup(store)
+    val autoBackup = AutoBackup(store, backup, platform.secrets)
     val reminders = ReminderBook(store, training, nutrition, health)
 
     /** Null when this build has no cloud project configured. The app then works fully offline. */
@@ -128,6 +130,7 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
     }
 
     fun eraseThisDevice() {
+        autoBackup.turnOff()
         sync?.forget()
         social?.forget()
         secrets.write("session", null)

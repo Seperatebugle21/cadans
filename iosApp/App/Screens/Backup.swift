@@ -123,6 +123,69 @@ struct RestoreButton: View {
     }
 }
 
+/// Off, or with the folder and the last time it worked.
+private struct AutomaticBackup: View {
+    @Environment(AppModel.self) private var app
+    @State private var state: AutoBackupState?
+    @State private var picking = false
+    @State private var picked: PickedFolder?
+    @State private var asking = false
+    @State private var busy = false
+
+    var body: some View {
+        let t = app.t
+        Section {
+            if let state {
+                if state.failing { Text(t[.autoBackupFails]).foregroundStyle(Palette.danger) }
+                LabeledContent(t[.autoBackupFolder], value: state.folderName)
+                LabeledContent(t[.autoBackupLast]) {
+                    if busy { ProgressView().accessibilityLabel(t[.loading]) } else { Text(state.lastMs.map { t.relative(day: app.core.store.now.dayOf(epochMs: $0.int64Value)) } ?? "–") }
+                }
+                Button(t[.autoBackupNow]) { run {} }.disabled(busy)
+                choose(t[.autoBackupOther])
+                Button(t[.turnOff]) {
+                    app.core.autoBackup.turnOff()
+                    self.state = nil
+                }
+                .disabled(busy)
+            } else { choose(t[.autoBackupChoose]) }
+        } header: { Text(t[.autoBackup]) } footer: { Text(state == nil ? "\(t[.autoBackupBody])\n\n\(t[.autoBackupWhere])" : t[.autoBackupBody]) }
+            .onAppear { state = app.core.autoBackup.state }
+    }
+
+    private func choose(_ title: String) -> some View {
+        Button(title) { picking = true }
+            .disabled(busy)
+            .fileImporter(isPresented: $picking, allowedContentTypes: [.folder]) { result in
+                guard case let .success(url) = result else { return }
+                let folder = PickedFolder(url: url)
+                if state == nil {
+                    picked = folder
+                    asking = true
+                } else if let token = folder.token() { run { app.core.autoBackup.move(folder: token, folderName: url.lastPathComponent) } }
+            }
+            .sheet(isPresented: $asking) {
+                PasswordSheet(title: app.t[.autoBackup], action: app.t[.continue_], minimum: Int(Backup.companion.MIN_PASSWORD), new: true) { password in
+                    guard let folder = picked, let token = folder.token() else { return app.t[.saveFailed] }
+                    do { try await app.core.autoBackup.turnOn(password: password, folder: token, folderName: folder.url.lastPathComponent) } catch { return app.t[.saveFailed] }
+                    run {}
+                    return nil
+                }
+            }
+    }
+
+    private func run(_ prepare: () -> Void) {
+        prepare()
+        state = app.core.autoBackup.state
+        busy = true
+        Task {
+            await app.backUp()
+            state = app.core.autoBackup.state
+            busy = false
+        }
+    }
+}
+
 struct BackupScreen: View {
     @Environment(AppModel.self) private var app
     @State private var asking = false
@@ -141,6 +204,7 @@ struct BackupScreen: View {
                 Button(t[.makeBackup]) { asking = true }
                 RestoreButton(title: t[.restoreBackup])
             } footer: { Text(t[.backupBody]) }
+            AutomaticBackup()
             Section {
                 Button(t[.exportData]) {
                     let core = app.core

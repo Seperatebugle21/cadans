@@ -57,6 +57,8 @@ The coach only sees what you allow. It works with fixed rules, not with a chatbo
 
 *Settings, Backup* makes one encrypted file. Keep the password: nobody can open the file without it. Do this before you remove the app or change phones.
 
+**Automatic backup**, on the same screen, does it for you on every day that something changed. Choose a folder that does not disappear with your phone. The last 7 files stay, and one for each month of the past year. If it stops working, the settings say so.
+
 ## Telling us something
 
 *Settings, Send feedback*. Without an account it opens the public list on GitHub, so do not write anything private there.

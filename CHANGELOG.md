@@ -38,5 +38,5 @@ The first version, for Android 8 and newer and iOS 17 and newer.
 ### Everywhere
 
 - A first screen that arranges itself, widgets, reminders and an app lock
-- Encrypted backup, encrypted sync between devices, a trash and an export
+- Encrypted backups, also automatic, encrypted sync between devices, a trash and an export
 - Dutch, English, French and German, light and dark, phone and tablet

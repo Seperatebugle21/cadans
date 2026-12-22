@@ -632,6 +632,17 @@ BackupTitle | Backup | Back-up | Sauvegarde | Backup
 BackupBody | One encrypted file with everything. Without the password nobody can open it, and we cannot recover it either. | Eén versleuteld bestand met alles erin. Zonder het wachtwoord kan niemand het openen, en ook wij kunnen het niet herstellen. | Un seul fichier chiffré avec tout dedans. Sans le mot de passe, personne ne peut l’ouvrir, et nous ne pouvons pas le récupérer. | Eine verschlüsselte Datei mit allem. Ohne Passwort kann sie niemand öffnen, auch wir nicht.
 MakeBackup | Make a backup | Back-up maken | Créer une sauvegarde | Backup erstellen
 RestoreBackup | Restore a backup | Back-up terugzetten | Restaurer une sauvegarde | Backup wiederherstellen
+AutoBackup | Automatic backup | Automatische back-up | Sauvegarde automatique | Automatisches Backup
+AutoBackupBody | Saves an encrypted file in a folder you choose, on days when something changed. Keeps the last 7 and one for each month of the past year. | Bewaart een versleuteld bestand in een map die je kiest, op dagen dat er iets veranderde. Houdt de laatste 7 bij en één voor elke maand van het voorbije jaar. | Enregistre un fichier chiffré dans le dossier de ton choix, les jours où quelque chose a changé. Garde les 7 derniers et un par mois de l’année écoulée. | Speichert eine verschlüsselte Datei in einem Ordner deiner Wahl, an Tagen mit Änderungen. Behält die letzten 7 und eine für jeden Monat des vergangenen Jahres.
+AutoBackupWhere | Choose a folder that does not disappear together with this device, such as a memory card or a folder in the cloud. | Kies een map die niet samen met dit toestel verdwijnt, zoals op een geheugenkaart of in de cloud. | Choisis un dossier qui ne disparaît pas avec cet appareil, par exemple sur une carte mémoire ou dans le cloud. | Wähle einen Ordner, der nicht mit diesem Gerät verschwindet, zum Beispiel auf einer Speicherkarte oder in der Cloud.
+AutoBackupChoose | Choose a folder | Map kiezen | Choisir un dossier | Ordner wählen
+AutoBackupOther | Choose another folder | Andere map kiezen | Choisir un autre dossier | Anderen Ordner wählen
+TurnOff | Turn off | Uitschakelen | Désactiver | Ausschalten
+AutoBackupFolder | Folder | Map | Dossier | Ordner
+AutoBackupLast | Last backup | Laatste back-up | Dernière sauvegarde | Letztes Backup
+AutoBackupNow | Back up now | Nu een back-up maken | Sauvegarder maintenant | Jetzt sichern
+AutoBackupFails | The last automatic backup did not work. Choose the folder again. | De laatste automatische back-up is niet gelukt. Kies de map opnieuw. | La dernière sauvegarde automatique a échoué. Choisis à nouveau le dossier. | Das letzte automatische Backup hat nicht geklappt. Wähle den Ordner erneut.
+AutoBackupFailsShort | Automatic backup does not work | Automatische back-up werkt niet | La sauvegarde automatique ne marche pas | Automatisches Backup funktioniert nicht
 BackupPassword | Password for this backup | Wachtwoord voor deze back-up | Mot de passe de la sauvegarde | Passwort für dieses Backup
 PasswordTooShort | Use at least {0} characters | Gebruik minstens {0} tekens | Utilise au moins {0} caractères | Mindestens {0} Zeichen verwenden
 RestoreDone | {0} added, {1} already there, {2} kept because yours is newer | {0} toegevoegd, {1} stonden er al, {2} behouden omdat die van jou nieuwer zijn | {0} ajoutés, {1} déjà présents, {2} conservés car les tiens sont plus récents | {0} hinzugefügt, {1} schon vorhanden, {2} behalten, weil deine neuer sind

@@ -35,6 +35,7 @@ struct SettingsScreen: View {
                 link(.account, .account, "icloud")
                 if app.core.social != nil { link(.friends, .friends, "person.2") }
                 link(.backup, .backupTitle, "externaldrive")
+                if app.core.autoBackup.state?.failing == true { Text(t[.autoBackupFailsShort]).font(.subheadline).foregroundStyle(Palette.danger) }
                 link(.trash, .trash, "trash")
             }
             Section {

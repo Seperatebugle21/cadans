@@ -2,6 +2,8 @@ package app.cadans.sync
 
 import app.cadans.store.RecordStore
 import app.cadans.store.StoredRecord
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
@@ -34,18 +36,17 @@ class Backup(private val store: RecordStore) {
     private val json = Json { ignoreUnknownKeys = true }
 
     @Throws(Exception::class)
-    suspend fun create(password: String): String {
-        require(password.length >= MIN_PASSWORD) { "A backup password needs at least $MIN_PASSWORD characters" }
+    suspend fun create(password: String): String = withContext(Dispatchers.Default) { create(lock(password)) }
+
+    internal suspend fun create(lock: Lock): String {
         val records = store.snapshot().map { BackupRecord(it.collection, it.id, it.day, it.payload, it.clock, it.deletedAt) }
-        val salt = Vault.salt()
-        val key = Vault.stretch(password, salt, ROUNDS)
-        val body = Vault.seal(key, json.encodeToString(records).encodeToByteArray(), BackupFile.FORMAT)
-        return json.encodeToString(BackupFile(rounds = ROUNDS, salt = Base64.encode(salt), body = body))
+        val body = Vault.seal(lock.key, json.encodeToString(records).encodeToByteArray(), BackupFile.FORMAT)
+        return json.encodeToString(BackupFile(rounds = ROUNDS, salt = Base64.encode(lock.salt), body = body))
     }
 
     /** Merges a backup into the current data. Newer versions on this device are kept, never overwritten. */
     @Throws(Exception::class)
-    suspend fun restore(file: String, password: String): RestoreResult {
+    suspend fun restore(file: String, password: String): RestoreResult = withContext(Dispatchers.Default) {
         val backup = try {
             json.decodeFromString<BackupFile>(file)
         } catch (e: IllegalArgumentException) {
@@ -55,7 +56,7 @@ class Backup(private val store: RecordStore) {
         val key = Vault.stretch(password, Base64.decode(backup.salt), backup.rounds)
         val records = json.decodeFromString<List<BackupRecord>>(Vault.open(key, backup.body, BackupFile.FORMAT).decodeToString())
         val counts = store.merge(records.map { StoredRecord(it.c, it.i, it.d, it.p, it.k, it.x) }, fromSync = false)
-        return RestoreResult(counts[RecordStore.Merge.Applied] ?: 0, counts[RecordStore.Merge.Same] ?: 0, counts[RecordStore.Merge.KeptLocal] ?: 0)
+        RestoreResult(counts[RecordStore.Merge.Applied] ?: 0, counts[RecordStore.Merge.Same] ?: 0, counts[RecordStore.Merge.KeptLocal] ?: 0)
     }
 
     /** Readable JSON of everything the app stores about the user (GDPR article 20). Not encrypted. */
@@ -73,8 +74,17 @@ class Backup(private val store: RecordStore) {
         )
     }
 
+    /** Making the key takes long on purpose, so an automatic backup keeps it. */
+    internal class Lock(val salt: ByteArray, val key: ByteArray)
+
     companion object {
         const val MIN_PASSWORD = 10
+
+        internal suspend fun lock(password: String): Lock {
+            require(password.length >= MIN_PASSWORD) { "A backup password needs at least $MIN_PASSWORD characters" }
+            val salt = Vault.salt()
+            return Lock(salt, Vault.stretch(password, salt, ROUNDS))
+        }
 
         /** PBKDF2-HMAC-SHA256, the OWASP recommendation at the time of writing. */
         private const val ROUNDS = 600_000

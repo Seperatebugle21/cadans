@@ -24,13 +24,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import app.cadans.android.R
+import app.cadans.android.platform.PickedFolder
+import app.cadans.android.platform.backUp
 import app.cadans.android.ui.LocalCore
 import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.Navigator
 import app.cadans.android.ui.parts.Action
 import app.cadans.android.ui.parts.Confirm
 import app.cadans.android.ui.parts.Flush
+import app.cadans.android.ui.parts.Line
 import app.cadans.android.ui.parts.Quiet
 import app.cadans.android.ui.parts.Rule
 import app.cadans.android.ui.parts.Screen
@@ -107,6 +111,61 @@ fun RestoreButton(label: String) {
     }
 }
 
+/** Off, or with the folder and the last time it worked. */
+@Composable
+private fun AutomaticBackup() {
+    val auto = LocalCore.current.autoBackup
+    val core = LocalCore.current
+    val t = LocalTexts.current
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var state by remember { mutableStateOf(auto.state) }
+    var picked by remember { mutableStateOf<Uri?>(null) }
+    var busy by remember { mutableStateOf(false) }
+
+    fun run(prepare: suspend () -> Unit) {
+        scope.launch {
+            busy = true
+            prepare()
+            core.backUp(context)
+            state = auto.state
+            busy = false
+        }
+    }
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        PickedFolder.keep(context, uri)
+        val now = state
+        if (now == null) picked = uri else {
+            if (now.folder.toUri() != uri) PickedFolder.release(context, now.folder.toUri())
+            run { auto.move(uri.toString(), withContext(Dispatchers.IO) { PickedFolder(context, uri).name }) }
+        }
+    }
+    Section(t[T.AutoBackup]) {
+        Quiet(t[T.AutoBackupBody])
+        val now = state
+        if (now == null) {
+            Quiet(t[T.AutoBackupWhere], Modifier.padding(top = 8.dp))
+            OutlinedButton({ pick.launch(null) }, Modifier.padding(top = 8.dp), enabled = !busy) { Text(t[T.AutoBackupChoose]) }
+        } else {
+            if (now.failing) Text(t[T.AutoBackupFails], Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.error)
+            Line(t[T.AutoBackupFolder], now.folderName)
+            Line(t[T.AutoBackupLast], if (busy) t[T.Loading] else now.lastMs?.let { t.relative(core.store.now.dayOf(it)) } ?: "–")
+            Flush({ run {} }, enabled = !busy) { Text(t[T.AutoBackupNow]) }
+            Flush({ pick.launch(null) }, enabled = !busy) { Text(t[T.AutoBackupOther]) }
+            Flush({ PickedFolder.release(context, now.folder.toUri()); auto.turnOff(); state = null }, enabled = !busy) { Text(t[T.TurnOff]) }
+        }
+    }
+    picked?.let { uri ->
+        PasswordDialog(t[T.AutoBackup], t[T.Continue], Backup.MIN_PASSWORD, null, busy, { PickedFolder.release(context, uri); picked = null }) { password ->
+            run {
+                auto.turnOn(password, uri.toString(), withContext(Dispatchers.IO) { PickedFolder(context, uri).name })
+                picked = null
+            }
+        }
+    }
+}
+
 @Composable
 fun BackupScreen(go: Navigator) {
     val core = LocalCore.current
@@ -140,6 +199,8 @@ fun BackupScreen(go: Navigator) {
             Quiet(t[T.BackupBody])
             Button({ asking = true }, Modifier.padding(top = 12.dp)) { Text(t[T.MakeBackup]) }
             Column { RestoreButton(t[T.RestoreBackup]) }
+            Rule()
+            AutomaticBackup()
             Rule()
             Section(t[T.ExportData]) {
                 Quiet(t[T.ExportBody])
