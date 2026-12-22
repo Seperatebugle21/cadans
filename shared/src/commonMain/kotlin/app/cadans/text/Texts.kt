@@ -251,10 +251,12 @@ class Texts(language: String, private val now: Now) {
         else -> with(T.DateWithWeekday, weekdayShort(day), date(day)) + if (ago > 300 || (ago < -14 && day.year != now.today().year)) " ${day.year}" else ""
     }
 
+    /** The same in the middle of a line. "Yesterday" loses its capital there in every language, "Sunday" does not. */
+    fun inLine(day: LocalDate): String = relative(day).let { if (day.daysUntil(now.today()) in -1..1) it.replaceFirstChar(Char::lowercase) else it }
+
     /** A day that is still to come, in the middle of a sentence. */
     fun soon(day: LocalDate): String = when (now.today().daysUntil(day)) {
-        0 -> within(this[T.Today])
-        1 -> within(this[T.Tomorrow])
+        0, 1 -> inLine(day)
         in 2..6 -> weekday(day)
         else -> "${weekday(day)} ${date(day)}"
     }

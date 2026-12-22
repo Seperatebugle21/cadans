@@ -45,6 +45,9 @@ final class CoachTests: AppTestCase {
         tap("Save")
         see("only safe with a doctor")
         XCTAssertFalse(button("Set it anyway").exists, "This limit does not move")
+        setNumber("100000", field)
+        tap("Save")
+        see("too high")
         setNumber("1400", field)
         tap("Save")
         XCTAssertTrue(button("Set it anyway").waitForExistence(timeout: 5))
@@ -74,19 +77,19 @@ final class CoachTests: AppTestCase {
         field.typeText("I have a fever, can I train?\n")
         see("fever")
         XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Written by the language model'")).firstMatch.exists, "Safety never goes to the model")
-        tap("Clear the conversation")
+        clear()
         tap("What can I still eat?")
         let add = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Add to today'")).firstMatch
         XCTAssertTrue(add.waitForExistence(timeout: 10))
         shoot("coach-eat")
         tap(add)
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Added'")).firstMatch.waitForExistence(timeout: 5))
-        tap("Clear the conversation")
+        clear()
         tap(field)
         field.typeText("Who won the world cup?\n")
         see("Written by the language model")
         shoot("coach-model")
-        tap("Clear the conversation")
+        clear()
         for index in 0..<4 {
             app.swipeUp()
             sleep(1)
@@ -97,10 +100,17 @@ final class CoachTests: AppTestCase {
         XCTAssertTrue(button("Start workout").waitForExistence(timeout: 10))
     }
 
+    private func clear() {
+        tap("Clear the conversation")
+        toTheTop()
+    }
+
     private func setNumber(_ number: String, _ field: XCUIElement) {
         tap(field)
-        // Whatever was in it is selected, so typing replaces it.
+        // What is in it gets selected, but only when the field was not in use yet. Otherwise the end is the place to be.
         sleep(1)
-        field.typeText(number)
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5)).tap()
+        sleep(1)
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 8) + number)
     }
 }

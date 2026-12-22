@@ -103,6 +103,7 @@ class NutritionTest {
             Targets.check(1300, person(30, GoalType.LoseFat, 168.0, EnergySex.Female, pregnant = true), 75.0, today) to Targets.ManualProblem.Pregnant,
             Targets.check(1300, person(17, GoalType.LoseFat), 80.0, today) to Targets.ManualProblem.NotForMinors,
             Targets.check(1300, adult, null, today) to Targets.ManualProblem.MissingMeasurements,
+            Targets.check(26_500, adult, 80.0, today) to Targets.ManualProblem.TooHigh,
         )
         firm.forEach { (found, expected) ->
             assertEquals(expected, found)

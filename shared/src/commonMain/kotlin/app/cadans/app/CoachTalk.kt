@@ -136,7 +136,7 @@ class CoachTalk internal constructor(
             } ?: t[T.Why_NoRecovery].takeIf { may(CoachPermission.Recovery) },
             night?.takeIf { it < health.sleepGoalMinutes() - 90 }?.let { t.with(T.Why_SleepShort, t.duration(it)) },
             loadRatio()?.takeIf { it > Coach.SPIKE_RATIO }?.let { t.with(T.Why_LoadHigh, t.percent(it * 100)) },
-            training.history().firstOrNull()?.let { t.with(T.Why_LastWorkout, "${it.name}, ${t.within(t.relative(now.dayOf(it.startedAtMs)))}") },
+            training.history().firstOrNull()?.let { t.with(T.Why_LastWorkout, "${it.name}, ${t.inLine(now.dayOf(it.startedAtMs))}") },
         )
     }
 

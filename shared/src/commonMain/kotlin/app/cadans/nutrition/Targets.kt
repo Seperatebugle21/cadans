@@ -36,6 +36,9 @@ object Targets {
     /** NICE NG246 calls 800 to 1,200 kcal a low-energy diet, for a specialist service and at most twelve weeks. */
     const val FLOOR = 1200
 
+    /** More than anybody eats day after day. A higher number is a typing mistake. */
+    private const val CEILING = 10_000
+
     fun bmi(weightKg: Double, heightCm: Double): Double = weightKg / (heightCm / 100).let { it * it }
 
     /** Mifflin-St Jeor. Without a stated sex the mean of both constants is used, and the app says so. */
@@ -116,12 +119,13 @@ object Targets {
 
     /** With [mayInsist] it is advice, and somebody can choose the number anyway. The others are a firm no. */
     enum class ManualProblem(val mayInsist: Boolean = false) {
-        NotForMinors, MissingMeasurements, Pregnant, Underweight, FarTooLow, BelowResting(true), DeficitTooLarge(true)
+        NotForMinors, TooHigh, MissingMeasurements, Pregnant, Underweight, FarTooLow, BelowResting(true), DeficitTooLarge(true)
     }
 
     /** Checks a number the user typed against the limits for calculated targets, and against the ones that never move. */
     fun check(energyKcal: Int, profile: Profile, weightKg: Double?, today: LocalDate): ManualProblem? {
         if (profile.ageBandOn(today).isMinor) return ManualProblem.NotForMinors
+        if (energyKcal > CEILING) return ManualProblem.TooHigh
         val height = profile.heightCm
         // Without a height and a weight nobody can tell what is safe.
         if (weightKg == null || height == null) return if (energyKcal < 1500) ManualProblem.MissingMeasurements else null

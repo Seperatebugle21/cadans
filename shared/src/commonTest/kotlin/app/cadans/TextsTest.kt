@@ -144,6 +144,10 @@ class TextsTest {
         assertEquals("za 2 jan", t.relative(Days.of(2027, 1, 2)))
         assertEquals("wo 3 mrt 2027", t.relative(Days.of(2027, 3, 3)))
         assertEquals("Do, 10. Dez.", lang("de").relative(Days.of(2026, 12, 10)))
+        val (sunday, yesterday) = Days.of(2026, 12, 20) to Days.of(2026, 12, 21)
+        assertEquals(listOf("Sunday", "zondag", "dimanche", "Sonntag"), listOf("en", "nl", "fr", "de").map { lang(it).inLine(sunday) })
+        assertEquals(listOf("yesterday", "gisteren", "hier", "gestern"), listOf("en", "nl", "fr", "de").map { lang(it).inLine(yesterday) })
+        assertEquals("heute", lang("de").soon(Days.of(2026, 12, 22)))
     }
 
     @Test
