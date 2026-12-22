@@ -20,7 +20,9 @@ setting(name, content)                                          -- this device o
 | `deletedAt` | Set when the item is in the trash; it is really removed after 30 days |
 | `dirty` | 1 until the server has confirmed this version |
 
-Collections: `profile`, `consents`, `nutrition_target`, `home_layout`, `routine`, `exercise`, `workout`, `food_log`, `food`, `recipe`, `saved_meal`, `shopping`, `water_log`, `measurement`, `sleep_night`, `check_in`, `activity`, `coach_memory`, `coach_proposal`.
+Collections: `profile`, `consents`, `nutrition_target`, `home_layout`, `routine`, `routine_skip`, `exercise`, `workout`, `food_log`, `food`, `recipe`, `saved_meal`, `shopping`, `water_log`, `measurement`, `sleep_night`, `check_in`, `activity`, `coach_memory`, `coach_proposal`.
+
+A routine can have a `schedule`: `from`, and either `weekdays` (1 is Monday) or `everyDays`. What was planned on a day is worked out from that, the finished workouts and the skipped days in `routine_skip` (`routine:day`). Nothing is stored for a missed day.
 
 A new field in an item needs a default value, so that older documents can still be read. A field is never renamed or given another meaning.
 

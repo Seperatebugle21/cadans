@@ -6,6 +6,9 @@
 - **Accounts, sync, friends and challenges were only tested against a local server.** The builds use a real one since 22 December 2026. Signing in with Google works there; sync, friends and photos still have to be tried.
 - Somebody who signs up needs a code from an e-mail. Supabase itself only writes to members of the project's team, so other people need a mail service first (`DEPLOYMENT.md`), or have to sign in with Google.
 - **Metric units only.**
+- **The coach is not a chatbot.** It knows about 45 subjects and recognises them by words, so an unusual sentence can be misunderstood. It does not remember the question before. No doctor or dietitian has read its texts.
+- A calorie goal can go below the advice, but not below 1,200 kcal (or resting energy, if that is less), and not under 18, during pregnancy or breastfeeding, or when underweight.
+- With years of health data, the first sync takes a while and uses about 9 of the 20 MB of an account after ten years (an estimate).
 - Signing in with Google, Microsoft and others opens the browser instead of the sheet of the phone itself, and needs the app registered with each company. It works with Google on the real server. The others were only tested against a stand-in.
 - The food database is a snapshot from 21 December 2026 and is updated together with the app.
 - A product that was entered wrongly in Open Food Facts can look believable. See `DATA_SOURCES.md`.
@@ -29,6 +32,8 @@
 - The package from GitHub is **not signed** and cannot be installed as it is.
 - With a free Apple ID the widgets and Apple Health may not work, because Apple limits those rights.
 - Reminders are planned 12 days ahead, because iOS keeps at most 64. If you do not open the app for longer, they stop.
+- The language model of the phone is used for questions that the coach does not know (iOS 26 with Apple Intelligence). **What it answers was never checked**, because the virtual iPhones do not have it.
+- Reading the whole history was never tried with years of real data from a watch. Heart rate variability older than three months becomes one average a day.
 - Apple Health does not tell an app that reading was refused. The app can then only say that it found nothing.
 - News from friends only shows as a notification when iOS lets the app look for it. That happens less with a low battery, and not at all after somebody swipes the app away.
 - Heart rate variability is SDNN here and RMSSD on Android. The numbers cannot be compared.
@@ -37,7 +42,7 @@
 
 - Without your own key every build is signed differently, so an update needs a removal first. Make a backup before that.
 - While the camera counts, the points on the body wander a little from picture to picture: up to 8% of the picture in a test with one photo. Google's own version does the same.
-- Health Connect only gives older data after a separate permission.
+- Health Connect only gives data from before the last 30 days after a separate permission, and older versions of it not at all. Only the 200 newest activities get their distance and energy.
 - Some manufacturers stop apps in the background, which can delay reminders.
 
 ## Not built

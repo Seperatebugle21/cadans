@@ -12,11 +12,12 @@ Last updated on 22 December 2026, version 0.1.0.
 | --- | --- | --- |
 | Introduction with questions that depend on age and goals | Tested | Tested |
 | Home screen that arranges itself, or as you like it | Tested | Tested |
-| Training: exercises, plan, routines, workout, rest timer, records, progress | Tested | Tested |
+| Training: exercises, plan, routines, fixed days and skipping, workout, rest timer, records, progress | Tested | Tested |
 | Food: search, barcode, recipes, saved meals, meals that fit the day, planning, shopping list, nutrients | Tested | Tested |
 | Sleep, measurements, check-in, recovery, activities, reports | Tested | Tested |
 | Milestones: a weight, a lift or a distance to reach, with or without a day | Tested | Tested |
-| Coach with fixed rules, permissions, memory and proposals | Tested | Tested |
+| Coach with fixed rules: advice for today, analysis, answers to questions, permissions, memory and proposals | Tested | Tested |
+| Language model of the phone for questions that the coach does not know | Not built | Everything around it tested, **its answers never checked** |
 | Reading Health Connect and Apple Health | Conversion tested, never with a real watch | Conversion tested, never with a real watch |
 | Reminders, widgets, app lock | Tested | Tested |
 | Counting repetitions with the camera | Tested with simulated movement and a real photo | Tested with simulated movement. Finding a body in a photo does not run in the simulator, so **that part is untested** |
@@ -36,7 +37,7 @@ Accounts, sync and friends need a server. The owner made a Supabase project on 2
 These were in the original plan and are missing. The apps show no buttons for them.
 
 **Coach and camera**
-- Asking the coach a question in your own words, and new dishes you never ate. That needs a language model. No free one that runs on a phone was good and honest enough, see [AI_MODELS](docs/AI_MODELS.md).
+- A free conversation with the coach. It answers questions one by one from fixed rules, see [AI_MODELS](docs/AI_MODELS.md).
 - Recognising exercises, judging technique, and recognising food with the camera
 - Choosing and downloading models
 

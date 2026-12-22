@@ -24,13 +24,14 @@ This describes what the app does. It is the basis for a privacy statement, not a
 | Camera image while scanning or counting | Not stored | No |
 | Photos in your library | The app only gets the one you pick | No |
 | Food searches | On the phone only | No |
-| Apple Health and Health Connect | Read, never written | Encrypted, when sync is on |
+| Apple Health and Health Connect, back to the first day if you allow it | Read, never written | Encrypted, when sync is on |
+| Questions to the coach and its answers | Only while the app runs | No |
 
 ## Permissions
 
 Every permission is asked when it is needed, and the app keeps working without it: camera for scanning and counting, notifications for reminders and the rest timer, health data for importing.
 
-The coach has its own permissions per subject: training, nutrition, sleep, recovery, body, remembering and speaking up by itself. All of them are off until the user turns them on. What the coach remembers can be read, changed and erased.
+The coach has its own permissions per subject: training, nutrition, sleep, recovery, body, remembering and speaking up by itself. All of them are off until the user turns them on. What the coach remembers can be read, changed and erased. On an iPhone with Apple Intelligence, a question that the fixed rules do not know goes to the language model of the phone itself, together with the analysis on that page. It does not leave the phone.
 
 ## Friends and challenges
 

@@ -11,6 +11,7 @@ The first version, for Android 8 and newer and iOS 17 and newer.
 - 917 exercises, your own exercises, routines and a first plan based on your answers
 - Workouts with supersets, warm-ups, drop sets, sets to failure and effort, which survive closing the app
 - Rest timer on the lock screen, records, progress and training per muscle
+- Fixed days for a routine or every so many days, with a way to skip, an overview of the week and a reminder for what is still open
 - Counting repetitions with the camera, still being tried out
 
 ### Food
@@ -19,17 +20,19 @@ The first version, for Android 8 and newer and iOS 17 and newer.
 - Recipes, saved meals, your own foods, planning up to two weeks ahead, and a shopping list
 - Vitamins and minerals, with unknown values shown as unknown
 - Meals that fit what is left of the day, chosen from what you already eat
-- Targets that stay within safe limits, and none under 18
+- Targets that stay within safe limits, and none under 18. An own goal below the advice is possible after reading why not, down to a limit that never moves.
 
 ### Health
 
-- Reading from Apple Health and Health Connect
+- Reading from Apple Health and Health Connect, back to the first day, and by itself when the app opens
 - Sleep, measurements, activities, a check-in and a recovery estimate that explains itself
 - Reports from a month up to all years, as text or spreadsheet
 
 ### Coach
 
+- Its own page in the middle of the bar: what to do today, a full analysis, and answers to questions about training, food, sleep and recovery
 - Advice from fixed rules, with permission for each subject, and proposals that wait for approval
+- On an iPhone with Apple Intelligence, the language model of the phone for questions that the rules do not know, clearly marked
 
 ### Friends
 

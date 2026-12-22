@@ -13,6 +13,9 @@ The strokes show how long you moved each day of this week.
 ## Training
 
 - **Start** with the next routine, or with an empty workout.
+- **Days for a routine**: open it, or choose *Choose days* in its menu. Pick fixed days of the week, or every so many days after the last time. *This week* then shows what is planned, done, skipped or missed.
+- **Skip today** leaves out what is planned for today, and *Do it today after all* takes that back. A routine that comes every so many days moves along.
+- **A reminder** comes along with the days: only on a day with a training that is still open, and it names that training. The time is an hour after you usually start, and can be changed under *Settings, Reminders*.
 - **Fill in** weight and repetitions and tick the set. The rest timer starts by itself and also shows on your lock screen.
 - **Tap the set number** to make it a warm-up, drop set or set to failure, or to note how many repetitions you had left.
 - **The menu of an exercise** lets you swap it, add warm-up sets or remove it.
@@ -28,6 +31,7 @@ The strokes show how long you moved each day of this week.
 - Not in the list? Create the food yourself from the label.
 - **Fits today**: when you add food, the app offers meals that fit the energy and protein you have left. It only picks from what you ate, cooked or saved before.
 - **Planning ahead**: go to a coming day (up to two weeks) and add what you want to eat. It counts once you mark it as eaten that day.
+- **Your own calorie goal**: *Daily targets*. If your number is lower than what the app advises, it says why. You can still set it after reading the reasons. A few limits never move: see the questions below.
 - **Shopping list**: adds up what your plans need, with recipes split into their ingredients. Share it with whoever does the shopping.
 
 ## Health
@@ -35,8 +39,9 @@ The strokes show how long you moved each day of this week.
 - **Recovery** explains how the score was made. It needs at least two kinds of data and becomes more reliable after a week.
 - **Check-in** takes ten seconds and also works without a watch.
 - **Milestones**: a body weight, a lift or a distance you want to reach, by a certain day if you like. Progress comes from what you log. A weight that is too low for your height, or too fast, is refused.
-- **Connecting your watch**: *Settings, Health data*. The app reads from Apple Health or Health Connect, so your watch has to send its data there first.
-- Import again later with *Read new data* on the same screen.
+- **Connecting your watch**: *Settings, Health data*. The app reads from Apple Health or Health Connect, so your watch has to send its data there first. The first time it reads everything there is, which can take a while with years of data. After that it looks by itself when you open the app.
+- **Only the last 30 days on Android?** Health Connect asks a separate permission for older data. Tap *Also read older data* on the same screen. Old versions of Health Connect cannot give it.
+- On an iPhone *Read new data* on that screen reads everything again, for instance after you allowed something extra.
 
 ## Report
 
@@ -70,7 +75,14 @@ Pick a ready-made one, such as 100 push-ups a day, or make your own. You can als
 
 ## Coach
 
-The coach only sees what you allow. It works with fixed rules, not with a chatbot. A proposal changes nothing until you approve it.
+The coach has its own place in the middle of the bar, between Training and Food. It only sees what you allow.
+
+- **Today**: whether it is a day to train, to take it lighter or to rest, and why.
+- **Ask the coach**: type a question or tap one. For example what you can still eat with what is left, how to reach a goal that is still open, whether you can train with sore muscles or late in the evening, or why something is not a good idea. Meals it suggests can be added to today with one tap.
+- **Your full analysis**: training, food, recovery, sleep, movement and weight. Tap a card to open that part.
+- **What stands out**: remarks with the numbers behind them. A proposal changes nothing until you approve it.
+
+The answers are fixed texts with your own numbers, not a chatbot. If it does not know something, it says so. On an iPhone with Apple Intelligence, the language model of the phone itself answers what the coach does not know. That is always marked, and it can be wrong. The conversation is not kept after the app stops.
 
 ## Backup
 
@@ -87,6 +99,8 @@ The coach only sees what you allow. It works with fixed rules, not with a chatbo
 **A value says "Unknown".** The label or database does not mention it. The app does not guess.
 
 **There are no calorie targets.** You are under 18, or your height or weight is missing.
+
+**My calorie goal is refused and there is no way around it.** That happens under 18, during pregnancy or breastfeeding, when your weight is already low for your height, without a height and weight, and below 1,200 kcal (or below what your body uses at rest, if that is less). Eating that little is only safe with a doctor watching over it.
 
 **Something was deleted by accident.** *Settings, Trash* keeps it for 30 days.
 

@@ -1,6 +1,6 @@
 # AI and models
 
-**Advice never comes from an AI model.** It comes from fixed rules, and the app says so. The only model is the one that finds joints in the camera picture, to count repetitions. Everything runs on the device.
+**Advice comes from fixed rules**, and the app says so. There are two models, and both run on the phone: one finds joints in the camera picture, to count repetitions. The other is the language model of the iPhone itself, for questions that the rules do not know.
 
 ## The coach
 
@@ -21,6 +21,56 @@
 | What goes together | Sleep against energy or training, only with a clear statistical link |
 
 Two of these can carry a proposal: eating 200 kcal more when weight drops too fast, and an extra set for a muscle that is behind. Nothing changes until the user approves, and the app refuses a proposal when the data has changed in the meantime.
+
+### What to do today
+
+The page of the coach starts with one call for the day.
+
+| Call | When |
+| --- | --- |
+| Train | A routine is planned for today, or it is a good day for the next one |
+| Lighter | It is planned, but recovery is low, the load rises quickly or the night was under five hours |
+| Take it easy | No fixed days, and one of those three reasons. Or you trained yesterday, and already as often in seven days as you plan for a week. |
+| Rest, done, skipped | The plan says so, and names the next training |
+
+### Questions
+
+`Questions.kt` recognises about 45 subjects by their words, in all four languages at once. `CoachTalk.kt` answers with a fixed text and, where permission was given, with the person's own numbers. About 185 example questions in the four languages are checked by `CoachTalkTest`.
+
+- **Safety comes first.** Chest pain, fainting, eating disorders, pregnancy, illness, medicines and injuries are looked at before anything else and always get the same careful text.
+- **Food by name.** "Can I still have a banana?" looks the food up and compares it with what is left of the day. The meals it suggests are your own first, then simple combinations of basic foods that fit.
+- **It says when it does not know.** The rules never guess.
+- **Nothing is kept.** The conversation is only in memory.
+
+The fixed texts rest on these sources:
+
+| Subject | Source |
+| --- | --- |
+| Limits on eating less | [NICE NG246](https://www.nice.org.uk/guidance/NG246/chapter/physical-activity-and-diet), [Murphy and Koehler](https://www.pubmed.gov/34623696/) on losing muscle with a large deficit |
+| Protein | [Morton 2018](https://pubmed.ncbi.nlm.nih.gov/28698222/) |
+| Water and fibre | [EFSA](https://www.efsa.europa.eu/en/press/news/nda100326) |
+| Red and processed meat | [World Cancer Research Fund](https://www.wcrf.org/diet-activity-and-cancer/cancer-prevention-recommendations/limit-red-and-processed-meat/) |
+| Caffeine and creatine | [EFSA](https://efsa.europa.eu/en/efsajournal/pub/4102), [ISSN](https://jissn.biomedcentral.com/articles/10.1186/s12970-017-0173-z) |
+| Training in the evening | [Stutz 2019](https://pubmed.ncbi.nlm.nih.gov/30374942/) |
+| Training with a cold or fever | [Neck check](https://pmc.ncbi.nlm.nih.gov/articles/PMC2532567) |
+| Rest between sets | [Singer 2024](https://pubmed.ncbi.nlm.nih.gov/39205815/) |
+| How close to failure | [Refalo 2022](https://pubmed.ncbi.nlm.nih.gov/36334240/) and [2024](https://tandfonline.com/doi/full/10.1080/02640414.2024.2321021) |
+
+The step of about 2.5 kg when every set reaches the top number is a common habit in gyms, not something a source proved. No doctor or dietitian has read the texts.
+
+### The language model of the iPhone
+
+On iOS 26 and later, on an iPhone with Apple Intelligence, [Foundation Models](https://developer.apple.com/documentation/foundationmodels/systemlanguagemodel) is free and works offline. `PhoneModel.swift` uses it under strict conditions:
+
+- only for a question that the rules did not recognise, so never for the safety subjects above
+- never under 18
+- it gets the analysis as facts, and the instruction to invent no numbers, give no medical advice and never advise eating less than the goal
+- the answer is marked as written by the model, with the warning that it can be wrong
+- it cannot change data
+
+If the model is missing, refuses or takes longer than 30 seconds, the fixed answer appears. **Its answers have never been checked**: the virtual iPhones of the build do not have the model, so only everything around it is tested. Dutch works since [iOS 26.1](https://9to5mac.com/2025/11/11/ios-26-1-brings-apple-intelligence-to-these-eight-new-languages/).
+
+Android has no such model that every phone offers for free without a download of gigabytes, so it is not used there.
 
 ## The recovery estimate
 
@@ -62,7 +112,7 @@ The counter follows one joint: the knee for squats and lunges, the hip for deadl
 | Idea | Condition |
 | --- | --- |
 | Recognising the exercise or judging form | First show that counting works with real people. Wrong advice about form can hurt. |
-| Conversations with an on-device model | Only where Apple or Android offers one for free; clearly labelled; never able to change data itself |
+| The same on Android | When phones offer a model for free without a large download |
 | Recognising food on a photo | No clearly licensed model was found. Portion sizes from a photo stay a rough guess. |
 
 No option that sends health data to an outside AI service is planned.
