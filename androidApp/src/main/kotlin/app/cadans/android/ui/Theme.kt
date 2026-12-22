@@ -1,6 +1,7 @@
 package app.cadans.android.ui
 
 import android.app.Activity
+import android.os.Build
 import android.provider.Settings
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -24,6 +25,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
@@ -191,15 +193,18 @@ fun Painted(place: Place, content: @Composable () -> Unit) {
 @Composable
 fun groundOf(place: Place): Ground = (if (LocalEvening.current) evenings else days).getValue(place)
 
-/** Makes the clock and the battery of the phone readable on this colour. */
+/** Makes the clock, the battery and the buttons of the phone readable on this colour. */
 @Composable
 fun StatusBarOn(ground: Ground) {
     val view = LocalView.current
-    LaunchedEffect(ground.dark) {
+    LaunchedEffect(ground.field, ground.dark) {
         val window = (view.context as? Activity)?.window ?: return@LaunchedEffect
         WindowCompat.getInsetsController(window, view).run {
             isAppearanceLightStatusBars = !ground.dark
             isAppearanceLightNavigationBars = !ground.dark
         }
+        // Newer versions put a veil behind their buttons themselves, in a shade that suits them.
+        @Suppress("DEPRECATION")
+        if (Build.VERSION.SDK_INT < 29) window.navigationBarColor = ground.field.copy(alpha = 0.9f).toArgb()
     }
 }

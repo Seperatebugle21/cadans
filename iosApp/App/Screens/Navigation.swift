@@ -169,7 +169,7 @@ private struct PartsBar: View {
         let ground = now.hue.ground(evening: evening)
         let tabs = AppModel.Tab.allCases
         Shares(active: tabs.firstIndex(of: now) ?? 0, upright: upright) {
-            Capsule().fill(now == .today ? .white : ground.dark ? ground.pop : ground.field).accessibilityHidden(true)
+            Capsule().fill(now == .today ? .white : evening ? ground.pop : ground.field).accessibilityHidden(true)
             ForEach(Array(tabs.enumerated()), id: \.element) { index, tab in
                 let on = tab == now
                 let name = tab.name(t)
@@ -184,7 +184,7 @@ private struct PartsBar: View {
                         if on && !upright { Text(name).look(.label).lineLimit(1).minimumScaleFactor(0.6).transition(.opacity) }
                     }
                     .padding(.horizontal, 8)
-                    .foregroundStyle(on ? Ground.night : .white)
+                    .foregroundStyle(on && (now == .today || evening || !ground.dark) ? Ground.night : .white)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .contentShape(Capsule())
                 }
