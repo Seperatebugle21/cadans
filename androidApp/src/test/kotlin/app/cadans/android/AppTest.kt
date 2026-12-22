@@ -69,6 +69,10 @@ abstract class AppTest {
         ui.waitForIdle()
     }
 
+    fun scrollTo(text: String) {
+        ui.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText(text))
+    }
+
     fun tapIcon(label: String) = ui.onNodeWithContentDescription(label).performClick()
     fun type(label: String, text: String) = ui.onNode(hasSetTextAction() and hasText(label, substring = true)).performTextReplacement(text)
 

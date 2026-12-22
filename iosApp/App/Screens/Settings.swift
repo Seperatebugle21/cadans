@@ -4,6 +4,7 @@ import SwiftUI
 struct SettingsScreen: View {
     @Environment(AppModel.self) private var app
     @Environment(\.ground) private var ground
+    @State private var waiting: AdminState?
 
     var body: some View {
         @Bindable var app = app
@@ -40,6 +41,31 @@ struct SettingsScreen: View {
                 link(.feedback, .feedbackTitle, "bubble.left")
                 link(.about, .about, "info.circle")
             }
+            if app.social?.moderator == true, let admin = app.core.admin, admin.allowed { developer(admin) }
+        }
+        .onAppear { waiting = app.core.admin?.now }
+        .task(id: app.social?.moderator) {
+            guard let social = app.core.social, let admin = app.core.admin else { return }
+            // The pages themselves say what is wrong.
+            try? await social.look()
+            guard admin.allowed, admin.ready else { return }
+            try? await admin.refresh()
+            waiting = admin.now
+        }
+    }
+
+    /// Only for who runs the app. The server checks that again at every request.
+    private func developer(_ admin: AdminBook) -> some View {
+        let t = app.t
+        func open(_ count: Int) -> String? { count == 0 ? nil : t.with(key: .adminOpen, first: count) }
+        return Part(t[.developer]) {
+            if admin.ready {
+                link(.adminReports, .adminReports, "flag", note: open((waiting?.reports.count ?? 0) + (waiting?.appeals.count ?? 0)))
+                link(.adminFeedback, .adminFeedback, "text.bubble", note: open(waiting?.feedback.count ?? 0))
+                link(.adminPeople, .adminPeople, "person.3")
+                link(.adminLetIn, .adminLetIn, "key")
+                link(.adminServer, .adminServer, "server.rack")
+            } else { Text(t[.adminOld]) }
         }
     }
 
@@ -52,8 +78,16 @@ struct SettingsScreen: View {
         return [(value: "", name: t[.themeSystem]), (value: "light", name: t[.themeLight]), (value: "dark", name: t[.themeDark])]
     }
 
-    private func link(_ route: Route, _ title: T, _ symbol: String) -> some View {
-        NavigationLink(value: route) { Label(app.t[title], systemImage: symbol).look(.name) }.padding(.vertical, 6)
+    private func link(_ route: Route, _ title: T, _ symbol: String, note: String? = nil) -> some View {
+        NavigationLink(value: route) {
+            Label {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(app.t[title]).look(.name)
+                    if let note { Quiet(note) }
+                }
+            } icon: { Image(systemName: symbol).look(.name) }
+        }
+        .padding(.vertical, 6)
     }
 }
 
@@ -218,7 +252,7 @@ struct AppleHealthButton: View {
                 .disabled(busy)
             } else { Quiet(t[.healthUnavailable]) }
             if let message { Text(message).look(.name) }
-            Quiet(t[.healthReadOnly])
+            Quiet(t[.healthReadsMost])
         }
     }
 
@@ -242,7 +276,20 @@ struct HealthDataScreen: View {
     @Environment(AppModel.self) private var app
 
     var body: some View {
-        Page(title: app.t[.healthData]) { AppleHealthButton() }
+        let t = app.t
+        Page(title: t[.healthData]) {
+            AppleHealthButton()
+            if HealthReader.available {
+                VStack(alignment: .leading, spacing: 8) {
+                    Toggle(isOn: Binding { app.keepsWorkouts } set: { on in
+                        app.keepsWorkouts = on
+                        if on { Task { try? await HealthReader().ask() } }
+                    }) { Text(t[.healthWorkouts]).look(.name) }
+                    Quiet(t[.healthWorkoutsBody])
+                }
+                .padding(.top, 28)
+            }
+        }
     }
 }
 

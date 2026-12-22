@@ -123,25 +123,54 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Used to show your sleep, heart rate, steps, weight and workouts. Cadans never writes to Apple Health."
+            "value": "Used to show your sleep, heart rate, steps, weight and workouts."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Om je slaap, hartslag, stappen, gewicht en trainingen te tonen. Cadans schrijft nooit in Apple Gezondheid."
+            "value": "Om je slaap, hartslag, stappen, gewicht en trainingen te tonen."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pour afficher ton sommeil, ta fréquence cardiaque, tes pas, ton poids et tes séances. Cadans n’écrit jamais dans Apple Santé."
+            "value": "Pour afficher ton sommeil, ta fréquence cardiaque, tes pas, ton poids et tes séances."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Um Schlaf, Herzfrequenz, Schritte, Gewicht und Trainings zu zeigen. Cadans schreibt nie in Apple Health."
+            "value": "Um Schlaf, Herzfrequenz, Schritte, Gewicht und Trainings zu zeigen."
+          }
+        }
+      }
+    },
+    "NSHealthUpdateUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Used to keep your workouts in Apple Health too, with their time and energy. You can turn this off."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Om je trainingen ook in Apple Gezondheid te bewaren, met de tijd en de kcal. Je kunt dit uitzetten."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour garder aussi tes séances dans Apple Santé, avec la durée et les kcal. Tu peux désactiver cela."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um deine Trainings auch in Apple Health zu speichern, mit Zeit und kcal. Du kannst das ausschalten."
           }
         }
       }

@@ -587,7 +587,10 @@ class Texts(language: String, private val now: Now) {
     fun choice(kind: DecisionKind) = named("AdminDo", kind)
     fun reason(kind: DecisionKind) = named("AdminSays", kind)
 
+    fun name(member: Member): String = member.name ?: member.email ?: member.id
+
     fun about(member: Member): String = listOfNotNull(
+        member.email.takeIf { member.name != null },
         this[T.AdminHelper].takeIf { member.helper },
         member.paused?.let { with(T.AdminPaused, dayOf(it)) },
         this[T.AdminUnconfirmed].takeIf { !member.confirmed },

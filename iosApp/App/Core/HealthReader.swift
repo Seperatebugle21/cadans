@@ -1,7 +1,7 @@
 import CadansCore
 import HealthKit
 
-/// Reads from Apple Health. The app never writes to it.
+/// Reads from Apple Health. `WorkoutRecorder` is the only part of the app that writes to it.
 ///
 /// Apple Health does not tell an app whether reading was refused; it then simply returns nothing.
 struct HealthReader {
@@ -26,10 +26,12 @@ struct HealthReader {
 
     static var types: Set<HKObjectType> {
         let quantities = samples.map { HKQuantityType($0.0) } + totals.map { HKQuantityType($0.0) }
-        return Set(quantities as [HKObjectType] + [HKCategoryType(.sleepAnalysis), HKWorkoutType.workoutType(), HKQuantityType(.distanceWalkingRunning), HKQuantityType(.distanceCycling)])
+        return Set(quantities as [HKObjectType] + [HKCategoryType(.sleepAnalysis), HKWorkoutType.workoutType(), HKQuantityType(.distanceWalkingRunning), HKQuantityType(.distanceCycling), HKQuantityType(.heartRate)])
     }
 
-    func ask() async throws { try await store.requestAuthorization(toShare: [], read: Self.types) }
+    static var written: Set<HKSampleType> { [HKWorkoutType.workoutType(), HKQuantityType(.activeEnergyBurned)] }
+
+    func ask() async throws { try await store.requestAuthorization(toShare: Self.written, read: Self.types) }
 
     /// Everything there is the first time or when somebody asks for it, and otherwise the last month.
     func update(_ core: AppCore, all: Bool) async throws -> Int {
@@ -72,9 +74,12 @@ struct HealthReader {
         return HealthImport(
             measurements: measurements.filter { $0.value > 0 },
             nights: try await nights(from: from, to: to, core),
-            activities: workouts.map { Self.activity($0, core) }
+            // The trainings of this app are here already.
+            activities: workouts.filter { !Self.isOurs($0.metadata) }.map { Self.activity($0, core) }
         )
     }
+
+    static func isOurs(_ metadata: [String: Any]?) -> Bool { metadata?[WorkoutRecorder.mark] != nil }
 
     /// When the oldest sample of any kind was made.
     private func oldest() async throws -> Date? {
@@ -126,7 +131,7 @@ struct HealthReader {
         }
         let start = workout.startDate.ms
         let distance = sum(.distanceWalkingRunning, .meter()) ?? sum(.distanceCycling, .meter())
-        let heart = workout.statistics(for: HKQuantityType(.heartRate))?.averageQuantity()?.doubleValue(for: .count().unitDivided(by: .minute()))
+        let heart = workout.statistics(for: HKQuantityType(.heartRate))?.averageQuantity()?.doubleValue(for: .beats)
         return CadansCore.Activity(
             id: "", type: type(workout.workoutActivityType), day: core.dayOf(epochMs: start), startMs: start,
             minutes: Int32(max(1, workout.duration / 60)), distanceM: distance.flatMap { $0 > 0 ? $0.boxed : nil },

@@ -15,7 +15,9 @@ import co.touchlab.sqliter.DatabaseConfiguration
 import co.touchlab.sqliter.JournalMode
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.darwin.Darwin
+import kotlinx.cinterop.BetaInteropApi
 import kotlinx.datetime.TimeZone
+import platform.Foundation.NSClassFromString
 import kotlin.time.Clock
 
 /** The user's data lives in [folder]. [catalogFolder] holds the two read-only databases from the app bundle. */
@@ -26,6 +28,8 @@ class IosPlatform(
     cloudKey: String?,
     override val secrets: SecretStore,
     override val deviceName: String,
+    /** In tests the name of a class of NSURLProtocol that answers in place of the network. */
+    private val answers: String?,
     private val currentLanguage: () -> String,
 ) : Platform {
     override val userDatabase: SqlDriver = NativeSqliteDriver(
@@ -35,7 +39,11 @@ class IosPlatform(
     )
     override val genericCatalog: SqlDriver = catalog("generic.db", catalogFolder)
     override val openFoodFactsCatalog: SqlDriver = catalog("off.db", catalogFolder)
-    override val httpEngine: HttpClientEngine by lazy { Darwin.create() }
+    @OptIn(BetaInteropApi::class)
+    override val httpEngine: HttpClientEngine by lazy {
+        val stand = answers?.let(::NSClassFromString)
+        if (stand == null) Darwin.create() else Darwin.create { configureSession { protocolClasses = listOf(stand) } }
+    }
     override val cloud: CloudConfig? = CloudConfig.orNull(cloudUrl, cloudKey)
     override val platformName: String = "ios"
 

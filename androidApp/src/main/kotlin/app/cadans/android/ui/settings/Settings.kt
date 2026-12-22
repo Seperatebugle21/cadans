@@ -109,6 +109,7 @@ fun SettingsScreen(go: Navigator) {
             Rule()
             Entry(t[T.FeedbackTitle], icon = R.drawable.ic_thumb_up) { go.open(Route.Feedback) }
             Entry(t[T.About], icon = R.drawable.ic_info) { go.open(Route.About) }
+            DeveloperSection(go)
         }
     }
     picking?.let { what ->

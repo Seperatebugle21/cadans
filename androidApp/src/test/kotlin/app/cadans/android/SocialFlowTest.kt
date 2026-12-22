@@ -228,8 +228,4 @@ class SocialFlowTest : AppTest() {
         tap(t[T.FeedbackTitle])
         ui.onNodeWithText(t[T.FeedbackPublic]).assertIsDisplayed()
     }
-
-    private fun scrollTo(text: String) {
-        ui.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText(text))
-    }
 }

@@ -8,18 +8,25 @@ enum Sample {
     static func requestedCore(device: String) -> AppCore? {
         let arguments = ProcessInfo.processInfo.arguments
         guard arguments.contains("-sample") || arguments.contains("-fresh") else { return nil }
-        if arguments.contains("-model") { PhoneModel.stand = "This is a text for a test." }
+        if arguments.contains("-model") { PhoneModel.stand = "This is a text for a test." } else { PhoneModel.off = true }
         let clock = SetClock(zoneId: TimeZone.current.identifier)
         let folder = emptyFolder()
         let secrets = MemorySecrets()
         if arguments.contains("-friends") {
             secrets.write(name: "session", value: #"{"access_token":"x","refresh_token":"x","user":{"id":"me","email":"anna@example.com"},"expiresAtMs":9999999999999}"#)
             let first = AppModel.platform(folder: folder, device: device, secrets: secrets).core(clock: clock)
-            for name in ["social", "social_posts"] { first.store.putSetting(name: name, content: friends(name, today: first.today)) }
+            for name in ["social", "social_posts"] { first.store.putSetting(name: name, content: moved(name, today: first.today).replacing("\"moderator\": false", with: "\"moderator\": \(arguments.contains("-admin"))")) }
         }
-        // The address leads nowhere, so everything social shows what was known last.
-        let core = AppModel.platform(folder: folder, device: device, secrets: secrets, cloudUrl: arguments.contains("-friends") ? "http://127.0.0.1:9" : nil).core(clock: clock)
+        // The address leads nowhere, so everything social shows what was known last. Only an admin gets fixed answers.
+        let core = AppModel.platform(folder: folder, device: device, secrets: secrets, cloudUrl: arguments.contains("-friends") ? "http://127.0.0.1:9" : nil, answers: arguments.contains("-admin") ? "SampleServer" : nil).core(clock: clock)
         if arguments.contains("-sample") { fill(core, clock, now: Date.now.ms) }
+        // A training of forty minutes, so that a test does not have to wait for one.
+        if arguments.contains("-training"), let routine = core.training.nextRoutine() {
+            clock.stopAt(ms: Date.now.ms - 40 * 60_000)
+            let workout = core.training.start(routine: routine, name: routine.name)
+            core.training.saveWorkout(workout: workout.with(exercises: workout.exercises.map { $0.with(sets: $0.sets.map { $0.with(weightKg: .some(40), reps: .some(8), done: true) }) }))
+            clock.run()
+        }
         // Two products that were looked up before, so that a test does not depend on the internet.
         if arguments.contains("-products") {
             core.products.online = true
@@ -42,7 +49,7 @@ enum Sample {
     }
 
     /// The same friends as in the Android tests. They were written down on 9 December 2026, so every day moves along to today.
-    private static func friends(_ file: String, today: Day) -> String {
+    static func moved(_ file: String, today: Day) -> String {
         let written = Days.shared.of(year: 2026, month: 12, day: 9)
         let late = Int(today.toEpochDays() - written.toEpochDays())
         let text = try! String(contentsOf: Bundle.main.url(forResource: file, withExtension: "json")!, encoding: .utf8)
@@ -141,6 +148,29 @@ enum Sample {
         _ = core.nutrition.saveRecipe(id: nil, name: "Chicken with rice", ingredients: foods.suffix(2).map { Ingredient(food: $0.food, grams: 400) }, servings: 2, cookedGrams: nil)
         core.nutrition.addWater(millilitres: 750, day: today)
     }
+}
+
+/// Answers in place of a server, for the pages of who runs the app. What a server allows is tested against a real one.
+@objc(SampleServer)
+final class SampleServer: URLProtocol {
+    private static let answers: [String: Any] = {
+        let text = Sample.moved("admin", today: .from(.now))
+        return (try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any] ?? [:]
+    }()
+
+    override class func canInit(with _: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+
+    override func startLoading() {
+        guard let url = request.url else { return }
+        let body = Self.answers[url.lastPathComponent].flatMap { try? JSONSerialization.data(withJSONObject: $0) } ?? Data()
+        let head = HTTPURLResponse(url: url, statusCode: body.isEmpty ? 204 : 200, httpVersion: "HTTP/1.1", headerFields: ["Content-Type": "application/json"])!
+        client?.urlProtocol(self, didReceive: head, cacheStoragePolicy: .notAllowed)
+        if !body.isEmpty { client?.urlProtocol(self, didLoad: body) }
+        client?.urlProtocolDidFinishLoading(self)
+    }
+
+    override func stopLoading() {}
 }
 
 /// Keeps sample data out of the keychain.

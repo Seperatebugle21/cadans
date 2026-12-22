@@ -18,6 +18,7 @@ import app.cadans.android.BuildConfig
 import app.cadans.android.ui.LocalCore
 import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.Navigator
+import app.cadans.android.ui.onboarding.Toggle
 import app.cadans.android.ui.parts.Button
 import app.cadans.android.ui.parts.Choices
 import app.cadans.android.ui.parts.Field
@@ -37,6 +38,7 @@ fun FeedbackScreen(go: Navigator) {
     val requests = rememberRequests()
     var kind by remember { mutableStateOf(FeedbackKind.Problem) }
     var message by rememberSaveable { mutableStateOf("") }
+    var reply by rememberSaveable { mutableStateOf(false) }
     var sent by remember { mutableStateOf(false) }
     val about = "Cadans ${BuildConfig.VERSION_NAME}, Android ${Build.VERSION.RELEASE}, ${Build.MANUFACTURER} ${Build.MODEL}"
     Screen(t[T.FeedbackTitle], go::back) {
@@ -52,7 +54,8 @@ fun FeedbackScreen(go: Navigator) {
                     Choices(FeedbackKind.entries, { it == kind }, { t.of(it) }) { kind = it }
                     Field(message, { message = it.take(2000) }, Modifier.fillMaxWidth().padding(top = 8.dp), label = { Text(t[T.FeedbackMessage]) }, minLines = 5)
                     Quiet(t.with(T.FeedbackAlso, about), Modifier.padding(top = 8.dp))
-                    Button({ requests.run { book.feedback(kind, message, about); sent = true } }, Modifier.padding(top = 16.dp).heightIn(min = 48.dp), enabled = !requests.busy && message.trim().length >= 5) { Text(t[T.Send]) }
+                    if (book.canReply) Toggle(t[T.FeedbackReply], null, reply) { reply = !reply }
+                    Button({ requests.run { book.feedback(kind, message, about, reply); sent = true } }, Modifier.padding(top = 16.dp).heightIn(min = 48.dp), enabled = !requests.busy && message.trim().length >= 5) { Text(t[T.Send]) }
                 }
             }
         }

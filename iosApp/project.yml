@@ -44,6 +44,9 @@ targets:
       - path: ../androidApp/src/test/resources/products.json
         buildPhase: resources
         group: Sample
+      - path: ../androidApp/src/test/resources/admin.json
+        buildPhase: resources
+        group: Sample
     preBuildScripts:
       - name: Build the shared core
         basedOnDependencyAnalysis: false
@@ -69,7 +72,7 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
       configs:
         Release:
-          EXCLUDED_SOURCE_FILE_NAMES: [social.json, social_posts.json, products.json]
+          EXCLUDED_SOURCE_FILE_NAMES: [social.json, social_posts.json, products.json, admin.json]
     entitlements:
       path: App/Cadans.entitlements
       properties:
@@ -86,7 +89,8 @@ targets:
           - CFBundleURLName: app.cadans
             CFBundleURLSchemes: [cadans]
         BGTaskSchedulerPermittedIdentifiers: [app.cadans.news]
-        UIBackgroundModes: [fetch]
+        # A training in Apple Health goes on when the screen is off.
+        UIBackgroundModes: [fetch, workout-processing]
         ITSAppUsesNonExemptEncryption: false
         LSRequiresIPhoneOS: true
         NSSupportsLiveActivities: true
@@ -101,6 +105,7 @@ targets:
         NSCameraUsageDescription: Used to scan barcodes and to count repetitions. Nothing is recorded.
         NSFaceIDUsageDescription: Used to unlock the app if you turn on the app lock.
         NSHealthShareUsageDescription: Used to show your sleep, heart rate, steps, weight and workouts. The data stays on your device.
+        NSHealthUpdateUsageDescription: Used to keep your workouts in Apple Health too, with their time and energy.
         CadansCloudUrl: $(CADANS_CLOUD_URL)
         CadansCloudKey: $(CADANS_CLOUD_KEY)
         UTExportedTypeDeclarations:

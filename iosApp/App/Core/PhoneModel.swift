@@ -12,11 +12,14 @@ enum PhoneModel {
     #if DEBUG
     /// The simulators of the build have no model. Tests put a fixed text in its place, to check what is around it.
     nonisolated(unsafe) static var stand: String?
+    /// Some simulators say that they have a model and then never answer.
+    nonisolated(unsafe) static var off = false
     #endif
 
     static func isReady(_ locale: Locale) -> Bool {
         #if DEBUG
         if stand != nil { return true }
+        if off { return false }
         #endif
         #if canImport(FoundationModels)
         if #available(iOS 26.0, *) {

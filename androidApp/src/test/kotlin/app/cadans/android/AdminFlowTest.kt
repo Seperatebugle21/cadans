@@ -1,0 +1,158 @@
+package app.cadans.android
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
+import app.cadans.android.ui.Route
+import app.cadans.social.DecisionKind
+import app.cadans.text.T
+import com.sun.net.httpserver.HttpServer
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
+import org.junit.After
+import org.junit.Test
+import org.robolectric.RuntimeEnvironment
+import java.net.InetSocketAddress
+import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/** The pages for who runs the app, with fixed answers in place of a server. What the server allows is tested against a real one. */
+class AdminFlowTest : AppTest() {
+    private val asked = CopyOnWriteArrayList<Pair<String, JsonObject>>()
+    private val answers = Json.parseToJsonElement(checkNotNull(TestApp::class.java.getResource("/admin.json")).readText()).jsonObject
+    private val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
+        createContext("/rest/v1/rpc/") { call ->
+            val name = call.requestURI.path.substringAfterLast('/')
+            asked += name to Json.parseToJsonElement(call.requestBody.readBytes().decodeToString()).jsonObject
+            val body = answers[name]?.toString().orEmpty().encodeToByteArray()
+            call.responseHeaders.add("Content-Type", "application/json")
+            call.sendResponseHeaders(if (body.isEmpty()) 204 else 200, if (body.isEmpty()) -1 else body.size.toLong())
+            call.responseBody.use { it.write(body) }
+        }
+        start()
+    }
+
+    @After
+    fun stop() = server.stop(0)
+
+    private fun app(language: String = "en", theme: String = "light") =
+        Harness(language, theme, social = true, server = "http://127.0.0.1:${server.address.port}", admin = true).apply { fill() }
+
+    private fun asked(name: String): JsonObject {
+        ui.waitUntil(5000) { asked.any { it.first == name } }
+        return asked.last { it.first == name }.second
+    }
+
+    private fun waitFor(text: String) = ui.waitUntil(5000) { ui.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty() }
+
+    @Test
+    fun onlyAnAdminSeesTheSection() {
+        val app = Harness(social = true).apply { fill() }
+        val t = app.core.texts()
+        app.show(Route.Settings)
+        scrollTo(t[T.About])
+        assertEquals(0, ui.onAllNodesWithText(t[T.Developer]).fetchSemanticsNodes().size)
+        assertTrue(app.core.admin?.allowed == false)
+    }
+
+    @Test
+    fun aReportedMessageGoesAway() {
+        val app = app()
+        val t = app.core.texts()
+        app.show(Route.Settings)
+        scrollTo(t[T.AdminServer])
+        waitFor(t.with(T.AdminOpen, 3))
+        shoot("admin-settings")
+        tap(t[T.AdminReports])
+        waitFor("You are far too weak for this")
+        shoot("admin-reports")
+        ui.onAllNodesWithText(t.choice(DecisionKind.Removal)).onFirst().performClick()
+        val reason = hasText(t.reason(DecisionKind.Removal)) and hasSetTextAction()
+        ui.onNode(reason).performTextReplacement("Short")
+        ui.onAllNodesWithText(t.choice(DecisionKind.Removal)).onFirst().assertIsNotEnabled()
+        ui.onNode(hasText("Short") and hasSetTextAction()).performTextReplacement("This is not how we talk here.")
+        shoot("admin-decide")
+        ui.onAllNodesWithText(t.choice(DecisionKind.Removal)).onFirst().performClick()
+        assertEquals("""{"report":7,"kind":"removal","reason":"This is not how we talk here.","days":7}""", asked("moderate").toString())
+    }
+
+    @Test
+    fun feedbackCanBeAnsweredAndClosed() {
+        val app = app()
+        val t = app.core.texts()
+        app.show(Route.AdminFeedback)
+        waitFor("Can the rest timer make a different sound?")
+        ui.onNodeWithText(t[T.AdminMail]).assertIsDisplayed()
+        shoot("admin-feedback")
+        ui.onAllNodesWithText(t[T.Done]).onFirst().performClick()
+        assertEquals("""{"feedback":21}""", asked("close_feedback").toString())
+    }
+
+    @Test
+    fun somebodyWhoLostTheCodeGetsBackIn() {
+        val app = app()
+        val t = app.core.texts()
+        app.show(Route.AdminLetIn)
+        fun look(email: String) {
+            ui.onNode(hasSetTextAction()).performTextReplacement(email)
+            tap(t[T.Search])
+        }
+        look("nobody@example.com")
+        waitFor(t[T.AdminLetInNobody])
+        look("anna@example.com")
+        waitFor(t[T.AdminLetInSelf])
+        look("zoe@example.com")
+        waitFor(t.with(T.AdminLetInFree, "zoe@example.com"))
+        look("BRAM@example.com")
+        waitFor(t[T.AdminLetInGo])
+        tap(t[T.AdminLetInGo])
+        see(t.with(T.AdminLetInSure, "Bram"))
+        shoot("admin-let-in")
+        assertTrue(asked.none { it.first == "admin_let_in" })
+        ui.onAllNodesWithText(t[T.AdminLetInGo])[2].performClick()
+        assertEquals("""{"person":"b"}""", asked("admin_let_in").toString())
+        waitFor(t.with(T.AdminLetInDone, "Bram"))
+    }
+
+    @Test
+    fun everybodyWithAnAccountAndTheServer() {
+        val app = app()
+        val t = app.core.texts()
+        app.show(Route.AdminPeople)
+        waitFor("Dries")
+        shoot("admin-people")
+        ui.onNode(hasSetTextAction()).performTextInput("dri")
+        tap(t[T.Search])
+        ui.waitUntil(5000) { asked.any { it.toString().contains("dri") } }
+        tap("Dries")
+        waitFor(t[T.AdminResume])
+        shoot("admin-person")
+        tap(t[T.AdminResume])
+        assertEquals("""{"person":"d"}""", asked("admin_resume").toString())
+    }
+
+    @Test
+    fun theNumbersOfTheServer() {
+        val app = app()
+        app.show(Route.AdminServer)
+        waitFor("128")
+        shoot("admin-server")
+    }
+
+    @Test
+    fun inGermanWithLargeLettersAtNight() {
+        RuntimeEnvironment.setFontScale(1.6f)
+        app("de", "dark").show(Route.AdminReports)
+        waitFor("You are far too weak for this")
+        shoot("admin-reports-large")
+    }
+}

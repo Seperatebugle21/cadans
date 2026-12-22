@@ -41,6 +41,7 @@ select pg_temp.check((select string_agg(x ->> 'email', ' ' order by n) from json
 select pg_temp.check(public.admin_people('', 4) = '[]' and jsonb_array_length(public.admin_people('BRA', 0)) = 1 and public.admin_people('%', 0) = '[]', 'pages and searching by name or address');
 select pg_temp.check(pg_temp.person('a') @> '{"name": "Anna", "minor": false, "locked": true, "confirmed": false, "devices": 1, "helper": false, "reports": 0}' and (pg_temp.person('a') ->> 'bytes')::int > 0, 'what the server knows about somebody');
 select pg_temp.check(not pg_temp.person('a') ?| array['body', 'wrapped', 'salt', 'key'], 'and nothing of the encrypted data');
+select pg_temp.check((select array_agg(x ->> 'email') from jsonb_array_elements(public.admin_people(pg_temp.id('c')::text, 0)) x) = array['c@test.invalid'], 'one person by id');
 select pg_temp.check(pg_temp.person('c') @> '{"locked": false, "bytes": 0}' and not pg_temp.person('c') ? 'name', 'somebody without friends has no name here');
 
 -- Letting somebody in who lost the code.

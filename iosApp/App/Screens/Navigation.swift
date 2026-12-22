@@ -8,13 +8,14 @@ enum Route: Hashable {
     case report, recipes, shopping, recipe(String?), targets, nutrients(Day), product(String), avoid
     case recovery, sleep, metric(Metric), activities, links, checkIn(Day), milestones
     case friends, addFriend, socialSettings, news, feedback
+    case adminReports, adminFeedback, adminPeople, adminPerson(String), adminLetIn, adminServer
     case group(String), groupPeople(String), newGroup
     case post(String), posts(challenge: String), newPost(group: String?, challenge: String?)
     case challenge(String), newChallenge(group: String?), challengeForm(ChallengePreset?, group: String?), challengeRead(ReadChallenge, group: String?)
 
     var hue: Hue {
         switch self {
-        case .settings, .profile, .permissions, .reminders, .healthData, .account, .backup, .trash, .about, .arrange, .feedback: .home
+        case .settings, .profile, .permissions, .reminders, .healthData, .account, .backup, .trash, .about, .arrange, .feedback, .adminReports, .adminFeedback, .adminPeople, .adminPerson, .adminLetIn, .adminServer: .home
         case .plan, .proposal, .routine, .workout, .exercises, .exercise: .training
         case .recipes, .shopping, .recipe, .targets, .nutrients, .product, .avoid: .food
         case .recovery, .metric, .links, .report: .health
@@ -316,6 +317,12 @@ struct Destination: View {
         case let .posts(challenge): PostsScreen(challenge: challenge)
         case let .newPost(group, challenge): NewPostScreen(group: group, challenge: challenge)
         case .feedback: FeedbackScreen()
+        case .adminReports: AdminReportsScreen()
+        case .adminFeedback: AdminFeedbackScreen()
+        case .adminPeople: AdminPeopleScreen()
+        case let .adminPerson(id): AdminPersonScreen(id: id)
+        case .adminLetIn: AdminLetInScreen()
+        case .adminServer: AdminServerScreen()
         case .recovery: RecoveryScreen()
         case .sleep: SleepScreen()
         case let .metric(metric): MetricScreen(metric: metric)

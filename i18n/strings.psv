@@ -1430,6 +1430,7 @@ Cloud_NoAccountYet | You have no Cadans account yet. Answer the questions first,
 # For the people who run the app
 Developer | Developer | Developer | Développeur | Entwickler
 AdminReports | Reports | Meldingen | Signalements | Meldungen
+AdminOpen | {0} open | {0} open | {0} en attente | {0} offen
 AdminReportsNone | There are no open reports. | Er zijn geen open meldingen. | Aucun signalement en attente. | Es gibt keine offenen Meldungen.
 AdminAppeals | Objections | Bezwaren | Contestations | Einsprüche
 AdminFeedback | Feedback from people | Feedback van gebruikers | Avis des utilisateurs | Feedback von Nutzern

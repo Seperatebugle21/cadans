@@ -60,6 +60,7 @@ import app.cadans.android.ui.parts.Flush
 import app.cadans.android.ui.parts.Glyph
 import app.cadans.android.ui.parts.Go
 import app.cadans.android.ui.parts.Headline
+import app.cadans.android.ui.parts.Line
 import app.cadans.android.ui.parts.Point
 import app.cadans.android.ui.parts.Quiet
 import app.cadans.android.ui.parts.Round
@@ -70,11 +71,13 @@ import app.cadans.android.ui.parts.SoftButton
 import app.cadans.android.ui.parts.arrive
 import app.cadans.android.ui.parts.grows
 import app.cadans.android.ui.parts.rows
+import app.cadans.app.Logged
 import app.cadans.app.PlanState
 import app.cadans.app.PlanToday
 import app.cadans.app.PlannedDay
 import app.cadans.app.WeekTotal
 import app.cadans.home.Place
+import app.cadans.model.ChallengeWork
 import app.cadans.model.Experience
 import app.cadans.model.Routine
 import app.cadans.model.Workout
@@ -85,13 +88,13 @@ import app.cadans.training.VolumeGuide
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.isoDayNumber
 
-private data class TrainingData(val active: Workout?, val routines: List<Routine>, val next: Routine?, val weeks: List<WeekTotal>, val history: List<Workout>, val plan: PlanToday, val week: List<PlannedDay>)
+private data class TrainingData(val active: Workout?, val routines: List<Routine>, val next: Routine?, val weeks: List<WeekTotal>, val diary: List<Logged>, val plan: PlanToday, val week: List<PlannedDay>)
 
 @Composable
 fun TrainingScreen(go: Navigator) {
     val core = LocalCore.current
     val t = LocalTexts.current
-    val data = live { TrainingData(it.training.activeWorkout(), it.training.routines(), it.training.nextRoutine(), it.training.weeks(12), it.training.history(), it.training.planToday(), it.training.plannedWeek()) }
+    val data = live { TrainingData(it.training.activeWorkout(), it.training.routines(), it.training.nextRoutine(), it.training.weeks(12), it.training.diary(), it.training.planToday(), it.training.plannedWeek()) }
     var all by remember { mutableStateOf(false) }
 
     fun begin(routine: Routine?) {
@@ -102,7 +105,7 @@ fun TrainingScreen(go: Navigator) {
         Action(R.drawable.ic_menu_book, t[T.ExerciseLibrary]) { go.open(Route.Exercises) }
     }, trail = {
         if (data != null) {
-            if (data.history.isNotEmpty()) Section(t[T.WorkoutsPerWeek]) {
+            if (data.diary.any { it.workout != null }) Section(t[T.WorkoutsPerWeek]) {
                 Chart(data.weeks.mapIndexed { i, w -> Point(i.toDouble(), t.date(w.weekStart), w.workouts.toDouble()) }, { t.number(it) }, t[T.WorkoutsPerWeek], bars = true)
             }
             Entry(t[T.MuscleVolumeTitle]) { go.open(Route.Muscles) }
@@ -143,17 +146,25 @@ fun TrainingScreen(go: Navigator) {
             }
         }
         if (data.routines.isNotEmpty()) item { Flush({ go.open(Route.Plan) }, Modifier.padding(top = 8.dp)) { Text(t[T.MakePlan]) } }
-        item { Section(t[T.History]) { if (data.history.isEmpty()) Quiet(t[T.NoHistoryBody]) } }
-        rows(if (all) data.history else data.history.take(8), { it.id }) { workout -> HistoryRow(workout) { go.open(Route.WorkoutDetail(workout.id)) } }
-        if (!all && data.history.size > 8) item { Flush({ all = true }) { Text(t[T.All]) } }
+        item { Section(t[T.History]) { if (data.diary.isEmpty()) Quiet(t[T.NoHistoryBody]) } }
+        rows(if (all) data.diary else data.diary.take(8), { it.id }) { HistoryRow(it, go) }
+        if (!all && data.diary.size > 8) item { Flush({ all = true }) { Text(t[T.All]) } }
     }
 }
 
 @Composable
-private fun HistoryRow(workout: Workout, onClick: () -> Unit) {
+private fun HistoryRow(logged: Logged, go: Navigator) {
     val t = LocalTexts.current
-    val day = LocalCore.current.store.now.dayOf(workout.startedAtMs)
-    Entry(workout.name, listOf(t.relative(day), t.duration(workout.minutes), t.sets(workout.workingSets)).joinToString(" · "), onClick = onClick)
+    val workout = logged.workout
+    if (workout != null) Entry(workout.name, t.about(logged)) { go.open(Route.WorkoutDetail(workout.id)) } else logged.work?.let { ChallengeWorkRow(it, t.about(logged), go) }
+}
+
+/** What was done for a challenge. It opens the challenge for as long as that is known. */
+@Composable
+fun ChallengeWorkRow(work: ChallengeWork, note: String, go: Navigator) {
+    val t = LocalTexts.current
+    val known = LocalCore.current.social?.challenge(work.challengeId) != null
+    if (known) Entry(t.done(work), note, R.drawable.ic_trophy) { go.open(Route.Challenge(work.challengeId)) } else Line(t.done(work), "", note, icon = R.drawable.ic_trophy)
 }
 
 /** Leaves out what is planned for today, or takes that back. */

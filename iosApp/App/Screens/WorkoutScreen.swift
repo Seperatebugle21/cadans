@@ -28,7 +28,12 @@ struct WorkoutScreen: View {
                     ToolbarItem(placement: .confirmationAction) { Button(t[.done]) { dismiss() } }
                 } else if let workout {
                     ToolbarItem(placement: .cancellationAction) { Button(t[.close], systemImage: "chevron.down") { dismiss() } }
-                    ToolbarItem(placement: .principal) { Text(Date(ms: workout.startedAtMs), style: .timer).look(.title).monospacedDigit().multilineTextAlignment(.center) }
+                    ToolbarItem(placement: .principal) {
+                        VStack(spacing: 0) {
+                            Text(Date(ms: workout.startedAtMs), style: .timer).look(.title).monospacedDigit().multilineTextAlignment(.center)
+                            if let live = WorkoutRecorder.shared.live { Measuring(live: live) }
+                        }
+                    }
                     ToolbarItemGroup(placement: .topBarTrailing) {
                         Menu {
                             Button(t[.discardWorkout], systemImage: "trash", role: .destructive) { discarding = true }
@@ -50,7 +55,10 @@ struct WorkoutScreen: View {
             UIApplication.shared.isIdleTimerDisabled = true
         }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
-        .task { _ = await Reminders.ask() }
+        .task {
+            _ = await Reminders.ask()
+            await WorkoutRecorder.shared.start()
+        }
     }
 
     private func save(_ new: Workout) {
@@ -71,7 +79,11 @@ struct WorkoutScreen: View {
         RestTimer.shared.stop()
         let result = app.core.training.finish(workout: workout.with(note: note.trimmed), effort: effort?.boxed)
         RestTimer.shared.refresh()
-        guard let result else { return dismiss() }
+        guard let result else {
+            WorkoutRecorder.shared.discard()
+            return dismiss()
+        }
+        Task { await WorkoutRecorder.shared.finish(result.workout) }
         Feel.done()
         arrival.again()
         withAnimation(.settle) { finished = result }
@@ -82,7 +94,23 @@ struct WorkoutScreen: View {
         RestTimer.shared.stop()
         app.core.training.discard(id: workout.id)
         RestTimer.shared.refresh()
+        WorkoutRecorder.shared.discard()
         dismiss()
+    }
+}
+
+/// The heart rate and the energy so far, while something measures them.
+private struct Measuring: View {
+    @Environment(AppModel.self) private var app
+    let live: WorkoutRecorder.Live
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Image(systemName: "heart.fill").font(.system(size: 11, weight: .bold))
+            Text("\(live.heartRate) · \(app.t.kcal(value: live.kcal))").look(.tiny).monospacedDigit()
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(app.t[.averageHeartRate]) \(live.heartRate), \(app.t.kcal(value: live.kcal))")
     }
 }
 

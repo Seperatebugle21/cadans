@@ -93,4 +93,7 @@ data class Member(
     val paused: String? = null,
     val helper: Boolean = false,
     val reports: Int = 0,
-)
+) {
+    /** Somebody who signs in with Google has no password here. */
+    val hasPassword: Boolean get() = email != null && "email" in ways
+}

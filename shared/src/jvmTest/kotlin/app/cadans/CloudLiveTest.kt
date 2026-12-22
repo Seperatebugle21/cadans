@@ -510,31 +510,36 @@ class CloudLiveTest {
 
         val desk = checkNotNull(bram.admin)
         assertFalse(desk.allowed)
-        assertFailsWith<CloudException> { desk.open() }
+        assertFailsWith<CloudException> { desk.refresh() }
         assertFailsWith<CloudException> { desk.people("", 0) }
         makeAdmin(bram)
         bram.friends.refresh()
         assertTrue(desk.allowed && desk.ready)
-        val open = desk.open()
+        desk.refresh()
+        val open = desk.state.value!!
         assertEquals(listOf("Bram-$email".lowercase(), null), open.feedback.filter { email in it.message }.map { it.email })
         assertTrue(open.numbers.people >= 2 && open.numbers.dataBytes > 0)
         val report = open.reports.first { it.quote?.contains(insult) == true }
         assertEquals("Anna", report.name)
         assertEquals(DecisionKind.Removal, report.choices.first())
-        val after = desk.decide(report.id, DecisionKind.Removal, bram.texts().reason(DecisionKind.Removal), 0)
-        assertFalse(after.reports.any { it.id == report.id })
+        desk.decide(report.id, DecisionKind.Removal, bram.texts().reason(DecisionKind.Removal), 0)
+        assertFalse(desk.state.value!!.reports.any { it.id == report.id })
         assertFalse(anna.friends.posts().any { it.id == post }, "The message is gone for everybody")
         anna.friends.refresh()
         val decision = anna.seen.decisions.single()
         assertEquals(DecisionKind.Removal, decision.kind)
         anna.friends.appeal(decision.id, "It was a joke between friends")
-        val appeal = desk.open().appeals.first { it.id == decision.id }
-        assertFalse(desk.answer(appeal.id, overturn = false, "It stays as it is").appeals.any { it.id == appeal.id })
-        assertFalse(desk.close(open.feedback.first { email in it.message }.id).feedback.size == open.feedback.size)
+        desk.refresh()
+        val appeal = desk.state.value!!.appeals.first { it.id == decision.id }
+        desk.answer(appeal.id, overturn = false, "It stays as it is")
+        assertFalse(desk.state.value!!.appeals.any { it.id == appeal.id })
+        val idea = open.feedback.first { email in it.message }
+        desk.close(idea.id)
+        assertFalse(desk.state.value!!.feedback.any { it.id == idea.id })
 
         val member = checkNotNull(desk.find(" ANNA-$email "))
         val paused = desk.pause(member, "You did not keep to the rules", 3)
-        assertTrue(paused.paused != null)
+        assertTrue(paused.paused != null && desk.known(member.id) == paused)
         assertNull(desk.resume(paused).paused)
     }
 

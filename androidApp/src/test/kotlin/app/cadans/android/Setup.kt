@@ -43,9 +43,9 @@ class TestNow(var time: Long = 1_796_836_800_000) : Now {
 
 /**
  * The key store of Android only exists on a phone, so secrets stay in memory here.
- * With [social] somebody is signed in with friends and a challenge, as the app last saw them. The address leads nowhere, so every request fails.
+ * With [admin] this person runs the app. With [social] somebody is signed in with friends and a challenge, as the app last saw them. The address leads nowhere, so every request fails.
  */
-private class TestPlatform(platform: AndroidPlatform, social: Boolean, server: String?) : Platform by platform {
+private class TestPlatform(platform: AndroidPlatform, social: Boolean, server: String?, admin: Boolean) : Platform by platform {
     override val cloud = CloudConfig.orNull(server ?: "http://127.0.0.1:9".takeIf { social }, "test") ?: platform.cloud
     override val secrets = object : SecretStore {
         private val values = mutableMapOf<String, String?>()
@@ -57,16 +57,16 @@ private class TestPlatform(platform: AndroidPlatform, social: Boolean, server: S
         if (social) {
             secrets.write("session", """{"access_token":"x","refresh_token":"x","user":{"id":"me","email":"anna@example.com"},"expiresAtMs":9999999999999}""")
             val store = RecordStore(userDatabase, TestNow())
-            for (name in listOf("social", "social_posts")) store.putSetting(name, checkNotNull(TestApp::class.java.getResource("/$name.json")).readText())
+            for (name in listOf("social", "social_posts")) store.putSetting(name, checkNotNull(TestApp::class.java.getResource("/$name.json")).readText().replace("\"moderator\": false", "\"moderator\": $admin"))
         }
     }
 }
 
 /** The real Android platform with the food and exercise data that ships in the app. */
-class Harness(language: String = "en", theme: String = "light", val now: TestNow = TestNow(), social: Boolean = false, server: String? = null) {
+class Harness(language: String = "en", theme: String = "light", val now: TestNow = TestNow(), social: Boolean = false, server: String? = null, admin: Boolean = false) {
     val context: Application = ApplicationProvider.getApplicationContext()
     val device = DeviceState(DevicePreferences(context)).also { it.language = language; it.theme = theme }
-    val core = AppCore(TestPlatform(AndroidPlatform(context), social, server), now)
+    val core = AppCore(TestPlatform(AndroidPlatform(context), social, server, admin), now)
 }
 
 /** Two products that were looked up before, the same as in the iPhone tests. The first one is Nutella. */

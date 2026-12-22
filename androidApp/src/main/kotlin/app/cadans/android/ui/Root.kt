@@ -119,6 +119,12 @@ import app.cadans.android.ui.parts.grows
 import app.cadans.android.ui.parts.settle
 import app.cadans.android.ui.settings.AboutScreen
 import app.cadans.android.ui.settings.AccountScreen
+import app.cadans.android.ui.settings.AdminFeedbackScreen
+import app.cadans.android.ui.settings.AdminLetInScreen
+import app.cadans.android.ui.settings.AdminPeopleScreen
+import app.cadans.android.ui.settings.AdminPersonScreen
+import app.cadans.android.ui.settings.AdminReportsScreen
+import app.cadans.android.ui.settings.AdminServerScreen
 import app.cadans.android.ui.settings.BackupScreen
 import app.cadans.android.ui.settings.FeedbackScreen
 import app.cadans.android.ui.settings.HealthDataScreen
@@ -429,6 +435,12 @@ private fun NavGraphBuilder.screens(go: Navigator, touched: Offset?) {
     at<Route.Account>(Place.Home, go) { AccountScreen(go) }
     at<Route.About>(Place.Home, go) { AboutScreen(go) }
     at<Route.Feedback>(Place.Home, go) { FeedbackScreen(go) }
+    at<Route.AdminReports>(Place.Home, go) { AdminReportsScreen(go) }
+    at<Route.AdminFeedback>(Place.Home, go) { AdminFeedbackScreen(go) }
+    at<Route.AdminPeople>(Place.Home, go) { AdminPeopleScreen(go) }
+    at<Route.AdminPerson>(Place.Home, go) { AdminPersonScreen(go, it.id) }
+    at<Route.AdminLetIn>(Place.Home, go) { AdminLetInScreen(go) }
+    at<Route.AdminServer>(Place.Home, go) { AdminServerScreen(go) }
 
     at<Route.Friends>(Place.Friends, go) { FriendsScreen(go) }
     at<Route.AddFriend>(Place.Friends, go) { AddFriendScreen(go) }

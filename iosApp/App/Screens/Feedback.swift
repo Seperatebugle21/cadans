@@ -8,6 +8,7 @@ struct FeedbackScreen: View {
     @State private var requests = Requests()
     @State private var kind = FeedbackKind.problem
     @State private var message = ""
+    @State private var reply = false
     @State private var sent = false
 
     private var about: String {
@@ -26,9 +27,10 @@ struct FeedbackScreen: View {
                     }
                     Section {
                         Words(t[.feedbackMessage], text: $message, axis: .vertical).lineLimit(5...12)
+                        if book.canReply { Toggle(t[.feedbackReply], isOn: $reply) }
                         Button(t[.send]) {
                             requests.run {
-                                try await book.feedback(kind: kind, message: message, about: about)
+                                try await book.feedback(kind: kind, message: message, about: about, reply: reply)
                                 sent = true
                             }
                         }

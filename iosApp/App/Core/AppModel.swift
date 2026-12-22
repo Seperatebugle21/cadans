@@ -26,6 +26,14 @@ final class AppModel {
     var language: String { didSet { Self.defaults.set(language, forKey: Self.languageKey); revision += 1 } }
     var theme: String { didSet { Self.defaults.set(theme, forKey: "theme") } }
     var healthConnected: Bool { didSet { Self.defaults.set(healthConnected, forKey: "healthConnected") } }
+    /// Nil until somebody chooses.
+    private var workoutChoice: Bool? { didSet { Self.defaults.set(workoutChoice, forKey: "healthWorkouts") } }
+
+    /// Whether a training here is one in Apple Health too. Who connects Apple Health gets this, until somebody says no.
+    var keepsWorkouts: Bool {
+        get { workoutChoice ?? healthConnected }
+        set { workoutChoice = newValue }
+    }
 
     enum Tab: String, CaseIterable { case today, training, coach, food, health }
 
@@ -43,12 +51,14 @@ final class AppModel {
         language = Self.defaults.string(forKey: Self.languageKey) ?? ""
         theme = Self.defaults.string(forKey: "theme") ?? ""
         healthConnected = Self.defaults.bool(forKey: "healthConnected")
+        workoutChoice = Self.defaults.object(forKey: "healthWorkouts") as? Bool
         subscriptions = [
             core.observe { [weak self] in self?.changed() },
             core.observeSync { [weak self] state in self?.syncState = state },
             core.observeSocial { [weak self] state in self?.social = state },
         ]
         RestTimer.shared.attach(self)
+        WorkoutRecorder.shared.attach(self)
         publish()
     }
 
@@ -134,12 +144,12 @@ final class AppModel {
         #endif
     }
 
-    nonisolated static func platform(folder: URL, device: String, catalog: URL = Bundle.main.resourceURL!, secrets: SecretStore = Keychain(), cloudUrl: String? = nil) -> IosPlatform {
+    nonisolated static func platform(folder: URL, device: String, catalog: URL = Bundle.main.resourceURL!, secrets: SecretStore = Keychain(), cloudUrl: String? = nil, answers: String? = nil) -> IosPlatform {
         let info = Bundle.main.infoDictionary
         return IosPlatform(
             folder: folder.path, catalogFolder: catalog.path,
             cloudUrl: cloudUrl ?? info?["CadansCloudUrl"] as? String, cloudKey: cloudUrl == nil ? info?["CadansCloudKey"] as? String : "test",
-            secrets: secrets, deviceName: device, currentLanguage: { currentLanguage() }
+            secrets: secrets, deviceName: device, answers: answers, currentLanguage: { currentLanguage() }
         )
     }
 

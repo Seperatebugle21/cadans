@@ -48,10 +48,12 @@ fun WorkoutDetailScreen(go: Navigator, id: String, justFinished: Boolean) {
     var deleting by remember { mutableStateOf(false) }
     val data = live(id) { c ->
         val workout = c.training.workout(id)
-        workout to workout?.let(c.training::records).orEmpty()
+        val day = workout?.let { c.store.now.dayOf(it.startedAtMs) }
+        Triple(workout, workout?.let(c.training::records).orEmpty(), day?.let { c.training.challengeWork(it, it) }.orEmpty())
     } ?: return
     val workout = data.first ?: return
     val records = data.second
+    val challenges = data.third
     if (justFinished) LaunchedEffect(Unit) { haptics.performHapticFeedback(HapticFeedbackType.Confirm) }
     Screen(if (justFinished) t[T.WorkoutDone] else workout.name, go::back, actions = { Action(R.drawable.ic_delete, t[T.Delete]) { deleting = true } }) {
         item {
@@ -61,6 +63,8 @@ fun WorkoutDetailScreen(go: Navigator, id: String, justFinished: Boolean) {
                 Total(t.duration(workout.minutes), t[T.Duration])
                 Total("${workout.workingSets}", t[T.Sets])
                 if (workout.volumeKg > 0) Total("${t.number(workout.volumeKg)} kg", t[T.Volume])
+                workout.energyKcal?.let { Total(t.kcal(it), t[if (workout.energyEstimated) T.BurnedAbout else T.Burned]) }
+                workout.averageHeartRate?.let { Total("$it", t[T.AverageHeartRate]) }
             }
             workout.effort?.let { Quiet(t.with(T.EffortValue, it), Modifier.padding(bottom = 16.dp)) }
             if (workout.note.isNotEmpty()) Text(workout.note, Modifier.padding(bottom = 16.dp))
@@ -77,6 +81,9 @@ fun WorkoutDetailScreen(go: Navigator, id: String, justFinished: Boolean) {
                 Text(exercise.name, style = MaterialTheme.typography.titleMedium)
                 exercise.sets.forEach { Quiet(listOfNotNull(t.set(it), t.of(it.kind).takeIf { _ -> it.kind != app.cadans.model.SetKind.Working }).joinToString(" · ")) }
             }
+        }
+        if (challenges.isNotEmpty()) item {
+            Section(t[T.AlsoThatDay]) { challenges.forEach { ChallengeWorkRow(it, t.why(it), go) } }
         }
         item {
             FlowRow(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

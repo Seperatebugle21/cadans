@@ -112,7 +112,8 @@ extension Workout {
     func with(exercises: [WorkoutExercise]? = nil, note: String? = nil) -> Workout {
         doCopy(
             id: id, name: name, startedAtMs: startedAtMs, endedAtMs: endedAtMs, routineId: routineId,
-            exercises: exercises ?? self.exercises, effort: effort, note: note ?? self.note
+            exercises: exercises ?? self.exercises, effort: effort, note: note ?? self.note,
+            energyKcal: energyKcal, energyEstimated: energyEstimated, averageHeartRate: averageHeartRate
         )
     }
 }

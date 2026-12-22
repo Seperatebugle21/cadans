@@ -43,7 +43,7 @@ begin
             'data_bytes', pg_database_size(current_database())));
 end $$;
 
--- Everybody with an account, newest first and fifty at a time. [search] is a part of the address or of the name.
+-- Everybody with an account, newest first and fifty at a time. [search] is a part of the address or of the name, or the whole id.
 create function public.admin_people(search text, skip integer) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 declare
@@ -60,7 +60,7 @@ begin
             exists (select from app.moderator o where o.user_id = u.id) as helper,
             (select count(*) from app.report r where r.reported = u.id) as reports
         from auth.users u left join app.member m on m.user_id = u.id
-        where wanted = '' or strpos(lower(coalesce(u.email, '')), wanted) > 0 or strpos(lower(coalesce(m.name, '')), wanted) > 0
+        where wanted = '' or u.id::text = wanted or strpos(lower(coalesce(u.email, '')), wanted) > 0 or strpos(lower(coalesce(m.name, '')), wanted) > 0
         order by u.created_at desc, u.id limit 50 offset greatest(skip, 0)) x);
 end $$;
 
