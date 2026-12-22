@@ -71,4 +71,4 @@ Row level security is on for every table, also as a second lock on the tables th
 
 - Speed with four years of data (measured on a build server, not on a phone): one day 4 to 7 ms, a year's trend 131 to 165 ms, the whole history 30 to 65 ms.
 - `StoreTest` and `SyncTest` cover conflicts, trash, order of changes and interrupted sync.
-- `backend/tests/security.sql` and `backend/tests/social.sql` have 103 checks together, including attempts to read or change another person's rows, to add somebody without a code, and to go over the limits.
+- `backend/tests/security.sql` and `backend/tests/social.sql` have 184 checks together, including attempts to read or change another person's rows, to add somebody without a code, and to go over the limits.

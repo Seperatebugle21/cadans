@@ -7,7 +7,7 @@
 - Somebody who signs up needs a code from an e-mail. Supabase itself only writes to members of the project's team, so other people need a mail service first (`DEPLOYMENT.md`), or have to sign in with Google.
 - **Metric units only.**
 - **The coach is not a chatbot.** It knows about 45 subjects and recognises them by words, so an unusual sentence can be misunderstood. It does not remember the question before. No doctor or dietitian has read its texts.
-- A calorie goal can go below the advice, but not below 1,200 kcal (or resting energy, if that is less), and not under 18, during pregnancy or breastfeeding, or when underweight.
+- A calorie goal can go below the advice, but not below 1,200 kcal (or resting energy, if that is less), and not under 18, during pregnancy or breastfeeding, or when underweight. More than 10,000 kcal is refused as a typing mistake.
 - With years of health data, the first sync takes a while and uses about 9 of the 20 MB of an account after ten years (an estimate).
 - Signing in with Google, Microsoft and others opens the browser instead of the sheet of the phone itself, and needs the app registered with each company. It works with Google on the real server. The others were only tested against a stand-in.
 - The food database is a snapshot from 21 December 2026 and is updated together with the app.
