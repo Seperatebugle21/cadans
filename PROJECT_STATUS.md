@@ -27,7 +27,9 @@ Last updated on 22 December 2026, version 0.1.0.
 | Blocking, reporting, objections, moderation, feedback | Tested against a local server, not yet with people on the real one | Same core and own screens, not yet with people on the real one |
 | Dutch, English, French, German; light, dark, large text, tablet | Tested | Tested |
 
-Accounts, sync and friends need a server. The owner made a Supabase project on 22 December 2026, and the builds use it since then. Every build checks from outside that the database is complete, closed to strangers and that signing in is on. **Nobody has made an account on it yet**, so that is the first thing to try. Without the address of a server the apps hide these screens: [DEPLOYMENT](docs/DEPLOYMENT.md).
+Accounts, sync and friends need a server. The owner made a Supabase project on 22 December 2026, and the builds use it since then. Every build checks from outside that the database is complete, closed to strangers and that signing in is on. The owner signed in on it with Google the same day. Sync between two phones, friends and photos **have not been tried on it yet**. Without the address of a server the apps hide these screens: [DEPLOYMENT](docs/DEPLOYMENT.md).
+
+**Last full round, 22 December 2026, all passed:** 173 tests of the core, 184 checks of the database, 65 tests of the Android app, the released Android app on virtual phones with Android 8 and 17, and on a virtual iPhone 25 tests of the app and 17 that go through the screens. One more iPhone test needs a real camera and is skipped there.
 
 ## Not built
 
@@ -60,7 +62,7 @@ None that a test reproduces. [KNOWN_LIMITATIONS](docs/KNOWN_LIMITATIONS.md) list
 
 1. Install the Android app on a phone and use it for a week: a workout, food, a night of sleep, reminders.
 2. Check the trademarks for the name ([BRAND](docs/BRAND.md)), and choose a licence for the code.
-3. Make a first account on the real server, on two phones, and connect a mail service so that everybody gets the code.
+3. Try sync, friends and photos on the real server with two phones, and connect a mail service so that everybody gets the code.
 4. An Apple Developer account, if the iPhone app has to go in the App Store or needs push notifications.
 
 ## Decisions
