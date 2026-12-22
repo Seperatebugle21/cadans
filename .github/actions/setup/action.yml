@@ -11,6 +11,12 @@ runs:
     - uses: actions/setup-python@v6
       with:
         python-version: "3.13"
+    - name: Choose the newest Xcode that runs on macOS 15
+      if: runner.os == 'macOS'
+      shell: bash
+      run: |
+        xcode=/Applications/Xcode_26.3.app/Contents/Developer
+        if [[ "$(sw_vers -productVersion)" == 15.* ]]; then echo "DEVELOPER_DIR=$xcode" >> "$GITHUB_ENV"; fi
     - name: Build the food and exercise data
       shell: bash
       run: python3 tools/build_catalog.py

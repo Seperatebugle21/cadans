@@ -27,6 +27,11 @@ jobs:
         run: ./gradlew ktlint
       - name: Start the backend
         run: backend/local.sh up
+      - name: Look at it as a stranger
+        run: python3 tools/check_server.py
+        env:
+          CADANS_CLOUD_URL: http://localhost:54321/rest/v1/
+          CADANS_CLOUD_KEY: local
       - name: Test access rules in the database
         run: backend/local.sh test
       - name: Test the shared core against the backend
@@ -189,10 +194,6 @@ jobs:
       - uses: ./.github/actions/setup
       - name: Show the tools
         run: |
-          if [ "${{ matrix.mac }}" = macos-15 ]; then
-            export DEVELOPER_DIR=/Applications/Xcode_26.3.app/Contents/Developer
-            echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
-          fi
           xcodebuild -version
           echo "SDK=iphonesimulator$(xcrun --sdk iphonesimulator --show-sdk-version)" >> "$GITHUB_ENV"
       - uses: actions/cache/restore@v5
@@ -251,10 +252,15 @@ jobs:
       CADANS_CORE_READY: "YES"
 
   ios-package:
-    name: iOS package
+    name: iOS package on ${{ matrix.mac }}
     if: ${{ !contains(github.event.head_commit.message, '[iphone]') && !contains(github.event.head_commit.message, '[android]') }}
-    runs-on: macos-26
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # Both make the same app. The one that finishes last replaces the file of the other.
+        mac: [macos-26, macos-15]
     steps:
       - uses: actions/checkout@v6
       - uses: ./.github/actions/setup
@@ -273,23 +279,38 @@ jobs:
           codesign --force --sign - --entitlements iosApp/Widgets/CadansWidgets.entitlements "$APP/PlugIns/CadansWidgets.appex"
           codesign --force --sign - --entitlements iosApp/App/Cadans.entitlements "$APP"
           for part in "$APP" "$APP/PlugIns/CadansWidgets.appex"; do codesign -d --entitlements - --xml "$part" 2> /dev/null | grep -q "group.app.cadans" || { echo "$part has no app group"; exit 1; }; done
+          echo "Server in the app: $(plutil -extract CadansCloudUrl raw "$APP/Info.plist")"
           cd out && zip -qry cadans-ios-unsigned.ipa Payload && ls -lh cadans-ios-unsigned.ipa
       - uses: actions/upload-artifact@v6
         with:
           name: cadans-ios-unsigned-ipa
           path: out/cadans-ios-unsigned.ipa
           if-no-files-found: error
+          overwrite: true
 
   ios-core:
     name: Shared core on iOS
     if: ${{ !contains(github.event.head_commit.message, '[iphone]') && !contains(github.event.head_commit.message, '[android]') }}
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
       - uses: ./.github/actions/setup
       - name: Run the shared tests in a simulator
         run: ./gradlew :shared:iosSimulatorArm64Test
+
+  server:
+    name: The real server
+    if: ${{ vars.CADANS_CLOUD_URL != '' && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - name: Look at it as a stranger, without changing anything
+        run: python3 tools/check_server.py
+        env:
+          CADANS_CLOUD_URL: ${{ vars.CADANS_CLOUD_URL }}
+          CADANS_CLOUD_KEY: ${{ vars.CADANS_CLOUD_KEY }}
 
   security:
     name: Secrets and dependencies

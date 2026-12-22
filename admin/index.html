@@ -74,7 +74,7 @@ const when = text => new Date(text).toLocaleString('en-GB', { dateStyle: 'medium
 async function request(path, body, token) {
   let answer
   try {
-    answer = await fetch($('server').value.trim().replace(/\/+$/, '') + path, {
+    answer = await fetch($('server').value.trim().replace(/(\/(rest|auth|storage)\/v1)?\/*$/, '') + path, {
       method: 'POST', body: JSON.stringify(body),
       headers: { 'content-type': 'application/json', apikey: $('key').value.trim(), ...(token && { authorization: 'Bearer ' + token }) },
     })

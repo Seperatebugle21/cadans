@@ -34,8 +34,11 @@ import kotlin.time.Instant
 /** Address and public key of the Supabase project. Without it the app simply runs offline. */
 data class CloudConfig(val url: String, val publicKey: String) {
     companion object {
-        fun orNull(url: String?, publicKey: String?): CloudConfig? =
-            if (url.isNullOrBlank() || publicKey.isNullOrBlank() || !url.startsWith("http")) null else CloudConfig(url.trimEnd('/'), publicKey)
+        /** The dashboard of Supabase shows the address of one part, such as `…supabase.co/rest/v1/`. That works as well. */
+        fun orNull(url: String?, publicKey: String?): CloudConfig? {
+            val base = url.orEmpty().trim().replace(Regex("(/(rest|auth|storage)/v1)?/*$"), "")
+            return if (publicKey.isNullOrBlank() || !base.startsWith("http")) null else CloudConfig(base, publicKey.trim())
+        }
     }
 }
 

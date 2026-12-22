@@ -119,6 +119,17 @@ class SyncTest {
 
     private fun device() = core(now, TestPlatform(server.engine, CloudConfig("https://cloud.test", "public")))
 
+    @Test
+    fun theAddressWorksInEveryWayTheDashboardShowsIt() {
+        val plain = CloudConfig("https://abc.supabase.co", "sb_publishable_x")
+        for (shown in listOf("", "/", "/rest/v1", "/rest/v1/", "/auth/v1/", "/storage/v1")) {
+            assertEquals(plain, CloudConfig.orNull(" https://abc.supabase.co$shown ", "sb_publishable_x\n"))
+        }
+        assertEquals("http://localhost:54321", CloudConfig.orNull("http://localhost:54321/", "local")?.url)
+        for (nothing in listOf(null, "", " ", "abc")) assertNull(CloudConfig.orNull(nothing, "key"))
+        assertNull(CloudConfig.orNull(plain.url, " "))
+    }
+
     private suspend fun pair(): Triple<AppCore, AppCore, String> {
         val a = device()
         a.api.signIn("a@b.be", "secret-password")

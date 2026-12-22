@@ -1,0 +1,79 @@
+"""Looks from outside whether a Supabase project is ready for Cadans. Changes nothing and needs no account.
+
+    CADANS_CLOUD_URL=https://….supabase.co CADANS_CLOUD_KEY=sb_publishable_… python3 tools/check_server.py
+"""
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.request
+
+# One thing from every file. A stranger must be refused, and can still see the difference between closed and missing.
+PARTS = {
+    "0001_sync.sql": ("GET", "rest/v1/key_envelope?select=salt&limit=0", None),
+    "0002_social.sql": ("POST", "rest/v1/rpc/social_state", {}),
+    "0003_together.sql": ("POST", "rest/v1/rpc/social_feed", {"before": None, "circle": None, "challenge": None}),
+}
+CLOSED = "42501"
+
+
+def base(address):
+    """The dashboard shows the address of the data interface. The app and this script take that one too."""
+    return re.sub(r"(/(rest|auth|storage)/v1)?/*$", "", address.strip())
+
+
+def ask(address, key, method, path, body):
+    request = urllib.request.Request(
+        f"{address}/{path}", None if body is None else json.dumps(body).encode(), {"apikey": key, "Content-Type": "application/json"}, method=method)
+    try:
+        with urllib.request.urlopen(request, timeout=30) as answer:
+            status, text = answer.status, answer.read()
+    except urllib.error.HTTPError as refusal:
+        status, text = refusal.code, refusal.read()
+    try:
+        return status, json.loads(text or b"null")
+    except ValueError:
+        return status, None
+
+
+def check(address, key):
+    """What is wrong, as a list. Prints what is right."""
+    if key.startswith("sb_secret_"):
+        return ["This is the secret key. Put the publishable key in its place, and make a new secret key in Supabase."]
+    try:
+        status, settings = ask(address, key, "GET", "auth/v1/settings", None)
+    except OSError as error:
+        return [f"The server does not answer ({error}). A free project pauses after a week without use: open it in Supabase to wake it."]
+    if status != 200 or not isinstance(settings, dict):
+        return [f"The server does not accept the address or the key (answer {status})."]
+    wrong = []
+    ways = [name for name, on in settings.get("external", {}).items() if on is True]
+    print("Signing in with:", ", ".join(ways) or "nothing")
+    print("New people confirm their address first:", "no" if settings.get("mailer_autoconfirm") else "yes")
+    if settings.get("disable_signup"):
+        wrong.append("Nobody can make an account. Turn on 'Allow new users to sign up' in Supabase.")
+    if "email" not in ways:
+        wrong.append("Signing in with an e-mail address is off.")
+    for name, question in PARTS.items():
+        status, answer = ask(address, key, *question)
+        if isinstance(answer, dict) and answer.get("code") == CLOSED:
+            print(f"{name}: done, and closed to strangers")
+        elif status == 404:
+            wrong.append(f"{name} has not been run.")
+        elif status < 300:
+            wrong.append(f"{name} was run, but a stranger gets an answer. Do not let anybody in before this is closed.")
+        else:
+            wrong.append(f"{name}: answer {status} was not expected.")
+    return wrong
+
+
+if __name__ == "__main__":
+    address, key = base(os.environ.get("CADANS_CLOUD_URL", "")), os.environ.get("CADANS_CLOUD_KEY", "").strip()
+    if not address or not key:
+        sys.exit("Set CADANS_CLOUD_URL and CADANS_CLOUD_KEY first.")
+    problems = check(address, key)
+    for problem in problems:
+        print("WRONG:", problem)
+    print("Not ready yet." if problems else "The server is ready.")
+    sys.exit(1 if problems else 0)
