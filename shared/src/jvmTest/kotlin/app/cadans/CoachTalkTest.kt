@@ -77,6 +77,24 @@ class CoachTalkTest {
     }
 
     @Test
+    fun everyQuestionHasAnAnswerAtEveryHour() {
+        val core = coached()
+        core.starterPlan()?.let { core.training.acceptPlan(it, false) }
+        val foods = listOf("oats", "milk", "banana", "bread", "chicken breast", "rice").mapNotNull { name -> core.nutrition.search(name).firstOrNull { it.per100g.amounts.size > 6 } }
+        for (back in 0..21) for ((index, food) in foods.withIndex()) {
+            if (back > 0 || index < 5) core.nutrition.log(food, 100.0 + back % 4 * 15, if (index < 3) Meal.Breakfast else if (index < 5) Meal.Lunch else Meal.Dinner, Days.shift(today, -back))
+        }
+        core.nutrition.saveRecipe(null, "Chicken with rice", foods.takeLast(2).map { app.cadans.model.Ingredient(it, 400.0) }, 2.0, null)
+        val midnight = now.at(today, 0)
+        for (hour in 0..23) {
+            now.time = midnight + hour * 3_600_000L + 10 * 60_000
+            for (topic in Topic.entries) assertTrue(core.talk.ask(topic).lines.isNotEmpty(), "$hour $topic")
+            core.talk.day()
+            assertTrue(core.talk.analysis().isNotEmpty())
+        }
+    }
+
+    @Test
     fun withoutPermissionTheCoachSaysSoAndReadsNothing() {
         val core = coached(*CoachPermission.entries.toTypedArray())
         core.nutrition.log(core.nutrition.search("banana").first(), 100.0, Meal.Lunch, today)

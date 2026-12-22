@@ -4,6 +4,12 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      only:
+        description: One test through the screen of the iPhone, to find out why it fails. Leaves out everything else.
+      times:
+        description: How often to repeat that test
+        default: "5"
 
 permissions:
   contents: read
@@ -11,13 +17,13 @@ permissions:
 # While somebody works on one app only, [iphone] or [android] in the message of a commit leaves out the tests of the
 # other. Those runs do not cancel each other, because a Mac can keep a build waiting for a long time.
 concurrency:
-  group: ci-${{ github.ref }}-${{ contains(github.event.head_commit.message, '[iphone]') && 'iphone' || contains(github.event.head_commit.message, '[android]') && 'android' || 'all' }}
+  group: ci-${{ github.ref }}-${{ github.event.inputs.only && 'one' || contains(github.event.head_commit.message, '[iphone]') && 'iphone' || contains(github.event.head_commit.message, '[android]') && 'android' || 'all' }}
   cancel-in-progress: true
 
 jobs:
   core:
     name: Core and backend
-    if: ${{ !contains(github.event.head_commit.message, '[iphone]') }}
+    if: ${{ !github.event.inputs.only && !contains(github.event.head_commit.message, '[iphone]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -64,7 +70,7 @@ jobs:
 
   android:
     name: Android
-    if: ${{ !contains(github.event.head_commit.message, '[iphone]') }}
+    if: ${{ !github.event.inputs.only && !contains(github.event.head_commit.message, '[iphone]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -189,7 +195,7 @@ jobs:
       fail-fast: false
       matrix:
         # GitHub often has too few Macs. While somebody waits for the iPhone app, two kinds are asked at once.
-        mac: ${{ fromJSON(contains(github.event.head_commit.message, '[iphone]') && '["macos-26", "macos-15"]' || '["macos-26"]') }}
+        mac: ${{ fromJSON((github.event.inputs.only || contains(github.event.head_commit.message, '[iphone]')) && '["macos-26", "macos-15"]' || '["macos-26"]') }}
     steps:
       - uses: actions/checkout@v6
       - uses: ./.github/actions/setup
@@ -233,7 +239,16 @@ jobs:
       # Also when a unit test failed, because waiting for a Mac takes longer than these tests.
       - name: Tests through the screen
         if: ${{ !cancelled() && steps.phone.outcome == 'success' }}
-        run: tools/xcode.sh test-without-building -destination "$PHONE" -only-testing:CadansUITests -resultBundlePath out/screen.xcresult
+        run: |
+          repeat=()
+          [ -z "$ONLY" ] || repeat=(-test-iterations "$TIMES" -run-tests-until-failure)
+          tools/xcode.sh test-without-building -destination "$PHONE" "-only-testing:CadansUITests${ONLY:+/$ONLY}" ${repeat[@]+"${repeat[@]}"} -resultBundlePath out/screen.xcresult
+        env:
+          ONLY: ${{ github.event.inputs.only }}
+          TIMES: ${{ github.event.inputs.times }}
+      - name: Why the app stopped, if it did
+        if: ${{ failure() }}
+        run: python3 tools/crashes.py ~/Library/Logs/DiagnosticReports
       - name: Collect the pictures
         if: always()
         run: |
@@ -258,7 +273,7 @@ jobs:
   ios-package:
     name: iOS package on ${{ matrix.mac }}
     # Next to the tests and not after them, so that the app is ready when they pass.
-    if: ${{ !contains(github.event.head_commit.message, '[android]') }}
+    if: ${{ !github.event.inputs.only && !contains(github.event.head_commit.message, '[android]') }}
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 60
     strategy:
@@ -297,7 +312,7 @@ jobs:
 
   ios-core:
     name: Shared core on iOS
-    if: ${{ !contains(github.event.head_commit.message, '[iphone]') && !contains(github.event.head_commit.message, '[android]') }}
+    if: ${{ !github.event.inputs.only && !contains(github.event.head_commit.message, '[iphone]') && !contains(github.event.head_commit.message, '[android]') }}
     runs-on: macos-15
     timeout-minutes: 45
     steps:
