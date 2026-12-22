@@ -40,10 +40,16 @@ struct SeriesChart: View {
                     Text(format(value)).font(.figureMedium)
                     Quiet(shown.label)
                 }
+                if let reference {
+                    HStack(spacing: 8) {
+                        Path { $0.addLines([CGPoint(x: 0, y: 1), CGPoint(x: 22, y: 1)]) }.stroke(Palette.quiet, style: StrokeStyle(lineWidth: 1.5, dash: [6, 4])).frame(width: 22, height: 2)
+                        Quiet(reference.label)
+                    }
+                }
                 plot(shown)
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(title)
+            .accessibilityLabel([title, reference.map { "\($0.label): \(format($0.value))" }].compactMap { $0 }.joined(separator: ". "))
             .accessibilityValue("\(shown.label): \(format(value))")
             .accessibilityAdjustableAction { direction in step(direction == .increment ? 1 : -1, from: shown) }
         }
@@ -82,9 +88,6 @@ struct SeriesChart: View {
                 RuleMark(y: .value("", reference.value))
                     .foregroundStyle(Palette.quiet)
                     .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [6, 4]))
-                    .annotation(position: .top, alignment: .leading, spacing: 4) {
-                        Text(reference.label).font(.caption2).foregroundStyle(Palette.quiet).padding(.horizontal, 3).background(Palette.paper.opacity(0.85))
-                    }
             }
         }
         .chartXScale(domain: (first - edge)...(last + edge))

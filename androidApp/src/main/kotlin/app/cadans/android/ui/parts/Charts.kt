@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -104,7 +105,7 @@ fun Chart(
     }
     Column(
         modifier.fillMaxWidth().clearAndSetSemantics {
-            contentDescription = "$title. ${caption ?: ""}"
+            contentDescription = listOfNotNull(title, caption, reference?.let { "${it.label}: ${format(it.value)}" }).joinToString(". ")
             stateDescription = "${shown.label}: ${shown.value?.let(format) ?: t[T.UnknownValue]}"
             customActions = listOf(CustomAccessibilityAction(t[T.Previous]) { step(-1) }, CustomAccessibilityAction(t[T.Continue]) { step(1) })
         },
@@ -112,6 +113,12 @@ fun Chart(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
             Text(shown.value?.let(format) ?: "–", style = Figure.medium)
             Text(shown.label, Modifier.padding(start = 10.dp, bottom = 4.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        reference?.let {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Canvas(Modifier.size(22.dp, 2.dp)) { dashes(ink.text, size.height / 2, size.width) }
+                Text(it.label, Modifier.padding(start = 8.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
         var width by remember { mutableStateOf(1f) }
         fun pick(x: Float) {
@@ -148,6 +155,9 @@ fun Chart(
 
 private val AXIS = 44.dp
 private val FOOT = 20.dp
+
+private fun DrawScope.dashes(color: Color, y: Float, width: Float) =
+    drawLine(color, Offset(0f, y), Offset(width, y), 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())))
 
 private fun DrawScope.plot(
     points: List<Point>, known: List<Int>, picked: Int, color: Color, ink: Ink, measurer: TextMeasurer,
@@ -190,13 +200,7 @@ private fun DrawScope.plot(
         drawCircle(ink.surface, 7.dp.toPx(), spot)
         drawCircle(color, 5.dp.toPx(), spot)
     }
-    reference?.let {
-        drawLine(ink.text, Offset(0f, y(it.value)), Offset(width, y(it.value)), 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())))
-        val text = measurer.measure(it.label, ink.labels)
-        val above = y(it.value) - text.size.height - 3.dp.toPx()
-        drawRect(ink.surface.copy(alpha = 0.85f), Offset(0f, above), Size(text.size.width + 6.dp.toPx(), text.size.height.toFloat()))
-        drawText(text, topLeft = Offset(0f, above))
-    }
+    reference?.let { dashes(ink.text, y(it.value), width) }
     // Names only where they fit: the ends and, with room, a few between.
     val room = (width / 72.dp.toPx()).roundToInt().coerceIn(2, points.size.coerceAtLeast(2))
     val every = ceil((points.size - 1).toDouble() / (room - 1)).toInt().coerceAtLeast(1)
