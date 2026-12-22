@@ -46,7 +46,7 @@ struct CountSheet: View {
                 Text(t[status]).font(.headline)
                 Quiet("\(t[joint == .shoulder ? .countPlaceShoulder : .countPlaceSide]) \(t[.countPrivacy])")
                 Button { onUse(reps) } label: { Text(t.with(key: .countUse, first: reps.boxed)).frame(maxWidth: .infinity) }
-                    .buttonStyle(.borderedProminent).foregroundStyle(Palette.onAccent).controlSize(.large).disabled(reps == 0)
+                    .filled().controlSize(.large).disabled(reps == 0)
             }
             .padding(16)
             .navigationTitle(name)

@@ -64,7 +64,7 @@ private struct RecoveryHead: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text("\(estimate.score)").font(.figureLarge)
-                Quiet("/ 100, \(t.name(value: estimate.confidence).lowercased())")
+                Quiet(t.outOfHundred(value: estimate.confidence))
             }
             Meter(value: Double(estimate.score), goal: 100, color: Palette.recover, label: "")
             Text(t.name(value: estimate.band)).font(.headline)
@@ -391,7 +391,7 @@ struct CheckInScreen: View {
                     UINotificationFeedbackGenerator().notificationOccurred(.success)
                     dismiss()
                 } label: { Text(t[.save]).frame(maxWidth: .infinity) }
-                    .buttonStyle(.borderedProminent).controlSize(.large).foregroundStyle(Palette.onAccent)
+                    .filled().controlSize(.large)
                     .disabled(answers.allSatisfy { $0 == nil })
             }
             .padding(.horizontal, 16).padding(.vertical, 12)

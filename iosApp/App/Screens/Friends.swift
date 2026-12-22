@@ -135,7 +135,7 @@ private struct Answer: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Button(yes) { onAnswer(true) }.buttonStyle(.borderedProminent).foregroundStyle(Palette.onAccent)
+            Button(yes) { onAnswer(true) }.filled()
             Button(no) { onAnswer(false) }.buttonStyle(.bordered)
         }
         .disabled(!enabled)

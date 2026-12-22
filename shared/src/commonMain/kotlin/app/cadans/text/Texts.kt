@@ -226,7 +226,7 @@ class Texts(language: String, private val now: Now) {
         if (measure == Measure.Workouts && value == 1) this[T.OneWorkout] else with(T.valueOf("MeasureValue_${measure.name}"), value)
 
     fun title(challenge: Challenge): String {
-        val what = challenge.target?.let { amount(challenge.measure, it) } ?: of(challenge.measure).lowercaseFirst(language)
+        val what = challenge.target?.let { amount(challenge.measure, it) } ?: within(of(challenge.measure))
         return with(T.valueOf("ChallengeTitle_${challenge.mode.name}"), what)
     }
 
@@ -241,8 +241,11 @@ class Texts(language: String, private val now: Now) {
         return listOfNotNull("$what, ${duration(moment.minutes)}", relative(moment.day), this[T.EnteredByHand].takeIf { moment.byHand }).joinToString(" · ")
     }
 
-    /** German nouns keep their capital. */
-    private fun String.lowercaseFirst(language: String) = if (language == "de") this else replaceFirstChar { it.lowercase() }
+    /** A name in the middle of a line. German nouns keep their capital. */
+    fun within(noun: String): String = if (language == "de") noun else noun.replaceFirstChar { it.lowercase() }
+
+    /** What follows a score, such as "/ 100, good estimate". */
+    fun outOfHundred(value: Confidence): String = "/ 100, ${of(value).replaceFirstChar { it.lowercase() }}"
 
     // Names of choices
 

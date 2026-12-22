@@ -100,7 +100,7 @@ final class ScreenTests: AppTestCase {
         back()
         tap(app.buttons["Tomorrow"])
         try keep("food-tomorrow")
-        tap(app.buttons["Today"].firstMatch)
+        tap(app.cells.buttons["Today"].firstMatch)
         try visit("All nutrients", "nutrients")
         back()
 

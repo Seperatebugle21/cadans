@@ -105,7 +105,7 @@ private fun RecoveryHead(estimate: RecoveryEstimate) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.Bottom) {
             Text("${estimate.score}", style = Figure.large)
-            Quiet("/ 100, ${t.of(estimate.confidence).lowercase(java.util.Locale.ROOT)}", Modifier.padding(start = 8.dp, bottom = 8.dp))
+            Quiet(t.outOfHundred(estimate.confidence), Modifier.padding(start = 8.dp, bottom = 8.dp))
         }
         Meter(estimate.score.toDouble(), 100.0, LocalDomains.current.recover, "${estimate.score} / 100")
         Text(t.of(estimate.band), style = MaterialTheme.typography.titleMedium)

@@ -207,7 +207,7 @@ private fun Card(card: HomeCard, data: TodayData, go: Navigator, hero: Boolean) 
             val estimate = data.recovery
             if (estimate == null) Quiet(t[T.RecoveryNone]) else {
                 Text(t.of(estimate.band), style = MaterialTheme.typography.headlineSmall)
-                Quiet("${estimate.score} / 100, ${t.of(estimate.confidence).lowercase(java.util.Locale.ROOT)}")
+                Quiet("${estimate.score} ${t.outOfHundred(estimate.confidence)}")
             }
         }
         HomeCard.Sleep -> Section(t.of(card), R.drawable.ic_bedtime, ink ?: domains.recover, { go.open(Route.Sleep) }) {
@@ -222,7 +222,7 @@ private fun Card(card: HomeCard, data: TodayData, go: Navigator, hero: Boolean) 
             }
         }
         HomeCard.Activity -> Section(t.of(card), R.drawable.ic_directions_walk, ink ?: domains.move, { go.open(Route.Activities) }) {
-            if (data.steps != null) Big(t.number(data.steps), t.of(Metric.Steps).lowercase(java.util.Locale.ROOT))
+            if (data.steps != null) Big(t.number(data.steps), t.within(t.of(Metric.Steps)))
             data.activity?.let { Line(t.of(it.type), t.duration(it.minutes), t.relative(it.day)) }
             if (data.steps == null && data.activity == null) Quiet(t[T.ActivitiesEmpty])
         }

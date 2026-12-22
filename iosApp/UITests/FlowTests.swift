@@ -7,6 +7,13 @@ class AppTestCase: XCTestCase {
 
     override func setUp() async throws { continueAfterFailure = false }
 
+    /// What was on the screen when a test failed.
+    override func tearDown() async throws {
+        guard let run = testRun, run.failureCount + run.unexpectedExceptionCount > 0, app != nil else { return }
+        shoot("failed-\(name.filter(\.isLetter))")
+        for line in app.debugDescription.split(separator: "\n").prefix(160) { print("TREE \(line.prefix(180))") }
+    }
+
     func launch(_ start: String, _ extra: String...) {
         app = XCUIApplication()
         app.launchArguments = [start, "-language", "en"] + extra
@@ -77,11 +84,13 @@ final class FlowTests: AppTestCase {
         shoot("onboarding-goals")
         tap("Continue")
         tap("Strength training")
-        for _ in 0..<4 {
-            shoot("onboarding-step")
-            tap("Continue")
-        }
-        for _ in 0..<4 where !button("Use this plan").exists {
+        shoot("onboarding-activities")
+        tap("Continue")
+        XCTAssertFalse(button("Continue").isEnabled)
+        shoot("onboarding-experience")
+        tap("One to three years")
+        tap("Continue")
+        for _ in 0..<6 where !button("Use this plan").exists {
             shoot("onboarding-step")
             tap("Continue")
         }

@@ -28,7 +28,7 @@ struct ScannerSheet: View {
                 }
                 HStack(spacing: 12) {
                     TextField(t[.typeBarcode], text: $typed).keyboardType(.numberPad).textFieldStyle(.roundedBorder).accessibilityIdentifier("barcode")
-                    Button(t[.search]) { found(typed.trimmed) }.buttonStyle(.borderedProminent).foregroundStyle(Palette.onAccent).disabled(typed.trimmed.count < 8)
+                    Button(t[.search]) { found(typed.trimmed) }.filled().disabled(typed.trimmed.count < 8)
                 }
             }
             .padding(16)

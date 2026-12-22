@@ -57,7 +57,7 @@ struct TrainingScreen: View {
                 Button(t[.resumeWorkout]) { app.workoutOpen = true }.buttonStyle(.borderedProminent).tint(Palette.live).foregroundStyle(Palette.onLive)
             } else {
                 if let next = data.next {
-                    Button("\(t[.startWorkout]): \(next.name)") { begin(next) }.buttonStyle(.borderedProminent).foregroundStyle(Palette.onAccent)
+                    Button("\(t[.startWorkout]): \(next.name)") { begin(next) }.filled()
                 }
                 Button(t[.emptyWorkout]) { begin(nil) }.buttonStyle(.bordered)
             }
@@ -163,7 +163,7 @@ struct PlanScreen: View {
             if let plan {
                 PlanPreview(plan: plan)
                 Flow {
-                    Button(t[existing ? .replaceRoutines : .usePlan]) { accept(plan, replace: existing) }.buttonStyle(.borderedProminent).foregroundStyle(Palette.onAccent)
+                    Button(t[existing ? .replaceRoutines : .usePlan]) { accept(plan, replace: existing) }.filled()
                     if existing { Button(t[.keepRoutines]) { accept(plan, replace: false) }.buttonStyle(.bordered) }
                 }
                 .controlSize(.large)

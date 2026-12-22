@@ -112,7 +112,7 @@ private struct InsightBlock: View {
                     Text(t[.proposalTitle]).font(.subheadline)
                     Text(t.change(change: change)).font(.headline)
                     Flow {
-                        Button(t[.approve], action: onApprove).buttonStyle(.borderedProminent).foregroundStyle(Palette.onAccent)
+                        Button(t[.approve], action: onApprove).filled()
                         Button(t[.decline], action: onDecline).buttonStyle(.bordered)
                     }
                 }

@@ -57,6 +57,7 @@ private struct TodayData {
 struct TodayScreen: View {
     @Environment(AppModel.self) private var app
     @Environment(Router.self) private var router
+    @Environment(\.dynamicTypeSize) private var size
     @State private var data: TodayData?
 
     var body: some View {
@@ -79,7 +80,7 @@ struct TodayScreen: View {
             }
         }
         .background(Palette.paper.ignoresSafeArea())
-        .navigationTitle(t.with(key: .dateWithWeekday, first: t.weekday(day: today).capitalizedFirst, second: t.date(day: today)))
+        .navigationTitle(t.with(key: .dateWithWeekday, first: (size.isAccessibilitySize ? t.weekdayShort(day: today) : t.weekday(day: today)).capitalizedFirst, second: t.date(day: today)))
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Button(t[.customizeHome], systemImage: "slider.horizontal.3") { router.open(.arrange) }
@@ -193,7 +194,7 @@ private struct Card: View {
         case .recovery:
             if let estimate = data.recovery {
                 Text(t.name(value: estimate.band)).font(.title2.weight(.semibold))
-                quiet("\(estimate.score) / 100, \(t.name(value: estimate.confidence).lowercased())")
+                quiet("\(estimate.score) \(t.outOfHundred(value: estimate.confidence))")
             } else { quiet(t[.recoveryNone]) }
         case .sleep:
             if let night = data.night {
@@ -205,7 +206,7 @@ private struct Card: View {
                 Button(t.name(value: HomeCard.checkin)) { router.open(.checkIn(data.day)) }.buttonStyle(.bordered).padding(.top, 4)
             }
         case .activity:
-            if let steps = data.steps { big(t.number(value: steps, decimals: 0), t.name(value: Metric.steps).lowercased()) }
+            if let steps = data.steps { big(t.number(value: steps, decimals: 0), t.within(noun: t.name(value: Metric.steps))) }
             if let activity = data.activity {
                 Line(label: t.name(value: activity.type), value: t.duration(minutes: activity.minutes), note: t.relative(day: activity.day))
             }
@@ -264,9 +265,9 @@ private struct Card: View {
                     _ = app.core.training.start(routine: next, name: next.name)
                     app.workoutOpen = true
                 }
-                .buttonStyle(.borderedProminent).foregroundStyle(Palette.onAccent)
+                .filled()
             } else {
-                Button(t[.makePlan]) { router.open(.plan) }.buttonStyle(.borderedProminent).foregroundStyle(Palette.onAccent)
+                Button(t[.makePlan]) { router.open(.plan) }.filled()
             }
             WeekRhythm(days: data.rhythm, today: data.day, onHero: hero)
             if data.planned > 0 { quiet(t.with(key: .workoutsThisWeek, first: data.done, second: data.planned)) }

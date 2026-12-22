@@ -39,6 +39,7 @@ struct Page<Lead: View, Main: View, Side: View>: View {
             Group { content() }
                 .listRowBackground(Color.clear)
                 .listRowSeparatorTint(Palette.rule)
+                .alignmentGuide(.listRowSeparatorTrailing) { $0.width }
                 .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
                 .listSectionSeparator(.hidden)
         }
@@ -239,6 +240,17 @@ struct Big: View {
 // MARK: Input
 
 /// A number with its name, its unit and, when it cannot be right, a word about that.
+/// The most important button of a screen. While it is off, its text stays readable.
+private struct Filled: ViewModifier {
+    @Environment(\.isEnabled) private var on
+
+    func body(content: Content) -> some View { content.buttonStyle(.borderedProminent).foregroundStyle(on ? Palette.onAccent : Palette.quiet) }
+}
+
+extension View {
+    func filled() -> some View { modifier(Filled()) }
+}
+
 struct NumberField: View {
     let label: String
     @Binding var text: String
@@ -249,9 +261,10 @@ struct NumberField: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
-                Text(label)
+                Text(label).accessibilityHidden(true)
                 Spacer(minLength: 8)
                 TextField(label, text: $text, prompt: Text(verbatim: "–"))
+                    .accessibilityLabel(label)
                     .keyboardType(whole ? .numberPad : .decimalPad)
                     .multilineTextAlignment(.trailing)
                     .monospacedDigit()

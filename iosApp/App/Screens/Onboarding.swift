@@ -58,7 +58,7 @@ struct OnboardingFlow: View {
             .safeAreaInset(edge: .bottom) {
                 if step != .tooyoung {
                     Button { next() } label: { Text(app.t[.continue_]).frame(maxWidth: .infinity) }
-                        .buttonStyle(.borderedProminent).controlSize(.large).foregroundStyle(Palette.onAccent)
+                        .filled().controlSize(.large)
                         .disabled(!rules.canContinue(step: step, a: answers))
                         .padding(.horizontal, 20).padding(.vertical, 12)
                         .frame(maxWidth: pageWidth)
@@ -149,7 +149,7 @@ private struct Intro: View {
                 Text(title).font(.title.weight(.semibold)).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
                 if let text { Text(text).foregroundStyle(Palette.quiet).fixedSize(horizontal: false, vertical: true) }
             }
-            .listRowInsets(EdgeInsets())
+            .padding(.vertical, 8)
             .listRowBackground(Color.clear)
         }
     }
@@ -168,7 +168,7 @@ private struct Welcome: View {
                 Text(t[.welcomeTitle]).font(.largeTitle.weight(.semibold)).accessibilityAddTraits(.isHeader)
                 Text(t[.welcomeBody]).foregroundStyle(Palette.quiet)
                 Button(action: onStart) { Text(t[.getStarted]).frame(maxWidth: .infinity) }
-                    .buttonStyle(.borderedProminent).foregroundStyle(Palette.onAccent).padding(.top, 16)
+                    .filled().padding(.top, 16)
                 if app.core.account != nil {
                     Button(action: onExisting) { Text(t[.haveAccount]).frame(maxWidth: .infinity) }.buttonStyle(.bordered)
                 }
@@ -264,7 +264,7 @@ private struct Ready: View {
                     if let plan { app.core.training.acceptPlan(plan: plan, replace: false) }
                     app.introducing = false
                 } label: { Text(t[plan == nil ? .getStarted : .usePlan]).frame(maxWidth: .infinity) }
-                    .buttonStyle(.borderedProminent).foregroundStyle(Palette.onAccent)
+                    .filled()
                 if plan != nil { Button(t[.withoutPlan]) { app.introducing = false }.buttonStyle(.borderless) }
             }
             .controlSize(.large)

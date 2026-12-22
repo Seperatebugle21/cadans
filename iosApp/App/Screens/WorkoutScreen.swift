@@ -134,7 +134,7 @@ private struct RestBar: View {
                 .fontWeight(.semibold)
                 .foregroundStyle(Palette.onLive)
                 .padding(.horizontal, 20).padding(.vertical, 8)
-                .background(Palette.live.ignoresSafeArea())
+                .background(Palette.live.ignoresSafeArea(.container))
                 .transition(still ? .opacity : .move(edge: .bottom))
             }
         }
@@ -427,7 +427,7 @@ private struct FinishSheet: View {
                     dismiss()
                     onFinish(effort, note)
                 } label: { Text(t[.finishWorkout]).frame(maxWidth: .infinity) }
-                    .buttonStyle(.borderedProminent).controlSize(.large).foregroundStyle(Palette.onAccent)
+                    .filled().controlSize(.large)
             }
             .padding(20)
         }

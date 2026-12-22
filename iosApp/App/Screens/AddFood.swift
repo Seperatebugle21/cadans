@@ -203,7 +203,7 @@ struct PortionSheet: View {
                     dismiss()
                     onDone(grams)
                 } label: { Text(action).frame(maxWidth: .infinity) }
-                    .buttonStyle(.borderedProminent).controlSize(.large).foregroundStyle(Palette.onAccent).disabled(grams == nil)
+                    .filled().controlSize(.large).disabled(grams == nil)
                 if let onDelete {
                     Button(t[.delete_], role: .destructive) {
                         dismiss()
