@@ -1,6 +1,9 @@
 package app.cadans.android.ui.today
 
 import android.provider.Settings
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -10,7 +13,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,6 +28,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
@@ -34,6 +40,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,6 +50,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.getOrNull
@@ -190,19 +200,43 @@ fun TodayScreen(go: Navigator) {
     val list = rememberLazyListState()
     BoxWithConstraints(Modifier.fillMaxSize().background(LocalGround.current.field)) {
         if (data == null) return@BoxWithConstraints
-        StatusBarOn(groundOf(data.cards.firstOrNull()?.place ?: Place.Training))
+        val narrow = maxWidth < 720.dp
+        val top by remember(narrow, data.cards) { derivedStateOf { if (narrow) data.cards.getOrNull(list.underTheClock()) else data.cards.firstOrNull() } }
+        StatusBarOn(groundOf(top?.place ?: Place.Training))
         CompositionLocalProvider(LocalArrival provides arrival) {
-            if (maxWidth < 720.dp) {
+            if (narrow) {
                 LazyColumn(Modifier.fillMaxSize(), list) { deck(data, data.cards, list, go, first = true) }
+                ClockStrip(data.cards, list)
             } else {
                 // On a wide window the first card stands still at the side of the others.
                 Row {
                     LazyColumn(Modifier.weight(1f).fillMaxHeight()) { deck(data, data.cards.take(1), null, go, first = true) }
-                    LazyColumn(Modifier.weight(1f).fillMaxHeight(), list) { deck(data, data.cards.drop(1), list, go, first = false) }
+                    Box(Modifier.weight(1f).fillMaxHeight()) {
+                        LazyColumn(Modifier.fillMaxSize(), list) { deck(data, data.cards.drop(1), list, go, first = false) }
+                        ClockStrip(data.cards.drop(1), list)
+                    }
                 }
             }
         }
     }
+}
+
+/** The card that reaches the clock of the phone, about 30 pixels of a normal screen from the top. */
+private fun LazyListState.underTheClock(): Int = layoutInfo.visibleItemsInfo.lastOrNull { it.offset <= layoutInfo.viewportSize.width / 13 }?.index ?: 0
+
+/** Keeps the clock readable while text slides underneath it. It has the colour of the card that is there. */
+@Composable
+private fun ClockStrip(cards: List<HomeCard>, list: LazyListState) {
+    val index by remember(list) { derivedStateOf { list.underTheClock() } }
+    val moved by remember(list) { derivedStateOf { list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 40 } }
+    val place = cards.getOrNull(index)?.place ?: return
+    val ground = groundOf(place)
+    val color by animateColorAsState(if (cards.getOrNull(index - 1)?.place == place) ground.panel else ground.field, tween(180), label = "strip")
+    val shown by animateFloatAsState(if (moved) 1f else 0f, tween(180), label = "strip shown")
+    Spacer(
+        Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars.add(WindowInsets(top = 6.dp)))
+            .drawBehind { drawRect(Brush.verticalGradient(0.75f to color, 1f to color.copy(alpha = 0f)), alpha = shown) },
+    )
 }
 
 private fun LazyListScope.deck(data: TodayData, cards: List<HomeCard>, list: LazyListState?, go: Navigator, first: Boolean) {
@@ -229,17 +263,19 @@ private fun LazyItemScope.DeckCard(card: HomeCard, index: Int, cards: List<HomeC
         }.arrive(index, 420.dp, fades = false).grows(key).drawBehind {
             val corner = if (index == 0) 0f else 38.dp.toPx()
             // It goes on underneath the next one.
-            val below = if (card == HomeCard.Water && data.water > 0) ground.sheet else field
+            val below = if (card == HomeCard.Water && data.water > 0) ground.water else field
             drawRect(below, Offset(0f, size.height - 1f), Size(size.width, (if (last) 2000.dp else 60.dp).toPx()))
             drawRoundRect(field, size = size, cornerRadius = CornerRadius(corner))
             drawRect(field, Offset(0f, size.height / 2), Size(size.width, size.height / 2))
-        }.then(if (card == HomeCard.Water) Modifier.clip(RoundedCornerShape(topStart = 38.dp, topEnd = 38.dp)).rising(data.water.toDouble() / data.target.waterMl.coerceAtLeast(1), ground.sheet) else Modifier)
+        }.then(if (card == HomeCard.Water) Modifier.clip(RoundedCornerShape(topStart = 38.dp, topEnd = 38.dp)).rising(data.water.toDouble() / data.target.waterMl.coerceAtLeast(1), ground.water) else Modifier)
             .then(if (header) Modifier.windowInsetsPadding(WindowInsets.statusBars) else Modifier)
             .then(open).then(fill).fillMaxWidth(),
     ) {
         Column(Modifier.widthIn(max = PageWidth).padding(start = 24.dp, end = 24.dp, top = if (header) 6.dp else 26.dp, bottom = if (last) LocalBarRoom.current + 56.dp else 30.dp)) {
             if (header) Header(data.day, go)
-            Contents(card, data, go, lead = index == 0 && header)
+            CompositionLocalProvider(LocalGround provides if (field == ground.panel || card == HomeCard.Water) ground.onCard else ground) {
+                Contents(card, data, go, lead = index == 0 && header)
+            }
         }
     }
 }

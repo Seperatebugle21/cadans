@@ -212,7 +212,7 @@ private fun wave(width: Float, height: Float, level: Float, high: Float, drift: 
 @Composable
 fun Modifier.rising(share: Double, color: Color): Modifier {
     val level = animated(share)
-    val drift = rememberDrift()
+    val drift = rememberDrift(keys = arrayOf(share))
     return drawBehind {
         if (level <= 0.001f) return@drawBehind
         // Full means full: the crest leaves the top when everything is done.

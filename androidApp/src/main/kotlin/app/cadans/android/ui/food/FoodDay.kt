@@ -22,6 +22,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -138,10 +139,12 @@ fun FoodDayScreen(go: Navigator, start: LocalDate?) {
         trail = {
             if (data != null && day <= today) Painted(Place.Sky) {
                 val ground = LocalGround.current
-                Box(Modifier.padding(top = 20.dp).fillMaxWidth().clip(MaterialTheme.shapes.extraLarge).background(ground.field).rising(data.water.toDouble() / data.target.waterMl.coerceAtLeast(1), ground.sheet).padding(24.dp)) {
-                    Column {
-                        Text(t[T.Card_Water], Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
-                        WaterBlock(day, data.water, data.target.waterMl)
+                Box(Modifier.padding(top = 20.dp).fillMaxWidth().clip(MaterialTheme.shapes.extraLarge).background(ground.field).rising(data.water.toDouble() / data.target.waterMl.coerceAtLeast(1), ground.water).padding(24.dp)) {
+                    CompositionLocalProvider(LocalGround provides ground.onCard) {
+                        Column {
+                            Text(t[T.Card_Water], Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+                            WaterBlock(day, data.water, data.target.waterMl)
+                        }
                     }
                 }
             }

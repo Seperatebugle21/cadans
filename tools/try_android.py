@@ -121,9 +121,9 @@ class Phone:
         self.tap(label, part=True)
         self.type(text)
 
-    def swipe(self):
-        middle = self.width // 2
-        shell(f"input swipe {middle} {int(self.height * 0.7)} {middle} {int(self.height * 0.4)} 300")
+    def swipe(self, back=False):
+        middle, low, high = self.width // 2, int(self.height * 0.7), int(self.height * 0.4)
+        shell(f"input swipe {middle} {high if back else low} {middle} {low if back else high} 300")
         time.sleep(0.4)
 
     def gone(self, wanted, part=False):
@@ -225,6 +225,13 @@ def introduce(phone, t):
     phone.tap(t["UsePlan"])
     phone.see(t["StartWorkout"])
     phone.shoot("today")
+    # The clock has to stay readable while the cards slide underneath it.
+    phone.swipe()
+    time.sleep(1)
+    phone.shoot("today-scrolled")
+    for _ in range(3):
+        phone.swipe(back=True)
+    phone.see(t["StartWorkout"])
 
 
 def count(phone, t):

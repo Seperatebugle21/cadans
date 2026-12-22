@@ -4,13 +4,10 @@ import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -67,6 +64,7 @@ import app.cadans.text.T
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.max
@@ -156,12 +154,19 @@ fun rememberGrowth(vararg keys: Any?, order: Int = 0): () -> Float {
     return { grown.value }
 }
 
-/** Endless and slow, for water. It stands still when somebody wants less motion. */
+/**
+ * Slow, for water. It moves for a while when it appears or when [keys] change, and then lies still: for ever would only
+ * cost battery. Whole rounds of [ms], so that it always ends in the same place.
+ */
 @Composable
-fun rememberDrift(ms: Int = 5200): () -> Float {
+fun rememberDrift(ms: Int = 5200, vararg keys: Any?): () -> Float {
     if (LocalReducedMotion.current) return { 0f }
-    val drift by rememberInfiniteTransition("drift").animateFloat(0f, 1f, infiniteRepeatable(tween(ms, easing = LinearEasing), RepeatMode.Restart), "drift")
-    return { drift }
+    val rounds = remember { Animatable(0f) }
+    LaunchedEffect(*keys) {
+        val more = (12_000f / ms).roundToInt().coerceAtLeast(1)
+        rounds.animateTo(ceil(rounds.value) + more, tween((more * ms * 1.35f).toInt(), easing = CubicBezierEasing(0.3f, 0.4f, 0.6f, 1f)))
+    }
+    return { rounds.value.mod(1f) }
 }
 
 private class Wheels {

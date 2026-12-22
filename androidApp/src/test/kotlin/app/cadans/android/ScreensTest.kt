@@ -23,11 +23,14 @@ class ScreensTest : AppTest() {
     @Test fun today() = draw("today", Route.Today)
 
     /** The whole deck of cards, a screen at a time. */
-    @Test fun todayDeck() {
-        Harness("en", "light", social = true).apply { fill() }.show(Route.Today)
+    @Test fun todayDeck() = deck("today", "light")
+    @Test fun todayDeckDark() = deck("today-dark", "dark")
+
+    private fun deck(name: String, theme: String) {
+        Harness("en", theme, social = true).apply { fill() }.show(Route.Today)
         repeat(4) { page ->
             ui.runOnUiThread { ui.onAllNodes(hasScrollToNodeAction()).onFirst().fetchSemanticsNode().config[SemanticsActions.ScrollBy].action!!.invoke(0f, 1500f) }
-            shoot("today-${page + 2}")
+            shoot("$name-${page + 2}")
         }
     }
 

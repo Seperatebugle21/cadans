@@ -68,6 +68,12 @@ data class Ground(
 
     /** The same place on a sheet. Quiet blocks let the colour behind them through, so they also fit on a colour that rises. */
     val onSheet: Ground get() = copy(panel = ink.copy(alpha = if (dark) 0.06f else 0.08f))
+
+    /** The same place on a card that is not plain, such as the one that fills with water. */
+    val onCard: Ground get() = copy(panel = ink.copy(alpha = if (dark) 0.12f else 0.1f))
+
+    /** What rises on the card about water. In the evening the soft colours are too close to the card itself. */
+    val water: Color get() = if (dark) Color(0xFF1D4F6B) else sheet
 }
 
 private val night = Color(0xFF1C0803)
