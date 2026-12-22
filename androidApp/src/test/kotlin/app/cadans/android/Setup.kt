@@ -64,10 +64,13 @@ fun Harness.fill() {
         now.time += (52 + back % 14) * 60_000L
         val week = (70 - back) / 7
         core.training.finish(
-            workout.copy(exercises = workout.exercises.mapIndexed { i, e ->
-                val base = listOf(60.0, 72.5, 40.0, 25.0, 17.5, 12.5, 30.0, 20.0)[i % 8]
-                e.copy(sets = e.sets.mapIndexed { n, s -> SetEntry(s.id, s.kind, weightKg = base + (week + 1) / 2 * 2.5, reps = 10 - n + week % 2, rir = 2, done = true) })
-            }), 7,
+            workout.copy(
+                exercises = workout.exercises.mapIndexed { i, e ->
+                    val base = listOf(60.0, 72.5, 40.0, 25.0, 17.5, 12.5, 30.0, 20.0)[i % 8]
+                    e.copy(sets = e.sets.mapIndexed { n, s -> SetEntry(s.id, s.kind, weightKg = base + (week + 1) / 2 * 2.5, reps = 10 - n + week % 2, rir = 2, done = true) })
+                },
+            ),
+            7,
         )
     }
     now.time = end

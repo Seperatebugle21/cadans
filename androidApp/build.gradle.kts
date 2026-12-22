@@ -63,6 +63,8 @@ android {
         warningsAsErrors = false
         // Texts live in i18n/strings.psv, which the build checks itself.
         disable += setOf("GradleDependency", "AndroidGradlePluginVersion", "NewerVersionAvailable")
+        // The icon is only found in a folder with the version in its name.
+        disable += "ObsoleteSdkInt"
     }
 
     testOptions {

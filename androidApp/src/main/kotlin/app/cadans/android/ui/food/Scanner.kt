@@ -48,6 +48,7 @@ import app.cadans.android.ui.parts.Empty
 import app.cadans.android.ui.parts.NumberField
 import app.cadans.android.ui.parts.Quiet
 import app.cadans.android.ui.parts.Screen
+import app.cadans.android.ui.parts.openFirst
 import app.cadans.text.T
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asExecutor
@@ -74,7 +75,7 @@ fun ScannerDialog(onDismiss: () -> Unit, onCode: (String) -> Unit) {
                     Quiet(t[T.ScanHint], Modifier.padding(vertical = 12.dp))
                 }
                 if (asked && !allowed) item {
-                    Empty(null, t[T.CameraDenied], t[T.OpenSettings]) { context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))) }
+                    Empty(null, t[T.CameraDenied], t[T.OpenSettings]) { context.openFirst(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))) }
                 }
                 item {
                     Column {
@@ -126,4 +127,3 @@ private fun Camera(onCode: (String) -> Unit) {
         Box(Modifier.fillMaxWidth(0.8f).aspectRatio(2.2f).border(3.dp, Color.White, MaterialTheme.shapes.medium))
     }
 }
-

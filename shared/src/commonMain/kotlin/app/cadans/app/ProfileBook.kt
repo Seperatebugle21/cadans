@@ -5,8 +5,8 @@ import app.cadans.home.HomeLayout
 import app.cadans.model.CoachPermission
 import app.cadans.model.ConsentLog
 import app.cadans.model.EnergyAim
-import app.cadans.model.Metric
 import app.cadans.model.Measurement
+import app.cadans.model.Metric
 import app.cadans.model.NutritionTarget
 import app.cadans.model.Profile
 import app.cadans.nutrition.TargetProposal

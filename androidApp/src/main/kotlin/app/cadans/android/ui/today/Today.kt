@@ -5,8 +5,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -154,7 +154,7 @@ fun TodayScreen(go: Navigator) {
         },
     ) { inner ->
         if (data == null) return@Scaffold
-        BoxWithConstraints(Modifier.fillMaxSize(), ) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
             val columns = if (maxWidth >= 720.dp) 2 else 1
             LazyVerticalStaggeredGrid(
                 StaggeredGridCells.Fixed(columns),

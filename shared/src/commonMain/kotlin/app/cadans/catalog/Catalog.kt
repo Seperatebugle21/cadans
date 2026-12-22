@@ -1,6 +1,5 @@
 package app.cadans.catalog
 
-import app.cash.sqldelight.db.SqlDriver
 import app.cadans.catalog.db.CatalogDatabase
 import app.cadans.model.Equipment
 import app.cadans.model.Exercise
@@ -10,6 +9,7 @@ import app.cadans.model.FoodSource
 import app.cadans.model.Muscle
 import app.cadans.model.Nutrient
 import app.cadans.model.Nutrients
+import app.cash.sqldelight.db.SqlDriver
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -91,11 +91,13 @@ class Catalog(generic: SqlDriver, openFoodFacts: SqlDriver, private val language
         }
 
         internal fun nutrients(text: String): Nutrients =
-            Nutrients(Json.parseToJsonElement(text).jsonObject.mapNotNull { (key, value) ->
-                val nutrient = Nutrient.ofKey(key)
-                val amount = value.jsonPrimitive.content.toDoubleOrNull()
-                if (nutrient == null || amount == null) null else nutrient to amount
-            }.toMap())
+            Nutrients(
+                Json.parseToJsonElement(text).jsonObject.mapNotNull { (key, value) ->
+                    val nutrient = Nutrient.ofKey(key)
+                    val amount = value.jsonPrimitive.content.toDoubleOrNull()
+                    if (nutrient == null || amount == null) null else nutrient to amount
+                }.toMap(),
+            )
 
         private fun translated(translations: String?, lang: String): String? =
             translations?.let { Json.parseToJsonElement(it).jsonObject[lang]?.jsonPrimitive?.content?.ifEmpty { null } }

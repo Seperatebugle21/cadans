@@ -150,9 +150,11 @@ class HealthReader(private val context: Context, private val now: Now = SystemNo
             ExerciseSessionRecord.EXERCISE_TYPE_CALISTHENICS, ExerciseSessionRecord.EXERCISE_TYPE_GYMNASTICS -> ActivityType.Calisthenics
             ExerciseSessionRecord.EXERCISE_TYPE_SOCCER, ExerciseSessionRecord.EXERCISE_TYPE_BASKETBALL, ExerciseSessionRecord.EXERCISE_TYPE_VOLLEYBALL,
             ExerciseSessionRecord.EXERCISE_TYPE_HANDBALL, ExerciseSessionRecord.EXERCISE_TYPE_RUGBY, ExerciseSessionRecord.EXERCISE_TYPE_ICE_HOCKEY,
-            ExerciseSessionRecord.EXERCISE_TYPE_ROLLER_HOCKEY, ExerciseSessionRecord.EXERCISE_TYPE_WATER_POLO -> ActivityType.TeamSport
+            ExerciseSessionRecord.EXERCISE_TYPE_ROLLER_HOCKEY, ExerciseSessionRecord.EXERCISE_TYPE_WATER_POLO,
+            -> ActivityType.TeamSport
             ExerciseSessionRecord.EXERCISE_TYPE_TENNIS, ExerciseSessionRecord.EXERCISE_TYPE_BADMINTON, ExerciseSessionRecord.EXERCISE_TYPE_SQUASH,
-            ExerciseSessionRecord.EXERCISE_TYPE_TABLE_TENNIS, ExerciseSessionRecord.EXERCISE_TYPE_RACQUETBALL -> ActivityType.Racket
+            ExerciseSessionRecord.EXERCISE_TYPE_TABLE_TENNIS, ExerciseSessionRecord.EXERCISE_TYPE_RACQUETBALL,
+            -> ActivityType.Racket
             ExerciseSessionRecord.EXERCISE_TYPE_YOGA -> ActivityType.Yoga
             ExerciseSessionRecord.EXERCISE_TYPE_PILATES, ExerciseSessionRecord.EXERCISE_TYPE_STRETCHING -> ActivityType.Mobility
             ExerciseSessionRecord.EXERCISE_TYPE_HIKING -> ActivityType.Hiking

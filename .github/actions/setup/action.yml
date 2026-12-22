@@ -1,0 +1,16 @@
+name: Set up
+description: Java, Gradle and the food and exercise data
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v5
+      with:
+        distribution: temurin
+        java-version: 21
+    - uses: gradle/actions/setup-gradle@v5
+    - uses: actions/setup-python@v6
+      with:
+        python-version: "3.13"
+    - name: Build the food and exercise data
+      shell: bash
+      run: python3 tools/build_catalog.py

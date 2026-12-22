@@ -24,6 +24,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.toClipEntry
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -48,7 +49,6 @@ import app.cadans.sync.SyncState
 import app.cadans.sync.WrongSecretException
 import app.cadans.text.T
 import kotlinx.coroutines.launch
-import java.util.Locale
 
 @Composable
 fun AccountScreen(go: Navigator) {
@@ -139,7 +139,7 @@ private fun SignIn(account: AccountBook, signInOnly: Boolean, busy: Boolean, ema
     val field = remember { TextFieldState() }
     val password = field.text.toString()
     var sent by remember { mutableStateOf(false) }
-    val allowed = signInOnly || account.oldEnough(Locale.getDefault().country)
+    val allowed = signInOnly || account.oldEnough(LocalConfiguration.current.locales[0].country)
     if (!allowed) return Quiet(t[T.TooYoungForAccount])
     val filled = '@' in email && password.isNotEmpty() && !busy
     Quiet(t[T.AccountBody])

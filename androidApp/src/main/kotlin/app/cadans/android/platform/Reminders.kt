@@ -71,6 +71,8 @@ object Reminders {
 
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        // Our own alarms carry no action. Anything else must be one of the system events in the manifest.
+        if (intent.action != null && intent.action !in EVENTS) return
         val result = goAsync()
         context.cadans.scope.launch {
             try {
@@ -82,5 +84,9 @@ class ReminderReceiver : BroadcastReceiver() {
                 result.finish()
             }
         }
+    }
+
+    private companion object {
+        val EVENTS = setOf(Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED, Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_TIME_CHANGED)
     }
 }

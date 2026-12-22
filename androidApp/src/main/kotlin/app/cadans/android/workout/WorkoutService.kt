@@ -1,5 +1,6 @@
 package app.cadans.android.workout
 
+import android.annotation.SuppressLint
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
@@ -73,6 +74,8 @@ class WorkoutService : Service() {
         return START_NOT_STICKY
     }
 
+    // Older versions ignore the type, ServiceCompat takes care of that.
+    @SuppressLint("InlinedApi")
     private fun post(notification: android.app.Notification) {
         try {
             ServiceCompat.startForeground(this, ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH)

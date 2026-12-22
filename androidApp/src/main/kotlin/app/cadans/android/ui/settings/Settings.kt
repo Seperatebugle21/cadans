@@ -2,7 +2,6 @@ package app.cadans.android.ui.settings
 
 import android.Manifest
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -30,6 +29,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.net.toUri
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import app.cadans.android.BuildConfig
@@ -58,6 +58,7 @@ import app.cadans.android.ui.parts.Section
 import app.cadans.android.ui.parts.Stepper
 import app.cadans.android.ui.parts.TimePick
 import app.cadans.android.ui.parts.clockOf
+import app.cadans.android.ui.parts.openFirst
 import app.cadans.android.ui.parts.rows
 import app.cadans.app.Reminder
 import app.cadans.model.ActivityLevel
@@ -207,7 +208,7 @@ fun RemindersScreen(go: Navigator) {
         if (!allowed && times.values.any { it != null }) item {
             Column(Modifier.padding(top = 12.dp)) {
                 Text(t[T.NotificationsOff], color = MaterialTheme.colorScheme.error)
-                Flush({ context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)) }) { Text(t[T.OpenSettings]) }
+                Flush({ context.openFirst(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)) }) { Text(t[T.OpenSettings]) }
             }
         }
     }
@@ -249,7 +250,7 @@ fun HealthConnectButton() {
     Column {
         when (reader.status) {
             HealthReader.Status.Unavailable -> Quiet(t[T.HealthUnavailable])
-            HealthReader.Status.NeedsUpdate -> Button({ context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.google.android.apps.healthdata"))) }) { Text(t[T.ConnectHealthConnect]) }
+            HealthReader.Status.NeedsUpdate -> Button({ context.openFirst(Intent(Intent.ACTION_VIEW, "market://details?id=$HEALTH_CONNECT".toUri()), Intent(Intent.ACTION_VIEW, "https://play.google.com/store/apps/details?id=$HEALTH_CONNECT".toUri())) }) { Text(t[T.ConnectHealthConnect]) }
             HealthReader.Status.Ready -> Button({ if (device.healthConnected) read() else ask.launch(HealthReader.permissions) }, enabled = !busy) {
                 Text(t[if (busy) T.Loading else if (device.healthConnected) T.HealthImportNow else T.ConnectHealthConnect])
             }
@@ -266,7 +267,7 @@ fun HealthDataScreen(go: Navigator) {
     val context = LocalContext.current
     Screen(t[T.HealthData], go::back) {
         item {
-            if (device.healthConnected) Line("Health Connect", t[T.HealthConnected], onClick = { context.startActivity(Intent(HealthConnectClient.ACTION_HEALTH_CONNECT_SETTINGS)) })
+            if (device.healthConnected) Line("Health Connect", t[T.HealthConnected], onClick = { context.openFirst(Intent(HealthConnectClient.ACTION_HEALTH_CONNECT_SETTINGS)) })
             HealthConnectButton()
         }
     }
@@ -314,3 +315,5 @@ fun AboutScreen(go: Navigator) {
         }
     }
 }
+
+private const val HEALTH_CONNECT = "com.google.android.apps.healthdata"

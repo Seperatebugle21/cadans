@@ -6,24 +6,24 @@ import app.cadans.home.Home
 import app.cadans.home.HomeCard
 import app.cadans.home.HomeSituation
 import app.cadans.onboarding.Onboarding
+import app.cadans.store.Now
 import app.cadans.store.RecordStore
 import app.cadans.store.Shelves
-import app.cadans.text.T
-import app.cadans.text.Texts
-import app.cadans.training.TrainingPlan
+import app.cadans.store.SystemNow
 import app.cadans.sync.Backup
 import app.cadans.sync.Cloud
 import app.cadans.sync.SyncEngine
-import app.cadans.store.Now
-import app.cadans.store.SystemNow
-import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.minus
-import kotlinx.datetime.plus
+import app.cadans.text.T
+import app.cadans.text.Texts
+import app.cadans.training.TrainingPlan
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
 
 fun interface Subscription {
     fun cancel()
@@ -109,5 +109,4 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
         secrets.write("session", null)
         store.eraseEverything()
     }
-
 }

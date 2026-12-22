@@ -1,8 +1,8 @@
 package app.cadans.health
 
 import app.cadans.model.CheckIn
-import app.cadans.model.Metric
 import app.cadans.model.Measurement
+import app.cadans.model.Metric
 import app.cadans.model.SleepNight
 import app.cadans.training.LoadState
 import kotlinx.datetime.DateTimeUnit

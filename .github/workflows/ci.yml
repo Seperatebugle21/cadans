@@ -1,0 +1,107 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: Core and backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+      - name: Code style
+        run: ./gradlew ktlint
+      - name: Start the backend
+        run: backend/local.sh up
+      - name: Test access rules in the database
+        run: backend/local.sh test
+      - name: Test the shared core against the backend
+        run: ./gradlew :shared:jvmTest
+        env:
+          CADANS_TEST_SERVER: http://localhost:54321
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: core-reports
+          path: shared/build/reports
+
+  android:
+    name: Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+      - name: Install the Android platform
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" > /dev/null
+      - name: Lint
+        run: ./gradlew :androidApp:lintDebug
+      - name: Test
+        run: ./gradlew :androidApp:testDebugUnitTest -Proborazzi.test.record=true
+      - name: Build
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            export CADANS_KEYSTORE="$RUNNER_TEMP/release.keystore"
+          fi
+          ./gradlew :androidApp:assembleRelease
+          mkdir -p out && cp androidApp/build/outputs/apk/release/*.apk out/cadans-android.apk
+        env:
+          CADANS_BUILD: ${{ github.run_number }}
+          CADANS_CLOUD_URL: ${{ vars.CADANS_CLOUD_URL }}
+          CADANS_CLOUD_KEY: ${{ vars.CADANS_CLOUD_KEY }}
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          CADANS_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          CADANS_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          CADANS_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      - uses: actions/upload-artifact@v6
+        with:
+          name: cadans-android-apk
+          path: out/cadans-android.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: android-screens-and-reports
+          path: |
+            androidApp/build/screens
+            androidApp/build/reports
+
+  ios:
+    name: iOS
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+      - name: Build the shared framework
+        run: ./gradlew :shared:linkDebugFrameworkIosSimulatorArm64
+      - uses: actions/upload-artifact@v6
+        with:
+          name: core-header
+          path: shared/build/bin/iosSimulatorArm64/debugFramework/CadansCore.framework/Headers
+
+  security:
+    name: Secrets and dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Look for secrets in the whole history
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.0 git /repo --redact --no-banner
+      - uses: ./.github/actions/setup
+      - name: Known vulnerabilities in what ships in the apps
+        run: python3 tools/check_dependencies.py

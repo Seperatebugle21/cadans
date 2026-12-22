@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.cadans.android.ui.LocalCore
+import app.cadans.android.ui.LocalDomains
 import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.Navigator
 import app.cadans.android.ui.live
@@ -28,7 +29,6 @@ import app.cadans.android.ui.parts.Reference
 import app.cadans.android.ui.parts.Screen
 import app.cadans.android.ui.parts.Section
 import app.cadans.android.ui.parts.Stepper
-import app.cadans.android.ui.LocalDomains
 import app.cadans.app.DayValue
 import app.cadans.model.Nutrient
 import app.cadans.model.NutritionTarget

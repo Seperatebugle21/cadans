@@ -194,11 +194,16 @@ class AppCoreTest {
 
     @Test
     fun stepsFromTwoDevicesAreNotAddedUp() {
-        core.health.import(HealthImport(listOf(
-            Measurement("", Metric.Steps, 5000.0, today, 1, DataSource.HealthKit, "a"),
-            Measurement("", Metric.Steps, 3000.0, today, 2, DataSource.HealthKit, "b"),
-            Measurement("", Metric.Steps, 7500.0, today, 3, DataSource.HealthConnect, "c"),
-        ), emptyList(), emptyList()))
+        core.health.import(
+            HealthImport(
+                listOf(
+                    Measurement("", Metric.Steps, 5000.0, today, 1, DataSource.HealthKit, "a"),
+                    Measurement("", Metric.Steps, 3000.0, today, 2, DataSource.HealthKit, "b"),
+                    Measurement("", Metric.Steps, 7500.0, today, 3, DataSource.HealthConnect, "c"),
+                ),
+                emptyList(), emptyList(),
+            ),
+        )
         assertEquals(8000.0, core.health.daily(Metric.Steps, today, today).single().value)
     }
 
