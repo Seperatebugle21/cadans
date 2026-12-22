@@ -15,10 +15,11 @@ extension AppCore {
 }
 
 extension ChallengeDraft {
-    func with(measure: Measure? = nil, mode: ChallengeMode? = nil, target: Int? = nil, weeks: Int? = nil, starts: Day? = nil, people: Set<String>? = nil) -> ChallengeDraft {
+    func with(measure: Measure? = nil, mode: ChallengeMode? = nil, target: Int? = nil, periods: Int? = nil, starts: Day? = nil, people: Set<String>? = nil) -> ChallengeDraft {
         doCopy(
             measure: measure ?? self.measure, mode: mode ?? self.mode, target: target.map(Int32.init) ?? self.target,
-            weeks: weeks.map(Int32.init) ?? self.weeks, starts: starts ?? self.starts, people: people ?? self.people
+            period: period, periods: periods.map(Int32.init) ?? self.periods, starts: starts ?? self.starts, people: people ?? self.people, what: what, title: title,
+            restDays: restDays, misses: misses, breaks: breaks, proof: proof, confirmations: confirmations, teams: teams, repeats: repeats, group: group
         )
     }
 }

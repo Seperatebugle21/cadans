@@ -849,45 +849,203 @@ ChallengeInvite | {0} invites you | {0} nodigt je uit | {0} t’invite | {0} lä
 ChallengeJoin | Join | Meedoen | Participer | Mitmachen
 ChallengeLeave | Leave challenge | Uitdaging verlaten | Quitter le défi | Challenge verlassen
 ChallengeLeaveBody | Your results disappear from this challenge. | Je resultaten verdwijnen uit deze uitdaging. | Tes résultats disparaissent de ce défi. | Deine Ergebnisse verschwinden aus dieser Challenge.
-ChallengeSees | The others see your total for each day, and nothing else. | De anderen zien je totaal per dag, en verder niets. | Les autres voient ton total par jour, et rien d’autre. | Die anderen sehen deine Summe pro Tag und sonst nichts.
+ChallengeSees | The others see your total for each day, and what you add yourself. | De anderen zien je totaal per dag, en wat je zelf toevoegt. | Les autres voient ton total par jour et ce que tu ajoutes toi-même. | Die anderen sehen deine Summe pro Tag und was du selbst hinzufügst.
 ChallengeMeasure | What counts | Wat telt | Ce qui compte | Was zählt
 Measure_Workouts | Workouts | Trainingen | Séances | Trainings
 Measure_Minutes | Minutes of movement | Minuten beweging | Minutes de mouvement | Bewegungsminuten
 Measure_Steps | Steps | Stappen | Pas | Schritte
+Measure_Reps | Repetitions of an exercise | Herhalingen van een oefening | Répétitions d’un exercice | Wiederholungen einer Übung
+Measure_Done | Something you do or not | Iets wat je doet of niet | Quelque chose à faire ou non | Etwas, das man tut oder nicht
 MeasureNote_Workouts | A workout or activity counts from ten minutes, and at most three a day. | Een training of activiteit telt vanaf tien minuten, en hoogstens drie per dag. | Une séance ou activité compte à partir de dix minutes, et au plus trois par jour. | Ein Training oder eine Aktivität zählt ab zehn Minuten, höchstens drei pro Tag.
 MeasureNote_Minutes | At most three hours a day count, so nobody has to skip rest. | Hoogstens drie uur per dag telt, zodat niemand rust hoeft over te slaan. | Au plus trois heures par jour comptent, pour que personne ne saute le repos. | Höchstens drei Stunden pro Tag zählen, damit niemand auf Pausen verzichten muss.
 MeasureNote_Steps | At most 30,000 steps a day count. | Hoogstens 30.000 stappen per dag tellen. | Au plus 30 000 pas par jour comptent. | Höchstens 30.000 Schritte pro Tag zählen.
+MeasureNote_Reps | You enter these yourself, or count them with the camera. | Je vult ze zelf in, of telt ze met de camera. | Tu les saisis toi-même ou tu les comptes avec la caméra. | Du trägst sie selbst ein oder zählst sie mit der Kamera.
+MeasureNote_Done | You tick it off for each day. | Je vinkt het per dag af. | Tu le coches chaque jour. | Du hakst es für jeden Tag ab.
 MeasureValue_Workouts | {0} workouts | {0} trainingen | {0} séances | {0} Trainings
 MeasureValue_Minutes | {0} min | {0} min | {0} min | {0} Min.
 MeasureValue_Steps | {0} steps | {0} stappen | {0} pas | {0} Schritte
+MeasureValue_Reps | {0} times | {0} keer | {0} fois | {0} Mal
+MeasureValue_Done | {0} days | {0} dagen | {0} jours | {0} Tage
 OneWorkout | 1 workout | 1 training | 1 séance | 1 Training
+ChallengeWhat_Reps | Which exercise? | Welke oefening? | Quel exercice ? | Welche Übung?
+ChallengeWhat_Done | What do you do? | Wat doe je? | Que fais-tu ? | Was machst du?
+ChallengeName | Name, not required | Naam, niet verplicht | Nom, facultatif | Name, nicht nötig
 ChallengeMode | How | Hoe | Comment | Wie
 Mode_Each | Everybody their own goal | Iedereen een eigen doel | Chacun son objectif | Jeder sein eigenes Ziel
 Mode_Together | One goal together | Samen één doel | Un objectif ensemble | Ein gemeinsames Ziel
 Mode_Most | Who does the most | Wie het meest doet | Qui en fait le plus | Wer am meisten macht
-ChallengeTitle_Each | {0} a week | {0} per week | {0} par semaine | {0} pro Woche
+ChallengeReady | Ready to start | Klaar om te beginnen | Prêts à commencer | Startklar
+ChallengeOwn | Make your own | Zelf maken | Créer le tien | Selbst zusammenstellen
+Preset_PushUps | Push-ups | Push-ups | Pompes | Liegestütze
+Preset_Stretching | Stretching | Stretchen | Étirements | Dehnen
+ChallengeRestDays | Days of rest | Rustdagen | Jours de repos | Ruhetage
+ChallengeRestNeeded | Training every single day is not healthy, so at least one day a week is free. | Elke dag trainen is niet gezond, dus minstens één dag per week is vrij. | S’entraîner tous les jours n’est pas sain : au moins un jour par semaine reste libre. | Jeden Tag zu trainieren ist nicht gesund, darum bleibt mindestens ein Tag pro Woche frei.
+ChallengeMisses | When you miss one | Als je er een mist | Si tu en manques un | Wenn du einen verpasst
+ChallengeMissesNone | It has no consequence | Dat heeft geen gevolg | Sans conséquence | Das hat keine Folgen
+ChallengeMissesSome | Out after more than {0} | Eruit na meer dan {0} | Éliminé après plus de {0} | Raus nach mehr als {0}
+ChallengeMissesZero | Out at once | Meteen eruit | Éliminé tout de suite | Sofort raus
+ChallengeOut | Out: missed too often | Eruit: te vaak gemist | Éliminé : trop d’absences | Raus: zu oft verpasst
+ChallengeBreaks | Breaks | Pauzes | Pauses | Pausen
+BreakRule_Free | Everybody decides themselves | Iedereen beslist zelf | Chacun décide | Jeder entscheidet selbst
+BreakRule_Ask | Ask first | Eerst vragen | Demander d’abord | Erst fragen
+BreakRule_None | No breaks | Geen pauzes | Pas de pause | Keine Pausen
+ChallengeProof | Proof | Bewijs | Preuve | Nachweis
+ProofRule_None | Not needed | Niet nodig | Pas nécessaire | Nicht nötig
+ProofRule_Photo | A photo | Een foto | Une photo | Ein Foto
+ProofRule_Video | A video | Een video | Une vidéo | Ein Video
+ProofRule_Any | A photo or video | Een foto of video | Une photo ou vidéo | Ein Foto oder Video
+ChallengeConfirm | Who has to confirm it | Wie moet het bevestigen | Qui doit confirmer | Wer muss es bestätigen
+ChallengeConfirm_0 | Nobody | Niemand | Personne | Niemand
+ChallengeConfirm_1 | One other person | Eén andere persoon | Une autre personne | Eine andere Person
+ChallengeConfirm_2 | Two others | Twee anderen | Deux autres | Zwei andere
+ChallengeConfirm_3 | Three others | Drie anderen | Trois autres | Drei andere
+ChallengeTeams | In teams | In teams | En équipes | In Teams
+ChallengeTeam | Team {0} | Team {0} | Équipe {0} | Team {0}
+ChallengeTeamChoose | Choose your team | Kies je team | Choisis ton équipe | Wähle dein Team
+ChallengeTeamAverage | On average {0} for each person | Gemiddeld {0} per persoon | En moyenne {0} par personne | Im Schnitt {0} pro Person
+ChallengeRepeats | Start again when it ends | Opnieuw beginnen na het einde | Recommencer à la fin | Am Ende neu beginnen
+ChallengeRound | Round {0} | Ronde {0} | Manche {0} | Runde {0}
+ChallengeRoundBefore | Previous round | Vorige ronde | Manche précédente | Vorige Runde
+ChallengeStop | Stop after this round | Stoppen na deze ronde | Arrêter après cette manche | Nach dieser Runde aufhören
+ChallengeStopBody | The challenge ends on {0}. After that no new round starts. | De uitdaging eindigt op {0}. Daarna begint er geen nieuwe ronde. | Le défi se termine le {0}. Aucune nouvelle manche ne commence ensuite. | Die Challenge endet am {0}. Danach beginnt keine neue Runde.
+ChallengeAlone | Only you | Alleen jij | Toi seul | Nur du
+ChallengeAsGroup | Everybody in {0} | Iedereen in {0} | Tout le monde dans {0} | Alle in {0}
+ChallengeStart | Start the challenge | Uitdaging starten | Lancer le défi | Challenge starten
+EntryAdd | Add | Toevoegen | Ajouter | Hinzufügen
+EntryToday | How many did you do today? | Hoeveel deed je er vandaag? | Combien en as-tu fait aujourd’hui ? | Wie viele hast du heute geschafft?
+EntryDone | Done today | Vandaag gedaan | Fait aujourd’hui | Heute erledigt
+EntryNote | Note, not required | Notitie, niet verplicht | Note, facultative | Notiz, nicht nötig
+EntryProof | Add a photo or video | Foto of video toevoegen | Ajouter une photo ou vidéo | Foto oder Video hinzufügen
+EntryCounted | Counted with the camera | Geteld met de camera | Compté avec la caméra | Mit der Kamera gezählt
+ScoreState_Counts | Counts | Telt | Compte | Zählt
+ScoreState_Waiting | Waits for confirmation | Wacht op bevestiging | En attente de confirmation | Wartet auf Bestätigung
+ScoreState_Refused | Not accepted | Niet aanvaard | Refusé | Nicht akzeptiert
+ScoreState_Proof | Photo or video missing | Foto of video ontbreekt | Photo ou vidéo manquante | Foto oder Video fehlt
+ConfirmTitle | To confirm | Te bevestigen | À confirmer | Zu bestätigen
+ConfirmYes | That is right | Klopt | C’est juste | Stimmt
+ConfirmNo | Not right | Klopt niet | Pas juste | Stimmt nicht
+ScoreUnusual | Much more than usual | Veel meer dan gewoonlijk | Bien plus que d’habitude | Viel mehr als sonst
+BreakTake | Take a break | Pauze nemen | Faire une pause | Pause machen
+BreakAskFor | Ask for a break | Pauze vragen | Demander une pause | Pause anfragen
+BreakFrom | From | Van | Du | Von
+BreakTo | Until and including | Tot en met | Jusqu’au | Bis einschließlich
+BreakReason_Rest | Rest | Rust | Repos | Erholung
+BreakReason_Holiday | Holiday | Vakantie | Vacances | Urlaub
+BreakReason_Illness | Illness | Ziekte | Maladie | Krankheit
+BreakReason_Injury | Injury | Blessure | Blessure | Verletzung
+BreakReason_Other | Something else | Iets anders | Autre chose | Etwas anderes
+BreakBody | Only the person who approves it sees the reason. The others see that you take a break. A day, week or month without a goal needs a break of at least half of it. | Alleen wie het goedkeurt ziet de reden. De anderen zien dat je pauze neemt. Een dag, week of maand telt niet mee als minstens de helft pauze is. | Seule la personne qui approuve voit la raison. Les autres voient que tu fais une pause. Un jour, une semaine ou un mois ne compte pas si la pause en couvre au moins la moitié. | Nur wer zustimmt, sieht den Grund. Die anderen sehen, dass du pausierst. Ein Tag, eine Woche oder ein Monat zählt nicht, wenn mindestens die Hälfte Pause ist.
+BreakState_Asked | Not answered yet | Nog niet beantwoord | Pas encore de réponse | Noch nicht beantwortet
+BreakState_Yes | Approved | Goedgekeurd | Approuvée | Genehmigt
+BreakState_No | Declined | Geweigerd | Refusée | Abgelehnt
+BreakApprove | Approve | Goedkeuren | Approuver | Genehmigen
+BreakCancel | Withdraw the break | Pauze intrekken | Retirer la pause | Pause zurückziehen
+BreakAnswer | {0} asks for a break | {0} vraagt een pauze | {0} demande une pause | {0} möchte pausieren
+Groups | Groups | Groepen | Groupes | Gruppen
+GroupNew | New group | Nieuwe groep | Nouveau groupe | Neue Gruppe
+GroupName | Name of the group | Naam van de groep | Nom du groupe | Name der Gruppe
+GroupBody | Everybody in a group sees its posts and names. You can only invite your own friends. | Iedereen in een groep ziet de berichten en namen. Je kunt alleen je eigen vrienden uitnodigen. | Tous les membres voient les messages et les noms. Tu ne peux inviter que tes propres amis. | Alle in einer Gruppe sehen Beiträge und Namen. Du kannst nur deine eigenen Freunde einladen.
+GroupNone | No groups. Make one for your team, family or running mates. | Geen groepen. Maak er een voor je team, familie of loopmaten. | Pas de groupe. Crées-en un pour ton équipe, ta famille ou tes partenaires de course. | Keine Gruppen. Erstelle eine für dein Team, deine Familie oder deine Laufgruppe.
+GroupInvited | You are invited to this group | Je bent uitgenodigd voor deze groep | Tu es invité dans ce groupe | Du bist in diese Gruppe eingeladen
+GroupInvite | Invite friends | Vrienden uitnodigen | Inviter des amis | Freunde einladen
+GroupOrganizer | Organizer | Organisator | Organisateur | Organisation
+GroupMakeOrganizer | Make organizer | Organisator maken | Nommer organisateur | Zur Organisation machen
+GroupUnmakeOrganizer | No longer an organizer | Niet langer organisator | Retirer comme organisateur | Nicht mehr Organisation
+GroupRemove | Remove from group | Uit groep verwijderen | Retirer du groupe | Aus Gruppe entfernen
+GroupRemoveBody | The posts of {0} in this group disappear too. | De berichten van {0} in deze groep verdwijnen ook. | Les messages de {0} dans ce groupe disparaissent aussi. | Auch die Beiträge von {0} in dieser Gruppe verschwinden.
+GroupLeave | Leave group | Groep verlaten | Quitter le groupe | Gruppe verlassen
+GroupLeaveBody | You no longer see this group. Somebody has to invite you to come back. | Je ziet deze groep niet meer. Iemand moet je uitnodigen om terug te komen. | Tu ne vois plus ce groupe. Il faudra une invitation pour revenir. | Du siehst diese Gruppe nicht mehr. Zum Zurückkommen brauchst du eine Einladung.
+GroupPeople | {0} people | {0} personen | {0} personnes | {0} Personen
+Posts | Posts | Berichten | Messages | Beiträge
+PostNew | New post | Nieuw bericht | Nouveau message | Neuer Beitrag
+PostHint | How did it go? | Hoe ging het? | Comment ça s’est passé ? | Wie lief es?
+PostNone | Nothing here yet. Tell the others how your training went. | Hier staat nog niets. Vertel de anderen hoe je training ging. | Rien ici pour l’instant. Raconte ton entraînement aux autres. | Hier ist noch nichts. Erzähl den anderen, wie dein Training lief.
+PostFor | Who sees it | Wie ziet het | Qui le voit | Wer es sieht
+PostForFriends | All my friends | Al mijn vrienden | Tous mes amis | Alle meine Freunde
+PostSend | Post | Plaatsen | Publier | Posten
+PostSending | Sending | Wordt verstuurd | Envoi | Wird gesendet
+PostPhoto | Photo or video | Foto of video | Photo ou vidéo | Foto oder Video
+PostPhotoBody | Where and with which device it was made is removed first. Everybody who sees the post can keep a copy. | Waar en met welk toestel het gemaakt is, wordt eerst verwijderd. Wie het bericht ziet, kan een kopie bewaren. | Le lieu et l’appareil sont d’abord effacés. Toute personne qui voit le message peut en garder une copie. | Ort und Gerät werden vorher entfernt. Wer den Beitrag sieht, kann eine Kopie behalten.
+PostNoPhotos | Photos and videos are possible from 18. | Foto’s en video’s kunnen vanaf 18 jaar. | Les photos et vidéos sont possibles à partir de 18 ans. | Fotos und Videos sind ab 18 möglich.
+PostWorkout | Add a workout | Training toevoegen | Ajouter une séance | Training hinzufügen
+PostShows | Friends see these numbers | Vrienden zien deze cijfers | Tes amis voient ces chiffres | Freunde sehen diese Zahlen
+PostDelete | Delete post | Bericht verwijderen | Supprimer le message | Beitrag löschen
+PostDeleteBody | The post, its comments and its photo or video are removed for everybody. | Het bericht, de reacties en de foto of video verdwijnen voor iedereen. | Le message, ses commentaires et sa photo ou vidéo disparaissent pour tous. | Beitrag, Kommentare und Foto oder Video verschwinden für alle.
+PostGone | This post is no longer there. | Dit bericht is er niet meer. | Ce message n’existe plus. | Diesen Beitrag gibt es nicht mehr.
+PostReport | Report post | Bericht melden | Signaler le message | Beitrag melden
+PostMore | Older posts | Oudere berichten | Messages plus anciens | Ältere Beiträge
+PostIn | {0} in {1} | {0} in {1} | {0} dans {1} | {0} in {1}
+VideoPlay | Play video | Video afspelen | Lire la vidéo | Video abspielen
+PhotoOf | Photo from {0} | Foto van {0} | Photo de {0} | Foto von {0}
+VideoTooLong | A video can last at most 30 seconds. | Een video mag hoogstens 30 seconden duren. | Une vidéo dure au plus 30 secondes. | Ein Video darf höchstens 30 Sekunden dauern.
+MediaUnusable | This photo or video cannot be used. | Deze foto of video kan niet gebruikt worden. | Cette photo ou vidéo est inutilisable. | Dieses Foto oder Video ist nicht nutzbar.
+Comments | Comments | Reacties | Commentaires | Kommentare
+CommentHint | Write a comment | Schrijf een reactie | Écris un commentaire | Schreib einen Kommentar
+CommentSend | Send | Versturen | Envoyer | Senden
+CommentDelete | Delete comment | Reactie verwijderen | Supprimer le commentaire | Kommentar löschen
+CommentReport | Report comment | Reactie melden | Signaler le commentaire | Kommentar melden
+CommentCount | {0} comments | {0} reacties | {0} commentaires | {0} Kommentare
+CommentCountOne | 1 comment | 1 reactie | 1 commentaire | 1 Kommentar
+Reaction_Bravo | Well done | Goed gedaan | Bravo | Gut gemacht
+Reaction_Strong | Strong | Sterk | Costaud | Stark
+Reaction_Heart | Love it | Geweldig | J’adore | Toll
+News | News | Nieuws | Nouveautés | Neuigkeiten
+NewsNone | No news. | Geen nieuws. | Rien de nouveau. | Keine Neuigkeiten.
+Notice_FriendAsk | {0} wants to be friends | {0} wil vrienden worden | {0} veut devenir ton ami | {0} möchte mit dir befreundet sein
+Notice_FriendYes | {0} is now your friend | {0} is nu je vriend | {0} est maintenant ton ami | {0} ist jetzt mit dir befreundet
+Notice_GroupInvite | {0} invites you to a group | {0} nodigt je uit voor een groep | {0} t’invite dans un groupe | {0} lädt dich in eine Gruppe ein
+Notice_ChallengeInvite | {0} invites you to a challenge | {0} nodigt je uit voor een uitdaging | {0} t’invite à un défi | {0} lädt dich zu einer Challenge ein
+Notice_Reaction | {0} reacted to your post | {0} reageerde op je bericht | {0} a réagi à ton message | {0} hat auf deinen Beitrag reagiert
+Notice_Comment | {0} commented on your post | {0} schreef een reactie op je bericht | {0} a commenté ton message | {0} hat deinen Beitrag kommentiert
+Notice_Proof | {0} asks you to confirm a result | {0} vraagt je een resultaat te bevestigen | {0} te demande de confirmer un résultat | {0} bittet dich, ein Ergebnis zu bestätigen
+Notice_ProofYes | {0} confirmed your result | {0} bevestigde je resultaat | {0} a confirmé ton résultat | {0} hat dein Ergebnis bestätigt
+Notice_ProofNo | {0} did not accept your result | {0} aanvaardde je resultaat niet | {0} a refusé ton résultat | {0} hat dein Ergebnis nicht akzeptiert
+Notice_BreakAsk | {0} asks for a break | {0} vraagt een pauze | {0} demande une pause | {0} möchte pausieren
+Notice_BreakYes | {0} approved your break | {0} keurde je pauze goed | {0} a approuvé ta pause | {0} hat deine Pause genehmigt
+Notice_BreakNo | {0} declined your break | {0} weigerde je pauze | {0} a refusé ta pause | {0} hat deine Pause abgelehnt
+ReportReason_Content | Photo, video or text that does not belong here | Foto, video of tekst die hier niet hoort | Photo, vidéo ou texte déplacé | Foto, Video oder Text, der nicht hierher gehört
+ReportReason_Spam | Advertising or spam | Reclame of spam | Publicité ou spam | Werbung oder Spam
+Decision_Removal | Something you posted was removed | Iets wat je plaatste is verwijderd | Un de tes contenus a été retiré | Etwas von dir wurde entfernt
+Cloud_FilesLeft | Your photos could not be removed yet. Try again. | Je foto’s konden nog niet verwijderd worden. Probeer het opnieuw. | Tes photos n’ont pas encore pu être supprimées. Réessaie. | Deine Fotos konnten noch nicht gelöscht werden. Versuch es noch einmal.
+Cloud_NotUnder18 | This is only possible from 18. | Dit kan pas vanaf 18 jaar. | C’est possible à partir de 18 ans. | Das geht erst ab 18.
+ChallengePer_Day | {0} a day | {0} per dag | {0} par jour | {0} pro Tag
+ChallengePer_Week | {0} a week | {0} per week | {0} par semaine | {0} pro Woche
+ChallengePer_Month | {0} a month | {0} per maand | {0} par mois | {0} pro Monat
+ChallengeEvery_Day | {0}, every day | {0}, elke dag | {0}, tous les jours | {0}, jeden Tag
+ChallengeDays | {0}, {1} days | {0}, {1} dagen | {0}, {1} jours | {0}, {1} Tage
 ChallengeTitle_Together | {0} together | Samen {0} | {0} ensemble | Zusammen {0}
 ChallengeTitle_Most | Who does the most: {0} | Wie doet het meest: {0} | Qui en fait le plus : {0} | Wer macht am meisten: {0}
-ChallengeGoalWeek | Goal a week, for each person | Doel per week, voor elke persoon | Objectif par semaine et par personne | Ziel pro Woche und Person
+ChallengeGoal | Goal for each person | Doel voor elke persoon | Objectif par personne | Ziel pro Person
 ChallengeGoalTogether | Goal for the whole group | Doel voor de hele groep | Objectif de tout le groupe | Ziel für die ganze Gruppe
-ChallengeWeeks | Number of weeks | Aantal weken | Nombre de semaines | Anzahl Wochen
+ChallengeEach | Goal per | Doel per | Objectif par | Ziel pro
+Period_Day | Day | Dag | Jour | Tag
+Period_Week | Week | Week | Semaine | Woche
+Period_Month | Month | Maand | Mois | Monat
+ChallengeLength | How long | Hoelang | Durée | Wie lange
+Length_Day | {0} days | {0} dagen | {0} jours | {0} Tage
+Length_Week | {0} weeks | {0} weken | {0} semaines | {0} Wochen
+Length_Month | {0} months | {0} maanden | {0} mois | {0} Monate
+LengthOne_Day | 1 day | 1 dag | 1 jour | 1 Tag
+LengthOne_Week | 1 week | 1 week | 1 semaine | 1 Woche
+LengthOne_Month | 1 month | 1 maand | 1 mois | 1 Monat
 ChallengeWho | With whom | Met wie | Avec qui | Mit wem
 ChallengeSend | Send invitations | Uitnodigingen versturen | Envoyer les invitations | Einladungen senden
-ChallengeWeekOf | Week {0} of {1} | Week {0} van {1} | Semaine {0} sur {1} | Woche {0} von {1}
+ChallengeAt_Day | Day {0} of {1} | Dag {0} van {1} | Jour {0} sur {1} | Tag {0} von {1}
+ChallengeAt_Week | Week {0} of {1} | Week {0} van {1} | Semaine {0} sur {1} | Woche {0} von {1}
+ChallengeAt_Month | Month {0} of {1} | Maand {0} van {1} | Mois {0} sur {1} | Monat {0} von {1}
 ChallengeLastDay | Until {0} | Tot en met {0} | Jusqu’au {0} | Bis {0}
 ChallengeStarts | Starts on {0} | Begint op {0} | Commence le {0} | Beginnt am {0}
 ChallengeEnded | Ended on {0} | Geëindigd op {0} | Terminé le {0} | Beendet am {0}
-ChallengeStreak | Weeks in a row: {0} | Weken op rij: {0} | Semaines d’affilée : {0} | Wochen in Folge: {0}
+ChallengeStreak | In a row: {0} | Op rij: {0} | D’affilée : {0} | In Folge: {0}
 ChallengeRank | Place {0} | Plaats {0} | Place {0} | Platz {0}
 ChallengeProgress | {0} of {1} | {0} van {1} | {0} sur {1} | {0} von {1}
 ChallengeByHand | Partly entered by hand | Deels zelf ingevuld | En partie saisi à la main | Teilweise von Hand eingetragen
-WeekState_Coming | Still to come | Komt nog | À venir | Kommt noch
-WeekState_Running | Running | Bezig | En cours | Läuft
-WeekState_Reached | Reached | Gehaald | Atteint | Geschafft
-WeekState_Missed | Not reached | Niet gehaald | Pas atteint | Nicht geschafft
-WeekState_Excused | Excused | Vrijgesteld | Excusée | Entschuldigt
-ChallengeExcuse | Excuse this week | Deze week vrijstellen | Excuser cette semaine | Diese Woche entschuldigen
-ChallengeExcuseBody | For illness or a holiday. Your row of weeks stays, and the others see that the week is excused, not why. | Voor ziekte of vakantie. Je weken op rij blijven, en de anderen zien dat de week vrijgesteld is, niet waarom. | Pour une maladie ou des vacances. Ta série reste, et les autres voient que la semaine est excusée, pas pourquoi. | Bei Krankheit oder Urlaub. Deine Wochen in Folge bleiben, und die anderen sehen, dass die Woche entschuldigt ist, aber nicht warum.
+PeriodState_Coming | Still to come | Komt nog | À venir | Kommt noch
+PeriodState_Running | Running | Bezig | En cours | Läuft
+PeriodState_Reached | Reached | Gehaald | Atteint | Geschafft
+PeriodState_Missed | Not reached | Niet gehaald | Pas atteint | Nicht geschafft
+PeriodState_Excused | Break | Pauze | Pause | Pause
+PeriodState_Rest | Day of rest | Rustdag | Jour de repos | Ruhetag
 SomebodyElse | Somebody else | Iemand anders | Quelqu’un d’autre | Jemand anderes
 You | You | Jij | Toi | Du
 Decision_Warning | You got a warning | Je kreeg een waarschuwing | Tu as reçu un avertissement | Du hast eine Verwarnung bekommen

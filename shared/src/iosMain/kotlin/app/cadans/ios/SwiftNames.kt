@@ -31,12 +31,19 @@ import app.cadans.model.SetKind
 import app.cadans.nutrition.TargetNote
 import app.cadans.nutrition.Targets
 import app.cadans.onboarding.OnboardingAnswers
+import app.cadans.social.BreakReason
+import app.cadans.social.BreakRule
+import app.cadans.social.BreakState
 import app.cadans.social.ChallengeMode
 import app.cadans.social.DecisionKind
 import app.cadans.social.FeedbackKind
 import app.cadans.social.Measure
+import app.cadans.social.Period
+import app.cadans.social.PeriodState
+import app.cadans.social.ProofRule
+import app.cadans.social.ReactionKind
 import app.cadans.social.ReportReason
-import app.cadans.social.WeekState
+import app.cadans.social.ScoreState
 import app.cadans.sync.CloudDevice
 import app.cadans.sync.CloudProblem
 import app.cadans.text.T
@@ -85,7 +92,14 @@ fun Texts.name(value: Any): String = when (value) {
     is ChallengeMode -> of(value)
     is DecisionKind -> of(value)
     is Measure -> of(value)
-    is WeekState -> of(value)
+    is PeriodState -> of(value)
+    is Period -> of(value)
+    is BreakRule -> of(value)
+    is ProofRule -> of(value)
+    is BreakReason -> of(value)
+    is BreakState -> of(value)
+    is ScoreState -> of(value)
+    is ReactionKind -> of(value)
     is Reminder -> of(value)
     is ReportGroup -> of(value)
     is ReportKind -> of(value)

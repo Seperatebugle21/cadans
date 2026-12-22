@@ -30,12 +30,22 @@ import app.cadans.model.Nutrient
 import app.cadans.model.SetKind
 import app.cadans.nutrition.TargetNote
 import app.cadans.nutrition.Targets
+import app.cadans.social.BreakReason
+import app.cadans.social.BreakRule
+import app.cadans.social.BreakState
+import app.cadans.social.Challenge
 import app.cadans.social.ChallengeMode
 import app.cadans.social.DecisionKind
 import app.cadans.social.FeedbackKind
 import app.cadans.social.Measure
+import app.cadans.social.Notice
+import app.cadans.social.NoticeKind
+import app.cadans.social.Period
+import app.cadans.social.PeriodState
+import app.cadans.social.ProofRule
+import app.cadans.social.ReactionKind
 import app.cadans.social.ReportReason
-import app.cadans.social.WeekState
+import app.cadans.social.ScoreState
 import app.cadans.store.Days
 import app.cadans.store.Now
 import app.cadans.sync.CloudProblem
@@ -69,11 +79,27 @@ class TextsTest {
                 Nutrient.entries.map(t::of) + EnergyAim.entries.map(t::of) + TargetNote.entries.map(t::of) + Targets.ManualProblem.entries.map(t::of) + Metric.entries.map(t::of) +
                 RecoveryBand.entries.map(t::of) + Confidence.entries.map(t::of) + RecoveryFactor.entries.map(t::of) + LinkStrength.entries.map(t::of) + DataSource.entries.map(t::of) +
                 CoachPermission.entries.map(t::of) + CoachPermission.entries.map(t::about) + CloudProblem.entries.map(t::of) +
-                ReportReason.entries.map(t::of) + FeedbackKind.entries.map(t::of) + ChallengeMode.entries.map(t::of) + DecisionKind.entries.map(t::of) + Measure.entries.map(t::of) + Measure.entries.map(t::rule) + WeekState.entries.map(t::of) +
+                ReportReason.entries.map(t::of) + FeedbackKind.entries.map(t::of) + ChallengeMode.entries.map(t::of) + DecisionKind.entries.map(t::of) + Measure.entries.map(t::of) + Measure.entries.map(t::rule) + PeriodState.entries.map(t::of) +
+                Period.entries.map(t::of) + BreakRule.entries.map(t::of) + ProofRule.entries.map(t::of) + BreakReason.entries.map(t::of) + BreakState.entries.map(t::of) + ScoreState.entries.map(t::of) + ReactionKind.entries.map(t::of) +
                 MilestoneKind.entries.map(t::of) + MilestoneBook.Problem.entries.map(t::of) + Reminder.entries.map(t::of) + Reminder.entries.map(t::message) +
                 Split.entries.flatMap { s -> (0..5).map { t.planDay(s, it) } } + MovementPattern.entries.flatMap(t::cues)
             assertTrue(names.all { it.isNotBlank() && '{' !in it })
         }
+    }
+
+    @Test
+    fun aChallengeSaysWhatItIs() {
+        fun challenge(measure: Measure, target: Int?, period: Period, mode: ChallengeMode = ChallengeMode.Each, what: String? = null) =
+            Challenge("c", measure = measure, what = what, mode = mode, target = target, starts = clock.today(), period = period, periods = 2, joined = true)
+        val t = lang("en")
+        assertEquals("100 × Push-ups a day", t.title(challenge(Measure.Reps, 100, Period.Day, what = "Push-ups")))
+        assertEquals("Cold shower, every day", t.title(challenge(Measure.Done, 1, Period.Day, what = "Cold shower")))
+        assertEquals("Cold shower, 5 days a week", t.title(challenge(Measure.Done, 5, Period.Week, what = "Cold shower")))
+        assertEquals("1 workout a day", t.title(challenge(Measure.Workouts, 1, Period.Day)))
+        assertEquals("Who does the most: steps", t.title(challenge(Measure.Steps, null, Period.Week, ChallengeMode.Most)))
+        assertEquals("50.000 stappen per week", lang("nl").title(challenge(Measure.Steps, 50_000, Period.Week)))
+        assertEquals("Ours", t.title(challenge(Measure.Steps, 5, Period.Week).copy(title = "Ours")))
+        for (lang in all) for (kind in NoticeKind.entries) assertTrue("Anna" in lang.text(Notice(1, kind, "Anna", at = "2026-12-22T08:00:00Z")))
     }
 
     @Test

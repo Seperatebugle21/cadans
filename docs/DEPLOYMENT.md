@@ -78,7 +78,7 @@ The IPA carries a list of what the app may do: read Apple Health, and share data
 This needs your own Supabase project. The free plan is enough to start, and there is no server to look after.
 
 1. Create a project at [supabase.com](https://supabase.com). Choose Frankfurt or another region in the EU, let it make a strong database password, and keep the *Data API* on.
-2. Open the *SQL Editor*. Paste all of [`0001_sync.sql`](../backend/migrations/0001_sync.sql) and run it. Then do the same with [`0002_social.sql`](../backend/migrations/0002_social.sql). Each may run only once.
+2. Open the *SQL Editor*. Paste all of [`0001_sync.sql`](../backend/migrations/0001_sync.sql) and run it. Then do the same with [`0002_social.sql`](../backend/migrations/0002_social.sql) and [`0003_together.sql`](../backend/migrations/0003_together.sql). Each may run only once, in this order.
 3. Under *Authentication, Sign In / Providers, Email*: turn **Confirm email** off, and set the minimum password length to 10.
 4. Copy the project URL and the **publishable** key (`sb_publishable_…`) from *Connect* or *Settings, API Keys*.
 5. On GitHub, add these under *Settings, Secrets and variables, Actions, **Variables***:

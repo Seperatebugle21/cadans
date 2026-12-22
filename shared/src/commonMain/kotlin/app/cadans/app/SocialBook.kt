@@ -2,13 +2,25 @@ package app.cadans.app
 
 import app.cadans.model.DataSource
 import app.cadans.model.Metric
+import app.cadans.social.Audience
+import app.cadans.social.BreakReason
 import app.cadans.social.Challenge
 import app.cadans.social.ChallengeBoard
+import app.cadans.social.ChallengeDraft
 import app.cadans.social.ChallengeMode
 import app.cadans.social.ChallengePhase
+import app.cadans.social.ChallengePreset
 import app.cadans.social.Decision
 import app.cadans.social.FeedbackKind
+import app.cadans.social.Group
+import app.cadans.social.GroupChange
 import app.cadans.social.Measure
+import app.cadans.social.MediaFile
+import app.cadans.social.Notice
+import app.cadans.social.Period
+import app.cadans.social.Post
+import app.cadans.social.PostCard
+import app.cadans.social.ReactionKind
 import app.cadans.social.ReportReason
 import app.cadans.social.SocialState
 import app.cadans.store.Days
@@ -16,6 +28,7 @@ import app.cadans.store.RecordStore
 import app.cadans.sync.Cloud
 import app.cadans.sync.CloudException
 import app.cadans.sync.CloudProblem
+import io.ktor.http.ContentType
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -24,6 +37,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonArrayBuilder
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.addJsonObject
@@ -33,22 +47,13 @@ import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
+import kotlinx.serialization.json.putJsonObject
 import kotlin.time.Instant
-
-/** A new challenge while it is being put together. */
-data class ChallengeDraft(val measure: Measure, val mode: ChallengeMode, val target: Int, val weeks: Int, val starts: LocalDate, val people: Set<String>) {
-    /** Between which goals the person can choose, and how big one step is. */
-    fun range(minor: Boolean): IntRange = measure.weekly(minor).let { if (mode == ChallengeMode.Together) it.first..it.last * weeks * size else it }
-    val step: Int get() = if (mode == ChallengeMode.Together) measure.step * 2 else measure.step
-    private val size get() = people.size + 1
-
-    /** The goal follows the number of people and weeks, until the person chooses one. */
-    fun suggested(): ChallengeDraft = copy(target = if (mode == ChallengeMode.Together) measure.suggestion * weeks * size else measure.suggestion)
-}
+import kotlin.uuid.Uuid
 
 /**
- * Friends and challenges. Unlike everything else in the app this lives on the server, because other
- * people have to see it. The last known state is kept, so it can be read without a connection.
+ * Friends, groups, posts and challenges. Unlike everything else in the app this lives on the server,
+ * because other people have to see it. The last known state is kept, so it can be read without a connection.
  */
 class SocialBook internal constructor(
     private val store: RecordStore,
@@ -75,12 +80,29 @@ class SocialBook internal constructor(
 
     fun board(challenge: Challenge): ChallengeBoard = ChallengeBoard(challenge, today, state.value?.me?.id)
 
-    fun challenge(id: String): ChallengeBoard? = state.value?.challenges?.firstOrNull { it.id == id }?.let(::board)
+    /** Every day of everybody, for challenges that were opened. The state only has the days of this person. */
+    private val opened = mutableMapOf<String, Challenge>()
+
+    fun challenge(id: String, round: Int? = null): ChallengeBoard? {
+        val known = state.value?.challenges?.firstOrNull { it.id == id } ?: return null
+        return ChallengeBoard(opened[id] ?: known, today, state.value?.me?.id, round)
+    }
+
+    @Throws(Exception::class)
+    suspend fun open(challenge: String): ChallengeBoard? {
+        decode<Challenge?>(call("challenge_open") { put("challenge", challenge) })?.let { opened[challenge] = it }
+        return challenge(challenge)
+    }
 
     /** Running and coming challenges first, then what ended. */
-    fun boards(): List<ChallengeBoard> = state.value?.challenges.orEmpty().map(::board).sortedWith(compareBy({ it.phase == ChallengePhase.Done }, { it.challenge.starts }))
+    fun boards(): List<ChallengeBoard> = state.value?.challenges.orEmpty().map(::board).sortedWith(compareBy({ it.phase == ChallengePhase.Done }, { it.starts }))
 
-    fun draft(): ChallengeDraft = ChallengeDraft(Measure.Workouts, ChallengeMode.Each, Measure.Workouts.suggestion, 4, today, emptySet())
+    fun draft(): ChallengeDraft = ChallengeDraft(Measure.Workouts, ChallengeMode.Each, Measure.Workouts.goals(Period.Week, minor).suggestion, Period.Week, Period.Week.suggestion, today)
+
+    /** Ready-made challenges that are possible for this person. */
+    fun presets(): List<ChallengePreset> = ChallengePreset.entries.filter { it.draft(today).tidy(minor).target == it.target || it.mode == ChallengeMode.Together }
+
+    fun tidy(draft: ChallengeDraft): ChallengeDraft = draft.tidy(minor)
 
     /** Loads the current state and sends what friends and challenges may know. */
     @Throws(Exception::class)
@@ -95,6 +117,7 @@ class SocialBook internal constructor(
                 if (me.shares) Outgoing("share_moments", moments()) else null,
                 Outgoing("challenge_scores", scores()).takeIf { it.items.isNotEmpty() },
             )
+            tidyFiles()
             if (outgoing == sent) return
             outgoing.filter { it !in sent }.forEach { change -> call(change.function) { put("items", change.items) } }
             sent = outgoing
@@ -126,7 +149,10 @@ class SocialBook internal constructor(
     }
 
     @Throws(Exception::class)
-    suspend fun leave() = act("social_leave") {}
+    suspend fun leave() {
+        removeFiles()
+        act("social_leave") {}
+    }
 
     /** A new code that works once, for seven days. The previous one stops working. */
     @Throws(Exception::class)
@@ -157,30 +183,245 @@ class SocialBook internal constructor(
     @Throws(Exception::class)
     suspend fun cheer(moment: Long, active: Boolean) = act("cheer") { put("moment", moment); put("active", active) }
 
+    // Groups
+
+    fun group(id: String): Group? = state.value?.groups?.firstOrNull { it.id == id }
+
+    /** Returns the id of the new group. */
+    @Throws(Exception::class)
+    suspend fun createGroup(name: String, people: Set<String>): String {
+        val made = call("group_create") { put("name", name.trim()); people(people) }
+        load()
+        return json.parseToJsonElement(made).jsonPrimitive.content
+    }
+
+    @Throws(Exception::class)
+    suspend fun invite(group: String, people: Set<String>) = act("group_invite") { put("circle", group); people(people) }
+
+    /** Joins, declines or leaves. */
+    @Throws(Exception::class)
+    suspend fun answerGroup(group: String, joins: Boolean) = act("group_answer") { put("circle", group); put("joins", joins) }
+
+    @Throws(Exception::class)
+    suspend fun renameGroup(group: String, name: String) = act("group_rename") { put("circle", group); put("name", name.trim()) }
+
+    @Throws(Exception::class)
+    suspend fun changePerson(group: String, person: String, change: GroupChange) =
+        act("group_person") { put("circle", group); put("person", person); put("change", json.encodeToJsonElement(change)) }
+
+    // Posts
+
+    /** The newest posts that were loaded, also without a connection. */
+    fun keptPosts(): List<Post> = store.setting(POSTS)?.let { runCatching { json.decodeFromString<List<Post>>(it) }.getOrNull() }.orEmpty()
+
+    /** Twenty posts, or fewer at the end. Older ones come after the last post of the previous page. */
+    @Throws(Exception::class)
+    suspend fun posts(audience: Audience = Audience(), after: Post? = null): List<Post> {
+        val text = call("social_feed") { put("before", after?.at); put("circle", audience.group); put("challenge", audience.challenge) }
+        val posts = decode<List<Post>>(text)
+        if (after == null && audience == Audience()) store.putSetting(POSTS, text)
+        return posts
+    }
+
+    /** A post with everything said about it, or null when it is gone. */
+    @Throws(Exception::class)
+    suspend fun post(id: String): Post? = decode(call("post_open") { put("post", id) })
+
+    /** Returns the id of the new post. */
+    @Throws(Exception::class)
+    suspend fun publish(body: String, card: PostCard?, media: MediaFile?, audience: Audience): String {
+        val file = media?.let { send(it) }
+        val made = call("post_create") {
+            put("body", body.trim().take(1000))
+            put("card", card?.let { json.encodeToJsonElement(it) } ?: JsonNull)
+            put("media", file)
+            put("width", media?.width)
+            put("height", media?.height)
+            put("circle", audience.group)
+            put("challenge", audience.challenge)
+        }
+        return json.parseToJsonElement(made).jsonPrimitive.content
+    }
+
+    @Throws(Exception::class)
+    suspend fun delete(post: Post) {
+        call("post_delete") { put("post", post.id) }
+        post.media?.takeIf { it.startsWith("${state.value?.me?.id}/") }?.let { cloud.removeFiles(listOf(it)) }
+    }
+
+    /** Returns the post as it is after the reaction. The same reaction again takes it back. */
+    @Throws(Exception::class)
+    suspend fun react(post: Post, kind: ReactionKind): Post {
+        val next = kind.takeIf { it != post.reacted }
+        call("post_react") { put("post", post.id); put("kind", next?.let { json.encodeToJsonElement(it) } ?: JsonNull) }
+        val counts = post.reactions.toMutableMap()
+        post.reacted?.let { counts[it] = (counts[it] ?: 1) - 1 }
+        next?.let { counts[it] = (counts[it] ?: 0) + 1 }
+        return post.copy(reacted = next, reactions = counts.filterValues { it > 0 })
+    }
+
+    @Throws(Exception::class)
+    suspend fun comment(post: String, body: String): Post? {
+        call("comment_add") { put("post", post); put("body", body.trim().take(500)) }
+        return post(post)
+    }
+
+    @Throws(Exception::class)
+    suspend fun deleteComment(post: String, comment: Long): Post? {
+        call("comment_delete") { put("comment", comment) }
+        return post(post)
+    }
+
+    @Throws(Exception::class)
+    suspend fun reportContent(post: String?, comment: Long?, reason: ReportReason, note: String) {
+        call("content_report") { put("post", post); put("comment", comment); put("reason", json.encodeToJsonElement(reason)); put("note", note.trim().take(1000)) }
+    }
+
+    // Photos and videos
+
+    /** Photos that were opened, newest last. A person who scrolls back does not load them again. */
+    private val photos = LinkedHashMap<String, ByteArray>()
+
+    @Throws(Exception::class)
+    suspend fun photo(media: String): ByteArray {
+        photos.remove(media)?.let { kept -> return kept.also { photos[media] = it } }
+        val bytes = cloud.file(media)
+        photos[media] = bytes
+        while (photos.size > 1 && photos.values.sumOf { it.size } > MOST_PHOTO_MEMORY) photos.remove(photos.keys.first())
+        return bytes
+    }
+
+    @Throws(Exception::class)
+    suspend fun videoAddress(media: String): String = cloud.fileAddress(media)
+
+    private suspend fun send(media: MediaFile): String {
+        if (media.bytes.size > MediaFile.MOST_BYTES) throw CloudException(CloudProblem.StorageFull)
+        val name = "${checkNotNull(state.value?.me).id}/${Uuid.random()}.${if (media.video) "mp4" else "jpg"}"
+        cloud.sendFile(name, media.bytes, if (media.video) ContentType.Video.MP4 else ContentType.Image.JPEG)
+        if (!media.video) photos[name] = media.bytes
+        return name
+    }
+
+    /** Removes every file of this person from the server. An account can only go after its files. */
+    internal suspend fun removeFiles() {
+        cloud.removeFiles(decode<List<String>>(call("media_left") { put("everything", true) }))
+    }
+
+    /** Files of posts and proof that no longer exist, for example because a group was removed. */
+    private suspend fun tidyFiles() {
+        val day = today.toString()
+        if (store.setting(TIDIED) == day) return
+        cloud.removeFiles(decode<List<String>>(call("media_left") { put("everything", false) }))
+        store.putSetting(TIDIED, day)
+    }
+
+    // News
+
+    @Throws(Exception::class)
+    suspend fun seenNews() {
+        val newest = state.value?.news?.maxOfOrNull { it.id } ?: return
+        act("notices_seen") { put("until", newest) }
+    }
+
+    /** News that this device did not show a notification for yet. Asking for it counts as shown. */
+    fun freshNews(): List<Notice> {
+        val shown = store.setting(SHOWN)?.toLongOrNull() ?: 0
+        val fresh = state.value?.news.orEmpty().filter { it.id > shown }
+        fresh.maxOfOrNull { it.id }?.let { store.putSetting(SHOWN, it.toString()) }
+        return fresh
+    }
+
+    // Challenges
+
     /** Returns the id of the new challenge. */
     @Throws(Exception::class)
     suspend fun create(draft: ChallengeDraft): String {
+        val ready = draft.tidy(minor)
         val made = call("challenge_create") {
-            put("measure", json.encodeToJsonElement(draft.measure))
-            put("mode", json.encodeToJsonElement(draft.mode))
-            put("target", if (draft.mode == ChallengeMode.Most) null else draft.target)
-            put("starts", draft.starts.toString())
-            put("weeks", draft.weeks)
-            putJsonArray("people") { draft.people.forEach { add(JsonPrimitive(it)) } }
+            putJsonObject("plan") {
+                put("measure", json.encodeToJsonElement(ready.measure))
+                put("what", ready.what.trim().takeIf { ready.measure.entered })
+                put("title", ready.title.trim().ifEmpty { null })
+                put("mode", json.encodeToJsonElement(ready.mode))
+                put("target", if (ready.mode == ChallengeMode.Most) null else ready.target)
+                put("starts", ready.starts.toString())
+                put("period", json.encodeToJsonElement(ready.period))
+                put("periods", ready.periods)
+                putJsonArray("rest_days") { ready.restDays.sorted().forEach { add(JsonPrimitive(it)) } }
+                put("misses", ready.misses)
+                put("breaks", json.encodeToJsonElement(ready.breaks))
+                put("proof", json.encodeToJsonElement(ready.proof))
+                put("confirmations", ready.confirmations)
+                if (ready.teams.isNotEmpty()) putJsonArray("teams") { ready.teams.forEach { add(JsonPrimitive(it.trim())) } }
+                put("repeats", ready.repeats)
+                put("circle", ready.group)
+            }
+            people(ready.people)
         }
         refresh()
         return json.parseToJsonElement(made).jsonPrimitive.content
     }
 
+    @Throws(Exception::class)
+    suspend fun inviteTo(challenge: String, people: Set<String>) = change(challenge, "challenge_invite") { people(people) }
+
     /** Joins, declines or leaves. */
     @Throws(Exception::class)
-    suspend fun respond(challenge: String, joins: Boolean) {
-        call("challenge_answer") { put("challenge", challenge); put("joins", joins) }
+    suspend fun respond(challenge: String, joins: Boolean, team: Int? = null) {
+        call("challenge_answer") { put("challenge", challenge); put("joins", joins); put("team", team) }
+        opened.remove(challenge)
         refresh()
     }
 
+    /** What somebody did on a day: repetitions, or a habit that is done. With [media] as proof when the challenge asks for it. */
     @Throws(Exception::class)
-    suspend fun excuse(challenge: String, week: Int, active: Boolean) = act("challenge_excuse") { put("challenge", challenge); put("week", week); put("active", active) }
+    suspend fun enter(challenge: String, day: LocalDate, amount: Int, camera: Boolean = false, note: String = "", media: MediaFile? = null) {
+        val file = media?.let { send(it) }
+        change(challenge, "challenge_entry") {
+            put("day", day.toString())
+            put("amount", amount)
+            put("camera", camera)
+            put("note", note.trim().take(200))
+            put("media", file)
+        }
+    }
+
+    @Throws(Exception::class)
+    suspend fun confirm(challenge: String, person: String, day: LocalDate, agrees: Boolean) =
+        change(challenge, "challenge_vote") { put("person", person); put("day", day.toString()); put("agrees", agrees) }
+
+    @Throws(Exception::class)
+    suspend fun takeBreak(challenge: String, from: LocalDate, to: LocalDate, reason: BreakReason, note: String) =
+        change(challenge, "challenge_break") { put("first_day", from.toString()); put("last_day", to.toString()); put("reason", json.encodeToJsonElement(reason)); put("note", note.trim().take(200)) }
+
+    @Throws(Exception::class)
+    suspend fun cancelBreak(challenge: String, id: Long) {
+        call("break_cancel") { put("break", id) }
+        reload(challenge)
+    }
+
+    @Throws(Exception::class)
+    suspend fun answerBreak(challenge: String, id: Long, agrees: Boolean) {
+        call("break_answer") { put("break", id); put("agrees", agrees) }
+        reload(challenge)
+    }
+
+    /** No new round after the current one. */
+    @Throws(Exception::class)
+    suspend fun stopRepeating(challenge: String) = change(challenge, "challenge_stop") {}
+
+    @Throws(Exception::class)
+    suspend fun removeFrom(challenge: String, person: String) = change(challenge, "challenge_remove") { put("person", person) }
+
+    private suspend fun change(challenge: String, function: String, arguments: JsonObjectBuilder.() -> Unit) {
+        call(function) { put("challenge", challenge); arguments() }
+        reload(challenge)
+    }
+
+    private suspend fun reload(challenge: String) {
+        load()
+        open(challenge)
+    }
 
     @Throws(Exception::class)
     suspend fun seen(decision: Long) = act("decision_seen") { put("decision", decision) }
@@ -195,8 +436,10 @@ class SocialBook internal constructor(
     }
 
     fun forget() {
-        store.putSetting(KEPT, null)
+        listOf(KEPT, POSTS, SHOWN, TIDIED).forEach { store.putSetting(it, null) }
         sent = emptyList()
+        opened.clear()
+        photos.clear()
         mutable.value = null
     }
 
@@ -205,9 +448,15 @@ class SocialBook internal constructor(
         load()
     }
 
+    private inline fun <reified A> decode(text: String): A = runCatching { json.decodeFromString<A>(text) }.getOrElse { throw CloudException(CloudProblem.Server, "unreadable answer: ${it.message}") }
+
+    private fun JsonObjectBuilder.people(people: Set<String>) {
+        putJsonArray("people") { people.forEach { add(JsonPrimitive(it)) } }
+    }
+
     private suspend fun load() {
         val text = call("social_state") {}
-        val fresh = runCatching { json.decodeFromString<SocialState>(text) }.getOrElse { throw CloudException(CloudProblem.Server, "unreadable social state") }
+        val fresh = decode<SocialState>(text)
         store.putSetting(KEPT, text)
         mutable.value = fresh
     }
@@ -230,11 +479,14 @@ class SocialBook internal constructor(
     }
 
     private fun scores(): JsonArray = buildJsonArray {
-        val open = boards().filter { it.challenge.joined && today >= it.challenge.starts && today <= Days.shift(it.ends, 3) }
-        for (board in open.take(10)) {
+        // The round before is open for three more days. Older days of a long challenge were sent before.
+        val open = boards().filter { it.challenge.joined && !it.challenge.measure.entered }
+            .flatMap { board -> listOf(board, ChallengeBoard(board.challenge, today, null, board.round - 1)).distinctBy { it.round } }
+            .filter { today >= it.starts && today <= Days.shift(it.ends, 3) }
+        for (board in open.take(20)) {
             val until = minOf(today, board.ends)
-            val days = generateSequence(board.challenge.starts) { Days.shift(it, 1) }.takeWhile { it <= until }
-            val values = values(board.challenge.measure, board.challenge.starts, until)
+            val days = generateSequence(maxOf(board.starts, Days.shift(until, -MOST_DAYS))) { Days.shift(it, 1) }.takeWhile { it <= until }
+            val values = values(board.challenge.measure, days.first(), until)
             for (day in days) item {
                 val (value, byHand) = values[day] ?: (0 to false)
                 put("challenge", board.challenge.id)
@@ -267,5 +519,10 @@ class SocialBook internal constructor(
         const val STRENGTH = "Strength"
         const val SHORTEST_WORKOUT = 10
         private const val KEPT = "social"
+        private const val POSTS = "social_posts"
+        private const val SHOWN = "social_news_shown"
+        private const val TIDIED = "social_files_tidied"
+        private const val MOST_PHOTO_MEMORY = 24 * 1024 * 1024
+        private const val MOST_DAYS = 41
     }
 }

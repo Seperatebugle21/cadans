@@ -121,7 +121,7 @@ private struct Overview: View {
             Entry(title: t.title(challenge: board.challenge), note: "\(t.with(key: .challengeInvite, first: board.challenge.by ?? t[.somebodyElse])) · \(t.period(board: board))")
             Quiet(t[.challengeSees])
             Answer(yes: t[.challengeJoin], no: t[.declineRequest], enabled: !requests.busy && !me.suspended) { yes in
-                requests.run { try await book.respond(challenge: board.challenge.id, joins: yes) }
+                requests.run { try await book.respond(challenge: board.challenge.id, joins: yes, team: nil) }
             }
         }
     }

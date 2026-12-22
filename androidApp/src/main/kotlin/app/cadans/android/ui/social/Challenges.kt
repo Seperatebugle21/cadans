@@ -41,13 +41,14 @@ import app.cadans.android.ui.parts.Screen
 import app.cadans.android.ui.parts.Section
 import app.cadans.android.ui.parts.Stepper
 import app.cadans.android.ui.parts.rows
+import app.cadans.social.BreakReason
 import app.cadans.social.ChallengeBoard
 import app.cadans.social.ChallengeMode
+import app.cadans.social.ChallengePeriod
 import app.cadans.social.ChallengePhase
-import app.cadans.social.ChallengeWeek
 import app.cadans.social.Measure
+import app.cadans.social.PeriodState
 import app.cadans.social.Standing
-import app.cadans.social.WeekState
 import app.cadans.store.Days
 import app.cadans.text.T
 
@@ -56,7 +57,7 @@ import app.cadans.text.T
 fun progressText(board: ChallengeBoard): String {
     val t = LocalTexts.current
     val target = board.challenge.target ?: return ""
-    val now = if (board.challenge.mode == ChallengeMode.Each) board.mine?.weeks?.getOrNull(board.week ?: -1)?.total ?: 0 else board.challenge.total
+    val now = if (board.challenge.mode == ChallengeMode.Each) board.mine?.periods?.getOrNull(board.period ?: -1)?.total ?: 0 else board.challenge.total
     return t.with(T.ChallengeProgress, t.number(now.toDouble()), t.amount(board.challenge.measure, target))
 }
 
@@ -92,12 +93,10 @@ fun ChallengeScreen(go: Navigator, id: String) {
             Column { waiting.forEach { Line(it.name ?: t[T.SomebodyElse], "", t[T.FriendWaiting]) } }
         }
         item {
-            val week = board.week
-            val now = board.mine?.weeks?.getOrNull(week ?: -1)
-            if (challenge.mode == ChallengeMode.Each && week != null && now != null && now.state != WeekState.Reached) {
-                Section(t.with(T.ChallengeWeekOf, week + 1, challenge.weeks)) {
-                    Toggle(t[T.ChallengeExcuse], null, now.state == WeekState.Excused) { requests.run { book.excuse(id, week, now.state != WeekState.Excused) } }
-                    Quiet(t[T.ChallengeExcuseBody])
+            val now = board.mine?.periods?.getOrNull(board.period ?: -1)
+            if (challenge.mode == ChallengeMode.Each && now != null && now.state == PeriodState.Running) {
+                Section(t[T.ChallengeBreaks]) {
+                    Flush({ requests.run { book.takeBreak(id, now.from, now.to, BreakReason.Rest, "") } }, enabled = !requests.busy) { Text(t[T.BreakTake]) }
                 }
             }
             Section(t[T.ChallengeMeasure]) {
@@ -122,28 +121,28 @@ private fun StandingRow(board: ChallengeBoard, standing: Standing, onOpen: (() -
     )
     Column {
         Line(name, t.amount(board.challenge.measure, standing.total), notes.joinToString(" · ").ifEmpty { null }, onOpen)
-        if (board.challenge.mode == ChallengeMode.Each) Weeks(standing.weeks)
+        if (board.challenge.mode == ChallengeMode.Each) Weeks(standing.periods)
     }
 }
 
 /** One mark for each week. The shape tells the state too, not only the colour. */
 @Composable
-private fun Weeks(weeks: List<ChallengeWeek>) {
+private fun Weeks(weeks: List<ChallengePeriod>) {
     val t = LocalTexts.current
     val ink = LocalDomains.current.move
     val faint = MaterialTheme.colorScheme.outline
-    val spoken = weeks.filter { it.state != WeekState.Coming }.joinToString { "${t[T.Week]} ${it.index + 1}: ${t.of(it.state)}" }
+    val spoken = weeks.filter { it.state != PeriodState.Coming }.joinToString { "${t.date(it.from)}: ${t.of(it.state)}" }
     FlowRow(Modifier.padding(bottom = 12.dp).clearAndSetSemantics { contentDescription = spoken }, Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
         weeks.forEach { week ->
             Canvas(Modifier.size(16.dp)) {
                 val line = 2.dp.toPx()
                 val radius = size.minDimension / 2 - line / 2
                 when (week.state) {
-                    WeekState.Reached -> drawCircle(ink)
-                    WeekState.Running -> drawCircle(ink, radius, style = Stroke(line))
-                    WeekState.Coming -> drawCircle(faint, line)
-                    WeekState.Excused -> for (y in listOf(0.35f, 0.65f)) drawLine(faint, Offset(size.width * 0.15f, size.height * y), Offset(size.width * 0.85f, size.height * y), line, StrokeCap.Round)
-                    WeekState.Missed -> drawLine(faint, Offset(size.width * 0.15f, size.height / 2), Offset(size.width * 0.85f, size.height / 2), line, StrokeCap.Round)
+                    PeriodState.Reached -> drawCircle(ink)
+                    PeriodState.Running -> drawCircle(ink, radius, style = Stroke(line))
+                    PeriodState.Coming -> drawCircle(faint, line)
+                    PeriodState.Excused, PeriodState.Rest -> for (y in listOf(0.35f, 0.65f)) drawLine(faint, Offset(size.width * 0.15f, size.height * y), Offset(size.width * 0.85f, size.height * y), line, StrokeCap.Round)
+                    PeriodState.Missed -> drawLine(faint, Offset(size.width * 0.15f, size.height / 2), Offset(size.width * 0.85f, size.height / 2), line, StrokeCap.Round)
                 }
             }
         }
@@ -173,18 +172,18 @@ fun NewChallengeScreen(go: Navigator) {
                 }
             }
             Section(t[T.ChallengeMeasure]) {
-                Choices(Measure.entries, { it == draft.measure }, { t.of(it) }) { draft = draft.copy(measure = it).suggested() }
+                Choices(Measure.entries.filter { !it.entered }, { it == draft.measure }, { t.of(it) }) { draft = draft.copy(measure = it).suggested() }
                 Quiet(t.rule(draft.measure), Modifier.padding(top = 4.dp))
             }
             Section(t[T.ChallengeMode]) {
                 Choices(ChallengeMode.entries.filter { it != ChallengeMode.Most || !me.minor }, { it == draft.mode }, { t.of(it) }) { draft = draft.copy(mode = it).suggested() }
                 if (draft.mode != ChallengeMode.Most) {
-                    Stepper(t[if (draft.mode == ChallengeMode.Each) T.ChallengeGoalWeek else T.ChallengeGoalTogether], draft.target, draft.range(me.minor), draft.step) { draft = draft.copy(target = it) }
+                    Stepper(t[if (draft.mode == ChallengeMode.Each) T.ChallengeGoal else T.ChallengeGoalTogether], draft.target, draft.goals(me.minor).let { it.least..it.most }, draft.goals(me.minor).step) { draft = draft.copy(target = it) }
                 }
             }
             Section(t[T.StartTime]) {
                 Choices(starts, { it == draft.starts }, { if (it == today) t[T.Today] else "${t.weekdayShort(it)} ${t.date(it)}" }) { draft = draft.copy(starts = it) }
-                Stepper(t[T.ChallengeWeeks], draft.weeks, 1..12) { draft = draft.copy(weeks = it).let { d -> if (d.mode == ChallengeMode.Together) d.suggested() else d } }
+                Stepper(t[T.ChallengeLength], draft.periods, 1..draft.period.most) { draft = draft.copy(periods = it).let { d -> if (d.mode == ChallengeMode.Together) d.suggested() else d } }
             }
             Quiet(t[T.ChallengeSees])
             Problem(requests)

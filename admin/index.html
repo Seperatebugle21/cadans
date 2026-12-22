@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https: http://localhost:* http://127.0.0.1:*; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https: http://localhost:* http://127.0.0.1:*; img-src blob:; media-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Cadans moderation</title>
 <style>
   :root { color-scheme: light dark; --paper: #f4f6f5; --ink: #14201f; --quiet: #51605e; --rule: #cbd4d2; --accent: #0a5c66; --on: #fff; --danger: #b3261e; --field: #fff; }
@@ -27,6 +27,8 @@
   button.plain { color: var(--accent); background: none; }
   button:disabled { opacity: .5; cursor: default; }
   :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  blockquote { margin: 12px 0; padding: 12px 16px; border: 1px solid; border-radius: 8px; }
+  img, video { display: block; max-width: min(100%, 480px); max-height: 480px; margin: 12px 0; }
   [hidden] { display: none !important; }
 </style>
 
@@ -58,8 +60,8 @@
 const $ = id => document.getElementById(id)
 let session = null
 
-const REASONS = { name: 'Offensive name', harassment: 'Harassment', minor: 'Danger to somebody under 18', cheating: 'Cheating in a challenge', other: 'Something else' }
-const DECISIONS = { warning: 'Warning', rename: 'New name needed', suspension: 'Suspension' }
+const REASONS = { name: 'Offensive name', harassment: 'Harassment', minor: 'Danger to somebody under 18', cheating: 'Cheating in a challenge', content: 'Photo, video or text that does not belong here', spam: 'Advertising or spam', other: 'Something else' }
+const DECISIONS = { warning: 'Warning', rename: 'New name needed', suspension: 'Suspension', removal: 'Remove what was posted' }
 
 function el(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props)
@@ -119,10 +121,26 @@ async function show() {
   $('enter').hidden = true
 }
 
+/** What was reported, as it was at that moment. The photo or video only loads when somebody asks for it. */
+function posted(item) {
+  const look = item.media ? el('button', { textContent: 'Show the photo or video', className: 'plain' }) : null
+  look?.addEventListener('click', async () => {
+    look.disabled = true
+    $('problem').textContent = ''
+    try {
+      const answer = await fetch($('server').value.trim().replace(/\/+$/, '') + '/storage/v1/object/authenticated/media/' + item.media, { headers: { apikey: $('key').value.trim(), authorization: 'Bearer ' + session.token } })
+      if (!answer.ok) throw new Error('This file is no longer there.')
+      const src = URL.createObjectURL(await answer.blob())
+      look.replaceWith(item.media.endsWith('.mp4') ? el('video', { src, controls: true }) : el('img', { src, alt: 'The reported photo' }))
+    } catch (error) { $('problem').textContent = error.message; look.disabled = false }
+  })
+  return [item.quote ? el('blockquote', { className: 'words', textContent: item.quote }) : null, look]
+}
+
 const fill = (id, items, draw, none) => $(id).replaceChildren(...(items.length ? items.map(draw) : [el('p', { className: 'quiet', textContent: none })]))
 
 function report(item) {
-  const kind = el('select', {}, el('option', { value: '', textContent: 'Nothing wrong, close the report' }), ...Object.entries(DECISIONS).map(([value, textContent]) => el('option', { value, textContent })))
+  const kind = el('select', {}, el('option', { value: '', textContent: 'Nothing wrong, close the report' }), ...Object.entries(DECISIONS).filter(([value]) => value !== 'removal' || item.removable).map(([value, textContent]) => el('option', { value, textContent })))
   const reason = el('textarea', { rows: 3, maxLength: 1000 })
   const days = el('input', { type: 'number', min: 1, max: 3650, value: 7 })
   const why = el('label', { hidden: true }, 'Reason, which the person reads (at least 10 characters)', reason)
@@ -141,6 +159,7 @@ function report(item) {
     item.minor ? el('p', { className: 'first', textContent: 'Somebody under 18 is involved' }) : null,
     el('p', { className: 'quiet', textContent: `${when(item.at)} · earlier reports: ${item.earlier} · earlier decisions: ${item.decisions}` }),
     item.note ? el('p', { className: 'words', textContent: item.note }) : null,
+    ...posted(item),
     now ? el('p', { textContent: now }) : null,
     ...(item.gone ? [] : [el('label', {}, 'Decision', kind), why, long]), send)
 }
@@ -155,6 +174,7 @@ function appeal(item) {
   return el('article', {},
     el('h3', { textContent: `${DECISIONS[item.kind] ?? item.kind}: ${item.reason}` }),
     el('p', { className: 'quiet', textContent: when(item.at) + (item.until ? ` · until ${when(item.until)}` : '') }),
+    ...posted(item),
     el('p', { className: 'words', textContent: item.appeal }),
     el('label', {}, 'Answer, which the person reads (at least 10 characters)', answer), buttons)
 }

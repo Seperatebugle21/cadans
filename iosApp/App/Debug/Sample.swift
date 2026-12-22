@@ -46,12 +46,12 @@ enum Sample {
          "moments":[{"id":3,"person":"b","name":"Bram","kind":"Running","minutes":42,"day":"\#(day(0))","by_hand":false,"cheers":2,"cheered":true},
                     {"id":2,"person":"me","name":"Anna","kind":"Strength","minutes":55,"day":"\#(day(1))","by_hand":false,"cheers":1},
                     {"id":1,"person":"b","name":"Bram","kind":"Swimming","minutes":30,"day":"\#(day(3))","by_hand":true}],
-         "challenges":[{"id":"c1","mine":true,"by":"Anna","measure":"workouts","mode":"each","target":3,"starts":"\#(day(16))","weeks":4,"joined":true,"total":13,"people":[
+         "challenges":[{"id":"c1","mine":true,"by":"Anna","measure":"workouts","mode":"each","target":3,"starts":"\#(day(16))","periods":4,"joined":true,"total":13,"people":[
             {"id":"me","name":"Anna","joined":true,"scores":\#(scores([(16, 1, false), (14, 1, false), (11, 1, false), (9, 1, false), (7, 2, false), (2, 1, false), (1, 1, false)]))},
-            {"id":"b","name":"Bram","joined":true,"excused":[1],"scores":\#(scores([(15, 1, false), (13, 1, false), (10, 1, true), (1, 1, false)]))},
+            {"id":"b","name":"Bram","joined":true,"breaks":[{"id":1,"from":"\#(day(9))","to":"\#(day(3))","state":"yes"}],"scores":\#(scores([(15, 1, false), (13, 1, false), (10, 1, true), (1, 1, false)]))},
             {"joined":true,"scores":\#(scores([(15, 1, false)]))},
             {"id":"c","name":"Cleo","joined":false}]},
-          {"id":"c2","mine":false,"by":"Bram","measure":"steps","mode":"most","starts":"\#(day(-5))","weeks":2,"joined":false,"people":[{"id":"b","name":"Bram","joined":true},{"id":"me","name":"Anna","joined":false}]}]}
+          {"id":"c2","mine":false,"by":"Bram","measure":"steps","mode":"most","starts":"\#(day(-5))","periods":2,"joined":false,"people":[{"id":"b","name":"Bram","joined":true},{"id":"me","name":"Anna","joined":false}]}]}
         """#
     }
 

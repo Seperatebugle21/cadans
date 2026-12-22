@@ -47,16 +47,26 @@ import app.cadans.model.SetKind
 import app.cadans.nutrition.MealIdea
 import app.cadans.nutrition.TargetNote
 import app.cadans.nutrition.Targets
+import app.cadans.social.BreakReason
+import app.cadans.social.BreakRule
+import app.cadans.social.BreakState
 import app.cadans.social.Challenge
 import app.cadans.social.ChallengeBoard
+import app.cadans.social.ChallengeDraft
 import app.cadans.social.ChallengeMode
 import app.cadans.social.ChallengePhase
 import app.cadans.social.DecisionKind
 import app.cadans.social.FeedbackKind
 import app.cadans.social.Measure
 import app.cadans.social.Moment
+import app.cadans.social.Notice
+import app.cadans.social.Period
+import app.cadans.social.PeriodState
+import app.cadans.social.PostCard
+import app.cadans.social.ProofRule
+import app.cadans.social.ReactionKind
 import app.cadans.social.ReportReason
-import app.cadans.social.WeekState
+import app.cadans.social.ScoreState
 import app.cadans.store.Now
 import app.cadans.sync.CloudProblem
 import app.cadans.training.PersonalRecord
@@ -71,6 +81,7 @@ import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
+import kotlin.time.Instant
 
 /** Every visible word and number in one language. Both apps use this, so they always say the same. */
 class Texts(language: String, private val now: Now) {
@@ -233,19 +244,69 @@ class Texts(language: String, private val now: Now) {
 
     // Friends and challenges
 
-    fun amount(measure: Measure, value: Int): String =
-        if (measure == Measure.Workouts && value == 1) this[T.OneWorkout] else with(T.valueOf("MeasureValue_${measure.name}"), value)
-
-    fun title(challenge: Challenge): String {
-        val what = challenge.target?.let { amount(challenge.measure, it) } ?: within(of(challenge.measure))
-        return with(T.valueOf("ChallengeTitle_${challenge.mode.name}"), what)
+    fun amount(measure: Measure, value: Int): String = when {
+        value != 1 -> with(T.valueOf("MeasureValue_${measure.name}"), value)
+        measure == Measure.Workouts -> this[T.OneWorkout]
+        measure == Measure.Done -> this[T.LengthOne_Day]
+        else -> with(T.valueOf("MeasureValue_${measure.name}"), value)
     }
 
-    fun period(board: ChallengeBoard): String = when (board.phase) {
-        ChallengePhase.Coming -> with(T.ChallengeStarts, date(board.challenge.starts))
-        ChallengePhase.Done -> with(T.ChallengeEnded, date(board.ends))
-        ChallengePhase.Running -> "${with(T.ChallengeWeekOf, (board.week ?: 0) + 1, board.challenge.weeks)} · ${with(T.ChallengeLastDay, date(board.ends))}"
+    fun title(challenge: Challenge): String = challenge.title ?: title(challenge.measure, challenge.mode, challenge.target, challenge.period, challenge.what)
+
+    fun title(draft: ChallengeDraft): String =
+        draft.title.trim().ifEmpty { title(draft.measure, draft.mode, draft.target.takeIf { draft.mode != ChallengeMode.Most }, draft.period, draft.what.trim()) }
+
+    private fun title(measure: Measure, mode: ChallengeMode, target: Int?, period: Period, what: String?): String {
+        val named = what ?: within(of(measure))
+        return when {
+            mode == ChallengeMode.Most || target == null -> with(T.ChallengeTitle_Most, named)
+            measure == Measure.Done && mode == ChallengeMode.Each && period == Period.Day -> with(T.ChallengeEvery_Day, named)
+            else -> {
+                val amount = when (measure) {
+                    Measure.Reps -> "${number(target.toDouble(), 0)} × $named"
+                    Measure.Done -> if (target == 1) "$named, ${this[T.LengthOne_Day]}" else with(T.ChallengeDays, named, target)
+                    else -> amount(measure, target)
+                }
+                with(if (mode == ChallengeMode.Together) T.ChallengeTitle_Together else T.valueOf("ChallengePer_${period.name}"), amount)
+            }
+        }
     }
+
+    fun length(period: Period, count: Int): String = if (count == 1) this[T.valueOf("LengthOne_${period.name}")] else with(T.valueOf("Length_${period.name}"), count)
+
+    fun period(board: ChallengeBoard): String {
+        val round = if (board.challenge.repeats) with(T.ChallengeRound, board.round + 1) else null
+        val time = when (board.phase) {
+            ChallengePhase.Coming -> listOf(with(T.ChallengeStarts, date(board.starts)))
+            ChallengePhase.Done -> listOf(with(T.ChallengeEnded, date(board.ends)))
+            ChallengePhase.Running -> listOfNotNull(
+                if (board.challenge.periods > 1) with(T.valueOf("ChallengeAt_${board.challenge.period.name}"), (board.period ?: 0) + 1, board.challenge.periods) else null,
+                with(T.ChallengeLastDay, date(board.ends)),
+            )
+        }
+        return (listOfNotNull(round) + time).joinToString(" · ")
+    }
+
+    /** When something was posted: "just now" is today with the time. */
+    fun moment(at: String): String {
+        val ms = Instant.parse(at).toEpochMilliseconds()
+        val day = now.dayOf(ms)
+        return "${relative(day)}, ${time(ms)}"
+    }
+
+    fun text(notice: Notice): String = with(T.valueOf("Notice_${notice.kind.name}"), notice.name)
+
+    fun comments(count: Int): String = if (count == 1) this[T.CommentCountOne] else with(T.CommentCount, count)
+
+    /** The numbers of a card, such as "52 min · 18 sets · 6,240 kg". */
+    fun text(card: PostCard): String = listOfNotNull(
+        card.weightKg?.let { "${kg(it)}${card.reps?.let { r -> " × $r" } ?: ""}" },
+        card.distanceKm?.let { "${number(it, 1)} km" },
+        card.minutes?.let(::duration),
+        card.sets?.let { with(T.SetCount, it) },
+        card.volumeKg?.let { "${number(it, 0)} kg" },
+        card.day?.let(::relative),
+    ).joinToString(" · ")
 
     fun text(moment: Moment): String {
         val what = if (moment.kind == SocialBook.STRENGTH) this[T.Activity_Gym] else T.entries.firstOrNull { it.name == "Activity_${moment.kind}" }?.let { this[it] } ?: this[T.Activity_Other]
@@ -319,7 +380,14 @@ class Texts(language: String, private val now: Now) {
     fun of(value: DecisionKind) = named("Decision", value)
     fun of(value: Measure) = named("Measure", value)
     fun rule(measure: Measure) = named("MeasureNote", measure)
-    fun of(value: WeekState) = named("WeekState", value)
+    fun of(value: PeriodState) = named("PeriodState", value)
+    fun of(value: Period) = named("Period", value)
+    fun of(value: BreakRule) = named("BreakRule", value)
+    fun of(value: ProofRule) = named("ProofRule", value)
+    fun of(value: BreakReason) = named("BreakReason", value)
+    fun of(value: BreakState) = named("BreakState", value)
+    fun of(value: ScoreState) = named("ScoreState", value)
+    fun of(value: ReactionKind) = named("Reaction", value)
     fun of(value: Reminder) = named("Reminder", value)
     fun message(value: Reminder) = named("ReminderText", value)
     fun about(value: CoachPermission) = named("Permission", value, "_Body")

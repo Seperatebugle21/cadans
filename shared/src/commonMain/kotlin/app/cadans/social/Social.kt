@@ -14,13 +14,88 @@ data class SocialState(
     val blocked: List<Person> = emptyList(),
     val moments: List<Moment> = emptyList(),
     val challenges: List<Challenge> = emptyList(),
+    val groups: List<Group> = emptyList(),
+    val notices: List<Notice> = emptyList(),
 ) {
     /** People who used this person's code and wait for an answer. */
     val asking: List<Friend> get() = friends.filter { it.state == FriendState.Asks }
     val accepted: List<Friend> get() = friends.filter { it.state == FriendState.Friend }
     val waiting: List<Friend> get() = friends.filter { it.state == FriendState.Waiting }
     val invitations: List<Challenge> get() = challenges.filter { !it.joined }
+    val groupInvitations: List<Group> get() = groups.filter { !it.joined }
+    val news: List<Notice> get() = notices.filter { !it.seen }
 }
+
+/** A private group. [GroupPerson.name] is null for somebody under 18 who is not a friend. */
+@Serializable
+data class Group(val id: String, val name: String, val organizer: Boolean = false, val joined: Boolean = false, val people: List<GroupPerson> = emptyList())
+
+@Serializable
+data class GroupPerson(val id: String? = null, val name: String? = null, val organizer: Boolean = false, val joined: Boolean = false)
+
+@Serializable
+enum class GroupChange {
+    @SerialName("remove")
+    Remove,
+
+    @SerialName("organizer")
+    Organizer,
+
+    @SerialName("member")
+    Member,
+}
+
+@Serializable
+enum class NoticeKind {
+    @SerialName("friend_ask")
+    FriendAsk,
+
+    @SerialName("friend_yes")
+    FriendYes,
+
+    @SerialName("group_invite")
+    GroupInvite,
+
+    @SerialName("challenge_invite")
+    ChallengeInvite,
+
+    @SerialName("reaction")
+    Reaction,
+
+    @SerialName("comment")
+    Comment,
+
+    @SerialName("proof")
+    Proof,
+
+    @SerialName("proof_yes")
+    ProofYes,
+
+    @SerialName("proof_no")
+    ProofNo,
+
+    @SerialName("break_ask")
+    BreakAsk,
+
+    @SerialName("break_yes")
+    BreakYes,
+
+    @SerialName("break_no")
+    BreakNo,
+}
+
+/** Something that [name] did and that this person may want to know. */
+@Serializable
+data class Notice(
+    val id: Long,
+    val kind: NoticeKind,
+    val name: String,
+    val post: String? = null,
+    @SerialName("circle") val group: String? = null,
+    val challenge: String? = null,
+    val at: String,
+    val seen: Boolean = false,
+)
 
 @Serializable
 data class SocialMe(val id: String, val name: String, val minor: Boolean, val shares: Boolean, val suspended: Boolean = false)
@@ -67,6 +142,9 @@ enum class DecisionKind {
 
     @SerialName("suspension")
     Suspension,
+
+    @SerialName("removal")
+    Removal,
 }
 
 /** What a moderator decided about this person, with the reason and a way to object. */
@@ -95,6 +173,12 @@ enum class ReportReason {
     @SerialName("cheating")
     Cheating,
 
+    @SerialName("content")
+    Content,
+
+    @SerialName("spam")
+    Spam,
+
     @SerialName("other")
     Other,
 }
@@ -110,56 +194,3 @@ enum class FeedbackKind {
     @SerialName("other")
     Other,
 }
-
-@Serializable
-enum class Measure(val perDay: Int, private val perWeek: IntRange, private val minorPerWeek: Int, val step: Int, val suggestion: Int) {
-    @SerialName("workouts")
-    Workouts(3, 1..6, 5, 1, 3),
-
-    @SerialName("minutes")
-    Minutes(180, 30..900, 600, 30, 150),
-
-    @SerialName("steps")
-    Steps(30_000, 5_000..140_000, 100_000, 5_000, 50_000),
-    ;
-
-    /** The server checks the same limits, and the lower one as soon as anybody in the group is under 18. */
-    fun weekly(minor: Boolean): IntRange = if (minor) perWeek.first..minorPerWeek else perWeek
-}
-
-@Serializable
-enum class ChallengeMode {
-    /** Everybody reaches the goal for themselves, every week. */
-    @SerialName("each")
-    Each,
-
-    /** One goal for the whole group. */
-    @SerialName("together")
-    Together,
-
-    /** A ranking. Not possible with somebody under 18. */
-    @SerialName("most")
-    Most,
-}
-
-@Serializable
-data class Score(val day: LocalDate, val value: Int, @SerialName("by_hand") val byHand: Boolean = false)
-
-/** [id] and [name] are null for somebody under 18 who is not a friend. */
-@Serializable
-data class ChallengePerson(val id: String? = null, val name: String? = null, val joined: Boolean = false, val excused: List<Int> = emptyList(), val scores: List<Score> = emptyList())
-
-@Serializable
-data class Challenge(
-    val id: String,
-    val mine: Boolean? = false,
-    val by: String? = null,
-    val measure: Measure,
-    val mode: ChallengeMode,
-    val target: Int? = null,
-    val starts: LocalDate,
-    val weeks: Int,
-    val joined: Boolean,
-    val total: Int = 0,
-    val people: List<ChallengePerson> = emptyList(),
-)

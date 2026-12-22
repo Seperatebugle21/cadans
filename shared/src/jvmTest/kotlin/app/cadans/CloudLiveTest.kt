@@ -4,10 +4,21 @@ import app.cadans.app.AccountStep
 import app.cadans.app.AppCore
 import app.cadans.model.ActivityType
 import app.cadans.model.Metric
+import app.cadans.social.Audience
+import app.cadans.social.BreakReason
+import app.cadans.social.BreakRule
+import app.cadans.social.CardKind
 import app.cadans.social.ChallengeMode
+import app.cadans.social.ChallengePreset
 import app.cadans.social.FeedbackKind
+import app.cadans.social.MediaFile
+import app.cadans.social.NoticeKind
+import app.cadans.social.PeriodState
+import app.cadans.social.PostCard
+import app.cadans.social.ProofRule
+import app.cadans.social.ReactionKind
 import app.cadans.social.ReportReason
-import app.cadans.social.WeekState
+import app.cadans.social.ScoreState
 import app.cadans.store.Days
 import app.cadans.sync.CloudConfig
 import app.cadans.sync.CloudException
@@ -268,20 +279,20 @@ class CloudLiveTest {
         assertEquals("Anna", bram.seen.invitations.single().by)
         bram.friends.respond(id, true)
         assertEquals("3 workouts a week", bram.texts().title(checkNotNull(bram.friends.challenge(id)).challenge))
-        val board = checkNotNull(bram.friends.challenge(id))
+        val board = checkNotNull(bram.friends.open(id))
         assertEquals(listOf("Bram" to 0, "Anna" to 1), board.standings.map { it.person.name to it.total })
         assertTrue(board.standings.last().byHand)
-        bram.friends.excuse(id, 0, true)
-        assertEquals(WeekState.Excused, bram.friends.challenge(id)?.mine?.weeks?.first()?.state)
+        bram.friends.takeBreak(id, today, Days.shift(today, 6), BreakReason.Holiday, "")
+        assertEquals(PeriodState.Excused, bram.friends.challenge(id)?.mine?.periods?.first()?.state)
 
         // Something removed in the app disappears for the others too.
         anna.health.deleteActivity(anna.health.activities(today, today).single().id)
         anna.friends.refresh()
         bram.friends.refresh()
         assertEquals(emptyList(), bram.seen.moments)
+        bram.friends.open(id)
         assertEquals(0, bram.friends.challenge(id)?.standings?.last()?.total)
 
-        assertEquals(CloudProblem.WrongGroup, assertFailsWith<CloudException> { anna.friends.create(draft.copy(target = 7)) }.problem)
         bram.friends.report(bram.seen.accepted.single().id, ReportReason.Harassment, "test", block = true)
         assertEquals("Anna", bram.seen.blocked.single().name)
         assertEquals(emptyList(), bram.seen.challenges)
@@ -313,5 +324,91 @@ class CloudLiveTest {
         assertEquals(listOf("Anna", "Bram", null), checkNotNull(bram.friends.challenge(id)).standings.map { it.person.name }.sortedBy { it ?: "~" })
         anna.friends.refresh()
         assertEquals(listOf("Anna", "Bram", "Emma"), checkNotNull(anna.friends.challenge(id)).standings.map { it.person.name }.sortedBy { it ?: "~" })
+    }
+
+    @Test
+    fun postsWithAPhotoCommentsAndAGroup() = runBlocking {
+        val anna = person("Anna")
+        val bram = person("Bram")
+        val cleo = person("Cleo")
+        befriend(anna, bram)
+        befriend(anna, cleo)
+        val picture = ByteArray(40_000) { (it % 251).toByte() }
+        val card = PostCard(CardKind.Workout, "Push day", now.today(), 52, 18, 6240.0)
+        anna.friends.publish("First post", null, null, Audience())
+        val id = anna.friends.publish(" Look at this ", card, MediaFile(picture, false, 1200, 900), Audience())
+
+        val posts = bram.friends.posts()
+        assertEquals(listOf("Look at this", "First post"), posts.map { it.body })
+        assertEquals("52 min · 18 sets · 6,240 kg · Today", bram.texts().text(checkNotNull(posts.first().card)))
+        val media = checkNotNull(posts.first().media)
+        assertTrue(picture.contentEquals(bram.friends.photo(media)))
+        assertTrue(picture.contentEquals(URI(bram.friends.videoAddress(media)).toURL().readBytes()), "A signed address works without signing in")
+        assertEquals(posts, bram.friends.keptPosts())
+        assertEquals(listOf("First post"), bram.friends.posts(after = posts.first()).map { it.body })
+
+        val liked = bram.friends.react(posts.first(), ReactionKind.Strong)
+        assertEquals(mapOf(ReactionKind.Strong to 1), liked.reactions)
+        val talk = checkNotNull(bram.friends.comment(id, "Great")).talk
+        assertEquals("Great", talk.single().body)
+        assertEquals(liked.reactions, checkNotNull(anna.friends.post(id)).reactions)
+        anna.friends.refresh()
+        assertEquals(setOf(NoticeKind.FriendAsk, NoticeKind.Reaction, NoticeKind.Comment), anna.seen.news.map { it.kind }.toSet())
+        assertEquals(4, anna.friends.freshNews().size)
+        assertEquals(0, anna.friends.freshNews().size, "News is shown once")
+        anna.friends.seenNews()
+        assertEquals(emptyList(), anna.seen.news)
+
+        val group = anna.friends.createGroup("Runners", setOf(bram.seen.me!!.id))
+        anna.friends.publish("Only for the group", null, null, Audience(group = group))
+        assertEquals(2, bram.friends.posts().size)
+        bram.friends.refresh()
+        bram.friends.answerGroup(bram.seen.groupInvitations.single().id, true)
+        assertEquals(listOf("Only for the group"), bram.friends.posts(Audience(group = group)).map { it.body })
+        assertEquals(3, bram.friends.posts().size)
+        assertEquals(2, cleo.friends.posts().size)
+
+        // A file goes with its post, and an account with everything that it sent.
+        bram.friends.reportContent(id, null, ReportReason.Content, "test")
+        anna.friends.delete(anna.friends.posts().first { it.id == id })
+        assertNull(bram.friends.post(id))
+        val again = MediaFile(picture, false, 1200, 900)
+        val second = anna.friends.publish("", null, again, Audience())
+        val file = checkNotNull(cleo.friends.post(second)?.media)
+        assertTrue(cleo.friends.photo(file).isNotEmpty())
+        anna.me.deleteAccount()
+        assertEquals(emptyList(), bram.friends.posts())
+        assertEquals(CloudProblem.Server, assertFailsWith<CloudException> { bram.friends.photo(file) }.problem)
+    }
+
+    @Test
+    fun aChallengeWithProofThatOthersConfirm() = runBlocking {
+        val anna = person("Anna")
+        val bram = person("Bram")
+        befriend(anna, bram)
+        val today = now.today()
+        val draft = ChallengePreset.PushUps.draft(today, "Push-ups").copy(people = setOf(bram.seen.me!!.id), proof = ProofRule.Photo, confirmations = 1, breaks = BreakRule.Ask)
+        assertEquals("100 × Push-ups a day", anna.texts().title(draft))
+        val id = anna.friends.create(draft)
+        bram.friends.refresh()
+        bram.friends.respond(id, true)
+        assertEquals(CloudProblem.Server, assertFailsWith<CloudException> { anna.friends.enter(id, today, 2001) }.problem)
+        anna.friends.enter(id, today, 100, camera = true, note = "Before breakfast")
+        assertEquals(ScoreState.Proof, anna.friends.challenge(id)?.mineOn(today)?.state)
+        anna.friends.enter(id, today, 100, camera = true, note = "Before breakfast", media = MediaFile(ByteArray(5_000) { 7 }, false, 100, 100))
+        assertEquals(ScoreState.Waiting, anna.friends.challenge(id)?.mineOn(today)?.state)
+
+        val waiting = checkNotNull(bram.friends.open(id)).toConfirm.single()
+        assertEquals("Before breakfast", waiting.score.note)
+        assertTrue(waiting.score.camera && !waiting.score.byHand)
+        assertEquals(5_000, bram.friends.photo(checkNotNull(waiting.score.media)).size)
+        bram.friends.confirm(id, checkNotNull(waiting.person.id), today, true)
+        assertEquals(PeriodState.Reached, checkNotNull(bram.friends.challenge(id)).standings.last().periods.first().state)
+
+        bram.friends.takeBreak(id, Days.shift(today, 1), Days.shift(today, 2), BreakReason.Illness, "The flu")
+        val (person, request) = checkNotNull(anna.friends.open(id)).breaksToAnswer.single()
+        assertEquals("Bram" to "The flu", person.name to request.note)
+        anna.friends.answerBreak(id, request.id, true)
+        assertEquals(listOf(PeriodState.Running, PeriodState.Excused, PeriodState.Excused, PeriodState.Coming), checkNotNull(bram.friends.open(id)).mine?.periods?.take(4)?.map { it.state })
     }
 }

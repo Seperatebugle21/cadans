@@ -58,9 +58,29 @@ services:
       PGRST_DB_ANON_ROLE: anon
       PGRST_JWT_SECRET: local-test-secret-with-at-least-32-characters
 
+  # Photos and videos. The keys are signed with the public test secret above and work nowhere else.
+  storage:
+    image: supabase/storage-api:v1.112.29
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImxvY2FsIiwiaWF0IjoxNzAwMDAwMDAwLCJleHAiOjQxMDAwMDAwMDB9.mFDYNqQBTRKQqpK1Fa466dQjHK6GWIw1aB0HibmYFsw
+      SERVICE_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoic2VydmljZV9yb2xlIiwiaXNzIjoibG9jYWwiLCJpYXQiOjE3MDAwMDAwMDAsImV4cCI6NDEwMDAwMDAwMH0.IID2fqsxzK1QO0U2EyyjLBz2m9IuRmTYZkwqhieeuzg
+      AUTH_JWT_SECRET: local-test-secret-with-at-least-32-characters
+      DATABASE_URL: postgres://supabase_storage_admin:local-test-only@db:5432/postgres
+      STORAGE_PUBLIC_URL: http://localhost:54321
+      REQUEST_ALLOW_X_FORWARDED_PATH: "true"
+      FILE_SIZE_LIMIT: "52428800"
+      STORAGE_BACKEND: file
+      GLOBAL_S3_BUCKET: local
+      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+      TENANT_ID: local
+      REGION: local
+      ENABLE_IMAGE_TRANSFORMATION: "false"
+
   gateway:
     image: nginx:1.29-alpine
-    depends_on: [auth, rest]
+    depends_on: [auth, rest, storage]
     ports: ["127.0.0.1:54321:80"]
     volumes:
       - "./gateway.conf:/etc/nginx/conf.d/default.conf:ro"

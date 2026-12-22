@@ -19,6 +19,7 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
@@ -32,7 +33,7 @@ data class CloudConfig(val url: String, val publicKey: String) {
     }
 }
 
-enum class CloudProblem { Offline, WrongCredentials, WrongCode, EmailNotConfirmed, EmailTaken, WeakPassword, SignedOut, TooManyRequests, StorageFull, Server, Suspended, WrongGroup, UnknownFriendCode, TooOften }
+enum class CloudProblem { Offline, WrongCredentials, WrongCode, EmailNotConfirmed, EmailTaken, WeakPassword, SignedOut, TooManyRequests, StorageFull, Server, Suspended, WrongGroup, UnknownFriendCode, TooOften, FilesLeft, NotUnder18 }
 
 /** What a code from an e-mail is for. */
 enum class CodePurpose(internal val type: String) { ConfirmEmail("signup"), NewPassword("recovery") }
@@ -168,6 +169,26 @@ class Cloud(private val config: CloudConfig, engine: HttpClientEngine, private v
     /** Calls a function of the database and returns its JSON. */
     internal suspend fun call(function: String, arguments: JsonObject): String = authorized(HttpMethod.Post, "rest/v1/rpc/$function", arguments).bodyAsText()
 
+    // Photos and videos. The server only opens a file for people who may see the post or proof that it belongs to.
+
+    internal suspend fun sendFile(name: String, bytes: ByteArray, type: ContentType) {
+        authorized(HttpMethod.Post, "storage/v1/object/$MEDIA/$name", FileBody(bytes, type))
+    }
+
+    internal suspend fun file(name: String): ByteArray = authorized(HttpMethod.Get, "storage/v1/object/authenticated/$MEDIA/$name", null).body()
+
+    /** An address that opens without signing in, for a player that loads a video by itself. It stops working after an hour. */
+    internal suspend fun fileAddress(name: String): String {
+        val answer = authorized(HttpMethod.Post, "storage/v1/object/sign/$MEDIA/$name", JsonObject(mapOf("expiresIn" to JsonPrimitive(3600)))).bodyAsText()
+        return config.url + "/storage/v1" + json.parseToJsonElement(answer).jsonObject.getValue("signedURL").jsonPrimitive.content
+    }
+
+    internal suspend fun removeFiles(names: List<String>) {
+        if (names.isNotEmpty()) authorized(HttpMethod.Delete, "storage/v1/object/$MEDIA", JsonObject(mapOf("prefixes" to JsonArray(names.map(::JsonPrimitive)))))
+    }
+
+    private class FileBody(val bytes: ByteArray, val type: ContentType)
+
     private suspend fun authorized(method: HttpMethod, path: String, body: Any?): HttpResponse {
         val current = session ?: throw CloudException(CloudProblem.SignedOut)
         val fresh = if (current.expiresAtMs - nowMs() < 60_000) renew(current) else current
@@ -212,8 +233,9 @@ class Cloud(private val config: CloudConfig, engine: HttpClientEngine, private v
     }
 
     private fun HttpRequestBuilder.attach(payload: Any) {
-        contentType(ContentType.Application.Json)
+        contentType((payload as? FileBody)?.type ?: ContentType.Application.Json)
         when (payload) {
+            is FileBody -> setBody(payload.bytes)
             is PushRequest -> setBody(payload)
             is PullRequest -> setBody(payload)
             is KeyEnvelope -> setBody(payload)
@@ -238,6 +260,8 @@ class Cloud(private val config: CloudConfig, engine: HttpClientEngine, private v
             code == "CDN03" -> CloudProblem.WrongGroup
             code == "CDN04" -> CloudProblem.UnknownFriendCode
             code == "CDN05" -> CloudProblem.TooOften
+            code == "CDN07" -> CloudProblem.FilesLeft
+            code == "CDN08" -> CloudProblem.NotUnder18
             code in setOf("invalid_credentials", "invalid_grant", "refresh_token_not_found", "refresh_token_already_used") -> CloudProblem.WrongCredentials
             response.status.value == 429 -> CloudProblem.TooManyRequests
             response.status.value == 401 -> CloudProblem.SignedOut
@@ -253,6 +277,7 @@ class Cloud(private val config: CloudConfig, engine: HttpClientEngine, private v
 
     private companion object {
         const val SESSION = "session"
+        const val MEDIA = "media"
     }
 }
 

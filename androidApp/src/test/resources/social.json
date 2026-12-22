@@ -94,7 +94,6 @@
    "mode": "each",
    "target": 3,
    "starts": "2026-11-23",
-   "weeks": 4,
    "joined": true,
    "total": 17,
    "people": [
@@ -102,7 +101,6 @@
      "id": "me",
      "name": "Anna",
      "joined": true,
-     "excused": [],
      "scores": [
       {
        "day": "2026-11-23",
@@ -145,9 +143,6 @@
      "id": "b",
      "name": "Bram",
      "joined": true,
-     "excused": [
-      1
-     ],
      "scores": [
       {
        "day": "2026-11-24",
@@ -174,13 +169,20 @@
        "value": 1,
        "by_hand": false
       }
+     ],
+     "breaks": [
+      {
+       "id": 1,
+       "from": "2026-11-30",
+       "to": "2026-12-06",
+       "state": "yes"
+      }
      ]
     },
     {
      "id": null,
      "name": null,
      "joined": true,
-     "excused": [],
      "scores": [
       {
        "day": "2026-11-24",
@@ -208,10 +210,10 @@
      "id": "c",
      "name": "Cleo",
      "joined": false,
-     "excused": [],
      "scores": []
     }
-   ]
+   ],
+   "periods": 4
   },
   {
    "id": "c2",
@@ -221,7 +223,6 @@
    "mode": "most",
    "target": null,
    "starts": "2026-12-14",
-   "weeks": 2,
    "joined": false,
    "total": 0,
    "people": [
@@ -229,17 +230,16 @@
      "id": "b",
      "name": "Bram",
      "joined": true,
-     "excused": [],
      "scores": []
     },
     {
      "id": "me",
      "name": "Anna",
      "joined": false,
-     "excused": [],
      "scores": []
     }
-   ]
+   ],
+   "periods": 2
   },
   {
    "id": "c3",
@@ -249,7 +249,6 @@
    "mode": "together",
    "target": 1500,
    "starts": "2026-11-02",
-   "weeks": 2,
    "joined": true,
    "total": 1320,
    "people": [
@@ -257,7 +256,6 @@
      "id": "b",
      "name": "Bram",
      "joined": true,
-     "excused": [],
      "scores": [
       {
        "day": "2026-11-03",
@@ -285,7 +283,6 @@
      "id": "me",
      "name": "Anna",
      "joined": true,
-     "excused": [],
      "scores": [
       {
        "day": "2026-11-04",
@@ -309,7 +306,8 @@
       }
      ]
     }
-   ]
+   ],
+   "periods": 2
   }
  ]
 }

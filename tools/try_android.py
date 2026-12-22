@@ -59,7 +59,7 @@ class Phone:
         for node in self.nodes():
             if kind and kind not in node.get("class", ""):
                 continue
-            if any(wanted in w if part else wanted == w for w in self.words(node)):
+            if not wanted or any(wanted in w if part else wanted == w for w in self.words(node)):
                 box = [int(n) for n in re.findall(r"-?\d+", node.get("bounds"))]
                 if box[2] > box[0] and box[3] > box[1]:
                     return (box[0] + box[2]) // 2, (box[1] + box[3]) // 2

@@ -160,6 +160,7 @@ class AccountBook internal constructor(
     /** Deletes the account on the server first, so a failure leaves everything as it was. */
     @Throws(Exception::class)
     suspend fun deleteAccount() {
+        social.removeFiles()
         cloud.deleteAccount()
         sync.forget()
         social.forget()

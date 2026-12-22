@@ -11,10 +11,11 @@ case "${1:-}" in
     docker compose up -d --wait db
     # The service roles exist in the image without the password from the compose file.
     docker compose exec -T -e PGPASSWORD=local-test-only db psql -h localhost -U supabase_admin -d postgres -q \
-      -c "alter role authenticator password 'local-test-only'" -c "alter role supabase_auth_admin password 'local-test-only'"
-    docker compose up -d auth mail
+      -c "alter role authenticator password 'local-test-only'" -c "alter role supabase_auth_admin password 'local-test-only'" \
+      -c "alter role supabase_storage_admin password 'local-test-only'"
+    docker compose up -d auth mail storage
     for _ in $(seq 60); do
-      [ "$(sql -At -c "select to_regclass('auth.users') is not null and to_regclass('auth.flow_state') is not null")" = t ] && break
+      [ "$(sql -At -c "select to_regclass('auth.users') is not null and to_regclass('auth.flow_state') is not null and to_regprocedure('storage.allow_any_operation(text[])') is not null")" = t ] && break
       sleep 1
     done
     for file in migrations/*.sql; do sql -q -1 -f - < "$file"; done
@@ -27,7 +28,7 @@ case "${1:-}" in
     docker compose logs --tail 40 >&2
     exit 1
     ;;
-  test) for name in security social; do cat tests/helpers.sql "tests/$name.sql" | sql -q -f -; done ;;
+  test) for name in security social together; do cat tests/helpers.sql "tests/$name.sql" | sql -q -f -; done ;;
   down) docker compose down -v ;;
   *) echo "Usage: $0 up | test | down" >&2; exit 2 ;;
 esac
