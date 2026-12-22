@@ -250,6 +250,10 @@ WeightKg | kg | kg | kg | kg
 Seconds | Seconds | Seconden | Secondes | Sekunden
 Previous | Previous | Vorige | Précédent | Vorher
 SetLabel | Set {0} | Set {0} | Série {0} | Satz {0}
+ExerciseOf | Exercise {0} of {1} | Oefening {0} van {1} | Exercice {0} sur {1} | Übung {0} von {1}
+SlideToFinish | Slide to finish set {0} | Schuif om set {0} af te vinken | Glisse pour valider la série {0} | Schieben, um Satz {0} abzuhaken
+NextExercise | Next exercise | Volgende oefening | Exercice suivant | Nächste Übung
+FillInFirst | Fill in the numbers of set {0} | Vul de cijfers van set {0} in | Remplis les chiffres de la série {0} | Trage die Zahlen von Satz {0} ein
 AddSet | Add set | Set toevoegen | Ajouter une série | Satz hinzufügen
 RemoveSet | Remove set | Set verwijderen | Supprimer la série | Satz entfernen
 RemoveExercise | Remove exercise | Oefening verwijderen | Retirer l’exercice | Übung entfernen
@@ -386,6 +390,9 @@ ShoppingList | Shopping list | Boodschappenlijst | Liste de courses | Einkaufsli
 ShoppingEmpty | Go to a coming day and add what you want to eat. What you need then appears here. | Ga naar een komende dag en voeg toe wat je wilt eten. Wat je nodig hebt, verschijnt dan hier. | Va à un jour à venir et ajoute ce que tu veux manger. Ce qu’il te faut apparaît alors ici. | Gehe zu einem kommenden Tag und füge hinzu, was du essen möchtest. Was du brauchst, erscheint dann hier.
 Share | Share | Delen | Partager | Teilen
 CopyFromYesterday | Copy from yesterday | Kopiëren van gisteren | Copier d’hier | Von gestern kopieren
+KcalLeft | kcal left | kcal te gaan | kcal restantes | kcal übrig
+KcalOver | kcal over your goal | kcal boven je doel | kcal au-dessus de ton objectif | kcal über deinem Ziel
+KcalEaten | kcal eaten | kcal gegeten | kcal consommées | kcal gegessen
 Remaining | {0} left | nog {0} | reste {0} | noch {0}
 OverBy | {0} over | {0} erboven | {0} au-dessus | {0} darüber
 OfTarget | of {0} | van {0} | sur {0} | von {0}

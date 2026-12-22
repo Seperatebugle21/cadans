@@ -1,6 +1,12 @@
 package app.cadans.android
 
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -8,9 +14,12 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.unit.dp
 import app.cadans.android.ui.CadansRoot
 import app.cadans.android.ui.Route
+import app.cadans.android.ui.parts.Rule
 import app.cadans.android.ui.readDispatcher
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureScreenRoboImage
@@ -42,6 +51,19 @@ abstract class AppTest {
     }
 
     fun tap(text: String) = ui.onAllNodesWithText(text).onFirst().performClick()
+
+    /** Scrolls until [what] stands free, above the bar that floats over the end of a screen. */
+    fun reach(what: SemanticsMatcher) {
+        val list = ui.onAllNodes(hasScrollToNodeAction()).onFirst()
+        list.performScrollToNode(what)
+        ui.waitForIdle()
+        val far = with(ui.density) { 160.dp.toPx() }
+        if (ui.onAllNodes(what).onFirst().fetchSemanticsNode().boundsInRoot.bottom > list.fetchSemanticsNode().boundsInRoot.bottom - far) {
+            ui.runOnUiThread { list.fetchSemanticsNode().config[SemanticsActions.ScrollBy].action!!.invoke(0f, far) }
+            ui.waitForIdle()
+        }
+    }
+
     fun tapIcon(label: String) = ui.onNodeWithContentDescription(label).performClick()
     fun type(label: String, text: String) = ui.onNode(hasSetTextAction() and hasText(label, substring = true)).performTextReplacement(text)
 

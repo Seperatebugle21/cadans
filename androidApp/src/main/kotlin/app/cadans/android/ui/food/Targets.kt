@@ -4,8 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -15,11 +14,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.cadans.android.ui.LocalCore
-import app.cadans.android.ui.LocalDomains
 import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.Navigator
 import app.cadans.android.ui.live
 import app.cadans.android.ui.onboarding.Label
+import app.cadans.android.ui.parts.Button
 import app.cadans.android.ui.parts.Chart
 import app.cadans.android.ui.parts.Line
 import app.cadans.android.ui.parts.NumberField
@@ -28,13 +27,16 @@ import app.cadans.android.ui.parts.Quiet
 import app.cadans.android.ui.parts.Reference
 import app.cadans.android.ui.parts.Screen
 import app.cadans.android.ui.parts.Section
+import app.cadans.android.ui.parts.SoftButton
 import app.cadans.android.ui.parts.Stepper
 import app.cadans.app.DayValue
 import app.cadans.model.Nutrient
 import app.cadans.model.NutritionTarget
 import app.cadans.nutrition.TargetProposal
+import app.cadans.nutrition.Targets
 import app.cadans.text.T
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 
 private data class TargetData(val target: NutritionTarget, val proposal: TargetProposal?, val minor: Boolean, val energy: List<DayValue>)
@@ -62,7 +64,7 @@ fun TargetsScreen(go: Navigator) {
                 Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     p.notes.forEach { Quiet(t.of(it)) }
                     if (p.restingKcal != null && p.maintenanceKcal != null) Quiet(t.with(T.TargetHow, p.restingKcal!!, p.maintenanceKcal!!))
-                    if (target.manual) OutlinedButton(core.profiles::useSuggestedTarget) { Text(t[T.UseSuggested]) }
+                    if (target.manual) SoftButton(core.profiles::useSuggestedTarget) { Text(t[T.UseSuggested]) }
                 }
             }
         }
@@ -73,7 +75,7 @@ fun TargetsScreen(go: Navigator) {
                 val byDay = data.energy.associateBy { it.day }
                 val first = data.energy.first().day
                 val days = generateSequence(first) { d -> kotlinx.datetime.LocalDate.fromEpochDays(d.toEpochDays() + 1) }.takeWhile { it <= data.energy.last().day }.toList()
-                Chart(days.mapIndexed { i, d -> Point(i.toDouble(), t.date(d), byDay[d]?.value) }, LocalDomains.current.fuel, t::kcal, t.of(Nutrient.Energy), bars = true, reference = target.energyKcal?.let { Reference(it.toDouble(), t.with(T.GoalValue, t.number(it.toDouble()))) })
+                Chart(days.mapIndexed { i, d -> Point(i.toDouble(), t.date(d), byDay[d]?.value) }, t::kcal, t.of(Nutrient.Energy), bars = true, reference = target.energyKcal?.let { Reference(it.toDouble(), t.with(T.GoalValue, t.number(it.toDouble()))) })
             }
         }
     }

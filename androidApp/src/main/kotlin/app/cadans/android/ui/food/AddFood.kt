@@ -5,20 +5,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -31,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -40,19 +35,26 @@ import app.cadans.android.ui.LocalCore
 import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.Navigator
 import app.cadans.android.ui.live
+import app.cadans.android.ui.parts.Confirm
 import app.cadans.android.ui.parts.Empty
 import app.cadans.android.ui.parts.Entry
+import app.cadans.android.ui.parts.Field
 import app.cadans.android.ui.parts.Flush
 import app.cadans.android.ui.parts.Glyph
+import app.cadans.android.ui.parts.Go
 import app.cadans.android.ui.parts.NumberField
 import app.cadans.android.ui.parts.Quiet
 import app.cadans.android.ui.parts.Screen
 import app.cadans.android.ui.parts.Section
+import app.cadans.android.ui.parts.Sheet
+import app.cadans.android.ui.parts.SoftButton
+import app.cadans.android.ui.parts.TextButton
 import app.cadans.android.ui.parts.rows
 import app.cadans.model.Food
 import app.cadans.model.Meal
 import app.cadans.model.Nutrient
 import app.cadans.model.Nutrients
+import app.cadans.nutrition.MealIdeas
 import app.cadans.nutrition.NutritionMath
 import app.cadans.text.T
 import kotlinx.datetime.LocalDate
@@ -72,13 +74,13 @@ fun AddFoodScreen(go: Navigator, day: LocalDate, meal: Meal) {
         val ideas = live(day, meal) { it.mealIdeas(day, meal) }.orEmpty()
         if (ideas.isNotEmpty()) Section(t[if (day > core.store.now.today()) T.MealIdeasPlan else T.MealIdeas]) {
             Quiet(t[T.MealIdeasNote], Modifier.padding(bottom = 8.dp))
-            ideas.forEach { idea -> Entry(idea.name, t.about(idea), trailing = { Glyph(R.drawable.ic_add, MaterialTheme.colorScheme.primary) }) { core.nutrition.logIdea(idea, meal, day); done() } }
+            ideas.forEach { idea -> Entry(idea.name, t.about(idea), trailing = { Glyph(R.drawable.ic_add) }) { core.nutrition.logIdea(idea, meal, day); done() } }
         }
     }, extra = { onChoose ->
         val own = live { it.nutrition.savedMeals() to it.nutrition.recipes() }
         own?.let { (meals, recipes) ->
             if (meals.isNotEmpty()) Section(t[T.SavedMeals]) {
-                meals.forEach { saved -> Entry(saved.name, saved.items.joinToString { it.food.name }, trailing = { Glyph(R.drawable.ic_add, MaterialTheme.colorScheme.primary) }) { core.nutrition.logMeal(saved, meal, day); done() } }
+                meals.forEach { saved -> Entry(saved.name, saved.items.joinToString { it.food.name }, trailing = { Glyph(R.drawable.ic_add) }) { core.nutrition.logMeal(saved, meal, day); done() } }
             }
             if (recipes.isNotEmpty()) Section(t[T.Recipes]) { recipes.forEach { recipe -> Entry(recipe.name) { onChoose(NutritionMath.asFood(recipe)) } } }
         }
@@ -116,9 +118,9 @@ fun FoodSearch(
 
     Screen(title, onBack) {
         item {
-            OutlinedTextField(
+            Field(
                 text, { text = it }, Modifier.fillMaxWidth(), placeholder = { Text(t[T.SearchFood]) }, singleLine = true,
-                leadingIcon = { Glyph(R.drawable.ic_search, MaterialTheme.colorScheme.onSurfaceVariant) },
+                leadingIcon = { Glyph(R.drawable.ic_search) },
                 trailingIcon = { IconButton({ scanning = true }) { Icon(painterResource(R.drawable.ic_barcode_scanner), t[T.ScanBarcode]) } },
             )
         }
@@ -141,7 +143,7 @@ fun FoodSearch(
         if (food != null) chosen = food to null else unknown = code
     }
     unknown?.let { code ->
-        ModalBottomSheet({ unknown = null }) {
+        Sheet({ unknown = null }) {
             Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
                 Empty(t[T.ProductUnknown], "${t[T.ProductUnknownBody]} ($code)", t[T.CreateFood]) { creating = true }
             }
@@ -167,16 +169,16 @@ fun PortionSheet(food: Food, initial: Double, action: String, onDismiss: () -> U
     val t = LocalTexts.current
     var text by remember { mutableStateOf(t.number(initial, 1)) }
     val grams = t.parse(text)?.takeIf { it > 0 && it <= 10_000 }
-    ModalBottomSheet(onDismiss, sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))) {
+    Sheet(onDismiss) {
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Column {
                 Text(food.name, style = MaterialTheme.typography.titleLarge)
                 Quiet(listOfNotNull(food.brand, t.of(food.source)).joinToString(" · "))
             }
             NumberField(t[T.AmountGrams], text, { text = it }, Modifier.fillMaxWidth(), "g", error = t[T.CheckNumber].takeIf { grams == null }, last = true)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                food.servingGrams?.let { serving -> listOf(1, 2).forEach { n -> AssistChip({ text = t.number(serving * n, 1) }, { Text("$n × ${t.serving(food.servingLabel)} (${t.number(serving * n, 1)} g)") }) } }
-                AssistChip({ text = "100" }, { Text("100 g") })
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                food.servingGrams?.let { serving -> listOf(1, 2).forEach { n -> SoftButton({ text = t.number(serving * n, 1) }) { Text("$n × ${t.serving(food.servingLabel)} (${t.number(serving * n, 1)} g)") } } }
+                SoftButton({ text = "100" }) { Text("100 g") }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.Bottom) {
                 Nutrient.macros.forEach { nutrient ->
@@ -187,7 +189,7 @@ fun PortionSheet(food: Food, initial: Double, action: String, onDismiss: () -> U
                 }
             }
             if (Nutrient.macros.any { food.per100g[it] == null }) Quiet(t[T.UnknownExplained])
-            Button({ grams?.let(onDone) }, Modifier.fillMaxWidth().heightIn(min = 52.dp), enabled = grams != null) { Text(action) }
+            Go(action, { grams?.let(onDone) }, enabled = grams != null, icon = R.drawable.ic_check)
             if (onDelete != null) TextButton(onDelete, Modifier.fillMaxWidth()) { Text(t[T.Delete], color = MaterialTheme.colorScheme.error) }
         }
     }
@@ -211,9 +213,9 @@ private fun FoodForm(title: String, barcode: String?, full: Boolean, onDismiss: 
             Screen(title, onDismiss, actions = {
                 TextButton({ onSave(name.trim(), brand.trim().ifEmpty { null }, code.trim().ifEmpty { null }, Nutrients(amounts), t.parse(serving)?.takeIf { it > 0 }) }, enabled = (name.isNotBlank() || !full) && Nutrient.Energy in amounts && wrong.isEmpty()) { Text(t[T.Save]) }
             }) {
-                item { OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(t[T.NameLabel]) }, singleLine = true) }
+                item { Field(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(t[T.NameLabel]) }, singleLine = true) }
                 if (full) item {
-                    OutlinedTextField(brand, { brand = it }, Modifier.fillMaxWidth(), label = { Text("${t[T.BrandLabel]} (${t[T.Optional]})") }, singleLine = true)
+                    Field(brand, { brand = it }, Modifier.fillMaxWidth(), label = { Text("${t[T.BrandLabel]} (${t[T.Optional]})") }, singleLine = true)
                     NumberField("${t[T.BarcodeLabel]} (${t[T.Optional]})", code, { code = it }, Modifier.fillMaxWidth(), whole = true)
                     NumberField("${t[T.ServingWeight]} (${t[T.Optional]})", serving, { serving = it }, Modifier.fillMaxWidth(), "g")
                     Text(t[T.Per100g], Modifier.padding(top = 16.dp), style = MaterialTheme.typography.titleMedium)

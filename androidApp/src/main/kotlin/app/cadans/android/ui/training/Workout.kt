@@ -4,86 +4,142 @@ import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.material3.Button
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.core.content.edit
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.cadans.android.R
 import app.cadans.android.camera.hasCamera
 import app.cadans.android.ui.Figure
 import app.cadans.android.ui.LocalCore
-import app.cadans.android.ui.LocalDomains
+import app.cadans.android.ui.LocalGround
+import app.cadans.android.ui.LocalReducedMotion
 import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.Navigator
+import app.cadans.android.ui.Night
+import app.cadans.android.ui.Painted
 import app.cadans.android.ui.Route
-import app.cadans.android.ui.parts.Action
+import app.cadans.android.ui.StatusBarOn
+import app.cadans.android.ui.parts.Barbell
+import app.cadans.android.ui.parts.Button
 import app.cadans.android.ui.parts.Choices
 import app.cadans.android.ui.parts.Confirm
+import app.cadans.android.ui.parts.Edge
 import app.cadans.android.ui.parts.Effort
 import app.cadans.android.ui.parts.Entry
+import app.cadans.android.ui.parts.Field
 import app.cadans.android.ui.parts.Flush
+import app.cadans.android.ui.parts.Go
+import app.cadans.android.ui.parts.Headline
+import app.cadans.android.ui.parts.Meter
+import app.cadans.android.ui.parts.PageWidth
 import app.cadans.android.ui.parts.Quiet
-import app.cadans.android.ui.parts.Rule
-import app.cadans.android.ui.parts.Screen
+import app.cadans.android.ui.parts.Round
+import app.cadans.android.ui.parts.Sheet
+import app.cadans.android.ui.parts.SoftButton
+import app.cadans.android.ui.parts.TextButton
+import app.cadans.android.ui.parts.Tick
+import app.cadans.android.ui.parts.animated
+import app.cadans.android.ui.parts.bounce
+import app.cadans.android.ui.parts.rising
+import app.cadans.android.ui.parts.settle
+import app.cadans.android.workout.Rest
 import app.cadans.android.workout.RestTimer
 import app.cadans.android.workout.WorkoutService
+import app.cadans.home.Place
 import app.cadans.model.Exercise
 import app.cadans.model.SetEntry
 import app.cadans.model.SetKind
@@ -95,6 +151,8 @@ import app.cadans.training.Counting
 import app.cadans.training.Strength
 import app.cadans.training.WorkoutSteps
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 @Composable
 fun WorkoutScreen(go: Navigator) {
@@ -124,29 +182,60 @@ fun WorkoutScreen(go: Navigator) {
         if (exercise == null) list.removeAt(index) else list[index] = exercise
         save(current.copy(exercises = list))
     }
-    Screen(
-        current.name, go::back,
-        actions = {
-            Elapsed(current.startedAtMs)
-            TextButton({ finishing = true }) { Text(t[T.Done]) }
-            Action(R.drawable.ic_more_vert, t[T.More]) { menu = true }
-            DropdownMenu(menu, { menu = false }) { DropdownMenuItem({ Text(t[T.DiscardWorkout]) }, { menu = false; discarding = true }) }
-        },
-        bottom = { RestBar() },
+    val ground = LocalGround.current
+    val pages = rememberPagerState(remember { WorkoutSteps.firstOpen(current) }) { current.exercises.size + 1 }
+    val scope = rememberCoroutineScope()
+    val still = LocalReducedMotion.current
+    val all = current.exercises.sumOf { it.sets.size }
+    fun show(page: Int, after: Long = 0) = scope.launch {
+        delay(after)
+        if (still) pages.scrollToPage(page) else pages.animateScrollToPage(page, animationSpec = settle())
+    }
+
+    fun check(index: Int, set: SetEntry) {
+        val done = set.copy(done = !set.done)
+        val before = current.exercises[index]
+        change(index, before.copy(sets = before.sets.map { if (it.id == set.id) done else it }))
+        if (!done.done || done.kind == SetKind.Warmup) return
+        val now = workout ?: return
+        RestTimer.start(WorkoutSteps.restAfter(now, index), WorkoutSteps.nextUp(now, index, set.id))
+        WorkoutSteps.goesTo(now, index)?.let { show(it, after = 750) }
+    }
+    StatusBarOn(ground)
+    // The screen fills up with every set that is done.
+    Column(
+        Modifier.fillMaxSize().background(if (ground.dark) ground.field else ground.sheet).rising(if (all == 0) 0.0 else 1.0 - WorkoutSteps.openSets(current).toDouble() / all, if (ground.dark) Color(0xFF6B2411) else ground.field).imePadding(),
     ) {
-        itemsIndexed(current.exercises, key = { _, e -> e.id }) { index, exercise ->
-            Column(Modifier.animateItem()) {
-                if (index > 0) Rule()
-                ExerciseBlock(
-                    exercise, go,
-                    onChange = { change(index, it) },
-                    onDone = { set -> RestTimer.start(WorkoutSteps.restAfter(current, index), WorkoutSteps.nextUp(current, index, set.id)) },
-                )
+        Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)).heightIn(min = 64.dp).padding(horizontal = Edge - 4.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+            Round(R.drawable.ic_arrow_back, t[T.Back], go::back)
+            Box(Modifier.weight(1f).padding(start = 4.dp)) { Elapsed(current.startedAtMs) }
+            Button({ finishing = true }) { Text(t[T.Done]) }
+            Box {
+                Round(R.drawable.ic_more_vert, t[T.More], { menu = true })
+                DropdownMenu(menu, { menu = false }) { DropdownMenuItem({ Text(t[T.DiscardWorkout]) }, { menu = false; discarding = true }) }
             }
         }
-        item { FilledTonalButton({ adding = true }, Modifier.padding(top = 16.dp).fillMaxWidth().heightIn(min = 48.dp)) { Text(t[T.AddExercise]) } }
+        Steps(current, pages.currentPage)
+        HorizontalPager(pages, Modifier.weight(1f), key = { current.exercises.getOrNull(it)?.id ?: "more" }) { page ->
+            val exercise = current.exercises.getOrNull(page)
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Edge).padding(bottom = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.widthIn(max = PageWidth).fillMaxWidth()) {
+                    if (exercise == null) {
+                        Headline(current.name, Modifier.padding(top = 8.dp, bottom = 16.dp))
+                        Go(t[T.AddExercise], { adding = true }, icon = R.drawable.ic_add)
+                    } else ExercisePage(exercise, page, current.exercises.size, go, onChange = { change(page, it) }) { check(page, it) }
+                }
+            }
+        }
+        val here = current.exercises.getOrNull(pages.currentPage)
+        BottomPanel(
+            current, here,
+            onSet = { check(pages.currentPage, it) },
+            onNext = { show(it) },
+            onFinish = { finishing = true },
+        )
     }
-    if (adding) ExercisePicker(t[T.AddExercise], { adding = false }) { save(current.copy(exercises = current.exercises + core.training.added(it))) }
+    if (adding) ExercisePicker(t[T.AddExercise], { adding = false }) { save(current.copy(exercises = current.exercises + core.training.added(it))); show(current.exercises.size) }
     if (discarding) Confirm(t[T.DiscardWorkout], t[T.DiscardWorkoutBody], t[T.DiscardWorkout], { discarding = false }) {
         RestTimer.stop()
         core.training.discard(current.id)
@@ -170,13 +259,54 @@ private fun Elapsed(sinceMs: Long) {
             delay(1000)
         }
     }
-    Text(LocalTexts.current.clock(((now - sinceMs) / 1000).toInt()), style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"))
+    Text(LocalTexts.current.clock(((now - sinceMs) / 1000).toInt()), style = MaterialTheme.typography.titleLarge)
+}
+
+/** One stroke for each exercise, filled as far as its sets are done. */
+@Composable
+private fun Steps(workout: Workout, page: Int) {
+    val ground = LocalGround.current
+    Row(Modifier.fillMaxWidth().padding(horizontal = Edge, vertical = 8.dp).clearAndSetSemantics { }, Arrangement.spacedBy(5.dp)) {
+        workout.exercises.forEachIndexed { index, exercise ->
+            val share = animated(exercise.sets.count { it.done }.toDouble() / exercise.sets.size.coerceAtLeast(1))
+            val wide by animateFloatAsState(if (index == page) 2.2f else 1f, settle(), label = "step")
+            Box(Modifier.weight(wide.coerceAtLeast(0.1f)).height(8.dp).clip(CircleShape).background(ground.ink.copy(alpha = 0.18f)).drawBehind { drawRoundRect(ground.ink, size = Size(size.width * share, size.height), cornerRadius = CornerRadius(size.height / 2)) })
+        }
+    }
+}
+
+/** What to do now, always in the same place: slide to finish the set, rest, go on or stop. */
+@Composable
+private fun BottomPanel(workout: Workout, here: WorkoutExercise?, onSet: (SetEntry) -> Unit, onNext: (Int) -> Unit, onFinish: () -> Unit) {
+    val t = LocalTexts.current
+    val core = LocalCore.current
+    val rest = RestTimer.rest.collectAsStateWithLifecycle().value
+    val open = here?.sets?.firstOrNull { !it.done }
+    val index = workout.exercises.indexOf(here)
+    val next = if (index >= 0) WorkoutSteps.goesTo(workout, index) else WorkoutSteps.firstOpen(workout).takeIf { WorkoutSteps.openSets(workout) > 0 }
+    val counting = here?.let { entry -> WorkoutSteps.counting(remember(entry.exerciseId) { core.training.exercise(entry.exerciseId) }, entry.sets + remember(entry.exerciseId) { core.training.lastSets(entry.exerciseId) }) }
+    Painted(Place.Night) {
+        val ground = LocalGround.current
+        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp)).background(ground.field).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 16.dp), Alignment.Center) {
+            val kind = if (rest != null) 0 else if (open != null) 1 else 2
+            AnimatedContent(kind, Modifier.widthIn(max = PageWidth).fillMaxWidth(), { (slideInVertically(settle()) { it } + fadeIn()) togetherWith (slideOutVertically(tween(160)) { it / 2 } + fadeOut(tween(120))) using SizeTransform(clip = false) { _, _ -> settle() } }, label = "panel") { shown ->
+                if (shown == 0 && rest != null) Resting(rest)
+                else if (shown == 1 && open != null) {
+                    val mark = WorkoutSteps.marks(here.sets)[here.sets.indexOf(open)]
+                    val ready = WorkoutSteps.canCheck(open, counting ?: Counting.Reps)
+                    SlideToFinish(t.with(if (ready) T.SlideToFinish else T.FillInFirst, mark), t.set(open).takeIf { ready }, open.id, ready) { onSet(open) }
+                } else if (shown == 2) {
+                    if (next != null) Go(t[T.NextExercise], { onNext(next) }) else Go(t[T.FinishWorkout], onFinish, icon = R.drawable.ic_check)
+                }
+            }
+        }
+    }
 }
 
 @Composable
-private fun RestBar() {
+private fun Resting(rest: Rest) {
     val t = LocalTexts.current
-    val rest = RestTimer.rest.collectAsStateWithLifecycle().value ?: return
+    val ground = LocalGround.current
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(rest) {
         while (rest.secondsLeft(now) > 0) {
@@ -184,19 +314,62 @@ private fun RestBar() {
             delay(200)
         }
     }
-    val live = LocalDomains.current
-    Surface(color = live.live, contentColor = live.onLive) {
-        Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(t.clock(rest.secondsLeft(now)), Modifier.semantics { contentDescription = t[T.Rest] }, style = Figure.medium)
-            Text(rest.next?.let { t.with(T.RestNext, it) } ?: "", Modifier.weight(1f).padding(horizontal = 12.dp), maxLines = 2, style = MaterialTheme.typography.bodyMedium)
-            TextButton({ RestTimer.extend(30) }) { Text(t[T.AddThirtySeconds], color = live.onLive) }
-            TextButton({ RestTimer.stop() }) { Text(t[T.SkipRest], color = live.onLive) }
+    Column(Modifier.padding(horizontal = 8.dp), Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(t.clock(rest.secondsLeft(now)), Modifier.semantics { contentDescription = t[T.Rest] }, color = Color.White, style = Figure.giant, maxLines = 1, softWrap = false)
+            Text(rest.next?.let { t.with(T.RestNext, it) } ?: "", Modifier.weight(1f).padding(start = 16.dp), color = ground.quiet, maxLines = 3, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleSmall)
+        }
+        Meter(rest.secondsLeft(now).toDouble(), rest.totalSeconds.toDouble(), t[T.Rest], color = ground.pop)
+        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
+            SoftButton({ RestTimer.extend(30) }) { Text(t[T.AddThirtySeconds]) }
+            Button({ RestTimer.stop() }, Modifier.weight(1f)) { Text(t[T.SkipRest]) }
+        }
+    }
+}
+
+/** A handle that has to go all the way. A screen reader and a keyboard can simply press it. */
+@Composable
+private fun SlideToFinish(label: String, detail: String?, key: String, enabled: Boolean, onDone: () -> Unit) {
+    val ground = LocalGround.current
+    val haptics = LocalHapticFeedback.current
+    val scope = rememberCoroutineScope()
+    val far = remember(key) { Animatable(0f) }
+    var width by remember { mutableIntStateOf(1) }
+    val done by rememberUpdatedState(onDone)
+    val handle = 64.dp
+    val room = with(LocalDensity.current) { (width - (handle + 16.dp).toPx()).coerceAtLeast(1f) }
+
+    fun finish() {
+        haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+        scope.launch { far.animateTo(1f, settle()) }
+        done()
+    }
+    Box(
+        Modifier.fillMaxWidth().heightIn(min = handle + 16.dp).clip(CircleShape).background(ground.panel).onSizeChanged { width = it.width }.drawBehind {
+            drawRoundRect(ground.pop, alpha = 0.32f, size = Size((handle + 16.dp).toPx() + room * far.value, size.height), cornerRadius = CornerRadius(size.height / 2))
+        }.semantics(mergeDescendants = true) {
+            role = Role.Button
+            if (enabled) onClick { finish(); true } else disabled()
+        }.then(
+            if (!enabled) Modifier else Modifier.draggable(
+                rememberDraggableState { by -> scope.launch { far.snapTo((far.value + by / room).coerceIn(0f, 1f)) } }, Orientation.Horizontal,
+                onDragStopped = { speed -> if (far.value > 0.72f || (speed > 2400 && far.value > 0.3f)) finish() else scope.launch { far.animateTo(0f, bounce()) } },
+            ),
+        ).padding(8.dp),
+        Alignment.CenterStart,
+    ) {
+        Column(Modifier.fillMaxWidth().padding(start = handle + 12.dp, end = 20.dp).graphicsLayer { alpha = 1f - far.value }) {
+            if (detail != null) Text(detail, color = Color.White, style = MaterialTheme.typography.titleLarge)
+            Text(label, color = ground.quiet, style = MaterialTheme.typography.titleSmall)
+        }
+        Box(Modifier.offset { IntOffset((room * far.value).roundToInt(), 0) }.size(handle).background(if (enabled) ground.pop else ground.panel, CircleShape), Alignment.Center) {
+            Icon(painterResource(if (far.value > 0.72f) R.drawable.ic_check else R.drawable.ic_arrow_forward), null, Modifier.size(28.dp), if (enabled) ground.onPop else ground.outline)
         }
     }
 }
 
 @Composable
-private fun ExerciseBlock(entry: WorkoutExercise, go: Navigator, onChange: (WorkoutExercise?) -> Unit, onDone: (SetEntry) -> Unit) {
+private fun ExercisePage(entry: WorkoutExercise, index: Int, count: Int, go: Navigator, onChange: (WorkoutExercise?) -> Unit, onCheck: (SetEntry) -> Unit) {
     val core = LocalCore.current
     val t = LocalTexts.current
     val exercise = remember(entry.exerciseId) { core.training.exercise(entry.exerciseId) }
@@ -211,13 +384,10 @@ private fun ExerciseBlock(entry: WorkoutExercise, go: Navigator, onChange: (Work
 
     fun change(set: SetEntry) = onChange(entry.copy(sets = entry.sets.map { if (it.id == set.id) set else it }))
 
-    Column(Modifier.padding(top = 16.dp, bottom = 8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f).clip(MaterialTheme.shapes.small).clickable { go.open(Route.ExerciseDetail(entry.exerciseId)) }.padding(vertical = 4.dp)) {
-                Text(entry.name, style = MaterialTheme.typography.titleMedium)
-                if (entry.group != null) Quiet(t[T.Superset])
-            }
-            Action(R.drawable.ic_more_vert, "${t[T.More]}: ${entry.name}") { menu = true }
+    Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(listOfNotNull(t.with(T.ExerciseOf, index + 1, count), t[T.Superset].takeIf { entry.group != null }).joinToString(" · "), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+        Box {
+            Round(R.drawable.ic_more_vert, "${t[T.More]}: ${entry.name}", { menu = true })
             DropdownMenu(menu, { menu = false }) {
                 if (joint != null && open != null) DropdownMenuItem({ Text(t[T.CountWithCamera]) }, { menu = false; watching = true })
                 DropdownMenuItem({ Text(t[T.SwapExercise]) }, { menu = false; swapping = true })
@@ -225,20 +395,19 @@ private fun ExerciseBlock(entry: WorkoutExercise, go: Navigator, onChange: (Work
                 DropdownMenuItem({ Text(t[T.RemoveExercise]) }, { menu = false; onChange(null) })
             }
         }
-        WorkoutSteps.barLoad(exercise, entry)?.let { kg ->
-            val (plates, rest) = Strength.plates(kg)
-            Quiet(t.plates(plates, rest))
+    }
+    Box(Modifier.clickable(role = Role.Button) { go.open(Route.ExerciseDetail(entry.exerciseId)) }.padding(bottom = 8.dp)) { Headline(entry.name) }
+    WorkoutSteps.barLoad(exercise, entry)?.let { kg ->
+        val (plates, rest) = Strength.plates(kg)
+        Row(Modifier.padding(bottom = 8.dp).heightIn(min = 72.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
+            Barbell(plates, Modifier.width(148.dp))
+            Text(t.plates(plates, rest), color = LocalGround.current.quiet, style = MaterialTheme.typography.titleSmall)
         }
-        Header(counting)
-        val marks = WorkoutSteps.marks(entry.sets)
-        entry.sets.forEachIndexed { index, set ->
-            SetRow(set, marks[index], before.getOrNull(index), counting, onChange = ::change, onOpen = { editing = set }) {
-                val done = set.copy(done = !set.done)
-                change(done)
-                if (done.done && done.kind != SetKind.Warmup) onDone(done)
-            }
-        }
-        Flush({ onChange(entry.copy(sets = entry.sets + core.training.newSet(entry.sets.lastOrNull()))) }) { Text(t[T.AddSet]) }
+    }
+    val marks = WorkoutSteps.marks(entry.sets)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        entry.sets.forEachIndexed { n, set -> SetRow(set, marks[n], before.getOrNull(n), counting, onChange = ::change, onOpen = { editing = set }) { onCheck(set) } }
+        SoftButton({ onChange(entry.copy(sets = entry.sets + core.training.newSet(entry.sets.lastOrNull()))) }) { Text(t[T.AddSet]) }
     }
     if (watching && joint != null && open != null) CountDialog(entry.name, joint, { watching = false }, { reps -> watching = false; change(open.copy(reps = reps)) })
     if (swapping) SwapSheet(entry, { swapping = false }) { new ->
@@ -250,57 +419,43 @@ private fun ExerciseBlock(entry: WorkoutExercise, go: Navigator, onChange: (Work
     }
 }
 
-private val NUMBER = 44.dp
-private val CHECK = 52.dp
-
-@Composable
-private fun Header(counting: Counting) {
-    val t = LocalTexts.current
-    Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        @Composable
-        fun head(text: String, modifier: Modifier) = Text(text, modifier, textAlign = TextAlign.Center, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-        Spacer(Modifier.width(NUMBER))
-        head(t[T.Previous], Modifier.weight(1.1f))
-        if (counting == Counting.WeightAndReps) head(t[T.WeightKg], Modifier.weight(1f))
-        head(t[if (counting == Counting.Time) T.Seconds else T.Reps], Modifier.weight(1f))
-        Spacer(Modifier.width(CHECK))
-    }
-}
-
 @Composable
 private fun SetRow(set: SetEntry, mark: String, before: SetEntry?, counting: Counting, onChange: (SetEntry) -> Unit, onOpen: () -> Unit, onCheck: () -> Unit) {
     val t = LocalTexts.current
     val haptics = LocalHapticFeedback.current
-    val train = LocalDomains.current.train
-    val back by animateColorAsState(if (set.done) train.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surface, label = "done")
-    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp).clip(MaterialTheme.shapes.small).background(back).height(IntrinsicSize.Min).heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.width(NUMBER).heightIn(min = 48.dp).fillMaxHeight().clickable(role = Role.Button, onClick = onOpen).semantics { contentDescription = "${t[T.SetKindLabel]}: ${t.of(set.kind)}, ${t.with(T.SetLabel, mark)}" }, contentAlignment = Alignment.Center) {
+    val ground = LocalGround.current
+    val label = t.with(T.SetLabel, mark)
+    val back by animateFloatAsState(if (set.done) 0.2f else 0.1f, label = "done")
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(34.dp)).background(ground.ink.copy(alpha = back)).heightIn(min = 68.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.width(52.dp).heightIn(min = 60.dp).clickable(role = Role.Button, onClick = onOpen).semantics { contentDescription = "${t[T.SetKindLabel]}: ${t.of(set.kind)}, $label" }, Alignment.Center) {
             val sign = when (set.kind) { SetKind.Drop -> "↓"; SetKind.Failure -> "!"; else -> "" }
-            Text("$mark$sign", style = MaterialTheme.typography.titleMedium, color = if (set.kind == SetKind.Warmup) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
+            Text("$mark$sign", style = MaterialTheme.typography.titleMedium)
         }
-        Text(before?.let(t::set) ?: "–", Modifier.weight(1.1f), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (counting == Counting.WeightAndReps) Cell("${t[T.WeightKg]}, ${t.with(T.SetLabel, mark)}", set.weightKg?.let { t.number(it, 2) } ?: "", set.id, Modifier.weight(1f), decimals = true) { onChange(set.copy(weightKg = t.parse(it))) }
-        if (counting == Counting.Time) Cell("${t[T.Seconds]}, ${t.with(T.SetLabel, mark)}", set.seconds?.toString() ?: "", set.id, Modifier.weight(1f)) { onChange(set.copy(seconds = it.toIntOrNull())) }
-        else Cell("${t[T.Reps]}, ${t.with(T.SetLabel, mark)}", set.reps?.toString() ?: "", set.id, Modifier.weight(1f)) { onChange(set.copy(reps = it.toIntOrNull())) }
+        Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (counting == Counting.WeightAndReps) {
+                    Cell("${t[T.WeightKg]}, $label", set.weightKg?.let { t.number(it, 2) } ?: "", set.id, Modifier.weight(1.45f), "kg", decimals = true) { onChange(set.copy(weightKg = t.parse(it))) }
+                    Text("×", Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.titleLarge)
+                }
+                if (counting == Counting.Time) Cell("${t[T.Seconds]}, $label", set.seconds?.toString() ?: "", set.id, Modifier.weight(1f), "s") { onChange(set.copy(seconds = it.toIntOrNull())) }
+                else Cell("${t[T.Reps]}, $label", set.reps?.toString() ?: "", set.id, Modifier.weight(1f), end = false) { onChange(set.copy(reps = it.toIntOrNull())) }
+            }
+            if (before != null) Text("${t[T.Previous]}: ${t.set(before)}", Modifier.fillMaxWidth(), color = ground.quiet, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+        }
         val ready = WorkoutSteps.canCheck(set, counting)
         Box(
-            Modifier.width(CHECK).heightIn(min = 48.dp).fillMaxHeight().toggleable(set.done, enabled = ready, role = Role.Checkbox) {
+            Modifier.width(68.dp).heightIn(min = 60.dp).toggleable(set.done, enabled = ready, role = Role.Checkbox) {
                 haptics.performHapticFeedback(if (it) HapticFeedbackType.Confirm else HapticFeedbackType.ToggleOff)
                 onCheck()
             }.semantics { contentDescription = t.with(T.MarkDone, mark) },
-            contentAlignment = Alignment.Center,
-        ) {
-            val shape = MaterialTheme.shapes.small
-            Box(Modifier.size(32.dp).clip(shape).background(if (set.done) train else MaterialTheme.colorScheme.surface.copy(alpha = 0f)).border(2.dp, if (set.done) train else MaterialTheme.colorScheme.outline.copy(alpha = if (ready) 1f else 0.4f), shape), contentAlignment = Alignment.Center) {
-                if (set.done) Icon(painterResource(R.drawable.ic_check), null, Modifier.size(20.dp), MaterialTheme.colorScheme.surface)
-            }
-        }
+            Alignment.Center,
+        ) { Tick(set.done, size = 44.dp, enabled = ready) }
     }
 }
 
 /** A number in the table. Tapping it selects everything, so typing replaces the old value. */
 @Composable
-private fun Cell(label: String, value: String, key: String, modifier: Modifier, decimals: Boolean = false, onChange: (String) -> Unit) {
+private fun Cell(label: String, value: String, key: String, modifier: Modifier, unit: String? = null, end: Boolean = true, decimals: Boolean = false, onChange: (String) -> Unit) {
     val state = remember(key) { TextFieldState(value) }
     LaunchedEffect(value) {
         // Follow changes from outside, such as another set type, without fighting the person who is typing "82,".
@@ -317,12 +472,15 @@ private fun Cell(label: String, value: String, key: String, modifier: Modifier, 
             if (length > 6 || asCharSequence().any { !it.isDigit() && !(decimals && it in ",.") }) revertAllChanges() else onChange(asCharSequence().toString())
         },
         lineLimits = TextFieldLineLimits.SingleLine,
-        textStyle = MaterialTheme.typography.titleMedium.copy(color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center, fontFeatureSettings = "tnum"),
-        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+        textStyle = MaterialTheme.typography.headlineSmall.copy(color = LocalGround.current.ink, textAlign = if (end) TextAlign.End else TextAlign.Start),
+        cursorBrush = SolidColor(LocalGround.current.ink),
         keyboardOptions = KeyboardOptions(keyboardType = if (decimals) KeyboardType.Decimal else KeyboardType.Number, imeAction = ImeAction.Next),
         interactionSource = source,
         decorator = { inner ->
-            Box(Modifier.heightIn(min = 44.dp).clip(MaterialTheme.shapes.small).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(horizontal = 6.dp), contentAlignment = Alignment.Center) { inner() }
+            Row(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(18.dp)).background(LocalGround.current.ink.copy(alpha = if (focused) 0.18f else 0f)).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f), if (end) Alignment.CenterEnd else Alignment.CenterStart) { inner() }
+                if (unit != null) Text(unit, Modifier.padding(start = 4.dp), color = LocalGround.current.quiet, style = MaterialTheme.typography.titleSmall)
+            }
         },
     )
 }
@@ -330,7 +488,7 @@ private fun Cell(label: String, value: String, key: String, modifier: Modifier, 
 @Composable
 private fun SetSheet(set: SetEntry, onDismiss: () -> Unit, onChange: (SetEntry) -> Unit, onRemove: () -> Unit) {
     val t = LocalTexts.current
-    ModalBottomSheet(onDismiss) {
+    Sheet(onDismiss) {
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(t[T.SetKindLabel], style = MaterialTheme.typography.titleMedium)
             Choices(SetKind.entries, { it == set.kind }, t::of) { onChange(set.copy(kind = it)) }
@@ -348,7 +506,7 @@ private fun SwapSheet(entry: WorkoutExercise, onDismiss: () -> Unit, onPick: (Ex
     val options = remember { core.training.alternatives(entry.exerciseId).take(6) }
     var searching by remember { mutableStateOf(options.isEmpty()) }
     if (searching) return ExercisePicker(t[T.SwapExercise], onDismiss, onPick)
-    ModalBottomSheet(onDismiss) {
+    Sheet(onDismiss) {
         Column(Modifier.padding(horizontal = 8.dp).padding(bottom = 24.dp)) {
             Text(t[T.Alternatives], Modifier.padding(horizontal = 16.dp, vertical = 8.dp), style = MaterialTheme.typography.titleMedium)
             options.forEach { Entry(it.name, it.equipment?.let(t::of), trailing = { }) { onPick(it) } }
@@ -363,13 +521,13 @@ private fun FinishSheet(workout: Workout, onDismiss: () -> Unit, onFinish: (Int,
     var effort by remember { mutableStateOf(workout.effort ?: 6) }
     var note by remember { mutableStateOf(workout.note) }
     val open = WorkoutSteps.openSets(workout)
-    ModalBottomSheet(onDismiss) {
+    Sheet(onDismiss) {
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(t[T.HowHard], style = MaterialTheme.typography.headlineSmall)
+            Headline(t[T.HowHard], style = MaterialTheme.typography.headlineMedium)
             Effort(effort) { effort = it }
-            OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), label = { Text(t[T.NoteLabel]) })
+            Field(note, { note = it }, Modifier.fillMaxWidth(), label = { Text(t[T.NoteLabel]) })
             if (open > 0) Quiet(t.with(T.FinishOpenSets, open))
-            Button({ onFinish(effort, note) }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(t[T.FinishWorkout]) }
+            Go(t[T.FinishWorkout], { onFinish(effort, note) }, icon = R.drawable.ic_check)
         }
     }
 }

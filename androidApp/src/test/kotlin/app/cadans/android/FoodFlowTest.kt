@@ -3,7 +3,6 @@ package app.cadans.android
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
@@ -12,11 +11,12 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import app.cadans.android.ui.Route
+import app.cadans.model.Food
 import app.cadans.model.Meal
 import app.cadans.model.Nutrient
+import app.cadans.nutrition.MealIdeas
 import app.cadans.store.Days
 import app.cadans.text.T
 import org.junit.Test
@@ -60,7 +60,7 @@ class FoodFlowTest : AppTest() {
         val app = Harness().apply { fill() }.show(Route.Food())
         val t = app.core.texts()
         val log = app.core.nutrition.logs(app.now.today()).first()
-        ui.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(log.food.name))
+        reach(hasText(log.food.name))
         tap(log.food.name)
         ui.onNodeWithText(t[T.Delete]).performClick()
         assertTrue(app.core.nutrition.logs(app.now.today()).none { it.id == log.id })
@@ -89,7 +89,7 @@ class FoodFlowTest : AppTest() {
         app.now.time += 86_400_000L
         ui.onNodeWithContentDescription(t[T.Back]).performClick()
         val label = "${t[T.MarkEaten]}: ${planned.first().food.name}"
-        ui.onNode(hasScrollToNodeAction()).performScrollToNode(hasContentDescription(label))
+        reach(hasContentDescription(label))
         ui.onNodeWithContentDescription(label).performClick()
         ui.waitForIdle()
         assertEquals(planned.first().id, app.core.nutrition.logs(tomorrow).single().id)
@@ -100,7 +100,7 @@ class FoodFlowTest : AppTest() {
     fun aMealIsSavedUnderAName() {
         val app = Harness().apply { fill() }.show(Route.Food())
         val t = app.core.texts()
-        ui.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(t[T.SaveAsMeal]))
+        reach(hasText(t[T.SaveAsMeal]))
         tap(t[T.SaveAsMeal])
         type(t[T.NameLabel], "Weekday breakfast")
         ui.onNodeWithText(t[T.Save]).performClick()

@@ -1,31 +1,35 @@
 package app.cadans.android.ui.settings
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.cadans.android.R
 import app.cadans.android.platform.AppLock
 import app.cadans.android.platform.OwnerCheck
+import app.cadans.android.ui.LocalGround
 import app.cadans.android.ui.LocalTexts
+import app.cadans.android.ui.StatusBarOn
 import app.cadans.android.ui.onboarding.Toggle
+import app.cadans.android.ui.parts.Glyph
+import app.cadans.android.ui.parts.Go
+import app.cadans.android.ui.parts.Headline
+import app.cadans.android.ui.parts.LocalArrival
+import app.cadans.android.ui.parts.arrive
+import app.cadans.android.ui.parts.rememberArrival
 import app.cadans.text.T
 
 class Lock(val state: AppLock, val owner: OwnerCheck)
@@ -37,10 +41,15 @@ fun LockScreen(lock: Lock) {
     val t = LocalTexts.current
     fun ask() = lock.owner.ask(t[T.UnlockTitle], lock.state::open)
     LaunchedEffect(lock) { ask() }
-    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp), Arrangement.spacedBy(24.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
-        Icon(painterResource(R.drawable.ic_lock), null, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.primary)
-        Text(t[T.LockedTitle], Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
-        Button(::ask, Modifier.heightIn(min = 52.dp)) { Text(t[T.Unlock]) }
+    StatusBarOn(LocalGround.current)
+    CompositionLocalProvider(LocalArrival provides rememberArrival()) {
+        Column(Modifier.fillMaxSize().background(LocalGround.current.field).safeDrawingPadding().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.widthIn(max = 560.dp).weight(1f), Arrangement.spacedBy(20.dp, Alignment.CenterVertically)) {
+                Glyph(R.drawable.ic_lock, modifier = Modifier.arrive(0).size(72.dp))
+                Headline(t[T.LockedTitle], Modifier.arrive(1), MaterialTheme.typography.displaySmall.copy(fontSize = 58.sp))
+            }
+            Go(t[T.Unlock], ::ask, Modifier.widthIn(max = 560.dp).arrive(2))
+        }
     }
 }
 

@@ -4,8 +4,6 @@ import android.os.Build
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,7 +18,9 @@ import app.cadans.android.BuildConfig
 import app.cadans.android.ui.LocalCore
 import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.Navigator
+import app.cadans.android.ui.parts.Button
 import app.cadans.android.ui.parts.Choices
+import app.cadans.android.ui.parts.Field
 import app.cadans.android.ui.parts.Quiet
 import app.cadans.android.ui.parts.Screen
 import app.cadans.android.ui.social.Problem
@@ -50,7 +50,7 @@ fun FeedbackScreen(go: Navigator) {
                 else -> {
                     Problem(requests)
                     Choices(FeedbackKind.entries, { it == kind }, { t.of(it) }) { kind = it }
-                    OutlinedTextField(message, { message = it.take(2000) }, Modifier.fillMaxWidth().padding(top = 8.dp), label = { Text(t[T.FeedbackMessage]) }, minLines = 5)
+                    Field(message, { message = it.take(2000) }, Modifier.fillMaxWidth().padding(top = 8.dp), label = { Text(t[T.FeedbackMessage]) }, minLines = 5)
                     Quiet(t.with(T.FeedbackAlso, about), Modifier.padding(top = 8.dp))
                     Button({ requests.run { book.feedback(kind, message, about); sent = true } }, Modifier.padding(top = 16.dp).heightIn(min = 48.dp), enabled = !requests.busy && message.trim().length >= 5) { Text(t[T.Send]) }
                 }

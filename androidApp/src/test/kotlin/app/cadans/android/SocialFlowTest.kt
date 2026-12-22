@@ -1,5 +1,7 @@
 package app.cadans.android
 
+import android.provider.Settings
+import androidx.compose.ui.semantics.text
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasScrollToNodeAction
@@ -10,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollToNode
 import app.cadans.android.ui.Route
 import app.cadans.home.HomeCard
+import app.cadans.social.Challenge
 import app.cadans.text.T
 import org.junit.Test
 import kotlin.test.assertEquals

@@ -1,7 +1,10 @@
 package app.cadans.android
 
+import android.provider.Settings
+import androidx.activity.compose.setContent
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import app.cadans.android.platform.AppLock
@@ -34,13 +37,13 @@ class LockTest : AppTest() {
         val state = app.lock()
         app.showLocked(state)
         ui.onNodeWithText(t[T.LockedTitle]).assertIsDisplayed()
-        ui.onNodeWithText(t[T.TabToday]).assertDoesNotExist()
+        ui.onNodeWithContentDescription(t[T.TabToday]).assertDoesNotExist()
         assertEquals(1, asked)
         shoot("locked")
         isOwner = true
         ui.onNodeWithText(t[T.Unlock]).performClick()
         ui.onNodeWithText(t[T.LockedTitle]).assertDoesNotExist()
-        ui.onNodeWithText(t[T.TabTraining]).assertIsDisplayed()
+        ui.onNodeWithContentDescription(t[T.TabTraining]).assertIsDisplayed()
     }
 
     @Test

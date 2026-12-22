@@ -7,20 +7,15 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,32 +26,35 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.cadans.android.R
 import app.cadans.android.ui.LocalCore
-import app.cadans.android.ui.LocalDomains
 import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.Navigator
 import app.cadans.android.ui.Route
 import app.cadans.android.ui.onboarding.Radio
 import app.cadans.android.ui.onboarding.Toggle
+import app.cadans.android.ui.parts.Button
 import app.cadans.android.ui.parts.Confirm
 import app.cadans.android.ui.parts.Empty
 import app.cadans.android.ui.parts.Entry
+import app.cadans.android.ui.parts.Field
 import app.cadans.android.ui.parts.Flush
 import app.cadans.android.ui.parts.Line
 import app.cadans.android.ui.parts.Meter
 import app.cadans.android.ui.parts.Quiet
+import app.cadans.android.ui.parts.Round
 import app.cadans.android.ui.parts.Screen
 import app.cadans.android.ui.parts.Section
+import app.cadans.android.ui.parts.SoftButton
+import app.cadans.android.ui.parts.TextButton
 import app.cadans.android.ui.parts.rows
 import app.cadans.app.SocialBook
+import app.cadans.social.Challenge
 import app.cadans.social.ChallengeBoard
 import app.cadans.social.ChallengePhase
 import app.cadans.social.Decision
@@ -147,7 +145,7 @@ private fun Join(book: SocialBook, requests: Requests) {
 @Composable
 private fun NameField(name: String, onChange: (String) -> Unit) {
     val t = LocalTexts.current
-    OutlinedTextField(
+    Field(
         name, { if (it.length <= 30) onChange(it.replace("\n", "")) }, Modifier.fillMaxWidth(), label = { Text(t[T.SocialName]) }, supportingText = { Text(t[T.SocialNameHint]) },
         singleLine = true, keyboardOptions = KeyboardOptions(KeyboardCapitalization.Words),
     )
@@ -159,7 +157,7 @@ private fun LazyListScope.overview(book: SocialBook, state: SocialState, request
     items(state.decisions.size) { DecisionCard(book, state.decisions[it], requests) }
     if (state.asking.isNotEmpty()) item {
         val t = LocalTexts.current
-        Section(t[T.FriendAsks], R.drawable.ic_group) {
+        Section(t[T.FriendAsks]) {
             state.asking.forEach { friend ->
                 Line(friend.name, "")
                 Answer(t[T.AcceptRequest], t[T.DeclineRequest], !requests.busy) { yes -> requests.run { book.answer(friend.id, yes) } }
@@ -168,7 +166,7 @@ private fun LazyListScope.overview(book: SocialBook, state: SocialState, request
     }
     item {
         val t = LocalTexts.current
-        Section(t[T.Challenges], R.drawable.ic_trophy, LocalDomains.current.move) {
+        Section(t[T.Challenges]) {
             boards.forEach { board ->
                 if (board.challenge.joined) ChallengeEntry(board) { go.open(Route.Challenge(board.challenge.id)) } else {
                     Line(t.title(board.challenge), "", "${t.with(T.ChallengeInvite, board.challenge.by ?: t[T.SomebodyElse])} · ${t.period(board)}")
@@ -177,23 +175,23 @@ private fun LazyListScope.overview(book: SocialBook, state: SocialState, request
                 }
             }
             if (boards.isEmpty()) Quiet(t[T.ChallengesNone])
-            if (state.accepted.isNotEmpty() && !me.suspended) FilledTonalButton({ go.open(Route.NewChallenge) }, Modifier.padding(top = 8.dp)) { Text(t[T.ChallengeNew]) }
+            if (state.accepted.isNotEmpty() && !me.suspended) SoftButton({ go.open(Route.NewChallenge) }, Modifier.padding(top = 8.dp)) { Text(t[T.ChallengeNew]) }
         }
     }
     item {
         val t = LocalTexts.current
-        Section(t[T.Friends], R.drawable.ic_group) {
+        Section(t[T.Friends]) {
             (state.accepted + state.waiting).forEach { friend ->
                 val note = if (friend in state.waiting) t[T.FriendWaiting] else if (friend.muted) t[T.FriendMuted] else null
                 Entry(friend.name, note) { onPerson(friend) }
             }
             if (state.accepted.isEmpty() && state.waiting.isEmpty()) Quiet(t[T.FriendNone])
-            if (!me.suspended) FilledTonalButton({ go.open(Route.AddFriend) }, Modifier.padding(top = 8.dp)) { Text(t[T.FriendAdd]) }
+            if (!me.suspended) SoftButton({ go.open(Route.AddFriend) }, Modifier.padding(top = 8.dp)) { Text(t[T.FriendAdd]) }
         }
     }
     item {
         val t = LocalTexts.current
-        Section(t[T.Moments], R.drawable.ic_directions_run, LocalDomains.current.train) { if (state.moments.isEmpty()) Quiet(t[T.MomentsNone]) }
+        Section(t[T.Moments]) { if (state.moments.isEmpty()) Quiet(t[T.MomentsNone]) }
     }
     rows(state.moments, { it.id }) { moment -> MomentRow(moment, moment.person == me.id, !requests.busy) { requests.run { book.cheer(moment.id, !moment.cheered) } } }
     item { Entry(LocalTexts.current[T.SocialSettings], icon = R.drawable.ic_visibility) { go.open(Route.SocialSettings) } }
@@ -203,7 +201,7 @@ private fun LazyListScope.overview(book: SocialBook, state: SocialState, request
 private fun Answer(yes: String, no: String, enabled: Boolean, onAnswer: (Boolean) -> Unit) {
     FlowRow(Modifier.padding(bottom = 8.dp), Arrangement.spacedBy(8.dp)) {
         Button({ onAnswer(true) }, enabled = enabled) { Text(yes) }
-        OutlinedButton({ onAnswer(false) }, enabled = enabled) { Text(no) }
+        SoftButton({ onAnswer(false) }, enabled = enabled) { Text(no) }
     }
 }
 
@@ -212,7 +210,7 @@ private fun ChallengeEntry(board: ChallengeBoard, onOpen: () -> Unit) {
     val t = LocalTexts.current
     Entry(t.title(board.challenge), t.period(board), onClick = onOpen)
     val target = board.challenge.target
-    if (board.phase == ChallengePhase.Running && target != null) Meter(board.progress ?: 0.0, 1.0, LocalDomains.current.move, progressText(board), Modifier.padding(bottom = 12.dp))
+    if (board.phase == ChallengePhase.Running && target != null) Meter(board.progress ?: 0.0, 1.0, progressText(board), Modifier.padding(bottom = 12.dp))
 }
 
 @Composable
@@ -224,10 +222,7 @@ private fun MomentRow(moment: Moment, mine: Boolean, enabled: Boolean, onCheer: 
         if (mine) {
             if (moment.cheers > 0) Quiet(t.with(T.CheeredBy, moment.cheers))
         } else {
-            FilterChip(
-                moment.cheered, onCheer, { Text(t[T.Cheer]) }, Modifier.semantics { contentDescription = "${t[T.Cheer]}: ${moment.name}" }, enabled,
-                leadingIcon = { Icon(painterResource(R.drawable.ic_thumb_up), null) },
-            )
+            Round(R.drawable.ic_thumb_up, "${t[T.Cheer]}: ${moment.name}", onCheer, strong = moment.cheered, enabled = enabled)
         }
     }
 }
@@ -238,7 +233,7 @@ private fun DecisionCard(book: SocialBook, decision: Decision, requests: Request
     var objecting by remember { mutableStateOf(false) }
     var note by remember { mutableStateOf("") }
     val until = book.until(decision)?.let { t.with(T.ChallengeLastDay, t.date(it)) }
-    Section(t.of(decision.kind), R.drawable.ic_info, MaterialTheme.colorScheme.error) {
+    Section(t.of(decision.kind)) {
         Text(t.with(T.DecisionReason, decision.reason))
         if (until != null) Quiet(until)
         val answer = decision.answer
@@ -246,13 +241,13 @@ private fun DecisionCard(book: SocialBook, decision: Decision, requests: Request
             answer != null -> Text(t.with(if (decision.overturned == true) T.DecisionOver else T.DecisionStands, answer), Modifier.padding(top = 8.dp))
             decision.appealed -> Quiet(t[T.DecisionWaiting], Modifier.padding(top = 8.dp))
             objecting -> {
-                OutlinedTextField(note, { note = it.take(1000) }, Modifier.fillMaxWidth().padding(top = 8.dp), label = { Text(t[T.DecisionObjectHint]) }, minLines = 3)
+                Field(note, { note = it.take(1000) }, Modifier.fillMaxWidth().padding(top = 8.dp), label = { Text(t[T.DecisionObjectHint]) }, minLines = 3)
                 Button({ requests.run { book.appeal(decision.id, note) } }, Modifier.padding(top = 8.dp), enabled = !requests.busy && note.trim().length >= 10) { Text(t[T.Send]) }
             }
         }
         FlowRow(Modifier.padding(top = 8.dp), Arrangement.spacedBy(8.dp)) {
-            if (!decision.appealed && !objecting) OutlinedButton({ objecting = true }) { Text(t[T.DecisionObject]) }
-            if (until == null || answer != null) OutlinedButton({ requests.run { book.seen(decision.id) } }, enabled = !requests.busy) { Text(t[T.Understood]) }
+            if (!decision.appealed && !objecting) SoftButton({ objecting = true }) { Text(t[T.DecisionObject]) }
+            if (until == null || answer != null) SoftButton({ requests.run { book.seen(decision.id) } }, enabled = !requests.busy) { Text(t[T.Understood]) }
         }
     }
 }
@@ -301,7 +296,7 @@ fun ReportPersonScreen(go: Navigator, id: String, name: String) {
         item {
             Text(t.with(T.ReportPersonBody, name))
             Column(Modifier.selectableGroup().padding(vertical = 8.dp)) { ReportReason.entries.forEach { r -> Radio(t.of(r), reason == r) { reason = r } } }
-            OutlinedTextField(note, { note = it.take(1000) }, Modifier.fillMaxWidth(), label = { Text(t[T.ReportNote]) }, minLines = 2)
+            Field(note, { note = it.take(1000) }, Modifier.fillMaxWidth(), label = { Text(t[T.ReportNote]) }, minLines = 2)
             Toggle(t[T.ReportBlockToo], null, block) { block = !block }
             Problem(requests)
             Button(
@@ -339,7 +334,7 @@ fun AddFriendScreen(go: Navigator) {
                 ) { Text(t[T.Share]) }
             }
             Section(t[T.FriendHaveCode]) {
-                OutlinedTextField(
+                Field(
                     theirs, { theirs = it.take(20) }, Modifier.fillMaxWidth(), label = { Text(t[T.FriendCode]) }, singleLine = true,
                     keyboardOptions = KeyboardOptions(KeyboardCapitalization.Characters, autoCorrectEnabled = false),
                 )

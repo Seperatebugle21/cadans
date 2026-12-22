@@ -6,14 +6,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -26,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.toClipEntry
+import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -34,13 +31,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.cadans.android.ui.LocalCore
 import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.Navigator
+import app.cadans.android.ui.parts.Button
 import app.cadans.android.ui.parts.Confirm
 import app.cadans.android.ui.parts.Empty
+import app.cadans.android.ui.parts.Field
 import app.cadans.android.ui.parts.Flush
 import app.cadans.android.ui.parts.Line
 import app.cadans.android.ui.parts.Quiet
 import app.cadans.android.ui.parts.Screen
 import app.cadans.android.ui.parts.Section
+import app.cadans.android.ui.parts.SoftButton
 import app.cadans.app.AccountBook
 import app.cadans.app.AccountStep
 import app.cadans.sync.CloudDevice
@@ -49,6 +49,7 @@ import app.cadans.sync.SyncState
 import app.cadans.sync.WrongSecretException
 import app.cadans.text.T
 import kotlinx.coroutines.launch
+import java.time.Instant
 
 @Composable
 fun AccountScreen(go: Navigator) {
@@ -96,7 +97,7 @@ fun AccountContent(signInOnly: Boolean = false) {
                 var code by remember { mutableStateOf("") }
                 Text(t[T.EnterCodeTitle], style = MaterialTheme.typography.headlineSmall)
                 Quiet(t[T.EnterCodeBody])
-                OutlinedTextField(code, { code = it }, Modifier.fillMaxWidth(), singleLine = true, keyboardOptions = KeyboardOptions(KeyboardCapitalization.Characters, autoCorrectEnabled = false))
+                Field(code, { code = it }, Modifier.fillMaxWidth(), singleLine = true, keyboardOptions = KeyboardOptions(KeyboardCapitalization.Characters, autoCorrectEnabled = false))
                 Button({ run { account.unlock(code) } }, enabled = !busy && code.isNotBlank()) { Text(t[T.Continue]) }
             }
             AccountStep.OtherAccountsData -> {
@@ -131,7 +132,7 @@ fun AccountContent(signInOnly: Boolean = false) {
 }
 
 @Composable
-private fun MailCode(code: String, onChange: (String) -> Unit) = OutlinedTextField(
+private fun MailCode(code: String, onChange: (String) -> Unit) = Field(
     code, onChange, Modifier.fillMaxWidth(), label = { Text(LocalTexts.current[T.EmailCode]) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
 )
 
@@ -142,7 +143,7 @@ private fun Code(code: String) {
     val scope = rememberCoroutineScope()
     var copied by remember { mutableStateOf(false) }
     SelectionContainer { Text(code, style = MaterialTheme.typography.headlineSmall.copy(fontFamily = FontFamily.Monospace)) }
-    OutlinedButton({
+    SoftButton({
         scope.launch {
             val clip = ClipData.newPlainText("Cadans", code)
             // Keeps the code out of the keyboard's clipboard preview.
@@ -162,11 +163,11 @@ private fun SignIn(account: AccountBook, signInOnly: Boolean, busy: Boolean, ema
     if (!allowed) return Quiet(t[T.TooYoungForAccount])
     val filled = '@' in email && password.isNotEmpty() && !busy
     Quiet(t[T.AccountBody])
-    OutlinedTextField(email, { onEmail(it.trim()) }, Modifier.fillMaxWidth(), label = { Text(t[T.Email]) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, autoCorrectEnabled = false))
+    Field(email, { onEmail(it.trim()) }, Modifier.fillMaxWidth(), label = { Text(t[T.Email]) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, autoCorrectEnabled = false))
     PasswordField(t[T.Password], field)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button({ run { account.signIn(email, password) } }, Modifier.heightIn(min = 48.dp), enabled = filled) { Text(t[T.SignIn]) }
-        if (!signInOnly) OutlinedButton({ run { account.signUp(email, password) } }, Modifier.heightIn(min = 48.dp), enabled = filled) { Text(t[T.SignUp]) }
+        if (!signInOnly) SoftButton({ run { account.signUp(email, password) } }, Modifier.heightIn(min = 48.dp), enabled = filled) { Text(t[T.SignUp]) }
     }
     Flush({ run { account.requestPasswordReset(email) } }, enabled = '@' in email && !busy) { Text(t[T.ForgotPassword]) }
 }
@@ -195,7 +196,7 @@ private fun SignedIn(account: AccountBook, busy: Boolean, run: (suspend () -> Ac
     Section(t[T.Devices]) {
         devices.forEach { d -> Line(d.name, if (d.id == account.thisDeviceId) t[T.ThisDevice] else "", d.lastSeen?.let { t.with(T.LastSeen, t.relative(core.store.now.dayOf(kotlin.time.Instant.parse(it).toEpochMilliseconds()))) }) }
     }
-    OutlinedButton({ leaving = false }, enabled = !busy) { Text(t[T.SignOut]) }
+    SoftButton({ leaving = false }, enabled = !busy) { Text(t[T.SignOut]) }
     Flush({ leaving = true }, enabled = !busy) { Text(t[T.SignOutEverywhere]) }
     Flush({ deleting = true }, enabled = !busy) { Text(t[T.DeleteAccount], color = MaterialTheme.colorScheme.error) }
     leaving?.let { everywhere -> Confirm(t[if (everywhere) T.SignOutEverywhere else T.SignOut], t[T.SignOutNote], t[T.SignOut], { leaving = null }) { run { account.signOut(everywhere); null } } }

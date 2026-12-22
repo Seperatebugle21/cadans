@@ -6,15 +6,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,12 +21,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.cadans.android.R
 import app.cadans.android.ui.LocalCore
-import app.cadans.android.ui.LocalDomains
 import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.Navigator
 import app.cadans.android.ui.live
@@ -42,9 +34,12 @@ import app.cadans.android.ui.parts.Empty
 import app.cadans.android.ui.parts.Line
 import app.cadans.android.ui.parts.Point
 import app.cadans.android.ui.parts.Quiet
-import app.cadans.android.ui.parts.Rule
+import app.cadans.android.ui.parts.Round
 import app.cadans.android.ui.parts.Screen
 import app.cadans.android.ui.parts.Section
+import app.cadans.android.ui.parts.Segments
+import app.cadans.android.ui.parts.SoftButton
+import app.cadans.android.ui.parts.Stepper
 import app.cadans.app.Report
 import app.cadans.app.ReportGroup
 import app.cadans.app.ReportPeriod
@@ -87,11 +82,7 @@ fun ReportScreen(go: Navigator) {
             }
         },
         lead = {
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                ReportPeriod.entries.forEachIndexed { i, p ->
-                    SegmentedButton(period == p, { period = p; back = 0 }, SegmentedButtonDefaults.itemShape(i, ReportPeriod.entries.size), icon = { }, label = { Text(t[periodNames.getValue(p)], maxLines = 1) })
-                }
-            }
+            Segments(ReportPeriod.entries, period, { t[periodNames.getValue(it)] }) { period = it; back = 0 }
             if (report != null) {
                 Stepper(report, back) { back = it }
                 if (!report.empty) Movement(report)
@@ -103,18 +94,15 @@ fun ReportScreen(go: Navigator) {
         ReportGroup.entries.forEach { group ->
             val figures = report.figures(group)
             if (figures.isNotEmpty()) item {
-                Rule()
                 Section(t.of(group)) { figures.forEach { f -> Line(t.of(f.kind), t.figure(f.kind, f.value), f.before?.let { t.with(T.ReportBefore, t.figure(f.kind, it)) }) } }
             }
         }
         if (report.strength.isNotEmpty()) item {
-            Rule()
             Section(t[T.ReportStrength]) { report.strength.forEach { Line(it.name, t.strengthChange(it)) } }
         }
         if (!report.empty) item {
-            Rule()
-            message?.let { Text(it, Modifier.padding(top = 12.dp), color = MaterialTheme.colorScheme.primary) }
-            OutlinedButton({ save.launch("cadans-${report.from}-${report.to}.csv") }, Modifier.padding(top = 12.dp)) { Text(t[T.SaveSpreadsheet]) }
+            message?.let { Text(it, Modifier.padding(top = 12.dp), style = MaterialTheme.typography.titleMedium) }
+            SoftButton({ save.launch("cadans-${report.from}-${report.to}.csv") }, Modifier.padding(top = 12.dp)) { Text(t[T.SaveSpreadsheet]) }
         }
     }
 }
@@ -123,9 +111,9 @@ fun ReportScreen(go: Navigator) {
 private fun Stepper(report: Report, back: Int, onBack: (Int) -> Unit) {
     val t = LocalTexts.current
     if (report.period != ReportPeriod.Everything) Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconButton({ onBack(back + 1) }) { Icon(painterResource(R.drawable.ic_chevron_left), t[T.PeriodBefore]) }
+        Round(R.drawable.ic_chevron_left, t[T.PeriodBefore], { onBack(back + 1) })
         Text(t.reportTitle(report.period, report.from), Modifier.weight(1f), textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium)
-        IconButton({ onBack(back - 1) }, enabled = back > 0) { Icon(painterResource(R.drawable.ic_chevron_right), t[T.PeriodAfter]) }
+        Round(R.drawable.ic_chevron_right, t[T.PeriodAfter], { onBack(back - 1) }, enabled = back > 0)
     }
     val from = report.comparedFrom
     val to = report.comparedTo
@@ -140,6 +128,6 @@ private fun Movement(report: Report) {
     val title = t[if (report.barsAreWeeks) T.ReportPerWeek else T.ReportPerMonth]
     Column(Modifier.padding(top = 20.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Quiet(title)
-        Chart(points, LocalDomains.current.move, { t.duration(it.roundToInt()) }, title, bars = true)
+        Chart(points, { t.duration(it.roundToInt()) }, title, bars = true)
     }
 }

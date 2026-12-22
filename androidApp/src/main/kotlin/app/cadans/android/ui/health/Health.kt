@@ -1,19 +1,22 @@
 package app.cadans.android.ui.health
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,35 +25,53 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.cadans.android.R
 import app.cadans.android.ui.Figure
 import app.cadans.android.ui.LocalCore
-import app.cadans.android.ui.LocalDomains
 import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.Navigator
 import app.cadans.android.ui.Route
 import app.cadans.android.ui.live
 import app.cadans.android.ui.parts.Action
+import app.cadans.android.ui.parts.Button
 import app.cadans.android.ui.parts.Chart
 import app.cadans.android.ui.parts.DayLine
 import app.cadans.android.ui.parts.DialogNumberField
 import app.cadans.android.ui.parts.Empty
 import app.cadans.android.ui.parts.Entry
+import app.cadans.android.ui.parts.Field
+import app.cadans.android.ui.parts.Go
 import app.cadans.android.ui.parts.Line
 import app.cadans.android.ui.parts.Meter
 import app.cadans.android.ui.parts.Point
 import app.cadans.android.ui.parts.Quiet
 import app.cadans.android.ui.parts.Reference
+import app.cadans.android.ui.parts.Rolling
+import app.cadans.android.ui.parts.Round
 import app.cadans.android.ui.parts.Rule
 import app.cadans.android.ui.parts.Screen
 import app.cadans.android.ui.parts.Section
+import app.cadans.android.ui.parts.Segments
+import app.cadans.android.ui.parts.Spark
+import app.cadans.android.ui.parts.TextButton
 import app.cadans.android.ui.parts.TimeLine
 import app.cadans.android.ui.parts.rows
 import app.cadans.app.DayValue
+import app.cadans.app.Report
 import app.cadans.health.Link
+import app.cadans.health.LinkStrength
+import app.cadans.health.Links
+import app.cadans.health.Recovery
 import app.cadans.health.RecoveryEstimate
 import app.cadans.health.SleepSummary
+import app.cadans.home.HomeCard
+import app.cadans.model.CheckIn
 import app.cadans.model.DataSource
 import app.cadans.model.Measurement
 import app.cadans.model.Metric
@@ -61,18 +82,21 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 
-private data class HealthData(val recovery: RecoveryEstimate?, val night: SleepNight?, val latest: List<Measurement>)
+private data class HealthData(val recovery: RecoveryEstimate?, val scores: List<Pair<LocalDate, Int>>, val night: SleepNight?, val pulse: Measurement?, val latest: List<Measurement>)
 
 @Composable
 fun HealthScreen(go: Navigator) {
     val core = LocalCore.current
     val t = LocalTexts.current
-    val domains = LocalDomains.current
     val today = core.store.now.today()
-    val data = live { c -> HealthData(c.health.recovery(today), c.health.night(today), Metric.entries.mapNotNull(c.health::latest)) }
+    val data = live { c ->
+        val latest = Metric.entries.mapNotNull(c.health::latest)
+        val scores = (13 downTo 0).mapNotNull { back -> today.minus(back, DateTimeUnit.DAY).let { day -> c.health.recovery(day)?.let { day to it.score } } }
+        HealthData(c.health.recovery(today), scores, c.health.night(today), latest.firstOrNull { it.metric == Metric.RestingHeartRate }, latest)
+    }
     var adding by remember { mutableStateOf(false) }
     Screen(t[T.TabHealth], trail = {
-        if (data != null) Section(t[T.Measurements], R.drawable.ic_scale, domains.move, trailing = { Action(R.drawable.ic_add, t[T.AddMeasurement]) { adding = true } }) {
+        if (data != null) Section(t[T.Measurements], trailing = { Round(R.drawable.ic_add, t[T.AddMeasurement], { adding = true }, strong = true) }) {
             if (data.latest.isEmpty()) Empty(null, t[T.NothingLoggedYet], t[T.AddMeasurement]) { adding = true }
             data.latest.forEachIndexed { i, m ->
                 if (i > 0) Rule()
@@ -82,35 +106,45 @@ fun HealthScreen(go: Navigator) {
     }) {
         if (data == null) return@Screen
         item {
-            Section(t[T.RecoveryTitle], R.drawable.ic_ecg_heart, domains.recover, { go.open(Route.Recovery) }) {
-                if (data.recovery == null) Quiet(t[T.RecoveryNone]) else RecoveryHead(data.recovery)
+            Column(Modifier.clickable(role = Role.Button) { go.open(Route.Recovery) }) {
+                Text(t[T.RecoveryTitle], Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+                if (data.recovery == null) Quiet(t[T.RecoveryNone], Modifier.padding(vertical = 8.dp)) else {
+                    RecoveryHead(data.recovery)
+                    if (data.scores.size > 2) Spark(data.scores.map { it.second.toDouble() }, Modifier.padding(vertical = 16.dp).height(110.dp))
+                }
             }
-            Rule()
-            Section(t[T.SleepTitle], R.drawable.ic_bedtime, domains.recover, { go.open(Route.Sleep) }) {
-                if (data.night == null) Quiet(t[T.SleepEmpty]) else Text(t.duration(data.night.asleepMinutes), style = Figure.medium)
+        }
+        item {
+            FlowRow(Modifier.fillMaxWidth().padding(vertical = 8.dp), Arrangement.spacedBy(28.dp), Arrangement.spacedBy(12.dp)) {
+                Fact(data.night?.let { t.duration(it.asleepMinutes) } ?: "–", t[T.SleepTitle]) { go.open(Route.Sleep) }
+                data.pulse?.let { m -> Fact(t.metric(m.metric, m.value), t.of(m.metric)) { go.open(Route.MetricDetail(m.metric.name)) } }
             }
-            Rule()
-            Entry(t.of(app.cadans.home.HomeCard.CheckIn), icon = R.drawable.ic_mood, tint = domains.recover) { go.open(Route.CheckIn(today.toString())) }
-            Entry(t[T.Activities], icon = R.drawable.ic_directions_run, tint = domains.move) { go.open(Route.Activities) }
-            Entry(t.of(app.cadans.home.HomeCard.Milestones), icon = R.drawable.ic_flag, tint = domains.move) { go.open(Route.Milestones) }
-            Entry(t[T.LinksTitle], icon = R.drawable.ic_link) { go.open(Route.Links) }
-            Entry(t[T.ReportTitle], icon = R.drawable.ic_today) { go.open(Route.Report) }
+            Column(Modifier.padding(top = 8.dp)) {
+                Entry(t[T.HowAreYou]) { go.open(Route.CheckIn(today.toString())) }
+                Entry(t[T.Activities]) { go.open(Route.Activities) }
+                Entry(t.of(HomeCard.Milestones)) { go.open(Route.Milestones) }
+                Entry(t[T.LinksTitle]) { go.open(Route.Links) }
+                Entry(t[T.ReportTitle]) { go.open(Route.Report) }
+            }
         }
     }
     if (adding) MeasurementDialog(null) { adding = false }
 }
 
 @Composable
+private fun Fact(value: String, name: String, onOpen: () -> Unit) = Column(Modifier.clickable(role = Role.Button, onClick = onOpen).heightIn(min = 56.dp)) {
+    Text(value, style = Figure.medium)
+    Quiet(name)
+}
+
+@Composable
 private fun RecoveryHead(estimate: RecoveryEstimate) {
     val t = LocalTexts.current
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(verticalAlignment = Alignment.Bottom) {
-            Text("${estimate.score}", style = Figure.large)
-            Quiet(t.outOfHundred(estimate.confidence), Modifier.padding(start = 8.dp, bottom = 8.dp))
-        }
-        Meter(estimate.score.toDouble(), 100.0, LocalDomains.current.recover, "${estimate.score} / 100")
-        Text(t.of(estimate.band), style = MaterialTheme.typography.titleMedium)
+    Row(verticalAlignment = Alignment.Bottom) {
+        Rolling("${estimate.score}", Figure.giant.copy(fontSize = 128.sp))
+        Quiet(t.outOfHundred(estimate.confidence), Modifier.padding(start = 12.dp, bottom = 22.dp))
     }
+    Text(t.of(estimate.band), style = MaterialTheme.typography.headlineSmall)
 }
 
 @Composable
@@ -122,9 +156,9 @@ fun RecoveryScreen(go: Navigator) {
     Screen(t[T.RecoveryTitle], go::back) {
         val (estimates, load) = data ?: return@Screen
         val estimate = estimates.firstOrNull()
-        if (estimate == null) item { Empty(null, t[T.RecoveryNone], t.of(app.cadans.home.HomeCard.CheckIn)) { go.open(Route.CheckIn(today.toString())) } }
+        if (estimate == null) item { Empty(null, t[T.RecoveryNone], t.of(HomeCard.CheckIn)) { go.open(Route.CheckIn(today.toString())) } }
         else {
-            item { RecoveryHead(estimate) }
+            item { Column { RecoveryHead(estimate) } }
             item { Section(t[T.RecoveryHow]) { Quiet(t[T.RecoveryHowBody]) } }
             rows(estimate.parts, { it.factor }) { part ->
                 Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -132,7 +166,7 @@ fun RecoveryScreen(go: Navigator) {
                         Text(t.of(part.factor), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                         Text(t.value(part), style = MaterialTheme.typography.bodyLarge)
                     }
-                    Meter(part.score.toDouble(), 100.0, LocalDomains.current.recover, "${t.of(part.factor)} ${part.score} / 100")
+                    Meter(part.score.toDouble(), 100.0, "${t.of(part.factor)} ${part.score} / 100")
                     Quiet(listOfNotNull(t.usual(part), t.with(T.CountsFor, t.percent(part.share * 100)), t[if (part.factor.measured) T.Measured else T.Estimate]).joinToString(" · "))
                 }
             }
@@ -148,7 +182,7 @@ private fun LoadSection(load: List<LoadState>) {
     Section(t[T.LoadTitle]) {
         Quiet(t[T.LoadBody])
         Chart(
-            load.mapIndexed { i, l -> Point(i.toDouble(), t.date(l.day), l.fatigue) }, LocalDomains.current.train, { t.number(it) }, t[T.LoadTitle], Modifier.padding(top = 12.dp),
+            load.mapIndexed { i, l -> Point(i.toDouble(), t.date(l.day), l.fatigue) }, { t.number(it) }, t[T.LoadTitle], Modifier.padding(top = 12.dp),
             fromZero = true, reference = load.last().fitness.takeIf { it > 0 }?.let { Reference(it, t[T.LoadUsual]) },
         )
     }
@@ -187,7 +221,7 @@ private fun SleepChart(nights: List<SleepNight>, today: LocalDate, goal: Int, su
     val byDay = nights.associateBy { it.day }
     Chart(
         (13 downTo 0).map { back -> today.minus(back, DateTimeUnit.DAY) }.mapIndexed { i, day -> Point(i.toDouble(), t.date(day), byDay[day]?.let { it.asleepMinutes / 60.0 }) },
-        LocalDomains.current.recover, { t.duration((it * 60).toInt()) }, t[T.SleepTitle], bars = true, reference = Reference(goal / 60.0, t.with(T.GoalValue, t.duration(goal))),
+        { t.duration((it * 60).toInt()) }, t[T.SleepTitle], bars = true, reference = Reference(goal / 60.0, t.with(T.GoalValue, t.duration(goal))),
     )
     summary?.let { Line(t[T.SleepAverage], t.duration(it.averageMinutes)) }
 }
@@ -242,8 +276,8 @@ private fun MeasurementDialog(metric: Metric?, onDismiss: () -> Unit) {
             Column {
                 if (metric == null) {
                     Line(t.of(kind), "", onClick = { choosing = true })
-                    androidx.compose.material3.DropdownMenu(choosing, { choosing = false }) {
-                        Metric.entries.forEach { androidx.compose.material3.DropdownMenuItem({ Text(t.of(it)) }, { kind = it; choosing = false }) }
+                    DropdownMenu(choosing, { choosing = false }) {
+                        Metric.entries.forEach { DropdownMenuItem({ Text(t.of(it)) }, { kind = it; choosing = false }) }
                     }
                 }
                 DialogNumberField(t.of(kind), field, Modifier.fillMaxWidth(), kind.unit.takeIf { it != "count" }, error = t[T.CheckNumber].takeIf { text.isNotEmpty() && !valid })
@@ -270,9 +304,7 @@ fun MetricScreen(go: Navigator, metric: Metric) {
     }
     Screen(t.of(metric), go::back, actions = { Action(R.drawable.ic_add, t[T.AddMeasurement]) { adding = true } }) {
         item {
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
-                Span.entries.forEachIndexed { i, s -> SegmentedButton(span == s, { span = s }, SegmentedButtonDefaults.itemShape(i, Span.entries.size), label = { Text(t[s.label], maxLines = 1) }) }
-            }
+            Segments(Span.entries, span, { t[it.label] }) { span = it }
         }
         val (days, entries) = data ?: return@Screen
         if (days.isEmpty()) item { Empty(null, t[T.NothingLoggedYet], t[T.AddMeasurement]) { adding = true } }
@@ -294,8 +326,7 @@ fun MetricScreen(go: Navigator, metric: Metric) {
 private fun MetricChart(metric: Metric, days: List<DayValue>) {
     val t = LocalTexts.current
     val total = metric == Metric.Steps || metric == Metric.ActiveMinutes || metric == Metric.ActiveEnergy
-    val color = if (metric == Metric.RestingHeartRate || metric == Metric.HeartRateVariability) LocalDomains.current.recover else LocalDomains.current.move
-    Chart(days.map { Point(it.day.toEpochDays().toDouble(), t.date(it.day), it.value) }, color, { t.metric(metric, it) }, t.of(metric), fromZero = total)
+    Chart(days.map { Point(it.day.toEpochDays().toDouble(), t.date(it.day), it.value) }, { t.metric(metric, it) }, t.of(metric), fromZero = total)
 }
 
 @Composable
@@ -333,8 +364,8 @@ fun CheckInScreen(go: Navigator, day: LocalDate) {
             Scale(t[title], t[low], t[high], answers[index]) { value -> answers = answers.toMutableList().also { it[index] = value } }
         }
         item {
-            androidx.compose.material3.OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth().padding(top = 12.dp), label = { Text("${t[T.NoteLabel]} (${t[T.Optional]})") })
-            FilledTonalButton({ core.health.saveCheckIn(day, answers[0], answers[1], answers[2], answers[3], note.trim()); go.back() }, Modifier.fillMaxWidth().padding(top = 16.dp), enabled = answers.any { it != null }) { Text(t[T.Save]) }
+            Field(note, { note = it }, Modifier.fillMaxWidth().padding(top = 12.dp), label = { Text("${t[T.NoteLabel]} (${t[T.Optional]})") })
+            Go(t[T.Save], { core.health.saveCheckIn(day, answers[0], answers[1], answers[2], answers[3], note.trim()); go.back() }, Modifier.padding(top = 16.dp), enabled = answers.any { it != null }, icon = R.drawable.ic_check)
         }
     }
 }

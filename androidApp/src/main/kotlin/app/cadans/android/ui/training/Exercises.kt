@@ -6,16 +6,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,7 +25,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import app.cadans.android.R
 import app.cadans.android.ui.LocalCore
-import app.cadans.android.ui.LocalDomains
 import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.Navigator
 import app.cadans.android.ui.Route
@@ -36,10 +32,12 @@ import app.cadans.android.ui.live
 import app.cadans.android.ui.onboarding.Label
 import app.cadans.android.ui.onboarding.Toggle
 import app.cadans.android.ui.parts.Action
+import app.cadans.android.ui.parts.Button
 import app.cadans.android.ui.parts.Chart
 import app.cadans.android.ui.parts.Choices
 import app.cadans.android.ui.parts.Confirm
 import app.cadans.android.ui.parts.Entry
+import app.cadans.android.ui.parts.Field
 import app.cadans.android.ui.parts.Glyph
 import app.cadans.android.ui.parts.Line
 import app.cadans.android.ui.parts.Point
@@ -47,6 +45,8 @@ import app.cadans.android.ui.parts.Quiet
 import app.cadans.android.ui.parts.Rule
 import app.cadans.android.ui.parts.Screen
 import app.cadans.android.ui.parts.Section
+import app.cadans.android.ui.parts.SoftButton
+import app.cadans.android.ui.parts.TextButton
 import app.cadans.android.ui.parts.rows
 import app.cadans.model.Equipment
 import app.cadans.model.Exercise
@@ -77,7 +77,7 @@ private fun ExerciseSearch(title: String, onBack: () -> Unit, onPick: (Exercise)
     val found = live(text, muscle, equipment) { it.training.findExercises(text, muscle, equipment) }
     Screen(title, onBack, actions = { Action(R.drawable.ic_add, t[T.NewExercise]) { creating = true } }) {
         item {
-            OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth(), placeholder = { Text(t[T.Search]) }, leadingIcon = { Glyph(R.drawable.ic_search, MaterialTheme.colorScheme.onSurfaceVariant) }, singleLine = true)
+            Field(text, { text = it }, Modifier.fillMaxWidth(), placeholder = { Text(t[T.Search]) }, leadingIcon = { Glyph(R.drawable.ic_search) }, singleLine = true)
         }
         item {
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -100,7 +100,11 @@ private fun <V> FilterMenu(label: String, value: V?, options: List<V>, name: (V)
     val t = LocalTexts.current
     var open by remember { mutableStateOf(false) }
     Column {
-        FilterChip(value != null, { open = true }, { Text(value?.let(name) ?: label) }, trailingIcon = { Glyph(R.drawable.ic_keyboard_arrow_down, MaterialTheme.colorScheme.onSurfaceVariant) })
+        val content = @Composable {
+            Text(value?.let(name) ?: label)
+            Glyph(R.drawable.ic_keyboard_arrow_down, modifier = Modifier.padding(start = 6.dp))
+        }
+        if (value != null) Button({ open = true }) { content() } else SoftButton({ open = true }) { content() }
         DropdownMenu(open, { open = false }) {
             DropdownMenuItem({ Text(t[T.All]) }, { onPick(null); open = false })
             options.forEach { DropdownMenuItem({ Text(name(it)) }, { onPick(it); open = false }) }
@@ -121,7 +125,7 @@ private fun CreateExercise(initial: String, onDismiss: () -> Unit, onCreated: (E
             Screen(t[T.NewExercise], onDismiss, actions = {
                 TextButton({ onCreated(core.training.createExercise(name.trim(), equipment, primary.toList(), emptyList(), compound)) }, enabled = name.isNotBlank() && primary.isNotEmpty()) { Text(t[T.Save]) }
             }) {
-                item { OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(t[T.NameLabel]) }, singleLine = true) }
+                item { Field(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(t[T.NameLabel]) }, singleLine = true) }
                 item { Label(T.MainMuscles); Choices(Muscle.entries, { it in primary }, t::of) { primary = if (it in primary) primary - it else primary + it } }
                 item { Label(T.EquipmentLabel); Choices(Equipment.entries, { it == equipment }, t::of) { equipment = it } }
                 item { Toggle(t[T.CompoundLabel], null, compound) { compound = !compound } }
@@ -146,7 +150,7 @@ fun ExerciseScreen(go: Navigator, id: String) {
             Section(t[if (ofMax) T.Record_EstimatedMax else T.Record_MostReps]) {
                 Chart(
                     points.map { p -> Point(p.day.toEpochDays().toDouble(), t.date(p.day), if (ofMax) p.estimatedMaxKg else p.topReps?.toDouble()) }.filter { it.value != null },
-                    LocalDomains.current.train, { if (ofMax) t.kg(it) else t.with(T.RepsCount, t.number(it)) }, t[T.Progress],
+                    { if (ofMax) t.kg(it) else t.with(T.RepsCount, t.number(it)) }, t[T.Progress],
                 )
                 if (ofMax) Quiet(t[T.EstimatedMaxNote], Modifier.padding(top = 8.dp))
             }

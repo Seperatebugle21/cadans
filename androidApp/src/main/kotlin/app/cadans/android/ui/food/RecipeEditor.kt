@@ -4,11 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,10 +21,13 @@ import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.Navigator
 import app.cadans.android.ui.parts.Action
 import app.cadans.android.ui.parts.Confirm
+import app.cadans.android.ui.parts.Field
 import app.cadans.android.ui.parts.Line
 import app.cadans.android.ui.parts.NumberField
 import app.cadans.android.ui.parts.Screen
 import app.cadans.android.ui.parts.Section
+import app.cadans.android.ui.parts.SoftButton
+import app.cadans.android.ui.parts.TextButton
 import app.cadans.model.Ingredient
 import app.cadans.model.Nutrient
 import app.cadans.model.Recipe
@@ -51,7 +51,7 @@ fun RecipeEditorScreen(go: Navigator, id: String?) {
         if (old != null) Action(R.drawable.ic_delete, t[T.Delete]) { deleting = true }
         TextButton({ core.nutrition.saveRecipe(id, name.trim(), ingredients, count!!, t.parse(cooked)?.takeIf { it > 0 }); go.back() }, enabled = name.isNotBlank() && ingredients.isNotEmpty() && count != null) { Text(t[T.Save]) }
     }) {
-        item { OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(t[T.NameLabel]) }, singleLine = true) }
+        item { Field(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(t[T.NameLabel]) }, singleLine = true) }
         item {
             Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 NumberField(t[T.Servings], servings, { servings = it }, Modifier.weight(1f), error = t[T.CheckNumber].takeIf { count == null })
@@ -61,7 +61,7 @@ fun RecipeEditorScreen(go: Navigator, id: String?) {
         item {
             Section(t[T.Ingredients]) {
                 ingredients.forEachIndexed { index, item -> Line(item.food.name, "${t.number(item.grams)} g", item.food.brand, onClick = { editing = index }) }
-                FilledTonalButton({ adding = true }, Modifier.padding(top = 8.dp)) { Text(t[T.AddIngredient]) }
+                SoftButton({ adding = true }, Modifier.padding(top = 8.dp)) { Text(t[T.AddIngredient]) }
             }
         }
         if (ingredients.isNotEmpty() && count != null) item {

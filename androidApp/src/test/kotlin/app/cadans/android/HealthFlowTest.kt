@@ -1,14 +1,17 @@
 package app.cadans.android
 
+import androidx.compose.foundation.layout.size
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import app.cadans.android.ui.Route
+import app.cadans.app.Report
 import app.cadans.app.ReportPeriod
 import app.cadans.home.HomeCard
+import app.cadans.model.CheckIn
 import app.cadans.model.Metric
 import app.cadans.model.MilestoneKind
 import app.cadans.text.T
@@ -25,7 +28,8 @@ class HealthFlowTest : AppTest() {
         val t = app.core.texts()
         listOf(T.CheckInEnergy to 4, T.CheckInMood to 5, T.CheckInFreshness to 2).forEach { (question, value) -> tapIcon(t.with(T.AnswerOf, t[question], value)) }
         shoot("check-in")
-        ui.onNodeWithText(t[T.Save]).performScrollTo().performClick()
+        reach(hasText(t[T.Save]))
+        tap(t[T.Save])
         val saved = assertNotNull(app.core.health.checkIn(app.now.today()))
         assertEquals(listOf(4, 5, 2, null), listOf(saved.energy, saved.mood, saved.freshness, saved.calm))
     }

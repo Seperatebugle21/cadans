@@ -9,12 +9,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +29,7 @@ import app.cadans.android.ui.LocalCore
 import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.Navigator
 import app.cadans.android.ui.parts.Action
+import app.cadans.android.ui.parts.Button
 import app.cadans.android.ui.parts.Confirm
 import app.cadans.android.ui.parts.Flush
 import app.cadans.android.ui.parts.Line
@@ -39,6 +37,9 @@ import app.cadans.android.ui.parts.Quiet
 import app.cadans.android.ui.parts.Rule
 import app.cadans.android.ui.parts.Screen
 import app.cadans.android.ui.parts.Section
+import app.cadans.android.ui.parts.SoftButton
+import app.cadans.android.ui.parts.TextButton
+import app.cadans.sync.AutoBackup
 import app.cadans.sync.Backup
 import app.cadans.sync.NotABackupException
 import app.cadans.sync.WrongSecretException
@@ -146,7 +147,7 @@ private fun AutomaticBackup() {
         val now = state
         if (now == null) {
             Quiet(t[T.AutoBackupWhere], Modifier.padding(top = 8.dp))
-            OutlinedButton({ pick.launch(null) }, Modifier.padding(top = 8.dp), enabled = !busy) { Text(t[T.AutoBackupChoose]) }
+            SoftButton({ pick.launch(null) }, Modifier.padding(top = 8.dp), enabled = !busy) { Text(t[T.AutoBackupChoose]) }
         } else {
             if (now.failing) Text(t[T.AutoBackupFails], Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.error)
             Line(t[T.AutoBackupFolder], now.folderName)
@@ -195,7 +196,7 @@ fun BackupScreen(go: Navigator) {
     val stamp = core.store.now.today()
     Screen(t[T.BackupTitle], go::back) {
         item {
-            message?.let { Text(it, Modifier.padding(bottom = 8.dp), color = MaterialTheme.colorScheme.primary) }
+            message?.let { Text(it, Modifier.padding(bottom = 8.dp), style = MaterialTheme.typography.titleMedium) }
             Quiet(t[T.BackupBody])
             Button({ asking = true }, Modifier.padding(top = 12.dp)) { Text(t[T.MakeBackup]) }
             Column { RestoreButton(t[T.RestoreBackup]) }
@@ -204,7 +205,7 @@ fun BackupScreen(go: Navigator) {
             Rule()
             Section(t[T.ExportData]) {
                 Quiet(t[T.ExportBody])
-                OutlinedButton({ saveExport.launch("cadans-export-$stamp.json") }, Modifier.padding(top = 8.dp)) { Text(t[T.ExportData]) }
+                SoftButton({ saveExport.launch("cadans-export-$stamp.json") }, Modifier.padding(top = 8.dp)) { Text(t[T.ExportData]) }
             }
             Rule()
             Flush({ erasing = true }, Modifier.padding(top = 8.dp)) { Text(t[T.EraseDevice], color = MaterialTheme.colorScheme.error) }

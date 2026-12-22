@@ -8,11 +8,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,10 +23,14 @@ import app.cadans.android.ui.LocalCore
 import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.Navigator
 import app.cadans.android.ui.parts.Action
+import app.cadans.android.ui.parts.Field
 import app.cadans.android.ui.parts.NumberField
 import app.cadans.android.ui.parts.Quiet
 import app.cadans.android.ui.parts.Rule
 import app.cadans.android.ui.parts.Screen
+import app.cadans.android.ui.parts.SoftButton
+import app.cadans.android.ui.parts.TextButton
+import app.cadans.android.workout.Rest
 import app.cadans.model.RepRange
 import app.cadans.model.RoutineExercise
 import app.cadans.text.T
@@ -50,7 +51,7 @@ fun RoutineEditorScreen(go: Navigator, id: String?) {
     Screen(t[if (id == null) T.NewRoutine else T.Edit], go::back, actions = {
         TextButton({ core.training.saveRoutine(routine.copy(name = routine.name.trim())); go.back() }, enabled = routine.name.isNotBlank()) { Text(t[T.Save]) }
     }) {
-        item { OutlinedTextField(routine.name, { routine = routine.copy(name = it) }, Modifier.fillMaxWidth().padding(bottom = 12.dp), label = { Text(t[T.RoutineName]) }, singleLine = true) }
+        item { Field(routine.name, { routine = routine.copy(name = it) }, Modifier.fillMaxWidth().padding(bottom = 12.dp), label = { Text(t[T.RoutineName]) }, singleLine = true) }
         itemsIndexed(routine.exercises, key = { _, e -> e.id }) { index, exercise ->
             Column(Modifier.animateItem()) {
                 if (index > 0) Rule()
@@ -63,7 +64,7 @@ fun RoutineEditorScreen(go: Navigator, id: String?) {
                 )
             }
         }
-        item { FilledTonalButton({ adding = true }, Modifier.padding(top = 12.dp)) { Text(t[T.AddExercise]) } }
+        item { SoftButton({ adding = true }, Modifier.padding(top = 12.dp)) { Text(t[T.AddExercise]) } }
     }
     if (adding) ExercisePicker(t[T.AddExercise], { adding = false }) { routine = routine.copy(exercises = routine.exercises + core.training.planned(it)) }
 }

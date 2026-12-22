@@ -57,20 +57,21 @@ class TrainingWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = TrainingWidget()
 }
 
-private val ink = ColorProvider(day = Color(0xFF0E1719), night = Color(0xFFEDF2F1))
-private val quiet = ColorProvider(day = Color(0xFF4A585C), night = Color(0xFFA9B8BC))
-private val paper = ColorProvider(day = Color.White, night = Color(0xFF152024))
-private val track = ColorProvider(day = Color(0xFFDFE5E5), night = Color(0xFF2A3639))
-private val fuel = ColorProvider(day = Color(0xFFA87900), night = Color(0xFFC79400))
-private val train = ColorProvider(day = Color(0xFFA8321A), night = Color(0xFFE0533A))
+private fun both(day: Long, night: Long) = ColorProvider(day = Color(day), night = Color(night))
 
-private val title = TextStyle(quiet, 13.sp, FontWeight.Medium)
-private val body = TextStyle(quiet, 14.sp)
+/** The same colours as the part of the app that a widget opens. */
+private class Field(val back: ColorProvider, val ink: ColorProvider, val quiet: ColorProvider, val track: ColorProvider, val mark: ColorProvider) {
+    val title = TextStyle(quiet, 13.sp, FontWeight.Bold)
+    val body = TextStyle(quiet, 14.sp, FontWeight.Medium)
+}
+
+private val food = Field(both(0xFFFFC62E, 0xFF241800), both(0xFF2B1D00, 0xFFFFE9B0), both(0xFF5F460A, 0xFFAE9B6F), both(0xFFFFEBB0, 0xFF3A2D12), both(0xFF2B1D00, 0xFFFFC62E))
+private val training = Field(both(0xFFFF6540, 0xFF260B04), both(0xFF210600, 0xFFFFD9CC), both(0xFF42140A, 0xFFAE8D82), both(0xFFED5D3B, 0xFF3C2018), both(0xFF210600, 0xFFFF7452))
 
 @Composable
-private fun Frame(content: @Composable () -> Unit) = GlanceTheme {
+private fun Frame(field: Field, content: @Composable () -> Unit) = GlanceTheme {
     Column(
-        GlanceModifier.fillMaxSize().appWidgetBackground().background(paper).cornerRadius(20.dp).padding(16.dp).clickable(actionStartActivity<MainActivity>()),
+        GlanceModifier.fillMaxSize().appWidgetBackground().background(field.back).cornerRadius(28.dp).padding(16.dp).clickable(actionStartActivity<MainActivity>()),
         verticalAlignment = Alignment.CenterVertically,
     ) { content() }
 }
@@ -84,23 +85,23 @@ class FoodWidget : GlanceAppWidget() {
     }
 
     @Composable
-    internal fun Content(core: AppCore) = Frame {
+    internal fun Content(core: AppCore) = Frame(food) {
         val t = core.texts()
-        if (core.profiles.profile() == null) return@Frame Text(t[T.WidgetEmpty], style = body)
-        val food = core.nutrition.summary(core.store.now.today())
+        if (core.profiles.profile() == null) return@Frame Text(t[T.WidgetEmpty], style = food.body)
+        val eaten = core.nutrition.summary(core.store.now.today())
         val target = core.profiles.target()
-        val energy = food.totals[Nutrient.Energy]?.amount ?: 0.0
-        val protein = food.totals[Nutrient.Protein]?.amount ?: 0.0
-        Text(t[T.WidgetFoodTitle], style = title)
+        val energy = eaten.totals[Nutrient.Energy]?.amount ?: 0.0
+        val protein = eaten.totals[Nutrient.Protein]?.amount ?: 0.0
+        Text(t[T.WidgetFoodTitle], style = food.title)
         Row(verticalAlignment = Alignment.Bottom) {
-            Text(t.number(energy), style = TextStyle(ink, 28.sp, FontWeight.Bold))
-            Text(target.energyKcal?.let { " / ${t.number(it.toDouble())} kcal" } ?: " kcal", GlanceModifier.padding(bottom = 4.dp), body)
+            Text(t.number(energy), style = TextStyle(food.ink, 30.sp, FontWeight.Bold))
+            Text(target.energyKcal?.let { " / ${t.number(it.toDouble())} kcal" } ?: " kcal", GlanceModifier.padding(bottom = 4.dp), food.body)
         }
         target.energyKcal?.let { goal ->
-            LinearProgressIndicator((energy / goal).coerceIn(0.0, 1.0).toFloat(), GlanceModifier.fillMaxWidth().height(6.dp).padding(vertical = 0.dp), fuel, track)
+            LinearProgressIndicator((energy / goal).coerceIn(0.0, 1.0).toFloat(), GlanceModifier.fillMaxWidth().height(10.dp).cornerRadius(5.dp), food.mark, food.track)
             Spacer(GlanceModifier.height(6.dp))
         }
-        Text("${t.of(Nutrient.Protein)} ${t.number(protein)}${target.proteinG?.let { " / $it" } ?: ""} g", style = body)
+        Text("${t.of(Nutrient.Protein)} ${t.number(protein)}${target.proteinG?.let { " / $it" } ?: ""} g", style = food.body)
     }
 }
 
@@ -113,20 +114,20 @@ class TrainingWidget : GlanceAppWidget() {
     }
 
     @Composable
-    internal fun Content(core: AppCore) = Frame {
+    internal fun Content(core: AppCore) = Frame(training) {
         val t = core.texts()
-        if (core.profiles.profile() == null) return@Frame Text(t[T.WidgetEmpty], style = body)
+        if (core.profiles.profile() == null) return@Frame Text(t[T.WidgetEmpty], style = training.body)
         val active = core.training.activeWorkout()
-        Text(t[if (active != null) T.ResumeWorkout else T.WidgetTrainingTitle], style = title)
-        Text(active?.name ?: core.training.nextRoutine()?.name ?: t[T.NoRoutinesTitle], style = TextStyle(ink, 18.sp, FontWeight.Bold), maxLines = 1)
+        Text(t[if (active != null) T.ResumeWorkout else T.WidgetTrainingTitle], style = training.title)
+        Text(active?.name ?: core.training.nextRoutine()?.name ?: t[T.NoRoutinesTitle], style = TextStyle(training.ink, 20.sp, FontWeight.Bold), maxLines = 1)
         Spacer(GlanceModifier.height(10.dp))
         val week = core.weekRhythm()
         val top = week.maxOf { it.value }.coerceAtLeast(45.0)
         Row(verticalAlignment = Alignment.Bottom) {
             week.forEach { day ->
-                val height = if (day.value > 0) (6 + 22 * day.value / top).dp else 3.dp
-                Box(GlanceModifier.width(8.dp).height(height).cornerRadius(2.dp).background(if (day.value > 0) train else track)) { }
-                Spacer(GlanceModifier.width(8.dp))
+                val height = if (day.value > 0) (12 + 22 * day.value / top).dp else 10.dp
+                Box(GlanceModifier.width(10.dp).height(height).cornerRadius(5.dp).background(if (day.value > 0) training.mark else training.track)) { }
+                Spacer(GlanceModifier.width(6.dp))
             }
         }
     }

@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="paper">#F4F6F5</color>
-    <color name="brand">#0A5C66</color>
+    <color name="paper">#FF6540</color>
+    <color name="logo">#210600</color>
+    <color name="beat">#FFFFFF</color>
+    <color name="brand">#FF6540</color>
     <style name="Theme.Cadans" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/paper</item>
     </style>

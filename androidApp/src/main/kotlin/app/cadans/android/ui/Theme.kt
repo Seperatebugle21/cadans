@@ -1,9 +1,14 @@
 package app.cadans.android.ui
 
+import android.app.Activity
 import android.provider.Settings
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
@@ -12,99 +17,186 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
 import app.cadans.android.R
+import app.cadans.android.ui.parts.SpringPress
+import app.cadans.home.Home
+import app.cadans.home.Place
+import app.cadans.model.Food
 
 /**
- * One colour for each part of life, used for marks and icons and never for text. The set was
- * checked for colour blindness, and a label or icon always says the same thing.
+ * The colours on one coloured field. [ink] and [quiet] are for text and were measured against [field] and
+ * [panel] (at least 4.5 to 1). [mark] draws charts and meters, [pop] is the bright one that asks for attention.
  */
 @Immutable
-data class DomainColors(val train: Color, val fuel: Color, val recover: Color, val move: Color, val live: Color, val onLive: Color)
+data class Ground(
+    val field: Color,
+    val ink: Color,
+    val quiet: Color,
+    val panel: Color,
+    val outline: Color,
+    val rule: Color,
+    val mark: Color,
+    val pop: Color,
+    val onPop: Color,
+    val action: Color,
+    val onAction: Color,
+    val sheet: Color,
+    val error: Color,
+) {
+    val dark = field.luminance() < 0.2f
+}
 
-private val lightDomains = DomainColors(Color(0xFFA8321A), Color(0xFFA87900), Color(0xFF2B4C9B), Color(0xFF0F8F74), Color(0xFFC4390F), Color.White)
-private val darkDomains = DomainColors(Color(0xFFE0533A), Color(0xFFC79400), Color(0xFF6F92F0), Color(0xFF1FA98C), Color(0xFFFF8A66), Color(0xFF2B0A02))
+private val night = Color(0xFF1C0803)
+private val alarm = Color(0xFFFFB4A8)
 
-val LocalDomains = staticCompositionLocalOf { lightDomains }
+private fun day(field: Long, ink: Long, quiet: Long, panel: Long, outline: Long, rule: Long, sheet: Long, error: Long) =
+    Ground(Color(field), Color(ink), Color(quiet), Color(panel), Color(outline), Color(rule), Color(ink), Color.White, Color(ink), Color(ink), Color.White, Color(sheet), Color(error))
+
+private fun evening(field: Long, ink: Long, quiet: Long, panel: Long, outline: Long, rule: Long, bright: Long) =
+    Ground(Color(field), Color(ink), Color(quiet), Color(panel), Color(outline), Color(rule), Color(bright), Color(bright), Color(field), Color(bright), Color(field), Color(panel), alarm)
+
+private val days = mapOf(
+    Place.Home to day(0xFFFFFFFF, 0xFF1B0F0B, 0xFF6B625F, 0xFFF1F1F0, 0xFF96918F, 0xFFDBD9D8, 0xFFFFFFFF, 0xFFB3261E).copy(pop = Color(0xFFFF6540)),
+    Place.Training to day(0xFFFF6540, 0xFF210600, 0xFF42140A, 0xFFED5D3B, 0xFF802F1C, 0xFFDB5636, 0xFFFFE0D6, 0xFF5C0A12),
+    Place.Food to day(0xFFFFC62E, 0xFF2B1D00, 0xFF5F460A, 0xFFEEB82A, 0xFF8F6C16, 0xFFDDAB27, 0xFFFFEBB0, 0xFF9A1008),
+    Place.Health to Ground(
+        Color(0xFF1F3FE0), Color.White, Color(0xFFE4E8FB), Color(0xFF3C58E4), Color(0xFF93A3F0), Color(0xFF435EE5),
+        Color.White, Color(0xFFFFC62E), Color(0xFF2B1D00), Color.White, Color(0xFF1F3FE0), Color(0xFF1733BE), Color(0xFFFFD0C7),
+    ),
+    Place.Friends to day(0xFF6FE3AE, 0xFF04251A, 0xFF1E533E, 0xFF66D4A2, 0xFF367E60, 0xFF5EC596, 0xFFC9F7E0, 0xFF8C0C10),
+    Place.Sky to day(0xFF93D2FF, 0xFF03223B, 0xFF254C69, 0xFF87C4EF, 0xFF457395, 0xFF7CB6E0, 0xFFD6EEFF, 0xFF8C0C10),
+    Place.Blush to day(0xFFFFD6C9, 0xFF2A0A02, 0xFF6C4940, 0xFFEEC6B9, 0xFF997469, 0xFFDDB5A9, 0xFFFFE9E2, 0xFF9A1008).copy(pop = Color(0xFFFF6540)),
+    Place.Night to evening(0xFF1C0803, 0xFFFFEDE6, 0xFFB09A92, 0xFF37241F, 0xFF75605A, 0xFF40302B, 0xFFFF7452),
+)
+
+private val evenings = mapOf(
+    Place.Home to evening(0xFF120D0B, 0xFFF6ECE7, 0xFF9F9793, 0xFF292321, 0xFF66605C, 0xFF36312E, 0xFFFF7452),
+    Place.Training to evening(0xFF260B04, 0xFFFFD9CC, 0xFFAE8D82, 0xFF3C2018, 0xFF7B5B52, 0xFF492C24, 0xFFFF7452),
+    Place.Food to evening(0xFF241800, 0xFFFFE9B0, 0xFFAE9B6F, 0xFF3A2D12, 0xFF756541, 0xFF47391C, 0xFFFFC62E),
+    Place.Health to evening(0xFF0B1445, 0xFFE3E8FF, 0xFF969CBD, 0xFF212958, 0xFF5D658C, 0xFF2E3663, 0xFF8FA2FF),
+    Place.Friends to evening(0xFF04231A, 0xFFCFF7E4, 0xFF84A899, 0xFF18382E, 0xFF4F7165, 0xFF24453A, 0xFF5FDCA4),
+    Place.Sky to evening(0xFF04202F, 0xFFD3EEFF, 0xFF88A4B4, 0xFF193544, 0xFF536E7E, 0xFF254150, 0xFF7CC7FA),
+    Place.Blush to evening(0xFF33170E, 0xFFFFDDD2, 0xFFB8988D, 0xFF472B22, 0xFF83645A, 0xFF54372D, 0xFFFF9B80),
+    Place.Night to evening(0xFF000000, 0xFFFFEDE6, 0xFF9E8F89, 0xFF1F1512, 0xFF6B5E59, 0xFF2E2320, 0xFFFF7452),
+)
+
+/** The bar with the four parts, and the panel under a workout. They stay dark on every colour. */
+val Night = night
+
+private fun Ground.scheme(): ColorScheme = (if (dark) darkColorScheme() else lightColorScheme()).copy(
+    primary = action, onPrimary = onAction, primaryContainer = panel, onPrimaryContainer = ink,
+    secondary = ink, onSecondary = field, secondaryContainer = action, onSecondaryContainer = onAction,
+    tertiary = pop, onTertiary = onPop, tertiaryContainer = panel, onTertiaryContainer = ink,
+    background = field, onBackground = ink, surface = field, onSurface = ink, surfaceVariant = panel, onSurfaceVariant = quiet,
+    surfaceContainerLowest = sheet, surfaceContainerLow = sheet, surfaceContainer = sheet, surfaceContainerHigh = sheet, surfaceContainerHighest = panel,
+    inverseSurface = night, inverseOnSurface = Color.White, inversePrimary = Color(0xFFFFB49F),
+    outline = outline, outlineVariant = rule, error = error, onError = field, errorContainer = panel, onErrorContainer = ink,
+)
+
+private val daySchemes = days.mapValues { it.value.scheme() }
+private val eveningSchemes = evenings.mapValues { it.value.scheme() }
+
+val LocalGround = staticCompositionLocalOf { days.getValue(Place.Home) }
 val LocalReducedMotion = staticCompositionLocalOf { false }
+private val LocalEvening = staticCompositionLocalOf { false }
 
-private val light: ColorScheme = lightColorScheme(
-    primary = Color(0xFF0A5C66), onPrimary = Color.White,
-    primaryContainer = Color(0xFFCFE6E8), onPrimaryContainer = Color(0xFF05343A),
-    secondary = Color(0xFF3F5A5F), onSecondary = Color.White,
-    secondaryContainer = Color(0xFFDDE8E9), onSecondaryContainer = Color(0xFF12292D),
-    tertiary = Color(0xFFC4390F), onTertiary = Color.White,
-    tertiaryContainer = Color(0xFFFFDBD0), onTertiaryContainer = Color(0xFF3B0A00),
-    background = Color(0xFFF4F6F5), onBackground = Color(0xFF0E1719),
-    surface = Color(0xFFF4F6F5), onSurface = Color(0xFF0E1719),
-    surfaceVariant = Color(0xFFDFE5E5), onSurfaceVariant = Color(0xFF4A585C),
-    surfaceContainerLowest = Color.White, surfaceContainerLow = Color(0xFFFFFFFF),
-    surfaceContainer = Color(0xFFEBEFEE), surfaceContainerHigh = Color(0xFFE4E9E8), surfaceContainerHighest = Color(0xFFDDE4E3),
-    outline = Color(0xFF6B797D), outlineVariant = Color(0xFFCBD3D3),
-    error = Color(0xFFB3261E), onError = Color.White, errorContainer = Color(0xFFF9DEDC), onErrorContainer = Color(0xFF410E0B),
-)
+private val funnel = FontFamily(Font(R.font.funnel_medium, FontWeight.Medium), Font(R.font.funnel_bold, FontWeight.Bold), Font(R.font.funnel_black, FontWeight.ExtraBold))
+private val tight = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
 
-private val dark: ColorScheme = darkColorScheme(
-    primary = Color(0xFF5CC4CC), onPrimary = Color(0xFF00363C),
-    primaryContainer = Color(0xFF0F4A52), onPrimaryContainer = Color(0xFFC6EEF1),
-    secondary = Color(0xFFADC5C9), onSecondary = Color(0xFF17292C),
-    secondaryContainer = Color(0xFF263B3F), onSecondaryContainer = Color(0xFFD6E6E8),
-    tertiary = Color(0xFFFF8A66), onTertiary = Color(0xFF2B0A02),
-    tertiaryContainer = Color(0xFF6E2410), onTertiaryContainer = Color(0xFFFFDBD0),
-    background = Color(0xFF0C1315), onBackground = Color(0xFFEDF2F1),
-    surface = Color(0xFF0C1315), onSurface = Color(0xFFEDF2F1),
-    surfaceVariant = Color(0xFF2A3639), onSurfaceVariant = Color(0xFFA9B8BC),
-    surfaceContainerLowest = Color(0xFF080E0F), surfaceContainerLow = Color(0xFF152024),
-    surfaceContainer = Color(0xFF18242A), surfaceContainerHigh = Color(0xFF1F2D32), surfaceContainerHighest = Color(0xFF28373C),
-    outline = Color(0xFF7F8F93), outlineVariant = Color(0xFF334145),
-    error = Color(0xFFF2B8B5), onError = Color(0xFF601410), errorContainer = Color(0xFF8C1D18), onErrorContainer = Color(0xFFF9DEDC),
-)
+/** Large text breaks into lines of about the same length, without one lost letter on the last line. */
+private fun TextStyle.balanced() = copy(lineBreak = LineBreak.Heading)
 
-private val figures = FontFamily(Font(R.font.cadans_display, FontWeight.SemiBold))
+private fun face(size: Int, weight: FontWeight, line: Double, spacing: Double = 0.0) =
+    TextStyle(fontFamily = funnel, fontWeight = weight, fontSize = size.sp, lineHeight = line.em, letterSpacing = spacing.em, lineHeightStyle = tight)
 
-/** Wide figures for the few numbers that lead a screen. Everything else uses the system font. */
+/** The numbers and names that lead a screen. */
 object Figure {
-    val large = TextStyle(fontFamily = figures, fontWeight = FontWeight.SemiBold, fontSize = 44.sp, lineHeight = 48.sp, fontFeatureSettings = "tnum")
-    val medium = TextStyle(fontFamily = figures, fontWeight = FontWeight.SemiBold, fontSize = 28.sp, lineHeight = 34.sp, fontFeatureSettings = "tnum")
-    val small = TextStyle(fontFamily = figures, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, lineHeight = 26.sp, fontFeatureSettings = "tnum")
+    val giant = face(92, FontWeight.ExtraBold, 0.96, -0.04)
+    val large = face(60, FontWeight.ExtraBold, 1.0, -0.035)
+    val medium = face(36, FontWeight.ExtraBold, 1.05, -0.03)
+    val small = face(24, FontWeight.Bold, 1.15, -0.02)
 }
 
-private val typography = Typography().run {
-    copy(
-        headlineMedium = headlineMedium.copy(fontWeight = FontWeight.SemiBold),
-        headlineSmall = headlineSmall.copy(fontWeight = FontWeight.SemiBold),
-        titleLarge = titleLarge.copy(fontWeight = FontWeight.SemiBold),
-        titleMedium = titleMedium.copy(fontWeight = FontWeight.SemiBold),
-        bodyLarge = bodyLarge.copy(letterSpacing = 0.sp),
-        bodyMedium = bodyMedium.copy(letterSpacing = 0.sp),
-    )
-}
+private val typography = Typography(
+    displayLarge = Figure.giant,
+    displayMedium = Figure.large,
+    displaySmall = face(50, FontWeight.ExtraBold, 0.98, -0.035).balanced(),
+    headlineLarge = face(40, FontWeight.ExtraBold, 1.0, -0.03).balanced(),
+    headlineMedium = face(34, FontWeight.ExtraBold, 1.04, -0.025).balanced(),
+    headlineSmall = face(28, FontWeight.ExtraBold, 1.08, -0.02).balanced(),
+    titleLarge = face(24, FontWeight.Bold, 1.15, -0.015),
+    titleMedium = face(19, FontWeight.Bold, 1.25, -0.01),
+    titleSmall = face(16, FontWeight.Bold, 1.3),
+    bodyLarge = face(17, FontWeight.Medium, 1.35),
+    bodyMedium = face(15, FontWeight.Medium, 1.4),
+    bodySmall = face(13, FontWeight.Medium, 1.4),
+    labelLarge = face(16, FontWeight.Bold, 1.25),
+    labelMedium = face(14, FontWeight.Bold, 1.25),
+    labelSmall = face(13, FontWeight.Medium, 1.25),
+)
 
 private val shapes = Shapes(
-    extraSmall = RoundedCornerShape(6.dp), small = RoundedCornerShape(8.dp), medium = RoundedCornerShape(12.dp),
-    large = RoundedCornerShape(16.dp), extraLarge = RoundedCornerShape(24.dp),
+    extraSmall = RoundedCornerShape(18.dp), small = RoundedCornerShape(20.dp), medium = RoundedCornerShape(24.dp),
+    large = RoundedCornerShape(30.dp), extraLarge = RoundedCornerShape(38.dp),
 )
 
 /** [theme] is "light", "dark" or empty to follow the device. */
 @Composable
-fun CadansTheme(theme: String = "", content: @Composable () -> Unit) {
-    val useDark = when (theme) {
+fun CadansTheme(theme: String = "", place: Place = Place.Home, content: @Composable () -> Unit) {
+    val evening = when (theme) {
         "light" -> false
         "dark" -> true
         else -> isSystemInDarkTheme()
     }
     val resolver = LocalContext.current.contentResolver
     val still = remember { Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
-    CompositionLocalProvider(LocalDomains provides if (useDark) darkDomains else lightDomains, LocalReducedMotion provides still) {
-        MaterialTheme(colorScheme = if (useDark) dark else light, typography = typography, shapes = shapes, content = content)
+    CompositionLocalProvider(LocalEvening provides evening, LocalReducedMotion provides still) { Painted(place, content) }
+}
+
+/** Everything inside has the colours of [place]. */
+@Composable
+fun Painted(place: Place, content: @Composable () -> Unit) {
+    val evening = LocalEvening.current
+    val ground = groundOf(place)
+    MaterialTheme(colorScheme = (if (evening) eveningSchemes else daySchemes).getValue(place), typography = typography, shapes = shapes) {
+        CompositionLocalProvider(
+            LocalGround provides ground, LocalContentColor provides ground.ink, LocalIndication provides SpringPress,
+            LocalTextStyle provides typography.bodyLarge, content = content,
+        )
+    }
+}
+
+@Composable
+fun groundOf(place: Place): Ground = (if (LocalEvening.current) evenings else days).getValue(place)
+
+/** Makes the clock and the battery of the phone readable on this colour. */
+@Composable
+fun StatusBarOn(ground: Ground) {
+    val view = LocalView.current
+    LaunchedEffect(ground.dark) {
+        val window = (view.context as? Activity)?.window ?: return@LaunchedEffect
+        WindowCompat.getInsetsController(window, view).run {
+            isAppearanceLightStatusBars = !ground.dark
+            isAppearanceLightNavigationBars = !ground.dark
+        }
     }
 }

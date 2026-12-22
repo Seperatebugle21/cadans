@@ -1,75 +1,107 @@
 package app.cadans.android.ui.today
 
+import android.provider.Settings
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
-import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
-import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyItemScope
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.text
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.cadans.android.R
 import app.cadans.android.ui.Figure
 import app.cadans.android.ui.LocalCore
-import app.cadans.android.ui.LocalDomains
+import app.cadans.android.ui.LocalGround
 import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.Navigator
+import app.cadans.android.ui.Painted
 import app.cadans.android.ui.Route
+import app.cadans.android.ui.StatusBarOn
+import app.cadans.android.ui.groundOf
 import app.cadans.android.ui.health.MilestoneBlock
 import app.cadans.android.ui.live
 import app.cadans.android.ui.parts.Action
-import app.cadans.android.ui.parts.Edge
+import app.cadans.android.ui.parts.Bars
+import app.cadans.android.ui.parts.Button
+import app.cadans.android.ui.parts.Face
+import app.cadans.android.ui.parts.FoodPlate
+import app.cadans.android.ui.parts.Glyph
+import app.cadans.android.ui.parts.Go
+import app.cadans.android.ui.parts.Headline
 import app.cadans.android.ui.parts.Line
-import app.cadans.android.ui.parts.Meter
+import app.cadans.android.ui.parts.LocalArrival
+import app.cadans.android.ui.parts.LocalBarRoom
+import app.cadans.android.ui.parts.Moon
+import app.cadans.android.ui.parts.PageWidth
 import app.cadans.android.ui.parts.Quiet
-import app.cadans.android.ui.parts.Rule
-import app.cadans.android.ui.parts.Section
+import app.cadans.android.ui.parts.Ring
+import app.cadans.android.ui.parts.Rolling
+import app.cadans.android.ui.parts.SoftButton
+import app.cadans.android.ui.parts.Spark
+import app.cadans.android.ui.parts.Together
+import app.cadans.android.ui.parts.WeekRhythm
+import app.cadans.android.ui.parts.arrive
+import app.cadans.android.ui.parts.grows
+import app.cadans.android.ui.parts.rememberArrival
+import app.cadans.android.ui.parts.rising
 import app.cadans.android.ui.social.progressText
 import app.cadans.app.AppCore
 import app.cadans.app.DayValue
 import app.cadans.app.MilestoneProgress
 import app.cadans.app.MuscleVolume
+import app.cadans.coach.Coach
 import app.cadans.coach.Insight
+import app.cadans.health.Recovery
 import app.cadans.health.RecoveryEstimate
 import app.cadans.home.HomeCard
+import app.cadans.home.Place
 import app.cadans.model.Activity
 import app.cadans.model.CheckIn
 import app.cadans.model.CoachPermission
+import app.cadans.model.Food
 import app.cadans.model.Measurement
 import app.cadans.model.Metric
 import app.cadans.model.Nutrient
@@ -81,8 +113,10 @@ import app.cadans.nutrition.DayNutrition
 import app.cadans.social.ChallengeBoard
 import app.cadans.social.ChallengePhase
 import app.cadans.social.SocialState
+import app.cadans.social.Standing
 import app.cadans.text.T
 import app.cadans.training.VolumeVerdict
+import kotlinx.coroutines.flow.drop
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
@@ -102,8 +136,9 @@ private data class TodayData(
     val night: SleepNight?,
     val sleepGoal: Int,
     val checkIn: CheckIn?,
-    val steps: Double?,
+    val steps: List<DayValue>,
     val activity: Activity?,
+    val weights: List<DayValue>,
     val weight: Measurement?,
     val weightChange: Double?,
     val muscles: List<MuscleVolume>,
@@ -133,8 +168,9 @@ private fun read(core: AppCore): TodayData {
         night = core.health.night(day),
         sleepGoal = core.health.sleepGoalMinutes(),
         checkIn = core.health.checkIn(day),
-        steps = core.health.daily(Metric.Steps, day, day).firstOrNull()?.value,
+        steps = core.health.daily(Metric.Steps, day.minus(6, DateTimeUnit.DAY), day),
         activity = core.health.activities(day.minus(6, DateTimeUnit.DAY), day).firstOrNull(),
+        weights = core.health.daily(Metric.Weight, day.minus(90, DateTimeUnit.DAY), day),
         weight = core.health.latest(Metric.Weight),
         weightChange = core.health.weightChangePerWeek(),
         muscles = core.training.muscleVolume(day),
@@ -145,239 +181,239 @@ private fun read(core: AppCore): TodayData {
     )
 }
 
+/** A deck of cards that fills the screen. Each has the colour of the part of the app that it grows into. */
 @Composable
 fun TodayScreen(go: Navigator) {
-    val t = LocalTexts.current
     val social = LocalCore.current.social?.state?.collectAsStateWithLifecycle()?.value
     val data = live(social?.me?.id) { read(it) }
-    val scroll = TopAppBarDefaults.pinnedScrollBehavior()
-    Scaffold(
-        Modifier.nestedScroll(scroll.nestedScrollConnection),
-        topBar = {
-            TopAppBar(
-                title = {
-                    val day = LocalCore.current.store.now.today()
-                    Text(t.with(T.DateWithWeekday, t.weekday(day).replaceFirstChar { it.uppercase() }, t.date(day)), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
-                },
-                actions = {
-                    Action(R.drawable.ic_tune, t[T.CustomizeHome]) { go.open(Route.Arrange) }
-                    Action(R.drawable.ic_settings, t[T.Settings]) { go.open(Route.Settings) }
-                },
-                scrollBehavior = scroll,
-            )
-        },
-    ) { inner ->
-        if (data == null) return@Scaffold
-        BoxWithConstraints(Modifier.fillMaxSize()) {
-            val columns = if (maxWidth >= 720.dp) 2 else 1
-            LazyVerticalStaggeredGrid(
-                StaggeredGridCells.Fixed(columns),
-                Modifier.widthIn(max = 1120.dp).fillMaxSize(),
-                contentPadding = PaddingValues(Edge, inner.calculateTopPadding() + 4.dp, Edge, inner.calculateBottomPadding() + 32.dp),
-                horizontalArrangement = Arrangement.spacedBy(32.dp),
-            ) {
-                data.cards.forEachIndexed { index, card ->
-                    item(card, span = if (index == 0) StaggeredGridItemSpan.FullLine else StaggeredGridItemSpan.SingleLane) {
-                        Column {
-                            if (index == 0) Hero { Card(card, data, go, hero = true) } else {
-                                if (index > columns) Rule()
-                                Card(card, data, go, hero = false)
-                            }
-                        }
-                    }
+    val arrival = rememberArrival(data != null)
+    val list = rememberLazyListState()
+    BoxWithConstraints(Modifier.fillMaxSize().background(LocalGround.current.field)) {
+        if (data == null) return@BoxWithConstraints
+        StatusBarOn(groundOf(data.cards.firstOrNull()?.place ?: Place.Training))
+        CompositionLocalProvider(LocalArrival provides arrival) {
+            if (maxWidth < 720.dp) {
+                LazyColumn(Modifier.fillMaxSize(), list) { deck(data, data.cards, list, go, first = true) }
+            } else {
+                // On a wide window the first card stands still at the side of the others.
+                Row {
+                    LazyColumn(Modifier.weight(1f).fillMaxHeight()) { deck(data, data.cards.take(1), null, go, first = true) }
+                    LazyColumn(Modifier.weight(1f).fillMaxHeight(), list) { deck(data, data.cards.drop(1), list, go, first = false) }
                 }
             }
         }
     }
 }
 
-/** The first item gets the surface. Everything below it is open, so the page has one clear start. */
-@Composable
-private fun Hero(content: @Composable () -> Unit) {
-    Surface(Modifier.fillMaxWidth().padding(bottom = 8.dp), shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.primaryContainer) {
-        Box(Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp)) { content() }
+private fun LazyListScope.deck(data: TodayData, cards: List<HomeCard>, list: LazyListState?, go: Navigator, first: Boolean) {
+    if (cards.isEmpty() && first) item { Column(Modifier.statusBarsPadding().padding(horizontal = 24.dp)) { Header(data.day, go) } }
+    itemsIndexed(cards, key = { _, card -> card }) { index, card ->
+        Painted(card.place) { DeckCard(card, index, cards, data, list, go, header = first && index == 0) }
     }
 }
 
 @Composable
-private fun Card(card: HomeCard, data: TodayData, go: Navigator, hero: Boolean) {
+private fun LazyItemScope.DeckCard(card: HomeCard, index: Int, cards: List<HomeCard>, data: TodayData, list: LazyListState?, go: Navigator, header: Boolean) {
+    val ground = LocalGround.current
+    val last = index == cards.lastIndex
+    // Two neighbours of the same colour still have to look like two cards.
+    val field = if (cards.getOrNull(index - 1)?.place == card.place) ground.panel else ground.field
+    val route = target(card, data)
+    val key = "today-$card"
+    val open = if (route == null) Modifier else Modifier.clickable(role = Role.Button) { go.open(route, key) }
+    val fill = if (last) Modifier.heightIn(min = 240.dp) else Modifier
+    Box(
+        Modifier.animateItem().graphicsLayer {
+            // The card that leaves stays a little behind, so that the next one slides over it.
+            if (list != null && list.firstVisibleItemIndex == index) translationY = list.firstVisibleItemScrollOffset * 0.38f
+        }.arrive(index, 420.dp, fades = false).grows(key).drawBehind {
+            val corner = if (index == 0) 0f else 38.dp.toPx()
+            // It goes on underneath the next one.
+            val below = if (card == HomeCard.Water && data.water > 0) ground.sheet else field
+            drawRect(below, Offset(0f, size.height - 1f), Size(size.width, (if (last) 2000.dp else 60.dp).toPx()))
+            drawRoundRect(field, size = size, cornerRadius = CornerRadius(corner))
+            drawRect(field, Offset(0f, size.height / 2), Size(size.width, size.height / 2))
+        }.then(if (card == HomeCard.Water) Modifier.clip(RoundedCornerShape(topStart = 38.dp, topEnd = 38.dp)).rising(data.water.toDouble() / data.target.waterMl.coerceAtLeast(1), ground.sheet) else Modifier)
+            .then(if (header) Modifier.windowInsetsPadding(WindowInsets.statusBars) else Modifier)
+            .then(open).then(fill).fillMaxWidth(),
+    ) {
+        Column(Modifier.widthIn(max = PageWidth).padding(start = 24.dp, end = 24.dp, top = if (header) 6.dp else 26.dp, bottom = if (last) LocalBarRoom.current + 56.dp else 30.dp)) {
+            if (header) Header(data.day, go)
+            Contents(card, data, go, lead = index == 0 && header)
+        }
+    }
+}
+
+@Composable
+private fun Header(day: LocalDate, go: Navigator) {
     val t = LocalTexts.current
-    val domains = LocalDomains.current
-    val ink = if (hero) MaterialTheme.colorScheme.onPrimaryContainer else null
+    Row(Modifier.fillMaxWidth().padding(bottom = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(t.with(T.DateWithWeekday, t.weekday(day).replaceFirstChar { it.uppercase() }, t.date(day)), Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+        Action(R.drawable.ic_tune, t[T.CustomizeHome]) { go.open(Route.Arrange) }
+        Action(R.drawable.ic_settings, t[T.Settings]) { go.open(Route.Settings) }
+    }
+}
+
+private fun target(card: HomeCard, data: TodayData): Route? = when (card) {
+    HomeCard.Training -> Route.Training
+    HomeCard.Nutrition -> Route.Food()
+    HomeCard.Recovery -> Route.Recovery
+    HomeCard.Sleep -> Route.Sleep
+    HomeCard.CheckIn -> Route.CheckIn(data.day.toString())
+    HomeCard.Activity -> Route.Activities
+    HomeCard.Water -> null
+    HomeCard.Weight -> Route.MetricDetail(Metric.Weight.name)
+    HomeCard.Muscles -> Route.Muscles
+    HomeCard.Friends -> Route.Friends
+    HomeCard.Milestones -> Route.Milestones
+    HomeCard.Coach -> Route.Coach
+}
+
+/** The name of the card, its one message in large type, and a picture next to it. */
+@Composable
+private fun Told(name: String, picture: @Composable (() -> Unit)? = null, message: @Composable ColumnScope.() -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f), Arrangement.spacedBy(4.dp)) {
+            Text(name, style = MaterialTheme.typography.titleMedium)
+            message()
+        }
+        if (picture != null) Box(Modifier.padding(start = 16.dp).width(116.dp)) { picture() }
+    }
+}
+
+@Composable
+private fun Contents(card: HomeCard, data: TodayData, go: Navigator, lead: Boolean) {
+    val t = LocalTexts.current
+    val core = LocalCore.current
+    val name = t.of(card)
     when (card) {
-        HomeCard.Training -> Section(t.of(card), R.drawable.ic_exercise, ink ?: domains.train, { go.tab(Route.Training) }) { TrainingCard(data, go, hero) }
-        HomeCard.Nutrition -> Section(t.of(card), R.drawable.ic_restaurant, ink ?: domains.fuel, { go.tab(Route.Food()) }) { FoodCard(data, go) }
-        HomeCard.Recovery -> Section(t.of(card), R.drawable.ic_ecg_heart, ink ?: domains.recover, { go.open(Route.Recovery) }) {
+        HomeCard.Training -> TrainingCard(data, go, lead)
+        HomeCard.Nutrition -> {
+            val (left, words) = energyLeft(data.food, data.target)
+            Told(name, { FoodPlate((data.food.totals[Nutrient.Energy]?.amount ?: 0.0) / (data.target.energyKcal ?: Int.MAX_VALUE)) }) {
+                Rolling(left, Figure.large)
+                Quiet(words)
+            }
+            Button({ go.open(Route.AddFood(data.day.toString(), core.nutrition.mealNow().name)) }, Modifier.padding(top = 18.dp)) { Text(t[T.AddFood]) }
+        }
+        HomeCard.Recovery -> {
             val estimate = data.recovery
-            if (estimate == null) Quiet(t[T.RecoveryNone]) else {
-                Text(t.of(estimate.band), style = MaterialTheme.typography.headlineSmall)
-                Quiet("${estimate.score} ${t.outOfHundred(estimate.confidence)}")
+            if (estimate == null) Told(name) { Quiet(t[T.RecoveryNone]) }
+            else Told(name, { Ring(estimate.score / 100.0, "${estimate.score} / 100", line = 18.dp) { Glyph(R.drawable.ic_ecg_heart, modifier = Modifier.size(34.dp)) } }) {
+                Rolling("${estimate.score}", Figure.large)
+                Text(t.of(estimate.band), style = MaterialTheme.typography.titleMedium)
             }
         }
-        HomeCard.Sleep -> Section(t.of(card), R.drawable.ic_bedtime, ink ?: domains.recover, { go.open(Route.Sleep) }) {
-            if (data.night == null) Quiet(t[T.SleepEmpty]) else Big(t.duration(data.night.asleepMinutes), t.with(T.GoalValue, t.duration(data.sleepGoal)))
-        }
-        HomeCard.CheckIn -> Section(t.of(card), R.drawable.ic_mood, ink ?: domains.recover, { go.open(Route.CheckIn(data.day.toString())) }) {
-            if (data.checkIn == null) {
-                Text(t[T.HowAreYou], style = MaterialTheme.typography.bodyLarge)
-                FilledTonalButton({ go.open(Route.CheckIn(data.day.toString())) }, Modifier.padding(top = 8.dp)) { Text(t.of(HomeCard.CheckIn)) }
-            } else {
-                Quiet(t[T.CheckInDone])
+        HomeCard.Sleep -> {
+            val night = data.night
+            if (night == null) Told(name) { Quiet(t[T.SleepEmpty]) }
+            else Told(name, { Moon(night.asleepMinutes.toDouble() / data.sleepGoal) }) {
+                Headline(t.duration(night.asleepMinutes), style = MaterialTheme.typography.headlineLarge)
+                Quiet(t.with(T.GoalValue, t.duration(data.sleepGoal)))
             }
         }
-        HomeCard.Activity -> Section(t.of(card), R.drawable.ic_directions_walk, ink ?: domains.move, { go.open(Route.Activities) }) {
-            if (data.steps != null) Big(t.number(data.steps), t.within(t.of(Metric.Steps)))
+        HomeCard.CheckIn -> Told(name, { Face(data.checkIn?.mood ?: 3) }) {
+            Headline(t[if (data.checkIn == null) T.HowAreYou else T.CheckInDone], style = MaterialTheme.typography.headlineMedium)
+        }
+        HomeCard.Activity -> {
+            val steps = data.steps.lastOrNull { it.day == data.day }?.value
+            Told(name, { Bars(data.steps.map { it.value }) }) {
+                if (steps != null) Rolling(t.number(steps), Figure.medium)
+                if (steps != null) Quiet(t.within(t.of(Metric.Steps)))
+                if (steps == null && data.activity == null) Quiet(t[T.ActivitiesEmpty])
+            }
             data.activity?.let { Line(t.of(it.type), t.duration(it.minutes), t.relative(it.day)) }
-            if (data.steps == null && data.activity == null) Quiet(t[T.ActivitiesEmpty])
         }
-        HomeCard.Water -> Section(t.of(card), R.drawable.ic_water_drop, ink ?: domains.recover) { WaterBlock(data.day, data.water, data.target.waterMl) }
-        HomeCard.Weight -> Section(t.of(card), R.drawable.ic_scale, ink ?: domains.move, { go.open(Route.MetricDetail(Metric.Weight.name)) }) {
-            if (data.weight == null) Quiet(t[T.NothingLoggedYet]) else {
-                Big(t.kg(data.weight.value), t.relative(data.weight.day))
-                data.weightChange?.let { Quiet(t.with(T.PerWeek, (if (it > 0) "+" else "") + t.number(it, 1) + " kg")) }
+        HomeCard.Water -> Told(name) { WaterBlock(data.day, data.water, data.target.waterMl) }
+        HomeCard.Weight -> {
+            Told(name) {
+                if (data.weight == null) Quiet(t[T.NothingLoggedYet]) else {
+                    Rolling(t.kg(data.weight.value), Figure.large)
+                    Quiet(listOfNotNull(t.relative(data.weight.day), data.weightChange?.let { t.with(T.PerWeek, (if (it > 0) "+" else "") + t.number(it, 1) + " kg") }).joinToString(" · "))
+                }
             }
+            if (data.weights.size > 2) Spark(data.weights.map { it.value }, Modifier.padding(top = 16.dp).height(84.dp), LocalGround.current.pop)
         }
-        HomeCard.Muscles -> Section(t.of(card), R.drawable.ic_sports_gymnastics, ink ?: domains.train, { go.open(Route.Muscles) }) {
+        HomeCard.Muscles -> Told(name) {
             val low = data.muscles.filter { it.verdict == VolumeVerdict.Low }.sortedBy { it.sets }
             if (data.muscles.all { it.sets == 0.0 }) Quiet(t[T.NothingLoggedYet])
             else low.take(3).forEach { Line(t.of(it.muscle), t.with(T.SetCount, t.number(it.sets, 1)), t.of(it.verdict)) }
         }
-        HomeCard.Friends -> Section(t.of(card), R.drawable.ic_group, ink ?: domains.move, { go.open(Route.Friends) }) {
-            val social = data.social ?: return@Section
-            val board = data.challenge
-            if (social.asking.isNotEmpty()) Line(t[T.FriendAsks], t.number(social.asking.size.toDouble()))
-            social.invitations.firstOrNull()?.let { Quiet(t.with(T.ChallengeInvite, it.by ?: t[T.SomebodyElse])) }
-            if (board != null) {
-                Text(t.title(board.challenge), style = MaterialTheme.typography.titleMedium)
-                Quiet(if (board.challenge.target == null) t.period(board) else progressText(board), Modifier.padding(bottom = 8.dp))
-                if (board.challenge.target != null) Meter(board.progress ?: 0.0, 1.0, ink ?: domains.move, progressText(board))
-            }
-            val moment = social.moments.firstOrNull { it.person != social.me?.id }
-            if (moment != null) Line(moment.name, "", t.text(moment)) else if (board == null) Quiet(t[T.MomentsNone])
+        HomeCard.Friends -> FriendsCard(name, data)
+        HomeCard.Milestones -> {
+            Text(name, style = MaterialTheme.typography.titleMedium)
+            data.milestones.forEach { MilestoneBlock(it) }
         }
-        HomeCard.Milestones -> Section(t.of(card), R.drawable.ic_flag, ink ?: domains.move, { go.open(Route.Milestones) }) { data.milestones.forEach { MilestoneBlock(it, ink ?: domains.move) } }
-        HomeCard.Coach -> Section(t.of(card), R.drawable.ic_lightbulb, ink ?: MaterialTheme.colorScheme.primary, { go.open(Route.Coach) }) {
+        HomeCard.Coach -> Told(name) {
             val insight = data.insight
-            if (insight == null) Quiet(t[if (LocalCore.current.profiles.consents().granted.isEmpty()) T.CoachOffBody else T.CoachQuietTitle]) else {
-                Text(t.title(insight), style = MaterialTheme.typography.titleMedium)
-                Quiet(t.body(insight), Modifier.padding(top = 4.dp))
-            }
+            Headline(if (insight == null) t[T.CoachQuietTitle] else t.title(insight), style = MaterialTheme.typography.headlineMedium)
+            Quiet(if (insight != null) t.body(insight) else t[if (core.profiles.consents().granted.isEmpty()) T.CoachOffBody else T.CoachQuietBody], Modifier.padding(top = 6.dp))
         }
     }
 }
 
 @Composable
-private fun Big(value: String, note: String) {
-    Row(verticalAlignment = Alignment.Bottom) {
-        Text(value, style = Figure.medium)
-        Quiet(note, Modifier.padding(start = 8.dp, bottom = 5.dp))
+private fun FriendsCard(name: String, data: TodayData) {
+    val t = LocalTexts.current
+    val social = data.social ?: return
+    val board = data.challenge
+    val best = board?.standings?.firstOrNull { !it.me }
+    fun share(standing: Standing?): Double = when {
+        board == null || standing == null -> 0.5
+        board.challenge.target != null -> (standing.periods.getOrNull(board.period ?: -1)?.total ?: 0).toDouble() / board.challenge.target!!
+        else -> standing.total.toDouble() / board.standings.maxOf { it.total }.coerceAtLeast(1)
     }
+    Told(name, { Together(share(board?.mine), share(best)) }) {
+        if (board != null) {
+            Headline(t.title(board.challenge), style = MaterialTheme.typography.headlineMedium)
+            Quiet(if (board.challenge.target == null) t.period(board) else progressText(board))
+        } else {
+            val moment = social.moments.firstOrNull { it.person != social.me?.id }
+            if (moment == null) Quiet(t[T.MomentsNone]) else {
+                Headline(moment.name, style = MaterialTheme.typography.headlineMedium)
+                Quiet(t.text(moment))
+            }
+        }
+    }
+    if (social.asking.isNotEmpty()) Line(t[T.FriendAsks], t.number(social.asking.size.toDouble()))
+    social.invitations.firstOrNull()?.let { Quiet(t.with(T.ChallengeInvite, it.by ?: t[T.SomebodyElse]), Modifier.padding(top = 8.dp)) }
 }
 
 @Composable
-private fun TrainingCard(data: TodayData, go: Navigator, hero: Boolean) {
+private fun TrainingCard(data: TodayData, go: Navigator, lead: Boolean) {
     val core = LocalCore.current
     val t = LocalTexts.current
-    val start = @Composable {
-        val title = data.active?.name ?: data.next?.name ?: t[T.NoRoutinesTitle]
-        Column {
-            Text(title, style = MaterialTheme.typography.headlineSmall)
-            val exercises = data.active?.exercises?.map { it.name } ?: data.next?.exercises?.map { it.name }
-            Quiet(exercises?.take(4)?.joinToString()?.ifEmpty { null } ?: t[T.NoRoutinesBody])
-        }
-        when {
-            data.active != null -> Button({ go.open(Route.ActiveWorkout) }, Modifier.heightIn(min = 48.dp), colors = ButtonDefaults.buttonColors(LocalDomains.current.live, LocalDomains.current.onLive)) { Text(t[T.ResumeWorkout]) }
-            data.next != null -> Button({ core.training.start(data.next, data.next.name); go.open(Route.ActiveWorkout) }, Modifier.heightIn(min = 48.dp)) { Text(t[T.StartWorkout]) }
-            else -> Button({ go.open(Route.Plan) }, Modifier.heightIn(min = 48.dp)) { Text(t[T.MakePlan]) }
-        }
-    }
-    val week = @Composable {
-        WeekRhythm(data.rhythm, data.day, onTint = hero)
-        if (data.planned > 0) Quiet(t.with(T.WorkoutsThisWeek, data.done, data.planned))
-    }
-    val gap = Arrangement.spacedBy(14.dp)
-    BoxWithConstraints(Modifier.padding(bottom = 8.dp)) {
-        if (maxWidth < 620.dp) Column(verticalArrangement = gap) { start(); week() }
-        else Row(horizontalArrangement = Arrangement.spacedBy(40.dp), verticalAlignment = Alignment.Bottom) {
-            Column(Modifier.weight(1f), gap) { start() }
-            Column(Modifier.weight(1f), gap) { week() }
-        }
+    val exercises = data.active?.exercises?.map { it.name } ?: data.next?.exercises?.map { it.name }
+    Text(if (data.planned > 0) t.with(T.WorkoutsThisWeek, data.done, data.planned) else t.of(HomeCard.Training), style = MaterialTheme.typography.titleMedium)
+    Headline(data.active?.name ?: data.next?.name ?: t[T.NoRoutinesTitle], Modifier.padding(vertical = 6.dp), if (lead) MaterialTheme.typography.displaySmall.copy(fontSize = 58.sp) else MaterialTheme.typography.headlineLarge)
+    Quiet(exercises?.take(4)?.joinToString()?.ifEmpty { null } ?: t[T.NoRoutinesBody])
+    WeekRhythm(data.rhythm, data.day, Modifier.padding(vertical = 24.dp), if (lead) 132.dp else 76.dp)
+    when {
+        data.active != null -> Go(t[T.ResumeWorkout], { go.open(Route.ActiveWorkout) })
+        data.next != null -> Go(t[T.StartWorkout], { core.training.start(data.next, data.next.name); go.open(Route.ActiveWorkout) })
+        else -> Go(t[T.MakePlan], { go.open(Route.Plan) })
     }
 }
 
-/** The week as a rhythm: one stroke a day, as tall as the time spent moving. */
+/** The number that matters now, and what it says: what is left, what was too much, or without a goal what was eaten. */
 @Composable
-fun WeekRhythm(days: List<DayValue>, today: LocalDate, modifier: Modifier = Modifier, onTint: Boolean = false) {
-    val t = LocalTexts.current
-    val color = LocalDomains.current.train
-    val rest = if (onTint) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.3f) else MaterialTheme.colorScheme.outlineVariant
-    val top = days.maxOf { it.value }.coerceAtLeast(45.0)
-    val spoken = days.filter { it.value > 0 }.joinToString { "${t.weekday(it.day)} ${t.duration(it.value.toInt())}" }.ifEmpty { t[T.NothingLoggedYet] }
-    Row(modifier.widthIn(max = 420.dp).fillMaxWidth().clearAndSetSemantics { contentDescription = spoken }, horizontalArrangement = Arrangement.SpaceBetween) {
-        days.forEachIndexed { index, day ->
-            Column(Modifier.width(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.height(56.dp), contentAlignment = Alignment.BottomCenter) {
-                    val height = if (day.value > 0) (10 + 46 * (day.value / top)).dp else 4.dp
-                    Box(Modifier.width(12.dp).height(height).clip(RoundedCornerShape(3.dp)).background(if (day.value > 0) color else rest))
-                }
-                val isToday = day.day == today
-                Text(
-                    t.weekdayLetters()[index], Modifier.padding(top = 6.dp).clip(MaterialTheme.shapes.extraSmall).background(if (isToday) MaterialTheme.colorScheme.onSurface else Color.Transparent).padding(horizontal = 6.dp, vertical = 1.dp),
-                    style = MaterialTheme.typography.labelMedium, fontWeight = if (isToday) FontWeight.Bold else null,
-                    color = if (isToday) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun FoodCard(data: TodayData, go: Navigator) {
-    val core = LocalCore.current
-    val t = LocalTexts.current
-    val fuel = LocalDomains.current.fuel
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 4.dp)) {
-        EnergyLine(data.food, data.target)
-        val protein = data.food.totals[Nutrient.Protein]?.amount ?: 0.0
-        data.target.proteinG?.let { goal ->
-            Column {
-                Line(t.of(Nutrient.Protein), "${t.number(protein)} / ${t.number(goal.toDouble())} g")
-                Meter(protein, goal.toDouble(), fuel, "${t.of(Nutrient.Protein)} ${t.number(protein)} / $goal g")
-            }
-        }
-        FilledTonalButton({ go.open(Route.AddFood(data.day.toString(), core.nutrition.mealNow().name)) }) { Text(t[T.AddFood]) }
-    }
-}
-
-/** Energy so far, with what is left when there is a target. */
-@Composable
-fun EnergyLine(food: DayNutrition, target: NutritionTarget) {
+fun energyLeft(food: DayNutrition, target: NutritionTarget): Pair<String, String> {
     val t = LocalTexts.current
     val energy = food.totals[Nutrient.Energy]?.amount ?: 0.0
-    val goal = target.energyKcal?.toDouble()
-    Column {
-        Row(verticalAlignment = Alignment.Bottom) {
-            Text(t.number(energy), style = Figure.large)
-            Quiet(if (goal != null) "${t.with(T.OfTarget, t.number(goal))} kcal" else "kcal", Modifier.padding(start = 8.dp, bottom = 8.dp))
-        }
-        if (goal != null) {
-            Meter(energy, goal, LocalDomains.current.fuel, "${t.number(energy)} ${t.with(T.OfTarget, t.kcal(goal))}", Modifier.padding(vertical = 6.dp))
-            Quiet(if (energy <= goal) t.with(T.Remaining, t.kcal(goal - energy)) else t.with(T.OverBy, t.kcal(energy - goal)))
-        }
-    }
+    val goal = target.energyKcal?.toDouble() ?: return t.number(energy) to t[T.KcalEaten]
+    return if (energy <= goal) t.number(goal - energy) to t[T.KcalLeft] else t.number(energy - goal) to t[T.KcalOver]
 }
 
 @Composable
 fun WaterBlock(day: LocalDate, water: Int, goal: Int) {
     val core = LocalCore.current
     val t = LocalTexts.current
-    val text = "${t.number(water / 1000.0, 2)} / ${t.number(goal / 1000.0, 2)} l"
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(text, style = Figure.small)
-        Meter(water.toDouble(), goal.toDouble(), LocalDomains.current.recover, text)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-            listOf(250, 500).forEach { amount -> OutlinedButton({ core.nutrition.addWater(amount, day) }) { Text(t.with(T.AddWater, amount)) } }
-            if (water > 0) TextButton({ core.nutrition.undoWater(day) }) { Text(t[T.Undo]) }
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Rolling(t.number(water / 1000.0, 2), Figure.large)
+        Text("${t.with(T.OfTarget, t.number(goal / 1000.0, 2))} l", style = MaterialTheme.typography.titleMedium)
+        FlowRow(Modifier.padding(top = 14.dp), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
+            listOf(250, 500).forEach { amount -> Button({ core.nutrition.addWater(amount, day) }) { Text(t.with(T.AddWater, amount)) } }
+            if (water > 0) SoftButton({ core.nutrition.undoWater(day) }) { Text(t[T.Undo]) }
         }
     }
 }

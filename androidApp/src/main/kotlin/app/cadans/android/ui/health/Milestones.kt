@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -16,13 +15,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import app.cadans.android.R
 import app.cadans.android.ui.LocalCore
-import app.cadans.android.ui.LocalDomains
 import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.Navigator
 import app.cadans.android.ui.live
@@ -39,7 +36,9 @@ import app.cadans.android.ui.parts.NumberField
 import app.cadans.android.ui.parts.Quiet
 import app.cadans.android.ui.parts.Rule
 import app.cadans.android.ui.parts.Screen
+import app.cadans.android.ui.parts.TextButton
 import app.cadans.android.ui.parts.rows
+import app.cadans.android.ui.social.Problem
 import app.cadans.android.ui.training.ExercisePicker
 import app.cadans.app.MilestoneBook
 import app.cadans.app.MilestoneProgress
@@ -54,12 +53,12 @@ import kotlinx.datetime.plus
 
 /** The name, where it stands and a bar. Also used on the first screen. */
 @Composable
-fun MilestoneBlock(progress: MilestoneProgress, color: Color, modifier: Modifier = Modifier) {
+fun MilestoneBlock(progress: MilestoneProgress, modifier: Modifier = Modifier) {
     val t = LocalTexts.current
     val status = t.status(progress)
     Column(modifier.padding(vertical = 10.dp), Arrangement.spacedBy(6.dp)) {
         Text(t.title(progress.milestone), style = MaterialTheme.typography.titleMedium)
-        Meter(progress.share, 1.0, color, status)
+        Meter(progress.share, 1.0, status)
         Quiet(listOfNotNull(progress.now?.let { t.value(progress.milestone, it) }, status).joinToString(" · "))
     }
 }
@@ -76,7 +75,7 @@ fun MilestonesScreen(go: Navigator) {
         if (list.isEmpty()) item { Empty(null, t[T.MilestonesEmpty], t[T.MilestoneNew]) { adding = true } } else item { Quiet(t[T.MilestonesNote]) }
         rows(list, { it.milestone.id }) { progress ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                MilestoneBlock(progress, LocalDomains.current.move, Modifier.weight(1f))
+                MilestoneBlock(progress, Modifier.weight(1f))
                 Action(R.drawable.ic_delete, "${t[T.Delete]}: ${t.title(progress.milestone)}") { deleting = progress.milestone }
             }
         }

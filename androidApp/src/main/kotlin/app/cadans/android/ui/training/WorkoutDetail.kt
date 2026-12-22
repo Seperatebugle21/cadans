@@ -5,9 +5,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -23,19 +23,22 @@ import androidx.compose.ui.unit.dp
 import app.cadans.android.R
 import app.cadans.android.ui.Figure
 import app.cadans.android.ui.LocalCore
-import app.cadans.android.ui.LocalDomains
 import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.Navigator
 import app.cadans.android.ui.Route
 import app.cadans.android.ui.live
 import app.cadans.android.ui.parts.Action
+import app.cadans.android.ui.parts.Button
 import app.cadans.android.ui.parts.Confirm
 import app.cadans.android.ui.parts.Line
 import app.cadans.android.ui.parts.Quiet
 import app.cadans.android.ui.parts.Rule
 import app.cadans.android.ui.parts.Screen
 import app.cadans.android.ui.parts.Section
+import app.cadans.android.ui.parts.SoftButton
+import app.cadans.model.SetKind
 import app.cadans.text.T
+import java.time.Duration
 
 @Composable
 fun WorkoutDetailScreen(go: Navigator, id: String, justFinished: Boolean) {
@@ -63,7 +66,7 @@ fun WorkoutDetailScreen(go: Navigator, id: String, justFinished: Boolean) {
             if (workout.note.isNotEmpty()) Text(workout.note, Modifier.padding(top = 8.dp))
         }
         if (records.isNotEmpty()) item {
-            Section(t[T.Records], R.drawable.ic_star, LocalDomains.current.train) {
+            Section(t[T.Records]) {
                 records.forEach { r -> Line(r.name, t.record(r), listOfNotNull(t.of(r.kind), t.recordBefore(r)).joinToString(", ")) }
             }
         }
@@ -78,7 +81,7 @@ fun WorkoutDetailScreen(go: Navigator, id: String, justFinished: Boolean) {
         item {
             FlowRow(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (justFinished) Button(go::back) { Text(t[T.Done]) }
-                OutlinedButton({
+                SoftButton({
                     if (core.training.activeWorkout() == null) core.training.repeatWorkout(id)
                     go.replace(Route.ActiveWorkout)
                 }) { Text(t[T.RepeatWorkout]) }

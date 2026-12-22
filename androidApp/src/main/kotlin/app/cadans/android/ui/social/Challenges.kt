@@ -4,10 +4,11 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,25 +23,29 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.cadans.android.R
 import app.cadans.android.ui.Figure
 import app.cadans.android.ui.LocalCore
-import app.cadans.android.ui.LocalDomains
+import app.cadans.android.ui.LocalGround
 import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.Navigator
 import app.cadans.android.ui.onboarding.Toggle
+import app.cadans.android.ui.parts.Button
 import app.cadans.android.ui.parts.Choices
 import app.cadans.android.ui.parts.Confirm
 import app.cadans.android.ui.parts.Flush
 import app.cadans.android.ui.parts.Line
 import app.cadans.android.ui.parts.Meter
 import app.cadans.android.ui.parts.Quiet
+import app.cadans.android.ui.parts.Round
 import app.cadans.android.ui.parts.Screen
 import app.cadans.android.ui.parts.Section
 import app.cadans.android.ui.parts.Stepper
+import app.cadans.android.ui.parts.Together
 import app.cadans.android.ui.parts.rows
+import app.cadans.android.workout.Rest
 import app.cadans.social.BreakReason
 import app.cadans.social.ChallengeBoard
 import app.cadans.social.ChallengeMode
@@ -80,10 +85,10 @@ fun ChallengeScreen(go: Navigator, id: String) {
             Quiet(t.period(board))
             if (challenge.target != null && board.phase != ChallengePhase.Coming && (challenge.mode == ChallengeMode.Together || board.phase == ChallengePhase.Running)) {
                 Text(progressText(board), Modifier.padding(top = 12.dp, bottom = 8.dp), style = Figure.small)
-                Meter(board.progress ?: 0.0, 1.0, LocalDomains.current.move, progressText(board))
+                Meter(board.progress ?: 0.0, 1.0, progressText(board))
             }
         }
-        item { Section(t.of(challenge.mode), R.drawable.ic_group, LocalDomains.current.move) {} }
+        item { Section(t.of(challenge.mode)) {} }
         rows(board.standings) { standing ->
             val theirs = standing.person.id?.let { it to (standing.person.name ?: "") }?.takeIf { !standing.me }
             StandingRow(board, standing, theirs?.let { { person = it } })
@@ -129,8 +134,8 @@ private fun StandingRow(board: ChallengeBoard, standing: Standing, onOpen: (() -
 @Composable
 private fun Weeks(weeks: List<ChallengePeriod>) {
     val t = LocalTexts.current
-    val ink = LocalDomains.current.move
-    val faint = MaterialTheme.colorScheme.outline
+    val ink = LocalGround.current.mark
+    val faint = LocalGround.current.outline
     val spoken = weeks.filter { it.state != PeriodState.Coming }.joinToString { "${t.date(it.from)}: ${t.of(it.state)}" }
     FlowRow(Modifier.padding(bottom = 12.dp).clearAndSetSemantics { contentDescription = spoken }, Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
         weeks.forEach { week ->
@@ -162,7 +167,7 @@ fun NewChallengeScreen(go: Navigator) {
     val starts = listOf(today, Days.shift(Days.startOfWeek(today), 7)).distinct()
     Screen(t[T.ChallengeNew], go::back) {
         item {
-            Section(t[T.ChallengeWho], R.drawable.ic_group) {
+            Section(t[T.ChallengeWho]) {
                 state?.accepted.orEmpty().forEach { friend ->
                     val on = friend.id in draft.people
                     Toggle(friend.name, null, on) {

@@ -1,22 +1,23 @@
 package app.cadans.android
 
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import app.cadans.android.ui.CadansTheme
 import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.Route
 import app.cadans.android.ui.training.CountDialog
 import app.cadans.android.ui.training.See
+import app.cadans.coach.Coach
 import app.cadans.text.T
 import app.cadans.training.BodyPoint
 import app.cadans.training.BodySide
@@ -107,7 +108,7 @@ class TrainingFlowTest : AppTest() {
         val t = app.core.texts()
         val insight = app.core.coach.insights().first { it.proposal != null }
         val before = app.core.training.routines()
-        ui.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(t.change(insight.proposal!!)))
+        reach(hasText(t.change(insight.proposal!!)))
         assertEquals(before, app.core.training.routines())
         tap(t[T.Approve])
         assertTrue(app.core.training.routines() != before)

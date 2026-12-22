@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -24,6 +23,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.text
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -32,6 +32,8 @@ import app.cadans.android.camera.Watcher
 import app.cadans.android.camera.WithCamera
 import app.cadans.android.camera.hasCamera
 import app.cadans.android.ui.LocalTexts
+import app.cadans.android.ui.parts.Button
+import app.cadans.android.ui.parts.Confirm
 import app.cadans.android.ui.parts.NumberField
 import app.cadans.android.ui.parts.Quiet
 import app.cadans.android.ui.parts.Screen

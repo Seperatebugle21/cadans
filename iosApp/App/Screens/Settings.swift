@@ -271,7 +271,7 @@ struct AboutScreen: View {
         ("Open Food Facts", "ODbL 1.0", "https://world.openfoodfacts.org/"),
         ("USDA FoodData Central", "CC0 1.0", "https://fdc.nal.usda.gov/"),
         ("Free Exercise DB", "Unlicense", "https://github.com/yuhonas/free-exercise-db"),
-        ("Roboto Flex", "SIL OFL 1.1", "https://github.com/googlefonts/roboto-flex"),
+        ("Funnel Display", "SIL OFL 1.1", "https://github.com/Dicotype/Funnel"),
         ("Kotlin, Ktor, SQLDelight", "Apache 2.0", "https://github.com/Seperatebugle21/Cadans"),
     ]
 

@@ -83,7 +83,7 @@ Direct connections with a brand therefore need an application by the owner of th
 | [Open Food Facts](https://openfoodfacts.github.io/openfoodfacts-server/api) | [ODbL](https://wiki.openfoodfacts.org/ODBL_License) | Name the source; share the adapted database under the same licence. It is a separate file for that reason. [Conditions](https://support.openfoodfacts.org/help/en-gb/12-api-data-reuse/94-are-there-conditions-to-use-the-api) |
 | [USDA FoodData Central](https://fdc.nal.usda.gov) | Public domain | None |
 | [free-exercise-db](https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/README.md) | Unlicense | None, but there is an [open question about its images](https://github.com/yuhonas/free-exercise-db/issues/12), so they are not used |
-| Roboto Flex (figures) | SIL OFL 1.1 | Licence text is in `licences/` |
+| Funnel Display (all text in the apps) | SIL OFL 1.1 | Licence text is in `licences/` |
 
 The bundled Open Food Facts extract has 107,590 products. For 107,242 of them (99.7 %) the energy fits the protein, carbs, fat and other listed parts. Most of the rest are beers.
 

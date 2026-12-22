@@ -38,6 +38,17 @@ object WorkoutSteps {
         return workout.exercises.drop(index + 1).firstOrNull { e -> e.sets.any { !it.done } }?.name
     }
 
+    /** The exercise to show after a set of [index]: the next one of its superset, or another one once this one is done. Null means stay. */
+    fun goesTo(workout: Workout, index: Int): Int? {
+        fun next(among: List<Int>) = (among.filter { it > index } + among.filter { it < index }).firstOrNull { i -> workout.exercises[i].sets.any { !it.done } }
+        val here = workout.exercises[index]
+        if (here.group != null) next(workout.exercises.indices.filter { workout.exercises[it].group == here.group })?.let { return it }
+        return if (here.sets.any { !it.done }) null else next(workout.exercises.indices.toList())
+    }
+
+    /** The exercise where a workout goes on. */
+    fun firstOpen(workout: Workout): Int = workout.exercises.indexOfFirst { e -> e.sets.any { !it.done } }.coerceAtLeast(0)
+
     fun openSets(workout: Workout): Int = workout.exercises.sumOf { e -> e.sets.count { !it.done } }
 
     /** The load a warm-up can lead to, or null when a warm-up makes no sense or is already there. */

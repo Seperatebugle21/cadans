@@ -10,13 +10,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,8 +44,10 @@ import app.cadans.android.ui.onboarding.Label
 import app.cadans.android.ui.onboarding.Pick
 import app.cadans.android.ui.onboarding.Radio
 import app.cadans.android.ui.onboarding.Toggle
+import app.cadans.android.ui.parts.Button
 import app.cadans.android.ui.parts.Choices
 import app.cadans.android.ui.parts.Entry
+import app.cadans.android.ui.parts.Field
 import app.cadans.android.ui.parts.Flush
 import app.cadans.android.ui.parts.Line
 import app.cadans.android.ui.parts.NumberField
@@ -56,6 +56,7 @@ import app.cadans.android.ui.parts.Rule
 import app.cadans.android.ui.parts.Screen
 import app.cadans.android.ui.parts.Section
 import app.cadans.android.ui.parts.Stepper
+import app.cadans.android.ui.parts.TextButton
 import app.cadans.android.ui.parts.TimePick
 import app.cadans.android.ui.parts.clockOf
 import app.cadans.android.ui.parts.openFirst
@@ -70,6 +71,7 @@ import app.cadans.model.Experience
 import app.cadans.model.Goal
 import app.cadans.model.GoalType
 import app.cadans.model.Profile
+import app.cadans.sync.Backup
 import app.cadans.text.T
 import app.cadans.text.Texts
 import kotlinx.coroutines.CancellationException
@@ -137,14 +139,14 @@ fun ProfileScreen(go: Navigator) {
     }
     Screen(t[T.ProfileAndGoals], go::back) {
         item {
-            OutlinedTextField(p.displayName, { save(p.copy(displayName = it.take(40))) }, Modifier.fillMaxWidth(), label = { Text("${t[T.NameLabel]} (${t[T.Optional]})") }, singleLine = true)
+            Field(p.displayName, { save(p.copy(displayName = it.take(40))) }, Modifier.fillMaxWidth(), label = { Text("${t[T.NameLabel]} (${t[T.Optional]})") }, singleLine = true)
             Label(T.GoalsTitle)
             Quiet(t[T.GoalsBody])
         }
         val goals = GoalType.entries.filter { it != GoalType.LoseFat || !minor }
         rows(goals, { it }) { goal ->
             val rank = p.goals.indexOfFirst { it.type == goal }
-            Pick(t.of(goal), rank >= 0, if (rank >= 0) "${rank + 1}" else null) {
+            Pick(t.of(goal), rank >= 0, mark = if (rank >= 0) "${rank + 1}" else null) {
                 val next = if (rank >= 0) p.goals.filter { it.type != goal } else p.goals + Goal(goal)
                 if (next.isNotEmpty()) save(p.copy(goals = next))
             }
@@ -298,7 +300,7 @@ private val sources = listOf(
     Source("Open Food Facts", "ODbL 1.0", "https://world.openfoodfacts.org/"),
     Source("USDA FoodData Central", "CC0 1.0", "https://fdc.nal.usda.gov/"),
     Source("Free Exercise DB", "Unlicense", "https://github.com/yuhonas/free-exercise-db"),
-    Source("Roboto Flex", "SIL OFL 1.1", "https://github.com/googlefonts/roboto-flex"),
+    Source("Funnel Display", "SIL OFL 1.1", "https://github.com/Dicotype/Funnel"),
     Source("Material Symbols", "Apache 2.0", "https://github.com/google/material-design-icons"),
     Source("ZXing-C++", "Apache 2.0", "https://github.com/zxing-cpp/zxing-cpp"),
     Source("BlazePose, LiteRT", "Apache 2.0", "https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker"),

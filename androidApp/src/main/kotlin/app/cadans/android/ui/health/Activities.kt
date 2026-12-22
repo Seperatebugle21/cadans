@@ -3,10 +3,8 @@ package app.cadans.android.ui.health
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,7 +16,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import app.cadans.android.R
 import app.cadans.android.ui.LocalCore
-import app.cadans.android.ui.LocalDomains
 import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.Navigator
 import app.cadans.android.ui.live
@@ -30,8 +27,10 @@ import app.cadans.android.ui.parts.DayLine
 import app.cadans.android.ui.parts.Effort
 import app.cadans.android.ui.parts.Empty
 import app.cadans.android.ui.parts.Entry
+import app.cadans.android.ui.parts.Field
 import app.cadans.android.ui.parts.NumberField
 import app.cadans.android.ui.parts.Screen
+import app.cadans.android.ui.parts.TextButton
 import app.cadans.android.ui.parts.TimeLine
 import app.cadans.android.ui.parts.rows
 import app.cadans.model.Activity
@@ -39,6 +38,7 @@ import app.cadans.model.ActivityType
 import app.cadans.text.T
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.minus
+import java.time.Duration
 
 fun iconOf(type: ActivityType): Int = when (type) {
     ActivityType.Running -> R.drawable.ic_directions_run
@@ -69,7 +69,7 @@ fun ActivitiesScreen(go: Navigator) {
         rows(list, { it.id }) { a ->
             val energy = a.energyKcal?.let { if (a.energyEstimated) t.with(T.EnergyEstimated, t.number(it)) else t.kcal(it) }
             val facts = listOfNotNull(t.relative(a.day), t.duration(a.minutes), a.distanceM?.let(t::distance), a.distanceM?.let { t.pace(a.type, it, a.minutes) }, energy)
-            Entry(t.of(a.type), facts.joinToString(" · "), iconOf(a.type), LocalDomains.current.move, trailing = { Action(R.drawable.ic_delete, "${t[T.Delete]}: ${t.of(a.type)}") { deleting = a } }) { deleting = a }
+            Entry(t.of(a.type), facts.joinToString(" · "), iconOf(a.type), trailing = { Action(R.drawable.ic_delete, "${t[T.Delete]}: ${t.of(a.type)}") { deleting = a } }) { deleting = a }
         }
     }
     if (adding) AddActivity { adding = false }
@@ -109,7 +109,7 @@ private fun AddActivity(onDismiss: () -> Unit) {
                         TimeLine(t[T.StartTime], start) { start = it }
                         Label(T.HowHard)
                         Effort(effort) { effort = it }
-                        OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), label = { Text("${t[T.NoteLabel]} (${t[T.Optional]})") })
+                        Field(note, { note = it }, Modifier.fillMaxWidth(), label = { Text("${t[T.NoteLabel]} (${t[T.Optional]})") })
                     }
                 }
             }

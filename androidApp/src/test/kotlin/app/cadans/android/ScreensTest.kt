@@ -1,6 +1,13 @@
 package app.cadans.android
 
+import android.provider.Settings
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.onFirst
 import app.cadans.android.ui.Route
+import app.cadans.coach.Coach
+import app.cadans.health.Recovery
+import app.cadans.model.Food
 import app.cadans.model.Metric
 import org.junit.Test
 import org.robolectric.RuntimeEnvironment
@@ -14,6 +21,23 @@ class ScreensTest : AppTest() {
     }
 
     @Test fun today() = draw("today", Route.Today)
+
+    /** The whole deck of cards, a screen at a time. */
+    @Test fun todayDeck() {
+        Harness("en", "light", social = true).apply { fill() }.show(Route.Today)
+        repeat(4) { page ->
+            ui.runOnUiThread { ui.onAllNodes(hasScrollToNodeAction()).onFirst().fetchSemanticsNode().config[SemanticsActions.ScrollBy].action!!.invoke(0f, 1500f) }
+            shoot("today-${page + 2}")
+        }
+    }
+
+    @Test fun arrange() = draw("arrange", Route.Arrange, "nl")
+    @Test fun welcome() {
+        Harness().show()
+        ui.mainClock.advanceTimeBy(2500)
+        shoot("welcome")
+    }
+
     @Test fun todayDark() = draw("today-dark", Route.Today, theme = "dark")
     @Test fun training() = draw("training", Route.Training, "nl")
     @Test fun food() = draw("food", Route.Food(), "nl")

@@ -1,5 +1,7 @@
 package app.cadans.android
 
+import android.provider.Settings
+import androidx.compose.foundation.layout.size
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction

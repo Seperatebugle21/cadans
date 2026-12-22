@@ -4,8 +4,14 @@ import app.cadans.model.GoalType
 import app.cadans.model.Profile
 import kotlinx.serialization.Serializable
 
+/** Every part of the app fills the screen with its own colour, and a card on Today has the colour of the part it opens. */
+enum class Place { Home, Training, Food, Health, Friends, Sky, Blush, Night }
+
 @Serializable
-enum class HomeCard { Training, Nutrition, Recovery, Sleep, CheckIn, Activity, Water, Weight, Muscles, Coach, Friends, Milestones }
+enum class HomeCard(val place: Place) {
+    Training(Place.Training), Nutrition(Place.Food), Recovery(Place.Health), Sleep(Place.Sky), CheckIn(Place.Blush), Activity(Place.Friends), Water(Place.Sky),
+    Weight(Place.Home), Muscles(Place.Blush), Coach(Place.Night), Friends(Place.Friends), Milestones(Place.Sky),
+}
 
 /** The user's own arrangement. An empty [order] means the app decides from the goals. */
 @Serializable

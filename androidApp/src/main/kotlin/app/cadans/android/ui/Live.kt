@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.cadans.android.R
 import app.cadans.android.platform.DeviceState
 import app.cadans.app.AppCore
 import app.cadans.text.Texts

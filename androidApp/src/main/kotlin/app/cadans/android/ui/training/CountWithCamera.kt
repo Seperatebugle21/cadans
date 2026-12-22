@@ -11,10 +11,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -33,6 +31,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -45,13 +44,17 @@ import app.cadans.android.camera.CameraPicture
 import app.cadans.android.camera.PoseReader
 import app.cadans.android.camera.Watcher
 import app.cadans.android.camera.WithCamera
+import app.cadans.android.ui.Figure
+import app.cadans.android.ui.LocalGround
 import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.parts.Action
+import app.cadans.android.ui.parts.Go
 import app.cadans.android.ui.parts.Quiet
 import app.cadans.text.T
 import app.cadans.training.BodySide
 import app.cadans.training.CountState
 import app.cadans.training.CountedJoint
+import app.cadans.training.Counting
 import app.cadans.training.RepCounter
 
 typealias See = (ms: Long, left: BodySide?, right: BodySide?) -> Unit
@@ -89,7 +92,7 @@ fun CountDialog(
                     Text(name, Modifier.weight(1f).padding(horizontal = 8.dp), style = MaterialTheme.typography.titleLarge, maxLines = 1)
                     Action(R.drawable.ic_flip_camera, t[T.OtherCamera]) { front = !front }
                 }
-                Box(Modifier.weight(1f).fillMaxWidth().clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surfaceContainerHigh), Alignment.Center) {
+                Box(Modifier.weight(1f).fillMaxWidth().clip(MaterialTheme.shapes.large).background(LocalGround.current.panel), Alignment.Center) {
                     picture(front, Modifier.fillMaxSize()) { ms, left, right ->
                         if (counter.see(ms, left, right)) tone?.startTone(ToneGenerator.TONE_PROP_BEEP, 90)
                         reps = counter.reps
@@ -99,7 +102,7 @@ fun CountDialog(
                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                     Action(R.drawable.ic_remove, "${t[T.Reps]} −1") { correct(-1) }
                     // Has to be readable from a few metres away.
-                    Text("$reps", Modifier.semantics { contentDescription = "$reps ${t[T.Reps]}"; liveRegion = LiveRegionMode.Polite }, style = app.cadans.android.ui.Figure.large.copy(fontSize = 120.sp, lineHeight = 124.sp), maxLines = 1)
+                    Text("$reps", Modifier.semantics { contentDescription = "$reps ${t[T.Reps]}"; liveRegion = LiveRegionMode.Polite }, style = Figure.giant.copy(fontSize = 120.sp), maxLines = 1)
                     Action(R.drawable.ic_add, "${t[T.Reps]} +1") { correct(1) }
                 }
                 Text(
@@ -113,7 +116,7 @@ fun CountDialog(
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Quiet("${t[if (joint == CountedJoint.Shoulder) T.CountPlaceShoulder else T.CountPlaceSide]} ${t[T.CountPrivacy]}")
-                Button({ onUse(reps) }, Modifier.fillMaxWidth().heightIn(min = 52.dp), enabled = reps > 0) { Text(t.with(T.CountUse, reps)) }
+                Go(t.with(T.CountUse, reps), { onUse(reps) }, enabled = reps > 0, icon = R.drawable.ic_check)
             }
         }
     }
