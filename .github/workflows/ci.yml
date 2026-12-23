@@ -237,14 +237,14 @@ jobs:
         id: phone
         run: tools/virtual_iphone.sh "iPhone 17 Pro"
       - name: Unit tests
-        if: ${{ matrix.part != 'friends' }}
+        if: ${{ matrix.part == 'training' }}
         run: tools/xcode.sh test-without-building -destination "$PHONE" -only-testing:CadansTests -resultBundlePath out/unit.xcresult
       # Also when a unit test failed, because waiting for a Mac takes longer than these tests.
       - name: Tests through the screen
         if: ${{ !cancelled() && steps.phone.outcome == 'success' }}
         run: |
           repeat=()
-          [ -z "$ONLY" ] || repeat=(-test-iterations "$TIMES" -run-tests-until-failure)
+          [ "${TIMES:-1}" -lt 2 ] || repeat=(-test-iterations "$TIMES" -run-tests-until-failure)
           case "$PART" in
             # Everything that the other half does not name, so that a new test never gets lost.
             training) which=(-only-testing:CadansUITests -skip-testing:CadansUITests/SocialTests -skip-testing:CadansUITests/CoachTests) ;;
@@ -276,7 +276,7 @@ jobs:
           path: out/screens
           if-no-files-found: ignore
       - name: Small pictures in the log
-        if: always() && contains(github.event.head_commit.message, '[pictures]')
+        if: always() && (github.event.inputs.only || contains(github.event.head_commit.message, '[pictures]'))
         run: |
           mkdir -p out/small
           for f in out/screens/*.png; do sips -Z 1100 -s format jpeg -s formatOptions 45 "$f" --out "out/small/$(basename "$f" .png).jpg" > /dev/null; done
