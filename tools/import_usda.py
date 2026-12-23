@@ -52,7 +52,8 @@ def main():
         en, nl, fr, de, grams, portion = curated or (
             re.sub(r"\s*\(Includes foods for USDA's.*?\)", "", food["description"]), "", "", "", "", "")
         rows.append((
-            f"usda{food['fdcId']}", en, "", grams, portion, "100000" if curated else "0",
+            # Who types "rice" ate it cooked, so the dry one comes after it.
+            f"usda{food['fdcId']}", en, "", grams, portion, "0" if not curated else "50000" if en.endswith(", dry") else "100000",
             ";".join(f"{k}:{compact(values[k])}" for k in IDS.values() if k in values), nl, fr, de,
         ))
     assert not names, f"Not found in the USDA file: {names}"

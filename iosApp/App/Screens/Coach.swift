@@ -283,7 +283,7 @@ extension CoachAnswer {
 
     /// The same question with the words of the model on the phone.
     fileprivate func told(_ words: String) -> CoachAnswer {
-        CoachAnswer(question: question, topic: nil, lines: [words], ideas: [], meal: meal, exercises: [], step: nil, next: next, modelled: true, product: product, asks: asks, day: nil)
+        CoachAnswer(question: question, topic: nil, lines: [words], ideas: [], meal: meal, exercises: [], step: nil, next: next, modelled: true, product: product, asks: asks, day: nil, menu: nil)
     }
 }
 
@@ -340,6 +340,7 @@ private struct AnswerBlock: View {
                     .disabled(done)
                 }
             }
+            if let menu = answer.menu { MenuBlock(menu: menu) { app.core.talk.keep(answer: answer, menu: $0) } }
             ForEach(answer.exercises, id: \.id) { Leads(.exercise($0.id), $0.name) }
             if let step = answer.step { Button(t.name(value: step)) { follow(step) }.filled().remembers(spot).padding(.top, 6) }
             if let product = answer.product {

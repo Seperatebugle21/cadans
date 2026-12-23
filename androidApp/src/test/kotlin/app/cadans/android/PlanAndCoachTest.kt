@@ -216,6 +216,36 @@ class PlanAndCoachTest : AppTest() {
     }
 
     @Test
+    fun theCoachMakesAMenuForTheWeek() {
+        val app = Harness("nl").apply { fill() }.show(Route.Coach)
+        val t = app.core.texts()
+        val question = t.of(Topic.Menu)
+        reach(hasText(question))
+        tap(question)
+        val menu = app.core.talk.answers.single().menu!!
+        val first = menu.days.first().meals.first { !it.fixed }
+        val other = "${t[T.Menu_Swap]}: ${first.idea.name}"
+        reach(hasContentDescription(other))
+        shoot("coach-menu")
+        tapIcon(other)
+        val changed = app.core.talk.answers.single().menu!!
+        assertTrue(changed.days.first().meals.none { it.key == first.key })
+        reach(hasText(t[T.Menu_Plan]))
+        tap(t[T.Menu_Plan])
+        see(t[T.Menu_Added])
+        assertTrue(changed.days.all { app.core.nutrition.planned(it.day).isNotEmpty() })
+        reach(hasText(t[T.Menu_Undo]))
+        tap(t[T.Menu_Undo])
+        assertTrue(app.core.nutrition.shoppingList().isEmpty())
+        reach(hasText(t[T.Menu_Plan]))
+        tap(t[T.Menu_Plan])
+        reach(hasText(t[T.ShoppingList]))
+        tap(t[T.ShoppingList])
+        see(app.core.nutrition.shoppingList().first().food.name)
+        shoot("menu-shopping")
+    }
+
+    @Test
     fun theCoachPageFollowsThePlan() {
         val app = Harness("en").apply { fill() }
         val t = app.core.texts()

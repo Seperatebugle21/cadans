@@ -242,6 +242,11 @@ class CoachTalkTest {
 }
 
 private const val QUESTIONS = """
+Menu | nl | maak een weekmenu met boodschappenlijst
+Menu | nl | kan je een eetschema maken voor mij
+Menu | en | plan my meals for the week
+Menu | fr | un menu pour toute la semaine
+Menu | de | was kann ich die ganze Woche essen
 Eat | nl | wat kan ik nog eten met wat ik over heb?
 Eat | nl | Welk eten kan ik nog nemen, ik heb honger
 Eat | nl | wat eet ik vanavond als avondeten

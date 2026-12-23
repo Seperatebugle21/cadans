@@ -146,17 +146,42 @@ class NutritionBook internal constructor(private val store: RecordStore, private
         // With a food of unknown energy the rest of the day is unknown too.
         if (entries.isNotEmpty() && sum.totals[Nutrient.Energy]?.complete != true) return emptyList()
         val room = MealIdeas.room(meal, energy.toDouble(), energy - sum[Nutrient.Energy], target.proteinG?.let { it - sum[Nutrient.Protein] }, entries.map { it.meal }.toSet()) ?: return emptyList()
-        val saved = savedMeals().mapNotNull { MealIdeas.idea(it.name, it.items) }
-        val cooked = recipes().mapNotNull { recipe ->
-            val food = NutritionMath.asFood(recipe)
-            food.servingGrams?.let { MealIdeas.idea(recipe.name, listOf(Ingredient(food, it))) }
-        }
         val eaten = eaten(Days.shift(now.today(), -60), now.today())
             .filter { it.meal == meal && it.day != day && it.food.source != FoodSource.QuickAdd }
             .groupBy { it.day }.entries.sortedByDescending { it.key }
             .mapNotNull { (date, logs) -> MealIdeas.idea(logs.joinToString { it.food.name }, logs.map { Ingredient(it.food, it.grams) }, date) }
-        return MealIdeas.pick(saved + cooked + eaten, room)
+        return MealIdeas.pick(ownDishes().map { it.second } + eaten, room)
     }
+
+    /** Saved meals and recipes as one portion, each with a key of its own. Only those of which the energy is known. */
+    internal fun ownDishes(): List<Pair<String, MealIdea>> =
+        savedMeals().mapNotNull { saved -> MealIdeas.idea(saved.name, saved.items)?.let { "meal:${saved.id}" to it } } +
+            recipes().mapNotNull { recipe ->
+                val food = NutritionMath.asFood(recipe)
+                food.servingGrams?.let { MealIdeas.idea(recipe.name, listOf(Ingredient(food, it))) }?.let { food.code to it }
+            }
+
+    /** When somebody usually eats this, going by the last three months. Null when they never did. */
+    internal fun usualMeal(codes: Set<String>): Meal? =
+        eaten(Days.shift(now.today(), -90), now.today()).groupBy { it.day to it.meal }.entries.filter { (_, logs) -> logs.map { it.food.code }.containsAll(codes) }
+            .groupingBy { it.key.second }.eachCount().maxByOrNull { it.value }?.key
+
+    /** What stands in the plan of a coming day, per meal. A food of unknown energy counts as nothing. */
+    internal fun plannedMeals(day: LocalDate): Map<Meal, MealIdea> = planned(day).groupBy { it.meal }.mapValues { (_, logs) ->
+        val items = logs.map { Ingredient(it.food, it.grams) }
+        val name = items.joinToString { it.food.name.substringBefore(',') }
+        MealIdeas.idea(name, items) ?: MealIdea(name, items, logs.sumOf { it.nutrients[Nutrient.Energy] ?: 0.0 }, null)
+    }
+
+    /** Puts many meals in the plan at once and gives the entries that this made. */
+    internal fun planMeals(meals: List<Triple<LocalDate, Meal, MealIdea>>): List<String> {
+        val time = now.ms()
+        val logs = meals.flatMap { (day, meal, idea) -> idea.items.map { FoodLog(store.newId(), day, meal, it.food, it.grams, time, day > now.today()) } }
+        store.saveAll(shelves.foodLogs, logs)
+        return logs.map { it.id }
+    }
+
+    internal fun unplan(ids: List<String>) = ids.forEach { id -> if (store.get(shelves.foodLogs, id)?.planned == true) delete(id) }
 
     /** What is left of [day] for one meal. Null when that is unknown or when there is no target for energy. */
     internal fun room(day: LocalDate, meal: Meal, target: NutritionTarget): MealRoom? = left(day, target)?.let { left ->
@@ -202,7 +227,7 @@ class NutritionBook internal constructor(private val store: RecordStore, private
 
     // Shopping
 
-    /** Everything needed for the planned meals from today on. Recipes are split into their ingredients. */
+    /** Everything needed for the planned meals from today on. Recipes are split into their ingredients, and what is planned cooked is bought raw. */
     fun shoppingList(): List<ShoppingItem> {
         val bought = store.get(shelves.bought, Shelves.ONLY)?.grams.orEmpty()
         val recipes = recipes().associateBy { "recipe:${it.id}" }
@@ -213,6 +238,7 @@ class NutritionBook internal constructor(private val store: RecordStore, private
                 val part = log.grams / (recipe.cookedGrams ?: recipe.ingredients.sumOf { it.grams })
                 recipe.ingredients.map { it.copy(grams = it.grams * part) }
             }
+            .map { item -> RAW[item.food.code]?.let { (code, factor) -> common(code)?.let { Ingredient(it, item.grams * factor) } } ?: item }
             .groupBy { it.food.code }.values
             .map { same ->
                 val grams = same.sumOf { it.grams }
@@ -259,6 +285,14 @@ class NutritionBook internal constructor(private val store: RecordStore, private
 
     companion object {
         const val PLAN_DAYS = 14
+
+        /** What to buy for a food from the list that is given cooked, and how much of it for a gram on the plate. */
+        private val RAW = mapOf(
+            "usda168878" to ("usda168877" to 0.36), "usda169704" to ("usda169703" to 0.34), "usda169737" to ("usda169736" to 0.43),
+            "usda169700" to ("usda169699" to 0.3), "usda170287" to ("usda170688" to 0.25), "usda168917" to ("usda168874" to 0.33), "usda172421" to ("usda172420" to 0.33),
+            "usda170440" to ("usda170026" to 1.1), "usda168483" to ("usda168482" to 1.2), "usda169967" to ("usda170379" to 1.0),
+            "usda171477" to ("usda171077" to 1.35), "usda175168" to ("usda175167" to 1.25), "usda173424" to ("usda171287" to 1.0), "usda172187" to ("usda171287" to 0.9),
+        )
         private val ENDINGS = listOf("tjes", "tje", "jes", "je", "en", "s", "n", "e", "x")
     }
 }

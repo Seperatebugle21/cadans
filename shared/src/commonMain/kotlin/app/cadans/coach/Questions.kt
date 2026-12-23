@@ -13,7 +13,7 @@ enum class Topic(val needs: CoachPermission? = null) {
     Emergency, Distress, Pregnancy, Medical, Dizzy, Sick, Soreness, Injury,
     LowGoal(CoachPermission.Nutrition), Overeaten, Supplements, Caffeine, Alcohol, EatAround, LateEating, LateTraining, Heat, Period,
     Food(CoachPermission.Nutrition), Protein(CoachPermission.Nutrition), Fiber(CoachPermission.Nutrition), Water(CoachPermission.Nutrition),
-    Macros, CalorieGoal(CoachPermission.Nutrition), Eat(CoachPermission.Nutrition), Goals,
+    Macros, CalorieGoal(CoachPermission.Nutrition), Menu(CoachPermission.Nutrition), Eat(CoachPermission.Nutrition), Goals,
     Technique, Exercises, RestDays(CoachPermission.Training), RestBetween, HowHeavy, Reps, WarmUp, Cardio, Stalled(CoachPermission.Training),
     LoseFat, BuildMuscle, ShortTime, Motivation, WhatTrain(CoachPermission.Training), TrainNow(CoachPermission.Training),
     Recovery(CoachPermission.Recovery), Sleep(CoachPermission.Sleep), Weight(CoachPermission.Health), Steps(CoachPermission.Training), Together, Week, About;
@@ -124,6 +124,14 @@ object Questions {
             Topic.CalorieGoal,
             "kcal doel, caloriedoel, calorie doel, hoeveel kcal, hoeveel calorie, hoeveel moet ik eten, doel berekend, calorie goal, kcal goal, how many calories should, how many kcal, how many calories, how much should i eat, " +
                 "objectif de kcal, objectif de calorie, combien de calorie, combien de kcal, combien dois je manger, kcal ziel, kalorienziel, wie viele kalorien, wie viele kcal, wie viel soll ich essen, onderhoud, maintenance",
+        ),
+        Rule(
+            Topic.Menu,
+            "weekmenu, week menu, menu+week, maaltijden+week, eten+hele week, eten+volgende week, eten+komende week, eten voor+week, eten deze week, eetplan, eetschema, voedingsschema, voedingsplan, maaltijdplan, boodschappenlijst, " +
+                "meal plan, mealplan, meal prep, weekly menu, food plan, meals+week, food+whole week, food for+week, eat+next week, eat+whole week, eat this week, shopping list, grocery list, " +
+                "menu+semaine, repas+semaine, manger+semaine, plan alimentaire, plan de repas, liste de courses, " +
+                "wochenmenu, wochenplan+essen, speiseplan, essensplan, ernahrungsplan, essen+ganze woche, essen+nachste woche, essen+diese woche, essen fur+woche, mahlzeiten+woche, einkaufsliste",
+            "=menu",
         ),
         Rule(
             Topic.Eat,

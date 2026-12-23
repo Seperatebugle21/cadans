@@ -276,6 +276,7 @@ private fun AnswerBlock(answer: CoachAnswer, newest: Boolean, onPage: Boolean, g
                 }
             }
         }
+        answer.menu?.let { menu -> MenuBlock(menu, go) { core.talk.keep(answer, it) } }
         answer.exercises.forEach { exercise -> Entry(exercise.name) { go.open(Route.ExerciseDetail(exercise.id)) } }
         answer.step?.let { step -> Button({ follow(step, core, go) }, Modifier.padding(top = 14.dp)) { Text(t.of(step)) } }
         answer.product?.let { product ->

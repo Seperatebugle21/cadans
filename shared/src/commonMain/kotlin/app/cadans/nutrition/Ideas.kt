@@ -19,6 +19,9 @@ data class MealRoom(val energyKcal: Double, val proteinG: Double?)
 object MealIdeas {
     private val shares = mapOf(Meal.Breakfast to 0.25, Meal.Lunch to 0.3, Meal.Dinner to 0.35, Meal.Snack to 0.1)
 
+    /** The part of a day that a meal usually is. */
+    internal fun share(meal: Meal): Double = shares.getValue(meal)
+
     /**
      * Meals that are already logged took their part. An earlier meal that is missing was skipped or not written down;
      * nobody knows which, so a later meal gets at most half more than its usual share and never has to make up for it.

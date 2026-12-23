@@ -6,6 +6,7 @@ import app.cadans.coach.Plates
 import app.cadans.coach.Questions
 import app.cadans.coach.Topic
 import app.cadans.coach.Understood
+import app.cadans.coach.WeekMenu
 import app.cadans.health.Confidence
 import app.cadans.health.RecoveryBand
 import app.cadans.health.RecoveryEstimate
@@ -69,6 +70,7 @@ data class CoachAnswer(
     val asks: List<ProductAsk> = emptyList(),
     /** The day that [ideas] are for, or null for today. */
     val day: LocalDate? = null,
+    val menu: WeekMenu? = null,
 )
 
 /**
@@ -83,6 +85,7 @@ class CoachTalk internal constructor(
     private val health: HealthBook,
     private val products: ProductBook,
     private val patterns: PatternBook,
+    private val menus: MenuBook,
     private val texts: () -> Texts,
 ) {
     val product = ProductTalk(store, profiles, nutrition, products, texts)
@@ -277,6 +280,11 @@ class CoachTalk internal constructor(
         answers = (listOf(answer) + answers).take(20)
     }
 
+    /** Remembers what somebody changed in the menu of an answer, for when they come back to it. */
+    fun keep(answer: CoachAnswer, menu: WeekMenu) {
+        answers = answers.map { if (it === answer || (it.menu != null && it.question == answer.question && it.lines == answer.lines)) it.copy(menu = menu) else it }
+    }
+
     fun clear() {
         answers = emptyList()
     }
@@ -290,6 +298,7 @@ class CoachTalk internal constructor(
         val news = listOfNotNull(
             Topic.TrainNow.takeIf { call == DayCall.Lighter || call == DayCall.Go || call == DayCall.Free },
             Topic.Eat,
+            Topic.Menu,
             Topic.Protein.takeIf { sum != null && (target.proteinG ?: 0) - sum[Nutrient.Protein] > 15 },
             Topic.Goals.takeIf { food },
             Topic.Recovery.takeIf { recovery() != null },
@@ -368,6 +377,7 @@ class CoachTalk internal constructor(
             Topic.Macros -> say(t[T.Say_Macros], next = listOf(Topic.Eat, Topic.CalorieGoal))
             Topic.CalorieGoal -> if (grow != null) say(grow) else say(no ?: ownGoal(), t[T.Say_CalorieGoal], step = if (no == null) CoachStep.Targets else CoachStep.Permissions, next = listOf(Topic.LowGoal, Topic.LoseFat))
             Topic.Eat -> if (no != null) say(no, step = CoachStep.Permissions) else eat(meant, question)
+            Topic.Menu -> if (no != null) say(no, step = CoachStep.Permissions) else menu(meant, question)
             Topic.Goals -> goals(question)
             Topic.Technique -> exercise(meant.rest)?.let { technique(it, question) } ?: if (strict) null else say(t[T.Say_Technique_Ask])
             Topic.Exercises -> exercises(meant, question) ?: if (strict) null else say(t[T.Say_Exercises_Ask], next = listOf(Topic.WhatTrain))
@@ -432,6 +442,17 @@ class CoachTalk internal constructor(
         }
         val ideas = if (left != null && room == null) emptyList() else (own + simple).take(IDEAS)
         return CoachAnswer(question, Topic.Eat, lines, ideas, meal, step = CoachStep.Food, next = listOf(Topic.Protein, Topic.Goals, Topic.EatAround))
+    }
+
+    private fun menu(meant: Understood, question: String): CoachAnswer {
+        val menu = menus.make(meant.diet)
+        val avoids = products.wishes().avoids
+        val energy = profiles.target().energyKcal
+        val lines = if (menu.full) listOf(t[T.Say_Menu_Full]) else listOf(
+            if (energy == null) t[T.Say_Menu_Normal] else t.with(T.Say_Menu, t.kcal(menu.days.map { it.energyKcal }.average()), menu.days.map { it.proteinG }.average().roundToInt()),
+            if (avoids.isEmpty()) t[T.Say_Eat_Allergy] else t.with(T.Say_Eat_Avoid, t.allergens(avoids)),
+        )
+        return CoachAnswer(question, Topic.Menu, lines, menu = menu, next = listOf(Topic.Eat, Topic.Protein))
     }
 
     private fun protein(meant: Understood, question: String): CoachAnswer {
@@ -576,7 +597,7 @@ class CoachTalk internal constructor(
     private companion object {
         /** Under five hours nobody trains hard with pleasure. */
         const val SHORT_NIGHT = 300
-        const val SUGGESTIONS = 6
+        const val SUGGESTIONS = 7
         const val IDEAS = 3
 
         /** What a question about a product can look like to the general rules. */
