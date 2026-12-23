@@ -44,7 +44,7 @@ Last updated on 23 December 2026, version 0.1.0.
 
 Accounts, sync and friends need a server. The owner made a Supabase project on 22 December 2026, and the builds use it since then. Every build checks from outside that the database is complete, closed to strangers and that signing in is on. The owner signed in on it with Google the same day. Sync between two phones, friends and photos **have not been tried on it yet**. Without the address of a server the apps hide these screens: [DEPLOYMENT](docs/DEPLOYMENT.md).
 
-**Last full round, 23 December 2026, all passed:** 263 tests of the core, 272 checks of the database, 101 tests of the Android app, the released Android app on virtual phones with Android 8 and 17, and on a virtual iPhone with the newest iOS 33 tests of the app and 31 that go through the screens. The screen for the code by e-mail came later and passed on macOS 15. One more iPhone test needs a real camera and is skipped there.
+**Last round, 23 December 2026.** Passed: 319 tests of the core (one more is skipped), 334 checks of the database, 122 tests of the Android app, and the released Android app on virtual phones with Android 8 and 17. The iPhone app was built from the same day's code. **Its tests on a virtual iPhone have not run on that version yet**, because GitHub had no Mac free. The round before it, without what was added on that day, passed on a virtual iPhone too: 33 tests of the app and 31 that go through the screens. One more iPhone test needs a real camera and is skipped there.
 
 ## Not built
 
