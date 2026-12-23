@@ -283,7 +283,7 @@ final class FlowTests: AppTestCase {
 
     /// The simulator has the Health app too, so this writes a real workout there.
     func testAWorkoutAlsoStandsInAppleHealth() throws {
-        launch("-sample", "-training")
+        launch("-sample")
         tap("Settings")
         // The very first tap on a phone that just started can get lost.
         if !button("Health data").waitForExistence(timeout: 15) {
@@ -304,19 +304,30 @@ final class FlowTests: AppTestCase {
         XCTAssertEqual(app.switches["My workouts in Fitness too"].firstMatch.value as? String, "1")
         shoot("health-data")
         app.terminate()
-        // The choice and the permission stay, like on a phone.
+
+        // The choice and the permission stay, like on a phone. Less than a minute is not kept.
+        launch("-sample", "-keepsHealth")
+        tap("Start workout")
+        allowNotifications()
+        understand()
+        let weight = app.textFields["kg, Set 1"].firstMatch
+        XCTAssertTrue(weight.waitForExistence(timeout: 10))
+        type("60", into: weight)
+        type("8", into: app.textFields["Reps, Set 1"].firstMatch)
+        tap("Mark set 1 as done")
+        shoot("workout-live")
+        sleep(60)
+        tap("Done")
+        tap("Finish workout")
+        see("Workout done")
+        seeKept()
+        shoot("workout-kept")
+        app.terminate()
+
+        // And one that was going on already when the app opened.
         launch("-sample", "-training", "-keepsHealth")
         tap("Resume workout")
-        allowNotifications()
-        // The first time that an app starts a workout, iOS itself says what that means. It stays until somebody answers.
-        let understood = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["OK"].firstMatch
-        if #available(iOS 26.0, *) {
-            XCTAssertTrue(understood.waitForExistence(timeout: 20), "The workout did not start in Health")
-            shoot("workout-first")
-        }
-        if understood.exists { understood.tap() }
-        sleep(2)
-        shoot("workout-live")
+        sleep(5)
         tap("Done")
         sleep(2)
         // Every set is done, so the button also stands below the sheet that asks how it went.
@@ -324,21 +335,16 @@ final class FlowTests: AppTestCase {
         try XCTUnwrap((0..<finish.count).map { finish.element(boundBy: $0) }.last { $0.isHittable }).tap()
         see("Workout done")
         seeKept()
-        shoot("workout-kept")
-        tap("Done")
-        // And one that starts now, which is how it mostly goes. Less than a minute is not kept.
-        open("training")
-        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Start workout'")).firstMatch)
-        let weight = app.textFields["kg, Set 1"].firstMatch
-        XCTAssertTrue(weight.waitForExistence(timeout: 10))
-        type("60", into: weight)
-        type("8", into: app.textFields["Reps, Set 1"].firstMatch)
-        tap("Mark set 1 as done")
-        sleep(60)
-        tap("Done")
-        tap("Finish workout")
-        see("Workout done")
-        seeKept()
+    }
+
+    /// The first time that an app starts a workout, iOS itself says what that means. It stays until somebody answers.
+    private func understand() {
+        guard #available(iOS 26.0, *) else { return }
+        let understood = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["OK"].firstMatch
+        XCTAssertTrue(understood.waitForExistence(timeout: 20), "The workout did not start in Health")
+        shoot("workout-first")
+        understood.tap()
+        sleep(2)
     }
 
     /// It stands under the numbers, so without going down. Saving takes a few seconds, and longer when Health does not answer.

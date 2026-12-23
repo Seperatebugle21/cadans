@@ -265,7 +265,11 @@ jobs:
           python3 tools/hangs.py --show out/hangs
       - name: What the app noted about Apple Health
         if: ${{ !cancelled() && steps.phone.outcome == 'success' }}
-        run: xcrun simctl spawn booted log show --last 100m --style compact --predicate 'subsystem == "app.cadans"' | tail -50 || true
+        run: |
+          xcrun simctl spawn booted log show --last 100m --style compact --predicate 'subsystem == "app.cadans"' | tail -50 || true
+          [ "$PART" != one ] || xcrun simctl spawn booted log show --last 15m --info --style compact --predicate 'process == "healthd" AND (messageType >= 16 OR category CONTAINS[c] "workout" OR eventMessage CONTAINS[c] "workout")' | cut -c1-400 | tail -400 || true
+        env:
+          PART: ${{ matrix.part }}
       - name: Collect the pictures
         if: always()
         run: |
