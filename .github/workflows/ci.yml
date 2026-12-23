@@ -187,15 +187,17 @@ jobs:
           PY
 
   ios:
-    name: iOS on ${{ matrix.mac }}
+    name: iOS ${{ matrix.part }} on ${{ matrix.mac }}
     if: ${{ !contains(github.event.head_commit.message, '[android]') }}
     runs-on: ${{ matrix.mac }}
-    timeout-minutes: 75
+    timeout-minutes: 100
     strategy:
       fail-fast: false
       matrix:
         # GitHub often has too few Macs. While somebody waits for the iPhone app, two kinds are asked at once.
         mac: ${{ fromJSON((github.event.inputs.only || contains(github.event.head_commit.message, '[iphone]')) && '["macos-26", "macos-15"]' || '["macos-26"]') }}
+        # A slow Mac needs more than an hour for all screens, so two do half of them each. One test alone needs one.
+        part: ${{ fromJSON(github.event.inputs.only && '["one"]' || '["training", "friends"]') }}
     steps:
       - uses: actions/checkout@v6
       - uses: ./.github/actions/setup
@@ -235,6 +237,7 @@ jobs:
         id: phone
         run: tools/virtual_iphone.sh "iPhone 17 Pro"
       - name: Unit tests
+        if: ${{ matrix.part != 'friends' }}
         run: tools/xcode.sh test-without-building -destination "$PHONE" -only-testing:CadansTests -resultBundlePath out/unit.xcresult
       # Also when a unit test failed, because waiting for a Mac takes longer than these tests.
       - name: Tests through the screen
@@ -242,10 +245,17 @@ jobs:
         run: |
           repeat=()
           [ -z "$ONLY" ] || repeat=(-test-iterations "$TIMES" -run-tests-until-failure)
+          case "$PART" in
+            # Everything that the other half does not name, so that a new test never gets lost.
+            training) which=(-only-testing:CadansUITests -skip-testing:CadansUITests/SocialTests -skip-testing:CadansUITests/CoachTests) ;;
+            friends) which=(-only-testing:CadansUITests/SocialTests -only-testing:CadansUITests/CoachTests) ;;
+            one) which=("-only-testing:CadansUITests/$ONLY") ;;
+          esac
           python3 tools/hangs.py out/hangs &
           trap "kill $!" EXIT
-          tools/xcode.sh test-without-building -destination "$PHONE" "-only-testing:CadansUITests${ONLY:+/$ONLY}" ${repeat[@]+"${repeat[@]}"} -resultBundlePath out/screen.xcresult
+          tools/xcode.sh test-without-building -destination "$PHONE" "${which[@]}" ${repeat[@]+"${repeat[@]}"} -resultBundlePath out/screen.xcresult
         env:
+          PART: ${{ matrix.part }}
           ONLY: ${{ github.event.inputs.only }}
           TIMES: ${{ github.event.inputs.times }}
       - name: Why the app stopped, if it did
@@ -262,7 +272,7 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: ios-screens-${{ matrix.mac }}
+          name: ios-screens-${{ matrix.part }}-${{ matrix.mac }}
           path: out/screens
           if-no-files-found: ignore
       - name: Small pictures in the log

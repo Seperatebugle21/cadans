@@ -15,6 +15,9 @@ class AppTestCase: XCTestCase {
     }
 
     func launch(_ start: String, _ extra: String...) {
+        // Halfway through a test that crosses midnight, today is another day. So wait for the new one.
+        let left = Calendar.current.startOfDay(for: .now.addingTimeInterval(86_400)).timeIntervalSinceNow
+        if left < 240 { sleep(UInt32(left) + 2) }
         app = XCUIApplication()
         app.launchArguments = [start, "-language", "en"] + extra
         app.launch()
@@ -285,7 +288,9 @@ final class FlowTests: AppTestCase {
         tap("Health data")
         tap("Connect Apple Health")
         allowHealth()
-        XCTAssertTrue(app.switches["My workouts in Fitness too"].firstMatch.waitForExistence(timeout: 30) || scroll(to: app.switches["My workouts in Fitness too"].firstMatch))
+        // Then it reads everything there is, and the button gets another name.
+        XCTAssertTrue(button("Read new data").waitForExistence(timeout: 60))
+        XCTAssertEqual(app.switches["My workouts in Fitness too"].firstMatch.value as? String, "1")
         shoot("health-data")
         app.terminate()
         // The choice and the permission stay, like on a phone.
@@ -301,24 +306,25 @@ final class FlowTests: AppTestCase {
         shoot("workout-kept")
     }
 
-    /// The page on which the system asks what the app may see. It has had several places in the tree.
+    /// The page on which the system asks what the app may see. Its place and its names differ between versions of iOS.
     private func allowHealth() {
         let places = [app!, XCUIApplication(bundleIdentifier: "com.apple.HealthPrivacyService")]
-        func found(_ id: String) -> XCUIElement? {
-            for _ in 0..<20 {
+        func found(_ id: String, _ label: String) -> XCUIElement? {
+            for _ in 0..<15 {
                 for place in places {
-                    let one = place.descendants(matching: .any)[id].firstMatch
+                    let one = place.descendants(matching: .any).matching(NSPredicate(format: "identifier == %@ OR label == %@", id, label)).firstMatch
                     if one.exists { return one }
                 }
                 sleep(1)
             }
             return nil
         }
-        guard let all = found("UIA.Health.AllCategoryButton") else { return XCTFail("The page of Health did not come") }
-        shoot("health-asks")
+        guard let all = found("UIA.Health.AllCategoryButton", "Turn On All") else { return XCTFail("The page of Health did not come") }
         all.tap()
         sleep(1)
-        found("UIA.Health.Allow.Button")?.tap()
+        shoot("health-asks")
+        guard let allow = found("UIA.Health.Allow.Button", "Allow") else { return XCTFail("Nothing to allow with") }
+        allow.tap()
     }
 
     func testTheScannerWorksWithoutACamera() {
