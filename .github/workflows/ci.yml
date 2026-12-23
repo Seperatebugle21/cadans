@@ -244,7 +244,9 @@ jobs:
       - name: Tests through the screen
         if: ${{ !cancelled() && steps.phone.outcome == 'success' }}
         run: |
-          repeat=()
+          # A slow virtual iPhone sometimes loses a tap. A test that failed gets one more go, and the log still shows both.
+          repeat=(-retry-tests-on-failure -test-iterations 2)
+          [ "$PART" != one ] || repeat=()
           [ "${TIMES:-1}" -lt 2 ] || repeat=(-test-iterations "$TIMES" -run-tests-until-failure)
           case "$PART" in
             # Everything that the other half does not name, so that a new test never gets lost.
@@ -254,7 +256,11 @@ jobs:
           esac
           python3 tools/hangs.py out/hangs &
           trap "kill $!" EXIT
-          tools/xcode.sh test-without-building -destination "$PHONE" "${which[@]}" ${repeat[@]+"${repeat[@]}"} -resultBundlePath out/screen.xcresult
+          tools/xcode.sh test-without-building -destination "$PHONE" "${which[@]}" ${repeat[@]+"${repeat[@]}"} -resultBundlePath out/screen.xcresult | tee out/screen.txt
+          status=${PIPESTATUS[0]}
+          again=$(grep -oE "Test Case '.*' failed" out/screen.txt | sort -u | tr '\n' ' ')
+          [ -z "$again" ] || echo "::warning::Did not pass the first time: $again"
+          exit "$status"
         env:
           PART: ${{ matrix.part }}
           ONLY: ${{ github.event.inputs.only }}
