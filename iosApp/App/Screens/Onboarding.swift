@@ -187,7 +187,13 @@ private struct Question: View {
             Intro(title: t[.importTitle], text: t[.importBody])
             AppleHealthButton()
         case .coach:
+            let every = Set(CoachPermission.entries)
             Intro(title: t[.coachTitle], text: t[.coachBody])
+            Button(t[answers.permissions == every ? .allOff : .allOn]) {
+                Feel.tap()
+                withAnimation(.settle) { answers = answers.with(permissions: answers.permissions == every ? [] : every) }
+            }
+            .soft().padding(.bottom, 8)
             ForEach(CoachPermission.entries, id: \.self) { permission in
                 PermissionToggle(permission: permission, on: answers.permissions.contains(permission)) { _ in
                     answers = answers.with(permissions: answers.permissions.symmetricDifference([permission]))

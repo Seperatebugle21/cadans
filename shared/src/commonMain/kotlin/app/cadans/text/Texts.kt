@@ -1,6 +1,9 @@
 package app.cadans.text
 
 import app.cadans.app.CoachStep
+import app.cadans.app.DayChallenge
+import app.cadans.app.DayPlan
+import app.cadans.app.DayTraining
 import app.cadans.app.Logged
 import app.cadans.app.MilestoneBook
 import app.cadans.app.MilestonePace
@@ -106,15 +109,15 @@ import app.cadans.training.ProgressStep
 import app.cadans.training.RecordKind
 import app.cadans.training.Split
 import app.cadans.training.VolumeVerdict
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.daysUntil
-import kotlinx.datetime.isoDayNumber
-import kotlinx.datetime.number
 import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
+import kotlinx.datetime.isoDayNumber
+import kotlinx.datetime.number
 
 /** Every visible word and number in one language. Both apps use this, so they always say the same. */
 class Texts(language: String, private val now: Now) {
@@ -548,6 +551,30 @@ class Texts(language: String, private val now: Now) {
 
     /** The first training from now on, with its day. */
     fun next(planned: PlannedTraining): String = with(T.Day_Rest_Body, planned.routine.name, soon(planned.day))
+
+    /** The name of a day as a title: "Today", "Tomorrow", "Friday 25 December". */
+    fun title(day: LocalDate): String = if (now.today().daysUntil(day) in -1..1) relative(day) else "${weekday(day)} ${with(T.DateShort, day.day.toString(), list(T.MonthsLong)[day.month.number - 1])}"
+
+    /** How much there is to do on a day: "2 things to do, about 55 min of training". */
+    fun about(plan: DayPlan): String = when {
+        plan.left == 0 && (plan.trainings.isNotEmpty() || plan.challenges.isNotEmpty()) && plan.day == now.today() -> this[T.DayAllDone]
+        plan.left == 0 -> if (plan.trainings.isEmpty() && plan.others.isEmpty()) this[T.DayFree] else ""
+        else -> listOfNotNull(if (plan.left == 1) this[T.DayOneLeft] else with(T.DayLeft, plan.left), plan.minutesLeft.takeIf { it > 0 }?.let { with(T.DayMinutes, duration(it)) }).joinToString(", ")
+    }
+
+    /** "still to do · about 45 min", or how long it took. */
+    fun about(training: DayTraining): String {
+        val workout = training.workout ?: return listOf(of(training.planned.state), with(T.DayMinutes, duration(training.minutes))).joinToString(" · ")
+        return listOf(of(training.planned.state), duration(workout.minutes), sets(workout.workingSets)).joinToString(" · ")
+    }
+
+    /** "still to do · 50 × a day", with what was done when that is not enough yet. */
+    fun about(day: DayChallenge): String {
+        val c = day.challenge
+        val goal = day.goal?.takeIf { c.measure != Measure.Done }?.let { if (c.period == Period.Day) count(c.measure, it) else with(T.valueOf("ChallengePer_${c.period.name}"), count(c.measure, it)) }
+        val done = day.done.takeIf { it > 0 && c.measure != Measure.Done && c.period == Period.Day && goal != null && it < day.goal }
+        return listOfNotNull(of(day.state), if (done != null) "${count(c.measure, done)} / $goal" else goal).joinToString(" · ")
+    }
 
     /** One day of the plan, read aloud. */
     fun spoken(day: PlannedDay): String =

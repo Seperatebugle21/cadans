@@ -568,6 +568,15 @@ fun Confirm(title: String, body: String, action: String, onDismiss: () -> Unit, 
     )
 }
 
+/** The button that deletes one entry. It asks first, and only a second tap deletes. */
+@Composable
+fun Trash(name: String, onDelete: () -> Unit) {
+    val t = LocalTexts.current
+    var asking by remember { mutableStateOf(false) }
+    Action(R.drawable.ic_delete, "${t[T.Delete]}: $name") { asking = true }
+    if (asking) Confirm("${t[T.Delete]}: $name", t[T.DeleteBody], t[T.Delete], { asking = false }, onDelete)
+}
+
 @Composable
 fun rememberDraft(vararg keys: Any?, initial: () -> String) = rememberSaveable(*keys) { mutableStateOf(initial()) }
 

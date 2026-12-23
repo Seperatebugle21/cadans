@@ -232,6 +232,15 @@ EveryDays | Every {0} days | Elke {0} dagen | Tous les {0} jours | Alle {0} Tage
 RemindOpen | Remind me if it is not done yet | Herinner me als het nog niet gedaan is | Rappelle-moi si ce n’est pas encore fait | Erinnere mich, wenn es noch offen ist
 RemindAt | On that day at {0} | Op die dag om {0} | Ce jour-là à {0} | An dem Tag um {0}
 ChooseDays | Choose days | Dagen kiezen | Choisir les jours | Tage wählen
+DayAllDone | Everything is done for today | Alles is gedaan voor vandaag | Tout est fait pour aujourd’hui | Für heute ist alles geschafft
+DayFree | Nothing planned | Niets gepland | Rien de prévu | Nichts geplant
+DayOneLeft | 1 thing to do | 1 ding te doen | 1 chose à faire | 1 Sache zu tun
+DayLeft | {0} things to do | {0} dingen te doen | {0} choses à faire | {0} Sachen zu tun
+DayMinutes | about {0} | ongeveer {0} | environ {0} | etwa {0}
+DayGoals | Goals for the day | Doelen van de dag | Objectifs du jour | Ziele des Tages
+DayAlso | Also done | Ook gedaan | Aussi fait | Außerdem gemacht
+DayWorkout | See the workout | Training bekijken | Voir la séance | Training ansehen
+DayOpen | Show what is on this day | Tonen wat er die dag is | Voir ce qu’il y a ce jour-là | Zeigen, was an diesem Tag ansteht
 ThisWeek | This week | Deze week | Cette semaine | Diese Woche
 Planned_Open | still to do | nog te doen | à faire | noch offen
 Planned_Done | done | gedaan | fait | erledigt
@@ -379,6 +388,8 @@ EffortScale | 1 is very easy, 10 is everything you had | 1 is heel licht, 10 is 
 NotAnswered | Not filled in | Niet ingevuld | Pas rempli | Nicht ausgefüllt
 EffortValue | Effort {0} of 10 | Inspanning {0} op 10 | Effort {0} sur 10 | Anstrengung {0} von 10
 DiscardWorkout | Discard workout | Training weggooien | Abandonner la séance | Training verwerfen
+DeleteBody | Are you sure? It moves to the trash, where you can restore it for 30 days. | Weet je het zeker? Het gaat naar de prullenbak, waar je het 30 dagen kunt terughalen. | Tu en es sûr ? Ça va dans la corbeille, où tu peux le récupérer pendant 30 jours. | Bist du sicher? Es kommt in den Papierkorb und lässt sich 30 Tage lang wiederherstellen.
+DeleteDoneBody | What you did here is not kept. | Wat je hier gedaan hebt, wordt niet bewaard. | Ce que tu as fait ici n’est pas conservé. | Was du hier gemacht hast, wird nicht gespeichert.
 DiscardWorkoutBody | It moves to the trash, where you can restore it for 30 days. | Ze gaat naar de prullenbak, waar je ze 30 dagen kunt terughalen. | Elle va dans la corbeille, où tu peux la récupérer pendant 30 jours. | Es kommt in den Papierkorb und lässt sich 30 Tage lang wiederherstellen.
 NothingLogged | Nothing was checked off, so nothing was saved. | Er was niets afgevinkt, dus er is niets bewaard. | Rien n’a été validé, donc rien n’a été enregistré. | Nichts war abgehakt, deshalb wurde nichts gespeichert.
 WorkoutDone | Workout done | Training klaar | Séance terminée | Training geschafft
@@ -735,6 +746,8 @@ ProposalSet | One set more of {0} in “{1}” | Eén set {0} extra in “{1}”
 Approve | Apply | Toepassen | Appliquer | Übernehmen
 Decline | Not now | Nu niet | Pas maintenant | Nicht jetzt
 ProposalOutdated | Something changed in the meantime, so nothing was applied. | Er is intussen iets gewijzigd, dus er werd niets toegepast. | Quelque chose a changé entre-temps, rien n’a été appliqué. | Inzwischen hat sich etwas geändert, deshalb wurde nichts übernommen.
+AllOn | Turn everything on | Alles aanzetten | Tout activer | Alles einschalten
+AllOff | Turn everything off | Alles uitzetten | Tout désactiver | Alles ausschalten
 CoachOffTitle | The coach is off | De coach staat uit | Le coach est désactivé | Der Coach ist aus
 CoachOffBody | Choose what the coach may look at. You can change this at any time. | Kies waar de coach naar mag kijken. Je kunt dit altijd wijzigen. | Choisis ce que le coach peut consulter. Modifiable à tout moment. | Wähle, was der Coach sehen darf. Das kannst du jederzeit ändern.
 CoachQuietTitle | Nothing to point out | Niets te melden | Rien à signaler | Nichts zu melden
@@ -1356,6 +1369,7 @@ MediaUnusable | This photo or video cannot be used. | Deze foto of video kan nie
 Comments | Comments | Reacties | Commentaires | Kommentare
 CommentHint | Write a comment | Schrijf een reactie | Écris un commentaire | Schreib einen Kommentar
 CommentSend | Send | Versturen | Envoyer | Senden
+CommentDeleteBody | It disappears for everybody and cannot be restored. | Ze verdwijnt voor iedereen en kan niet teruggehaald worden. | Il disparaît pour tous et ne peut pas être récupéré. | Er verschwindet für alle und lässt sich nicht wiederherstellen.
 CommentDelete | Delete comment | Reactie verwijderen | Supprimer le commentaire | Kommentar löschen
 CommentReport | Report comment | Reactie melden | Signaler le commentaire | Kommentar melden
 CommentCount | {0} comments | {0} reacties | {0} commentaires | {0} Kommentare

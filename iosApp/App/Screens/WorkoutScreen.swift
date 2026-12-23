@@ -409,6 +409,7 @@ private struct ExercisePage: View {
     @State private var swapping = false
     @State private var watching = false
     @State private var holding = false
+    @State private var removing = false
     @State private var editing: String?
 
     var body: some View {
@@ -435,8 +436,9 @@ private struct ExercisePage: View {
                             if steps.warmupTarget(entry: entry) != nil {
                                 Button(t[.addWarmup], systemImage: "flame") { onChange(app.core.training.withWarmup(entry: entry)) }
                             }
-                            Button(t[.removeExercise], systemImage: "trash", role: .destructive) { onChange(nil) }
+                            Button(t[.removeExercise], systemImage: "trash", role: .destructive) { if entry.sets.contains(where: \.done) { removing = true } else { onChange(nil) } }
                         }
+                        .confirm("\(t[.removeExercise]): \(entry.name)", t[.deleteDoneBody], action: t[.removeExercise], shown: $removing) { onChange(nil) }
                     }
                     Button { router.open(.exercise(entry.exerciseId)) } label: {
                         HStack(alignment: .top, spacing: 12) {
@@ -607,6 +609,7 @@ private struct SetSheet: View {
     let set: SetEntry
     let onChange: (SetEntry) -> Void
     let onRemove: () -> Void
+    @State private var removing = false
 
     var body: some View {
         let t = app.t
@@ -617,11 +620,13 @@ private struct SetSheet: View {
             Choices(items: Array(0...5), isOn: { $0 == set.rir?.intValue }, name: { $0 == 5 ? "5+" : "\($0)" }) {
                 onChange(set.with(rir: .some(set.rir?.intValue == $0 ? nil : $0)))
             }
-            Button(t[.removeSet], role: .destructive) {
+            let gone = {
                 dismiss()
                 onRemove()
             }
-            .flush()
+            Button(t[.removeSet], role: .destructive) { if set.done { removing = true } else { gone() } }
+                .flush()
+                .confirm(t[.removeSet], t[.deleteDoneBody], action: t[.removeSet], shown: $removing, onConfirm: gone)
         }
     }
 }

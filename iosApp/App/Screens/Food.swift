@@ -65,7 +65,7 @@ struct FoodDayScreen: View {
             switch sheet {
             case let .add(meal): AddFood(day: day, meal: meal)
             case let .edit(log):
-                PortionSheet(food: log.food, initial: log.grams, action: t[.save], onDelete: { delete(log) }) { app.core.nutrition.update(entry: log.with(grams: $0)) }
+                PortionSheet(food: log.food, initial: log.grams, action: t[.save], asks: true, onDelete: { delete(log) }) { app.core.nutrition.update(entry: log.with(grams: $0)) }
             case .day: DaySheet(day: day) { chosen = $0 == app.core.today ? nil : $0 }
             }
         }
@@ -512,7 +512,7 @@ struct RecipesScreen: View {
                     Rows(own.meals, id: \.id) { meal in
                         HStack(spacing: 12) {
                             Entry(title: meal.name, note: meal.items.map(\.food.name).joined(separator: ", "), leads: false)
-                            IconButton(symbol: "trash", label: "\(t[.delete_]): \(meal.name)") { app.core.nutrition.deleteMeal(id: meal.id) }
+                            TrashButton(meal.name) { app.core.nutrition.deleteMeal(id: meal.id) }
                         }
                     }
                 }

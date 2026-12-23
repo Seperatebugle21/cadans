@@ -6,6 +6,7 @@ import app.cadans.model.Metric
 import app.cadans.social.Asks
 import app.cadans.social.Audience
 import app.cadans.social.BreakReason
+import app.cadans.social.BreakState
 import app.cadans.social.Challenge
 import app.cadans.social.ChallengeBoard
 import app.cadans.social.ChallengeDraft
@@ -27,6 +28,7 @@ import app.cadans.social.PostCard
 import app.cadans.social.ReactionKind
 import app.cadans.social.Reading
 import app.cadans.social.ReportReason
+import app.cadans.social.ScoreState
 import app.cadans.social.SocialState
 import app.cadans.social.Wish
 import app.cadans.store.Days
@@ -35,7 +37,10 @@ import app.cadans.sync.Cloud
 import app.cadans.sync.CloudException
 import app.cadans.sync.CloudProblem
 import app.cadans.text.Texts
+import app.cadans.training.PlannedState
 import io.ktor.http.ContentType
+import kotlin.time.Instant
+import kotlin.uuid.Uuid
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -55,8 +60,6 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
-import kotlin.time.Instant
-import kotlin.uuid.Uuid
 
 /**
  * Friends, groups, posts and challenges. Unlike everything else in the app this lives on the server,
@@ -112,6 +115,28 @@ class SocialBook internal constructor(
 
     /** The challenges that run for this person, with the ones that still ask something today first, and of those what takes one tap. */
     fun running(): List<ChallengeBoard> = state.value?.challenges.orEmpty().filter { it.joined }.map(::board).filter { it.phase == ChallengePhase.Running }.sortedWith(compareBy({ it.asks.ordinal }, { it.finish == null }, { it.challenge.isHabit }, { it.starts }))
+
+    /** What the challenges of this person ask on [day]. Days of rest and breaks are left out. */
+    fun on(day: LocalDate): List<DayChallenge> = state.value?.challenges.orEmpty().filter { it.joined && !it.rests(day) }.mapNotNull { challenge ->
+        val round = challenge.round(day)
+        val starts = challenge.roundStart(round)
+        val index = (0 until challenge.periods).firstOrNull { day >= starts && day < challenge.period.after(starts, it + 1) } ?: return@mapNotNull null
+        val mine = challenge.people.firstOrNull { it.id != null && it.id == state.value?.me?.id } ?: return@mapNotNull null
+        if (mine.breaks.any { it.state == BreakState.Yes && day in it.from..it.to }) return@mapNotNull null
+        val goal = if (challenge.mode == ChallengeMode.Each) challenge.goal(index) else null
+        val done = mine.scores.filter { it.day == day && (it.state == ScoreState.Counts || it.state == ScoreState.Waiting) }.sumOf { it.value }
+        val reached = done >= (goal?.takeIf { challenge.period == Period.Day } ?: 1)
+        // A week or a month can still be reached on another day.
+        val waits = if (challenge.period == Period.Day && challenge.mode == ChallengeMode.Each) PlannedState.Missed else null
+        val now = when {
+            reached -> PlannedState.Done
+            day < today -> waits ?: return@mapNotNull null
+            day > today -> PlannedState.Coming
+            // What was reached for the whole week asks nothing more.
+            else -> if (board(challenge).asks == Asks.Something) PlannedState.Open else if (board(challenge).asks == Asks.Done) PlannedState.Done else return@mapNotNull null
+        }
+        DayChallenge(challenge, goal, done, now)
+    }.sortedBy { it.state.ordinal }
 
     /** What friends and challenges ask of this person today. Null when nothing goes on. */
     fun asks(): Asks? {

@@ -329,7 +329,7 @@ struct MetricScreen: View {
                         HStack(spacing: 12) {
                             Line(label: amount, value: t.relative(day: item.day), note: t.name(value: item.source))
                             if item.source == .manual {
-                                IconButton(symbol: "trash", label: "\(t[.delete_]): \(amount)") { app.core.health.delete(measurementId: item.id) }
+                                TrashButton(amount) { app.core.health.delete(measurementId: item.id) }
                             }
                         }
                     }

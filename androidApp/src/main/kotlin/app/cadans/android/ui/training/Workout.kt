@@ -154,9 +154,9 @@ import app.cadans.training.CountedMove
 import app.cadans.training.Counting
 import app.cadans.training.Strength
 import app.cadans.training.WorkoutSteps
+import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
 
 @Composable
 fun WorkoutScreen(go: Navigator) {
@@ -389,6 +389,8 @@ private fun ExercisePage(entry: WorkoutExercise, index: Int, count: Int, go: Nav
     val move = if (!counting.timed && hasCamera()) CountedMove.of(exercise) else null
     val open = entry.sets.firstOrNull { !it.done }
     var editing by remember { mutableStateOf<SetEntry?>(null) }
+    var removing by remember { mutableStateOf(false) }
+    if (removing) Confirm("${t[T.RemoveExercise]}: ${entry.name}", t[T.DeleteDoneBody], t[T.RemoveExercise], { removing = false }) { onChange(null) }
 
     fun change(set: SetEntry) = onChange(entry.copy(sets = entry.sets.map { if (it.id == set.id) set else it }))
 
@@ -401,7 +403,7 @@ private fun ExercisePage(entry: WorkoutExercise, index: Int, count: Int, go: Nav
                 if (WorkoutSteps.canSwitch(entry)) DropdownMenuItem({ Text(t[if (counting.timed) T.CountInReps else T.CountInSeconds]) }, { menu = false; onChange(core.training.counted(entry, !counting.timed)) })
                 DropdownMenuItem({ Text(t[T.SwapExercise]) }, { menu = false; swapping = true })
                 if (WorkoutSteps.warmupTarget(entry) != null) DropdownMenuItem({ Text(t[T.AddWarmup]) }, { menu = false; onChange(core.training.withWarmup(entry)) })
-                DropdownMenuItem({ Text(t[T.RemoveExercise]) }, { menu = false; onChange(null) })
+                DropdownMenuItem({ Text(t[T.RemoveExercise]) }, { menu = false; if (entry.sets.any { it.done }) removing = true else onChange(null) })
             }
         }
     }
@@ -506,13 +508,15 @@ private fun Cell(label: String, value: String, key: String, modifier: Modifier, 
 @Composable
 private fun SetSheet(set: SetEntry, onDismiss: () -> Unit, onChange: (SetEntry) -> Unit, onRemove: () -> Unit) {
     val t = LocalTexts.current
+    var removing by remember { mutableStateOf(false) }
+    if (removing) Confirm(t[T.RemoveSet], t[T.DeleteDoneBody], t[T.RemoveSet], { removing = false }, onRemove)
     Sheet(onDismiss) {
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(t[T.SetKindLabel], style = MaterialTheme.typography.titleMedium)
             Choices(SetKind.entries, { it == set.kind }, t::of) { onChange(set.copy(kind = it)) }
             Text(t[T.RirLabel], style = MaterialTheme.typography.titleMedium)
             Choices((0..5).toList(), { it == set.rir }, { if (it == 5) "5+" else "$it" }) { onChange(set.copy(rir = if (set.rir == it) null else it)) }
-            Flush(onRemove) { Text(t[T.RemoveSet], color = MaterialTheme.colorScheme.error) }
+            Flush({ if (set.done) removing = true else onRemove() }) { Text(t[T.RemoveSet], color = MaterialTheme.colorScheme.error) }
         }
     }
 }

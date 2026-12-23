@@ -111,7 +111,7 @@ struct CoachScreen: View {
         Rows(memories, id: \.id) { memory in
             HStack(spacing: 12) {
                 Button { write(memory) } label: { Entry(title: memory.text, note: t.relative(day: app.core.dayOf(epochMs: memory.createdAtMs)), leads: false) }.pressable()
-                IconButton(symbol: "trash", label: "\(t[.delete_]): \(memory.text)") { app.core.coach.forget(id: memory.id) }
+                TrashButton(memory.text) { app.core.coach.forget(id: memory.id) }
             }
         }
         if !memories.isEmpty {

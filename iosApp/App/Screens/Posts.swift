@@ -232,6 +232,7 @@ struct PostScreen: View {
     @State private var gone = false
     @State private var words = ""
     @State private var reporting: Comment?
+    @State private var removing: Comment?
 
     var body: some View {
         let t = app.t
@@ -249,6 +250,10 @@ struct PostScreen: View {
             await requests.wait { show(try await book.post(id: id)) }
         }
         .sheet(item: $reporting) { ContentReport(post: nil, comment: $0.id, name: $0.name) }
+        .confirm(t[.commentDelete], t[.commentDeleteBody], action: t[.commentDelete], shown: Binding { removing != nil } set: { if !$0 { removing = nil } }) {
+            guard let book = app.core.social, let comment = removing?.id else { return }
+            requests.run { show(try await book.deleteComment(post: id, comment: comment)) }
+        }
     }
 
     private func show(_ found: Post?) {
@@ -291,7 +296,7 @@ struct PostScreen: View {
             .accessibilityElement(children: .combine)
             MoreMenu(label: "\(t[.more]): \(comment.name)") {
                 if comment.removable {
-                    Button(t[.commentDelete], systemImage: "trash", role: .destructive) { requests.run { show(try await book.deleteComment(post: id, comment: comment.id)) } }
+                    Button(t[.commentDelete], systemImage: "trash", role: .destructive) { removing = comment }
                 } else { Button(t[.commentReport], systemImage: "flag") { reporting = comment } }
             }
         }

@@ -36,6 +36,7 @@ class TrashBook internal constructor(private val store: RecordStore, private val
             shelves.activities.name -> read(shelves.activities)?.let { "${t.of(it.type)}, ${t.relative(it.day)}" to T.Activities }
             shelves.attempts.name -> read(shelves.attempts)?.let { "${t.attempt(it)}, ${t.relative(it.day)}" to T.Bests }
             shelves.milestones.name -> read(shelves.milestones)?.let { t.title(it) to T.Card_Milestones }
+            shelves.memories.name -> read(shelves.memories)?.let { it.text to T.CoachNotes }
             else -> null
         }
     }

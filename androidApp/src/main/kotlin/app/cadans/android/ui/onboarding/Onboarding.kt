@@ -250,6 +250,8 @@ private fun Step(step: OnboardingStep, answers: OnboardingAnswers, rules: Onboar
             }
             OnboardingStep.Coach -> {
                 Title(T.CoachTitle, T.CoachBody)
+                val all = answers.permissions.size == CoachPermission.entries.size
+                SoftButton({ onChange(answers.copy(permissions = if (all) emptySet() else CoachPermission.entries.toSet())) }, Modifier.padding(bottom = 8.dp)) { Text(t[if (all) T.AllOff else T.AllOn]) }
                 CoachPermission.entries.forEach { permission ->
                     val on = permission in answers.permissions
                     Toggle(t.of(permission), t.about(permission), on) {

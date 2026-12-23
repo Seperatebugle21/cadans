@@ -107,6 +107,11 @@ class HealthBook internal constructor(private val store: RecordStore, private va
         return night
     }
 
+    /** Only what somebody typed. What a watch measured stays in the health app of the phone. */
+    fun deleteNight(night: SleepNight) {
+        if (night.source == DataSource.Manual) store.delete(shelves.nights, night.id)
+    }
+
     fun sleepGoalMinutes(): Int = when (profiles.profile()?.ageBandOn(now.today())) {
         AgeBand.Child, AgeBand.YoungTeen, AgeBand.Teen -> 540
         else -> 480

@@ -828,6 +828,25 @@ struct Confirm: ViewModifier {
     }
 }
 
+/// The button that deletes one entry. It asks first, and only a second tap deletes.
+struct TrashButton: View {
+    @Environment(AppModel.self) private var app
+    @State private var asking = false
+    let name: String
+    let onDelete: () -> Void
+
+    init(_ name: String, onDelete: @escaping () -> Void) {
+        self.name = name
+        self.onDelete = onDelete
+    }
+
+    var body: some View {
+        let t = app.t
+        IconButton(symbol: "trash", label: "\(t[.delete_]): \(name)") { asking = true }
+            .confirm("\(t[.delete_]): \(name)", t[.deleteBody], action: t[.delete_], shown: $asking, onConfirm: onDelete)
+    }
+}
+
 extension View {
     func nameAlert(_ title: String, shown: Binding<Bool>, text: Binding<String>, onSave: @escaping (String) -> Void) -> some View {
         modifier(NameAlert(title: title, shown: shown, text: text, onSave: onSave))

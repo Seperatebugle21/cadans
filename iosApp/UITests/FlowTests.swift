@@ -179,11 +179,12 @@ final class FlowTests: AppTestCase {
     }
 
     func testARecordWithTheCameraAndByHand() {
-        launch("-sample", "-person", "-tab", "training")
+        launch("-sample", "-person")
+        open("training")
         let plank = button("Plank, No record yet")
-        reach(plank)
+        XCTAssertTrue(scroll(to: plank))
         shoot("training-records")
-        plank.tap()
+        tap(plank)
         tap("Count with the camera")
         see("Press start")
         tap("Start")
@@ -245,6 +246,8 @@ final class FlowTests: AppTestCase {
         XCTAssertTrue(logged.waitForExistence(timeout: 10) || scroll(to: logged))
         tap(logged)
         tap("Delete")
+        // The first tap only asks.
+        tap(app.alerts.buttons["Delete"])
         // This one is of the message, the one of the water has another name.
         tap("Undo")
         XCTAssertTrue(logged.waitForExistence(timeout: 5) || scroll(to: logged))

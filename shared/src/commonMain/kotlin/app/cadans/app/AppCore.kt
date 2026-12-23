@@ -21,6 +21,7 @@ import app.cadans.sync.Cloud
 import app.cadans.sync.SyncEngine
 import app.cadans.text.T
 import app.cadans.text.Texts
+import app.cadans.training.PlanMaker
 import app.cadans.training.TrainingPlan
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -95,6 +96,16 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
         val lifted = training.history().groupBy { store.now.dayOf(it.startedAtMs) }
         val moved = health.activities(days.first(), days.last()).groupBy { it.day }
         return days.map { day -> DayValue(day, (lifted[day].orEmpty().sumOf { it.minutes } + moved[day].orEmpty().sumOf { it.minutes }).toDouble()) }
+    }
+
+    /** Everything of [day]: the training, the challenges and the goals. */
+    fun dayPlan(day: LocalDate): DayPlan {
+        val done = training.history().filter { store.now.dayOf(it.startedAtMs) == day }
+        val trainings = training.planned(day, day).map { planned -> DayTraining(planned, PlanMaker.minutes(planned.routine.exercises), done.firstOrNull { it.routineId == planned.routine.id }) }
+        return DayPlan(
+            day, trainings, social?.on(day).orEmpty(), done.filter { workout -> trainings.none { it.workout?.id == workout.id } }.sortedBy { it.startedAtMs },
+            health.activities(day, day), profiles.target(), health.sleepGoalMinutes(),
+        )
     }
 
     /** Meals that fit what is left of [day]. */

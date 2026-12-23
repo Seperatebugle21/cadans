@@ -207,18 +207,18 @@ private fun Pebble(@DrawableRes icon: Int, count: Int, on: Boolean, label: Strin
 
 /** Removes what is yours, or reports what is not. */
 @Composable
-private fun More(removable: Boolean, delete: T, deleteBody: T?, report: T, onReport: () -> Unit, onDelete: () -> Unit) {
+private fun More(removable: Boolean, delete: T, deleteBody: T, report: T, onReport: () -> Unit, onDelete: () -> Unit) {
     val t = LocalTexts.current
     var open by remember { mutableStateOf(false) }
     var asking by remember { mutableStateOf(false) }
     Box {
         Round(R.drawable.ic_more_vert, t[T.More], { open = true })
         DropdownMenu(open, { open = false }) {
-            if (removable) DropdownMenuItem({ Text(t[delete]) }, { open = false; if (deleteBody == null) onDelete() else asking = true })
+            if (removable) DropdownMenuItem({ Text(t[delete]) }, { open = false; asking = true })
             else DropdownMenuItem({ Text(t[report]) }, { open = false; onReport() })
         }
     }
-    if (asking && deleteBody != null) Confirm(t[delete], t[deleteBody], t[delete], { asking = false }, onDelete)
+    if (asking) Confirm(t[delete], t[deleteBody], t[delete], { asking = false }, onDelete)
 }
 
 @Composable
@@ -266,7 +266,7 @@ private fun CommentRow(comment: Comment, onReport: () -> Unit, onDelete: () -> U
             Text(comment.body, style = MaterialTheme.typography.bodyLarge)
             Quiet(t.moment(comment.at))
         }
-        More(comment.removable, T.CommentDelete, null, T.CommentReport, onReport, onDelete)
+        More(comment.removable, T.CommentDelete, T.CommentDeleteBody, T.CommentReport, onReport, onDelete)
     }
 }
 

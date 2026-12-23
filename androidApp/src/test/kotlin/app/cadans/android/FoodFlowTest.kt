@@ -22,9 +22,9 @@ import app.cadans.model.Nutrient
 import app.cadans.nutrition.MealIdeas
 import app.cadans.store.Days
 import app.cadans.text.T
-import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import org.junit.Test
 
 /** Finding, logging and removing food. */
 class FoodFlowTest : AppTest() {
@@ -135,6 +135,10 @@ class FoodFlowTest : AppTest() {
         reach(hasText(log.food.name))
         tap(log.food.name)
         ui.onNodeWithText(t[T.Delete]).performClick()
+        // The first tap only asks.
+        assertTrue(app.core.nutrition.logs(app.now.today()).any { it.id == log.id })
+        ui.onNodeWithText(t[T.DeleteBody]).assertIsDisplayed()
+        ui.onAllNodesWithText(t[T.Delete]).onLast().performClick()
         assertTrue(app.core.nutrition.logs(app.now.today()).none { it.id == log.id })
         ui.onAllNodesWithText(t[T.Undo]).onLast().performClick()
         ui.waitForIdle()

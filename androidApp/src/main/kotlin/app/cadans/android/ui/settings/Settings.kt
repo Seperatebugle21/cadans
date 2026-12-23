@@ -187,7 +187,11 @@ fun PermissionsScreen(go: Navigator) {
     var online by remember { mutableStateOf(core.products.online) }
     Screen(t[T.CoachPermissions], go::back) {
         if (granted == null) return@Screen
-        item { Quiet(t[T.CoachBody], Modifier.padding(bottom = 8.dp)) }
+        val all = granted.size == CoachPermission.entries.size
+        item {
+            Quiet(t[T.CoachBody], Modifier.padding(bottom = 8.dp))
+            SoftButton({ core.profiles.setPermissions(!all) }, Modifier.padding(bottom = 8.dp)) { Text(t[if (all) T.AllOff else T.AllOn]) }
+        }
         rows(CoachPermission.entries, { it }) { permission -> Toggle(t.of(permission), t.about(permission), permission in granted) { core.profiles.setPermission(permission, permission !in granted) } }
         item {
             Toggle(t[T.ProductOnlineSwitch], t[T.ProductOnlineBody], online) {

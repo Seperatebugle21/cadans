@@ -1,6 +1,7 @@
 package app.cadans.android.ui.training
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -39,6 +41,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.unit.dp
 import app.cadans.android.R
 import app.cadans.android.ui.LocalCore
@@ -128,7 +131,7 @@ fun TrainingScreen(go: Navigator) {
                 } else Go(t[T.EmptyWorkout], { begin(null) })
             }
         }
-        if (data.plan.state != PlanState.None) item { Section(t[T.ThisWeek]) { PlannedWeek(data.week, core.store.now.today()) } }
+        if (data.plan.state != PlanState.None) item { Section(t[T.ThisWeek]) { PlannedWeek(data.week, core.store.now.today()) { go.open(Route.Day(it.toString())) } } }
         item {
             Section(t[T.Routines], trailing = { Round(R.drawable.ic_add, t[T.NewRoutine], { go.open(Route.RoutineEditor()) }) }) {
                 if (data.routines.isEmpty()) Empty(null, t[T.NoRoutinesBody], t[T.MakePlan]) { go.open(Route.Plan) }
@@ -196,9 +199,12 @@ private fun PlanNote(plan: PlanToday) {
     Quiet(listOfNotNull("${t[state]}.", plan.next?.let(t::next)).joinToString(" "))
 }
 
-/** The days of this week with what is planned on them. A day tells with its shape what became of it, not only with its colour. */
+/**
+ * The days of this week with what is planned on them. A day tells with its shape what became of it, not only with its
+ * colour. A tap opens the day. [chosen] is the day that is open, with a ring around it.
+ */
 @Composable
-private fun PlannedWeek(days: List<PlannedDay>, today: LocalDate) {
+fun PlannedWeek(days: List<PlannedDay>, today: LocalDate, chosen: LocalDate? = null, onPick: (LocalDate) -> Unit) {
     val t = LocalTexts.current
     val ground = LocalGround.current
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), Arrangement.SpaceBetween) {
@@ -210,8 +216,16 @@ private fun PlannedWeek(days: List<PlannedDay>, today: LocalDate) {
                 null -> Color.Transparent to ground.quiet
                 else -> ground.panel to ground.ink
             }
-            Column(Modifier.clearAndSetSemantics { contentDescription = t.spoken(day) }, Arrangement.spacedBy(6.dp), Alignment.CenterHorizontally) {
-                Box(Modifier.size(42.dp).background(back, CircleShape), contentAlignment = Alignment.Center) {
+            Column(
+                Modifier.clip(MaterialTheme.shapes.medium).selectable(day.day == chosen, role = Role.Button, onClick = { onPick(day.day) }).clearAndSetSemantics {
+                    contentDescription = t.spoken(day)
+                    onClick(t[T.DayOpen]) { onPick(day.day); true }
+                    role = Role.Button
+                    selected = day.day == chosen
+                }.padding(vertical = 4.dp),
+                Arrangement.spacedBy(6.dp), Alignment.CenterHorizontally,
+            ) {
+                Box(Modifier.size(42.dp).background(back, CircleShape).border(3.dp, if (day.day == chosen) ground.ink else Color.Transparent, CircleShape), contentAlignment = Alignment.Center) {
                     when (state) {
                         PlannedState.Done -> Glyph(R.drawable.ic_check, ink)
                         PlannedState.Open, PlannedState.Coming -> Glyph(R.drawable.ic_exercise, ink)

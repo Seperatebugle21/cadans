@@ -54,12 +54,14 @@ import app.cadans.android.ui.parts.Rule
 import app.cadans.android.ui.parts.Screen
 import app.cadans.android.ui.parts.Section
 import app.cadans.android.ui.parts.SoftButton
+import app.cadans.android.ui.parts.Trash
 import app.cadans.android.ui.parts.picks
 import app.cadans.android.ui.parts.rememberGrowth
 import app.cadans.health.NightReport
 import app.cadans.health.Phase
 import app.cadans.health.PhaseSpan
 import app.cadans.health.Vital
+import app.cadans.model.DataSource
 import app.cadans.text.T
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -70,9 +72,13 @@ import kotlinx.datetime.LocalDate
 /** Everything about one night: the phases, the heart, and what else a watch measured, next to what is usual for this person. */
 @Composable
 fun NightScreen(go: Navigator, day: LocalDate) {
+    val core = LocalCore.current
     val t = LocalTexts.current
     val data = live(day) { listOfNotNull(it.health.nightReport(day)) }
-    Screen(t.nightOf(day), go::back) {
+    Screen(t.nightOf(day), go::back, actions = {
+        val night = data?.firstOrNull()?.night
+        if (night?.source == DataSource.Manual) Trash(t.duration(night.asleepMinutes)) { core.health.deleteNight(night) }
+    }) {
         val report = (data ?: return@Screen).firstOrNull() ?: return@Screen item { Quiet(t[T.SleepEmpty]) }
         item { Column { NightHead(report) } }
         if (report.spans.isNotEmpty()) item { Section(t[T.NightPhases]) { PhaseChart(report) } }

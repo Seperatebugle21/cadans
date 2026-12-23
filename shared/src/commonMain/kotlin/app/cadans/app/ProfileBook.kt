@@ -44,6 +44,13 @@ class ProfileBook internal constructor(private val store: RecordStore, private v
         if (after != before) store.save(shelves.consents, after)
     }
 
+    /** Every permission in one go, each with its own line in the log. */
+    fun setPermissions(granted: Boolean) {
+        val before = consents()
+        val after = CoachPermission.entries.fold(before) { log, permission -> log.record(permission, granted, store.now.ms()) }
+        if (after != before) store.save(shelves.consents, after)
+    }
+
     /** Somebody under 18 gets no energy figures. */
     internal fun hidesEnergy(): Boolean = profile()?.ageBandOn(store.now.today())?.isMinor ?: true
 

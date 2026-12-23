@@ -64,6 +64,7 @@ import app.cadans.android.ui.parts.Screen
 import app.cadans.android.ui.parts.Section
 import app.cadans.android.ui.parts.SoftButton
 import app.cadans.android.ui.parts.TextButton
+import app.cadans.android.ui.parts.Trash
 import app.cadans.android.ui.parts.Tube
 import app.cadans.android.ui.parts.Tubes
 import app.cadans.android.ui.parts.rising
@@ -159,7 +160,7 @@ fun FoodDayScreen(go: Navigator, start: LocalDate?) {
     }
     if (picking) DayPicker(day, core.nutrition.lastPlanDay, { picking = false }) { dayText = it.toString() }
     editing?.let { log ->
-        PortionSheet(log.food, log.grams, t[T.Save], { editing = null }, onDelete = { editing = null; delete(log) }) { grams ->
+        PortionSheet(log.food, log.grams, t[T.Save], { editing = null }, onDelete = { editing = null; delete(log) }, asks = true) { grams ->
             core.nutrition.update(log.copy(grams = grams))
             editing = null
         }
@@ -279,7 +280,7 @@ fun RecipesScreen(go: Navigator) {
         }
         if (meals.isNotEmpty()) item {
             Section(t[T.SavedMeals]) {
-                meals.forEach { meal -> Entry(meal.name, meal.items.joinToString { it.food.name }, trailing = { Action(R.drawable.ic_delete, "${t[T.Delete]}: ${meal.name}") { core.nutrition.deleteMeal(meal.id) } }) { } }
+                meals.forEach { meal -> Entry(meal.name, meal.items.joinToString { it.food.name }, trailing = { Trash(meal.name) { core.nutrition.deleteMeal(meal.id) } }) { } }
             }
         }
     }

@@ -186,8 +186,11 @@ struct PortionSheet: View {
     let food: Food
     let initial: Double
     let action: String
+    /// Whether deleting needs a second tap.
+    var asks = false
     var onDelete: (() -> Void)?
     let onDone: (Double) -> Void
+    @State private var asking = false
     @State private var text = ""
 
     private var grams: Double? { app.t.parse(text: text)?.doubleValue.inside(0.1...10_000) }
@@ -227,11 +230,13 @@ struct PortionSheet: View {
             }
             .disabled(grams == nil)
             if let onDelete {
-                Button(role: .destructive) {
+                let gone = {
                     dismiss()
                     onDelete()
-                } label: { Text(t[.delete_]).frame(maxWidth: .infinity) }
+                }
+                Button(role: .destructive) { if asks { asking = true } else { gone() } } label: { Text(t[.delete_]).frame(maxWidth: .infinity) }
                     .flush()
+                    .confirm("\(t[.delete_]): \(food.name)", t[.deleteBody], action: t[.delete_], shown: $asking, onConfirm: gone)
             }
         }
         .onAppear { if text.isEmpty { text = t.number(value: initial, decimals: 1) } }

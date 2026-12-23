@@ -63,6 +63,7 @@ import app.cadans.android.ui.parts.Round
 import app.cadans.android.ui.parts.Screen
 import app.cadans.android.ui.parts.Section
 import app.cadans.android.ui.parts.SoftButton
+import app.cadans.android.ui.parts.Trash
 import app.cadans.android.ui.parts.grows
 import app.cadans.android.ui.parts.rows
 import app.cadans.app.AppCore
@@ -71,7 +72,6 @@ import app.cadans.app.CoachPart
 import app.cadans.app.CoachStep
 import app.cadans.app.DayAdvice
 import app.cadans.app.DayCall
-import app.cadans.coach.Coach
 import app.cadans.coach.CoachMemory
 import app.cadans.coach.Insight
 import app.cadans.coach.Proposal
@@ -126,7 +126,7 @@ fun CoachScreen(go: Navigator) {
                 data.memories.forEach { memory ->
                     Row {
                         Column(Modifier.weight(1f)) { Line(memory.text, "", t.relative(core.store.now.dayOf(memory.createdAtMs)), onClick = { editing = memory }) }
-                        Action(R.drawable.ic_delete, "${t[T.Delete]}: ${memory.text}") { core.coach.forget(memory.id) }
+                        Trash(memory.text) { core.coach.forget(memory.id) }
                     }
                 }
                 if (data.memories.isNotEmpty()) Flush({ clearing = true }) { Text(t[T.ForgetEverything], color = MaterialTheme.colorScheme.error) }

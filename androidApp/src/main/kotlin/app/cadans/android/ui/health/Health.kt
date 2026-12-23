@@ -61,6 +61,7 @@ import app.cadans.android.ui.parts.Segments
 import app.cadans.android.ui.parts.Spark
 import app.cadans.android.ui.parts.TextButton
 import app.cadans.android.ui.parts.TimeLine
+import app.cadans.android.ui.parts.Trash
 import app.cadans.android.ui.parts.rows
 import app.cadans.app.DayValue
 import app.cadans.app.Report
@@ -320,7 +321,7 @@ fun MetricScreen(go: Navigator, metric: Metric) {
             rows(entries, { it.id }) { m ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) { Line(t.metric(metric, m.value), t.relative(m.day), t.of(m.source)) }
-                    if (m.source == DataSource.Manual) Action(R.drawable.ic_delete, "${t[T.Delete]}: ${t.metric(metric, m.value)}") { core.health.delete(m.id) }
+                    if (m.source == DataSource.Manual) Trash(t.metric(metric, m.value)) { core.health.delete(m.id) }
                 }
             }
         }

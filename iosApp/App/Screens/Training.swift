@@ -35,7 +35,7 @@ struct TrainingScreen: View {
         Page(title: t[.tabTraining]) {
             if let data {
                 start(data)
-                if data.plan.state != PlanState.none { Block(title: t[.thisWeek]) { PlannedWeek(days: data.week, today: app.core.today) } }
+                if data.plan.state != PlanState.none { Block(title: t[.thisWeek]) { PlannedWeek(days: data.week, today: app.core.today) { router.open(.day($0)) } } }
                 routines(data)
                 history(data)
             }
@@ -185,23 +185,33 @@ private struct PlanNote: View {
 }
 
 /// The days of this week with what is planned on them. A day tells with its shape what became of it, not only with its colour.
-private struct PlannedWeek: View {
+/// A tap opens the day. The one that is open has a ring around it.
+struct PlannedWeek: View {
     @Environment(AppModel.self) private var app
     @Environment(\.ground) private var ground
     let days: [PlannedDay]
     let today: Day
+    var chosen: Day?
+    let onPick: (Day) -> Void
 
     var body: some View {
         HStack(spacing: 0) {
             ForEach(Array(days.enumerated()), id: \.offset) { index, day in
-                VStack(spacing: 6) {
-                    mark(day.trainings.map(\.state).min { $0.ordinal < $1.ordinal }).frame(width: 42, height: 42)
-                    Text(app.t.weekdayShort(iso: Int32(index + 1))).look(day.day == today ? Look(13, .bold, .footnote) : .tiny)
-                        .foregroundStyle(day.day == today ? ground.ink : ground.quiet).lineLimit(1).minimumScaleFactor(0.6)
+                Button { onPick(day.day) } label: {
+                    VStack(spacing: 6) {
+                        mark(day.trainings.map(\.state).min { $0.ordinal < $1.ordinal }).frame(width: 42, height: 42)
+                            .overlay { if day.day == chosen { Circle().strokeBorder(ground.ink, lineWidth: 3) } }
+                        Text(app.t.weekdayShort(iso: Int32(index + 1))).look(day.day == today ? Look(13, .bold, .footnote) : .tiny)
+                            .foregroundStyle(day.day == today ? ground.ink : ground.quiet).lineLimit(1).minimumScaleFactor(0.6)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .contentShape(Rectangle())
                 }
-                .frame(maxWidth: .infinity)
+                .pressable()
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(app.t.spoken(day: day))
+                .accessibilityHint(app.t[.dayOpen])
+                .accessibilityAddTraits(day.day == chosen ? [.isButton, .isSelected] : .isButton)
             }
         }
         // The edges of the outer circles stand on the edge of the page.

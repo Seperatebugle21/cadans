@@ -5,22 +5,27 @@ import app.cadans.app.PlanState
 import app.cadans.model.ChallengeWork
 import app.cadans.model.Measurement
 import app.cadans.model.Metric
+import app.cadans.model.RepRange
 import app.cadans.model.Repeat
+import app.cadans.model.RoutineExercise
+import app.cadans.model.Schedule
 import app.cadans.model.SetEntry
 import app.cadans.store.Days
 import app.cadans.sync.CloudConfig
 import app.cadans.sync.CloudException
+import app.cadans.training.PlannedState
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.respondError
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
-import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.isoDayNumber
 
 /** What somebody does for a challenge stands with the training of that day, and what a workout burned. */
 class ChallengeWorkTest {
@@ -55,6 +60,39 @@ class ChallengeWorkTest {
         assertEquals(listOf(today to 40, Days.shift(today, -2) to 25), work.map { it.day to it.reps })
         assertEquals(listOf("40 × Push-ups", "25 × Push-ups"), work.map { core.texts().done(it) })
         assertEquals("Today · For the challenge Zomer", core.texts().about(core.training.diary().first()))
+    }
+
+    @Test
+    fun aDayShowsItsTrainingItsChallengesAndItsGoals() = runBlocking {
+        val core = signedIn { state(mine = listOf(20, 50, 10), theirs = listOf(0, 0)) }
+        checkNotNull(core.social).refresh()
+        val t = core.texts()
+        val routine = core.training.newRoutine("Push").copy(
+            exercises = listOf(RoutineExercise("e", "pushups", "Push-ups", 3, RepRange(8, 12), 90)),
+            schedule = Schedule(Days.shift(today, -7), weekdays = setOf(today.dayOfWeek.isoDayNumber)),
+        )
+        core.training.saveRoutine(routine)
+
+        val now = core.dayPlan(today)
+        assertEquals(listOf("Push"), now.trainings.map { it.planned.routine.name })
+        assertEquals(PlannedState.Open, now.trainings.single().planned.state)
+        assertEquals(listOf("c" to PlannedState.Open, "h" to PlannedState.Done), now.challenges.map { it.challenge.id to it.state })
+        assertEquals("still to do · 20 / 50", t.about(now.challenges.first()))
+        assertEquals("2 things to do, about ${t.duration(now.minutesLeft)}", t.about(now))
+
+        val yesterday = core.dayPlan(Days.shift(today, -1))
+        assertEquals(listOf("c" to PlannedState.Done), yesterday.challenges.map { it.challenge.id to it.state }, "The other one had not started")
+        assertEquals("done · 50", t.about(yesterday.challenges.single()))
+        assertEquals(PlannedState.Missed, core.dayPlan(Days.shift(today, -2)).challenges.single().state)
+        assertEquals(listOf(PlannedState.Coming, PlannedState.Coming), core.dayPlan(Days.shift(today, 1)).challenges.map { it.state })
+
+        // What is done takes its workout along, and nothing is left.
+        val workout = core.training.start(routine, routine.name)
+        core.training.finish(workout.copy(exercises = workout.exercises.map { e -> e.copy(sets = e.sets.map { it.copy(reps = 10, done = true) }) }), null)
+        val after = core.dayPlan(today)
+        assertEquals(workout.id, after.trainings.single().workout?.id)
+        assertEquals(emptyList(), after.others)
+        assertEquals(1, after.left)
     }
 
     @Test

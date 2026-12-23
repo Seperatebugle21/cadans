@@ -17,6 +17,11 @@ struct NightScreen: View {
                 if let report = data.report { night(report) } else { Quiet(t[.sleepEmpty]) }
             }
         }
+        .toolbar {
+            if let night = data?.report?.night, night.source == .manual {
+                ToolbarItem(placement: .topBarTrailing) { TrashButton(t.duration(minutes: night.asleepMinutes)) { app.core.health.deleteNight(night: night) } }
+            }
+        }
         .reads($data) { Shown(report: $0.health.nightReport(day: day)) }
     }
 

@@ -177,6 +177,11 @@ struct PermissionsScreen: View {
         Board(title: t[.coachPermissions]) {
             Section {
                 if let granted {
+                    let all = granted.count == CoachPermission.entries.count
+                    Button(t[all ? .allOff : .allOn]) {
+                        Feel.tap()
+                        app.core.profiles.setPermissions(granted: !all)
+                    }
                     ForEach(CoachPermission.entries, id: \.self) { permission in
                         PermissionToggle(permission: permission, on: granted.contains(permission)) { app.core.profiles.setPermission(permission: permission, granted: $0) }
                     }
