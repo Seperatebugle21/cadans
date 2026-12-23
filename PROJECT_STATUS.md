@@ -28,7 +28,7 @@ Last updated on 23 December 2026, version 0.1.0.
 | Counting repetitions with the camera | Tested with simulated movement and a real photo | Tested with simulated movement. Finding a body in a photo does not run in the simulator, so **that part is untested** |
 | Encrypted backup, automatic backup, export, erase | Tested | Tested |
 | Account, encrypted sync, devices | Tested against a local server, not yet with people on the real one | Same core and own screens, not yet with people on the real one |
-| A code by e-mail on a new phone | Tested against a local server with real e-mails. The real one needs `0006_code.sql` and a mail service first | Same core, own screen tested with a stand-in server |
+| A code by e-mail on a new phone | Tested against a local server with real e-mails. The real one has the file for it since 23 December 2026, but no e-mail from it has been seen yet | Same core, own screen tested with a stand-in server |
 | Friends, groups, posts with photos and videos, comments, news | Tested against a local server, not yet with people on the real one | Same core and own screens, not yet with people on the real one |
 | Challenges by the day, week or month, up to a year and with a goal that goes up, also in seconds, with proof, confirmation, breaks, teams and rounds | Tested against a local server, not yet with people on the real one | Same core and own screens, not yet with people on the real one |
 | Blocking, reporting, objections, moderation, feedback | Tested against a local server, not yet with people on the real one | Same core and own screens, not yet with people on the real one |
@@ -74,7 +74,7 @@ The coach page of the iPhone app stopped answering in a test while it scrolled b
 
 1. Install the Android app on a phone and use it for a week: a workout, food, a night of sleep, reminders.
 2. Check the trademarks for the name ([BRAND](docs/BRAND.md)), and choose a licence for the code.
-3. Run `0006_code.sql` on the real server and connect a mail service, so that everybody gets the code. Then try a new phone, sync, friends and photos with two phones.
+3. See whether a code by e-mail arrives from the real server. Then try a new phone, sync, friends and photos with two phones.
 4. An Apple Developer account, if the iPhone app has to go in the App Store or needs push notifications.
 
 ## Decisions
