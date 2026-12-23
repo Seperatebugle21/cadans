@@ -296,7 +296,7 @@ private fun EnterPanel(board: ChallengeBoard, free: Boolean, onEnter: (LocalDate
                 if (joint != null && hasCamera()) Round(R.drawable.ic_photo_camera, t[T.CountWithCamera], { counting = true }, Modifier.padding(start = 10.dp).size(56.dp))
                 if (timed) Round(R.drawable.ic_timer, t[T.HoldTimer], { holding = true }, Modifier.padding(start = 10.dp).size(56.dp))
             }
-            Row(Modifier.padding(vertical = 10.dp), Arrangement.spacedBy(8.dp)) {
+            FlowRow(Modifier.padding(vertical = 10.dp), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
                 (if (timed) listOf(10, 30, 60) else listOf(5, 10, 25)).forEach { more -> SoftButton({ add(more); camera = false }) { Text("+${t.count(challenge.measure, more)}") } }
             }
             if (counting && joint != null) CountDialog(challenge.what.orEmpty(), joint, { counting = false }, { counted -> counting = false; camera = had == 0 && amount == 0; add(counted) })

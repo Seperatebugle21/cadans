@@ -4,8 +4,8 @@
 
 | Situation | Protection |
 | --- | --- |
-| Someone breaks into the server | Synced data is only there as ciphertext (AES-256-GCM). Even the kind of item is hidden: keys are an HMAC. Visible are the e-mail address, device names, times and sizes. |
-| A user tries to read someone else's data | Row level security in the database, tested with 184 checks |
+| Someone gets a copy of the tables | Synced data is only there as ciphertext (AES-256-GCM). Even the kind of item is hidden: keys are an HMAC. Visible are the e-mail address, device names, times and sizes. Whoever controls the whole server gets further, see *Keys*. |
+| A user tries to read someone else's data | Row level security in the database, tested with 272 checks |
 | A stranger looks for people | There is no search. A friendship needs a one-time code (10 characters, valid for 7 days, stored as a hash) and a yes from both sides. Tries are limited. |
 | Somebody writes code into a name or a report | Names cannot contain control characters, and the moderation page only ever shows text as text. A test tries this. |
 | A photo tells where somebody lives | The place, the time and the kind of phone are taken out before sending. Tests with a photo and a video that hold a place check this. |
@@ -21,9 +21,12 @@
 
 1. The first device makes a random data key of 256 bits.
 2. That key is locked with a recovery code of 24 characters (120 random bits) and stored on the server.
-3. A new device needs the code to unlock it.
+3. The server also keeps a copy of the key in `app.kept_key`, locked with a secret that stands apart in Supabase Vault.
+4. A new device gets that copy after a code from an e-mail. The server only gives it to a session that such a code opened less than 15 minutes ago. A password alone, or signing in with Google, is not enough. The recovery code works too.
 
-Nobody can recover the data without the code or a device that is signed in. This is on purpose.
+**Whoever runs the server can open the copy, and with it the data.** So the data is not end-to-end encrypted for who uses a code by e-mail. This was chosen because people lose a recovery code. What it still protects against: other users, a leaked copy of the tables without the vault, and a stolen password without the mailbox.
+
+*Account, Code by e-mail on a new device* turns it off. The server then forgets its copy, and only the recovery code or a device that is signed in opens the data. Accounts from before this existed have no copy until their owner says yes to the question in the app.
 
 ## Not covered
 
@@ -31,7 +34,8 @@ Nobody can recover the data without the code or a device that is signed in. This
 - The results in a challenge come from the phone. There are limits for each day and week and a mark for what was entered by hand, but somebody with a modified app can send invented numbers.
 - Somebody who may see a post can take a picture of the screen.
 - Photos and videos are not checked automatically. A moderator only sees them after a report.
-- An admin can let somebody in who lost the recovery code. That removes the old key and the data under it, and opens nothing. Whoever convinces an admin and also has the mailbox or the password gets the account with its friends, not the old data.
+- Whoever can read somebody's e-mail gets into the account and its data, as with most apps. Turn the code by e-mail off if you do not want that.
+- An admin can let somebody in who gets no e-mail. That person then needs only the password or Google, one time within a day, and sees everything. So whoever convinces an admin and has the password gets the data. When the server has no copy of the key, letting in removes the old key and the data under it, and opens nothing.
 - An admin who is careless with their own account gives away the developer pages. They show addresses and names, never encrypted data. What admins do is written down.
 - The moderation page signs in with e-mail and password, without a second factor.
 - Someone with an unlocked phone sees everything, unless the app lock is on (*Settings, App lock*). It asks for a fingerprint, face or phone code at the start and after a minute away, and hides the app in the overview of open apps. The phone does the check; the app never sees the fingerprint. Widgets and notifications stay visible.

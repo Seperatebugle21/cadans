@@ -130,7 +130,7 @@ class SocialBook internal constructor(
     /** The same for what a model on the phone made of the sentence. */
     fun read(wish: Wish): Reading? = reader().read(wish)
 
-    private fun reader() = ChallengeReader(today, minor, canTime, state.value?.accepted.orEmpty().map { Person(it.id, it.name) }) { texts().of(it) }
+    private fun reader() = ChallengeReader(today, minor, canTime, state.value?.accepted.orEmpty().map { Person(it.id, it.name) }) { move, measure -> texts().of(move, measure) }
 
     /** Ready-made challenges that are possible for this person. */
     fun presets(): List<ChallengePreset> = ChallengePreset.entries.filter { (it.growth == null || canGrow) && it.measure in measures }.filter { preset ->

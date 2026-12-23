@@ -75,7 +75,6 @@ struct NightScreen: View {
                 Quiet(t[report.vitals.contains { $0.state != nil } ? .vitalsNote : .vitalsLearning]).padding(.top, 6)
             }
             if HealthReader.available { ReadVitals(empty: report.vitals.isEmpty) }
-            if !report.vitals.isEmpty { Quiet(t[.notMedical]).padding(.top, 6) }
         }
     }
 }
@@ -193,9 +192,9 @@ struct PhaseChart: View {
                 }
             }
             ForEach(Array(spans.enumerated()), id: \.offset) { index, one in
-                RectangleMark(xStart: .value("", at(one.startMs)), xEnd: .value("", max(at(one.endMs), at(one.startMs) + end / 160)), yStart: .value("", row(one.phase) - 0.3), yEnd: .value("", row(one.phase) + 0.3))
-                    .foregroundStyle(index == shown ? ground.pop : ground.mark.opacity(strength(one.phase)))
-                    .cornerRadius(5)
+                // First the colour of the page, so that no line shows through the softer ones.
+                block(one, end).foregroundStyle(ground.field)
+                block(one, end).foregroundStyle(index == shown ? ground.pop : ground.mark.opacity(strength(one.phase)))
             }
         }
         .chartXScale(domain: 0...max(end, 1))
@@ -228,6 +227,11 @@ struct PhaseChart: View {
         .animation(still ? nil : .settle, value: picked)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .frame(height: 220)
+    }
+
+    private func block(_ one: PhaseSpan, _ end: Double) -> some ChartContent {
+        RectangleMark(xStart: .value("", at(one.startMs)), xEnd: .value("", max(at(one.endMs), at(one.startMs) + end / 160)), yStart: .value("", row(one.phase) - 0.3), yEnd: .value("", row(one.phase) + 0.3))
+            .cornerRadius(5)
     }
 
     private func distance(_ span: PhaseSpan, _ x: Double) -> Double { max(at(span.startMs) - x, x - at(span.endMs), 0) }

@@ -109,9 +109,9 @@ class NightTest {
         assertEquals("0:00 – 0:25 · 25 min · 60 bpm", nl.at(report.spans[2], report))
         assertEquals("17% · gewoonlijk 1 u 20 min", nl.about(report.parts.last()))
         val shown = report.vitals.associate { it.vital to "${nl.of(it.vital)} ${nl.vital(it.vital, it.value)} ${nl.about(it, report)}" }
-        assertEquals("Ademhaling 14,7 per minuut Zoals gewoonlijk · gewoonlijk 14 tot 15", shown[Vital.Breathing])
-        assertEquals("Zuurstof in het bloed 96% Zoals gewoonlijk · gewoonlijk 95 tot 97 · laagste 90%", shown[Vital.Oxygen])
-        assertEquals("Huidtemperatuur 35,2 °C Hoger dan gewoonlijk · gewoonlijk 34,3 tot 34,7", shown[Vital.Temperature])
+        assertEquals("Ademhaling 14,7 /min Zoals gewoonlijk (14 tot 15)", shown[Vital.Breathing])
+        assertEquals("Zuurstof in het bloed 96% Zoals gewoonlijk (95 tot 97) · laagste 90%", shown[Vital.Oxygen])
+        assertEquals("Huidtemperatuur 35,2 °C Hoger dan gewoonlijk (34,3 tot 34,7)", shown[Vital.Temperature])
         assertEquals(listOf("Lengte van de nacht" to "8 u", "Deel daarvan geslapen" to "92%", "Keer wakker geworden" to "0", "Slaap je gewoonlijk" to "7 u 17 min"), nl.figures(report))
         for (language in listOf("en", "nl", "fr", "de")) Texts(language, clock).let { t -> report.vitals.forEach { assertTrue('{' !in "${t.of(it.vital)}${t.vital(it.vital, it.value)}${t.about(it, report)}") } }
     }

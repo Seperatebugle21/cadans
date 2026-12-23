@@ -30,6 +30,7 @@ The first version, for Android 8 and newer and iOS 17 and newer.
 - Reading from Apple Health and Health Connect, back to the first day, and by itself when the app opens
 - On an iPhone, trainings in Apple Health and Fitness too, with their time and energy
 - Sleep, measurements, activities, a check-in and a recovery estimate that explains itself
+- A page about each night: the phases over time, the heart rate, breathing, oxygen, temperature and variability, next to what is usual for you
 - Reports from a month up to all years, as text or spreadsheet
 
 ### Coach

@@ -69,7 +69,7 @@ Kotlin reaches Swift through an Objective-C framework, `CadansCore`. `shared/src
 | --- | --- | --- |
 | Documents in one table | A table per type | Sync, trash, history, backup and export work for every type without extra code |
 | Last change wins, the loser is kept | Asking the user, or merging fields | Conflicts are rare for one person with a few devices, and nothing is lost |
-| End-to-end encryption | Readable data on the server | Health data. The price: no web version that reads data without the code, and no recovery without the code. |
+| Data encrypted on the phone, and a copy of the key on the server | Only a recovery code | Health data should not stand readable in tables, but people lose a recovery code. A code by e-mail opens the data on a new phone. The price: whoever runs the server could open it. Who does not want that turns it off. |
 | Friends in separate, readable tables | Encrypting for each friend | Moderators have to be able to act, and people under 18 need protection. Kept small instead: names, minutes and totals, and what somebody chooses to post. |
 | Bundled food database | Online search | Works offline, no rate limits, no one sees what you look up. The price: 107,590 products, updated with the app. |
 | Metric units only | Also pounds and miles | The first audience is Belgium and its neighbours |

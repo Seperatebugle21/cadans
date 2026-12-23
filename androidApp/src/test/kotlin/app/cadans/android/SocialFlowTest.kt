@@ -21,7 +21,6 @@ import androidx.compose.ui.test.performTextReplacement
 import app.cadans.android.ui.Route
 import app.cadans.app.postCards
 import app.cadans.home.HomeCard
-import app.cadans.social.Measure
 import app.cadans.text.T
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -172,6 +171,7 @@ class SocialFlowTest : AppTest() {
         app.show(Route.NewChallenge())
         see("100 × Push-ups a day")
         shoot("challenge-ready")
+        scrollTo("3 workouts a week")
         tap("3 workouts a week")
         scrollTo("Bram")
         tap("Bram")
@@ -226,8 +226,8 @@ class SocialFlowTest : AppTest() {
         val app = Harness("nl", social = true).apply { fill() }
         val t = app.core.texts()
         app.show(Route.Challenge("c8"))
-        see("Plank 60 s per dag")
-        scrollTo("+30 s")
+        see("Plank 60\u00A0s per dag")
+        reach(hasText("+30 s"))
         shoot("challenge-seconds")
         ui.onNodeWithText("+30 s").performClick()
         ui.onNode(hasSetTextAction()).assertTextContains("95")
@@ -244,9 +244,8 @@ class SocialFlowTest : AppTest() {
         ui.onNode(hasSetTextAction()).performTextInput("30 dagen planken, begin met 30 seconden en elke dag 5 seconden meer")
         tap(t[T.SayMake])
         see(t[T.SayCheck])
-        ui.onAllNodesWithText("Plank: elke dag 5 s meer").onFirst().assertIsDisplayed()
-        see(t.of(Measure.Seconds))
         shoot("challenge-seconds-new")
+        scrollTo("Planken: elke dag 5\u00A0s meer")
         scrollTo("Dag 30")
         see("2:55")
     }

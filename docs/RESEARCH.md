@@ -111,7 +111,7 @@ Nothing paid has been activated.
 | Risk | What is done about it |
 | --- | --- |
 | Food data entered by volunteers contains mistakes | Values that do not add up are left out at import; the source is shown; unknown stays unknown |
-| A lost recovery code makes synced data unreadable | The app explains this when it shows the code, and keeps the code visible on signed-in devices |
+| A lost recovery code makes synced data unreadable | A code by e-mail opens the data on a new phone. Who turns that off sees the recovery code on every signed-in device. |
 | Advice that harms someone | Fixed limits on energy targets, no calorie or weight targets for minors, no diagnosis |
 | A free Supabase project pauses | The app keeps working offline and syncs later |
 | Two interfaces drift apart | Rules, texts and calculations live in the shared core; both apps have a test that opens every screen |

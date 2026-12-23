@@ -6,7 +6,7 @@ This describes what the app does. It is the basis for a privacy statement, not a
 
 - The app works without an account. All data then stays on the phone, except the barcode of a product you let the app look up.
 - No ads, no trackers, no analytics, no sale of data, no training of AI on personal data.
-- Synced data is encrypted on the phone. The server cannot read it. Friends, groups, posts and challenges are the exception, and nobody has to use them.
+- Synced data is encrypted on the phone. The app and the developer pages show it to nobody else. The server also keeps the key, so that a code by e-mail opens your data on a new phone: whoever runs the server could technically read it. You can turn that off, and then the server cannot. Friends, groups, posts and challenges are readable for the server, and nobody has to use them.
 
 ## What goes where
 
@@ -15,6 +15,7 @@ This describes what the app does. It is the basis for a privacy statement, not a
 | Profile, training, food, health, notes of the coach | Yes | Encrypted |
 | E-mail address, language, device names, time of last use | Yes | Readable |
 | Password | No | As a hash, by the sign-in service |
+| The key to the synced data, and the recovery code | Yes | Locked, only while *Code by e-mail on a new device* is on |
 | Name and address of the profile picture, when you sign in with Google, Microsoft or another company | No | Kept by the sign-in service. The app does not use them. That company sees that you use Cadans, and when you sign in. |
 | Automatic backups | Encrypted, in the folder you choose. If that folder belongs to a cloud service, that service gets the encrypted file. | No |
 | Friends and challenges: display name, under 18 or not, kind, minutes and day of recent activities, daily totals | Yes | Readable, only after joining. Friends see it, and the other people in a challenge see the totals. |
@@ -27,7 +28,7 @@ This describes what the app does. It is the basis for a privacy statement, not a
 | Food searches | On the phone only | No |
 | A scanned product, after you allow looking it up | The last 20 products | No. The barcode and the language of the app go to Open Food Facts, an outside database, which also sees the internet address of the phone like any website. Nothing about you goes with it. |
 | What you do not eat | Yes | Encrypted, when sync is on |
-| Apple Health and Health Connect, back to the first day if you allow it | Read. Only on an iPhone, and only when you leave that on, your trainings are written to Apple Health with their time and energy. | Encrypted, when sync is on. The heart rate and energy of a training belong to it. |
+| Apple Health and Health Connect, back to the first day if you allow it. For the last 30 nights also what a watch measured: heart rate, variability, breathing, oxygen and temperature | Read. Only on an iPhone, and only when you leave that on, your trainings are written to Apple Health with their time and energy. | Encrypted, when sync is on. The heart rate and energy of a training belong to it. |
 | Questions to the coach and its answers | Only while the app runs | No |
 
 ## Permissions

@@ -23,6 +23,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -110,7 +111,6 @@ fun NightScreen(go: Navigator, day: LocalDate) {
                 }
                 Quiet(t[if (report.vitals.isEmpty()) T.NightNoVitals else if (report.vitals.any { it.state != null }) T.VitalsNote else T.VitalsLearning], Modifier.padding(top = 6.dp))
                 ReadVitals(report.vitals.isEmpty())
-                if (report.vitals.isNotEmpty()) Quiet(t[T.NotMedical], Modifier.padding(top = 6.dp))
             }
         }
     }
@@ -234,7 +234,7 @@ fun PhaseChart(report: NightReport, modifier: Modifier = Modifier) {
                 }
                 spans.forEachIndexed { i, span ->
                     // The deeper, the stronger.
-                    val color = if (i == picked) ground.pop else ground.mark.copy(alpha = 0.55f + span.phase.ordinal * 0.15f)
+                    val color = if (i == picked) ground.pop else lerp(ground.field, ground.mark, 0.55f + span.phase.ordinal * 0.15f)
                     drawRoundRect(color, Offset(x(span.startMs), middle(span.phase) - thick / 2), Size(width(span), thick), CornerRadius(minOf(5.dp.toPx(), width(span) / 2)))
                 }
             }

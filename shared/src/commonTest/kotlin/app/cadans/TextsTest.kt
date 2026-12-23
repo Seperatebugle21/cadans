@@ -10,8 +10,11 @@ import app.cadans.coach.InsightKind
 import app.cadans.coach.Topic
 import app.cadans.health.Confidence
 import app.cadans.health.LinkStrength
+import app.cadans.health.Phase
 import app.cadans.health.RecoveryBand
 import app.cadans.health.RecoveryFactor
+import app.cadans.health.Vital
+import app.cadans.health.VitalState
 import app.cadans.home.HomeCard
 import app.cadans.model.ActivityLevel
 import app.cadans.model.ActivityType
@@ -41,6 +44,7 @@ import app.cadans.social.ChallengeMode
 import app.cadans.social.DecisionKind
 import app.cadans.social.FeedbackKind
 import app.cadans.social.Measure
+import app.cadans.social.Move
 import app.cadans.social.Notice
 import app.cadans.social.NoticeKind
 import app.cadans.social.Period
@@ -81,7 +85,7 @@ class TextsTest {
                 Equipment.entries.map(t::of) + ActivityType.entries.map(t::of) + Muscle.entries.map(t::of) + HomeCard.entries.map(t::of) + SetKind.entries.map(t::of) +
                 RecordKind.entries.map(t::of) + VolumeVerdict.entries.map(t::of) + ProgressStep.entries.map(t::of) + Meal.entries.map(t::of) + FoodSource.entries.map(t::of) +
                 Nutrient.entries.map(t::of) + EnergyAim.entries.map(t::of) + TargetNote.entries.map(t::of) + Targets.ManualProblem.entries.map(t::of) + Metric.entries.map(t::of) +
-                RecoveryBand.entries.map(t::of) + Confidence.entries.map(t::of) + RecoveryFactor.entries.map(t::of) + LinkStrength.entries.map(t::of) + DataSource.entries.map(t::of) +
+                RecoveryBand.entries.map(t::of) + Confidence.entries.map(t::of) + RecoveryFactor.entries.map(t::of) + Phase.entries.map(t::of) + Vital.entries.map(t::of) + VitalState.entries.map(t::of) + LinkStrength.entries.map(t::of) + DataSource.entries.map(t::of) +
                 CoachPermission.entries.map(t::of) + CoachPermission.entries.map(t::about) + CloudProblem.entries.map(t::of) +
                 ReportReason.entries.map(t::of) + FeedbackKind.entries.map(t::of) + ChallengeMode.entries.map(t::of) + DecisionKind.entries.map(t::of) + Measure.entries.map(t::of) + Measure.entries.map(t::rule) + PeriodState.entries.map(t::of) +
                 Period.entries.map(t::of) + BreakRule.entries.map(t::of) + ProofRule.entries.map(t::of) + BreakReason.entries.map(t::of) + BreakState.entries.map(t::of) + ScoreState.entries.map(t::of) + ReactionKind.entries.map(t::of) +
@@ -102,7 +106,8 @@ class TextsTest {
         assertEquals("1 workout a day", t.title(challenge(Measure.Workouts, 1, Period.Day)))
         assertEquals("Who does the most: steps", t.title(challenge(Measure.Steps, null, Period.Week, ChallengeMode.Most)))
         assertEquals("50.000 stappen per week", lang("nl").title(challenge(Measure.Steps, 50_000, Period.Week)))
-        assertEquals("Plank 60 s a day", t.title(challenge(Measure.Seconds, 60, Period.Day, what = "Plank")))
+        assertEquals("Plank 60\u00A0s a day", t.title(challenge(Measure.Seconds, 60, Period.Day, what = "Plank")))
+        assertEquals(listOf("Plank", "Plank, seconds", "Squats"), listOf(t.of(Move.Plank, Measure.Seconds), t.of(Move.Plank, Measure.Reps), t.of(Move.Squats, Measure.Reps)))
         assertEquals("Planken 5:00 per week", lang("nl").title(challenge(Measure.Seconds, 300, Period.Week, what = "Planken")))
         assertEquals("Ours", t.title(challenge(Measure.Steps, 5, Period.Week).copy(title = "Ours")))
         for (lang in all) for (kind in NoticeKind.entries) assertTrue("Anna" in lang.text(Notice(1, kind, "Anna", at = "2026-12-22T08:00:00Z")))

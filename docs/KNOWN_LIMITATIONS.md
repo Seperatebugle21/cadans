@@ -4,7 +4,8 @@
 
 - **Hardly used on a real phone.** The owner has the iPhone app on a phone; the Android app was never on one. Almost everything was only tested in simulators and automated tests.
 - **Accounts, sync, friends and challenges were only tested against a local server.** The builds use a real one since 22 December 2026. Signing in with Google works there; sync, friends and photos still have to be tried.
-- Somebody who signs up needs a code from an e-mail. Supabase itself only writes to members of the project's team, so other people need a mail service first (`DEPLOYMENT.md`), or have to sign in with Google.
+- Signing up and a new phone need a code from an e-mail. Supabase itself only writes to members of the project's team, and then with a link instead of a code. So this works **after a mail service is connected** (`DEPLOYMENT.md`). Until then people can sign in with Google, and use their recovery code on a new phone.
+- With a code by e-mail, whoever runs the server could open the synced data. *Account* has a switch against that (`SECURITY.md`).
 - **Metric units only.**
 - **The coach is not a chatbot.** It knows about 45 subjects and recognises them by words, so an unusual sentence can be misunderstood. It does not remember the question before. No doctor or dietitian has read its texts.
 - A calorie goal can go below the advice, but not below 1,200 kcal (or resting energy, if that is less), and not under 18, during pregnancy or breastfeeding, or when underweight. More than 10,000 kcal is refused as a typing mistake.
@@ -14,13 +15,14 @@
 - A product that was entered wrongly in Open Food Facts can look believable. See `DATA_SOURCES.md`.
 - A scanned product only shows what volunteers filled in. The texts and the fixed warning say so, but the app cannot know what is missing. **Never rely on it with an allergy.** The coach leaves out allergens from its own meal ideas, not from foods you ate before with an unclear name.
 - Ingredients stand in the language somebody typed them in. A question such as "is there pork in it" can then miss a word, and the answer says so.
-- Seconds instead of repetitions work for training. A challenge cannot be in seconds yet.
+- A friend with an older version of the app sees a challenge in seconds as repetitions, with the same numbers.
 - Trainings are written to Apple Health, not to Health Connect.
 - 919 exercises have no pictures or videos, because no source with clear rights was found.
 - Automatic backups are made while the app is open, not at night. On Android the folder has to come from an app that offers folders; Google Drive does not.
 - Counting with the camera was only tested with simulated movements and photos. It needs a view from the side and can miss or add a repetition.
 - The French and German texts have not been read by a native speaker.
 - The age is not verified.
+- What a watch measured at night is read for the last 30 days, and every ten minutes of heart rate becomes one average. "As usual" compares with your own last four weeks and starts after seven nights. It is no medical judgement, and no doctor has looked at it. **It was never tried with a real watch.**
 - Friends and challenges only know what the phone sends. Somebody with a modified app can invent results.
 - There is no chat, on purpose.
 - News from friends is not pushed. The app looks for it in the background, about once an hour at most, and the phone can wait longer. Real push notifications need a paid Apple account and a service that sends them.
@@ -29,7 +31,7 @@
 - Proof in a challenge can be faked. Only the other people in it can judge it.
 - The free Supabase plan has 1 GB for files. With many videos that fills up.
 - Somebody has to look at the reports. Admins get no message about a new one. The page in the browser is only in English.
-- An admin cannot see or give back what somebody stored: it is encrypted. Letting somebody in without the recovery code starts their storage on the server anew.
+- An admin sees nothing of what somebody stored. For who turned the code by e-mail off and lost the recovery code, letting in starts the storage on the server anew.
 - The app lock hides the screens, not the widgets and notifications, and it pauses during a workout.
 
 ## iPhone
@@ -46,12 +48,14 @@
 - Apple Health does not tell an app that reading was refused. The app can then only say that it found nothing.
 - News from friends only shows as a notification when iOS lets the app look for it. That happens less with a low battery, and not at all after somebody swipes the app away.
 - Heart rate variability is SDNN here and RMSSD on Android. The numbers cannot be compared.
+- The temperature of a night needs a watch that measures it, such as an Apple Watch Series 8 or newer that is worn while sleeping.
 
 ## Android
 
 - Without your own key every build is signed differently, so an update needs a removal first. Make a backup before that.
 - While the camera counts, the points on the body wander a little from picture to picture: up to 8% of the picture in a test with one photo. Google's own version does the same.
 - Health Connect only gives data from before the last 30 days after a separate permission, and older versions of it not at all. Only the 200 newest activities get their distance and energy.
+- Not every watch gives its phases of sleep, breathing, oxygen or temperature to Health Connect. The page about a night shows what is there.
 - Some manufacturers stop apps in the background, which can delay reminders.
 
 ## Not built

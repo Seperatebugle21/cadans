@@ -15,6 +15,7 @@ Every request carries the public project key (`apikey`). All data requests also 
 | Renew the session | `POST /auth/v1/token?grant_type=refresh_token` |
 | Which other companies somebody can sign in with | `GET /auth/v1/settings` |
 | Sign in with Google, Microsoft or another | A browser opens `GET /auth/v1/authorize` and comes back to `cadans://login?code=…`, then `POST /auth/v1/token?grant_type=pkce` |
+| Send a code for a new phone, and enter it | `POST /auth/v1/otp`, then `POST /auth/v1/verify` with type `email` |
 | Forgot the password | `POST /auth/v1/recover`, then `POST /auth/v1/verify` with type `recovery`, then `PUT /auth/v1/user` |
 | Sign out, here or everywhere | `POST /auth/v1/logout?scope=local` or `global` |
 
@@ -26,6 +27,9 @@ Every request carries the public project key (`apikey`). All data requests also 
 | `pull_items` | `after_seq`, `max_items` (at most 1000) | Items after that number, in order |
 | `register_device` | `device_id`, `device_name`, `device_platform` | Nothing |
 | `delete_account` | Nothing | Removes the account and everything stored for it |
+| `key_keep` | `key`, `code` | Leaves a copy of the key with the server |
+| `key_kept`, `key_forget` | Nothing | Whether there is a copy, and removing it |
+| `key_open` | Nothing | The copy, only for a session that a code from an e-mail opened in the last 15 minutes, or one time after an admin let somebody in. Otherwise nothing. |
 
 Tables that can be read directly: `key_envelope`, `item` and `device`, each limited to the user's own rows. A device can also be removed.
 

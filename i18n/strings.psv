@@ -592,8 +592,8 @@ Vital_HeartLow | Lowest heart rate | Laagste hartslag | Fréquence cardiaque la 
 Vital_Breathing | Breathing | Ademhaling | Respiration | Atmung
 Vital_Oxygen | Oxygen in the blood | Zuurstof in het bloed | Oxygène dans le sang | Sauerstoff im Blut
 Vital_Temperature | Skin temperature | Huidtemperatuur | Température de la peau | Hauttemperatur
-BreathingValue | {0} a minute | {0} per minuut | {0} par minute | {0} pro Minute
-UsualRange | usually {0} to {1} | gewoonlijk {0} tot {1} | d’habitude {0} à {1} | sonst {0} bis {1}
+BreathingValue | {0} /min | {0} /min | {0} /min | {0} /min
+UsualRange | {0} to {1} | {0} tot {1} | {0} à {1} | {0} bis {1}
 VitalLowest | lowest {0} | laagste {0} | au plus bas {0} | niedrigster Wert {0}
 VitalState_Lower | Lower than usual | Lager dan gewoonlijk | Plus bas que d’habitude | Niedriger als sonst
 VitalState_Usual | As usual | Zoals gewoonlijk | Comme d’habitude | Wie sonst
@@ -1441,8 +1441,9 @@ Move_Lunges | Lunges | Lunges | Fentes | Ausfallschritte
 Move_Dips | Dips | Dips | Dips | Dips
 Move_JumpingJacks | Jumping jacks | Jumping jacks | Jumping jacks | Hampelmänner
 Move_RopeJumps | Rope jumps | Touwtjespringen | Sauts à la corde | Seilsprünge
-Move_Plank | Plank, seconds | Planken, seconden | Planche, secondes | Plank, Sekunden
-Move_WallSit | Wall sit, seconds | Muurzit, seconden | Chaise au mur, secondes | Wandsitz, Sekunden
+Move_Plank | Plank | Planken | Gainage | Plank
+Move_WallSit | Wall sit | Muurzit | Chaise au mur | Wandsitz
+MoveInSeconds | {0}, seconds | {0}, seconden | {0}, secondes | {0}, Sekunden
 ChallengeByHand | Partly entered by hand | Deels zelf ingevuld | En partie saisi à la main | Teilweise von Hand eingetragen
 PeriodState_Coming | Still to come | Komt nog | À venir | Kommt noch
 PeriodState_Running | Running | Bezig | En cours | Läuft

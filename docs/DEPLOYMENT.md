@@ -78,7 +78,7 @@ The IPA carries a list of what the app may do: read Apple Health, and share data
 This needs your own Supabase project. The free plan is enough to start, and there is no server to look after.
 
 1. Create a project at [supabase.com](https://supabase.com). Choose Frankfurt or another region in the EU, let it make a strong database password, and keep the *Data API* on.
-2. Open the *SQL Editor*. Paste all of [`0001_sync.sql`](../backend/migrations/0001_sync.sql) and run it. Then do the same with [`0002_social.sql`](../backend/migrations/0002_social.sql), [`0003_together.sql`](../backend/migrations/0003_together.sql), [`0004_growing.sql`](../backend/migrations/0004_growing.sql) and [`0005_admin.sql`](../backend/migrations/0005_admin.sql). Each may run only once, in this order. When the editor asks about Row Level Security, choose *Run and enable RLS*. The files turn it on themselves as well, which the editor does not see, and a second time does no harm. Afterwards `select count(*), count(*) filter (where rowsecurity) from pg_tables where schemaname in ('app', 'public')` shows 28 twice.
+2. Open the *SQL Editor*. Paste all of [`0001_sync.sql`](../backend/migrations/0001_sync.sql) and run it. Then do the same with [`0002_social.sql`](../backend/migrations/0002_social.sql), [`0003_together.sql`](../backend/migrations/0003_together.sql), [`0004_growing.sql`](../backend/migrations/0004_growing.sql), [`0005_admin.sql`](../backend/migrations/0005_admin.sql) and [`0006_code.sql`](../backend/migrations/0006_code.sql). Each may run only once, in this order. When the editor asks about Row Level Security, choose *Run and enable RLS*. The files turn it on themselves as well, which the editor does not see, and a second time does no harm. Afterwards `select count(*), count(*) filter (where rowsecurity) from pg_tables where schemaname in ('app', 'public')` shows 29 twice.
 3. Under *Authentication, Sign In / Providers*, open *Email* and set the minimum password length to 10. Turn **Confirm email** off, or keep it on and connect a mail service first, see [below](#later-e-mail).
 4. Copy the project URL and the **publishable** key (`sb_publishable_…`) from *Connect* or *Settings, API Keys*.
 5. On GitHub, add these under *Settings, Secrets and variables, Actions, **Variables***:
@@ -100,6 +100,7 @@ A project that ran the first files before only needs the new one, in the same wa
 | --- | --- | --- |
 | `0004_growing.sql` | A goal in a challenge that goes up | The app does not offer such a goal |
 | `0005_admin.sql` | The developer pages for admins, and a way to answer feedback | *Settings, Developer* only says that this file is missing |
+| `0006_code.sql` | A code by e-mail on a new phone, and challenges in seconds | A new phone asks for the recovery code, and the app does not offer seconds |
 
 Everything else keeps working, and *The real server* gives a warning.
 
@@ -116,16 +117,31 @@ The app asks the server which of these are on, and shows a button for each. So t
 
 When Google says *Error 400: redirect_uri_mismatch*, the address of step 2 is not on the list of that client. It belongs under *Authorized redirect URIs*, not under the JavaScript origins, without `/rest/v1/` and without a slash at the end. The client has to be the one whose ID is in Supabase. A change can take from a few minutes to a few hours.
 
-Somebody who signs in this way needs no password and no confirmation. The recovery code stays necessary, because it unlocks the encrypted data. Two ways of signing in with the same confirmed address lead to the same account.
+Somebody who signs in this way needs no password and no confirmation. On a new phone the app still asks for a code from an e-mail, because that opens the encrypted data. Two ways of signing in with the same confirmed address lead to the same account.
 
 ### Later: e-mail
 
 Step 3 turns confirmation off because Supabase's own mail service only writes to members of your team, and new free projects cannot change its texts. What that means until you connect a mail service:
 
 - a forgotten password cannot be replaced;
-- somebody can make an account with an address that is not theirs.
+- somebody can make an account with an address that is not theirs;
+- nobody gets a code for a new phone. *Use my recovery code* still works there, and the code stands under *Account* on the old phone.
 
-So connect one before you let in people you do not know. Under *Authentication, Emails, SMTP Settings*, fill in the details of a provider. A separate Gmail account with an app password is free and enough for a small group: `smtp.gmail.com`, port 465, the address as user name and sender. Everybody who signs up sees that address. Then replace the templates *Confirm signup* and *Reset password* with [`confirmation.html`](../backend/emails/confirmation.html) and [`recovery.html`](../backend/emails/recovery.html), and turn **Confirm email** on again. The app asks for the code in these e-mails; the standard templates only contain a link and would not work.
+So connect one before you let in people you do not know. Under *Authentication, Emails, SMTP Settings*, fill in the details of a provider. A separate Gmail account with an app password is free and enough for a small group: `smtp.gmail.com`, port 465, the address as user name and sender. Everybody who signs up sees that address. Then paste these over the templates under *Authentication, Emails, Templates*, and turn **Confirm email** on again:
+
+| Template | File | When |
+| --- | --- | --- |
+| *Confirm signup* | [`confirmation.html`](../backend/emails/confirmation.html) | A new account |
+| *Magic Link* | [`code.html`](../backend/emails/code.html) | A new phone |
+| *Reset password* | [`recovery.html`](../backend/emails/recovery.html) | A forgotten password |
+
+The app asks for the code in these e-mails. The standard templates only contain a link and would not work.
+
+A code now opens somebody's data, so make guessing harder: under *Authentication, Sign In / Providers, Email*, set the *Email OTP Expiration* to 900 seconds and the *Email OTP Length* to 8. Keep *Secure email change* on.
+
+### The keys that the server keeps
+
+With a code by e-mail the server holds a copy of each key, in `app.kept_key`. It is locked with a secret in Supabase Vault with the name `cadans_kept_keys`. Never change or remove that secret: every copy would be lost, and people would need their recovery code. When you move to another project, take the vault along, or remove the rows in `app.kept_key`. The app then makes new copies for who turns it on again.
 
 ### Moderating
 
@@ -140,7 +156,7 @@ Friends and challenges come together with accounts. Somebody has to read the rep
 | Reports | What somebody reported, with the text or photo as it was. Delete the message, warn, take the name away, suspend, or nothing wrong. The person reads your reason and can object. Objections stand below. |
 | Feedback from people | What came in through *Send feedback*, with an address when somebody wants an answer |
 | Everybody with an account | Search by name or address. Dates, number of devices and size of the encrypted data, never what is in it. |
-| Let somebody back in | For somebody who lost the recovery code and is not signed in anywhere. They sign in as usual and get a new code. **What stood on the server under the old code goes away for good**; friends and challenges stay. Make sure first that the address is really theirs. |
+| Let somebody back in | For somebody who gets no e-mail: they can sign in one time without a code, for a day, and keep everything. For somebody who chose the recovery code and lost it: they start again, and **what stood on the server goes away for good**. Friends and challenges stay. The app says which of the two it is. Make sure first that it is really them. |
 | The server | How many people, posts and files, and how full it is |
 
 The server checks at every request whether somebody is in `app.moderator`, so a changed app gets nothing more. Everything an admin does is written down in `app.decision` or `app.help`.

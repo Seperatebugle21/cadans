@@ -22,7 +22,7 @@ class ChallengeReaderTest {
     private val today = LocalDate(2026, 3, 11)
     private val friends = listOf(Person("1", "Bram"), Person("2", "Cléo"))
 
-    private fun reader(minor: Boolean = false, timed: Boolean = true) = ChallengeReader(today, minor, timed, friends) { it.name }
+    private fun reader(minor: Boolean = false, timed: Boolean = true) = ChallengeReader(today, minor, timed, friends) { move, _ -> move.name }
     private fun read(text: String, minor: Boolean = false): Reading = assertNotNull(reader(minor).read(text), text)
 
     private fun ChallengeDraft.short(): String = listOfNotNull(

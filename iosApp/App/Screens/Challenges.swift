@@ -329,7 +329,7 @@ private struct EnterFields: View {
                 if joint != nil { IconButton(symbol: "camera.fill", label: t[.countWithCamera]) { counting = true } }
                 if timed { IconButton(symbol: "stopwatch.fill", label: t[.holdTimer]) { holding = true } }
             }
-            HStack(spacing: 8) {
+            Flow {
                 ForEach(timed ? [10, 30, 60] : [5, 10, 25], id: \.self) { more in
                     Button("+\(t.count(measure: challenge.measure, value: Int32(more)))") {
                         Feel.tick()

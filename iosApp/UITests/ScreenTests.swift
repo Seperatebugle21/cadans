@@ -100,6 +100,12 @@ final class ScreenTests: AppTestCase {
         try keep("health")
         for (row, picture) in [("Recovery", "recovery"), ("Sleep", "sleep"), ("How do you feel", "check-in"), ("Activities", "activities"), ("Milestones", "milestones"), ("What goes together", "links"), ("Report", "report"), ("Weight", "metric")] {
             try visit(row, picture)
+            if picture == "sleep" {
+                try visit("Everything about this night", "night")
+                app.swipeUp()
+                try keep("night-below")
+                back()
+            }
             back()
         }
     }

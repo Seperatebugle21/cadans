@@ -13,6 +13,7 @@ import app.cadans.social.ChallengeMode
 import app.cadans.social.ChallengePreset
 import app.cadans.social.DecisionKind
 import app.cadans.social.FeedbackKind
+import app.cadans.social.Measure
 import app.cadans.social.MediaFile
 import app.cadans.social.NoticeKind
 import app.cadans.social.PeriodState
@@ -88,28 +89,38 @@ class CloudLiveTest {
         error("No e-mail arrived for $address")
     }
 
-    private suspend fun newAccount(): Pair<AppCore, String> {
+    private suspend fun newAccount(): AppCore {
         val a = device()
         assertEquals(AccountStep.ConfirmEmail, a.me.signUp(email, password))
-        val step = assertIs<AccountStep.SaveRecoveryCode>(a.me.confirmEmail(email, mail(email, "Confirm your e-mail address")))
-        return a to step.code
+        assertEquals(AccountStep.Ready, a.me.confirmEmail(email, mail(email, "Confirm your e-mail address")))
+        assertEquals(true, a.me.codeByMail)
+        return a
     }
 
-    private suspend fun secondDevice(code: String): AppCore {
+    /** The server sends at most one e-mail a second to the same person. */
+    private suspend fun secondDevice(number: Int = 2): AppCore {
+        delay(1100)
         val b = device()
-        assertEquals(AccountStep.EnterRecoveryCode, b.me.signIn(email, password))
-        assertEquals(AccountStep.Ready, b.me.unlock(code))
+        assertEquals(AccountStep.EnterMailCode(email, null), b.me.signIn(email, password))
+        assertEquals(AccountStep.Ready, b.me.openWithMailCode(mail(email, NEW_PHONE, number)))
         return b
+    }
+
+    /** What an account looks like that was made before the server could keep the key: it got a recovery code and no question yet. */
+    private suspend fun AppCore.asBefore(): String {
+        api.forgetKey()
+        store.putSetting("new_phone_way", null)
+        return checkNotNull(me.recoveryCode)
     }
 
     @Test
     fun aWholeAccountFromSignUpToDeletion() = runBlocking {
-        val (a, code) = newAccount()
+        val a = newAccount()
         a.health.add(Metric.Weight, 81.25, now.today())
         a.me.sync()
         assertIs<SyncState.Done>(a.me.syncState)
 
-        val b = secondDevice(code)
+        val b = secondDevice()
         now.time += 1000
         b.me.sync()
         assertIs<SyncState.Done>(b.me.syncState)
@@ -130,10 +141,10 @@ class CloudLiveTest {
     fun withoutConfirmationByMailAnAccountIsReadyAtOnce(): Unit = runBlocking {
         Assume.assumeTrue("The server sends confirmations", System.getenv("CADANS_AUTOCONFIRM") == "true")
         val a = device()
-        val step = assertIs<AccountStep.SaveRecoveryCode>(a.me.signUp(email, password))
+        assertEquals(AccountStep.Ready, a.me.signUp(email, password))
         a.health.add(Metric.Weight, 81.25, now.today())
         a.me.sync()
-        val b = secondDevice(step.code)
+        val b = secondDevice(number = 1)
         b.me.sync()
         assertEquals(81.25, b.profiles.latestWeight())
         assertEquals(CloudProblem.EmailTaken, assertFailsWith<CloudException> { device().me.signUp(email, password) }.problem)
@@ -183,14 +194,14 @@ class CloudLiveTest {
         val back = browse(a.me.signInPage(SignInWay.GitHub))
         assertTrue(back.startsWith("cadans://login?code="), back)
         assertNull(device().me.finishSignIn(back, onlyExisting = false), "Another device did not ask for this code")
-        val step = assertIs<AccountStep.SaveRecoveryCode>(a.me.finishSignIn(back, onlyExisting = false))
+        assertEquals(AccountStep.Ready, a.me.finishSignIn(back, onlyExisting = false))
         assertEquals(email, a.me.email)
         a.health.add(Metric.Weight, 81.25, now.today())
         a.me.sync()
 
         val b = device()
-        assertEquals(AccountStep.EnterRecoveryCode, b.me.finishSignIn(browse(b.me.signInPage(SignInWay.GitHub)), onlyExisting = true))
-        b.me.unlock(step.code)
+        assertEquals(AccountStep.EnterMailCode(email, null), b.me.finishSignIn(browse(b.me.signInPage(SignInWay.GitHub)), onlyExisting = true))
+        assertEquals(AccountStep.Ready, b.me.openWithMailCode(mail(email, NEW_PHONE)))
         b.me.sync()
         assertEquals(81.25, b.profiles.latestWeight())
 
@@ -209,14 +220,22 @@ class CloudLiveTest {
 
     @Test
     fun aForgottenPasswordIsReplacedWithACode() = runBlocking {
-        val (a, _) = newAccount()
+        val a = newAccount()
+        a.health.add(Metric.Weight, 81.25, now.today())
+        a.me.sync()
+        delay(1100)
         assertEquals(AccountStep.NewPassword, a.me.requestPasswordReset(email))
-        val code = mail(email, "Choose a new password")
+        val code = mail(email, "Choose a new password", number = 2)
         assertEquals(CloudProblem.WeakPassword, assertFailsWith<CloudException> { device().me.choosePassword(email, code, "short") }.problem)
         assertEquals(CloudProblem.WrongCode, assertFailsWith<CloudException> { device().me.choosePassword(email, "000000", "a-new-long-password") }.problem)
-        assertEquals(AccountStep.EnterRecoveryCode, device().me.choosePassword(email, " $code ", "a-new-long-password"))
+        // That code also came by e-mail, so it opens the data at once.
+        val b = device()
+        assertEquals(AccountStep.Ready, b.me.choosePassword(email, " $code ", "a-new-long-password"))
+        b.me.sync()
+        assertEquals(81.25, b.profiles.latestWeight())
         assertEquals(CloudProblem.WrongCredentials, assertFailsWith<CloudException> { device().me.signIn(email, password) }.problem)
-        assertEquals(AccountStep.EnterRecoveryCode, device().me.signIn(email, "a-new-long-password"))
+        delay(1100)
+        assertEquals(AccountStep.EnterMailCode(email, null), device().me.signIn(email, "a-new-long-password"))
     }
 
     @Test
@@ -226,17 +245,83 @@ class CloudLiveTest {
         mail(email, "Bevestig je e-mailadres")
         delay(1100) // The server sends at most one e-mail a second to the same person.
         assertEquals(AccountStep.ConfirmEmail, a.me.signIn(email, password))
-        assertIs<AccountStep.SaveRecoveryCode>(a.me.confirmEmail(email, mail(email, "Bevestig je e-mailadres", number = 2)))
+        assertEquals(AccountStep.Ready, a.me.confirmEmail(email, mail(email, "Bevestig je e-mailadres", number = 2)))
+        delay(1100)
+        assertEquals(AccountStep.EnterMailCode(email, null), device().me.signIn(email, password))
+        mail(email, "Je code voor een nieuwe gsm", number = 3)
+    }
+
+    @Test
+    fun aCodeByMailOpensTheDataOnANewPhone() = runBlocking {
+        val a = newAccount()
+        a.health.add(Metric.Weight, 81.25, now.today())
+        a.me.sync()
+        delay(1100)
+        val b = device()
+        assertEquals(AccountStep.EnterMailCode(email, null), b.me.signIn(email, password))
+        assertEquals(SyncState.Locked, b.me.also { it.sync() }.syncState)
+        assertNull(b.api.keptKey(), "A password alone does not get the key")
+        assertEquals(CloudProblem.WrongCode, assertFailsWith<CloudException> { b.me.openWithMailCode("000000") }.problem)
+        assertEquals(AccountStep.EnterMailCode(email, null), b.me.proceed(), "Opening the page again sends nothing")
+        val first = mail(email, NEW_PHONE, number = 2)
+        delay(1100)
+        assertEquals(AccountStep.EnterMailCode(email, null), b.me.sendCodeAgain())
+        val second = mail(email, NEW_PHONE, number = 3)
+        if (first != second) assertEquals(CloudProblem.WrongCode, assertFailsWith<CloudException> { b.me.openWithMailCode(first) }.problem)
+        assertEquals(AccountStep.Ready, b.me.openWithMailCode(" $second "))
+        assertEquals(81.25, b.profiles.latestWeight(), "The data comes along at once")
+        assertEquals(a.me.recoveryCode, b.me.recoveryCode, "The recovery code can be looked up on the new phone too")
+
+        // It still works for who gets no e-mail.
+        delay(1100)
+        val c = device()
+        c.me.signIn(email, password)
+        assertFailsWith<Exception> { c.me.unlock("AAAA-BBBB") }
+        assertEquals(AccountStep.Ready, c.me.unlock(checkNotNull(a.me.recoveryCode)))
+        c.me.sync()
+        assertEquals(81.25, c.profiles.latestWeight())
+    }
+
+    @Test
+    fun whoHadARecoveryCodeChoosesOnce() = runBlocking {
+        val a = newAccount()
+        a.health.add(Metric.Weight, 81.25, now.today())
+        a.me.sync()
+        assertFalse(a.me.asksAboutMail(), "A new account is not asked")
+        val code = a.asBefore()
+        val b = device()
+        assertEquals(AccountStep.EnterRecoveryCode, b.me.signIn(email, password))
+        assertEquals(AccountStep.Ready, b.me.unlock(code))
+        assertTrue(b.me.canMail && b.me.codeByMail == null && b.me.asksAboutMail())
+
+        b.me.setCodeByMail(false)
+        assertEquals(false, b.me.codeByMail)
+        assertFalse(b.me.asksAboutMail())
+        assertEquals(false, b.api.keepsKey())
+        assertEquals(AccountStep.EnterRecoveryCode, device().me.signIn(email, password))
+
+        b.me.setCodeByMail(true)
+        assertEquals(true, b.api.keepsKey())
+        assertFalse(a.me.asksAboutMail(), "The other phone sees that it was chosen")
+        assertEquals(true, a.me.codeByMail)
+        val c = secondDevice()
+        c.me.sync()
+        assertEquals(81.25, c.profiles.latestWeight())
+        assertEquals(code, c.me.recoveryCode)
+
+        // Turned off again, the server has nothing left.
+        c.me.setCodeByMail(false)
+        assertEquals(AccountStep.EnterRecoveryCode, device().me.signIn(email, password))
     }
 
     @Test
     fun anotherAccountDoesNotGetThisDevicesData() = runBlocking {
-        val (a, _) = newAccount()
+        val a = newAccount()
         a.health.add(Metric.Weight, 81.25, now.today())
         a.me.signOut(everywhere = false)
         a.me.signUp("other-$email", password)
         assertEquals(AccountStep.OtherAccountsData, a.me.confirmEmail("other-$email", mail("other-$email", "Confirm")))
-        assertIs<AccountStep.SaveRecoveryCode>(a.me.replaceOtherAccountsData())
+        assertEquals(AccountStep.Ready, a.me.replaceOtherAccountsData())
         assertNull(a.profiles.latestWeight())
         a.me.sync()
         assertTrue(a.api.pull(0, 100).isEmpty(), "Nothing of the first account may be uploaded")
@@ -244,11 +329,11 @@ class CloudLiveTest {
 
     @Test
     fun refusedVersionsAndStorageErrorsComeThrough() = runBlocking {
-        val (a, _) = newAccount()
+        val a = newAccount()
         val key = "ab".repeat(32)
         assertEquals(emptyList(), a.api.push(listOf(CloudItem(key, "000000000000020-0000-aaaaaaaa", "new"))))
         assertEquals(listOf(key), a.api.push(listOf(CloudItem(key, "000000000000010-0000-aaaaaaaa", "old"))))
-        assertEquals("new", a.api.pull(0, 10).single().body)
+        assertEquals("new", a.api.pull(0, 10).single { it.key == key }.body)
         val large = "x".repeat(262_000)
         val problem = assertFailsWith<CloudException> {
             repeat(3) { batch -> a.api.push((0 until 40).map { CloudItem("%064x".format(batch * 100 + it), "000000000000020-0000-aaaaaaaa", large) }) }
@@ -259,11 +344,12 @@ class CloudLiveTest {
     /** A reader that remembers the highest number it saw must never miss an item that was written at the same time. */
     @Test
     fun parallelUploadsNeverHideAnItemFromAReader() = runBlocking(Dispatchers.IO) {
-        val (a, _) = newAccount()
+        val a = newAccount()
+        val own = a.api.pull(0, 1000).maxOf { it.seq }
         val seen = mutableSetOf<String>()
         var done = false
         val reader = launch {
-            var cursor = 0L
+            var cursor = own
             while (true) {
                 val last = done
                 val page = a.api.pull(cursor, 1000)
@@ -282,18 +368,17 @@ class CloudLiveTest {
 
     @Test
     fun aYearOfDataUploadsInReasonableTime() = runBlocking {
-        val (a, code) = newAccount()
+        val a = newAccount()
         repeat(365) { d -> repeat(8) { a.nutrition.addWater(250, Days.shift(now.today(), -d)) } }
         val start = System.nanoTime()
         a.me.sync()
         val upload = (System.nanoTime() - start) / 1_000_000
         assertIs<SyncState.Done>(a.me.syncState)
-        val b = secondDevice(code)
         val again = System.nanoTime()
-        b.me.sync()
+        val b = secondDevice()
         val download = (System.nanoTime() - again) / 1_000_000
         assertEquals(2000, b.nutrition.water(Days.shift(now.today(), -200)))
-        println("2920 records: upload $upload ms, download $download ms")
+        println("2920 records: upload $upload ms, signing in and download $download ms")
         assertTrue(upload < 30_000 && download < 30_000)
     }
 
@@ -554,23 +639,54 @@ class CloudLiveTest {
         val desk = checkNotNull(bram.admin)
         val address = "Anna-$email"
         val member = checkNotNull(desk.find(address))
-        assertTrue(member.locked && member.confirmed && member.bytes > 0 && !member.helper)
+        assertTrue(member.locked && member.confirmed && member.bytes > 0 && !member.helper && member.kept)
         assertNull(desk.find("nobody-$email"))
         assertFailsWith<CloudException> { desk.letIn(desk.find("Bram-$email")!!) }
 
-        // A new phone without the code gets stuck, until somebody helps.
+        // No e-mail arrives. One time, a new phone gets in without a code, and nothing is lost.
+        desk.letIn(member)
+        val helped = device()
+        assertEquals(AccountStep.Ready, helped.me.signIn(address, password))
+        helped.me.sync()
+        assertEquals(250, helped.nutrition.water(now.today()))
+        assertIs<AccountStep.EnterMailCode>(device().me.signIn(address, password), "It works once")
+
+        // Somebody who chose the recovery code and lost it starts again.
+        helped.me.setCodeByMail(false)
         val phone = device()
         assertEquals(AccountStep.EnterRecoveryCode, phone.me.signIn(address, password))
-        val free = desk.letIn(member)
+        val alone = checkNotNull(desk.find(address))
+        assertFalse(alone.kept)
+        val free = desk.letIn(alone)
         assertFalse(free.locked)
         assertEquals(0, free.bytes)
         val again = device()
-        val step = assertIs<AccountStep.SaveRecoveryCode>(again.me.signIn(address, password))
-        assertTrue(step.code.length > 10)
+        assertEquals(AccountStep.Ready, again.me.signIn(address, password))
+        assertTrue(checkNotNull(again.me.recoveryCode).length > 10)
         assertEquals(0, again.nutrition.water(now.today()), "What the old code locked is gone")
         again.friends.refresh()
         assertEquals(listOf("Bram"), again.seen.accepted.map { it.name }, "Friends stay")
         assertTrue(checkNotNull(desk.find(address)).locked)
+    }
+
+    @Test
+    fun aChallengeInSeconds() = runBlocking {
+        val anna = person("Anna")
+        val bram = person("Bram")
+        befriend(anna, bram)
+        val today = now.today()
+        assertTrue(Measure.Seconds in anna.friends.measures, "backend/migrations/0006_code.sql was run")
+        val read = checkNotNull(anna.friends.read("elke dag 1 minuut planken met Bram"))
+        assertEquals(Measure.Seconds, read.draft.measure)
+        val id = anna.friends.create(read.draft)
+        anna.friends.enter(id, today, 45)
+        assertEquals(15, anna.friends.challenge(id)?.left)
+        anna.friends.enter(id, today, 70)
+        assertEquals(Asks.Done, anna.friends.asks())
+        bram.friends.refresh()
+        bram.friends.respond(id, true)
+        val board = checkNotNull(bram.friends.challenge(id))
+        assertEquals(listOf(Measure.Seconds, 60), listOf(board.challenge.measure, board.left))
     }
 
     @Test
@@ -615,5 +731,9 @@ class CloudLiveTest {
         assertEquals(24, feed.posts.value.size, "What was loaded further down stays")
         assertEquals("Newest", feed.posts.value.first().body)
         assertEquals(false, feed.hasOlder)
+    }
+
+    private companion object {
+        const val NEW_PHONE = "Your code for a new phone"
     }
 }

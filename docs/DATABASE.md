@@ -40,10 +40,11 @@ Read-only, built by `tools/build_catalog.py` and shipped in the app. Open Food F
 | `item` | Encrypted items: an unreadable key, the clock and the ciphertext, numbered per user |
 | `device` | Name, platform and last use of up to 20 devices |
 | `app.account` | Sequence number and storage used, at most 20 MB per user |
+| `app.kept_key` (`0006_code.sql`) | A copy of the key and the recovery code for a code by e-mail, locked with the secret `cadans_kept_keys` in Supabase Vault, and until when an admin lets somebody in without a code |
 
 Users can only read their own rows, and writing items goes through `push_items`.
 
-### Friends, groups and challenges (`0002_social.sql` to `0005_admin.sql`)
+### Friends, groups and challenges (`0002_social.sql` to `0006_code.sql`)
 
 This data is **not** end-to-end encrypted, because other people see it and moderators have to be able to act. What the app sends by itself is kept small: names, minutes and totals for each day, never food, sleep or health values. Posts, photos and videos hold what somebody chose to share.
 
@@ -56,7 +57,7 @@ This data is **not** end-to-end encrypted, because other people see it and moder
 | `circle`, `circle_member` | Groups, who is in them or invited, and who organises them |
 | `post`, `reaction`, `comment` | Posts for friends, a group or a challenge, with an optional card, photo or video |
 | `notice` | News for one person: an invitation, a reaction, a comment, proof to look at. Gone after 60 days. |
-| `challenge`, `participant`, `score` | The rules, how much the goal goes up and how far, who takes part and in which team, totals for each day, and proof |
+| `challenge`, `participant`, `score` | The rules, whether repetitions are seconds (`timed`), how much the goal goes up and how far, who takes part and in which team, totals for each day, and proof |
 | `vote`, `break` | Who confirmed or refused a day, and breaks with their reason |
 | `report`, `decision` | Reports, what a moderator decided and why, and the objection |
 | `tally`, `moderator`, `feedback` | Daily limits, who may moderate, messages to the owner |

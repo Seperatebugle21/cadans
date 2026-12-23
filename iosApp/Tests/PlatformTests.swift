@@ -26,6 +26,21 @@ final class PlatformTests: XCTestCase {
         XCTAssertEqual(result.deepMinutes?.intValue, 90)
         XCTAssertEqual(result.remMinutes?.intValue, 75)
         XCTAssertEqual(result.awakeMinutes?.intValue, 15)
+        XCTAssertEqual(result.phases, "L120D90A15R75L150")
+    }
+
+    func testWhatTheWatchMeasuredBelongsToItsNight() throws {
+        let core = CoreTests.core()
+        let nights = SleepNights.join([piece(.core, from: -1, to: 1), piece(.deep, from: 1, to: 2.5), piece(.core, from: 2.5, to: 6.5)], core: core)
+        let start = try XCTUnwrap(nights.first).startMs
+        let signals = [(Signal.heart, 60, 52.0), (.breathing, 90, 14.5), (.oxygen, 90, 97), (.temperature, 200, 34.8), (.heart, 700, 90)]
+            .map { SignalReading(signal: $0.0, atMs: start + Int64($0.1) * 60_000, value: $0.2) }
+        _ = core.health.import(data: HealthImport(measurements: [], nights: nights, activities: [], signals: signals))
+        let report = try XCTUnwrap(core.health.nightReport(day: nights[0].day))
+        XCTAssertEqual(report.spans.map(\.phase), [.light, .deep, .light])
+        XCTAssertEqual(report.vitals.map(\.vital), [.heartaverage, .heartlow, .breathing, .oxygen, .temperature])
+        XCTAssertEqual(report.vitals.first?.value, 52)
+        XCTAssertEqual(core.texts().about(part: report.parts[0]).isEmpty, false)
     }
 
     func testNobodyWaitsForeverForAppleHealth() async throws {
@@ -104,6 +119,7 @@ final class PlatformTests: XCTestCase {
         let nights = SleepNights.join([piece(.unspecified, from: 0, to: 7)], core: CoreTests.core())
         XCTAssertNil(nights.first?.deepMinutes)
         XCTAssertNil(nights.first?.remMinutes)
+        XCTAssertNil(nights.first?.phases)
     }
 
     func testWorkoutTypes() {

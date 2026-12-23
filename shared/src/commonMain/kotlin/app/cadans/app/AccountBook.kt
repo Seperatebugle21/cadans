@@ -138,11 +138,17 @@ class AccountBook internal constructor(
         val owner = store.setting(OWNER)
         if (owner != null && owner != user && store.snapshot().isNotEmpty()) return AccountStep.OtherAccountsData
         store.putSetting(OWNER, user)
-        if (!sync.hasKey) {
-            if (sync.setUp() != null) store.putSetting(WAY, WANTED) else if (!sync.openWithKept()) return newPhone()
-        }
+        val before = sync.hasKey
+        if (!before && sync.setUp() != null) store.putSetting(WAY, WANTED) else if (!before && !sync.openWithKept()) return newPhone()
+        return arrived()
+    }
+
+    /** The key is on this phone. What stands on the server comes along at once, because that is what somebody signs in for. */
+    private suspend fun arrived(): AccountStep {
         registerDevice()
-        return settle()
+        val step = settle()
+        if (syncState !is SyncState.Done) sync.sync()
+        return step
     }
 
     /** Leaves the key of a new account with the server, or looks how somebody gets in on a new phone now. Another phone may have changed that. */

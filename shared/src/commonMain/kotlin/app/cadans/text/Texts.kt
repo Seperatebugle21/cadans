@@ -266,10 +266,10 @@ class Texts(language: String, private val now: Now) {
         val low = sign.low
         val high = sign.high
         val decimals = if (sign.vital == Vital.Breathing || sign.vital == Vital.Temperature) 1 else 0
+        // Nobody has more than all of the oxygen.
+        val usual = if (low != null && high != null) with(T.UsualRange, number(low, decimals), number(if (sign.vital == Vital.Oxygen) minOf(high, 100.0) else high, decimals)) else null
         return listOfNotNull(
-            sign.state?.let(::of),
-            // Nobody has more than all of the oxygen.
-            if (low != null && high != null) with(T.UsualRange, number(low, decimals), number(if (sign.vital == Vital.Oxygen) minOf(high, 100.0) else high, decimals)) else null,
+            sign.state?.let { "${of(it)} ($usual)" },
             report.night.vitals?.oxygenLow?.takeIf { sign.vital == Vital.Oxygen }?.let { with(T.VitalLowest, percent(it)) },
         ).joinToString(" · ").ifEmpty { null }
     }
@@ -355,13 +355,13 @@ class Texts(language: String, private val now: Now) {
     private fun title(measure: Measure, mode: ChallengeMode, target: Int?, period: Period, what: String?, growth: Growth?): String {
         val named = what ?: within(of(measure))
         return when {
-            growth != null -> grows(what ?: of(measure), growth, period, count(measure, growth.step))
+            growth != null -> grows(what ?: of(measure), growth, period, count(measure, growth.step).whole())
             mode == ChallengeMode.Most || target == null -> with(T.ChallengeTitle_Most, named)
             measure == Measure.Done && mode == ChallengeMode.Each && period == Period.Day -> with(T.ChallengeEvery_Day, named)
             else -> {
                 val amount = when (measure) {
                     Measure.Reps -> "${number(target.toDouble(), 0)} × $named"
-                    Measure.Seconds -> "$named ${held(target)}"
+                    Measure.Seconds -> "$named ${held(target).whole()}"
                     Measure.Done -> if (target == 1) "$named, ${this[T.LengthOne_Day]}" else with(T.ChallengeDays, named, target)
                     else -> amount(measure, target)
                 }
@@ -369,6 +369,9 @@ class Texts(language: String, private val now: Now) {
             }
         }
     }
+
+    /** Keeps a number and its unit on one line of a large title. */
+    private fun String.whole() = replace(' ', '\u00A0')
 
     private fun grows(name: String, growth: Growth, period: Period, more: String): String = when {
         growth.every == 1 -> with(T.valueOf("ChallengeGrows_${period.name}"), name, more)
@@ -629,7 +632,10 @@ class Texts(language: String, private val now: Now) {
     fun of(value: ReportReason) = named("ReportReason", value)
     fun of(value: FeedbackKind) = named("Feedback", value)
     fun of(value: ChallengeMode) = named("Mode", value)
-    fun of(value: Move) = named("Move", value)
+
+    /** A server that only knows repetitions counts the seconds of a plank as those, so its name has to say what the number is. */
+    fun of(value: Move, measure: Measure): String = named("Move", value).let { if (value.seconds && measure == Measure.Reps) with(T.MoveInSeconds, it) else it }
+
     fun of(value: DecisionKind) = named("Decision", value)
 
     /** The same for the admin who decides, and what the person then reads when the admin writes nothing else. */

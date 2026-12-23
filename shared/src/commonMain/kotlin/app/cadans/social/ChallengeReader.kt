@@ -48,7 +48,7 @@ data class Wish(
  * the four languages of the app at the same time. There is no language model in it, and what comes out is only a
  * proposal: the person sees every value before anything starts.
  */
-class ChallengeReader(private val today: LocalDate, private val minor: Boolean, private val timed: Boolean, private val friends: List<Person> = emptyList(), private val nameOf: (Move) -> String) {
+class ChallengeReader(private val today: LocalDate, private val minor: Boolean, private val timed: Boolean, private val friends: List<Person> = emptyList(), private val nameOf: (Move, Measure) -> String) {
 
     fun read(typed: String): Reading? = Sentence(if (timed) inSeconds(typed) else typed).let { if (it.isEmpty) null else read(it) }
 
@@ -56,7 +56,7 @@ class ChallengeReader(private val today: LocalDate, private val minor: Boolean, 
     fun read(wish: Wish): Reading? {
         val move = Move.entries.firstOrNull { it.pattern.containsMatchIn(Questions.plain(wish.what)) }
         val measure = if (!wish.measure.counted) wish.measure else if (timed && (wish.measure == Measure.Seconds || move?.seconds == true)) Measure.Seconds else Measure.Reps
-        val what = move?.takeIf { measure.counted }?.let(nameOf) ?: wish.what.trim().take(MOST_WORDS)
+        val what = move?.takeIf { measure.counted }?.let { nameOf(it, measure) } ?: wish.what.trim().take(MOST_WORDS)
         if (measure.entered && what.length < 2) return null
         val growth = if (wish.step > 0) Growth(wish.step, wish.every.coerceAtLeast(1), wish.top) else null
         val draft = ChallengeDraft(measure, wish.mode, wish.goal, wish.period, if (wish.periods > 0) wish.periods.coerceAtMost(wish.period.most) else wish.period.suggestion, today, what = what, growth = growth)
@@ -137,7 +137,7 @@ class ChallengeReader(private val today: LocalDate, private val minor: Boolean, 
         }
         if (!structure && amount == null && time == null) return null
         val what = when (measure) {
-            Measure.Reps, Measure.Seconds -> move?.let(nameOf) ?: words
+            Measure.Reps, Measure.Seconds -> move?.let { nameOf(it, measure) } ?: words
             Measure.Done -> listOfNotNull(time?.let { s.original(it) }, words).joinToString(" ").trim()
             else -> ""
         }.take(MOST_WORDS).trim().replaceFirstChar(Char::uppercase)

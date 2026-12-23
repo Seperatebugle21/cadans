@@ -40,6 +40,8 @@ The strokes show how long you moved each day of this week.
 
 ## Health
 
+- **Sleep** starts with last night: how long, and your phases from the evening to the morning. Slide your finger over the drawing to see each piece. *Everything about this night* also shows how much of each phase, how often you woke up, your heart rate, and what else your watch measured: variability, breathing, oxygen and temperature. After seven nights you see next to it what is usual for you. Tap an earlier night in the list to open that one.
+- **No phases or vital signs?** Tap *Read vital signs* on that page and allow them. Not every watch measures everything.
 - **Recovery** explains how the score was made. It needs at least two kinds of data and becomes more reliable after a week.
 - **Check-in** takes ten seconds and also works without a watch.
 - **Milestones**: a body weight, a lift or a distance you want to reach, by a certain day if you like. Progress comes from what you log. A weight that is too low for your height, or too fast, is refused.
@@ -53,7 +55,9 @@ The strokes show how long you moved each day of this week.
 
 ## Your account
 
-Only when accounts are turned on. *Settings, Account and sync* lets you sign up with an e-mail address, or with Google when the owner has set that up. Write down the recovery code: it opens your data on a new phone, also when you signed in with Google.
+Only when accounts are turned on. *Settings, Account and sync* lets you sign up with an e-mail address, or with Google when the owner has set that up. On a new phone you sign in and type the code from the e-mail that we send you, also when you use Google. Then everything is there.
+
+No e-mail? Tap *Use my recovery code*. You find it under *Account* on your old phone. There you can also turn the code by e-mail off: then the server does not keep your key, and only the recovery code opens your data. Write it down before you do that.
 
 ## Friends and challenges
 
@@ -74,10 +78,10 @@ Pick a ready-made one, such as 100 push-ups a day, or make your own. You can als
 - **A goal that goes up**: choose how much is added, and every how many days or weeks. The app shows the first goal, the last one and everything together. You can set a highest number.
 - **On Today**: while something is to do, your challenges are near the top. When all of them are done, the card moves down.
 
-- **What counts**: workouts, minutes, steps, repetitions of an exercise, or anything you tick off.
+- **What counts**: workouts, minutes, steps, repetitions of an exercise, seconds of something you hold such as a plank, or anything you tick off.
 - **How**: everybody their own goal, one goal together, or who does the most, each day, week or month. Teams are possible in the last one.
 - **Rules** under *More*: rest days, how many days somebody may miss, breaks, proof with a photo or video, and how many others have to confirm.
-- **Entering**: type the number, tap +5, +10 or +25, or let the camera count. You can still fill in an earlier day, until three days after the end.
+- **Entering**: type the number, tap +5, +10 or +25, or let the camera count. For seconds there is a timer. You can still fill in an earlier day, until three days after the end.
 - **Ill or on holiday?** Take a break. Your row stays. Only the person who approves it sees the reason.
 - **It can repeat.** Each round starts at zero and the earlier ones stay to look at.
 
@@ -116,4 +120,6 @@ The answers are fixed texts with your own numbers, not a chatbot. If it does not
 
 **The widget on my iPhone stays empty.** Open the app once. When the widget says that the app has to be signed again, the tool that signed it left something out: see *Installing the iOS app* in [DEPLOYMENT](DEPLOYMENT.md).
 
-**I lost my recovery code.** Look it up under *Account* on a device that is still signed in. Without such a device the synced data cannot be opened. Who runs the app can then let you back in: you get a new code, your friends and challenges are still there, and what stood on the server under the old code is gone.
+**I get no code by e-mail.** Look between the unwanted e-mails first. Use your recovery code, or ask who runs the app to let you in: then you can sign in one time without a code, and nothing is lost.
+
+**I turned the code by e-mail off and lost my recovery code.** Look it up under *Account* on a device that is still signed in. Without such a device the synced data cannot be opened. Who runs the app can let you back in: your friends and challenges are still there, and what stood on the server is gone.

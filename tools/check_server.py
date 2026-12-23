@@ -20,6 +20,7 @@ PARTS = {
 LATER = {
     "0004_growing.sql": (("POST", "rest/v1/rpc/server_level", {}), "challenges with a goal that goes up"),
     "0005_admin.sql": (("POST", "rest/v1/rpc/admin_state", {}), "the developer pages for admins"),
+    "0006_code.sql": (("POST", "rest/v1/rpc/key_kept", {}), "a code by e-mail on a new phone and challenges in seconds"),
 }
 CLOSED = "42501"
 BACK = "cadans://login"

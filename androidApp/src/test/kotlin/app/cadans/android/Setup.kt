@@ -70,7 +70,9 @@ private class TestPlatform(platform: AndroidPlatform, social: Boolean, server: S
 class Harness(language: String = "en", theme: String = "light", val now: TestNow = TestNow(), social: Boolean = false, server: String? = null, admin: Boolean = false) {
     val context: Application = ApplicationProvider.getApplicationContext()
     val device = DeviceState(DevicePreferences(context)).also { it.language = language; it.theme = theme }
-    val core = AppCore(TestPlatform(AndroidPlatform(context), social, server, admin), now)
+    private val platform = TestPlatform(AndroidPlatform(context), social, server, admin)
+    val secrets: SecretStore get() = platform.secrets
+    val core = AppCore(platform, now)
 }
 
 /** Two products that were looked up before, the same as in the iPhone tests. The first one is Nutella. */

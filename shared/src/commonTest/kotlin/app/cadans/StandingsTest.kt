@@ -239,7 +239,7 @@ class StandingsTest {
         assertEquals(draft, draft.tidy(minor = false))
         assertEquals(180, draft.lastGoal)
         assertEquals(180, draft.tidy(minor = true).lastGoal)
-        assertEquals("Planken: elke dag 5 s meer", nl.title(draft))
+        assertEquals("Planken: elke dag 5\u00A0s meer", nl.title(draft))
         assertEquals("30 s" to "3:00", nl.path(draft).let { it.first().second to it.last().second })
         // This is what the server sends: repetitions with a mark, so that an older app still shows something.
         val sent = pushUps(scores(4 to 20), step = 5, target = 30, periods = 31).copy(what = "Planken")
