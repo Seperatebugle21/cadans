@@ -19,6 +19,8 @@ final class AppModel {
     var introducing = false
     var tab = Tab.today
     var workoutOpen = false
+    /// The scanner of Coach, which a widget can also open.
+    var scanning = false
     /// Somebody touched a notification about friends.
     var wanted: [Route] = []
 
@@ -169,6 +171,16 @@ final class AppModel {
         guard hasProfile, !introducing else { return }
         if url.host() == "workout", core.training.activeWorkout() != nil {
             workoutOpen = true
+        } else if url.host() == "scan" {
+            let covered = workoutOpen
+            workoutOpen = false
+            tab = .coach
+            guard covered else { return scanning = true }
+            // The workout has to be gone from the screen first.
+            Task {
+                try? await Task.sleep(for: .milliseconds(700))
+                scanning = true
+            }
         } else if let tab = Tab(rawValue: url.host() ?? "") {
             self.tab = tab
         }

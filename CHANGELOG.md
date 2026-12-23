@@ -8,7 +8,7 @@ The first version, for Android 8 and newer and iOS 17 and newer.
 
 ### Training
 
-- 919 exercises with a moving drawing each, your own exercises, routines and a first plan based on your answers
+- 2569 exercises with a moving drawing each, from barbells and machines to yoga, Pilates and stretching, your own exercises, routines and a first plan based on your answers
 - Workouts with supersets, warm-ups, drop sets, sets to failure and effort, which survive closing the app
 - Rest timer on the lock screen, records, progress and training per muscle
 - Fixed days for a routine or every so many days, with a way to skip, an overview of the week and a reminder for what is still open
@@ -44,6 +44,7 @@ The first version, for Android 8 and newer and iOS 17 and newer.
 - Its own page in the middle of the bar: what to do today, a full analysis, and answers to questions about training, food, sleep and recovery
 - Advice from fixed rules, with permission for each subject, and proposals that wait for approval
 - Scanning a product: everything on the label, scores, allergens and additives, with answers to questions about that product, and a warning for what you do not eat
+- A widget for the lock screen that opens the scanner right away, and on Android also a button in the quick settings
 - On an iPhone with Apple Intelligence, the language model of the phone for questions that the rules do not know, clearly marked
 
 ### Friends
@@ -56,6 +57,7 @@ The first version, for Android 8 and newer and iOS 17 and newer.
 - Challenges on Today: on top while there is something to do, further down when it is done
 - News from friends, also as a notification
 - An encouragement for who still has to do a challenge, and word when a friend did it and you did not yet
+- A message when a suspension is over
 - Hiding, blocking, reporting, objections, and developer pages for admins: reports, feedback, everybody with an account, letting somebody back in without losing anything, numbers of the server
 - Signing in with an e-mail address, or with Google
 - A code by e-mail on a new phone. The recovery code still works, and is the only way for who does not want the server to keep a key.

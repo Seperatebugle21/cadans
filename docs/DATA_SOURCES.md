@@ -6,9 +6,9 @@
 | Everything about a scanned product | [Open Food Facts](https://openfoodfacts.github.io/openfoodfacts-server/api), looked up live and only when allowed | ODbL 1.0 | Ingredients, allergens, traces, additives, Nutri-Score, NOVA group, environmental score, labels, origin and up to 28 more values |
 | Basic foods | [USDA FoodData Central](https://fdc.nal.usda.gov), SR Legacy, April 2018 | Public domain | Generic foods, with own translations of common names |
 | Products that people add | People who use the app, approved by an admin | Theirs to share: only facts from the label | In the list of the next build, and on every phone in between |
-| Moving drawings of the exercises | Own work, made by `tools/drawings` | This project | One for each of the 919 exercises |
+| Moving drawings of the exercises | Own work, made by `tools/drawings` | This project | One for each of the 2569 exercises. Some that look the same share one. |
 | Sounds during a training | Own work, made by `tools/make_sounds.py` | This project | Three short tones |
-| Exercises | [free-exercise-db](https://github.com/yuhonas/free-exercise-db) and own additions | Unlicense | 919 exercises: names, muscles, equipment, level |
+| Exercises | [free-exercise-db](https://github.com/yuhonas/free-exercise-db) and own additions | Unlicense | 2569 exercises: names, muscles, equipment, level. 1650 of them are own work in `tools/drawings/own_*.py`. |
 
 © Open Food Facts contributors. The adapted extracts are in `data/foods_off.tsv.gz` and `data/barcodes_off.tsv.xz` and are available under the ODbL.
 

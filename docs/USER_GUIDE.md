@@ -22,6 +22,7 @@ The strokes show how long you moved each day of this week.
 - **Seconds instead of repetitions**: planks, stretches, carries and other things that you hold are counted in seconds. *Start the timer* gives you five seconds to get ready, counts, and fills in the set when you stop. With *Count in reps* or *Count in seconds* in the menu of an exercise you choose the other way, as long as no set is done. In a routine and for an exercise of your own you choose it too.
 - **Tap the set number** to make it a warm-up, drop set or set to failure, or to note how many repetitions you had left.
 - **The menu of an exercise** lets you swap it, add warm-up sets or remove it.
+- **Find an exercise** by its name, its English name, a muscle, the equipment, or a kind such as *yoga* or *pilates*.
 - **How it goes**: every exercise has a moving drawing, on its page and in a workout.
 - **Sound**: a short tone when a rest is over or a timer starts. The speaker at the top turns it off.
 - **Your records**, at the bottom of Training: push-ups, plank, squats and pull-ups in one go. Let the camera count, use the timer, or fill it in yourself.
@@ -106,6 +107,7 @@ The coach has its own place in the middle of the bar, between Training and Food.
 - **Today**: whether it is a day to train, to take it lighter or to rest, and why.
 - **Ask the coach**: type a question or tap one. For example what you can still eat with what is left, how to reach a goal that is still open, whether you can train with sore muscles or late in the evening, or why something is not a good idea. Meals it suggests can be added to today with one tap.
 - **Scan a product**: point the camera at a barcode, or type the number. You see whether it is something for every day, and everything that is known: values per 100 g and per portion, ingredients, allergens, additives, scores and labels. Then ask about it, for example whether you can eat it tomorrow, whether it is healthy or whether there is palm oil in it. You can add it to today or plan it for tomorrow. The first time, the app asks whether it may look the product up on the internet.
+- **Scan from the lock screen**. On an iPhone: hold the lock screen, tap *Customise*, *Lock Screen*, the row of widgets, and choose Cadans and *Scan a product*. It is there for the home screen too. On Android: add the button *Scan a product* to the quick settings, or put the widget on your home screen. Newer Android phones can also show it on the lock screen.
 - **What I do not eat**, in the settings: choose allergens, vegetarian or vegan. The coach then warns you about a scanned product and leaves it out of the meals it suggests.
 - **Turn everything on at once**: a button on the first page of the coach. You can turn off each subject after that.
 - **Your full analysis**: training, food, recovery, sleep, movement and weight. Tap a card to open that part.

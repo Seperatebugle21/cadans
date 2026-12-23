@@ -27,8 +27,8 @@ import java.util.concurrent.TimeUnit
  * does not allow more, decides the exact moment itself and saves the battery first. While the app is open it looks more often.
  */
 object News {
-    /** What a notification was about. */
-    enum class Goal { Friends, Desk, Week }
+    /** What a notification was about, or what a widget opens. */
+    enum class Goal { Friends, Desk, Week, Scan }
 
     private const val CHANNEL = "news"
     private const val DESK_CHANNEL = "desk"
@@ -36,7 +36,7 @@ object News {
     private const val OPEN = "news"
     private const val FIRST = 300
 
-    /** Somebody touched a notification and wants to see what it is about. It waits until the app is unlocked. */
+    /** Somebody touched a notification or a widget and wants to see what it is about. It waits until the app is unlocked. */
     val asked = MutableStateFlow<Goal?>(null)
 
     /** Opens the app at [goal]. */

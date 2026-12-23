@@ -6,4 +6,6 @@
     <string name="widget_food_about">Your energy and protein so far</string>
     <string name="widget_training">Next workout</string>
     <string name="widget_training_about">What is up next, and your week</string>
+    <string name="widget_scan">Scan a product</string>
+    <string name="widget_scan_about">Opens the scanner of Coach right away</string>
 </resources>

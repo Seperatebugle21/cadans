@@ -6,4 +6,6 @@
     <string name="widget_food_about">Energie und Eiweiß bisher</string>
     <string name="widget_training">Nächstes Training</string>
     <string name="widget_training_about">Was ansteht und deine Woche</string>
+    <string name="widget_scan">Produkt scannen</string>
+    <string name="widget_scan_about">Öffnet sofort den Scanner von Coach</string>
 </resources>

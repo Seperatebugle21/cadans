@@ -20,6 +20,7 @@
 - Ingredients stand in the language somebody typed them in. A question such as "is there pork in it" can then miss a word, and the answer says so.
 - A friend with an older version of the app sees a challenge in seconds as repetitions, with the same numbers.
 - Trainings are written to Apple Health, not to Health Connect.
+- Most of the 2569 exercises have an English name in every language, as in most gyms. The common ones are translated, and search knows the muscles in every language.
 - The moving drawings of the exercises are simple figures of our own. They show the movement, not every detail of the technique, and no trainer has looked at them. An exercise of your own has none.
 - Automatic backups are made while the app is open, not at night. On Android the folder has to come from an app that offers folders; Google Drive does not.
 - Counting with the camera misses about one in seven push-ups and squats in videos of real people, and more with other exercises (`AI_MODELS.md`). It rarely counts too many. In a plank seen from the front it cannot see knees that touch the floor.
@@ -43,7 +44,8 @@
 ## iPhone
 
 - The package from GitHub is **not signed** and cannot be installed as it is.
-- The widgets need something that they share with the app: an app group, or a part of the keychain. A signing tool can leave both out. The second way was built after the widgets stayed empty on a real iPhone, and **has not been seen working there yet**. With a free Apple ID Apple Health may not work either, because Apple limits those rights.
+- The widget that opens the scanner needs nothing from the app, so it works with every signature. On a locked phone, iOS first asks for your face or code. That cannot be skipped.
+- The other widgets need something that they share with the app: an app group, or a part of the keychain. A signing tool can leave both out. The second way was built after the widgets stayed empty on a real iPhone, and **has not been seen working there yet**. With a free Apple ID Apple Health may not work either, because Apple limits those rights.
 - An iPhone has no heart rate sensor. A workout in Apple Health only gets measured energy with a strap or earphones that measure it. Otherwise it holds the estimate of the app. There is no app for the watch.
 - From iOS 26 the workout in Apple Health runs along with the training. Before that it is written when the training is over. When the phone is locked at that moment, Apple Health cannot be reached. The app then says so and tries again when you come back to it. Shorter than a minute is not kept, and at most three hours.
 - Bringing a deleted training back from the trash does not put it back in Apple Health.

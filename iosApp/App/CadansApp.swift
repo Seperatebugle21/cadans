@@ -18,6 +18,8 @@ struct CadansApp: App {
                 }
             }
             .task { await start() }
+            // Here and not on a screen, because the address of a widget can come before the first screen is there.
+            .onOpenURL { url in Task { await AppModel.opened.value.open(url) } }
             .task(id: phase == .active && app != nil) { if phase == .active, let app { await News.follow(app.core) } }
         }
         .onChange(of: phase) { _, now in

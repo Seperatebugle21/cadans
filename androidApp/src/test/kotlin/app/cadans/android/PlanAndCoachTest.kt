@@ -1,6 +1,8 @@
 package app.cadans.android
 
 import android.app.NotificationManager
+import android.content.Context
+import android.widget.FrameLayout
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
@@ -17,9 +19,17 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import androidx.core.content.getSystemService
+import androidx.glance.GlanceId
+import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.compose
+import androidx.glance.appwidget.provideContent
+import app.cadans.android.platform.News
 import app.cadans.android.platform.Reminders
 import app.cadans.android.ui.Route
+import app.cadans.android.widget.ScanWidget
 import app.cadans.app.CoachStep
 import app.cadans.app.DayCall
 import app.cadans.app.PlanState
@@ -39,6 +49,7 @@ import app.cadans.text.of
 import app.cadans.training.MuscleFocus
 import app.cadans.training.PlanIntensity
 import app.cadans.training.PlanWish
+import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
@@ -275,6 +286,40 @@ class PlanAndCoachTest : AppTest() {
         tapIcon(t[T.Back])
         reach(hasText("noten", substring = true))
         assertTrue(app.core.talk.product.card(app.core.products.last()!!).warning)
+    }
+
+    @Test
+    fun theWidgetOpensTheScannerOfCoach() {
+        val app = Harness("nl").apply { fill(); scanned() }.show(Route.Food())
+        val t = app.core.texts()
+        News.take(News.open(app.context, News.Goal.Scan))
+        ui.waitForIdle()
+        assertNull(News.asked.value, "Once is enough")
+        shoot("widget-scanner")
+        ui.onNode(hasText(t[T.TypeBarcode]) and hasSetTextAction()).performTextInput("3017620422003")
+        tap(t[T.Search])
+        ui.onNodeWithText(t[T.Judged_Sometimes]).assertExists()
+        tapIcon(t[T.Back])
+        reach(hasText(t[T.ScanProduct]))
+    }
+
+    @Test
+    fun theWidgetLooksRightInEverySize() {
+        val app = Harness("nl").apply { fill() }
+        val widget = object : GlanceAppWidget() {
+            override val sizeMode = ScanWidget().sizeMode
+            override suspend fun provideGlance(context: Context, id: GlanceId) = provideContent { ScanWidget().Content(app.core) }
+        }
+        for ((name, size) in listOf("small" to DpSize(60.dp, 60.dp), "wide" to DpSize(160.dp, 60.dp), "large" to DpSize(160.dp, 160.dp))) {
+            val views = runBlocking { widget.compose(app.context, size = size) }
+            ui.runOnUiThread {
+                val room = FrameLayout(ui.activity)
+                val d = ui.activity.resources.displayMetrics.density
+                room.addView(views.apply(ui.activity, room), FrameLayout.LayoutParams((size.width.value * d).toInt(), (size.height.value * d).toInt()))
+                ui.activity.setContentView(room)
+            }
+            shoot("widget-$name")
+        }
     }
 
     @Test

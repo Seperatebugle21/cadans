@@ -111,5 +111,21 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_training" />
         </receiver>
+        <receiver android:name=".widget.ScanWidgetReceiver" android:exported="false" android:label="@string/widget_scan">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_scan" />
+        </receiver>
+        <service
+            android:name=".widget.ScanTile"
+            android:exported="true"
+            android:icon="@drawable/ic_barcode_scanner"
+            android:label="@string/widget_scan"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>

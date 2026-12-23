@@ -3,18 +3,26 @@ package app.cadans.android.widget
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.glance.ColorFilter
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
+import androidx.glance.Image
+import androidx.glance.ImageProvider
+import androidx.glance.LocalContext
+import androidx.glance.LocalSize
+import androidx.glance.action.Action
 import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.LinearProgressIndicator
 import androidx.glance.appwidget.SizeMode
+import androidx.glance.appwidget.action.actionStartActivity as startActivity
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
@@ -30,13 +38,16 @@ import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
+import androidx.glance.layout.size
 import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import app.cadans.android.MainActivity
+import app.cadans.android.R
 import app.cadans.android.cadans
+import app.cadans.android.platform.News
 import app.cadans.app.AppCore
 import app.cadans.model.Nutrient
 import app.cadans.text.T
@@ -46,6 +57,7 @@ object Widgets {
     suspend fun refresh(context: Context) {
         FoodWidget().updateAll(context)
         TrainingWidget().updateAll(context)
+        ScanWidget().updateAll(context)
     }
 }
 
@@ -57,6 +69,10 @@ class TrainingWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = TrainingWidget()
 }
 
+class ScanWidgetReceiver : GlanceAppWidgetReceiver() {
+    override val glanceAppWidget: GlanceAppWidget = ScanWidget()
+}
+
 private fun both(day: Long, night: Long) = ColorProvider(day = Color(day), night = Color(night))
 
 /** The same colours as the part of the app that a widget opens. */
@@ -66,12 +82,13 @@ private class Field(val back: ColorProvider, val ink: ColorProvider, val quiet: 
 }
 
 private val food = Field(both(0xFFFFC62E, 0xFF241800), both(0xFF2B1D00, 0xFFFFE9B0), both(0xFF5F460A, 0xFFAE9B6F), both(0xFFFFEBB0, 0xFF3A2D12), both(0xFF2B1D00, 0xFFFFC62E))
+private val coach = Field(both(0xFF1C0803, 0xFF000000), both(0xFFFFEDE6, 0xFFFFEDE6), both(0xFFB09A92, 0xFF9E8F89), both(0xFF40302B, 0xFF2E2320), both(0xFFFF7452, 0xFFFF7452))
 private val training = Field(both(0xFFFF6540, 0xFF260B04), both(0xFF210600, 0xFFFFD9CC), both(0xFF42140A, 0xFFAE8D82), both(0xFFED5D3B, 0xFF3C2018), both(0xFF210600, 0xFFFF7452))
 
 @Composable
-private fun Frame(field: Field, content: @Composable () -> Unit) = GlanceTheme {
+private fun Frame(field: Field, opens: Action = actionStartActivity<MainActivity>(), sides: Dp = 16.dp, ends: Dp = 16.dp, content: @Composable () -> Unit) = GlanceTheme {
     Column(
-        GlanceModifier.fillMaxSize().appWidgetBackground().background(field.back).cornerRadius(28.dp).padding(16.dp).clickable(actionStartActivity<MainActivity>()),
+        GlanceModifier.fillMaxSize().appWidgetBackground().background(field.back).cornerRadius(28.dp).padding(sides, ends).clickable(opens),
         verticalAlignment = Alignment.CenterVertically,
     ) { content() }
 }
@@ -130,5 +147,40 @@ class TrainingWidget : GlanceAppWidget() {
                 Spacer(GlanceModifier.width(6.dp))
             }
         }
+    }
+}
+
+/** Opens the scanner of Coach. It shows no data, so there is nothing to wait for. */
+class ScanWidget : GlanceAppWidget() {
+    override val sizeMode = SizeMode.Responsive(setOf(SMALL, DpSize(140.dp, 50.dp), DpSize(110.dp, 110.dp)))
+
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val core = context.cadans.core.await()
+        provideContent { Content(core) }
+    }
+
+    @Composable
+    internal fun Content(core: AppCore) = Frame(coach, startActivity(News.open(LocalContext.current, News.Goal.Scan)), ends = 4.dp) {
+        val name = core.texts()[T.ScanProduct]
+        val size = LocalSize.current
+        val icon = @Composable { side: Dp -> Image(ImageProvider(R.drawable.ic_barcode_scanner), name, GlanceModifier.size(side), colorFilter = ColorFilter.tint(coach.mark)) }
+        val words = @Composable { Text(name, style = TextStyle(coach.ink, 16.sp, FontWeight.Bold), maxLines = 2) }
+        when {
+            size.height >= 110.dp -> {
+                icon(40.dp)
+                Spacer(GlanceModifier.height(10.dp))
+                words()
+            }
+            size.width >= 140.dp -> Row(verticalAlignment = Alignment.CenterVertically) {
+                icon(28.dp)
+                Spacer(GlanceModifier.width(12.dp))
+                words()
+            }
+            else -> Box(GlanceModifier.fillMaxSize(), Alignment.Center) { icon(28.dp) }
+        }
+    }
+
+    private companion object {
+        val SMALL = DpSize(50.dp, 50.dp)
     }
 }

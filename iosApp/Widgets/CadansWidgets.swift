@@ -6,6 +6,7 @@ struct CadansWidgets: WidgetBundle {
     var body: some Widget {
         FoodWidget()
         TrainingWidget()
+        ScanWidget()
         WorkoutLiveActivity()
     }
 }
@@ -124,6 +125,65 @@ private struct AnyGaugeStyle: GaugeStyle {
     private let make: (Configuration) -> AnyView
     init(_ style: some GaugeStyle) { make = { AnyView(style.makeBody(configuration: $0)) } }
     func makeBody(configuration: Configuration) -> some View { make(configuration) }
+}
+
+// MARK: Scanning
+
+/// One touch from the lock screen to the scanner of Coach. It shows no data, so it also works when the widgets cannot reach the app.
+struct ScanWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "scan", provider: StillProvider()) { _ in
+            ScanWidgetView().containerBackground(for: .widget) { Backdrop(hue: .night) }.widgetURL(URL(string: "cadans://scan"))
+        }
+        .configurationDisplayName("WidgetScanTitle")
+        .description("WidgetScanBody")
+        .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryInline, .systemSmall])
+    }
+}
+
+private struct StillEntry: TimelineEntry { let date: Date }
+
+/// For a widget that always looks the same.
+private struct StillProvider: TimelineProvider {
+    func placeholder(in context: Context) -> StillEntry { StillEntry(date: .now) }
+    func getSnapshot(in context: Context, completion: @escaping (StillEntry) -> Void) { completion(StillEntry(date: .now)) }
+    func getTimeline(in context: Context, completion: @escaping (Timeline<StillEntry>) -> Void) { completion(Timeline(entries: [StillEntry(date: .now)], policy: .never)) }
+}
+
+private struct ScanWidgetView: View {
+    @Environment(\.widgetFamily) private var family
+    @Environment(\.colorScheme) private var scheme
+    private let symbol = "barcode.viewfinder"
+
+    var body: some View {
+        let ground = Hue.night.ground(evening: scheme == .dark)
+        switch family {
+        case .accessoryInline: Label("WidgetScanTitle", systemImage: symbol)
+        case .accessoryCircular:
+            ZStack {
+                AccessoryWidgetBackground()
+                Image(systemName: symbol).font(.system(size: 28, weight: .semibold)).widgetAccentable()
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("WidgetScanTitle")
+        case .accessoryRectangular:
+            HStack(spacing: 10) {
+                Image(systemName: symbol).font(.system(size: 30, weight: .semibold)).widgetAccentable()
+                Text("WidgetScanTitle").font(.headline).lineLimit(2).minimumScaleFactor(0.8)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+        default:
+            VStack(alignment: .leading, spacing: 0) {
+                Image(systemName: symbol).font(.system(size: 46, weight: .bold)).foregroundStyle(ground.pop).widgetAccentable().accessibilityHidden(true)
+                Spacer(minLength: 8)
+                Text("WidgetScanTitle").look(.title).lineLimit(2).minimumScaleFactor(0.7)
+            }
+            .foregroundStyle(ground.ink)
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
 }
 
 // MARK: Training

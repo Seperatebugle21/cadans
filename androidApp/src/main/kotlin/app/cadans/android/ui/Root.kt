@@ -102,6 +102,7 @@ import app.cadans.android.ui.food.NutrientsScreen
 import app.cadans.android.ui.food.ProductScreen
 import app.cadans.android.ui.food.RecipeEditorScreen
 import app.cadans.android.ui.food.RecipesScreen
+import app.cadans.android.ui.food.ScannerDialog
 import app.cadans.android.ui.food.ShoppingScreen
 import app.cadans.android.ui.food.TargetsScreen
 import app.cadans.android.ui.health.ActivitiesScreen
@@ -286,6 +287,7 @@ private fun MainScreens(start: Route) {
     val controller = rememberNavController()
     val navigator = remember(controller) { Navigator(controller) }
     val news by News.asked.collectAsStateWithLifecycle()
+    var scanning by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(news) {
         when (news ?: return@LaunchedEffect) {
             News.Goal.Friends -> {
@@ -294,8 +296,18 @@ private fun MainScreens(start: Route) {
             }
             News.Goal.Desk -> navigator.open(Route.Developer)
             News.Goal.Week -> navigator.open(Route.Week())
+            News.Goal.Scan -> {
+                navigator.open(Route.Coach)
+                scanning = true
+            }
         }
         News.asked.value = null
+    }
+    if (scanning) Painted(Place.Night) {
+        ScannerDialog({ scanning = false }) { code ->
+            scanning = false
+            navigator.open(Route.Product(code))
+        }
     }
     MailCodeQuestion()
     val destination = controller.currentBackStackEntryAsState().value?.destination

@@ -135,8 +135,18 @@ struct MainTabs: View {
         .background(app.tab.hue.ground(evening: evening).field.ignoresSafeArea())
         .environment(parts)
         .fullScreenCover(isPresented: $app.workoutOpen) { WorkoutScreen() }
+        .sheet(isPresented: $app.scanning) {
+            ScannerSheet { code in
+                app.scanning = false
+                // The page can only open once the camera has gone.
+                Task {
+                    try? await Task.sleep(for: .milliseconds(450))
+                    parts.router(.coach).open(.product(code))
+                }
+            }
+            .environment(\.ground, AppModel.Tab.coach.hue.ground(evening: evening))
+        }
         .modifier(MailCodeQuestion())
-        .onOpenURL { app.open($0) }
         .onChange(of: app.wanted, initial: true) {
             guard !app.wanted.isEmpty else { return }
             let wanted = app.wanted

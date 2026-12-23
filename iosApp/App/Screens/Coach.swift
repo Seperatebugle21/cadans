@@ -180,7 +180,6 @@ private struct DayCard: View {
 /// product everything is about that product.
 struct AskCoach: View {
     @Environment(AppModel.self) private var app
-    @Environment(Router.self) private var router
     @Environment(\.accessibilityReduceMotion) private var still
     var suggestions: [Topic] = []
     var product: Product?
@@ -188,7 +187,6 @@ struct AskCoach: View {
     @State private var answers: [CoachAnswer] = []
     /// The question that the model on the phone is thinking about.
     @State private var asked: String?
-    @State private var scanning = false
     @State private var last: Product?
 
     var body: some View {
@@ -227,21 +225,11 @@ struct AskCoach: View {
             answers = app.core.talk.answers.filter { product == nil || $0.product?.code == product?.code }
             last = app.core.products.last()
         }
-        .sheet(isPresented: $scanning) {
-            ScannerSheet { code in
-                scanning = false
-                // The page can only open once the camera has gone.
-                Task {
-                    try? await Task.sleep(for: .milliseconds(450))
-                    router.open(.product(code))
-                }
-            }
-        }
     }
 
     @ViewBuilder
     private func scan(_ t: Texts) -> some View {
-        Button { scanning = true } label: { Label(t[.scanProduct], systemImage: "barcode.viewfinder") }.soft()
+        Button { app.scanning = true } label: { Label(t[.scanProduct], systemImage: "barcode.viewfinder") }.soft()
         if let last { Leads(.product(last.code), last.food.name, note: t[.lastProduct]) }
     }
 

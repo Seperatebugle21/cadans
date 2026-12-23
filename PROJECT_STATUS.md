@@ -13,7 +13,7 @@ Last updated on 23 December 2026, version 0.1.0.
 | Introduction with questions that depend on age and goals | Tested | Tested |
 | Home screen that arranges itself, or as you like it | Tested | Tested |
 | Training: exercises, a plan by muscles, intensity, length and days, routines, fixed days and skipping, workout, rest timer, records, progress | Tested | Tested |
-| A moving drawing for each of the 919 exercises, and one that fits for own exercises | Tested | Tested |
+| A moving drawing for each of the 2569 exercises, and one that fits for own exercises | Tested | Tested |
 | Small sounds in a workout, with an icon to turn them off | Tested, never heard on a real phone | Tested, never heard on a real phone |
 | Records of push-ups, plank, squats and pull-ups, by camera or by hand | Tested | Tested |
 | A page for each day of this week with everything to do | Tested | Tested |
@@ -31,6 +31,7 @@ Last updated on 23 December 2026, version 0.1.0.
 | Language model of the phone for questions that the coach does not know | Not built | Everything around it tested, **its answers never checked** |
 | Reading Health Connect and Apple Health | Conversion tested, never with a real watch | Conversion tested, never with a real watch |
 | Reminders, widgets, app lock | Tested | Tested |
+| A widget that opens the scanner of the coach, for the lock screen too | Tested, the button in the quick settings never on a real phone | The opening of the scanner is tested. The widget itself was never seen on a lock screen |
 | Counting repetitions with the camera | Tested with simulated movement and a real photo. The counting itself was measured on real videos, see [AI_MODELS](docs/AI_MODELS.md) | Tested with simulated movement; the same counting. Finding a body in a photo does not run in the simulator, so **that part is untested** |
 | Encrypted backup, automatic backup, export, erase | Tested | Tested |
 | Account, encrypted sync, devices | Tested against a local server, not yet with people on the real one | Same core and own screens, not yet with people on the real one |
@@ -65,7 +66,6 @@ These were in the original plan and are missing. The apps show no buttons for th
 
 **Smaller**
 - Allergies and diets as a filter in the food search
-- More exercises than the 919 there are
 - Voting on ideas, surveys and automatic crash reports
 - A system for paid features. Nothing is paid; [ROADMAP](docs/ROADMAP.md) says where it would go.
 

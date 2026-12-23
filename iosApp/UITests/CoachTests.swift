@@ -166,6 +166,32 @@ final class CoachTests: AppTestCase {
         shoot("product-warning")
     }
 
+    func testTheWidgetOpensTheScanner() {
+        launch("-sample", "-products")
+        open("food")
+        app.open(URL(string: "cadans://scan")!)
+        scanFromTheWidget()
+        XCTAssertTrue(part("coach").waitForExistence(timeout: 10) || app.navigationBars.buttons.firstMatch.exists)
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(button("Scan a product").waitForExistence(timeout: 10) || scroll(to: button("Scan a product")), "Back leads to Coach")
+    }
+
+    func testTheWidgetOpensTheScannerOfAnAppThatWasClosed() {
+        app = XCUIApplication()
+        app.launchArguments = ["-sample", "-products", "-language", "en"]
+        app.open(URL(string: "cadans://scan")!)
+        scanFromTheWidget()
+    }
+
+    private func scanFromTheWidget() {
+        let field = app.textFields["barcode"].firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 30))
+        shoot("widget-scanner")
+        type("3017620422003", into: field)
+        tap("Search")
+        see("Something for now and then")
+    }
+
     func testNothingIsLookedUpBeforeSomebodyChoseThat() {
         launch("-sample")
         open("coach")

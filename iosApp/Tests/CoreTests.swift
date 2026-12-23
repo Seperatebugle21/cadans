@@ -29,7 +29,7 @@ final class CoreTests: XCTestCase {
         defer { try? files.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder.path) }
         let core = Self.core(catalog: folder)
         XCTAssertFalse(core.nutrition.search(text: "melk").isEmpty)
-        XCTAssertGreaterThan(core.training.findExercises(text: "", muscle: nil, equipment: nil).count, 800)
+        XCTAssertGreaterThan(core.training.findExercises(text: "", muscle: nil, equipment: nil).count, 2500)
         XCTAssertEqual(try files.contentsOfDirectory(atPath: folder.path).sorted(), ["generic.db", "off.db"])
     }
 
@@ -90,6 +90,19 @@ final class CoreTests: XCTestCase {
         let worked = await app.backUp()
         XCTAssertFalse(worked)
         XCTAssertEqual(core.autoBackup.state?.failing, true)
+    }
+
+    @MainActor
+    func testTheWidgetOpensTheScannerOnlyWhenTheAppIsSetUp() {
+        let scan = URL(string: "cadans://scan")!
+        let app = AppModel(core: Self.core(filled: true))
+        app.open(scan)
+        XCTAssertEqual(app.tab, .coach)
+        XCTAssertTrue(app.scanning)
+        let fresh = AppModel(core: Self.core())
+        fresh.open(scan)
+        XCTAssertFalse(fresh.scanning)
+        XCTAssertEqual(fresh.tab, .today)
     }
 
     func testHealthDataStaysOutOfTheBackupsOfThePhone() throws {
