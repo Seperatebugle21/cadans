@@ -285,6 +285,11 @@ final class FlowTests: AppTestCase {
     func testAWorkoutAlsoStandsInAppleHealth() throws {
         launch("-sample", "-training")
         tap("Settings")
+        // The very first tap on a phone that just started can get lost.
+        if !button("Health data").waitForExistence(timeout: 15) {
+            toTheTop()
+            tap("Settings")
+        }
         tap("Health data")
         // Right after a virtual iPhone starts, Health does not answer yet.
         let silent = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Apple Health did not answer'")).firstMatch
