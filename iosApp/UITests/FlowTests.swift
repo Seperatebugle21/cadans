@@ -318,7 +318,9 @@ final class FlowTests: AppTestCase {
         let finish = app.buttons.matching(NSPredicate(format: "label == 'Finish workout'"))
         try XCTUnwrap((0..<finish.count).map { finish.element(boundBy: $0) }.last { $0.isHittable }).tap()
         see("Workout done")
-        find("Also kept in Apple Health")
+        // It stands above the numbers, so without going down. Saving takes a few seconds.
+        let kept = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Also kept in Apple Health'")).firstMatch
+        XCTAssertTrue(kept.waitForExistence(timeout: 30), "The workout did not get into Health")
         shoot("workout-kept")
     }
 

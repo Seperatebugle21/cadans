@@ -37,7 +37,7 @@
 - The package from GitHub is **not signed** and cannot be installed as it is.
 - The widgets need something that they share with the app: an app group, or a part of the keychain. A signing tool can leave both out. The second way was built after the widgets stayed empty on a real iPhone, and **has not been seen working there yet**. With a free Apple ID Apple Health may not work either, because Apple limits those rights.
 - An iPhone has no heart rate sensor. A workout in Apple Health only gets measured energy with a strap or earphones that measure it. Otherwise it holds the estimate of the app. There is no app for the watch.
-- From iOS 26 the workout in Apple Health runs along with the training. Before that it is written when the training is over. When the phone is locked at that moment, saving can fail. Shorter than a minute is not kept, and at most three hours.
+- From iOS 26 the workout in Apple Health runs along with the training. Before that it is written when the training is over. When the phone is locked at that moment, Apple Health cannot be reached. The app then says so and tries again when you come back to it. Shorter than a minute is not kept, and at most three hours.
 - Bringing a deleted training back from the trash does not put it back in Apple Health.
 - Reminders are planned 12 days ahead, because iOS keeps at most 64. If you do not open the app for longer, they stop.
 - The language model of the phone is used for questions that the coach does not know (iOS 26 with Apple Intelligence). **What it answers was never checked**, because the virtual iPhones do not have it.

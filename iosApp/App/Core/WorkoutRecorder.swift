@@ -1,5 +1,6 @@
 import CadansCore
 import HealthKit
+import os
 
 /// Makes a training here one in Apple Health too, so that it shows in Fitness with its time and its energy.
 ///
@@ -11,7 +12,7 @@ import HealthKit
 final class WorkoutRecorder {
     static let shared = WorkoutRecorder()
 
-    enum Outcome { case kept, refused }
+    enum Outcome { case kept, refused, waiting }
 
     struct Live: Equatable {
         var heartRate: Int
@@ -28,10 +29,15 @@ final class WorkoutRecorder {
     @ObservationIgnored private var run: AnyObject?
     @ObservationIgnored private var starting = false
     @ObservationIgnored private let store = HKHealthStore()
+    /// What is being written right now.
+    @ObservationIgnored private var busy: Set<String> = []
+    private static let log = Logger(subsystem: "app.cadans", category: "health")
 
     /// Marks what this app wrote, with the id of the training.
     nonisolated static let mark = "CadansWorkout"
     private static let running = "runningInHealth"
+    /// The trainings of which Apple Health did not say yet that it has them.
+    private static let waiting = "waitingForHealth"
     /// Somebody who forgot to stop did not train all evening. The estimate of the energy has the same limit.
     private static let longest: TimeInterval = 3 * 3600
     private static let shortest: TimeInterval = 60
@@ -63,8 +69,16 @@ final class WorkoutRecorder {
         try? await HealthReader().ask()
         guard may(HKWorkoutType.workoutType()), app.core.training.activeWorkout()?.id == workout.id else { return }
         guard #available(iOS 26.0, *) else { return }
-        if let left = await left() { run = left } else {
-            run = try? await LiveWorkout.start(store, Self.configuration, at: Date(ms: workout.startedAtMs), metadata: Self.metadata(workout), onChange: changed)
+        if let left = await left() {
+            // One of an earlier training would bring its time along.
+            if UserDefaults.standard.string(forKey: Self.running) == workout.id { run = left } else { left.drop() }
+        }
+        if run == nil {
+            do {
+                run = try await LiveWorkout.start(store, Self.configuration, at: Date(ms: workout.startedAtMs), metadata: Self.metadata(workout), onChange: changed)
+            } catch {
+                Self.log.error("No workout runs along: \(String(describing: error), privacy: .public)")
+            }
         }
         if run != nil { UserDefaults.standard.set(workout.id, forKey: Self.running) }
     }
@@ -88,42 +102,103 @@ final class WorkoutRecorder {
 
     func finish(_ workout: Workout) async {
         let running = stopped()
-        guard let app, app.keepsWorkouts, HealthReader.available, let ended = workout.endedAtMs?.int64Value else { return drop(running) }
-        let from = Date(ms: workout.startedAtMs)
-        let to = min(Date(ms: ended), from.addingTimeInterval(Self.longest))
-        guard to.timeIntervalSince(from) >= Self.shortest else { return drop(running) }
+        guard let app, app.keepsWorkouts, HealthReader.available, let (from, to) = Self.times(workout) else { return drop(running) }
         guard may(HKWorkoutType.workoutType()) else {
             if store.authorizationStatus(for: HKWorkoutType.workoutType()) == .sharingDenied { outcomes[workout.id] = .refused }
             return drop(running)
         }
-        let estimate = workout.energyEstimated && may(HKQuantityType(.activeEnergyBurned)) ? workout.energyKcal?.doubleValue : nil
-        let metadata = Self.metadata(workout)
-        func energy(_ kcal: Double) -> HKSample {
-            HKQuantitySample(type: HKQuantityType(.activeEnergyBurned), quantity: HKQuantity(unit: .kilocalorie(), doubleValue: kcal), start: from, end: to, metadata: [Self.mark: workout.id])
-        }
-        var result: Measured?
+        // Written down first, so that a training does not get lost when the app stops halfway.
+        wait(workout.id)
+        busy.insert(workout.id)
+        defer { busy.remove(workout.id) }
+        var known: Measured?
         if #available(iOS 26.0, *), let running = running as? LiveWorkout {
-            result = try? await running.finish(at: to) { known in
-                // With a heart rate the iPhone knows better. Otherwise only what is missing goes in.
-                guard known.heartRate == nil, let estimate, estimate - (known.kcal ?? 0) >= 1 else { return nil }
-                return energy(estimate - (known.kcal ?? 0))
+            do {
+                let (measured, kept) = try await running.finish(at: to) { missing(workout, $0, from, to) }
+                known = measured
+                if kept { return done(workout, measured) }
+            } catch {
+                Self.log.error("The running workout did not finish: \(String(describing: error), privacy: .public)")
+                running.drop()
             }
-            if result == nil { running.drop() }
         }
-        if result == nil { result = try? await write(from: from, to: to, metadata: metadata, energy: estimate.map(energy)) }
-        guard let result else { return }
-        outcomes[workout.id] = .kept
-        let measured = result.heartRate != nil ? result.kcal : nil
-        app.core.training.measured(id: workout.id, energyKcal: measured?.boxed, averageHeartRate: result.heartRate.map { Int($0.rounded()).boxed })
+        await settle(workout, known, from, to)
     }
+
+    /// Called every time the app comes back. Whatever did not get into Apple Health gets there now.
+    func settle() async {
+        guard let app, HealthReader.available else { return }
+        for id in Self.waitingIds where !busy.contains(id) {
+            guard app.keepsWorkouts, may(HKWorkoutType.workoutType()), let workout = app.core.training.workout(id: id), let (from, to) = Self.times(workout) else {
+                forget(id)
+                continue
+            }
+            busy.insert(id)
+            await settle(workout, nil, from, to)
+            busy.remove(id)
+        }
+    }
+
+    /// Apple Health does not always say whether it kept a workout, certainly not on a locked phone. Writing it again would
+    /// then count everything twice. So this looks first, and only writes what is not there.
+    private func settle(_ workout: Workout, _ known: Measured?, _ from: Date, _ to: Date) async {
+        do {
+            if try await stands(workout.id) { return done(workout, known) }
+            // The energy can be there without its workout.
+            if may(HKQuantityType(.activeEnergyBurned)) { _ = try? await store.deleteObjects(of: HKQuantityType(.activeEnergyBurned), predicate: Self.ours(workout.id)) }
+            let written = try await write(from: from, to: to, metadata: Self.metadata(workout), energy: missing(workout, known, from, to))
+            if let written { return done(workout, known?.heartRate == nil ? written : known) }
+            if try await stands(workout.id) { return done(workout, known) }
+            Self.log.error("Apple Health did not keep the workout and did not say why")
+        } catch {
+            Self.log.error("The workout is not in Apple Health: \(String(describing: error), privacy: .public)")
+        }
+        outcomes[workout.id] = .waiting
+    }
+
+    /// Throws when nobody can look, such as on a locked phone.
+    private func stands(_ id: String) async throws -> Bool {
+        try await !HKSampleQueryDescriptor(predicates: [.workout(Self.ours(id))], sortDescriptors: [], limit: 1).result(for: store).isEmpty
+    }
+
+    private func done(_ workout: Workout, _ measured: Measured?) {
+        forget(workout.id)
+        outcomes[workout.id] = .kept
+        guard let app, let heart = measured?.heartRate else { return }
+        app.core.training.measured(id: workout.id, energyKcal: measured?.kcal?.boxed, averageHeartRate: Int(heart.rounded()).boxed)
+    }
+
+    /// With a heart rate the iPhone knows the energy better than the app. Otherwise what it does not know yet goes in.
+    private func missing(_ workout: Workout, _ known: Measured?, _ from: Date, _ to: Date) -> HKSample? {
+        guard known?.heartRate == nil, workout.energyEstimated, may(HKQuantityType(.activeEnergyBurned)), let estimate = workout.energyKcal?.doubleValue else { return nil }
+        let kcal = estimate - (known?.kcal ?? 0)
+        guard kcal >= 1 else { return nil }
+        return HKQuantitySample(
+            type: HKQuantityType(.activeEnergyBurned), quantity: HKQuantity(unit: .kilocalorie(), doubleValue: kcal), start: from, end: to, metadata: [Self.mark: workout.id]
+        )
+    }
+
+    /// Nil when it was too short to keep.
+    private static func times(_ workout: Workout) -> (Date, Date)? {
+        guard let ended = workout.endedAtMs?.int64Value else { return nil }
+        let from = Date(ms: workout.startedAtMs)
+        let to = min(Date(ms: ended), from.addingTimeInterval(longest))
+        return to.timeIntervalSince(from) >= shortest ? (from, to) : nil
+    }
+
+    private static func ours(_ id: String) -> NSPredicate { HKQuery.predicateForObjects(withMetadataKey: mark, operatorType: .equalTo, value: id) }
+
+    private static var waitingIds: [String] { UserDefaults.standard.stringArray(forKey: waiting) ?? [] }
+    private func wait(_ id: String) { UserDefaults.standard.set(Self.waitingIds.filter { $0 != id } + [id], forKey: Self.waiting) }
+    private func forget(_ id: String) { UserDefaults.standard.set(Self.waitingIds.filter { $0 != id }, forKey: Self.waiting) }
 
     func discard() { drop(stopped()) }
 
     /// Somebody who throws a training away does not want to see it in Fitness either.
     func remove(_ id: String) {
+        forget(id)
         guard HealthReader.available, may(HKWorkoutType.workoutType()) else { return }
-        let ours = HKQuery.predicateForObjects(withMetadataKey: Self.mark, operatorType: .equalTo, value: id)
-        Task { for type in HealthReader.written { _ = try? await store.deleteObjects(of: type, predicate: ours) } }
+        Task { for type in HealthReader.written { _ = try? await store.deleteObjects(of: type, predicate: Self.ours(id)) } }
     }
 
     private func stopped() -> AnyObject? {
@@ -216,16 +291,17 @@ private final class LiveWorkout: NSObject, HKWorkoutSessionDelegate, HKLiveWorko
     }
 
     /// `missing` looks at what was collected and gives back what still has to go in.
-    func finish(at end: Date, missing: (Measured) -> HKSample?) async throws -> Measured? {
+    /// Gives back what was measured, and whether Apple Health said that it kept the workout.
+    func finish(at end: Date, missing: @MainActor (Measured) -> HKSample?) async throws -> (Measured, Bool) {
         session.stopActivity(with: end)
         // The last samples only come in once it stands still.
         for _ in 0..<30 where session.state != .stopped { try? await Task.sleep(for: .milliseconds(100)) }
         let known = measured
-        if let sample = missing(known) { try await builder.addSamples([sample]) }
+        if let sample = await missing(known) { try await builder.addSamples([sample]) }
         try await builder.endCollection(at: end)
         let done: HKWorkout? = try await builder.finishWorkout()
         session.end()
-        return done == nil ? nil : known
+        return (known, done != nil)
     }
 
     func drop() {

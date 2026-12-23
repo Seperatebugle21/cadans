@@ -10,7 +10,7 @@ enum Sample {
         guard arguments.contains("-sample") || arguments.contains("-fresh") else { return nil }
         if arguments.contains("-model") { PhoneModel.stand = "This is a text for a test." } else { PhoneModel.off = true }
         // What an earlier test connected would otherwise still be on.
-        if !arguments.contains("-keepsHealth") { for key in ["healthConnected", "healthWorkouts", "runningInHealth"] { UserDefaults.standard.removeObject(forKey: key) } }
+        if !arguments.contains("-keepsHealth") { for key in ["healthConnected", "healthWorkouts", "runningInHealth", "waitingForHealth"] { UserDefaults.standard.removeObject(forKey: key) } }
         let clock = SetClock(zoneId: TimeZone.current.identifier)
         let folder = emptyFolder()
         let secrets = MemorySecrets()

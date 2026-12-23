@@ -381,6 +381,7 @@ struct WorkoutDetail: View {
             switch WorkoutRecorder.shared.outcomes[workout.id] {
             case .kept: Label(t[.healthKept], systemImage: "heart.fill").look(.label)
             case .refused: Quiet(t[.healthNotKept])
+            case .waiting: Quiet(t[.healthWaiting])
             case nil: EmptyView()
             }
         }
