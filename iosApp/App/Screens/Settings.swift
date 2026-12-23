@@ -259,6 +259,7 @@ struct AppleHealthButton: View {
     private func read() async {
         let t = app.t
         busy = true
+        message = nil
         defer { busy = false }
         do {
             try await HealthReader().ask()
@@ -267,7 +268,8 @@ struct AppleHealthButton: View {
             let count = try await app.readHealth(all: true)
             message = count == 0 ? t[.healthNothingNew] : t.with(key: .healthImported, first: count)
         } catch {
-            message = t[.healthUnavailable]
+            // Whether this phone has Apple Health is known already, so this is about the moment or the signature.
+            message = t[.healthFailed]
         }
     }
 }

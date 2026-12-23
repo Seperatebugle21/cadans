@@ -286,7 +286,13 @@ final class FlowTests: AppTestCase {
         launch("-sample", "-training")
         tap("Settings")
         tap("Health data")
-        tap("Connect Apple Health")
+        // Right after a virtual iPhone starts, Health does not answer yet.
+        let silent = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Apple Health did not answer'")).firstMatch
+        for attempt in 1...6 {
+            tap("Connect Apple Health")
+            guard silent.waitForExistence(timeout: 6), attempt < 6 else { break }
+            sleep(10)
+        }
         allowHealth()
         // Then it reads everything there is, and the button gets another name.
         XCTAssertTrue(button("Read new data").waitForExistence(timeout: 60))
