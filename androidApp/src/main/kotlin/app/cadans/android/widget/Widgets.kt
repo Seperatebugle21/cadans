@@ -22,7 +22,6 @@ import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.LinearProgressIndicator
 import androidx.glance.appwidget.SizeMode
-import androidx.glance.appwidget.action.actionStartActivity as startActivity
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
@@ -51,6 +50,7 @@ import app.cadans.android.platform.News
 import app.cadans.app.AppCore
 import app.cadans.model.Nutrient
 import app.cadans.text.T
+import androidx.glance.appwidget.action.actionStartActivity as startActivity
 
 /** Home screen widgets. They read the same local data as the app and refresh after every change. */
 object Widgets {
