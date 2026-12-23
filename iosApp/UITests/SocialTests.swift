@@ -179,6 +179,33 @@ final class SocialTests: AppTestCase {
         keep("admin-server")
     }
 
+    /// Somebody with data on the server signs in on a new phone, with a wrong code first.
+    func testANewPhoneAsksForTheCodeFromTheMail() {
+        app = XCUIApplication()
+        app.launchArguments = ["-sample", "-newphone", "-language", "en"]
+        app.launch()
+        XCTAssertTrue(part("today").waitForExistence(timeout: 20))
+        tap("Settings")
+        tap(starting("Account and sync"))
+        type("anna@example.com", into: app.textFields["E-mail"].firstMatch)
+        type("a-long-password", into: app.secureTextFields["Password"].firstMatch)
+        app.typeText("\n")
+        tap("Sign in")
+        see("Enter the code from your e-mail")
+        see("We sent a code to anna@example.com")
+        keep("account-mail-code")
+        let field = app.textFields["Code from the e-mail"].firstMatch
+        type("111", into: field)
+        tap("Continue")
+        see("This code is not correct")
+        field.tap()
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 5) + "12345678")
+        tap("Continue")
+        see("The server keeps your key for this")
+        keep("account-signed-in")
+        XCTAssertTrue(app.switches["Code by e-mail on a new device"].firstMatch.exists)
+    }
+
     /// Nobody else sees that these pages exist.
     func testOnlyAnAdminSeesTheDeveloperPages() {
         app = XCUIApplication()

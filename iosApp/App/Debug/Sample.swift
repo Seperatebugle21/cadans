@@ -19,8 +19,9 @@ enum Sample {
             let first = AppModel.platform(folder: folder, device: device, secrets: secrets).core(clock: clock)
             for name in ["social", "social_posts"] { first.store.putSetting(name: name, content: moved(name, today: first.today).replacing("\"moderator\": false", with: "\"moderator\": \(arguments.contains("-admin"))")) }
         }
-        // The address leads nowhere, so everything social shows what was known last. Only an admin gets fixed answers.
-        let core = AppModel.platform(folder: folder, device: device, secrets: secrets, cloudUrl: arguments.contains("-friends") ? "http://127.0.0.1:9" : nil, answers: arguments.contains("-admin") ? "SampleServer" : nil).core(clock: clock)
+        // The address leads nowhere, so everything social shows what was known last. Only an admin and a new phone get fixed answers.
+        let cloud = arguments.contains("-friends") || arguments.contains("-newphone")
+        let core = AppModel.platform(folder: folder, device: device, secrets: secrets, cloudUrl: cloud ? "http://127.0.0.1:9" : nil, answers: arguments.contains("-admin") || arguments.contains("-newphone") ? "SampleServer" : nil).core(clock: clock)
         if arguments.contains("-sample") { fill(core, clock, now: Date.now.ms) }
         // A training of forty minutes, so that a test does not have to wait for one.
         if arguments.contains("-training"), let routine = core.training.nextRoutine() {
@@ -169,7 +170,8 @@ enum Sample {
     }
 }
 
-/// Answers in place of a server, for the pages of who runs the app. What a server allows is tested against a real one.
+/// Answers in place of a server, for the pages of who runs the app and for a phone that somebody signs in on for the first time.
+/// What a server allows is tested against a real one.
 @objc(SampleServer)
 final class SampleServer: URLProtocol {
     private static let answers: [String: Any] = {
@@ -177,13 +179,46 @@ final class SampleServer: URLProtocol {
         return (try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any] ?? [:]
     }()
 
+    /// Somebody with data on the server. The right code is 12345678.
+    private static let account: [String: Any] = {
+        let session: [String: Any] = ["access_token": "t", "refresh_token": "r", "expires_in": 3600, "user": ["id": "me", "email": "anna@example.com"]]
+        return [
+            "settings": ["external": ["email": true]], "token": session, "verify": session, "otp": [String: Any](), "key_envelope": [["salt": "x", "rounds": 1, "wrapped": "x"]],
+            "device": [Any](), "pull_items": [Any](), "push_items": [Any](), "key_open": ["key": String(repeating: "A", count: 43) + "=", "code": "AAAA-BBBB-CCCC"],
+        ]
+    }()
+    nonisolated(unsafe) private static var opened = false
+
+    private func answer(_ name: String) -> (Int, Any?) {
+        guard ProcessInfo.processInfo.arguments.contains("-newphone") else { return (200, Self.answers[name]) }
+        if name == "verify" {
+            Self.opened = sent.contains("\"12345678\"")
+            if !Self.opened { return (403, ["code": 403, "error_code": "otp_expired", "msg": "Token has expired or is invalid"]) }
+        }
+        if name == "key_open", !Self.opened { return (200, NSNull()) }
+        return (200, Self.account[name] ?? Self.answers[name])
+    }
+
+    /// What was asked. On its way through the system a body turns into a stream.
+    private var sent: String {
+        if let body = request.httpBody { return String(decoding: body, as: UTF8.self) }
+        guard let stream = request.httpBodyStream else { return "" }
+        stream.open()
+        defer { stream.close() }
+        var all = Data()
+        var part = [UInt8](repeating: 0, count: 4096)
+        while case let count = stream.read(&part, maxLength: part.count), count > 0 { all.append(contentsOf: part[..<count]) }
+        return String(decoding: all, as: UTF8.self)
+    }
+
     override class func canInit(with _: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
 
     override func startLoading() {
         guard let url = request.url else { return }
-        let body = Self.answers[url.lastPathComponent].flatMap { try? JSONSerialization.data(withJSONObject: $0) } ?? Data()
-        let head = HTTPURLResponse(url: url, statusCode: body.isEmpty ? 204 : 200, httpVersion: "HTTP/1.1", headerFields: ["Content-Type": "application/json"])!
+        let (status, known) = answer(url.lastPathComponent)
+        let body = known.flatMap { try? JSONSerialization.data(withJSONObject: $0, options: .fragmentsAllowed) } ?? Data()
+        let head = HTTPURLResponse(url: url, statusCode: body.isEmpty ? 204 : status, httpVersion: "HTTP/1.1", headerFields: ["Content-Type": "application/json"])!
         client?.urlProtocol(self, didReceive: head, cacheStoragePolicy: .notAllowed)
         if !body.isEmpty { client?.urlProtocol(self, didLoad: body) }
         client?.urlProtocolDidFinishLoading(self)
