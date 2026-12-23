@@ -150,7 +150,7 @@ import app.cadans.model.SetKind
 import app.cadans.model.Workout
 import app.cadans.model.WorkoutExercise
 import app.cadans.text.T
-import app.cadans.training.CountedJoint
+import app.cadans.training.CountedMove
 import app.cadans.training.Counting
 import app.cadans.training.Strength
 import app.cadans.training.WorkoutSteps
@@ -386,7 +386,7 @@ private fun ExercisePage(entry: WorkoutExercise, index: Int, count: Int, go: Nav
     var swapping by remember { mutableStateOf(false) }
     var watching by remember { mutableStateOf(false) }
     var holding by remember { mutableStateOf(false) }
-    val joint = if (!counting.timed && hasCamera()) CountedJoint.of(exercise) else null
+    val move = if (!counting.timed && hasCamera()) CountedMove.of(exercise) else null
     val open = entry.sets.firstOrNull { !it.done }
     var editing by remember { mutableStateOf<SetEntry?>(null) }
 
@@ -397,7 +397,7 @@ private fun ExercisePage(entry: WorkoutExercise, index: Int, count: Int, go: Nav
         Box {
             Round(R.drawable.ic_more_vert, "${t[T.More]}: ${entry.name}", { menu = true })
             DropdownMenu(menu, { menu = false }) {
-                if (joint != null && open != null) DropdownMenuItem({ Text(t[T.CountWithCamera]) }, { menu = false; watching = true })
+                if (move != null && open != null) DropdownMenuItem({ Text(t[T.CountWithCamera]) }, { menu = false; watching = true })
                 if (WorkoutSteps.canSwitch(entry)) DropdownMenuItem({ Text(t[if (counting.timed) T.CountInReps else T.CountInSeconds]) }, { menu = false; onChange(core.training.counted(entry, !counting.timed)) })
                 DropdownMenuItem({ Text(t[T.SwapExercise]) }, { menu = false; swapping = true })
                 if (WorkoutSteps.warmupTarget(entry) != null) DropdownMenuItem({ Text(t[T.AddWarmup]) }, { menu = false; onChange(core.training.withWarmup(entry)) })
@@ -426,7 +426,7 @@ private fun ExercisePage(entry: WorkoutExercise, index: Int, count: Int, go: Nav
             SoftButton({ onChange(entry.copy(sets = entry.sets + core.training.newSet(entry.sets.lastOrNull()))) }) { Text(t[T.AddSet]) }
         }
     }
-    if (watching && joint != null && open != null) CountDialog(entry.name, joint, { watching = false }, { reps -> watching = false; change(open.copy(reps = reps)) })
+    if (watching && move != null && open != null) CountDialog(entry.name, move, { watching = false }, { reps -> watching = false; change(open.copy(reps = reps)) })
     if (holding && open != null) HoldDialog(entry.name, open.seconds, { holding = false }) { seconds -> holding = false; change(open.copy(seconds = seconds)) }
     if (swapping) SwapSheet(entry, { swapping = false }) { new ->
         swapping = false

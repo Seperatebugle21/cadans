@@ -178,6 +178,28 @@ final class FlowTests: AppTestCase {
         XCTAssertEqual(reps.value as? String, "5")
     }
 
+    func testARecordWithTheCameraAndByHand() {
+        launch("-sample", "-person", "-tab", "training")
+        let plank = button("Plank, No record yet")
+        reach(plank)
+        shoot("training-records")
+        plank.tap()
+        tap("Count with the camera")
+        see("Press start")
+        tap("Start")
+        // The time stops by itself when the person in the picture touches the floor.
+        XCTAssertTrue(app.staticTexts["You touched the floor or left your position"].waitForExistence(timeout: 60))
+        shoot("plank-over")
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Save ")).firstMatch)
+        see("A new record!")
+        tap("Fill it in yourself")
+        type("2", into: app.textFields["Minutes"].firstMatch)
+        type("5", into: app.textFields["Seconds"].firstMatch)
+        tap("Save")
+        see("2:05")
+        shoot("record")
+    }
+
     func testAWorkoutFromStartToSummary() {
         launch("-sample")
         tap("Start workout")

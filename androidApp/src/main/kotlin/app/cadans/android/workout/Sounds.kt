@@ -41,7 +41,7 @@ class Sounds internal constructor(context: Context) {
         if (book.hasSounds && audible()) pool.play(loaded.getValue(cue), 1f, 1f, 1, 0, 1f)
     }
 
-    private fun audible(): Boolean = audio == null || audio.ringerMode == AudioManager.RINGER_MODE_NORMAL ||
+    internal fun audible(): Boolean = audio == null || audio.ringerMode == AudioManager.RINGER_MODE_NORMAL ||
         audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS).any { it.type in HEADPHONES }
 
     companion object {

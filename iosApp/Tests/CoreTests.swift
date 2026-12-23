@@ -135,8 +135,7 @@ final class CoreTests: XCTestCase {
         do { body = try PoseReader.read(VNImageRequestHandler(url: url), width: 512, height: 512) } catch { throw XCTSkip("Vision does not work in this simulator: \(error)") }
         let found = try XCTUnwrap(body)
         for (name, joint, x, y) in [("left", found.left.shoulder, 301.0, 248.0), ("right", found.right.shoulder, 115.0, 224.0)] {
-            // Vision counts from the bottom.
-            XCTAssertLessThan(hypot(joint.x - x, 512 - joint.y - y) / 512, 0.08, "The \(name) shoulder is at \(joint.x), \(512 - joint.y)")
+            XCTAssertLessThan(hypot(joint.x - x, joint.y - y) / 512, 0.08, "The \(name) shoulder is at \(joint.x), \(joint.y)")
             XCTAssertGreaterThan(joint.confidence, 0.5)
         }
     }

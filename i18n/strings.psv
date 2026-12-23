@@ -316,6 +316,8 @@ HoldStop | Stop | Stop | Arrêter | Stopp
 Rest | Rest | Rust | Repos | Pause
 WeightKg | kg | kg | kg | kg
 Seconds | Seconds | Seconden | Secondes | Sekunden
+Minutes | Minutes | Minuten | Minutes | Minuten
+SecondsCount | {0} seconds | {0} seconden | {0} secondes | {0} Sekunden
 Previous | Previous | Vorige | Précédent | Vorher
 SetLabel | Set {0} | Set {0} | Série {0} | Satz {0}
 ExerciseOf | Exercise {0} of {1} | Oefening {0} van {1} | Exercice {0} sur {1} | Übung {0} von {1}
@@ -345,13 +347,26 @@ RestOver | Rest is over | Rust is voorbij | Repos terminé | Pause vorbei
 RestNext | Next: {0} | Volgende: {0} | Ensuite : {0} | Als Nächstes: {0}
 CountWithCamera | Count with the camera | Tellen met de camera | Compter avec la caméra | Mit der Kamera zählen
 CountStepIntoView | Step into view | Ga in beeld staan | Place-toi dans le cadre | Geh ins Bild
-CountHoldStill | Hold the starting position for a moment | Houd de beginhouding even vast | Tiens la position de départ un instant | Halte die Startposition einen Moment
+CountGetReady | Get into the starting position | Neem de beginhouding aan | Mets-toi en position de départ | Geh in die Startposition
+CountTooShallow | Not deep enough, that one does not count | Niet diep genoeg, die telt niet mee | Pas assez bas, celle-là ne compte pas | Nicht tief genug, das zählt nicht
+CountSayShallow | Not deep enough | Niet diep genoeg | Pas assez bas | Nicht tief genug
 CountGoing | Counting | Aan het tellen | Comptage en cours | Zählt
 CountPlaceSide | Put your phone at your side, about two metres away, with your whole body in view. | Zet je gsm naast je, op ongeveer twee meter, met je hele lichaam in beeld. | Pose ton téléphone à côté de toi, à environ deux mètres, le corps entier dans le cadre. | Stell dein Handy seitlich von dir auf, etwa zwei Meter entfernt, mit dem ganzen Körper im Bild.
+CountPlaceBody | Put your phone in front of you or at your side, about two metres away, with your whole body in view. | Zet je gsm voor je of naast je, op ongeveer twee meter, met je hele lichaam in beeld. | Pose ton téléphone devant toi ou à côté de toi, à environ deux mètres, le corps entier dans le cadre. | Stell dein Handy vor dir oder seitlich auf, etwa zwei Meter entfernt, mit dem ganzen Körper im Bild.
 CountPlaceShoulder | Put your phone about two metres away, where it sees your arms go up. | Zet je gsm op ongeveer twee meter, waar hij je armen ziet omhooggaan. | Pose ton téléphone à environ deux mètres, là où il voit tes bras monter. | Stell dein Handy etwa zwei Meter entfernt auf, wo es deine Arme hochgehen sieht.
 CountPrivacy | Still being tried out. The images stay on your phone and are not saved. | Nog in proef. De beelden blijven op je gsm en worden niet bewaard. | Encore à l’essai. Les images restent sur ton téléphone et ne sont pas enregistrées. | Noch in Erprobung. Die Bilder bleiben auf deinem Handy und werden nicht gespeichert.
 CountUse | Use {0} | {0} gebruiken | Utiliser {0} | {0} übernehmen
 CountCameraDenied | Cadans needs the camera to count. You can allow it in the settings of your device. | Cadans heeft de camera nodig om te tellen. Je kunt dat toestaan in de instellingen van je toestel. | Cadans a besoin de l’appareil photo pour compter. Autorise-le dans les réglages de ton appareil. | Cadans braucht die Kamera zum Zählen. Erlaube es in den Einstellungen deines Geräts.
+PlankPlace | Put your phone in front of you or at your side, about two metres away. From the side it also sees your hips and knees. | Zet je gsm voor je of naast je, op ongeveer twee meter. Van opzij ziet hij ook je heupen en knieën. | Pose ton téléphone devant toi ou à côté de toi, à environ deux mètres. De côté, il voit aussi tes hanches et tes genoux. | Stell dein Handy vor dir oder seitlich auf, etwa zwei Meter entfernt. Von der Seite sieht es auch deine Hüfte und deine Knie.
+PlankReady | Press start. After five seconds you have to be in your plank position. | Druk op start. Na vijf seconden moet je in je plankhouding staan. | Appuie sur Démarrer. Après cinq secondes, tu dois être en position de gainage. | Drück auf Start. Nach fünf Sekunden musst du in der Plank-Position sein.
+PlankDone | That is your time | Dat is je tijd | Voilà ton temps | Das ist deine Zeit
+PlankPosition | Get into your plank position | Ga in je plankhouding | Mets-toi en position de gainage | Geh in die Plank-Position
+PlankHolding | Hold on | Hou vol | Tiens bon | Halte durch
+PlankSlipping | Come back up | Kom terug omhoog | Remonte | Komm wieder hoch
+PlankUnseen | I cannot see you, the time goes on | Ik zie je niet, de tijd loopt door | Je ne te vois pas, le temps continue | Ich sehe dich nicht, die Zeit läuft weiter
+PlankOver | You touched the floor or left your position | Je raakte de grond of verliet je houding | Tu as touché le sol ou quitté la position | Du hast den Boden berührt oder die Position verlassen
+PlankGone | You went out of view | Je was niet meer in beeld | Tu n’étais plus dans le cadre | Du warst nicht mehr im Bild
+Begin | Start | Start | Démarrer | Start
 OtherCamera | Other camera | Andere camera | Autre caméra | Andere Kamera
 SoundOff | Turn the sound off | Geluid uitzetten | Couper le son | Ton ausschalten
 SoundOn | Turn the sound on | Geluid aanzetten | Activer le son | Ton einschalten
@@ -374,6 +389,16 @@ Record_HeaviestWeight | Heaviest weight | Zwaarste gewicht | Charge la plus lour
 Record_EstimatedMax | Estimated one-rep max | Geschat maximum voor één herhaling | Maximum estimé sur une répétition | Geschätztes Maximum für eine Wiederholung
 Record_MostReps | Most reps | Meeste herhalingen | Plus de répétitions | Meiste Wiederholungen
 Record_LongestHold | Longest hold | Langst volgehouden | Maintien le plus long | Längste Haltezeit
+Bests | Your records | Je records | Tes records | Deine Rekorde
+BestNone | No record yet | Nog geen record | Pas encore de record | Noch kein Rekord
+BestNew | A new record! | Een nieuw record! | Un nouveau record ! | Ein neuer Rekord!
+BestFill | Fill it in yourself | Zelf invullen | Saisir toi-même | Selbst eintragen
+BestTimer | Only the timer | Enkel de timer | Le chrono seul | Nur der Timer
+BestAttempts | Your attempts | Je pogingen | Tes essais | Deine Versuche
+BestByCamera | Counted by the camera | Geteld door de camera | Compté par la caméra | Von der Kamera gezählt
+BestReps | How many in one go? | Hoeveel in één keer? | Combien d’affilée ? | Wie viele am Stück?
+BestHeld | How long did you hold on? | Hoelang hield je vol? | Combien de temps as-tu tenu ? | Wie lange hast du durchgehalten?
+BestSave | Save {0} | {0} opslaan | Enregistrer {0} | {0} speichern
 RecordWas | was {0} | was {0} | avant {0} | vorher {0}
 RepeatWorkout | Repeat this workout | Deze training herhalen | Refaire cette séance | Dieses Training wiederholen
 DuplicateRoutine | Duplicate | Dupliceren | Dupliquer | Duplizieren

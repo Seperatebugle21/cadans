@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,7 +30,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -52,36 +52,21 @@ import app.cadans.android.workout.Sounds
 import app.cadans.text.T
 import app.cadans.training.BodySide
 import app.cadans.training.CountState
-import app.cadans.training.CountedJoint
-import app.cadans.training.Counting
+import app.cadans.training.CountStep
+import app.cadans.training.CountedMove
 import app.cadans.training.RepCounter
 
 typealias See = (ms: Long, left: BodySide?, right: BodySide?) -> Unit
 
-/** Counts a set through the camera. The person always has the last word about the number. */
+/** A whole screen with the picture of the camera, and what it says about it below. */
 @Composable
-fun CountDialog(
-    name: String,
-    joint: CountedJoint,
-    onDismiss: () -> Unit,
-    onUse: (Int) -> Unit,
-    picture: @Composable (Boolean, Modifier, See) -> Unit = { front, modifier, see -> PoseCamera(front, modifier, see) },
-) {
+internal fun WatchDialog(name: String, onDismiss: () -> Unit, picture: @Composable (Boolean, Modifier, See) -> Unit, see: See, below: @Composable ColumnScope.() -> Unit) {
     val t = LocalTexts.current
-    val counter = remember { RepCounter(joint) }
-    var reps by remember { mutableIntStateOf(0) }
-    var state by remember { mutableStateOf(counter.state) }
     var front by rememberSaveable { mutableStateOf(true) }
     val view = LocalView.current
-    val play = rememberSounds()
     DisposableEffect(Unit) {
         view.keepScreenOn = true
         onDispose { view.keepScreenOn = false }
-    }
-
-    fun correct(by: Int) {
-        counter.correct(by)
-        reps = counter.reps
     }
     Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Surface(Modifier.fillMaxSize()) {
@@ -92,38 +77,81 @@ fun CountDialog(
                     SoundButton()
                     Action(R.drawable.ic_flip_camera, t[T.OtherCamera]) { front = !front }
                 }
-                Box(Modifier.weight(1f).fillMaxWidth().clip(MaterialTheme.shapes.large).background(LocalGround.current.panel), Alignment.Center) {
-                    picture(front, Modifier.fillMaxSize()) { ms, left, right ->
-                        if (counter.see(ms, left, right)) play(Sounds.Cue.Rep)
-                        reps = counter.reps
-                        state = counter.state
-                    }
-                }
-                Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                    Action(R.drawable.ic_remove, "${t[T.Reps]} −1") { correct(-1) }
-                    // Has to be readable from a few metres away.
-                    Text("$reps", Modifier.semantics { contentDescription = "$reps ${t[T.Reps]}"; liveRegion = LiveRegionMode.Polite }, style = Figure.giant.copy(fontSize = 120.sp), maxLines = 1)
-                    Action(R.drawable.ic_add, "${t[T.Reps]} +1") { correct(1) }
-                }
-                Text(
-                    t[
-                        when (state) {
-                            CountState.NotVisible -> T.CountStepIntoView
-                            CountState.HoldStill -> T.CountHoldStill
-                            CountState.Counting -> T.CountGoing
-                        },
-                    ],
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                Quiet("${t[if (joint == CountedJoint.Shoulder) T.CountPlaceShoulder else T.CountPlaceSide]} ${t[T.CountPrivacy]}")
-                Go(t.with(T.CountUse, reps), { onUse(reps) }, enabled = reps > 0, icon = R.drawable.ic_check)
+                Box(Modifier.weight(1f).fillMaxWidth().clip(MaterialTheme.shapes.large).background(LocalGround.current.panel), Alignment.Center) { picture(front, Modifier.fillMaxSize(), see) }
+                below()
             }
         }
     }
 }
 
+/** The number below the picture. It has to be readable from a few metres away. */
 @Composable
-private fun PoseCamera(front: Boolean, modifier: Modifier, see: See) {
+internal fun Counted(text: String, unit: String, onLess: (() -> Unit)?, onMore: (() -> Unit)?) {
+    Row(Modifier.fillMaxWidth(), if (onLess == null) Arrangement.Center else Arrangement.SpaceBetween, Alignment.CenterVertically) {
+        if (onLess != null) Action(R.drawable.ic_remove, "$unit −1", onLess)
+        Text(text, Modifier.semantics { contentDescription = "$text $unit"; liveRegion = LiveRegionMode.Polite }, style = Figure.giant.copy(fontSize = 120.sp), maxLines = 1, softWrap = false)
+        if (onMore != null) Action(R.drawable.ic_add, "$unit +1", onMore)
+    }
+}
+
+/** Counts a set through the camera. The person always has the last word about the number. */
+@Composable
+fun CountDialog(
+    name: String,
+    move: CountedMove,
+    onDismiss: () -> Unit,
+    onUse: (Int) -> Unit,
+    picture: @Composable (Boolean, Modifier, See) -> Unit = { front, modifier, see -> PoseCamera(front, modifier, see) },
+) {
+    val t = LocalTexts.current
+    val counter = remember { RepCounter(move) }
+    var reps by remember { mutableIntStateOf(0) }
+    var state by remember { mutableStateOf(counter.state) }
+    val play = rememberSounds()
+    val say = rememberVoice()
+
+    fun correct(by: Int) {
+        counter.correct(by)
+        reps = counter.reps
+    }
+
+    fun see(ms: Long, left: BodySide?, right: BodySide?) {
+        when (counter.see(ms, left, right)) {
+            CountStep.Repetition -> play(Sounds.Cue.Rep)
+            CountStep.Shallow -> play(Sounds.Cue.Miss)
+            CountStep.Nothing -> Unit
+        }
+        if (counter.speaks) say(t[T.CountSayShallow])
+        reps = counter.reps
+        state = counter.state
+    }
+    WatchDialog(name, onDismiss, picture, ::see) {
+        Counted("$reps", t[T.Reps], { correct(-1) }, { correct(1) })
+        Text(
+            t[
+                when (state) {
+                    CountState.NotVisible -> T.CountStepIntoView
+                    CountState.GetReady -> T.CountGetReady
+                    CountState.Counting -> T.CountGoing
+                    CountState.TooShallow -> T.CountTooShallow
+                },
+            ],
+            Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.titleMedium,
+        )
+        Quiet("${t[placeFor(move)]} ${t[T.CountPrivacy]}")
+        Go(t.with(T.CountUse, reps), { onUse(reps) }, enabled = reps > 0, icon = R.drawable.ic_check)
+    }
+}
+
+/** Where the phone has to stand to see this well. */
+private fun placeFor(move: CountedMove): T = when (move) {
+    CountedMove.PushUp, CountedMove.Squat -> T.CountPlaceBody
+    CountedMove.Shoulder -> T.CountPlaceShoulder
+    CountedMove.Knee, CountedMove.Hip, CountedMove.Elbow -> T.CountPlaceSide
+}
+
+@Composable
+internal fun PoseCamera(front: Boolean, modifier: Modifier, see: See) {
     val context = LocalContext.current
     WithCamera(T.CountCameraDenied) {
         CameraPicture(front, modifier) {

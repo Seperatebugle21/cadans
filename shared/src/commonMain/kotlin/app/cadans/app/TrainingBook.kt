@@ -18,13 +18,16 @@ import app.cadans.model.SetKind
 import app.cadans.model.Skip
 import app.cadans.model.Workout
 import app.cadans.model.WorkoutExercise
+import app.cadans.social.Move
 import app.cadans.store.Days
 import app.cadans.store.RecordStore
 import app.cadans.store.Shelves
 import app.cadans.text.T
 import app.cadans.text.Texts
 import app.cadans.text.planDay
-import app.cadans.training.CountedJoint
+import app.cadans.training.Attempt
+import app.cadans.training.Best
+import app.cadans.training.CountedMove
 import app.cadans.training.Drawing
 import app.cadans.training.Holds
 import app.cadans.training.NextTarget
@@ -99,6 +102,7 @@ class TrainingBook internal constructor(
 
     /** How it is done, as a figure that moves. Null for an exercise that somebody made: those have no drawing. */
     fun drawing(exercise: Exercise): Drawing? = if (exercise.custom) null else catalog.drawing(exercise)
+    fun drawing(of: Best): Drawing? = exercise(of.exerciseId)?.let(::drawing)
 
     fun findExercises(text: String, muscle: Muscle?, equipment: Equipment?): List<Exercise> {
         val words = fold(text).split(' ').filter { it.isNotEmpty() }
@@ -110,12 +114,12 @@ class TrainingBook internal constructor(
     }
 
     /** How the camera can count something that somebody typed, such as "Push-ups" or "Pompes", or null when it cannot. */
-    fun jointFor(typed: String): CountedJoint? {
+    fun moveFor(typed: String): CountedMove? {
         val name = fold(typed.trim())
         if (name.length < 3) return null
-        if (T.Preset_PushUps.run { listOf(en, nl, fr, de) }.any { fold(it) == name }) return CountedJoint.Elbow
+        if (T.Preset_PushUps.run { listOf(en, nl, fr, de) }.any { fold(it) == name }) return CountedMove.PushUp
         val found = listOf(name, name.removeSuffix("s")).firstNotNullOfOrNull { part -> findExercises(part, null, null).firstOrNull() }
-        return CountedJoint.of(found)
+        return CountedMove.of(found)
     }
 
     /** Other exercises with the same movement and main muscle, that fit the user's equipment. */
@@ -447,6 +451,34 @@ class TrainingBook internal constructor(
         val primary = exercise(plan.exerciseId)?.primary.orEmpty()
         return Progression.next(plan, past, lowerBody = primary.any { it in LOWER })
     }
+
+    // Records of one exercise in one go
+
+    /** The exercises of which somebody can keep the record, with the one that shows how each is done. */
+    private val kept = listOf(Move.PushUps to "pushups", Move.Plank to "plank", Move.Squats to "bodyweight-squat", Move.PullUps to "pullups")
+
+    fun bests(): List<Best> = store.all(shelves.attempts).groupBy { it.move }.let { all -> kept.map { (move, exercise) -> best(move, exercise, all[move].orEmpty()) } }
+
+    fun best(move: Move): Best = bests().first { it.move == move }
+
+    private fun best(move: Move, exercise: String, attempts: List<Attempt>): Best {
+        val newest = attempts.sortedByDescending { it.atMs }
+        // Who does as many again has not lost the day on which it was done first.
+        return Best(move, exercise, newest.reversed().maxByOrNull { it.value }, newest)
+    }
+
+    /** The largest number that somebody can fill in: nobody ever held a plank for a whole day. */
+    fun most(move: Move): Int = if (move.seconds) 12 * 3600 else 9999
+
+    /** Keeps it, and tells whether it is a new record. */
+    fun addAttempt(move: Move, value: Int, byCamera: Boolean): Boolean {
+        if (value !in 1..most(move)) return false
+        val before = best(move).best
+        store.save(shelves.attempts, Attempt(store.newId(), move, value, now.today(), now.ms(), byCamera))
+        return before == null || value > before.value
+    }
+
+    fun deleteAttempt(id: String) = store.delete(shelves.attempts, id)
 
     // Analysis
 

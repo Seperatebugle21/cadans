@@ -49,6 +49,7 @@ import app.cadans.social.DecisionKind
 import app.cadans.social.FeedbackKind
 import app.cadans.social.Measure
 import app.cadans.social.MediaFile
+import app.cadans.social.Move
 import app.cadans.social.Period
 import app.cadans.social.PeriodState
 import app.cadans.social.ProofRule
@@ -141,6 +142,7 @@ fun Texts.name(value: Any): String = when (value) {
     is ProductAsk -> of(value)
     is Phase -> of(value)
     is Vital -> of(value)
+    is Move -> of(value)
     else -> error("No text for $value")
 }
 

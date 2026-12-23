@@ -156,6 +156,7 @@ import app.cadans.android.ui.social.ReportPersonScreen
 import app.cadans.android.ui.social.SocialSettingsScreen
 import app.cadans.android.ui.today.ArrangeScreen
 import app.cadans.android.ui.today.TodayScreen
+import app.cadans.android.ui.training.BestScreen
 import app.cadans.android.ui.training.ExerciseScreen
 import app.cadans.android.ui.training.ExercisesScreen
 import app.cadans.android.ui.training.MusclesScreen
@@ -180,6 +181,7 @@ import app.cadans.model.Nutrients
 import app.cadans.nutrition.Targets
 import app.cadans.social.Challenge
 import app.cadans.social.Group
+import app.cadans.social.Move
 import app.cadans.social.Post
 import app.cadans.sync.Backup
 import app.cadans.text.T
@@ -435,6 +437,7 @@ private fun NavGraphBuilder.screens(go: Navigator, touched: Offset?) {
     at<Route.Proposal>(Place.Training, go) { ProposalScreen(go, PlanWish.of(it.wish)) }
     at<Route.Exercises>(Place.Training, go) { ExercisesScreen(go) }
     at<Route.ExerciseDetail>(Place.Training, go) { ExerciseScreen(go, it.id) }
+    at<Route.Best>(Place.Training, go) { BestScreen(go, Move.valueOf(it.move)) }
     at<Route.Muscles>(Place.Blush, go) { MusclesScreen(go) }
 
     at<Route.AddFood>(Place.Food, go) { AddFoodScreen(go, LocalDate.parse(it.day), Meal.valueOf(it.meal)) }

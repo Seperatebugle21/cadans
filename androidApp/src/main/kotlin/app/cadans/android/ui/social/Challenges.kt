@@ -286,20 +286,20 @@ private fun EnterPanel(board: ChallengeBoard, free: Boolean, onEnter: (LocalDate
         } else {
             val amount = text.toIntOrNull() ?: 0
             val timed = challenge.measure == Measure.Seconds
-            val joint = if (timed) null else remember(challenge.what) { core.training.jointFor(challenge.what.orEmpty()) }
+            val move = if (timed) null else remember(challenge.what) { core.training.moveFor(challenge.what.orEmpty()) }
             fun add(more: Int) {
                 text = "${(amount + more).coerceAtMost(challenge.measure.perDay)}"
             }
             Text(if (day == today) t[T.EntryToday] else t.relative(day), Modifier.padding(bottom = 10.dp), style = MaterialTheme.typography.titleMedium)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 NumberField(challenge.what.orEmpty(), text, { text = it.take(4); camera = false }, Modifier.weight(1f), whole = true, last = true)
-                if (joint != null && hasCamera()) Round(R.drawable.ic_photo_camera, t[T.CountWithCamera], { counting = true }, Modifier.padding(start = 10.dp).size(56.dp))
+                if (move != null && hasCamera()) Round(R.drawable.ic_photo_camera, t[T.CountWithCamera], { counting = true }, Modifier.padding(start = 10.dp).size(56.dp))
                 if (timed) Round(R.drawable.ic_timer, t[T.HoldTimer], { holding = true }, Modifier.padding(start = 10.dp).size(56.dp))
             }
             FlowRow(Modifier.padding(vertical = 10.dp), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
                 (if (timed) listOf(10, 30, 60) else listOf(5, 10, 25)).forEach { more -> SoftButton({ add(more); camera = false }) { Text("+${t.count(challenge.measure, more)}") } }
             }
-            if (counting && joint != null) CountDialog(challenge.what.orEmpty(), joint, { counting = false }, { counted -> counting = false; camera = had == 0 && amount == 0; add(counted) })
+            if (counting && move != null) CountDialog(challenge.what.orEmpty(), move, { counting = false }, { counted -> counting = false; camera = had == 0 && amount == 0; add(counted) })
             if (holding) HoldDialog(challenge.what.orEmpty(), board.left.takeIf { day == today }, { holding = false }) { seconds -> holding = false; add(seconds) }
             if (shows) Field(note, { note = it.take(200) }, Modifier.fillMaxWidth(), label = { Text(t[T.EntryNote]) }, singleLine = true)
             if (challenge.proof != ProofRule.None) PickMedia(picked, t[T.EntryProof], challenge.proof)

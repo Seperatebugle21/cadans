@@ -320,13 +320,13 @@ private struct EnterFields: View {
         let what = challenge.what ?? ""
         let number = Int(text) ?? 0
         let timed = challenge.measure == .seconds
-        let joint = CountSheet.available && !timed ? app.core.training.jointFor(typed: what) : nil
+        let move = CountSheet.available && !timed ? app.core.training.moveFor(typed: what) : nil
         let changed = number != had || picked.ready != nil || note.trimmed != (score?.note ?? "")
         return VStack(alignment: .leading, spacing: 10) {
             Text(day == today ? t[.entryToday] : t.relative(day: day).capitalizedFirst).look(.name)
             HStack(spacing: 10) {
                 NumberField(label: what, text: Binding { text } set: { text = String($0.prefix(4)); camera = false }, whole: true).framed(wrong: number > most)
-                if joint != nil { IconButton(symbol: "camera.fill", label: t[.countWithCamera]) { counting = true } }
+                if move != nil { IconButton(symbol: "camera.fill", label: t[.countWithCamera]) { counting = true } }
                 if timed { IconButton(symbol: "stopwatch.fill", label: t[.holdTimer]) { holding = true } }
             }
             Flow {
@@ -350,8 +350,8 @@ private struct EnterFields: View {
             .disabled(!enabled || picked.working || !changed || number > most)
         }
         .sheet(isPresented: $counting) {
-            if let joint {
-                CountSheet(name: what, joint: joint) { counted in
+            if let move {
+                CountSheet(name: what, move: move) { counted in
                     counting = false
                     camera = had == 0 && number == 0
                     add(counted)

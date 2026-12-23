@@ -1,6 +1,7 @@
 package app.cadans.android.ui.training
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
@@ -10,6 +11,7 @@ import app.cadans.android.ui.LocalCore
 import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.parts.Round
 import app.cadans.android.workout.Sounds
+import app.cadans.android.workout.Voice
 import app.cadans.text.T
 
 /** Plays one of the small sounds, unless somebody turned them off. */
@@ -21,6 +23,17 @@ fun rememberSounds(): (Sounds.Cue) -> Unit {
         val sounds = Sounds.of(context)
         return@remember { cue -> sounds.play(book, cue) }
     }
+}
+
+/** Says a sentence out loud, unless somebody turned the sounds off. */
+@Composable
+fun rememberVoice(): (String) -> Unit {
+    val book = LocalCore.current.training
+    val context = LocalContext.current
+    val language = LocalTexts.current.language
+    val voice = remember(context, language) { Voice(context, language) }
+    DisposableEffect(voice) { onDispose { voice.close() } }
+    return remember(voice) { { text -> voice.say(book, text) } }
 }
 
 /** Turns the small sounds of a training off and on. The choice is remembered. */

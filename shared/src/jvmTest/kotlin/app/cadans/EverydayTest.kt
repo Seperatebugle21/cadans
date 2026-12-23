@@ -9,7 +9,7 @@ import app.cadans.model.Metric
 import app.cadans.model.Muscle
 import app.cadans.model.Schedule
 import app.cadans.store.Days
-import app.cadans.training.CountedJoint
+import app.cadans.training.CountedMove
 import app.cadans.training.PlannedState
 import kotlinx.datetime.isoDayNumber
 import kotlin.test.Test
@@ -25,9 +25,9 @@ class EverydayTest {
     @Test
     fun theCameraKnowsWhatSomebodyTypedForAChallenge() {
         val training = core().training
-        for (word in listOf("Push-ups", " push-ups ", "Pompes")) assertEquals(CountedJoint.Elbow, training.jointFor(word), word)
-        assertEquals(CountedJoint.Knee, training.jointFor("Squats"))
-        for (word in listOf("", "ab", "Stretching", "Reading")) assertNull(training.jointFor(word), word)
+        for (word in listOf("Push-ups", " push-ups ", "Pompes")) assertEquals(CountedMove.PushUp, training.moveFor(word), word)
+        assertEquals(CountedMove.Squat, training.moveFor("Squats"))
+        for (word in listOf("", "ab", "Stretching", "Reading")) assertNull(training.moveFor(word), word)
     }
 
     @Test

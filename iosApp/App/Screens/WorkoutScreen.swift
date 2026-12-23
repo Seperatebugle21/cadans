@@ -417,7 +417,7 @@ private struct ExercisePage: View {
         let before = known?.before ?? []
         let counting = steps.counting(exercise: known?.exercise, entry: entry, before: before)
         let marks = steps.marks(sets: entry.sets)
-        let joint = !counting.timed && CountSheet.available ? CountedJoint.companion.of(exercise: known?.exercise) : nil
+        let move = !counting.timed && CountSheet.available ? CountedMove.companion.of(exercise: known?.exercise) : nil
         let open = entry.sets.first { !$0.done }
         ScrollViewReader { scroll in
             ScrollView {
@@ -425,7 +425,7 @@ private struct ExercisePage: View {
                     HStack {
                         Text([place, entry.group == nil ? nil : t[.superset]].compactMap { $0 }.joined(separator: " · ")).look(.name).frame(maxWidth: .infinity, alignment: .leading)
                         MoreMenu(label: "\(t[.more]): \(entry.name)") {
-                            if joint != nil, open != nil { Button(t[.countWithCamera], systemImage: "figure.strengthtraining.traditional") { watching = true } }
+                            if move != nil, open != nil { Button(t[.countWithCamera], systemImage: "figure.strengthtraining.traditional") { watching = true } }
                             if steps.canSwitch(entry: entry) {
                                 Button(t[counting.timed ? .countInReps : .countInSeconds], systemImage: counting.timed ? "number" : "timer") {
                                     onChange(app.core.training.counted(entry: entry, timed: !counting.timed))
@@ -466,8 +466,8 @@ private struct ExercisePage: View {
             .scrollDismissesKeyboard(.interactively)
         }
         .fullScreenCover(isPresented: $watching) {
-            if let joint, let open {
-                CountSheet(name: entry.name, joint: joint) { reps in
+            if let move, let open {
+                CountSheet(name: entry.name, move: move) { reps in
                     watching = false
                     change(open.with(reps: .some(reps)))
                 }

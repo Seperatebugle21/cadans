@@ -98,6 +98,7 @@ import app.cadans.social.ScoreState
 import app.cadans.social.ServerNumbers
 import app.cadans.store.Now
 import app.cadans.sync.CloudProblem
+import app.cadans.training.Attempt
 import app.cadans.training.PersonalRecord
 import app.cadans.training.PlannedState
 import app.cadans.training.PlannedTraining
@@ -633,6 +634,8 @@ class Texts(language: String, private val now: Now) {
     fun of(value: FeedbackKind) = named("Feedback", value)
     fun of(value: ChallengeMode) = named("Mode", value)
 
+    fun of(value: Move): String = named("Move", value)
+
     /** A server that only knows repetitions counts the seconds of a plank as those, so its name has to say what the number is. */
     fun of(value: Move, measure: Measure): String = named("Move", value).let { if (value.seconds && measure == Measure.Reps) with(T.MoveInSeconds, it) else it }
 
@@ -747,6 +750,11 @@ class Texts(language: String, private val now: Now) {
         val list = if (perSide.isEmpty()) this[T.PlatesNone] else with(T.PlatesPerSide, perSide.groupBy { it }.entries.joinToString(" + ") { (kg, n) -> if (n.size > 1) "${n.size}×${number(kg, 2)}" else number(kg, 2) })
         return if (rest > 0.01) "$list. ${with(T.PlatesRest, number(rest, 2))}" else list
     }
+
+    /** "42" or "1:35", large on the page of a record. */
+    fun score(move: Move, value: Int): String = if (move.seconds) clock(value) else number(value.toDouble(), 0)
+
+    fun attempt(attempt: Attempt): String = "${of(attempt.move)} ${if (attempt.move.seconds) held(attempt.value) else with(T.RepsCount, attempt.value)}"
 
     fun record(record: PersonalRecord): String = recordValue(record.kind, record.value)
     fun recordBefore(record: PersonalRecord): String? = record.previous?.let { with(T.RecordWas, recordValue(record.kind, it)) }

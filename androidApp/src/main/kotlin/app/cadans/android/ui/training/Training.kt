@@ -82,19 +82,20 @@ import app.cadans.model.Experience
 import app.cadans.model.Routine
 import app.cadans.model.Workout
 import app.cadans.text.T
+import app.cadans.training.Best
 import app.cadans.training.PlannedState
 import app.cadans.training.TrainingPlan
 import app.cadans.training.VolumeGuide
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.isoDayNumber
 
-private data class TrainingData(val active: Workout?, val routines: List<Routine>, val next: Routine?, val weeks: List<WeekTotal>, val diary: List<Logged>, val plan: PlanToday, val week: List<PlannedDay>)
+private data class TrainingData(val active: Workout?, val routines: List<Routine>, val next: Routine?, val weeks: List<WeekTotal>, val diary: List<Logged>, val plan: PlanToday, val week: List<PlannedDay>, val bests: List<Best>)
 
 @Composable
 fun TrainingScreen(go: Navigator) {
     val core = LocalCore.current
     val t = LocalTexts.current
-    val data = live { TrainingData(it.training.activeWorkout(), it.training.routines(), it.training.nextRoutine(), it.training.weeks(12), it.training.diary(), it.training.planToday(), it.training.plannedWeek()) }
+    val data = live { TrainingData(it.training.activeWorkout(), it.training.routines(), it.training.nextRoutine(), it.training.weeks(12), it.training.diary(), it.training.planToday(), it.training.plannedWeek(), it.training.bests()) }
     var all by remember { mutableStateOf(false) }
 
     fun begin(routine: Routine?) {
@@ -109,6 +110,7 @@ fun TrainingScreen(go: Navigator) {
                 Chart(data.weeks.mapIndexed { i, w -> Point(i.toDouble(), t.date(w.weekStart), w.workouts.toDouble()) }, { t.number(it) }, t[T.WorkoutsPerWeek], bars = true)
             }
             Entry(t[T.MuscleVolumeTitle]) { go.open(Route.Muscles) }
+            Section(t[T.Bests]) { Bests(data.bests, go) }
         }
     }) {
         if (data == null) return@Screen

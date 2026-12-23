@@ -18,8 +18,9 @@ enum PoseReader {
         guard let points = people.max(by: { size($0) < size($1) }) else { return nil }
         func joint(_ name: VNHumanBodyPoseObservation.JointName) -> BodyPoint {
             let found = points[name]
-            // Vision is careful with its scores: from about 0.3 a joint is usable, where the counter expects 0.5.
-            return BodyPoint(x: (found?.x ?? 0) * Double(width), y: (found?.y ?? 0) * Double(height), confidence: min(1, Double(found?.confidence ?? 0) / 0.6))
+            // Vision is careful with its scores: from about 0.3 a joint is usable, where the counter expects 0.5. It
+            // counts from the bottom of the picture, and the counter from the top.
+            return BodyPoint(x: (found?.x ?? 0) * Double(width), y: (1 - (found?.y ?? 0)) * Double(height), confidence: min(1, Double(found?.confidence ?? 0) / 0.6))
         }
         return Body(
             left: BodySide(shoulder: joint(.leftShoulder), elbow: joint(.leftElbow), wrist: joint(.leftWrist), hip: joint(.leftHip), knee: joint(.leftKnee), ankle: joint(.leftAnkle)),

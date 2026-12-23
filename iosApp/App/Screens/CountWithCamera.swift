@@ -2,28 +2,21 @@ import AVFoundation
 import CadansCore
 import SwiftUI
 
-/// Counts a set through the camera. The person always has the last word about the number.
-struct CountSheet: View {
+/// A whole screen with the picture of the camera, and what the app says about it below.
+struct WatchFrame<Content: View>: View {
     @Environment(AppModel.self) private var app
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.ground) private var ground
     let name: String
-    let joint: CountedJoint
-    let onUse: (Int) -> Void
+    /// What somebody in a simulator does. Nil is a plank.
+    let move: CountedMove?
+    var falls: () -> Bool = { false }
+    let see: PoseCamera.See
+    @ViewBuilder let below: Content
 
-    @State private var counter: RepCounter?
-    @State private var reps = 0
-    @State private var state = CountState.notvisible
     @State private var allowed: Bool?
     @State private var front = true
-    @ScaledMetric(relativeTo: .largeTitle) private var figure = 124.0
-
-    static var available: Bool {
-        #if DEBUG
-        if Sample.simulatesPerson { return true }
-        #endif
-        return AVCaptureDevice.default(for: .video) != nil
-    }
+    /// A workout below this one already keeps the screen on.
+    @State private var awake = false
 
     var body: some View {
         let t = app.t
@@ -33,19 +26,7 @@ struct CountSheet: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(ground.panel)
                     .clipShape(RoundedRectangle(cornerRadius: 38, style: .continuous))
-                HStack {
-                    IconButton(symbol: "minus", label: "\(t[.reps]) −1") { correct(-1) }
-                    // Has to be readable from a few metres away.
-                    Text("\(reps)").font(.custom(Look.Weight.heavy.rawValue, fixedSize: min(figure, 170))).monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
-                        .contentTransition(.numericText(value: Double(reps)))
-                        .frame(maxWidth: .infinity)
-                        .accessibilityLabel("\(reps) \(t[.reps])")
-                        .accessibilityAddTraits(.updatesFrequently)
-                    IconButton(symbol: "plus", label: "\(t[.reps]) +1") { correct(1) }
-                }
-                Text(t[status]).look(.title)
-                Quiet("\(t[joint == .shoulder ? .countPlaceShoulder : .countPlaceSide]) \(t[.countPrivacy])")
-                Go(t.with(key: .countUse, first: reps.boxed), symbol: "checkmark") { onUse(reps) }.disabled(reps == 0)
+                below
             }
             .padding(16)
             .background(ground.field.ignoresSafeArea())
@@ -60,8 +41,13 @@ struct CountSheet: View {
             }
         }
         .tint(ground.ink)
+        // Nobody touches the screen during an exercise.
+        .onAppear {
+            awake = UIApplication.shared.isIdleTimerDisabled
+            UIApplication.shared.isIdleTimerDisabled = true
+        }
+        .onDisappear { UIApplication.shared.isIdleTimerDisabled = awake }
         .task {
-            counter = RepCounter(joint: joint)
             #if DEBUG
             if Sample.simulatesPerson { return }
             #endif
@@ -72,7 +58,7 @@ struct CountSheet: View {
     @ViewBuilder
     private var picture: some View {
         #if DEBUG
-        if Sample.simulatesPerson { SimulatedPerson(joint: joint, see: see) } else { camera }
+        if Sample.simulatesPerson { SimulatedPerson(move: move, falls: falls, see: see) } else { camera }
         #else
         camera
         #endif
@@ -90,18 +76,84 @@ struct CountSheet: View {
         default: Color.clear
         }
     }
+}
+
+/// The number below the picture. It has to be readable from a few metres away.
+struct Counted: View {
+    let value: Int
+    let text: String
+    let unit: String
+    let onChange: ((Int32) -> Void)?
+    @ScaledMetric(relativeTo: .largeTitle) private var figure = 124.0
+
+    var body: some View {
+        HStack {
+            if let onChange { IconButton(symbol: "minus", label: "\(unit) −1") { onChange(-1) } }
+            Text(text).font(.custom(Look.Weight.heavy.rawValue, fixedSize: min(figure, 170))).monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
+                .contentTransition(.numericText(value: Double(value)))
+                .frame(maxWidth: .infinity)
+                .accessibilityLabel("\(text) \(unit)")
+                .accessibilityAddTraits(.updatesFrequently)
+            if let onChange { IconButton(symbol: "plus", label: "\(unit) +1") { onChange(1) } }
+        }
+    }
+}
+
+/// Counts a set through the camera. The person always has the last word about the number.
+struct CountSheet: View {
+    @Environment(AppModel.self) private var app
+    let name: String
+    let move: CountedMove
+    let onUse: (Int) -> Void
+
+    @State private var counter: RepCounter?
+    @State private var reps = 0
+    @State private var state = CountState.notvisible
+
+    static var available: Bool {
+        #if DEBUG
+        if Sample.simulatesPerson { return true }
+        #endif
+        return AVCaptureDevice.default(for: .video) != nil
+    }
+
+    var body: some View {
+        let t = app.t
+        WatchFrame(name: name, move: move, see: see) {
+            Counted(value: reps, text: "\(reps)", unit: t[.reps]) { correct($0) }
+            Text(t[status]).look(.title)
+            Quiet("\(t[place]) \(t[.countPrivacy])")
+            Go(t.with(key: .countUse, first: reps.boxed), symbol: "checkmark") { onUse(reps) }.disabled(reps == 0)
+        }
+        .task { counter = RepCounter(move: move) }
+    }
 
     private var status: T {
         switch state {
-        case .holdstill: .countHoldStill
+        case .getready: .countGetReady
         case .counting: .countGoing
+        case .tooshallow: .countTooShallow
         default: .countStepIntoView
+        }
+    }
+
+    /// Where the phone has to stand to see this well.
+    private var place: T {
+        switch move {
+        case .pushup, .squat: .countPlaceBody
+        case .shoulder: .countPlaceShoulder
+        default: .countPlaceSide
         }
     }
 
     private func see(_ ms: Int64, _ left: BodySide?, _ right: BodySide?) {
         guard let counter else { return }
-        if counter.see(ms: ms, left: left, right: right) { Sounds.shared.play(.rep) }
+        switch counter.see(ms: ms, left: left, right: right) {
+        case .repetition: Sounds.shared.play(.rep)
+        case .shallow: Sounds.shared.play(.miss)
+        default: break
+        }
+        if counter.speaks { Voice.shared.say(app.t[.countSayShallow], language: app.t.language) }
         if state != counter.state { state = counter.state }
         if reps != Int(counter.reps) { withAnimation(.snappy) { reps = Int(counter.reps) } }
     }

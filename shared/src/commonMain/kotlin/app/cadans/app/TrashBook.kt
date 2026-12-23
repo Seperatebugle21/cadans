@@ -34,6 +34,7 @@ class TrashBook internal constructor(private val store: RecordStore, private val
             shelves.measurements.name -> read(shelves.measurements)?.let { "${t.metric(it.metric, it.value)}, ${t.relative(it.day)}" to T.Measurements }
             shelves.nights.name -> read(shelves.nights)?.let { "${t.duration(it.asleepMinutes)}, ${t.relative(it.day)}" to T.SleepTitle }
             shelves.activities.name -> read(shelves.activities)?.let { "${t.of(it.type)}, ${t.relative(it.day)}" to T.Activities }
+            shelves.attempts.name -> read(shelves.attempts)?.let { "${t.attempt(it)}, ${t.relative(it.day)}" to T.Bests }
             shelves.milestones.name -> read(shelves.milestones)?.let { t.title(it) to T.Card_Milestones }
             else -> null
         }

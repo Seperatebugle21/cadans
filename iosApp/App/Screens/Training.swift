@@ -9,6 +9,7 @@ private struct TrainingData {
     let diary: [Logged]
     let plan: PlanToday
     let week: [PlannedDay]
+    let bests: [Best]
 
     init(_ core: AppCore) {
         active = core.training.activeWorkout()
@@ -18,6 +19,7 @@ private struct TrainingData {
         diary = core.training.diary()
         plan = core.training.planToday()
         week = core.training.plannedWeek()
+        bests = core.training.bests()
     }
 }
 
@@ -126,6 +128,7 @@ struct TrainingScreen: View {
             }
         }
         Leads(.muscles, t[.muscleVolumeTitle])
+        Block(title: t[.bests]) { Bests(bests: data.bests) }
     }
 }
 

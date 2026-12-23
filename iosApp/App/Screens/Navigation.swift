@@ -4,7 +4,7 @@ import SwiftUI
 /// Every place that a tab can open on top of its first screen.
 enum Route: Hashable {
     case settings, profile, permissions, reminders, healthData, account, backup, trash, about, arrange
-    case plan, proposal(PlanWish), routine(String?), workout(String, justFinished: Bool), exercises, exercise(String), muscles
+    case plan, proposal(PlanWish), routine(String?), workout(String, justFinished: Bool), exercises, exercise(String), best(Move), muscles
     case report, recipes, shopping, recipe(String?), targets, nutrients(Day), product(String), avoid
     case recovery, sleep, night(Day), metric(Metric), activities, links, checkIn(Day), milestones
     case friends, addFriend, socialSettings, news, feedback
@@ -16,7 +16,7 @@ enum Route: Hashable {
     var hue: Hue {
         switch self {
         case .settings, .profile, .permissions, .reminders, .healthData, .account, .backup, .trash, .about, .arrange, .feedback, .adminReports, .adminFeedback, .adminPeople, .adminPerson, .adminLetIn, .adminServer: .home
-        case .plan, .proposal, .routine, .workout, .exercises, .exercise: .training
+        case .plan, .proposal, .routine, .workout, .exercises, .exercise, .best: .training
         case .recipes, .shopping, .recipe, .targets, .nutrients, .product, .avoid: .food
         case .recovery, .metric, .links, .report: .health
         case .muscles, .checkIn: .blush
@@ -316,6 +316,7 @@ struct Destination: View {
         case let .workout(id, justFinished): WorkoutDetail(id: id, justFinished: justFinished)
         case .exercises: ExerciseLibrary()
         case let .exercise(id): ExerciseScreen(id: id)
+        case let .best(move): BestScreen(move: move)
         case .muscles: MusclesScreen()
         case .report: ReportScreen()
         case .recipes: RecipesScreen()

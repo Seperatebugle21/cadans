@@ -5,11 +5,14 @@ import android.media.AudioManager
 import android.provider.Settings
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
@@ -30,14 +33,16 @@ import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.Route
 import app.cadans.android.ui.training.CountDialog
 import app.cadans.android.ui.training.HoldDialog
+import app.cadans.android.ui.training.PlankDialog
 import app.cadans.android.ui.training.See
 import app.cadans.android.workout.Sounds
 import app.cadans.coach.Coach
 import app.cadans.model.Muscle
+import app.cadans.social.Move
 import app.cadans.text.T
 import app.cadans.training.BodyPoint
 import app.cadans.training.BodySide
-import app.cadans.training.CountedJoint
+import app.cadans.training.CountedMove
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.minus
 import org.junit.Test
@@ -49,6 +54,7 @@ import java.time.Duration
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+import kotlin.math.sqrt
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
@@ -283,32 +289,47 @@ class TrainingFlowTest : AppTest() {
         shoot("workout-detail-challenge")
     }
 
+    /** A joint in the middle of the picture, with everything else on one spot. */
+    private fun knee(degrees: Double): BodySide {
+        val a = degrees * PI / 180
+        val other = BodyPoint(0.0, 0.0, 0.9)
+        return BodySide(other, other, other, hip = BodyPoint(0.5, 0.2, 0.9), knee = BodyPoint(0.5, 0.5, 0.9), ankle = BodyPoint(0.5 + 0.3 * sin(a), 0.5 - 0.3 * cos(a), 0.9))
+    }
+
+    /** Somebody in a push-up position, from beside. [down] goes from 0 on straight arms to 1 with the chest on the floor. */
+    private fun pushUp(down: Double): BodySide {
+        fun at(x: Double, y: Double) = BodyPoint(x, y, 0.9)
+        val high = 0.55 - 0.42 * down
+        val out = sqrt(maxOf(0.0, 0.28 * 0.28 - high * high / 4))
+        return BodySide(at(0.0, 1 - high), at(-out, 1 - high / 2), at(0.0, 1.0), at(0.5, 1 - high * 0.75), at(0.95, 1 - high * 0.4), at(1.35, 1 - high * 0.1))
+    }
+
+    private fun watch(app: Harness, content: @Composable (@Composable (Boolean, Modifier, See) -> Unit) -> Unit): See {
+        var see: See = { _, _, _ -> }
+        ui.setContent {
+            CompositionLocalProvider(LocalCore provides app.core, LocalTexts provides app.core.texts()) { CadansTheme("light") { content { _, _, watch -> see = watch } } }
+        }
+        ui.waitForIdle()
+        return { ms, left, right -> see(ms, left, right) }
+    }
+
     @Test
     fun theCameraCountsRepetitionsAndThePersonDecides() {
         val app = Harness()
         val t = app.core.texts()
         var used = 0
-        var see: See = { _, _, _ -> }
-        ui.setContent {
-            CompositionLocalProvider(LocalCore provides app.core, LocalTexts provides t) {
-                CadansTheme("light") { CountDialog("Squat", CountedJoint.Knee, onDismiss = { }, onUse = { used = it }) { _, _, watch -> see = watch } }
-            }
-        }
+        val see = watch(app) { picture -> CountDialog("Leg press", CountedMove.Knee, onDismiss = { }, onUse = { used = it }, picture) }
         ui.onNodeWithText(t[T.CountStepIntoView]).assertIsDisplayed()
         ui.onNodeWithText(t.with(T.CountUse, 0)).assertIsNotEnabled()
         var ms = 0L
-        fun knee(degrees: Double) {
-            val a = degrees * PI / 180
-            val other = BodyPoint(0.0, 0.0, 0.9)
-            see(ms.also { ms += 50 }, null, BodySide(other, other, other, hip = BodyPoint(0.5, 0.2, 0.9), knee = BodyPoint(0.5, 0.5, 0.9), ankle = BodyPoint(0.5 + 0.3 * sin(a), 0.5 - 0.3 * cos(a), 0.9)))
-        }
-        ui.runOnUiThread { repeat(3) { knee(170.0) } }
-        ui.onNodeWithText(t[T.CountHoldStill]).assertIsDisplayed()
+        fun show(degrees: Double) = see(ms.also { ms += 50 }, null, knee(degrees))
+        ui.runOnUiThread { repeat(3) { show(170.0) } }
+        ui.onNodeWithText(t[T.CountGetReady]).assertIsDisplayed()
         ui.runOnUiThread {
-            repeat(30) { knee(170.0) }
+            repeat(30) { show(170.0) }
             repeat(9) {
-                for (i in 0..20) knee(170.0 - i * 4)
-                for (i in 0..20) knee(90.0 + i * 4)
+                for (i in 0..20) show(170.0 - i * 4)
+                for (i in 0..20) show(90.0 + i * 4)
             }
         }
         ui.onNodeWithText(t[T.CountGoing]).assertIsDisplayed()
@@ -317,6 +338,93 @@ class TrainingFlowTest : AppTest() {
         tapIcon("${t[T.Reps]} −1")
         tap(t.with(T.CountUse, 8))
         assertEquals(8, used)
+    }
+
+    @Test
+    fun aPushUpThatIsNotDeepEnoughDoesNotCountAndSaysSo() {
+        val app = Harness()
+        val t = app.core.texts()
+        val see = watch(app) { picture -> CountDialog("Push-ups", CountedMove.PushUp, onDismiss = { }, onUse = { }, picture) }
+        var ms = 0L
+        fun pushUps(depth: Double) {
+            for (i in 0..20) see(ms.also { ms += 50 }, null, pushUp(depth * i / 20))
+            for (i in 0..20) see(ms.also { ms += 50 }, null, pushUp(depth * (20 - i) / 20))
+        }
+        ui.runOnUiThread {
+            repeat(30) { see(ms.also { ms += 50 }, null, pushUp(0.0)) }
+            repeat(3) { pushUps(1.0) }
+            pushUps(0.24)
+        }
+        ui.onNodeWithText(t[T.CountTooShallow]).assertIsDisplayed()
+        ui.onNodeWithText("3").assertIsDisplayed()
+        shoot("count-shallow")
+        ui.runOnUiThread { pushUps(1.0) }
+        ui.onNodeWithText(t[T.CountGoing]).assertIsDisplayed()
+        ui.onNodeWithText("4").assertIsDisplayed()
+    }
+
+    @Test
+    fun aPlankEndsWhenTheCameraSeesTheFloorBeingTouched() {
+        val app = Harness()
+        val t = app.core.texts()
+        var used = 0
+        ui.mainClock.autoAdvance = false
+        val see = watch(app) { picture -> PlankDialog("Plank", { }, { used = it }, picture) }
+        fun later(ms: Long) {
+            ui.waitForIdle()
+            ShadowSystemClock.advanceBy(Duration.ofMillis(ms))
+            ui.mainClock.advanceTimeBy(ms)
+            ui.waitForIdle()
+        }
+        ui.onNodeWithText(t[T.PlankReady]).assertIsDisplayed()
+        tap(t[T.Begin])
+        later(1200)
+        ui.onNodeWithText("4").assertIsDisplayed()
+        ui.onNodeWithText(t[T.PlankPosition]).assertIsDisplayed()
+        repeat(9) { later(500) }
+        var ms = 0L
+        fun lie(high: Double, times: Int) = ui.runOnUiThread { repeat(times) { see(ms.also { ms += 50 }, null, pushUp(high)) } }
+        lie(0.0, 20 * 12)
+        later(100)
+        ui.onNodeWithText(t[T.PlankHolding]).assertIsDisplayed()
+        shoot("plank")
+        lie(1.0, 60)
+        later(100)
+        ui.onNodeWithText(t[T.PlankOver]).assertIsDisplayed()
+        shoot("plank-over")
+        val held = ui.onAllNodes(hasText(t.with(T.BestSave, "").trim(), substring = true)).fetchSemanticsNodes().single().config[SemanticsProperties.Text].joinToString("").filter { it.isDigit() }.toInt()
+        assertTrue(held in 10..12, "$held")
+        tapIcon("${t[T.Seconds]} −1")
+        later(100)
+        tap(t.with(T.BestSave, t.held(held - 1)))
+        assertEquals(held - 1, used)
+    }
+
+    @Test
+    fun aRecordStandsAtTheBottomOfTrainingAndCanBeFilledIn() {
+        val app = Harness().apply { fill() }.show(Route.Training)
+        val t = app.core.texts()
+        reach(hasText(t[T.Bests]))
+        val none = hasContentDescription("${t.of(Move.PushUps)}, ${t[T.BestNone]}")
+        reach(none)
+        shoot("training-records")
+        ui.onNode(none).performClick()
+        reach(hasText(t[T.BestFill]))
+        tap(t[T.BestFill])
+        ui.onNodeWithText(t[T.Save]).assertIsNotEnabled()
+        ui.onNode(hasSetTextAction()).performTextReplacement("42")
+        tap(t[T.Save])
+        ui.onNodeWithText(t[T.BestNew]).assertIsDisplayed()
+        assertEquals(42, app.core.training.best(Move.PushUps).best?.value)
+        app.core.training.addAttempt(Move.PushUps, 30, byCamera = true)
+        ui.waitForIdle()
+        shoot("record")
+        val delete = "${t[T.Delete]}: ${t.of(Move.PushUps)} ${t.with(T.RepsCount, 42)}"
+        reach(hasContentDescription(delete))
+        tapIcon(delete)
+        assertEquals(42, app.core.training.best(Move.PushUps).best?.value)
+        tap(t[T.Delete])
+        assertEquals(30, app.core.training.best(Move.PushUps).best?.value)
     }
 
     @Test
