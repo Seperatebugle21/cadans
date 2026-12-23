@@ -295,7 +295,9 @@ final class FlowTests: AppTestCase {
         let silent = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Apple Health did not answer'")).firstMatch
         for attempt in 1...6 {
             tap("Connect Apple Health")
-            guard silent.waitForExistence(timeout: 6), attempt < 6 else { break }
+            // Either the page of the system comes, or after ten seconds there is no answer.
+            for _ in 0..<20 where !silent.exists && button("Connect Apple Health").isHittable { sleep(1) }
+            guard silent.exists, attempt < 6 else { break }
             sleep(10)
         }
         allowHealth()
