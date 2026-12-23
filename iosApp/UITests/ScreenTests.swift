@@ -70,9 +70,6 @@ final class ScreenTests: AppTestCase {
 
         open("training")
         try keep("training")
-        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Monday'")).firstMatch)
-        try keep("day")
-        back()
         try visit("Exercises", "exercises")
         tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Barbell'")).firstMatch)
         try keep("exercise")

@@ -308,10 +308,9 @@ final class FlowTests: AppTestCase {
         tap("Seconds")
         shoot("exercise-new")
         tap("Save")
-        see("Bear hold")
-        // It has no drawing, and its page simply has none.
-        tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Bear hold'")).firstMatch)
+        // Its own page opens. It has no drawing, and the page simply has none.
         see("Technique")
+        see("Bear hold")
         XCTAssertFalse(app.descendants(matching: .any)["drawing"].firstMatch.exists)
         shoot("exercise-own")
     }

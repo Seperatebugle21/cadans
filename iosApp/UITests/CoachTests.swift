@@ -19,6 +19,11 @@ final class CoachTests: AppTestCase {
         XCTAssertTrue(button("Skip today").waitForExistence(timeout: 10))
         see("This week")
         shoot("training-plan")
+        // Every day of the week leads to all there is to do on it.
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Monday'")).firstMatch)
+        find("Goals for the day")
+        shoot("day")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
         tap("Skip today")
         see("Skipped today")
         shoot("training-skipped")
