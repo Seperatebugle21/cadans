@@ -278,14 +278,14 @@ fun AdminPersonScreen(go: Navigator, id: String) {
     if (confirming && person != null) Confirm(t[T.AdminConfirm], t[T.AdminConfirmBody], t[T.AdminConfirm], { confirming = false }) { requests.run { member = admin.confirm(person) } }
 }
 
-/** The way back for somebody without a recovery code. First it says who it is and what is lost. */
+/** The way back for somebody without a code. First it says who it is, and what is lost. */
 @Composable
 private fun LetIn(admin: AdminBook, member: Member, requests: Requests, onDone: (Member) -> Unit) {
     val t = LocalTexts.current
     var asking by remember { mutableStateOf(false) }
     Quiet(t[T.AdminLetInBody])
     Button({ asking = true }, Modifier.padding(top = 12.dp).heightIn(min = 48.dp), enabled = !requests.busy) { Text(t[T.AdminLetInGo]) }
-    if (asking) Confirm(t[T.AdminLetInGo], t.with(T.AdminLetInSure, t.name(member)), t[T.AdminLetInGo], { asking = false }) { requests.run { onDone(admin.letIn(member)) } }
+    if (asking) Confirm(t[T.AdminLetInGo], t.with(if (member.kept) T.AdminLetInMail else T.AdminLetInSure, t.name(member)), t[T.AdminLetInGo], { asking = false }) { requests.run { onDone(admin.letIn(member)) } }
 }
 
 @Composable

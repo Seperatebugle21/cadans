@@ -107,7 +107,7 @@ enum PhoneModel {
 @available(iOS 26.0, *)
 @Generable
 private struct Plan {
-    @Guide(description: "What is counted: repetitions of one exercise, steps, minutes of movement, workouts, or a habit that is done or not", .anyOf(["repetitions", "steps", "minutes", "workouts", "habit"]))
+    @Guide(description: "What is counted: repetitions of one exercise, seconds that a position is held, steps, minutes of movement, workouts, or a habit that is done or not", .anyOf(["repetitions", "seconds", "steps", "minutes", "workouts", "habit"]))
     var kind: String
     @Guide(description: "The exercise or the habit in at most five words")
     var what: String
@@ -123,7 +123,7 @@ private struct Plan {
     var every: Int
 
     var wish: Wish {
-        let measures: [String: Measure] = ["repetitions": .reps, "steps": .steps, "minutes": .minutes, "workouts": .workouts]
+        let measures: [String: Measure] = ["repetitions": .reps, "seconds": .seconds, "steps": .steps, "minutes": .minutes, "workouts": .workouts]
         let periods: [String: Period] = ["week": .week, "month": .month]
         func small(_ value: Int) -> Int32 { Int32(min(max(value, 0), 1_000_000)) }
         return Wish(measure: measures[kind] ?? .done, what: what, goal: small(goal), period: periods[period] ?? .day, periods: small(length), step: small(more), every: small(every), top: nil, mode: .each)

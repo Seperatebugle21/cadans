@@ -42,7 +42,7 @@ data class CloudConfig(val url: String, val publicKey: String) {
     }
 }
 
-enum class CloudProblem { Offline, WrongCredentials, WrongCode, EmailNotConfirmed, EmailTaken, WeakPassword, SignedOut, TooManyRequests, StorageFull, Server, Suspended, WrongGroup, UnknownFriendCode, TooOften, FilesLeft, NotUnder18, NoAccountYet }
+enum class CloudProblem { Offline, WrongCredentials, WrongCode, EmailNotConfirmed, EmailTaken, WeakPassword, SignedOut, TooManyRequests, StorageFull, Server, Suspended, WrongGroup, UnknownFriendCode, TooOften, FilesLeft, NotUnder18, NoAccountYet, MailFailed }
 
 /** Another company that can say who somebody is. [key] is what the server calls it. */
 enum class SignInWay(internal val key: String, val label: String, internal val scopes: String? = null) {
@@ -57,9 +57,12 @@ enum class SignInWay(internal val key: String, val label: String, internal val s
 }
 
 /** What a code from an e-mail is for. */
-enum class CodePurpose(internal val type: String) { ConfirmEmail("signup"), NewPassword("recovery") }
+enum class CodePurpose(internal val type: String) { ConfirmEmail("signup"), NewPassword("recovery"), NewPhone("email") }
 
-class CloudException(val problem: CloudProblem, detail: String = "") : Exception("$problem $detail".trim())
+class CloudException(val problem: CloudProblem, detail: String = "") : Exception("$problem $detail".trim()) {
+    /** The server does not have the function that was called: a file of backend/migrations has not been run there yet. */
+    internal val missing: Boolean get() = "PGRST202" in message.orEmpty()
+}
 
 @Serializable
 data class Session(
@@ -91,6 +94,10 @@ data class CloudItem(val key: String, val clock: String, val body: String, val s
 
 @Serializable
 data class KeyEnvelope(val salt: String, val rounds: Int, val wrapped: String)
+
+/** The key itself, with the recovery code that opens the same data. */
+@Serializable
+internal data class KeptKey(val key: String, val code: String? = null)
 
 @Serializable
 data class CloudDevice(val id: String, val name: String, val platform: String, @SerialName("last_seen") val lastSeen: String? = null)
@@ -173,6 +180,17 @@ class Cloud(private val config: CloudConfig, engine: HttpClientEngine, private v
         send(HttpMethod.Post, "auth/v1/resend", mapOf("type" to "signup", "email" to email.trim()))
     }
 
+    /** Sends a code to the address of who is signed in. Only the owner of that mailbox can read it. */
+    internal suspend fun sendCode() {
+        val email = session?.user?.email ?: throw CloudException(CloudProblem.SignedOut)
+        try {
+            send(HttpMethod.Post, "auth/v1/otp", JsonObject(mapOf("email" to JsonPrimitive(email), "create_user" to JsonPrimitive(false))))
+        } catch (e: CloudException) {
+            // Without a mail service of its own, a server only writes to the people who run it.
+            throw if (e.problem == CloudProblem.Server) CloudException(CloudProblem.MailFailed, e.message.orEmpty()) else e
+        }
+    }
+
     /** Signs in with a code from an e-mail. A code works once. */
     @Throws(Exception::class)
     suspend fun signInWithCode(email: String, code: String, purpose: CodePurpose) =
@@ -212,6 +230,28 @@ class Cloud(private val config: CloudConfig, engine: HttpClientEngine, private v
     @Throws(Exception::class)
     suspend fun saveEnvelope(envelope: KeyEnvelope) {
         authorized(HttpMethod.Post, "rest/v1/key_envelope", envelope)
+    }
+
+    // The copy of the key on the server, for a code by e-mail. A server without 0006_code.sql does not know these.
+
+    internal suspend fun keepKey(copy: KeptKey) {
+        call("key_keep", JsonObject(mapOf("key" to JsonPrimitive(copy.key), "code" to JsonPrimitive(copy.code))))
+    }
+
+    internal suspend fun forgetKey() {
+        call("key_forget", JsonObject(emptyMap()))
+    }
+
+    /** Whether the server has a copy. Null when it cannot keep one. */
+    internal suspend fun keepsKey(): Boolean? = known { call("key_kept", JsonObject(emptyMap())).trim().toBooleanStrictOrNull() }
+
+    /** The copy, for a session that a code from an e-mail just opened. Null when that is not so, or when there is none. */
+    internal suspend fun keptKey(): KeptKey? = known { json.decodeFromString<KeptKey?>(call("key_open", JsonObject(emptyMap()))) }
+
+    private suspend fun <A> known(ask: suspend () -> A): A? = try {
+        ask()
+    } catch (e: CloudException) {
+        if (e.missing) null else throw e
     }
 
     @Throws(Exception::class)

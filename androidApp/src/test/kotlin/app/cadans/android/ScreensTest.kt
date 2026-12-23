@@ -58,6 +58,20 @@ class ScreensTest : AppTest() {
     @Test fun health() = draw("health", Route.Health)
     @Test fun recovery() = draw("recovery", Route.Recovery)
     @Test fun sleep() = draw("sleep", Route.Sleep, "de")
+    @Test fun night() = night("nl", "light")
+    @Test fun nightDark() = night("fr", "dark")
+
+    /** The whole page about last night, a screen at a time. */
+    private fun night(language: String, theme: String) {
+        val app = Harness(language, theme).apply { fill() }
+        app.show(Route.Night(app.now.today().toString()))
+        shoot("night-$theme")
+        repeat(2) { page ->
+            ui.runOnUiThread { ui.onAllNodes(hasScrollToNodeAction()).onFirst().fetchSemanticsNode().config[SemanticsActions.ScrollBy].action!!.invoke(0f, 1500f) }
+            shoot("night-$theme-${page + 2}")
+        }
+    }
+
     @Test fun weight() = draw("weight", Route.MetricDetail(Metric.Weight.name), theme = "dark")
     @Test fun coach() = draw("coach", Route.Coach, "fr")
     @Test fun muscles() = draw("muscles", Route.Muscles)

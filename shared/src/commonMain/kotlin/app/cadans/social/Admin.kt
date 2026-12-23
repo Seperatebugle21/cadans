@@ -86,8 +86,10 @@ data class Member(
     val confirmed: Boolean = false,
     val ways: List<String> = emptyList(),
     val devices: Int = 0,
-    /** There is a key that only opens with the recovery code. */
+    /** There is encrypted data, which needs a code on a new phone. */
     val locked: Boolean = false,
+    /** A code by e-mail opens it, because the server keeps the key. Otherwise only the recovery code does. */
+    val kept: Boolean = false,
     val bytes: Long = 0,
     /** Until when this person is kept out of the part with friends. */
     val paused: String? = null,

@@ -40,6 +40,7 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import app.cadans.android.ui.Figure
 import app.cadans.android.ui.LocalGround
@@ -126,29 +127,34 @@ fun Chart(
             picked = near
         }
         Canvas(
-            Modifier.fillMaxWidth().height(220.dp).padding(top = 16.dp).pointerInput(points) {
-                awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false)
-                    width = size.width - AXIS.toPx()
-                    pick(down.position.x)
-                    var dragging = false
-                    while (true) {
-                        val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
-                        if (!change.pressed) break
-                        val moved = change.position - down.position
-                        // Sideways belongs to the chart, up and down to the page.
-                        if (!dragging && abs(moved.x) > viewConfiguration.touchSlop && abs(moved.x) > abs(moved.y)) dragging = true
-                        if (dragging) {
-                            change.consume()
-                            pick(change.position.x)
-                        }
-                    }
-                }
+            Modifier.fillMaxWidth().height(220.dp).padding(top = 16.dp).picks(points) { x, whole ->
+                width = whole - AXIS.toPx()
+                pick(x)
             },
         ) {
             val values = known.map { points[it].value!! } + listOfNotNull(reference?.value)
             val scale = ticks(if (fromZero) 0.0 else values.min(), values.max())
             plot(points, known, picked, grown(), ink, measurer, scale, bars, reference, format)
+        }
+    }
+}
+
+/** Tells where a finger is on a chart, from the left, and how wide the chart is. */
+fun Modifier.picks(key: Any?, onPick: Density.(x: Float, width: Float) -> Unit): Modifier = pointerInput(key) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false)
+        onPick(down.position.x, size.width.toFloat())
+        var dragging = false
+        while (true) {
+            val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+            if (!change.pressed) break
+            val moved = change.position - down.position
+            // Sideways belongs to the chart, up and down to the page.
+            if (!dragging && abs(moved.x) > viewConfiguration.touchSlop && abs(moved.x) > abs(moved.y)) dragging = true
+            if (dragging) {
+                change.consume()
+                onPick(change.position.x, size.width.toFloat())
+            }
         }
     }
 }

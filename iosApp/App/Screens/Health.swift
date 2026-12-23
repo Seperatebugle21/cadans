@@ -160,6 +160,7 @@ struct RecoveryScreen: View {
 struct SleepScreen: View {
     private struct Shown {
         let nights: [SleepNight]
+        let last: NightReport?
         let average: Int32?
         let goal: Int32
     }
@@ -173,21 +174,32 @@ struct SleepScreen: View {
         Page(title: t[.sleepTitle]) {
             if let data {
                 if data.nights.isEmpty { EmptyNote(text: t[.sleepEmpty], action: t[.addNight]) { adding = true } } else {
+                    if let last = data.last {
+                        Block(title: t.nightOf(day: last.night.day)) {
+                            NightHead(report: last)
+                            if !last.spans.isEmpty { PhaseChart(report: last).padding(.top, 14) }
+                            Leads(.night(last.night.day), t[.nightOpen])
+                        }
+                    }
+                    Heading(title: t.length(period: .day, count: 14))
                     chart(data)
-                    if let night = data.nights.last(where: { $0.deepMinutes != nil || $0.remMinutes != nil }) { stages(night) }
                     Heading(title: t[.history])
                     Rows(data.nights.reversed(), id: \.id) { night in
-                        Line(
-                            label: t.relative(day: night.day), value: t.duration(minutes: night.asleepMinutes),
-                            note: "\(t.time(epochMs: night.startMs)) – \(t.time(epochMs: night.endMs)) · \(t.name(value: night.source))"
-                        )
+                        NavigationLink(value: Route.night(night.day)) {
+                            Line(
+                                label: t.relative(day: night.day), value: t.duration(minutes: night.asleepMinutes),
+                                note: "\(t.time(epochMs: night.startMs)) – \(t.time(epochMs: night.endMs)) · \(t.name(value: night.source))"
+                            )
+                        }
+                        .pressable()
                     }
                 }
             }
         }
         .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(t[.addNight], systemImage: "plus") { adding = true } } }
         .reads($data) { core in
-            Shown(nights: core.health.nights(from: core.today.shifted(-13), to: core.today), average: core.health.sleepSummary(days: 7)?.averageMinutes, goal: core.health.sleepGoalMinutes())
+            let nights = core.health.nights(from: core.today.shifted(-13), to: core.today)
+            return Shown(nights: nights, last: nights.last.flatMap { core.health.nightReport(day: $0.day) }, average: core.health.sleepSummary(days: 7)?.averageMinutes, goal: core.health.sleepGoalMinutes())
         }
         .sheet(isPresented: $adding) { NightSheet() }
     }
@@ -206,17 +218,6 @@ struct SleepScreen: View {
             if let average = data.average { Line(label: t[.sleepAverage], value: t.duration(minutes: average)) }
         }
         .padding(.vertical, 8)
-    }
-
-    private func stages(_ night: SleepNight) -> some View {
-        let t = app.t
-        let parts: [(T, KotlinInt?)] = [(.stageDeep, night.deepMinutes), (.stageRem, night.remMinutes), (.stageLight, night.lightMinutes), (.stageAwake, night.awakeMinutes)]
-        return Block(title: t.relative(day: night.day)) {
-            ForEach(parts, id: \.0) { label, minutes in
-                if let minutes { Line(label: t[label], value: t.duration(minutes: minutes.int32Value)) }
-            }
-            Quiet(t[.stagesNote])
-        }
     }
 }
 

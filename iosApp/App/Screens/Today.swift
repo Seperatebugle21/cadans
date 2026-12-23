@@ -404,7 +404,7 @@ private struct CardContents: View {
             if let board {
                 Headline(t.title(challenge: board.challenge), .subhead)
                 if board.asks == .something, let left = board.left {
-                    if !board.challenge.isHabit { Rolling(t.number(value: left.doubleValue, decimals: 0)) }
+                    if !board.challenge.isHabit { Rolling(t.count(measure: board.challenge.measure, value: left.int32Value)) }
                     Quiet(t.left(board: board))
                 } else {
                     Quiet(board.asks == .done ? t[.challengesDone] : t.progress(board: board))

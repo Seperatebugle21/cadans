@@ -25,9 +25,16 @@ import app.cadans.coach.ProposedChange
 import app.cadans.coach.Topic
 import app.cadans.health.Confidence
 import app.cadans.health.LinkStrength
+import app.cadans.health.NightReport
+import app.cadans.health.Phase
+import app.cadans.health.PhasePart
+import app.cadans.health.PhaseSpan
 import app.cadans.health.RecoveryBand
 import app.cadans.health.RecoveryFactor
 import app.cadans.health.RecoveryPart
+import app.cadans.health.Vital
+import app.cadans.health.VitalSign
+import app.cadans.health.VitalState
 import app.cadans.home.HomeCard
 import app.cadans.model.ActivityLevel
 import app.cadans.model.ActivityType
@@ -243,6 +250,45 @@ class Texts(language: String, private val now: Now) {
         return if (s < 3600) "${s / 60}:$tail" else "${s / 3600}:${(s / 60 % 60).toString().padStart(2, '0')}:$tail"
     }
 
+    /** The night that ended on [day]. */
+    fun nightOf(day: LocalDate): String = if (day == now.today()) this[T.LastNight] else relative(day)
+
+    fun vital(vital: Vital, value: Double): String = when (vital) {
+        Vital.HeartAverage, Vital.HeartLow -> "${number(value)} bpm"
+        Vital.Variability -> "${number(value)} ms"
+        Vital.Breathing -> with(T.BreathingValue, number(value, 1))
+        Vital.Oxygen -> percent(value)
+        Vital.Temperature -> "${number(value, 1)} °C"
+    }
+
+    /** Whether it is as usual, what is usual, and for oxygen the lowest value. */
+    fun about(sign: VitalSign, report: NightReport): String? {
+        val low = sign.low
+        val high = sign.high
+        val decimals = if (sign.vital == Vital.Breathing || sign.vital == Vital.Temperature) 1 else 0
+        return listOfNotNull(
+            sign.state?.let(::of),
+            // Nobody has more than all of the oxygen.
+            if (low != null && high != null) with(T.UsualRange, number(low, decimals), number(if (sign.vital == Vital.Oxygen) minOf(high, 100.0) else high, decimals)) else null,
+            report.night.vitals?.oxygenLow?.takeIf { sign.vital == Vital.Oxygen }?.let { with(T.VitalLowest, percent(it)) },
+        ).joinToString(" · ").ifEmpty { null }
+    }
+
+    /** "1 h 12 min · 17%", and what is usual. */
+    fun about(part: PhasePart): String = listOfNotNull(percent(part.share * 100), part.usualMinutes?.let { with(T.UsualValue, duration(it)) }).joinToString(" · ")
+
+    /** The figures of a night that need no drawing. */
+    fun figures(report: NightReport): List<Pair<String, String>> = listOfNotNull(
+        this[T.NightLength] to duration(report.minutes),
+        this[T.NightAsleepShare] to percent(report.asleepShare * 100),
+        report.timesAwake?.let { this[T.NightTimesAwake] to number(it.toDouble()) },
+        report.usualMinutes?.let { this[T.NightUsual] to duration(it) },
+    )
+
+    /** "Deep, 2:10 – 2:45, 48 bpm" for the place in a night that somebody touches. */
+    fun at(span: PhaseSpan, report: NightReport): String =
+        listOfNotNull("${time(span.startMs)} – ${time(span.endMs)}", duration(span.minutes), report.heartAt((span.startMs + span.endMs) / 2)?.let { vital(Vital.HeartAverage, it.toDouble()) }).joinToString(" · ")
+
     /** Pace for runners, walkers and hikers; speed for everyone else. */
     fun pace(type: ActivityType, metres: Double, minutes: Int): String? {
         if (metres < 100 || minutes < 1) return null
@@ -291,11 +337,15 @@ class Texts(language: String, private val now: Now) {
     // Friends and challenges
 
     fun amount(measure: Measure, value: Int): String = when {
+        measure == Measure.Seconds -> held(value)
         value != 1 -> with(T.valueOf("MeasureValue_${measure.name}"), value)
         measure == Measure.Workouts -> this[T.OneWorkout]
         measure == Measure.Done -> this[T.LengthOne_Day]
         else -> with(T.valueOf("MeasureValue_${measure.name}"), value)
     }
+
+    /** The number alone, for where the text says what it is about. Seconds need their unit. */
+    fun count(measure: Measure, value: Int): String = if (measure == Measure.Seconds) held(value) else number(value.toDouble(), 0)
 
     fun title(challenge: Challenge): String = challenge.title ?: title(challenge.measure, challenge.mode, challenge.target, challenge.period, challenge.what, challenge.growth)
 
@@ -305,12 +355,13 @@ class Texts(language: String, private val now: Now) {
     private fun title(measure: Measure, mode: ChallengeMode, target: Int?, period: Period, what: String?, growth: Growth?): String {
         val named = what ?: within(of(measure))
         return when {
-            growth != null -> grows(what ?: of(measure), growth, period)
+            growth != null -> grows(what ?: of(measure), growth, period, count(measure, growth.step))
             mode == ChallengeMode.Most || target == null -> with(T.ChallengeTitle_Most, named)
             measure == Measure.Done && mode == ChallengeMode.Each && period == Period.Day -> with(T.ChallengeEvery_Day, named)
             else -> {
                 val amount = when (measure) {
                     Measure.Reps -> "${number(target.toDouble(), 0)} × $named"
+                    Measure.Seconds -> "$named ${held(target)}"
                     Measure.Done -> if (target == 1) "$named, ${this[T.LengthOne_Day]}" else with(T.ChallengeDays, named, target)
                     else -> amount(measure, target)
                 }
@@ -319,13 +370,10 @@ class Texts(language: String, private val now: Now) {
         }
     }
 
-    private fun grows(name: String, growth: Growth, period: Period): String {
-        val more = number(growth.step.toDouble(), 0)
-        return when {
-            growth.every == 1 -> with(T.valueOf("ChallengeGrows_${period.name}"), name, more)
-            period == Period.Day && growth.every == 7 -> with(T.ChallengeGrows_Week, name, more)
-            else -> with(T.valueOf("ChallengeGrowsEvery_${period.name}"), name, more, growth.every)
-        }
+    private fun grows(name: String, growth: Growth, period: Period, more: String): String = when {
+        growth.every == 1 -> with(T.valueOf("ChallengeGrows_${period.name}"), name, more)
+        period == Period.Day && growth.every == 7 -> with(T.ChallengeGrows_Week, name, more)
+        else -> with(T.valueOf("ChallengeGrowsEvery_${period.name}"), name, more, growth.every)
     }
 
     /** After how long a goal goes up again: "Every day", "Every 3 weeks". */
@@ -339,13 +387,13 @@ class Texts(language: String, private val now: Now) {
     fun path(draft: ChallengeDraft): List<Pair<String, String>> {
         val last = draft.periods - 1
         val named = if (draft.period == Period.Day) listOf(0, 29, last / 2, last) else listOf(0, last / 2, last)
-        return named.filter { it in 0..last }.distinct().sorted().map { with(T.valueOf("At_${draft.period.name}"), it + 1) to number(draft.goal(it).toDouble(), 0) }
+        return named.filter { it in 0..last }.distinct().sorted().map { with(T.valueOf("At_${draft.period.name}"), it + 1) to count(draft.measure, draft.goal(it)) }
     }
 
     /** Everything of the whole challenge added up, for who never misses. */
     fun sum(draft: ChallengeDraft): String {
         val days = (0 until draft.periods).filter { draft.period != Period.Day || draft.period.after(draft.starts, it).dayOfWeek.isoDayNumber !in draft.restDays }
-        return with(T.ChallengeTotal, number(days.sumOf { draft.goal(it).toDouble() }, 0))
+        return with(T.ChallengeTotal, count(draft.measure, days.sumOf { draft.goal(it) }))
     }
 
     /** What comes after this day, week or month when the goal goes up then. */
@@ -353,11 +401,11 @@ class Texts(language: String, private val now: Now) {
         val now = board.period ?: return null
         val c = board.challenge
         val next = c.goal(now + 1)?.takeIf { c.growth != null && now + 1 < c.periods && it != board.goal && !c.rests(c.period.after(board.starts, now + 1)) } ?: return null
-        return with(T.valueOf("ChallengeNext_${c.period.name}"), number(next.toDouble(), 0))
+        return with(T.valueOf("ChallengeNext_${c.period.name}"), count(c.measure, next))
     }
 
     /** The button that enters what is left of today. */
-    fun finish(board: ChallengeBoard): String = board.finish?.takeIf { it > 1 }?.let { with(T.EntryAll, number(it.toDouble(), 0)) } ?: this[T.EntryOne]
+    fun finish(board: ChallengeBoard): String = board.finish?.takeIf { it > 1 }?.let { with(T.EntryAll, count(board.challenge.measure, it)) } ?: this[T.EntryOne]
 
     /** What belongs to the number of [ChallengeBoard.left]. */
     fun left(board: ChallengeBoard): String = this[T.valueOf("ChallengeLeft_${board.challenge.period.name}")]
@@ -365,6 +413,7 @@ class Texts(language: String, private val now: Now) {
     /** What somebody does in a ready-made challenge that the app does not measure itself. */
     fun what(preset: ChallengePreset): String = when (preset) {
         ChallengePreset.PushUps, ChallengePreset.PushUpYear -> this[T.Preset_PushUps]
+        ChallengePreset.Plank -> this[T.Preset_Plank]
         ChallengePreset.Stretching -> this[T.Preset_Stretching]
         else -> ""
     }
@@ -382,7 +431,7 @@ class Texts(language: String, private val now: Now) {
 
     /** Everything that was agreed for a challenge apart from its goal, as a name and a value. */
     fun agreements(c: Challenge): List<Pair<String, String>> = listOfNotNull(
-        c.growth?.let { this[T.ChallengeGrow] to with(T.ChallengeFromTo, number((c.target ?: 0).toDouble(), 0), number((c.goal(c.periods - 1) ?: 0).toDouble(), 0)) },
+        c.growth?.let { this[T.ChallengeGrow] to with(T.ChallengeFromTo, count(c.measure, c.target ?: 0), count(c.measure, c.goal(c.periods - 1) ?: 0)) },
         this[T.ChallengeLength] to length(c.period, c.periods),
         if (c.restDays.isEmpty()) null else this[T.ChallengeRestDays] to c.restDays.joinToString { list(T.WeekdaysShort)[it - 1] },
         if (c.mode != ChallengeMode.Each) null else this[T.ChallengeMisses] to misses(c.misses),
@@ -417,7 +466,7 @@ class Texts(language: String, private val now: Now) {
             // The share stops at the whole goal, the total of this round goes on.
             else -> ((board.progress ?: 0.0) * target).roundToInt().coerceAtLeast(if (board.round == board.currentRound) challenge.total else 0)
         }
-        return with(T.ChallengeProgress, number(now.toDouble()), amount(challenge.measure, target))
+        return with(T.ChallengeProgress, count(challenge.measure, now), amount(challenge.measure, target))
     }
 
     /** When something was posted: "just now" is today with the time. */
@@ -630,6 +679,9 @@ class Texts(language: String, private val now: Now) {
 
     private fun dayOf(at: String): String = dateLong(now.dayOf(Instant.parse(at).toEpochMilliseconds()))
     fun of(value: Measure) = named("Measure", value)
+    fun of(value: VitalState) = named("VitalState", value)
+    fun of(value: Phase) = named("Stage", value)
+    fun of(value: Vital) = if (value == Vital.Variability) of(Metric.HeartRateVariability) else named("Vital", value)
     fun rule(measure: Measure) = named("MeasureNote", measure)
     fun of(value: PeriodState) = named("PeriodState", value)
     fun of(value: Period) = named("Period", value)
@@ -668,7 +720,7 @@ class Texts(language: String, private val now: Now) {
     fun held(seconds: Int): String = if (seconds < 120) "$seconds s" else clock(seconds)
 
     /** "40 × Push-ups" */
-    fun done(work: ChallengeWork): String = "${number(work.reps.toDouble())} × ${work.what}"
+    fun done(work: ChallengeWork): String = if (work.timed) "${work.what} ${held(work.reps)}" else "${number(work.reps.toDouble())} × ${work.what}"
 
     fun why(work: ChallengeWork): String = work.challenge?.let { with(T.ForChallengeNamed, it) } ?: this[T.ForChallenge]
 

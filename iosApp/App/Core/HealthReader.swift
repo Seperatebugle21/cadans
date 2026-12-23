@@ -23,13 +23,26 @@ struct HealthReader {
         (.activeEnergyBurned, .activeenergy, .kilocalorie()),
         (.appleExerciseTime, .activeminutes, .minute()),
     ]
+    /// What a watch measures during the night, next to the heart rate.
+    private static let nightly: [(HKQuantityTypeIdentifier, Signal, HKUnit, Double)] = [
+        (.heartRateVariabilitySDNN, .variability, .secondUnit(with: .milli), 1),
+        (.respiratoryRate, .breathing, .beats, 1),
+        (.oxygenSaturation, .oxygen, .percent(), 100),
+        (.appleSleepingWristTemperature, .temperature, .degreeCelsius(), 1),
+    ]
 
-    static var types: Set<HKObjectType> {
+    static var types: Set<HKObjectType> { basics.union(nightly.map { HKQuantityType($0.0) }) }
+
+    /// What the app asked for from its first version on. Apple Health refuses a question about something it never asked permission for.
+    private static var basics: Set<HKObjectType> {
         let quantities = samples.map { HKQuantityType($0.0) } + totals.map { HKQuantityType($0.0) }
         return Set(quantities as [HKObjectType] + [HKCategoryType(.sleepAnalysis), HKWorkoutType.workoutType(), HKQuantityType(.distanceWalkingRunning), HKQuantityType(.distanceCycling), HKQuantityType(.heartRate)])
     }
 
     static var written: Set<HKSampleType> { [HKWorkoutType.workoutType(), HKQuantityType(.activeEnergyBurned)] }
+
+    /// Whether there is something that this app never asked permission for. What was refused does not count.
+    func hasMoreToAsk() async -> Bool { (try? await store.statusForAuthorizationRequest(toShare: Self.written, read: Self.types)) == .shouldRequest }
 
     func ask() async throws { try await store.requestAuthorization(toShare: Self.written, read: Self.types) }
 
@@ -70,13 +83,40 @@ struct HealthReader {
         for (identifier, metric, unit) in Self.totals {
             measurements += try await daily(HKQuantityType(identifier), metric, unit, .cumulativeSum, from: from, to: to, core)
         }
+        let nights = try await nights(from: from, to: to, core)
         let workouts = try await HKSampleQueryDescriptor(predicates: [.workout(HKQuery.predicateForSamples(withStart: from, end: to))], sortDescriptors: []).result(for: store)
         return HealthImport(
             measurements: measurements.filter { $0.value > 0 },
-            nights: try await nights(from: from, to: to, core),
+            nights: nights,
             // The trainings of this app are here already.
-            activities: workouts.filter { !Self.isOurs($0.metadata) }.map { Self.activity($0, core) }
+            activities: workouts.filter { !Self.isOurs($0.metadata) }.map { Self.activity($0, core) },
+            signals: await signals(from: max(from, back(Self.recentDays)), to: to, nights)
         )
+    }
+
+    /// What was measured in these nights. The heart comes as the average of every ten minutes, because a watch measures it all the time.
+    /// A kind that was never allowed gives an error, and may not stop the others.
+    private func signals(from: Date, to: Date, _ nights: [SleepNight]) async -> [SignalReading] {
+        let slot = 600.0
+        func during(_ date: Date) -> Bool { nights.contains { date.ms >= $0.startMs - Int64(slot * 1000) && date.ms <= $0.endMs } }
+        let period = HKQuery.predicateForSamples(withStart: from, end: to)
+        var readings: [SignalReading] = []
+        for (identifier, signal, unit, factor) in Self.nightly {
+            let query = HKSampleQueryDescriptor(predicates: [.quantitySample(type: HKQuantityType(identifier), predicate: period)], sortDescriptors: [])
+            for sample in (try? await query.result(for: store)) ?? [] {
+                // The temperature is about the whole night, so its middle says to which night it belongs.
+                let middle = sample.startDate.addingTimeInterval(sample.endDate.timeIntervalSince(sample.startDate) / 2)
+                if during(middle) { readings.append(SignalReading(signal: signal, atMs: middle.ms, value: sample.quantity.doubleValue(for: unit) * factor)) }
+            }
+        }
+        let heart = HKStatisticsCollectionQueryDescriptor(
+            predicate: .quantitySample(type: HKQuantityType(.heartRate), predicate: period), options: .discreteAverage,
+            anchorDate: Date(timeIntervalSince1970: (from.timeIntervalSince1970 / slot).rounded(.down) * slot), intervalComponents: DateComponents(minute: 10)
+        )
+        for part in (try? await heart.result(for: store))?.statistics() ?? [] where during(part.startDate) {
+            if let beats = part.averageQuantity()?.doubleValue(for: .beats) { readings.append(SignalReading(signal: .heart, atMs: part.startDate.ms, value: beats)) }
+        }
+        return readings
     }
 
     static func isOurs(_ metadata: [String: Any]?) -> Bool { metadata?[WorkoutRecorder.mark] != nil }
@@ -84,7 +124,7 @@ struct HealthReader {
     /// When the oldest sample of any kind was made.
     private func oldest() async throws -> Date? {
         var first: Date?
-        for case let type as HKSampleType in Self.types {
+        for case let type as HKSampleType in Self.basics {
             let sample = try await HKSampleQueryDescriptor(predicates: [.sample(type: type)], sortDescriptors: [SortDescriptor(\.startDate)], limit: 1).result(for: store).first
             if let date = sample?.startDate { first = min(first ?? date, date) }
         }
@@ -188,6 +228,17 @@ enum SleepNights {
 
         var minutes: Double { end.timeIntervalSince(start) / 60 }
         var asleep: Bool { stage != .awake && stage != .inBed }
+
+        var span: PhaseSpan? {
+            let phase: Phase? = switch stage {
+            case .deep: .deep
+            case .rem: .rem
+            case .core: .light
+            case .awake: .awake
+            case .unspecified, .inBed: nil
+            }
+            return phase.map { PhaseSpan(phase: $0, startMs: start.ms, endMs: end.ms) }
+        }
     }
 
     /// Pieces of one device less than three hours apart belong to the same night. When two devices
@@ -221,7 +272,8 @@ enum SleepNights {
         return SleepNight(
             id: "", day: day, startMs: start.ms, endMs: end.ms, asleepMinutes: Int32(asleep.rounded()),
             deepMinutes: known(.deep), remMinutes: known(.rem), lightMinutes: known(.core), awakeMinutes: known(.awake),
-            source: .healthkit, externalId: "\(device)-\(day.iso)"
+            source: .healthkit, externalId: "\(device)-\(day.iso)",
+            phases: Nights.shared.write(spans: pieces.compactMap(\.span), startMs: start.ms), vitals: nil
         )
     }
 }

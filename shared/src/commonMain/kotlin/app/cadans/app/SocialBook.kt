@@ -130,16 +130,22 @@ class SocialBook internal constructor(
     /** The same for what a model on the phone made of the sentence. */
     fun read(wish: Wish): Reading? = reader().read(wish)
 
-    private fun reader() = ChallengeReader(today, minor, state.value?.accepted.orEmpty().map { Person(it.id, it.name) }) { texts().of(it) }
+    private fun reader() = ChallengeReader(today, minor, canTime, state.value?.accepted.orEmpty().map { Person(it.id, it.name) }) { texts().of(it) }
 
     /** Ready-made challenges that are possible for this person. */
-    fun presets(): List<ChallengePreset> = ChallengePreset.entries.filter { it.growth == null || canGrow }.filter { preset ->
+    fun presets(): List<ChallengePreset> = ChallengePreset.entries.filter { (it.growth == null || canGrow) && it.measure in measures }.filter { preset ->
         val ready = preset.draft(today)
         ready.tidy(minor).let { it.target == ready.target && it.growth == ready.growth } || preset.mode == ChallengeMode.Together
     }
 
     /** Whether the server knows goals that go up. One that was set up earlier would keep the goal of the first day for ever. */
     val canGrow: Boolean get() = (state.value?.level ?: 0) >= GROWING
+
+    /** The same for a challenge in seconds. */
+    private val canTime: Boolean get() = (state.value?.level ?: 0) >= TIMING
+
+    /** Everything that a challenge can count. */
+    val measures: List<Measure> get() = Measure.entries.filter { it != Measure.Seconds || canTime }
 
     fun tidy(draft: ChallengeDraft): ChallengeDraft = draft.tidy(minor)
 
@@ -396,7 +402,8 @@ class SocialBook internal constructor(
         val ready = draft.tidy(minor)
         val made = call("challenge_create") {
             putJsonObject("plan") {
-                put("measure", json.encodeToJsonElement(ready.measure))
+                put("measure", json.encodeToJsonElement(if (ready.measure == Measure.Seconds) Measure.Reps else ready.measure))
+                if (ready.measure == Measure.Seconds) put("timed", true)
                 put("what", ready.what.trim().takeIf { ready.measure.entered })
                 put("title", ready.title.trim().ifEmpty { null })
                 put("mode", json.encodeToJsonElement(ready.mode))
@@ -548,10 +555,10 @@ class SocialBook internal constructor(
     /** Only what this person did. What the others did stays on the page of the challenge. */
     private fun keepOwnWork(state: SocialState) {
         val me = state.me?.id ?: return
-        val counted = state.challenges.filter { it.joined && it.measure == Measure.Reps && it.what != null }
+        val counted = state.challenges.filter { it.joined && it.measure.counted && it.what != null }
         training.keep(
             counted.flatMap { c ->
-                c.people.filter { it.id == me }.flatMap { it.scores }.map { ChallengeWork("${c.id}:${it.day}", it.day, c.what.orEmpty(), it.extra, c.id, c.title) }
+                c.people.filter { it.id == me }.flatMap { it.scores }.map { ChallengeWork("${c.id}:${it.day}", it.day, c.what.orEmpty(), it.extra, c.id, c.title, c.measure == Measure.Seconds) }
             },
         )
     }
@@ -614,6 +621,7 @@ class SocialBook internal constructor(
         const val STRENGTH = "Strength"
         const val SHORTEST_WORKOUT = 10
         private const val GROWING = 4
+        private const val TIMING = 6
         private const val KEPT = "social"
         private const val POSTS = "social_posts"
         private const val SHOWN = "social_news_shown"

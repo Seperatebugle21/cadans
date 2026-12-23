@@ -16,6 +16,8 @@ import app.cadans.android.ui.Route
 import app.cadans.model.Ingredient
 import app.cadans.model.Meal
 import app.cadans.model.Metric
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.minus
 import org.junit.Test
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
@@ -37,9 +39,9 @@ abstract class EveryScreen : AppTest() {
             Route.WorkoutDetail(core.training.history().first().id, true), Route.RoutineEditor(core.training.routines().first().id), Route.RoutineEditor(),
             Route.Plan, Route.Proposal(core.training.planWish()!!.asText()), Route.Exercises, Route.ExerciseDetail(core.training.history().first().exercises.first().exerciseId), Route.Muscles,
             Route.AddFood(day, Meal.Lunch.name), Route.Nutrients(day), Route.Targets, Route.Report, Route.Recipes, Route.Shopping, Route.Food(core.nutrition.lastPlanDay.toString()), Route.RecipeEditor(recipe), Route.RecipeEditor(), Route.Product("3017620422003"), Route.Product("9999999999994"), Route.Avoid,
-            Route.Recovery, Route.Sleep, Route.MetricDetail(Metric.Weight.name), Route.MetricDetail(Metric.Waist.name), Route.Activities, Route.CheckIn(day), Route.Links, Route.Milestones,
+            Route.Recovery, Route.Sleep, Route.Night(day), Route.Night(now.today().minus(40, DateTimeUnit.DAY).toString()), Route.MetricDetail(Metric.Weight.name), Route.MetricDetail(Metric.Waist.name), Route.Activities, Route.CheckIn(day), Route.Links, Route.Milestones,
             Route.Settings, Route.ProfileSettings, Route.Permissions, Route.Reminders, Route.HealthData, Route.Backup, Route.Trash, Route.Account, Route.About, Route.Feedback,
-            Route.Friends, Route.AddFriend, Route.SocialSettings, Route.ReportPerson("p1", "Bram"), Route.Challenge("c1"), Route.Challenge("c2"), Route.Challenge("c3"), Route.Challenge("c4"), Route.Challenge("c5"), Route.Challenge("c6"),
+            Route.Friends, Route.AddFriend, Route.SocialSettings, Route.ReportPerson("p1", "Bram"), Route.Challenge("c1"), Route.Challenge("c2"), Route.Challenge("c3"), Route.Challenge("c4"), Route.Challenge("c5"), Route.Challenge("c6"), Route.Challenge("c8"),
             Route.NewChallenge(), Route.NewChallenge("g1"), Route.Group("g1"), Route.Group("g2"), Route.GroupPeople("g1"), Route.NewGroup, Route.News, Route.Post("p1"), Route.Posts("c4"), Route.NewPost(), Route.ReportContent("p1", 1),
             Route.AdminReports, Route.AdminFeedback, Route.AdminPeople, Route.AdminPerson("b"), Route.AdminLetIn, Route.AdminServer,
         )

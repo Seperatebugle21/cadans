@@ -12,8 +12,10 @@ import app.cadans.coach.Diet
 import app.cadans.coach.Topic
 import app.cadans.health.Confidence
 import app.cadans.health.LinkStrength
+import app.cadans.health.Phase
 import app.cadans.health.RecoveryBand
 import app.cadans.health.RecoveryFactor
+import app.cadans.health.Vital
 import app.cadans.home.HomeCard
 import app.cadans.model.ActivityLevel
 import app.cadans.model.ActivityType
@@ -137,6 +139,8 @@ fun Texts.name(value: Any): String = when (value) {
     is PlanIntensity -> of(value)
     is Judged -> of(value)
     is ProductAsk -> of(value)
+    is Phase -> of(value)
+    is Vital -> of(value)
     else -> error("No text for $value")
 }
 

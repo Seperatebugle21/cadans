@@ -37,9 +37,11 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -48,6 +50,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
@@ -107,6 +110,7 @@ import app.cadans.android.ui.health.HealthScreen
 import app.cadans.android.ui.health.LinksScreen
 import app.cadans.android.ui.health.MetricScreen
 import app.cadans.android.ui.health.MilestonesScreen
+import app.cadans.android.ui.health.NightScreen
 import app.cadans.android.ui.health.RecoveryScreen
 import app.cadans.android.ui.health.ReportScreen
 import app.cadans.android.ui.health.SleepScreen
@@ -180,6 +184,8 @@ import app.cadans.social.Post
 import app.cadans.sync.Backup
 import app.cadans.text.T
 import app.cadans.training.PlanWish
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlin.math.floor
 
@@ -280,6 +286,7 @@ private fun MainScreens(start: Route) {
         navigator.open(Route.Friends)
         navigator.open(Route.News)
     }
+    MailCodeQuestion()
     val destination = controller.currentBackStackEntryAsState().value?.destination
     val current = tabs.indexOfFirst { tab -> destination?.hasRoute(tab.route::class) == true }
     var touched by remember { mutableStateOf<Offset?>(null) }
@@ -302,6 +309,29 @@ private fun MainScreens(start: Route) {
             navigator.tab(tabs[index].route, isOpen = index == last)
         }
     }
+}
+
+/** Asks who made an account when only the recovery code opened the data. After an answer it does not come back. */
+@Composable
+private fun MailCodeQuestion() {
+    val account = LocalCore.current.account ?: return
+    val t = LocalTexts.current
+    val scope = rememberCoroutineScope()
+    var shown by remember { mutableStateOf(false) }
+    LaunchedEffect(account) { shown = account.asksAboutMail() }
+    if (!shown) return
+    // Without a connection nothing is chosen, and the question comes again another time.
+    fun choose(byMail: Boolean) {
+        shown = false
+        scope.launch { runCatching { account.setCodeByMail(byMail) }.onFailure { if (it is CancellationException) throw it } }
+    }
+    AlertDialog(
+        onDismissRequest = { shown = false },
+        title = { Text(t[T.CodeByMailAsk]) },
+        text = { Text(t[T.CodeByMailAskBody]) },
+        confirmButton = { TextButton({ choose(true) }) { Text(t[T.CodeByMailYes]) } },
+        dismissButton = { TextButton({ choose(false) }) { Text(t[T.CodeByMailNo]) } },
+    )
 }
 
 private val BAR = 68.dp
@@ -418,6 +448,7 @@ private fun NavGraphBuilder.screens(go: Navigator, touched: Offset?) {
 
     at<Route.Recovery>(Place.Health, go) { RecoveryScreen(go) }
     at<Route.Sleep>(Place.Sky, go) { SleepScreen(go) }
+    at<Route.Night>(Place.Sky, go) { NightScreen(go, LocalDate.parse(it.day)) }
     at<Route.MetricDetail>(Place.Health, go) { MetricScreen(go, Metric.valueOf(it.metric)) }
     at<Route.Activities>(Place.Friends, go) { ActivitiesScreen(go) }
     at<Route.CheckIn>(Place.Blush, go) { CheckInScreen(go, LocalDate.parse(it.day)) }

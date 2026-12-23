@@ -536,13 +536,13 @@ fun DialogNumberField(label: String, state: TextFieldState, modifier: Modifier =
 }
 
 @Composable
-fun Stepper(label: String, value: Int, range: IntRange, step: Int = 1, onChange: (Int) -> Unit) {
+fun Stepper(label: String, value: Int, range: IntRange, step: Int = 1, format: ((Int) -> String)? = null, onChange: (Int) -> Unit) {
     val t = LocalTexts.current
     FlowRow(Modifier.fillMaxWidth().padding(vertical = 8.dp), Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.padding(end = 12.dp), style = MaterialTheme.typography.titleMedium)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Round(R.drawable.ic_remove, "$label −$step", { onChange((value - step).coerceIn(range)) }, enabled = value > range.first)
-            Box(Modifier.widthIn(min = 76.dp).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) { Rolling(t.number(value.toDouble()), Figure.small) }
+            Box(Modifier.widthIn(min = 76.dp).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) { Rolling(format?.invoke(value) ?: t.number(value.toDouble()), Figure.small) }
             Round(R.drawable.ic_add, "$label +$step", { onChange((value + step).coerceIn(range)) }, enabled = value < range.last)
         }
     }

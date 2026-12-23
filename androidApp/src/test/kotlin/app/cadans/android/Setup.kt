@@ -8,6 +8,8 @@ import app.cadans.android.platform.DeviceState
 import app.cadans.app.AppCore
 import app.cadans.app.HealthImport
 import app.cadans.app.Platform
+import app.cadans.health.Signal
+import app.cadans.health.SignalReading
 import app.cadans.model.ActivityType
 import app.cadans.model.CoachPermission
 import app.cadans.model.DataSource
@@ -30,6 +32,8 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
+import kotlin.math.exp
+import kotlin.math.pow
 import kotlin.math.sin
 
 /** Replaces the real application, so that tests decide when the databases open. */
@@ -109,6 +113,7 @@ fun Harness.fill() {
     now.time = end
     val measurements = mutableListOf<Measurement>()
     val nights = mutableListOf<SleepNight>()
+    val signals = mutableListOf<SignalReading>()
     for (back in 90 downTo 0) {
         val day = today.minus(back, DateTimeUnit.DAY)
         val wave = sin(back * 0.9)
@@ -119,10 +124,24 @@ fun Harness.fill() {
         add(Metric.HeartRateVariability, 58 + wave * 7)
         val asleep = (438 + wave * 34).toInt()
         val wake = now.at(day, 7 * 60 + (wave * 12).toInt())
-        nights += SleepNight("", day, wake - (asleep + 22) * 60_000L, wake, asleep, asleep / 6, asleep / 5, asleep - asleep / 6 - asleep / 5, 22, DataSource.HealthConnect, "n$back")
+        val start = wake - (asleep + 22) * 60_000L
+        val deep = 85 + (wave * 9).toInt()
+        val light = asleep - deep - 101
+        nights += SleepNight(
+            "", day, start, wake, asleep, deep, 101, light, 22, DataSource.HealthConnect, "n$back",
+            phases = "L14D${deep - 47}L22A2R12L30D31L18R22A6L${light - 172}D16L26R31A3L38R36L24A11",
+        )
+        fun signal(signal: Signal, minute: Int, value: Double) = signals.add(SignalReading(signal, start + minute * 60_000L, value))
+        for (minute in 0..asleep + 22 step 10) signal(Signal.Heart, minute, 49 - wave * 2 + 11 * exp(-minute / 80.0) + 2.5 * sin(minute / 33.0) + 6 * (minute / 460.0).pow(4))
+        for (hour in 1..6) {
+            signal(Signal.Breathing, hour * 60, 14.4 + wave * 0.3 + hour % 3 * 0.2)
+            signal(Signal.Oxygen, hour * 60, 96.0 + hour % 3 - if (hour == 4) 3 else 0)
+            signal(Signal.Variability, hour * 60, 60 + wave * 7 + hour)
+        }
+        signal(Signal.Temperature, 200, 34.6 + wave * 0.15 + if (back == 0) 0.5 else 0.0)
         if (back in 1..30) core.health.saveCheckIn(day, 3 + (wave > 0.2).compareTo(false), 4, 3 + (back % 2), 4, "")
     }
-    core.health.import(HealthImport(measurements, nights, emptyList()))
+    core.health.import(HealthImport(measurements, nights, emptyList(), signals))
     core.health.addActivity(ActivityType.Running, today.minus(3, DateTimeUnit.DAY), now.at(today.minus(3, DateTimeUnit.DAY), 9 * 60), 42, 7400.0, 6, "")
     core.health.addActivity(ActivityType.Cycling, today.minus(6, DateTimeUnit.DAY), now.at(today.minus(6, DateTimeUnit.DAY), 14 * 60), 95, 38_200.0, 5, "")
     val foods = listOf("havermout" to 60.0, "melk halfvol" to 200.0, "banaan" to 120.0, "volkoren brood" to 105.0, "kipfilet" to 150.0, "rijst" to 180.0)

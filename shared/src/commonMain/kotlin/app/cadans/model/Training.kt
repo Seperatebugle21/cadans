@@ -149,8 +149,10 @@ data class ChallengeWork(
     val day: LocalDate,
     /** The exercise, as whoever made the challenge wrote it. */
     val what: String,
+    /** How many times, or how many seconds when it is [timed]. */
     val reps: Int,
     val challengeId: String,
     /** The name of the challenge, when it has one. */
     val challenge: String? = null,
+    val timed: Boolean = false,
 )

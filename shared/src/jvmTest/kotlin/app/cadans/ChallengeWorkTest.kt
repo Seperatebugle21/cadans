@@ -58,6 +58,15 @@ class ChallengeWorkTest {
     }
 
     @Test
+    fun secondsOfAPlankStandThereAsATime() = runBlocking {
+        val core = signedIn { state(mine = listOf(90), theirs = listOf(100)).replace("\"what\": \"Push-ups\"", "\"timed\": true, \"what\": \"Plank\"") }
+        checkNotNull(core.social).refresh()
+        val work = core.training.challengeWork(today, today)
+        assertEquals("Plank 90 s", core.texts().done(work.single()))
+        assertEquals(work, core.training.challengeWork(today, today).map { core.store.json.decodeFromString<ChallengeWork>(core.store.json.encodeToString(it)) })
+    }
+
+    @Test
     fun aChangeComesAlongAndTheRestStaysWhenTheChallengeIsGone() = runBlocking {
         var answer: String? = state(mine = listOf(40, 30), theirs = listOf(100))
         val core = signedIn { answer }

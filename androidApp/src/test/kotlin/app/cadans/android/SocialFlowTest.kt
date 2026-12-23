@@ -3,6 +3,7 @@ package app.cadans.android
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
@@ -10,6 +11,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
@@ -19,6 +21,7 @@ import androidx.compose.ui.test.performTextReplacement
 import app.cadans.android.ui.Route
 import app.cadans.app.postCards
 import app.cadans.home.HomeCard
+import app.cadans.social.Measure
 import app.cadans.text.T
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -216,6 +219,36 @@ class SocialFlowTest : AppTest() {
         see("365")
         scrollTo(t[T.ChallengeSend])
         ui.onNodeWithText(t[T.ChallengeSend]).assertIsEnabled()
+    }
+
+    @Test
+    fun aPlankCountsInSeconds() {
+        val app = Harness("nl", social = true).apply { fill() }
+        val t = app.core.texts()
+        app.show(Route.Challenge("c8"))
+        see("Plank 60 s per dag")
+        scrollTo("+30 s")
+        shoot("challenge-seconds")
+        ui.onNodeWithText("+30 s").performClick()
+        ui.onNode(hasSetTextAction()).assertTextContains("95")
+        ui.onNodeWithContentDescription(t[T.CountWithCamera]).assertDoesNotExist()
+        ui.onNodeWithContentDescription(t[T.HoldTimer]).performClick()
+        see(t[T.HoldStop])
+    }
+
+    @Test
+    fun secondsCanBeChosenAndSaid() {
+        val app = Harness("nl", social = true).apply { fill() }
+        val t = app.core.texts()
+        app.show(Route.NewChallenge())
+        ui.onNode(hasSetTextAction()).performTextInput("30 dagen planken, begin met 30 seconden en elke dag 5 seconden meer")
+        tap(t[T.SayMake])
+        see(t[T.SayCheck])
+        ui.onAllNodesWithText("Plank: elke dag 5 s meer").onFirst().assertIsDisplayed()
+        see(t.of(Measure.Seconds))
+        shoot("challenge-seconds-new")
+        scrollTo("Dag 30")
+        see("2:55")
     }
 
     @Test

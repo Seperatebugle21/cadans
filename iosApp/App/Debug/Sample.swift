@@ -112,6 +112,7 @@ enum Sample {
         let clock = core.store.now
         var measurements: [CadansCore.Measurement] = []
         var nights: [SleepNight] = []
+        var signals: [SignalReading] = []
         for back in 0...90 {
             let day = today.shifted(-back)
             let wave = sin(Double(back) * 0.9)
@@ -124,15 +125,30 @@ enum Sample {
             add(.heartratevariability, 58 + wave * 7)
             let asleep = Int(438 + wave * 34)
             let wake = clock.at(day: day, minuteOfDay: Int32(420 + wave * 12))
+            let deep = 85 + Int(wave * 9)
+            let start = wake - Int64(asleep + 22) * 60_000
+            let light = asleep - deep - 101
             nights.append(SleepNight(
-                id: "", day: day, startMs: wake - Int64(asleep + 22) * 60_000, endMs: wake, asleepMinutes: Int32(asleep), deepMinutes: (asleep / 6).boxed,
-                remMinutes: (asleep / 5).boxed, lightMinutes: (asleep - asleep / 6 - asleep / 5).boxed, awakeMinutes: 22.boxed, source: .healthkit, externalId: "n\(back)"
+                id: "", day: day, startMs: start, endMs: wake, asleepMinutes: Int32(asleep), deepMinutes: deep.boxed,
+                remMinutes: 101.boxed, lightMinutes: light.boxed, awakeMinutes: 22.boxed, source: .healthkit, externalId: "n\(back)",
+                phases: "L14D\(deep - 47)L22A2R12L30D31L18R22A6L\(light - 172)D16L26R31A3L38R36L24A11", vitals: nil
             ))
+            func signal(_ signal: Signal, _ minute: Int, _ value: Double) { signals.append(SignalReading(signal: signal, atMs: start + Int64(minute) * 60_000, value: value)) }
+            for minute in stride(from: 0, through: asleep + 22, by: 10) {
+                let x = Double(minute)
+                signal(.heart, minute, 49 - wave * 2 + 11 * exp(-x / 80) + 2.5 * sin(x / 33) + 6 * pow(x / 460, 4))
+            }
+            for hour in 1...6 {
+                signal(.breathing, hour * 60, 14.4 + wave * 0.3 + Double(hour % 3) * 0.2)
+                signal(.oxygen, hour * 60, 96 + Double(hour % 3) - (hour == 4 ? 3 : 0))
+                signal(.variability, hour * 60, 60 + wave * 7 + Double(hour))
+            }
+            signal(.temperature, 200, 34.6 + wave * 0.15 + (back == 0 ? 0.5 : 0))
             if (1...30).contains(back) {
                 core.health.saveCheckIn(day: day, energy: (wave > 0.2 ? 4 : 3).boxed, mood: 4.boxed, freshness: (3 + back % 2).boxed, calm: 4.boxed, note: "")
             }
         }
-        _ = core.health.import(data: HealthImport(measurements: measurements, nights: nights, activities: []))
+        _ = core.health.import(data: HealthImport(measurements: measurements, nights: nights, activities: [], signals: signals))
         let run = today.shifted(-3)
         let ride = today.shifted(-6)
         _ = core.health.addActivity(type: .running, day: run, startMs: clock.at(day: run, minuteOfDay: 540), minutes: 42, distanceM: 7400.0.boxed, effort: 6.boxed, note: "")

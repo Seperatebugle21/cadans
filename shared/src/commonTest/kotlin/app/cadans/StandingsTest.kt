@@ -24,6 +24,7 @@ import app.cadans.text.Texts
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
+import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -38,7 +39,7 @@ class StandingsTest {
     private fun scores(vararg days: Pair<Int, Int>, byHand: Boolean = false, state: ScoreState = ScoreState.Counts) = days.map { (d, v) -> Score(day(d), v, byHand, state = state) }
 
     private fun challenge(mode: ChallengeMode, target: Int?, total: Int = 0, vararg people: ChallengePerson) =
-        Challenge("c", measure = Measure.Workouts, mode = mode, target = target, starts = start, periods = 4, joined = true, total = total, people = people.toList())
+        Challenge("c", kind = Measure.Workouts, mode = mode, target = target, starts = start, periods = 4, joined = true, total = total, people = people.toList())
 
     private fun person(id: String?, scores: List<Score>, breaks: List<ChallengeBreak> = emptyList(), joined: Boolean = true, team: Int? = null) =
         ChallengePerson(id, id?.uppercase(), joined, team, breaks = breaks, scores = scores)
@@ -90,7 +91,7 @@ class StandingsTest {
     fun aHundredPushUpsADayWithRestAndALimit() {
         val done = scores(0 to 100, 1 to 120, 2 to 60, 4 to 100, 5 to 100, 7 to 40)
         val challenge = Challenge(
-            "c", measure = Measure.Reps, what = "Push-ups", mode = ChallengeMode.Each, target = 100, starts = start, period = Period.Day, periods = 90,
+            "c", kind = Measure.Reps, what = "Push-ups", mode = ChallengeMode.Each, target = 100, starts = start, period = Period.Day, periods = 90,
             restDays = listOf(7), misses = 1, joined = true, people = listOf(person("a", done)),
         )
         val board = ChallengeBoard(challenge, day(7), "a")
@@ -170,7 +171,7 @@ class StandingsTest {
     }
 
     private fun pushUps(done: List<Score>, step: Int = 1, every: Int = 1, target: Int = 1, periods: Int = 365) = Challenge(
-        "c", measure = Measure.Reps, what = "Push-ups", mode = ChallengeMode.Each, target = target, starts = start, period = Period.Day, periods = periods, step = step, stepEvery = every, joined = true, people = listOf(person("a", done)),
+        "c", kind = Measure.Reps, what = "Push-ups", mode = ChallengeMode.Each, target = target, starts = start, period = Period.Day, periods = periods, step = step, stepEvery = every, joined = true, people = listOf(person("a", done)),
     )
 
     @Test
@@ -225,6 +226,31 @@ class StandingsTest {
         assertEquals("Morgen: 21", nl.next(board))
         assertEquals("Alle 20 gedaan", nl.finish(board))
         assertEquals("0 van 20 keer", nl.progress(board))
+    }
+
+    @Test
+    fun aGoalInSecondsGoesUpToo() {
+        val clock = object : Now {
+            override fun ms() = day(4).atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds()
+            override fun zone() = TimeZone.UTC
+        }
+        val nl = Texts("nl", clock)
+        val draft = ChallengePreset.Plank.draft(start, "Planken")
+        assertEquals(draft, draft.tidy(minor = false))
+        assertEquals(180, draft.lastGoal)
+        assertEquals(180, draft.tidy(minor = true).lastGoal)
+        assertEquals("Planken: elke dag 5 s meer", nl.title(draft))
+        assertEquals("30 s" to "3:00", nl.path(draft).let { it.first().second to it.last().second })
+        // This is what the server sends: repetitions with a mark, so that an older app still shows something.
+        val sent = pushUps(scores(4 to 20), step = 5, target = 30, periods = 31).copy(what = "Planken")
+        val json = Json { ignoreUnknownKeys = true }
+        val board = ChallengeBoard(json.decodeFromString<Challenge>(json.encodeToString(sent).replaceFirst("{", "{\"timed\": true, ")), day(4), "a")
+        assertEquals(Measure.Seconds, board.challenge.measure)
+        assertEquals(50 to 30, board.goal to board.left)
+        assertEquals("20 s van 50 s", nl.progress(board))
+        assertEquals("Alle 50 s gedaan", nl.finish(board))
+        assertEquals("Morgen: 55 s", nl.next(board))
+        assertEquals("30 s", nl.amount(board.challenge.measure, checkNotNull(board.left)))
     }
 
     @Test

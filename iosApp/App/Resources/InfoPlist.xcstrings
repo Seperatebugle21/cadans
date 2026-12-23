@@ -123,25 +123,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Used to show your sleep, heart rate, steps, weight and workouts."
+            "value": "Used to show your sleep, heart rate, breathing, blood oxygen, temperature, steps, weight and workouts."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Om je slaap, hartslag, stappen, gewicht en trainingen te tonen."
+            "value": "Om je slaap, hartslag, ademhaling, zuurstof in het bloed, temperatuur, stappen, gewicht en trainingen te tonen."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pour afficher ton sommeil, ta fréquence cardiaque, tes pas, ton poids et tes séances."
+            "value": "Pour afficher ton sommeil, ta fréquence cardiaque, ta respiration, ton oxygène sanguin, ta température, tes pas, ton poids et tes séances."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Um Schlaf, Herzfrequenz, Schritte, Gewicht und Trainings zu zeigen."
+            "value": "Um Schlaf, Herzfrequenz, Atmung, Blutsauerstoff, Temperatur, Schritte, Gewicht und Trainings zu zeigen."
           }
         }
       }

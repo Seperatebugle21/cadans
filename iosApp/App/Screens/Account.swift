@@ -81,6 +81,23 @@ private struct AccountSteps: View {
                     return AccountStepReady.shared
                 }
             }
+        case let sent as AccountStepEnterMailCode:
+            Section {
+                Text(t[.enterMailTitle]).look(.title)
+                if let problem = sent.problem { Text(t.name(value: problem)).foregroundStyle(ground.error) } else { Text(t.with(key: .enterMailBody, first: sent.email)) }
+            }
+            Section {
+                mailCode
+                Button(t[.continue_]) { start { try await account.openWithMailCode(code: mail) } }.disabled(mail.isEmpty)
+                Button(t[.sendAgain]) { start { try await account.sendCodeAgain() } }
+                Button(t[.useRecoveryCode]) { step = AccountStepEnterRecoveryCode.shared }
+                Button(t[.signOut]) {
+                    start {
+                        try await account.signOut(everywhere: false)
+                        return nil
+                    }
+                }
+            }
         case is AccountStepEnterRecoveryCode:
             explain(.enterCodeTitle, .enterCodeBody)
             Words(t[.enterCodeTitle], text: $code).textInputAutocapitalization(.characters).autocorrectionDisabled().monospaced()
@@ -197,6 +214,7 @@ private struct SignedIn: View {
     let start: (@escaping () async throws -> AccountStep?) -> Void
     @State private var devices: [CloudDevice] = []
     @State private var showCode = false
+    @State private var byMail = false
     @State private var leaving = false
     @State private var everywhere = false
     @State private var deleting = false
@@ -214,8 +232,23 @@ private struct SignedIn: View {
                 }
             }
             .disabled(app.syncState is SyncStateRunning)
-            Button(t[.showRecoveryCode]) { showCode.toggle() }
-            if showCode, let code = account.recoveryCode { RecoveryCode(code: code) }
+            if !account.canMail { recoveryCode }
+        }
+        if account.canMail {
+            Section {
+                Toggle(t[.codeByMail], isOn: Binding { byMail } set: { on in
+                    start {
+                        try await account.setCodeByMail(on: on)
+                        withAnimation(.settle) {
+                            byMail = on
+                            showCode = !on
+                        }
+                        return AccountStepReady.shared
+                    }
+                })
+                recoveryCode
+            } footer: { Quiet(t[byMail ? .codeByMailOn : .codeByMailOff]) }
+                .onAppear { byMail = account.codeByMail?.boolValue ?? false }
         }
         Part(t[.devices]) {
             ForEach(devices, id: \.id) { device in
@@ -245,6 +278,12 @@ private struct SignedIn: View {
                     return nil
                 }
             }
+    }
+
+    @ViewBuilder
+    private var recoveryCode: some View {
+        Button(app.t[.showRecoveryCode]) { withAnimation(.settle) { showCode.toggle() } }
+        if showCode, let code = account.recoveryCode { RecoveryCode(code: code) }
     }
 
     private func leave(_ all: Bool) {

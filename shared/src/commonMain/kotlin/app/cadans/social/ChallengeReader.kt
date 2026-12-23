@@ -48,18 +48,33 @@ data class Wish(
  * the four languages of the app at the same time. There is no language model in it, and what comes out is only a
  * proposal: the person sees every value before anything starts.
  */
-class ChallengeReader(private val today: LocalDate, private val minor: Boolean, private val friends: List<Person> = emptyList(), private val nameOf: (Move) -> String) {
+class ChallengeReader(private val today: LocalDate, private val minor: Boolean, private val timed: Boolean, private val friends: List<Person> = emptyList(), private val nameOf: (Move) -> String) {
 
-    fun read(typed: String): Reading? = Sentence(typed).let { if (it.isEmpty) null else read(it) }
+    fun read(typed: String): Reading? = Sentence(if (timed) inSeconds(typed) else typed).let { if (it.isEmpty) null else read(it) }
 
     /** The same checks for what a model made of it. */
     fun read(wish: Wish): Reading? {
         val move = Move.entries.firstOrNull { it.pattern.containsMatchIn(Questions.plain(wish.what)) }
-        val what = move?.takeIf { wish.measure == Measure.Reps }?.let(nameOf) ?: wish.what.trim().take(MOST_WORDS)
-        if (wish.measure.entered && what.length < 2) return null
+        val measure = if (!wish.measure.counted) wish.measure else if (timed && (wish.measure == Measure.Seconds || move?.seconds == true)) Measure.Seconds else Measure.Reps
+        val what = move?.takeIf { measure.counted }?.let(nameOf) ?: wish.what.trim().take(MOST_WORDS)
+        if (measure.entered && what.length < 2) return null
         val growth = if (wish.step > 0) Growth(wish.step, wish.every.coerceAtLeast(1), wish.top) else null
-        val draft = ChallengeDraft(wish.measure, wish.mode, wish.goal, wish.period, if (wish.periods > 0) wish.periods.coerceAtMost(wish.period.most) else wish.period.suggestion, today, what = what, growth = growth)
+        val draft = ChallengeDraft(measure, wish.mode, wish.goal, wish.period, if (wish.periods > 0) wish.periods.coerceAtMost(wish.period.most) else wish.period.suggestion, today, what = what, growth = growth)
         return finished(draft, if (wish.goal > 0) wish.goal else null, move)
+    }
+
+    /** What somebody holds counts in seconds, so "from 30 seconds to 2 minutes" gets one unit. */
+    private fun inSeconds(typed: String): String {
+        val plain = Questions.plain(typed)
+        if (!Regex("\\b(?:$SECONDS)\\b").containsMatchIn(plain) && Move.entries.none { it.seconds && it.pattern.containsMatchIn(plain) }) return typed
+        val words = typed.replace(Regex("(\\d)(?=(?:min|sec|sek)[a-z]*\\b)", RegexOption.IGNORE_CASE), "$1 ").split(Regex("\\s+")).toMutableList()
+        for (i in 1 until words.size) {
+            if (!Regex("minuut|minuten|minutes?|min").matches(Questions.plain(words[i]).trim())) continue
+            val count = Questions.plain(words[i - 1]).trim().let { NUMBERS[it] ?: it }.toIntOrNull() ?: continue
+            words[i - 1] = "${count.coerceAtMost(1_000) * 60}"
+            words[i] = "sec"
+        }
+        return words.joinToString(" ")
     }
 
     private class Span(val count: Int, val unit: Unit)
@@ -90,15 +105,17 @@ class ChallengeReader(private val today: LocalDate, private val minor: Boolean, 
         // How it grows
         val span = s.take("(?:van|from|de|von) (\\d+)(?: [a-z]+){0,2}? (?:naar|tot|to|a|auf|bis|zu)(?: de)? (\\d+)")
         val added = s.take("(?:plus|voeg|add|adding|ajoute\\w*|verhoog\\w* met|stijg\\w* met|omhoog met|increas\\w* by|up by|goes up by|augmente\\w* de|steiger\\w* um|erhoh\\w* um) (\\d+)")
-            ?: s.first("(\\d+)((?: [a-z]+){0,4}?) (?:meer|erbij|extra|bij|more|additional|de plus|en plus|supplementaires?|mehr|dazu|zusatzlich)")?.also { s.drop(it.groups[1]!!.range); s.dropLast(it) }
+            ?: s.first("(\\d+)((?: [a-z]+){0,4}?) (?:meer|erbij|extra|bij|langer|more|additional|longer|de plus|en plus|plus longtemps|supplementaires?|mehr|dazu|zusatzlich)")?.also { s.drop(it.groups[1]!!.range); s.dropLast(it) }
         val step = added?.number(1)
         val start = s.take("(?:beginn?\\w*|start\\w*|commen\\w*|fang\\w*|anfang\\w*|debut\\w*)(?: [a-z]+)?? (?:met|bij|op|with|at|from|a|avec|par|de|mit|bei|an mit) (\\d+)")?.number(1)
         val top = s.take("(?:tot|until|up to|till|jusqu a|jusque|bis|max|maximum|maximaal|hoogstens|au maximum|hochstens)(?: aan| zu| maximaal| a)? (\\d+)")?.number(1)
 
         // How much, and of what
-        val time = s.take("(\\d+) ?(uur|uren|hours?|heures?|stunden?|minuut|minuten|minutes?|min|seconden?|seconds?|secondes?|sec|sekunden?)\\b")
+        val time = s.take("(\\d+) ?(uur|uren|hours?|heures?|stunden?|minuut|minuten|minutes?|min|$SECONDS)\\b")
         val minutes = time?.let { if (it.groupValues[2].matches(Regex("uur|uren|hour.*|heure.*|stunde.*"))) it.number(1) * 60 else it.number(1) }
         val isSeconds = time?.groupValues?.get(2)?.startsWith("sec") == true || time?.groupValues?.get(2)?.startsWith("sek") == true
+        // What grows leaves the word behind that belonged to its numbers.
+        val held = timed && generateSequence { s.take(SECONDS) }.count() > 0
         val steps = s.take("(\\d+) (?:stappen|steps|pas|schritte)|stappen|steps|\\bschritte\\b")
         val sports = SPORT.containsMatchIn(s.text)
         val amount = steps?.groupValues?.get(1)?.toIntOrNull() ?: if (steps == null && time == null) s.first("(\\d+)(?! (?:$MEASURED)\\b)")?.also { s.drop(it.range) }?.number(1) else null
@@ -107,6 +124,8 @@ class ChallengeReader(private val today: LocalDate, private val minor: Boolean, 
         val words = s.words()
         val measure = when {
             steps != null -> Measure.Steps
+            // "50 push-ups in 60 seconds" is something else.
+            timed && (move?.seconds == true || ((isSeconds || held) && s.first("\\d+") == null)) && (move != null || words.isNotEmpty()) -> Measure.Seconds
             move != null && (move.seconds || time == null) -> Measure.Reps
             time != null && !isSeconds && MOVES.containsMatchIn(s.text) -> Measure.Minutes
             time != null || measured -> Measure.Done
@@ -118,7 +137,7 @@ class ChallengeReader(private val today: LocalDate, private val minor: Boolean, 
         }
         if (!structure && amount == null && time == null) return null
         val what = when (measure) {
-            Measure.Reps -> move?.let(nameOf) ?: words
+            Measure.Reps, Measure.Seconds -> move?.let(nameOf) ?: words
             Measure.Done -> listOfNotNull(time?.let { s.original(it) }, words).joinToString(" ").trim()
             else -> ""
         }.take(MOST_WORDS).trim().replaceFirstChar(Char::uppercase)
@@ -126,7 +145,7 @@ class ChallengeReader(private val today: LocalDate, private val minor: Boolean, 
 
         val number = when {
             measure == Measure.Minutes -> minutes
-            move?.seconds == true && time != null -> if (isSeconds) time.number(1) else minutes!! * 60
+            (move?.seconds == true || measure == Measure.Seconds) && time != null -> if (isSeconds) time.number(1) else minutes!! * 60
             measure == Measure.Done || measure == Measure.Workouts -> often?.first
             // "3 times a week 50 push-ups" is a goal for a day, and the rest is a matter of days of rest.
             else -> amount
@@ -139,9 +158,9 @@ class ChallengeReader(private val today: LocalDate, private val minor: Boolean, 
         val longest = rhythms.maxByOrNull { it.unit.ordinal }
         val period = when {
             points != null -> points.unit.period
-            often != null && !(measure == Measure.Reps || measure == Measure.Steps) -> often.second.period
+            often != null && !(measure.counted || measure == Measure.Steps) -> often.second.period
             // "Every week 5 more" is about what somebody does in a day, for things that people do every day.
-            grows && rhythms.size == 1 && (measure == Measure.Reps || measure == Measure.Steps || measure == Measure.Minutes) -> Period.Day
+            grows && rhythms.size == 1 && (measure.counted || measure == Measure.Steps || measure == Measure.Minutes) -> Period.Day
             shortest != null -> shortest.unit.period
             measure == Measure.Workouts || mode != ChallengeMode.Each -> if (length?.unit == Unit.Day && mode != ChallengeMode.Each) Period.Day else Period.Week
             else -> Period.Day
@@ -155,7 +174,7 @@ class ChallengeReader(private val today: LocalDate, private val minor: Boolean, 
         }
         val goals = measure.goals(period, minor)
         val first = start ?: points?.first ?: span?.takeIf { grows }?.number(1) ?: number
-            ?: if (growth != null && measure == Measure.Reps) growth.step else if (measure == Measure.Done || (measure == Measure.Workouts && period == Period.Day)) 1 else null
+            ?: if (growth != null && measure.counted) growth.step else if (measure == Measure.Done || (measure == Measure.Workouts && period == Period.Day)) 1 else null
         val long = periods ?: growth?.top?.let { t -> ((t - (first ?: 0)).coerceAtLeast(0) + growth.step - 1) / growth.step * growth.every + 1 } ?: period.suggestion
         val draft = ChallengeDraft(
             measure, mode, first ?: goals.suggestion, period, long.coerceIn(1, period.most), starts, group, what,
@@ -353,6 +372,8 @@ class ChallengeReader(private val today: LocalDate, private val minor: Boolean, 
         const val DAYS = "maandag\\w*|dinsdag\\w*|woensdag\\w*|donderdag\\w*|vrijdag\\w*|zaterdag\\w*|zondag\\w*|mondays?|tuesdays?|wednesdays?|thursdays?|fridays?|saturdays?|sundays?|lundis?|mardis?|mercredis?|jeudis?|vendredis?|samedis?|dimanches?|montags?|dienstags?|mittwochs?|donnerstags?|freitags?|samstags?|sonntags?"
         const val WEEKEND = "weekends?|week ends?|wochenenden?"
         val WEEKDAYS = listOf("maandag|monday|lundi|montag", "dinsdag|tuesday|mardi|dienstag", "woensdag|wednesday|mercredi|mittwoch", "donderdag|thursday|jeudi|donnerstag", "vrijdag|friday|vendredi|freitag", "zaterdag|saturday|samedi|samstag", "zondag|sunday|dimanche|sonntag")
+
+        const val SECONDS = "seconden?|seconds?|secondes?|sec|sekunden?"
 
         /** Amounts of something that nobody counts one by one. */
         const val MEASURED = "liters?|litres?|l|cl|ml|km|kilometers?|kilometres?|kilometern?|m|meters?|metres?|kg|kilos?|gram|grams|grammes?|gramm|g|kcal|calorie\\w*|kalorien|euros?|procent|percent"

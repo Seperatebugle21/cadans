@@ -33,6 +33,7 @@ sealed interface Route {
 
     @Serializable data object Recovery : Route
     @Serializable data object Sleep : Route
+    @Serializable data class Night(val day: String) : Route
     @Serializable data class MetricDetail(val metric: String) : Route
     @Serializable data object Activities : Route
     @Serializable data class CheckIn(val day: String) : Route

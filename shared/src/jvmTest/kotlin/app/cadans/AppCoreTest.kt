@@ -3,6 +3,10 @@ package app.cadans
 import app.cadans.app.HealthImport
 import app.cadans.coach.InsightKind
 import app.cadans.coach.ProposedChange
+import app.cadans.health.Phase
+import app.cadans.health.Signal
+import app.cadans.health.SignalReading
+import app.cadans.health.Vital
 import app.cadans.model.Activity
 import app.cadans.model.ActivityType
 import app.cadans.model.CoachPermission
@@ -258,6 +262,23 @@ class AppCoreTest {
         core.health.deleteActivity("HealthKit:a1")
         assertEquals(0, core.health.import(data))
         assertTrue(core.health.activities(today, today).isEmpty())
+    }
+
+    @Test
+    fun whatWasMeasuredAtNightStaysWithTheNight() {
+        val start = now.ms() - 28_800_000
+        fun night(phases: String?) = SleepNight("", today, start, now.ms(), 450, 80, source = DataSource.HealthKit, externalId = "n1", phases = phases)
+        fun signals(vararg all: Pair<Signal, Double>) = all.map { SignalReading(it.first, start + 3_600_000, it.second) }
+        fun read(night: SleepNight, signals: List<SignalReading>) = core.health.import(HealthImport(emptyList(), listOf(night), emptyList(), signals))
+        assertEquals(1, read(night("L100D80"), signals(Signal.Heart to 52.0, Signal.Breathing to 14.0)))
+        assertEquals(0, read(night("L100D80"), signals(Signal.Heart to 52.0, Signal.Breathing to 14.0)))
+        // Later on the phone gives less, for example because it may no longer read it.
+        assertEquals(0, read(night(null), emptyList()))
+        assertEquals(1, read(night(null), signals(Signal.Oxygen to 96.0)))
+        val report = assertNotNull(core.health.nightReport(today))
+        assertEquals(listOf(Vital.HeartAverage, Vital.HeartLow, Vital.Breathing, Vital.Oxygen), report.vitals.map { it.vital })
+        assertEquals(listOf(Phase.Light, Phase.Deep), report.spans.map { it.phase })
+        assertNull(core.health.nightReport(Days.shift(today, -1)))
     }
 
     @Test

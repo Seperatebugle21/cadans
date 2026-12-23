@@ -8,19 +8,29 @@ import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.BodyFatRecord
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
+import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
+import androidx.health.connect.client.records.OxygenSaturationRecord
 import androidx.health.connect.client.records.Record
+import androidx.health.connect.client.records.RespiratoryRateRecord
 import androidx.health.connect.client.records.RestingHeartRateRecord
+import androidx.health.connect.client.records.SkinTemperatureRecord
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.Vo2MaxRecord
 import androidx.health.connect.client.records.WeightRecord
+import androidx.health.connect.client.request.AggregateGroupByDurationRequest
 import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
 import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import app.cadans.app.AppCore
 import app.cadans.app.HealthImport
+import app.cadans.health.Nights
+import app.cadans.health.Phase
+import app.cadans.health.PhaseSpan
+import app.cadans.health.Signal
+import app.cadans.health.SignalReading
 import app.cadans.model.Activity
 import app.cadans.model.ActivityType
 import app.cadans.model.DataSource
@@ -52,9 +62,16 @@ class HealthReader(private val context: Context, private val now: Now = SystemNo
 
     suspend fun granted(): Set<String> = if (status == Status.Ready) client.permissionController.getGrantedPermissions() else emptySet()
 
-    /** What to ask for. Older versions of Health Connect do not know the last one, and never give more than 30 days. */
-    fun wanted(): Set<String> = if (status == Status.Ready && client.features.getFeatureStatus(HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_HISTORY) == HealthConnectFeatures.FEATURE_STATUS_AVAILABLE)
-        permissions + HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY else permissions
+    private fun knows(feature: Int) = status == Status.Ready && client.features.getFeatureStatus(feature) == HealthConnectFeatures.FEATURE_STATUS_AVAILABLE
+
+    /** What to ask for. Older versions of Health Connect do not know the last two, and never give more than 30 days. */
+    fun wanted(): Set<String> = permissions + listOfNotNull(
+        HealthPermission.getReadPermission(SkinTemperatureRecord::class).takeIf { knows(HealthConnectFeatures.FEATURE_SKIN_TEMPERATURE) },
+        HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY.takeIf { knows(HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_HISTORY) },
+    )
+
+    /** Whether something about the night was not allowed yet. */
+    suspend fun couldReadNight(): Boolean = ((wanted() intersect nightly) - granted()).isNotEmpty()
 
     /** Whether the phone could give older data, but the user has not allowed that yet. */
     suspend fun couldReadMore(): Boolean = (wanted() - granted()).contains(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY)
@@ -73,32 +90,46 @@ class HealthReader(private val context: Context, private val now: Now = SystemNo
         fun may(type: KClass<out Record>) = HealthPermission.getReadPermission(type) in allowed
         val to = Instant.ofEpochMilli(now.ms())
         val range = TimeRangeFilter.between(to.minus(Duration.ofDays(days)), to)
+        val recent = TimeRangeFilter.between(to.minus(Duration.ofDays(minOf(days, RECENT_DAYS))), to)
 
-        suspend fun <T : Record> all(type: KClass<T>): List<T> {
+        suspend fun <T : Record> all(type: KClass<T>, during: TimeRangeFilter = range): List<T> {
             if (!may(type)) return emptyList()
             val result = mutableListOf<T>()
             var page: String? = null
             do {
-                val response = client.readRecords(ReadRecordsRequest(type, range, pageToken = page))
+                val response = client.readRecords(ReadRecordsRequest(type, during, pageToken = page))
                 result += response.records
                 page = response.pageToken
             } while (page != null)
             return result
         }
 
+        val variability = all(HeartRateVariabilityRmssdRecord::class)
         val measurements = buildList {
             addAll(daily(days, may(StepsRecord::class), may(ActiveCaloriesBurnedRecord::class)))
             all(WeightRecord::class).forEach { add(measurement(it.metadata.id, Metric.Weight, it.weight.inKilograms, it.time)) }
             all(BodyFatRecord::class).forEach { add(measurement(it.metadata.id, Metric.BodyFat, it.percentage.value, it.time)) }
             all(RestingHeartRateRecord::class).forEach { add(measurement(it.metadata.id, Metric.RestingHeartRate, it.beatsPerMinute.toDouble(), it.time)) }
-            addAll(variability(all(HeartRateVariabilityRmssdRecord::class), to))
+            addAll(variability(variability, to))
             all(Vo2MaxRecord::class).forEach { add(measurement(it.metadata.id, Metric.Vo2Max, it.vo2MillilitersPerMinuteKilogram, it.time)) }
         }
         val nights = all(SleepSessionRecord::class).map(::night)
         // Distance and energy take a question for every activity, and Health Connect only answers so many in a row.
         val activities = all(ExerciseSessionRecord::class).sortedByDescending { it.startTime }
             .mapIndexed { i, it -> activity(it, i < DETAILED && may(DistanceRecord::class), i < DETAILED && may(ActiveCaloriesBurnedRecord::class)) }
-        return HealthImport(measurements.filter { it.value > 0 }, nights, activities)
+        val signals = buildList {
+            // A watch measures the heart all the time, so this comes as the average of every ten minutes of the clock.
+            if (may(HeartRateRecord::class)) addAll(heart(to, minOf(days, RECENT_DAYS)))
+            variability.forEach { add(signal(Signal.Variability, it.time, it.heartRateVariabilityMillis)) }
+            all(RespiratoryRateRecord::class, recent).forEach { add(signal(Signal.Breathing, it.time, it.rate)) }
+            all(OxygenSaturationRecord::class, recent).forEach { add(signal(Signal.Oxygen, it.time, it.percentage.value)) }
+            if (knows(HealthConnectFeatures.FEATURE_SKIN_TEMPERATURE)) all(SkinTemperatureRecord::class, recent).forEach { record ->
+                // Without the usual temperature there are only differences, and those say nothing alone.
+                val usual = record.baseline?.inCelsius ?: return@forEach
+                record.deltas.forEach { add(signal(Signal.Temperature, it.time, usual + it.delta.inCelsius)) }
+            }
+        }
+        return HealthImport(measurements.filter { it.value > 0 }, nights, activities, signals)
     }
 
     /** Watches measure this many times a night. What is older than three months becomes one average a day. */
@@ -132,6 +163,15 @@ class HealthReader(private val context: Context, private val now: Now = SystemNo
         return Measurement("", metric, value, now.dayOf(at), at, DataSource.HealthConnect, id)
     }
 
+    private suspend fun heart(to: Instant, days: Long): List<SignalReading> {
+        val slot = Duration.ofMinutes(10)
+        val from = Instant.ofEpochMilli((to.toEpochMilli() / slot.toMillis() - days * 24 * 6) * slot.toMillis())
+        return client.aggregateGroupByDuration(AggregateGroupByDurationRequest(setOf(HeartRateRecord.BPM_AVG), TimeRangeFilter.between(from, to), slot))
+            .mapNotNull { part -> part.result[HeartRateRecord.BPM_AVG]?.let { signal(Signal.Heart, part.startTime, it.toDouble()) } }
+    }
+
+    private fun signal(signal: Signal, time: Instant, value: Double) = SignalReading(signal, time.toEpochMilli(), value)
+
     private fun night(session: SleepSessionRecord): SleepNight {
         fun minutes(vararg types: Int): Int? = session.stages.filter { it.stage in types }
             .takeIf { it.isNotEmpty() }?.sumOf { Duration.between(it.startTime, it.endTime).toMinutes() }?.toInt()
@@ -146,6 +186,7 @@ class HealthReader(private val context: Context, private val now: Now = SystemNo
             asleepMinutes = (inBed - (awake ?: 0)).coerceAtLeast(0),
             deepMinutes = deep, remMinutes = rem, lightMinutes = light, awakeMinutes = awake,
             source = DataSource.HealthConnect, externalId = session.metadata.id,
+            phases = Nights.write(session.stages.mapNotNull { stage -> phase(stage.stage)?.let { PhaseSpan(it, stage.startTime.toEpochMilli(), stage.endTime.toEpochMilli()) } }, session.startTime.toEpochMilli()),
         )
     }
 
@@ -170,8 +211,21 @@ class HealthReader(private val context: Context, private val now: Now = SystemNo
         val permissions: Set<String> = setOf(
             StepsRecord::class, SleepSessionRecord::class, RestingHeartRateRecord::class, HeartRateVariabilityRmssdRecord::class,
             WeightRecord::class, BodyFatRecord::class, ExerciseSessionRecord::class, DistanceRecord::class,
-            ActiveCaloriesBurnedRecord::class, Vo2MaxRecord::class,
+            ActiveCaloriesBurnedRecord::class, Vo2MaxRecord::class, HeartRateRecord::class, RespiratoryRateRecord::class, OxygenSaturationRecord::class,
         ).map { HealthPermission.getReadPermission(it) }.toSet()
+
+        /** What the page about a night shows. */
+        private val nightly = setOf(
+            SleepSessionRecord::class, HeartRateRecord::class, HeartRateVariabilityRmssdRecord::class, RespiratoryRateRecord::class, OxygenSaturationRecord::class, SkinTemperatureRecord::class,
+        ).map { HealthPermission.getReadPermission(it) }.toSet()
+
+        internal fun phase(stage: Int): Phase? = when (stage) {
+            SleepSessionRecord.STAGE_TYPE_DEEP -> Phase.Deep
+            SleepSessionRecord.STAGE_TYPE_REM -> Phase.Rem
+            SleepSessionRecord.STAGE_TYPE_LIGHT -> Phase.Light
+            SleepSessionRecord.STAGE_TYPE_AWAKE, SleepSessionRecord.STAGE_TYPE_AWAKE_IN_BED, SleepSessionRecord.STAGE_TYPE_OUT_OF_BED -> Phase.Awake
+            else -> null
+        }
 
         fun type(code: Int): ActivityType = when (code) {
             ExerciseSessionRecord.EXERCISE_TYPE_RUNNING, ExerciseSessionRecord.EXERCISE_TYPE_RUNNING_TREADMILL -> ActivityType.Running

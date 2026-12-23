@@ -6,7 +6,7 @@ enum Route: Hashable {
     case settings, profile, permissions, reminders, healthData, account, backup, trash, about, arrange
     case plan, proposal(PlanWish), routine(String?), workout(String, justFinished: Bool), exercises, exercise(String), muscles
     case report, recipes, shopping, recipe(String?), targets, nutrients(Day), product(String), avoid
-    case recovery, sleep, metric(Metric), activities, links, checkIn(Day), milestones
+    case recovery, sleep, night(Day), metric(Metric), activities, links, checkIn(Day), milestones
     case friends, addFriend, socialSettings, news, feedback
     case adminReports, adminFeedback, adminPeople, adminPerson(String), adminLetIn, adminServer
     case group(String), groupPeople(String), newGroup
@@ -20,7 +20,7 @@ enum Route: Hashable {
         case .recipes, .shopping, .recipe, .targets, .nutrients, .product, .avoid: .food
         case .recovery, .metric, .links, .report: .health
         case .muscles, .checkIn: .blush
-        case .sleep, .milestones: .sky
+        case .sleep, .night, .milestones: .sky
         case .activities, .friends, .addFriend, .socialSettings, .news, .group, .groupPeople, .newGroup, .post, .posts, .newPost, .challenge, .newChallenge, .challengeForm, .challengeRead: .friends
         }
     }
@@ -135,6 +135,7 @@ struct MainTabs: View {
         .background(app.tab.hue.ground(evening: evening).field.ignoresSafeArea())
         .environment(parts)
         .fullScreenCover(isPresented: $app.workoutOpen) { WorkoutScreen() }
+        .modifier(MailCodeQuestion())
         .onOpenURL { app.open($0) }
         .onChange(of: app.wantsNews, initial: true) {
             guard app.wantsNews else { return }
@@ -154,6 +155,28 @@ struct MainTabs: View {
         case .health: HealthScreen()
         }
     }
+}
+
+/// Asks who made an account when only the recovery code opened the data. After an answer it does not come back.
+private struct MailCodeQuestion: ViewModifier {
+    @Environment(AppModel.self) private var app
+    @State private var shown = false
+
+    func body(content: Content) -> some View {
+        let t = app.t
+        content
+            .task(id: app.lock.locked) {
+                guard !app.lock.locked, let account = app.core.account, let asks = try? await account.asksAboutMail() else { return }
+                shown = asks.boolValue
+            }
+            .alert(t[.codeByMailAsk], isPresented: $shown) {
+                Button(t[.codeByMailYes]) { choose(true) }
+                Button(t[.codeByMailNo], role: .cancel) { choose(false) }
+            } message: { Text(t[.codeByMailAskBody]) }
+    }
+
+    /// Without a connection nothing is chosen, and the question comes again another time.
+    private func choose(_ byMail: Bool) { Task { try? await app.core.account?.setCodeByMail(on: byMail) } }
 }
 
 /// A dark bar that floats over every colour. A bright pill slides to the part that is open.
@@ -325,6 +348,7 @@ struct Destination: View {
         case .adminServer: AdminServerScreen()
         case .recovery: RecoveryScreen()
         case .sleep: SleepScreen()
+        case let .night(day): NightScreen(day: day)
         case let .metric(metric): MetricScreen(metric: metric)
         case .activities: ActivitiesScreen()
         case .links: LinksScreen()

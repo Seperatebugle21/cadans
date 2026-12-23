@@ -2,8 +2,11 @@ package app.cadans.app
 
 import app.cadans.health.Link
 import app.cadans.health.Links
+import app.cadans.health.NightReport
+import app.cadans.health.Nights
 import app.cadans.health.Recovery
 import app.cadans.health.RecoveryEstimate
+import app.cadans.health.SignalReading
 import app.cadans.health.SleepMath
 import app.cadans.health.SleepSummary
 import app.cadans.health.Statistics
@@ -14,6 +17,7 @@ import app.cadans.model.CheckIn
 import app.cadans.model.DataSource
 import app.cadans.model.Measurement
 import app.cadans.model.Metric
+import app.cadans.model.NightVitals
 import app.cadans.model.SleepNight
 import app.cadans.store.Days
 import app.cadans.store.RecordStore
@@ -23,8 +27,8 @@ import app.cadans.training.TrainingLoad
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 
-/** Data read from HealthKit or Health Connect. Every item needs the id it has in that source. */
-data class HealthImport(val measurements: List<Measurement>, val nights: List<SleepNight>, val activities: List<Activity>)
+/** Data read from HealthKit or Health Connect. Every item needs the id it has in that source. [signals] are kept with the night they belong to. */
+data class HealthImport(val measurements: List<Measurement>, val nights: List<SleepNight>, val activities: List<Activity>, val signals: List<SignalReading> = emptyList())
 
 class HealthBook internal constructor(private val store: RecordStore, private val shelves: Shelves, private val profiles: ProfileBook) {
     private val now get() = store.now
@@ -90,6 +94,10 @@ class HealthBook internal constructor(private val store: RecordStore, private va
     private fun best(same: List<SleepNight>): SleepNight = same.maxWith(compareBy({ it.source == DataSource.Manual }, { it.asleepMinutes }))
 
     fun night(day: LocalDate): SleepNight? = nights(day, day).firstOrNull()
+
+    /** Everything about the night that ended on [day], next to the four weeks before it. */
+    fun nightReport(day: LocalDate): NightReport? =
+        night(day)?.let { Nights.report(it, nights(Days.shift(day, -Nights.BASELINE_DAYS), Days.shift(day, -1)), sleepGoalMinutes()) }
 
     fun addNight(day: LocalDate, startMs: Long, endMs: Long): SleepNight {
         val minutes = ((endMs - startMs) / 60_000).toInt()
@@ -200,13 +208,25 @@ class HealthBook internal constructor(private val store: RecordStore, private va
         }
 
         val measurements = fresh(shelves.measurements, data.measurements.map { it.copy(id = importId(it.source, it.externalId)) }) { it.id }
-        val nights = fresh(shelves.nights, data.nights.map { it.copy(id = importId(it.source, it.externalId)) }) { it.id }
+        val nights = fresh(shelves.nights, data.nights.map { whole(it.copy(id = importId(it.source, it.externalId)), data.signals) }) { it.id }
         val activities = fresh(shelves.activities, data.activities.map { it.copy(id = importId(it.source, it.externalId)) }) { it.id }
         store.saveAll(shelves.measurements, measurements)
         store.saveAll(shelves.nights, nights)
         store.saveAll(shelves.activities, activities)
         if (measurements.any { it.metric == Metric.Weight }) profiles.recalculate()
         return measurements.size + nights.size + activities.size
+    }
+
+    /** Adds what was measured that night. What an earlier import knew stays, because later on the source gives less or may no longer be read. */
+    private fun whole(night: SleepNight, signals: List<SignalReading>): SleepNight {
+        val old = store.get(shelves.nights, night.id)
+        val new = Nights.vitals(night.startMs, night.endMs, signals)
+        val before = old?.vitals
+        val vitals = if (new == null || before == null) new ?: before else NightVitals(
+            new.heart.ifEmpty { if (old.startMs == night.startMs) before.heart else emptyList() }, new.variability ?: before.variability, new.breathing ?: before.breathing,
+            new.oxygen ?: before.oxygen, new.oxygenLow ?: before.oxygenLow, new.temperature ?: before.temperature,
+        )
+        return night.copy(phases = night.phases ?: old?.phases?.takeIf { old.startMs == night.startMs }, vitals = vitals)
     }
 
     private fun importId(source: DataSource, externalId: String?): String = "$source:${requireNotNull(externalId) { "Imported data needs its source id" }}"

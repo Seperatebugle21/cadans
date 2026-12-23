@@ -409,7 +409,7 @@ private fun FriendsCard(name: String, data: TodayData, go: Navigator) {
                 Headline(t.title(board.challenge), style = MaterialTheme.typography.headlineMedium)
                 val left = board.left
                 if (board.asks == Asks.Something && left != null) {
-                    if (!board.challenge.isHabit) Rolling(t.number(left.toDouble()), Figure.large)
+                    if (!board.challenge.isHabit) Rolling(t.count(board.challenge.measure, left), Figure.large)
                     Quiet(t.left(board))
                 } else {
                     Quiet(if (board.asks == Asks.Done) t[T.ChallengesDone] else t.progress(board))

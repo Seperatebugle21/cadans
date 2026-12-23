@@ -104,7 +104,7 @@ targets:
           UIApplicationSupportsMultipleScenes: false
         NSCameraUsageDescription: Used to scan barcodes and to count repetitions. Nothing is recorded.
         NSFaceIDUsageDescription: Used to unlock the app if you turn on the app lock.
-        NSHealthShareUsageDescription: Used to show your sleep, heart rate, steps, weight and workouts. The data stays on your device.
+        NSHealthShareUsageDescription: Used to show your sleep, heart rate, breathing, blood oxygen, temperature, steps, weight and workouts. The data stays on your device.
         NSHealthUpdateUsageDescription: Used to keep your workouts in Apple Health too, with their time and energy.
         CadansCloudUrl: $(CADANS_CLOUD_URL)
         CadansCloudKey: $(CADANS_CLOUD_KEY)

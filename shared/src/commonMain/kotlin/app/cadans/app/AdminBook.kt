@@ -78,8 +78,9 @@ class AdminBook internal constructor(private val cloud: Cloud, private val socia
     }
 
     /**
-     * For somebody who lost the recovery code. The old key and what it locked go away, because nobody can open that any
-     * more. At the next sign-in the phone makes a new key and shows a new code. Friends and challenges stay.
+     * For somebody who cannot get in on a new phone. When the server keeps the key, signing in works one time without a
+     * code, and nothing is lost. Otherwise the old key and what it locked go away, because nobody can open that any more,
+     * and the phone makes a new key at the next sign-in. Friends and challenges stay.
      */
     @Throws(Exception::class)
     suspend fun letIn(member: Member): Member = change(member, "admin_let_in") {}

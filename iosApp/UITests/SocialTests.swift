@@ -171,7 +171,7 @@ final class SocialTests: AppTestCase {
         type("bram@example.com", into: app.textFields["E-mail"].firstMatch)
         tap("Search")
         tap("Let in")
-        see("gets a new recovery code when signing in")
+        see("can sign in without a code")
         keep("admin-let-in")
         back()
         tap("The server")

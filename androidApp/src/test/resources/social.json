@@ -1069,6 +1069,81 @@
      ]
     }
    ]
+  },
+  {
+   "id": "c8",
+   "mine": false,
+   "by": "Bram",
+   "measure": "reps",
+   "timed": true,
+   "what": "Plank",
+   "mode": "each",
+   "target": 60,
+   "starts": "2026-12-05",
+   "period": "day",
+   "periods": 30,
+   "joined": true,
+   "total": 410,
+   "people": [
+    {
+     "id": "me",
+     "name": "Anna",
+     "joined": true,
+     "total": 300,
+     "scores": [
+      {
+       "day": "2026-12-05",
+       "value": 60,
+       "extra": 60,
+       "by_hand": true
+      },
+      {
+       "day": "2026-12-06",
+       "value": 60,
+       "extra": 60,
+       "by_hand": true
+      },
+      {
+       "day": "2026-12-07",
+       "value": 45,
+       "extra": 45,
+       "by_hand": true
+      },
+      {
+       "day": "2026-12-08",
+       "value": 70,
+       "extra": 70,
+       "by_hand": true
+      },
+      {
+       "day": "2026-12-09",
+       "value": 65,
+       "extra": 65,
+       "by_hand": true
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "name": "Bram",
+     "joined": true,
+     "total": 110,
+     "scores": [
+      {
+       "day": "2026-12-05",
+       "value": 60,
+       "extra": 60,
+       "by_hand": true
+      },
+      {
+       "day": "2026-12-06",
+       "value": 50,
+       "extra": 50,
+       "by_hand": true
+      }
+     ]
+    }
+   ]
   }
  ],
  "groups": [
@@ -1166,5 +1241,5 @@
    "seen": true
   }
  ],
- "level": 5
+ "level": 6
 }

@@ -54,13 +54,20 @@ enum class Measure(val perDay: Int, private val day: IntArray, private val week:
     @SerialName("reps")
     Reps(2_000, intArrayOf(5, 500, 150, 5, 50), intArrayOf(10, 3_000, 750, 10, 300), intArrayOf(50, 13_000, 3_000, 50, 1_200)),
 
+    /** How long somebody holds something, such as a plank. The server calls it repetitions with a mark, for older apps. */
+    @SerialName("seconds")
+    Seconds(1_800, intArrayOf(5, 600, 180, 5, 30), intArrayOf(30, 3_600, 900, 30, 300), intArrayOf(60, 15_600, 3_600, 60, 1_200)),
+
     /** A habit that is done or not. */
     @SerialName("done")
     Done(1, intArrayOf(1, 1, 1, 1, 1), intArrayOf(1, 7, 7, 1, 5), intArrayOf(1, 28, 28, 1, 20)),
     ;
 
     /** The person says what to do and enters it. The others come from the app itself. */
-    val entered: Boolean get() = this == Reps || this == Done
+    val entered: Boolean get() = counted || this == Done
+
+    /** So many times, or so many seconds, of one exercise. */
+    val counted: Boolean get() = this == Reps || this == Seconds
 
     /** Nobody is asked to train every single day. */
     fun needsRest(period: Period): Boolean = period == Period.Day && (this == Workouts || this == Minutes)
@@ -203,7 +210,7 @@ data class Challenge(
     val id: String,
     val mine: Boolean? = false,
     val by: String? = null,
-    val measure: Measure,
+    @SerialName("measure") private val kind: Measure,
     val what: String? = null,
     val title: String? = null,
     val mode: ChallengeMode,
@@ -226,6 +233,7 @@ data class Challenge(
     @SerialName("step_every") val stepEvery: Int = 1,
     /** Where it stops going up, or null. */
     @SerialName("step_top") val stepTop: Int? = null,
+    private val timed: Boolean = false,
     val joined: Boolean,
     /** What counts of everybody in the current round. */
     val total: Int = 0,
@@ -233,6 +241,8 @@ data class Challenge(
     val waiting: Int = 0,
     val people: List<ChallengePerson> = emptyList(),
 ) {
+    val measure: Measure get() = if (timed) Measure.Seconds else kind
+
     fun roundStart(round: Int): LocalDate = period.after(starts, round * periods)
 
     /** The round that a day belongs to. A challenge that does not repeat has one. */
@@ -303,8 +313,8 @@ data class ChallengeDraft(
 
     /** How much more there can be each time. */
     fun steps(minor: Boolean): GoalRange = measure.goals(period, minor).let {
-        val one = if (measure == Measure.Reps) 1 else it.step
-        GoalRange(one, maxOf(one, it.most / 2 / one * one), one, one)
+        val one = if (measure.counted) 1 else it.step
+        GoalRange(one, maxOf(one, it.most / 2 / one * one), one, if (measure == Measure.Seconds) 5 else one)
     }
 
     /** After how long the goal can go up again: what people often choose, and what is chosen now. */
@@ -362,6 +372,9 @@ enum class ChallengePreset(internal val measure: Measure, internal val period: P
 
     /** One on the first day, and one more every day of the year. */
     PushUpYear(Measure.Reps, Period.Day, 1, 365, growth = Growth(1)),
+
+    /** Thirty seconds on the first day, and three minutes after a month. */
+    Plank(Measure.Seconds, Period.Day, 30, 31, growth = Growth(5)),
     ThreeWorkouts(Measure.Workouts, Period.Week, 3, 1, repeats = true),
     DailySteps(Measure.Steps, Period.Day, 8_000, 30),
     Stretching(Measure.Done, Period.Day, 1, 30),

@@ -67,6 +67,7 @@ import app.cadans.app.Report
 import app.cadans.health.Link
 import app.cadans.health.LinkStrength
 import app.cadans.health.Links
+import app.cadans.health.NightReport
 import app.cadans.health.Recovery
 import app.cadans.health.RecoveryEstimate
 import app.cadans.health.SleepSummary
@@ -76,6 +77,7 @@ import app.cadans.model.DataSource
 import app.cadans.model.Measurement
 import app.cadans.model.Metric
 import app.cadans.model.SleepNight
+import app.cadans.social.Period
 import app.cadans.text.T
 import app.cadans.training.LoadState
 import kotlinx.datetime.DateTimeUnit
@@ -188,29 +190,33 @@ private fun LoadSection(load: List<LoadState>) {
     }
 }
 
+private data class SleepData(val nights: List<SleepNight>, val last: NightReport?, val summary: SleepSummary?, val goal: Int)
+
 @Composable
 fun SleepScreen(go: Navigator) {
     val core = LocalCore.current
     val t = LocalTexts.current
     val today = core.store.now.today()
-    val data = live { c -> Triple(c.health.nights(today.minus(13, DateTimeUnit.DAY), today), listOfNotNull(c.health.sleepSummary()), c.health.sleepGoalMinutes()) }
+    val data = live { c ->
+        val nights = c.health.nights(today.minus(13, DateTimeUnit.DAY), today)
+        SleepData(nights, nights.lastOrNull()?.let { c.health.nightReport(it.day) }, c.health.sleepSummary(), c.health.sleepGoalMinutes())
+    }
     var adding by remember { mutableStateOf(false) }
     Screen(t[T.SleepTitle], go::back, actions = { Action(R.drawable.ic_add, t[T.AddNight]) { adding = true } }) {
-        val (nights, summary, goal) = data ?: return@Screen
+        val (nights, last, summary, goal) = data ?: return@Screen
         if (nights.isEmpty()) return@Screen item { Empty(null, t[T.SleepEmpty], t[T.AddNight]) { adding = true } }
-        item { SleepChart(nights, today, goal, summary.firstOrNull()) }
-        nights.lastOrNull { it.deepMinutes != null || it.remMinutes != null }?.let { night ->
-            item {
-                Section(t.relative(night.day)) {
-                    listOf(T.StageDeep to night.deepMinutes, T.StageRem to night.remMinutes, T.StageLight to night.lightMinutes, T.StageAwake to night.awakeMinutes).forEach { (label, minutes) ->
-                        if (minutes != null) Line(t[label], t.duration(minutes))
-                    }
-                    Quiet(t[T.StagesNote])
-                }
+        if (last != null) item {
+            Section(t.nightOf(last.night.day)) {
+                NightHead(last)
+                if (last.spans.isNotEmpty()) PhaseChart(last, Modifier.padding(top = 14.dp))
+                Entry(t[T.NightOpen]) { go.open(Route.Night(last.night.day.toString())) }
             }
         }
+        item { Section(t.length(Period.Day, 14)) { SleepChart(nights, today, goal, summary) } }
         item { Section(t[T.History]) { } }
-        rows(nights.asReversed(), { it.id }) { night -> Line(t.relative(night.day), t.duration(night.asleepMinutes), "${t.time(night.startMs)} – ${t.time(night.endMs)} · ${t.of(night.source)}") }
+        rows(nights.asReversed(), { it.id }) { night ->
+            Line(t.relative(night.day), t.duration(night.asleepMinutes), "${t.time(night.startMs)} – ${t.time(night.endMs)} · ${t.of(night.source)}", onClick = { go.open(Route.Night(night.day.toString())) })
+        }
     }
     if (adding) NightDialog(today) { adding = false }
 }

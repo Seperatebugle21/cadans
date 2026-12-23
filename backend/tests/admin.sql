@@ -82,7 +82,7 @@ select pg_temp.check(not pg_temp.person('b') ? 'paused', 'and an admin ends it')
 select pg_temp.as_('b');
 select pg_temp.check(length(public.friend_code()) > 0, 'after which everything works again');
 select pg_temp.as_('a');
-select pg_temp.check((public.social_state() ->> 'level')::int = 5, 'the app reads what the server can do');
+select pg_temp.check((public.social_state() ->> 'level')::int = 6, 'the app reads what the server can do');
 
 reset role;
 select pg_temp.check((select string_agg(h.kind, ' ' order by h.id) from app.help h where h.helper = pg_temp.id('f')) = 'let_in confirm pause resume', 'every kind of help is written down once');

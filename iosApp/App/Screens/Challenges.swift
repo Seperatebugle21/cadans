@@ -277,6 +277,7 @@ private struct EnterFields: View {
     @State private var note = ""
     @State private var camera = false
     @State private var counting = false
+    @State private var holding = false
     @State private var picked = Picked()
 
     private var challenge: Challenge { board.challenge }
@@ -318,17 +319,19 @@ private struct EnterFields: View {
         let t = app.t
         let what = challenge.what ?? ""
         let number = Int(text) ?? 0
-        let joint = CountSheet.available ? app.core.training.jointFor(typed: what) : nil
+        let timed = challenge.measure == .seconds
+        let joint = CountSheet.available && !timed ? app.core.training.jointFor(typed: what) : nil
         let changed = number != had || picked.ready != nil || note.trimmed != (score?.note ?? "")
         return VStack(alignment: .leading, spacing: 10) {
             Text(day == today ? t[.entryToday] : t.relative(day: day).capitalizedFirst).look(.name)
             HStack(spacing: 10) {
                 NumberField(label: what, text: Binding { text } set: { text = String($0.prefix(4)); camera = false }, whole: true).framed(wrong: number > most)
                 if joint != nil { IconButton(symbol: "camera.fill", label: t[.countWithCamera]) { counting = true } }
+                if timed { IconButton(symbol: "stopwatch.fill", label: t[.holdTimer]) { holding = true } }
             }
             HStack(spacing: 8) {
-                ForEach([5, 10, 25], id: \.self) { more in
-                    Button("+\(more)") {
+                ForEach(timed ? [10, 30, 60] : [5, 10, 25], id: \.self) { more in
+                    Button("+\(t.count(measure: challenge.measure, value: Int32(more)))") {
                         Feel.tick()
                         camera = false
                         add(more)
@@ -353,6 +356,12 @@ private struct EnterFields: View {
                     camera = had == 0 && number == 0
                     add(counted)
                 }
+            }
+        }
+        .sheet(isPresented: $holding) {
+            HoldSheet(name: what, goal: day == today ? board.left?.intValue : nil) { seconds in
+                holding = false
+                add(seconds)
             }
         }
     }
@@ -766,7 +775,7 @@ struct ChallengeForm: View {
             if draft.people.isEmpty, !others.isEmpty { Quiet(t[.challengeAlone]) }
         }
         Block(title: t[.challengeMeasure]) {
-            Choices(items: Measure.entries, isOn: { $0 == draft.measure }, name: { t.name(value: $0) }) { set(draft.with(measure: $0), goalToo: true) }
+            Choices(items: book.measures, isOn: { $0 == draft.measure }, name: { t.name(value: $0) }) { set(draft.with(measure: $0), goalToo: true) }
             if draft.measure.entered { Words(t.question(measure: draft.measure), text: text(draft.what, most: 60) { draft.with(what: $0) }).framed().padding(.vertical, 6) }
             Quiet(t.rule(measure: draft.measure))
         }
@@ -802,7 +811,7 @@ struct ChallengeForm: View {
             Text(t[.challengeEach]).look(.name).padding(.top, 14)
             Segments(items: Period.entries, selected: draft.period, name: { t.name(value: $0) }) { set(draft.with(period: $0, periods: Int($0.suggestion)), goalToo: true) }
             if draft.mode != .most, goals.most > goals.least {
-                CountStepper(title: t[draft.mode == .together ? .challengeGoalTogether : draft.growth != nil ? .challengeGrowFirst : .challengeGoal], value: Int(draft.target), range: Int(goals.least)...Int(goals.most), step: Int(goals.step)) { set(draft.with(target: $0)) }
+                CountStepper(title: t[draft.mode == .together ? .challengeGoalTogether : draft.growth != nil ? .challengeGrowFirst : .challengeGoal], value: Int(draft.target), range: Int(goals.least)...Int(goals.most), step: Int(goals.step), format: { t.count(measure: draft.measure, value: Int32($0)) }) { set(draft.with(target: $0)) }
             }
             if draft.period == .day { restDays(draft) }
         }
@@ -852,14 +861,14 @@ private struct GrowBlock: View {
                 .look(.name).frame(minHeight: 56).disabled(!can)
             if !can { Quiet(t[.challengeGrowOld]) }
             if let growth = draft.growth {
-                CountStepper(title: t[.challengeGrowStep], value: Int(growth.step), range: Int(steps.least)...Int(steps.most), step: Int(steps.step)) { onChange(draft.with(growth: growth.with(step: $0, top: .some(nil)))) }
+                CountStepper(title: t[.challengeGrowStep], value: Int(growth.step), range: Int(steps.least)...Int(steps.most), step: Int(steps.step), format: { t.count(measure: draft.measure, value: Int32($0)) }) { onChange(draft.with(growth: growth.with(step: $0, top: .some(nil)))) }
                 Text(t[.challengeGrowWhen]).look(.name).padding(.top, 10)
                 Choices(items: draft.rhythms.map(\.intValue), isOn: { $0 == Int(growth.every) }, name: { t.every(period: draft.period, count: Int32($0)) }) { onChange(draft.with(growth: growth.with(every: $0, top: .some(nil)))) }
                 VStack(spacing: 0) {
                     ForEach(Array(t.path(draft: draft).enumerated()), id: \.offset) { _, stop in Line(label: (stop.first as String?) ?? "", value: (stop.second as String?) ?? "") }
                 }
                 .padding(.top, 8)
-                if let top = growth.top { Quiet("\(t[.challengeGrowTop]) \(t.number(value: top.doubleValue, decimals: 0))") }
+                if let top = growth.top { Quiet("\(t[.challengeGrowTop]) \(t.count(measure: draft.measure, value: top.int32Value))") }
                 Quiet(t.sum(draft: draft)).padding(.top, 4)
             }
         }

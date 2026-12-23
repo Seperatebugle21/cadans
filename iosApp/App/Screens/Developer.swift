@@ -321,7 +321,7 @@ struct AdminPersonScreen: View {
     private func change(_ new: Member) { withAnimation(.settle) { member = new } }
 }
 
-/// The way back for somebody without a recovery code. First it says who it is and what is lost.
+/// The way back for somebody without a code. First it says who it is, and what is lost.
 private struct LetIn: View {
     @Environment(AppModel.self) private var app
     let admin: AdminBook
@@ -336,7 +336,7 @@ private struct LetIn: View {
             Quiet(t[.adminLetInBody])
             Button(t[.adminLetInGo]) { asking = true }.filled().disabled(requests.busy)
         }
-        .confirm(t[.adminLetInGo], t.with(key: .adminLetInSure, first: t.name(member: member)), action: t[.adminLetInGo], shown: $asking) {
+        .confirm(t[.adminLetInGo], t.with(key: member.kept ? .adminLetInMail : .adminLetInSure, first: t.name(member: member)), action: t[.adminLetInGo], shown: $asking) {
             requests.run {
                 let free = try await admin.letIn(member: member)
                 Feel.done()

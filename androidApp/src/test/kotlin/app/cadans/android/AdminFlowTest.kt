@@ -115,7 +115,7 @@ class AdminFlowTest : AppTest() {
         look("BRAM@example.com")
         waitFor(t[T.AdminLetInGo])
         tap(t[T.AdminLetInGo])
-        see(t.with(T.AdminLetInSure, "Bram"))
+        see(t.with(T.AdminLetInMail, "Bram"))
         shoot("admin-let-in")
         assertTrue(asked.none { it.first == "admin_let_in" })
         ui.onAllNodesWithText(t[T.AdminLetInGo])[2].performClick()

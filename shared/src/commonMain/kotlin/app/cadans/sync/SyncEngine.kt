@@ -17,7 +17,7 @@ sealed interface SyncState {
     data class Done(val atMs: Long, val sent: Int, val received: Int) : SyncState
     data class Failed(val problem: CloudProblem) : SyncState
 
-    /** The data on the server was made with another key: the recovery code is needed on this device. */
+    /** The key is not on this device yet: it needs the code from an e-mail, or the recovery code. */
     data object Locked : SyncState
 }
 
@@ -39,7 +39,7 @@ class SyncEngine(private val store: RecordStore, private val cloud: Cloud, priva
 
     val hasKey: Boolean get() = secrets.read(KEY) != null
 
-    /** The code that unlocks the data on a new device. Kept so the user can look it up again here. */
+    /** The code that unlocks the data on a new device without an e-mail. Kept so that somebody can look it up again. */
     val recoveryCode: String? get() = if (hasKey) secrets.read(CODE) else null
 
     /**
@@ -82,7 +82,23 @@ class SyncEngine(private val store: RecordStore, private val cloud: Cloud, priva
         open(Base64.encode(key), code.chunked(4).joinToString("-"))
     }
 
-    private fun open(key: String, code: String) {
+    /** Leaves a copy of the key on the server, which gives it back after a code by e-mail. */
+    internal suspend fun keep() = cloud.keepKey(KeptKey(checkNotNull(secrets.read(KEY)), recoveryCode))
+
+    /** Opens the data with the copy that the server gives. False when it gives none, or one that does not fit what is stored there. */
+    internal suspend fun openWithKept(): Boolean {
+        val kept = cloud.keptKey() ?: return false
+        val first = cloud.pull(0, 1).firstOrNull()
+        try {
+            if (first != null) Vault.open(Base64.decode(kept.key), first.body, first.key)
+        } catch (_: WrongSecretException) {
+            return false
+        }
+        open(kept.key, kept.code)
+        return true
+    }
+
+    private fun open(key: String, code: String?) {
         secrets.write(KEY, key)
         secrets.write(CODE, code)
         secrets.write(DRAFT, null)

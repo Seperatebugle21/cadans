@@ -19,9 +19,13 @@ sealed interface AccountStep {
     /** The server sent a code to choose a new password with. */
     data object NewPassword : AccountStep
 
-    /** Shown once after a new account is made. Without this code nobody can read the synced data. */
+    /** A new phone of somebody with data: the server sent a code to [email], or could not do that because of [problem]. */
+    data class EnterMailCode(val email: String, val problem: CloudProblem?) : AccountStep
+
+    /** Shown once after a new account is made on a server that cannot keep the key yet. Without this code nobody can read the synced data. */
     data class SaveRecoveryCode(val code: String) : AccountStep
 
+    /** For who chose to get in only with that code, and for when no e-mail arrives. */
     data object EnterRecoveryCode : AccountStep
 
     /** This device holds data that belongs to another account. */
@@ -135,12 +139,49 @@ class AccountBook internal constructor(
         if (owner != null && owner != user && store.snapshot().isNotEmpty()) return AccountStep.OtherAccountsData
         store.putSetting(OWNER, user)
         if (!sync.hasKey) {
-            val code = sync.setUp() ?: return AccountStep.EnterRecoveryCode
-            registerDevice()
-            return AccountStep.SaveRecoveryCode(code)
+            if (sync.setUp() != null) store.putSetting(WAY, WANTED) else if (!sync.openWithKept()) return newPhone()
         }
         registerDevice()
-        return AccountStep.Ready
+        return settle()
+    }
+
+    /** Leaves the key of a new account with the server, or looks how somebody gets in on a new phone now. Another phone may have changed that. */
+    private suspend fun settle(): AccountStep {
+        val kept = keeps()
+        val wanted = store.setting(WAY) == WANTED
+        if (wanted && kept == false) sync.keep()
+        store.putSetting(MAILED, null)
+        store.putSetting(WAY, if (kept == true || (wanted && kept == false)) MAIL else if (codeByMail == null) null else CODE)
+        return if (wanted && kept == null) AccountStep.SaveRecoveryCode(sync.recoveryCode.orEmpty()) else AccountStep.Ready
+    }
+
+    private suspend fun keeps(): Boolean? = cloud.keepsKey().also { canMail = it != null }
+
+    private suspend fun newPhone(): AccountStep = if (keeps() == true) mailCode(again = false) else AccountStep.EnterRecoveryCode
+
+    /** Opening the page again sends no second e-mail: the code of the first one still works. */
+    private suspend fun mailCode(again: Boolean): AccountStep {
+        val at = store.now.ms()
+        val sent = store.setting(MAILED)?.toLongOrNull()
+        val problem = if (!again && sent != null && at - sent < MAIL_WORKS_MS) null else try {
+            cloud.sendCode()
+            store.putSetting(MAILED, at.toString())
+            null
+        } catch (e: CloudException) {
+            if (e.problem == CloudProblem.Offline || e.problem == CloudProblem.SignedOut) throw e
+            e.problem
+        }
+        return AccountStep.EnterMailCode(email.orEmpty(), problem)
+    }
+
+    @Throws(Exception::class)
+    suspend fun sendCodeAgain(): AccountStep = mailCode(again = true)
+
+    /** Opens the data with the code from the e-mail. When the copy of the server does not fit, the recovery code still does. */
+    @Throws(Exception::class)
+    suspend fun openWithMailCode(code: String): AccountStep {
+        cloud.signInWithCode(email.orEmpty(), digits(code), CodePurpose.NewPhone)
+        return if (sync.openWithKept()) proceed() else AccountStep.EnterRecoveryCode
     }
 
     @Throws(Exception::class)
@@ -149,11 +190,42 @@ class AccountBook internal constructor(
         return proceed()
     }
 
+    /** Whether a code by e-mail is enough on a new phone. Null for who was not asked yet and still needs the recovery code. */
+    val codeByMail: Boolean? get() = when (store.setting(WAY)) {
+        MAIL -> true
+        CODE -> false
+        else -> null
+    }
+
+    /** Whether the server can do this at all. Known after [proceed]. */
+    var canMail: Boolean = false
+        private set
+
+    /**
+     * True for who made an account when only the recovery code opened the data. The server could not read anything then,
+     * and does get the key now, so the app asks first. Not again after an answer.
+     */
+    suspend fun asksAboutMail(): Boolean = signedIn && sync.hasKey && store.setting(WAY) == null && try {
+        when (keeps()) {
+            true -> false.also { store.putSetting(WAY, MAIL) }
+            false -> true
+            null -> false
+        }
+    } catch (_: CloudException) {
+        false
+    }
+
+    /** With a code by e-mail the server keeps a copy of the key. Without it, only the recovery code opens the data on a new phone. */
+    @Throws(Exception::class)
+    suspend fun setCodeByMail(on: Boolean) {
+        if (on) sync.keep() else if (store.setting(WAY) != null) cloud.forgetKey()
+        store.putSetting(WAY, if (on) MAIL else CODE)
+    }
+
     /** Clears the previous account's data from this device and continues with the new one. */
     @Throws(Exception::class)
     suspend fun replaceOtherAccountsData(): AccountStep {
-        sync.forget()
-        social.forget()
+        forget()
         store.eraseEverything()
         return proceed()
     }
@@ -174,9 +246,15 @@ class AccountBook internal constructor(
         try {
             cloud.signOut(everywhere)
         } finally {
-            sync.forget()
-            social.forget()
+            forget()
         }
+    }
+
+    private fun forget() {
+        sync.forget()
+        social.forget()
+        store.putSetting(WAY, null)
+        store.putSetting(MAILED, null)
     }
 
     /** Deletes the account on the server first, so a failure leaves everything as it was. */
@@ -184,8 +262,7 @@ class AccountBook internal constructor(
     suspend fun deleteAccount() {
         social.removeFiles()
         cloud.deleteAccount()
-        sync.forget()
-        social.forget()
+        forget()
         store.putSetting(OWNER, null)
     }
 
@@ -193,6 +270,14 @@ class AccountBook internal constructor(
         const val MIN_PASSWORD = 10
         private const val OWNER = "account_owner"
         private const val DEVICE = "device_id"
+        private const val WAY = "new_phone_way"
+        private const val MAIL = "mail"
+        private const val CODE = "code"
+
+        /** The key still has to go to the server. */
+        private const val WANTED = "wanted"
+        private const val MAILED = "code_mailed"
+        private const val MAIL_WORKS_MS = 15 * 60_000L
         private val CONSENT_AGE = mapOf("BE" to 13, "FR" to 15)
     }
 }

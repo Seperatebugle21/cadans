@@ -39,6 +39,21 @@ data class SleepNight(
     val awakeMinutes: Int? = null,
     val source: DataSource = DataSource.Manual,
     val externalId: String? = null,
+    /** The phases one after the other from [startMs], each a letter and its minutes: "L24D35R22". Null when the source does not tell. */
+    val phases: String? = null,
+    val vitals: NightVitals? = null,
+)
+
+/** What a watch measured during a night. Each part is only there when it was measured and may be read. */
+@Serializable
+data class NightVitals(
+    /** The average of every ten minutes of the clock, from the one in which the night starts. 0 where nothing was measured. */
+    val heart: List<Int> = emptyList(),
+    val variability: Double? = null,
+    val breathing: Double? = null,
+    val oxygen: Double? = null,
+    val oxygenLow: Double? = null,
+    val temperature: Double? = null,
 )
 
 /** Every answer runs from 1 (worst) to 5 (best), so that soreness 5 means "not sore". */

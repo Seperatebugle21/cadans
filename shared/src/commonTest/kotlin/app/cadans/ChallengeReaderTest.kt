@@ -22,7 +22,7 @@ class ChallengeReaderTest {
     private val today = LocalDate(2026, 3, 11)
     private val friends = listOf(Person("1", "Bram"), Person("2", "Cléo"))
 
-    private fun reader(minor: Boolean = false) = ChallengeReader(today, minor, friends) { it.name }
+    private fun reader(minor: Boolean = false, timed: Boolean = true) = ChallengeReader(today, minor, timed, friends) { it.name }
     private fun read(text: String, minor: Boolean = false): Reading = assertNotNull(reader(minor).read(text), text)
 
     private fun ChallengeDraft.short(): String = listOfNotNull(
@@ -59,11 +59,35 @@ class ChallengeReaderTest {
         check("Steps 10000 /Day x30", "10.000 stappen per dag", "10k steps a day", "tienduizend stappen elke dag", "10 000 pas par jour", "jeden Tag 10.000 Schritte")
         check("Minutes 30 /Day x30 rest 7", "elke dag 30 minuten wandelen", "walk 30 minutes every day", "30 minutes de marche par jour", "jeden Tag 30 Minuten spazieren")
         check("Workouts 3 /Week x8", "3 keer per week trainen, 8 weken lang", "work out 3 times a week for 8 weeks", "3x per week sporten gedurende 8 weken", "s'entraîner 3 fois par semaine pendant 8 semaines", "8 Wochen lang 3 mal pro Woche trainieren")
-        check("Reps 60 /Day x30 Plank", "elke dag 1 minuut planken", "60 seconds plank every day", "jeden Tag 60 Sekunden Plank")
         check("Done 1 /Day x30 Geen suiker", "geen suiker elke dag", "geen suiker, elke dag")
         check("Done 1 /Day x30 2 liter water drinken", "elke dag 2 liter water drinken", "30 dagen lang 2 liter water drinken")
         check("Done 1 /Day x14 Mediteren", "2 weken lang elke dag mediteren", "elke dag mediteren voor 14 dagen")
         check("Done 4 /Week x4 Lezen", "4 keer per week lezen, 4 weken")
+    }
+
+    @Test
+    fun whatIsHeldCountsInSeconds() {
+        check("Seconds 60 /Day x30 Plank", "elke dag 1 minuut planken", "60 seconds plank every day", "jeden Tag 60 Sekunden Plank", "une minute de gainage par jour", "elke dag een minuut planken", "plank 60 per dag", "60sec planken per dag")
+        check("Seconds 90 /Day x14 WallSit", "2 weken lang elke dag 90 seconden wall sit", "90 seconds wall sit a day for 2 weeks", "90 secondes de chaise au mur par jour pendant 2 semaines", "2 Wochen lang jeden Tag 90 Sekunden Wandsitz")
+        check(
+            "Seconds 30 /Day x30 Plank +5", "30 dagen lang planken, begin met 30 seconden en elke dag 5 seconden meer", "plank for 30 days, start with 30 seconds and add 5 seconds every day",
+            "30 dagen planken, start met 30 seconden, elke dag 5 seconden langer", "gainage pendant 30 jours, commence par 30 secondes et ajoute 5 secondes chaque jour", "30 Tage lang Plank, beginne mit 30 Sekunden und jeden Tag 5 Sekunden mehr",
+        )
+        check("Seconds 30 /Day x31 Plank +3", "van 30 seconden naar 2 minuten planken in een maand", "from 30 seconds to 2 minutes plank in a month")
+        check("Seconds 30 /Day x30 Koud douchen", "elke dag 30 seconden koud douchen")
+        check("Seconds 45 /Day x30 Squats", "elke dag 45 seconden squats")
+        check("Seconds 300 /Week x8 Plank", "300 seconden planken per week, 8 weken lang")
+        // Minutes of something else stay what they were, and so does a time that something has to be done in.
+        check("Done 1 /Day x30 10 minuten mediteren", "elke dag 10 minuten mediteren")
+        assertEquals(Measure.Done, read("elke dag 50 push-ups in 60 seconden").draft.measure)
+        assertTrue(read("elke dag 15 minuten planken").let { it.limited && it.draft.target == 600 })
+        assertTrue(read("elke dag 5 minuten planken", minor = true).let { it.limited && it.draft.target == 180 })
+        // A server that does not know seconds gets the same number as before.
+        val old = reader(timed = false)
+        for (text in listOf("elke dag 1 minuut planken", "60 seconds plank every day")) assertEquals("Reps 60 /Day x30 Plank", old.read(text)?.draft?.short(), text)
+        assertEquals("Reps 45 /Day x30 Plank", old.read(Wish(Measure.Seconds, "planking", 45, Period.Day, 30))?.draft?.short())
+        assertEquals("Seconds 45 /Day x30 Plank", reader().read(Wish(Measure.Reps, "planken", 45, Period.Day, 30))?.draft?.short())
+        assertEquals("Seconds 45 /Day x30 Hang", reader().read(Wish(Measure.Seconds, "Hang", 45, Period.Day, 30))?.draft?.short())
     }
 
     @Test

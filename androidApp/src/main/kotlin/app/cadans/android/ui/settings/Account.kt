@@ -38,6 +38,7 @@ import app.cadans.android.platform.SignInReturn
 import app.cadans.android.ui.LocalCore
 import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.Navigator
+import app.cadans.android.ui.onboarding.Toggle
 import app.cadans.android.ui.parts.Button
 import app.cadans.android.ui.parts.Confirm
 import app.cadans.android.ui.parts.Empty
@@ -107,6 +108,16 @@ fun AccountContent(signInOnly: Boolean = false) {
                 Quiet(t[T.RecoveryCodeBody])
                 Code(now.code)
                 Button({ run { account.sync(); AccountStep.Ready } }, enabled = !busy) { Text(t[T.SavedMyCode]) }
+            }
+            is AccountStep.EnterMailCode -> {
+                var code by remember { mutableStateOf("") }
+                Text(t[T.EnterMailTitle], style = MaterialTheme.typography.headlineSmall)
+                now.problem?.let { Text(t.of(it), color = MaterialTheme.colorScheme.error) } ?: Quiet(t.with(T.EnterMailBody, now.email))
+                MailCode(code) { code = it }
+                Button({ run { account.openWithMailCode(code) } }, Modifier.heightIn(min = 48.dp), enabled = !busy && code.isNotBlank()) { Text(t[T.Continue]) }
+                Flush({ run(account::sendCodeAgain) }, enabled = !busy) { Text(t[T.SendAgain]) }
+                Flush({ step = AccountStep.EnterRecoveryCode }, enabled = !busy) { Text(t[T.UseRecoveryCode]) }
+                Flush({ run { account.signOut(everywhere = false); null } }, enabled = !busy) { Text(t[T.SignOut]) }
             }
             AccountStep.EnterRecoveryCode -> {
                 var code by remember { mutableStateOf("") }
@@ -218,6 +229,17 @@ private fun SignedIn(account: AccountBook, busy: Boolean, run: (suspend () -> Ac
     }
     Line(account.email ?: "", "", status.ifEmpty { null })
     Button({ run { account.sync(); AccountStep.Ready } }, enabled = !busy && state != SyncState.Running) { Text(t[T.SyncNow]) }
+    // Known after the look at the server that opening this page starts.
+    val byMail = if (busy && account.codeByMail == null) null else account.codeByMail == true
+    if (account.canMail) {
+        Toggle(t[T.CodeByMail], t[if (byMail != false) T.CodeByMailOn else T.CodeByMailOff], byMail == true) {
+            run {
+                account.setCodeByMail(byMail != true)
+                code = byMail == true
+                AccountStep.Ready
+            }
+        }
+    }
     Flush({ code = !code }) { Text(t[T.ShowRecoveryCode]) }
     if (code) account.recoveryCode?.let { Code(it) }
     Section(t[T.Devices]) {

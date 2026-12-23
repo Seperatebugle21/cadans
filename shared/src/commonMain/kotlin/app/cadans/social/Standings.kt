@@ -121,7 +121,7 @@ class ChallengeBoard(val challenge: Challenge, private val today: LocalDate, meI
     /** What to enter for today to be done with it in one go, when nothing has to be proven. */
     val finish: Int? = if (asks != Asks.Something || challenge.proof != ProofRule.None) null else when {
         challenge.measure == Measure.Done -> 1
-        challenge.measure == Measure.Reps && challenge.mode == ChallengeMode.Each && challenge.period == Period.Day -> goal
+        challenge.measure.counted && challenge.mode == ChallengeMode.Each && challenge.period == Period.Day -> goal
         else -> null
     }
 

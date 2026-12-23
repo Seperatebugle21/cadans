@@ -1,0 +1,24 @@
+{{ $language := printf "%v" .Data.language -}}
+<div style="font-family:-apple-system,Roboto,'Segoe UI',sans-serif;font-size:16px;line-height:1.5;max-width:480px;margin:0 auto;padding:24px">
+{{ if eq $language "nl" -}}
+<h1 style="font-size:22px;margin:0 0 12px">Je code voor een nieuwe gsm</h1>
+<p style="margin:0 0 20px">Vul deze code in Cadans in. Daarna staan je gegevens op dit toestel:</p>
+<p style="font-size:30px;font-weight:700;letter-spacing:4px;margin:0 0 20px">{{ .Token }}</p>
+<p style="color:#5b6163;margin:0">Heb je je niet net aangemeld? Geef de code dan aan niemand en kies een nieuw wachtwoord: iemand anders heeft het jouwe gebruikt.</p>
+{{ else if eq $language "fr" -}}
+<h1 style="font-size:22px;margin:0 0 12px">Ton code pour un nouveau téléphone</h1>
+<p style="margin:0 0 20px">Saisis ce code dans Cadans. Tes données arrivent alors sur cet appareil :</p>
+<p style="font-size:30px;font-weight:700;letter-spacing:4px;margin:0 0 20px">{{ .Token }}</p>
+<p style="color:#5b6163;margin:0">Tu ne viens pas de te connecter ? Ne donne ce code à personne et choisis un nouveau mot de passe : quelqu’un d’autre a utilisé le tien.</p>
+{{ else if eq $language "de" -}}
+<h1 style="font-size:22px;margin:0 0 12px">Dein Code für ein neues Handy</h1>
+<p style="margin:0 0 20px">Gib diesen Code in Cadans ein. Danach sind deine Daten auf diesem Gerät:</p>
+<p style="font-size:30px;font-weight:700;letter-spacing:4px;margin:0 0 20px">{{ .Token }}</p>
+<p style="color:#5b6163;margin:0">Du hast dich nicht gerade angemeldet? Dann gib den Code niemandem und wähle ein neues Passwort: Jemand anders hat deines benutzt.</p>
+{{ else -}}
+<h1 style="font-size:22px;margin:0 0 12px">Your code for a new phone</h1>
+<p style="margin:0 0 20px">Enter this code in Cadans. Your data then comes to this device:</p>
+<p style="font-size:30px;font-weight:700;letter-spacing:4px;margin:0 0 20px">{{ .Token }}</p>
+<p style="color:#5b6163;margin:0">You did not just sign in? Then give this code to nobody and choose a new password: somebody else used yours.</p>
+{{ end -}}
+</div>

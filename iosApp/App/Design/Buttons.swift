@@ -275,10 +275,12 @@ struct CountStepper: View {
     let range: ClosedRange<Int>
     var step = 1
     var unit = ""
+    /// How the number reads, when that is not the number alone.
+    var format: ((Int) -> String)?
     let onChange: (Int) -> Void
 
     var body: some View {
-        let shown = app.t.number(value: Double(value), decimals: 0) + unit
+        let shown = format?(value) ?? app.t.number(value: Double(value), decimals: 0) + unit
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 12) {
                 Text(title).look(.name).fixedSize()

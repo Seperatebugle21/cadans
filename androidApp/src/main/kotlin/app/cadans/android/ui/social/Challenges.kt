@@ -90,6 +90,7 @@ import app.cadans.android.ui.parts.rememberDraft
 import app.cadans.android.ui.parts.rememberGrowth
 import app.cadans.android.ui.parts.rows
 import app.cadans.android.ui.training.CountDialog
+import app.cadans.android.ui.training.HoldDialog
 import app.cadans.android.workout.Rest
 import app.cadans.app.SocialBook
 import app.cadans.social.BreakReason
@@ -267,6 +268,7 @@ private fun EnterPanel(board: ChallengeBoard, free: Boolean, onEnter: (LocalDate
     var note by rememberDraft(day.toString(), score?.note) { score?.note ?: "" }
     var camera by remember(day) { mutableStateOf(false) }
     var counting by remember { mutableStateOf(false) }
+    var holding by remember { mutableStateOf(false) }
     val picked = rememberPicked()
     val shows = challenge.proof != ProofRule.None || challenge.confirmations > 0
     val done = challenge.measure == Measure.Done
@@ -283,7 +285,8 @@ private fun EnterPanel(board: ChallengeBoard, free: Boolean, onEnter: (LocalDate
             }
         } else {
             val amount = text.toIntOrNull() ?: 0
-            val joint = remember(challenge.what) { core.training.jointFor(challenge.what.orEmpty()) }
+            val timed = challenge.measure == Measure.Seconds
+            val joint = if (timed) null else remember(challenge.what) { core.training.jointFor(challenge.what.orEmpty()) }
             fun add(more: Int) {
                 text = "${(amount + more).coerceAtMost(challenge.measure.perDay)}"
             }
@@ -291,11 +294,13 @@ private fun EnterPanel(board: ChallengeBoard, free: Boolean, onEnter: (LocalDate
             Row(verticalAlignment = Alignment.CenterVertically) {
                 NumberField(challenge.what.orEmpty(), text, { text = it.take(4); camera = false }, Modifier.weight(1f), whole = true, last = true)
                 if (joint != null && hasCamera()) Round(R.drawable.ic_photo_camera, t[T.CountWithCamera], { counting = true }, Modifier.padding(start = 10.dp).size(56.dp))
+                if (timed) Round(R.drawable.ic_timer, t[T.HoldTimer], { holding = true }, Modifier.padding(start = 10.dp).size(56.dp))
             }
             Row(Modifier.padding(vertical = 10.dp), Arrangement.spacedBy(8.dp)) {
-                listOf(5, 10, 25).forEach { more -> SoftButton({ add(more); camera = false }) { Text("+$more") } }
+                (if (timed) listOf(10, 30, 60) else listOf(5, 10, 25)).forEach { more -> SoftButton({ add(more); camera = false }) { Text("+${t.count(challenge.measure, more)}") } }
             }
             if (counting && joint != null) CountDialog(challenge.what.orEmpty(), joint, { counting = false }, { counted -> counting = false; camera = had == 0 && amount == 0; add(counted) })
+            if (holding) HoldDialog(challenge.what.orEmpty(), board.left.takeIf { day == today }, { holding = false }) { seconds -> holding = false; add(seconds) }
             if (shows) Field(note, { note = it.take(200) }, Modifier.fillMaxWidth(), label = { Text(t[T.EntryNote]) }, singleLine = true)
             if (challenge.proof != ProofRule.None) PickMedia(picked, t[T.EntryProof], challenge.proof)
             Go(t[T.Save], { send(amount) }, Modifier.padding(top = 12.dp), enabled = free && !picked.working && (amount != had || picked.ready != null || note != (score?.note ?: "")) && amount <= challenge.measure.perDay, icon = R.drawable.ic_check)
@@ -564,11 +569,11 @@ private fun Grow(draft: ChallengeDraft, minor: Boolean, can: Boolean, onChange: 
         }
         Toggle(t[T.ChallengeGrow], null, growth != null) { onChange(draft.copy(growth = if (growth == null) Growth(steps.suggestion) else null)) }
         if (growth == null) return@Column
-        Stepper(t[T.ChallengeGrowStep], growth.step, steps.least..steps.most, steps.step) { onChange(draft.copy(growth = growth.copy(step = it, top = null))) }
+        Stepper(t[T.ChallengeGrowStep], growth.step, steps.least..steps.most, steps.step, { t.count(draft.measure, it) }) { onChange(draft.copy(growth = growth.copy(step = it, top = null))) }
         Text(t[T.ChallengeGrowWhen], Modifier.padding(top = 10.dp, bottom = 8.dp), style = MaterialTheme.typography.titleMedium)
         Choices(draft.rhythms, { it == growth.every }, { t.every(draft.period, it) }) { onChange(draft.copy(growth = growth.copy(every = it, top = null))) }
         Column(Modifier.padding(top = 8.dp)) { t.path(draft).forEach { (at, goal) -> Line(at, goal) } }
-        growth.top?.let { Quiet("${t[T.ChallengeGrowTop]} ${t.number(it.toDouble())}") }
+        growth.top?.let { Quiet("${t[T.ChallengeGrowTop]} ${t.count(draft.measure, it)}") }
         Quiet(t.sum(draft), Modifier.padding(top = 4.dp))
     }
 }
@@ -586,7 +591,7 @@ private fun ChallengeForm(book: SocialBook, draft: ChallengeDraft, me: SocialMe,
         if (draft.people.isEmpty() && others.isNotEmpty()) Quiet(t[T.ChallengeAlone])
     }
     Section(t[T.ChallengeMeasure]) {
-        Choices(Measure.entries, { it == draft.measure }, { t.of(it) }) { set(draft.copy(measure = it), true) }
+        Choices(book.measures, { it == draft.measure }, { t.of(it) }) { set(draft.copy(measure = it), true) }
         if (draft.measure.entered) Field(draft.what, { onChange(draft.copy(what = it.take(60))) }, Modifier.fillMaxWidth().padding(top = 10.dp), label = { Text(t.question(draft.measure)) }, singleLine = true, keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences))
         Quiet(t.rule(draft.measure), Modifier.padding(top = 8.dp))
     }
@@ -596,7 +601,7 @@ private fun ChallengeForm(book: SocialBook, draft: ChallengeDraft, me: SocialMe,
         Segments(Period.entries, draft.period, { t.of(it) }) { set(draft.copy(period = it, periods = it.suggestion), true) }
         val goals = draft.goals(me.minor)
         if (draft.mode != ChallengeMode.Most && goals.most > goals.least) {
-            Stepper(t[if (together) T.ChallengeGoalTogether else if (draft.growth != null) T.ChallengeGrowFirst else T.ChallengeGoal], draft.target, goals.least..goals.most, goals.step) { set(draft.copy(target = it)) }
+            Stepper(t[if (together) T.ChallengeGoalTogether else if (draft.growth != null) T.ChallengeGrowFirst else T.ChallengeGoal], draft.target, goals.least..goals.most, goals.step, { t.count(draft.measure, it) }) { set(draft.copy(target = it)) }
         }
         if (draft.period == Period.Day) RestDays(draft) { set(draft.copy(restDays = it)) }
     }

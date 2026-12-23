@@ -94,7 +94,7 @@ class TextsTest {
     @Test
     fun aChallengeSaysWhatItIs() {
         fun challenge(measure: Measure, target: Int?, period: Period, mode: ChallengeMode = ChallengeMode.Each, what: String? = null) =
-            Challenge("c", measure = measure, what = what, mode = mode, target = target, starts = clock.today(), period = period, periods = 2, joined = true)
+            Challenge("c", kind = measure, what = what, mode = mode, target = target, starts = clock.today(), period = period, periods = 2, joined = true)
         val t = lang("en")
         assertEquals("100 × Push-ups a day", t.title(challenge(Measure.Reps, 100, Period.Day, what = "Push-ups")))
         assertEquals("Cold shower, every day", t.title(challenge(Measure.Done, 1, Period.Day, what = "Cold shower")))
@@ -102,6 +102,8 @@ class TextsTest {
         assertEquals("1 workout a day", t.title(challenge(Measure.Workouts, 1, Period.Day)))
         assertEquals("Who does the most: steps", t.title(challenge(Measure.Steps, null, Period.Week, ChallengeMode.Most)))
         assertEquals("50.000 stappen per week", lang("nl").title(challenge(Measure.Steps, 50_000, Period.Week)))
+        assertEquals("Plank 60 s a day", t.title(challenge(Measure.Seconds, 60, Period.Day, what = "Plank")))
+        assertEquals("Planken 5:00 per week", lang("nl").title(challenge(Measure.Seconds, 300, Period.Week, what = "Planken")))
         assertEquals("Ours", t.title(challenge(Measure.Steps, 5, Period.Week).copy(title = "Ours")))
         for (lang in all) for (kind in NoticeKind.entries) assertTrue("Anna" in lang.text(Notice(1, kind, "Anna", at = "2026-12-22T08:00:00Z")))
     }
