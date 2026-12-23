@@ -323,10 +323,28 @@ final class FlowTests: AppTestCase {
         let finish = app.buttons.matching(NSPredicate(format: "label == 'Finish workout'"))
         try XCTUnwrap((0..<finish.count).map { finish.element(boundBy: $0) }.last { $0.isHittable }).tap()
         see("Workout done")
-        // It stands above the numbers, so without going down. Saving takes a few seconds.
-        let kept = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Also kept in Apple Health'")).firstMatch
-        XCTAssertTrue(kept.waitForExistence(timeout: 90), "The workout did not get into Health")
+        seeKept()
         shoot("workout-kept")
+        tap("Done")
+        // And one that starts now, which is how it mostly goes. Less than a minute is not kept.
+        open("training")
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Start workout'")).firstMatch)
+        let weight = app.textFields["kg, Set 1"].firstMatch
+        XCTAssertTrue(weight.waitForExistence(timeout: 10))
+        type("60", into: weight)
+        type("8", into: app.textFields["Reps, Set 1"].firstMatch)
+        tap("Mark set 1 as done")
+        sleep(60)
+        tap("Done")
+        tap("Finish workout")
+        see("Workout done")
+        seeKept()
+    }
+
+    /// It stands under the numbers, so without going down. Saving takes a few seconds, and longer when Health does not answer.
+    private func seeKept(file: StaticString = #filePath, line: UInt = #line) {
+        let kept = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Also kept in Apple Health'")).firstMatch
+        XCTAssertTrue(kept.waitForExistence(timeout: 120), "The workout did not get into Health", file: file, line: line)
     }
 
     /// The page on which the system asks what the app may see. Its place and its names differ between versions of iOS.

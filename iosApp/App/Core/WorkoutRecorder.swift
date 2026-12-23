@@ -116,6 +116,7 @@ final class WorkoutRecorder {
         busy.insert(workout.id)
         defer { busy.remove(workout.id) }
         var known: Measured?
+        var unsure = false
         if #available(iOS 26.0, *), let running = running as? LiveWorkout {
             do {
                 let (measured, kept) = try await running.finish(at: to) { missing(workout, $0, from, to) }
@@ -125,9 +126,10 @@ final class WorkoutRecorder {
             } catch {
                 Self.log.error("The running workout did not finish: \(String(describing: error), privacy: .public)")
                 running.drop()
+                unsure = error is NoAnswer
             }
         }
-        await settle(workout, known, from, to)
+        await settle(workout, known, from, to, unsure: unsure)
     }
 
     /// Called every time the app comes back. Whatever did not get into Apple Health gets there now.
@@ -146,32 +148,56 @@ final class WorkoutRecorder {
 
     /// Apple Health does not always say whether it kept a workout, certainly not on a locked phone. Writing it again would
     /// then count everything twice. So this looks first, and only writes what is not there.
-    private func settle(_ workout: Workout, _ known: Measured?, _ from: Date, _ to: Date) async {
+    private func settle(_ workout: Workout, _ known: Measured?, _ from: Date, _ to: Date, unsure: Bool = false) async {
+        var unsure = unsure
         do {
-            if try await stands(workout.id) { return done(workout, known) }
-            // The energy can be there without its workout.
-            if may(HKQuantityType(.activeEnergyBurned)) { _ = try? await store.deleteObjects(of: HKQuantityType(.activeEnergyBurned), predicate: Self.ours(workout.id)) }
-            let written = try await write(from: from, to: to, metadata: Self.metadata(workout), energy: missing(workout, known, from, to))
-            Self.log.notice("Written after the training, kept: \(written != nil, privacy: .public)")
-            if let written { return done(workout, known?.heartRate == nil ? written : known) }
-            if try await stands(workout.id) { return done(workout, known) }
-            Self.log.error("Apple Health did not keep the workout and did not say why")
+            if try await stands(workout.id) { return done(workout, known, unsure: unsure) }
+            do {
+                await clean(workout.id)
+                let written = try await write(from: from, to: to, metadata: Self.metadata(workout), energy: missing(workout, known, from, to))
+                Self.log.notice("Written after the training, kept: \(written != nil, privacy: .public)")
+                if let written { return done(workout, known?.heartRate == nil ? written : known, unsure: unsure) }
+            } catch {
+                Self.log.error("The builder did not keep it: \(String(describing: error), privacy: .public)")
+                unsure = unsure || error is NoAnswer
+            }
+            if try await stands(workout.id) { return done(workout, known, unsure: unsure) }
+            await clean(workout.id)
+            try await save(from: from, to: to, metadata: Self.metadata(workout), energy: missing(workout, known, from, to))
+            Self.log.notice("Saved without the builder")
+            return done(workout, known, unsure: unsure)
         } catch {
             Self.log.error("The workout is not in Apple Health: \(String(describing: error), privacy: .public)")
         }
         outcomes[workout.id] = .waiting
     }
 
-    /// Throws when nobody can look, such as on a locked phone.
+    /// Throws when nobody can look, such as on a locked phone. An answer that came too late can have made a second one.
     private func stands(_ id: String) async throws -> Bool {
         let store = store
         return try await inTime("looking") {
-            try await !HKSampleQueryDescriptor(predicates: [.workout(Self.ours(id))], sortDescriptors: [], limit: 1).result(for: store).isEmpty
+            let ours = Self.ours(id)
+            let found = try await HKSampleQueryDescriptor(predicates: [.workout(ours)], sortDescriptors: []).result(for: store)
+            if found.count > 1 {
+                try await store.delete(Array(found.dropFirst()))
+                let energy = try await HKSampleQueryDescriptor(predicates: [.quantitySample(type: HKQuantityType(.activeEnergyBurned), predicate: ours)], sortDescriptors: []).result(for: store)
+                if energy.count > 1 { try await store.delete(Array(energy.dropFirst())) }
+            }
+            return !found.isEmpty
         }
     }
 
-    private func done(_ workout: Workout, _ measured: Measured?) {
-        forget(workout.id)
+    /// The energy can be there without its workout, and would count twice then.
+    private func clean(_ id: String) async {
+        let energy = HKQuantityType(.activeEnergyBurned)
+        guard may(energy) else { return }
+        let store = store
+        _ = try? await inTime("cleaning") { try await store.deleteObjects(of: energy, predicate: Self.ours(id)) }
+    }
+
+    /// `unsure` means that something never answered. Then the next time that the app comes back looks once more.
+    private func done(_ workout: Workout, _ measured: Measured?, unsure: Bool = false) {
+        if !unsure { forget(workout.id) }
         outcomes[workout.id] = .kept
         guard let app, let heart = measured?.heartRate else { return }
         app.core.training.measured(id: workout.id, energyKcal: measured?.kcal?.boxed, averageHeartRate: Int(heart.rounded()).boxed)
@@ -240,6 +266,27 @@ final class WorkoutRecorder {
         let done: HKWorkout? = try await inTime("keeping") { try await builder.finishWorkout() }
         // Nothing here measured the energy, so a heart rate that a watch left behind does not make it more than an estimate.
         return done == nil ? nil : Measured(heartRate: heart, kcal: nil)
+    }
+
+    /// The older way, which goes around the builder. For when that one does not answer.
+    private func save(from: Date, to: Date, metadata: [String: Any], energy: HKSample?) async throws {
+        let workout = HKWorkout(
+            activityType: Self.configuration.activityType, start: from, end: to, workoutEvents: nil,
+            totalEnergyBurned: (energy as? HKQuantitySample)?.quantity, totalDistance: nil, metadata: metadata
+        )
+        let store = store
+        try await inTime("saving") { try await store.save(workout) }
+        guard let energy else { return }
+        // The workout is there already, so without this it only misses the link with its energy.
+        do {
+            try await inTime("adding the energy") {
+                try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
+                    store.add([energy], to: workout) { _, error in
+                        if let error { continuation.resume(throwing: error) } else { continuation.resume() }
+                    }
+                }
+            }
+        } catch { Self.log.error("The energy did not get in: \(String(describing: error), privacy: .public)") }
     }
 
     /// What a watch or strap stored by itself during these minutes.
@@ -332,9 +379,16 @@ private final class LiveWorkout: NSObject, HKWorkoutSessionDelegate, HKLiveWorko
         let known = measured
         if let sample = await missing(known) { try await inTime("the energy along") { try await self.builder.addSamples([sample]) } }
         try await inTime("ending along") { try await self.builder.endCollection(at: end) }
-        let done: HKWorkout? = try await inTime("keeping along") { try await self.builder.finishWorkout() }
-        session.end()
-        return (known, done != nil)
+        let keeping = Task { try await self.builder.finishWorkout() as HKWorkout? }
+        do {
+            let done = try await inTime("keeping along", seconds: 5) { try await keeping.value }
+            session.end()
+            return (known, done != nil)
+        } catch is NoAnswer {
+            // It may be waiting for the session itself.
+            session.end()
+            return (known, try await inTime("keeping after the end", seconds: 5) { try await keeping.value } != nil)
+        }
     }
 
     func drop() {
