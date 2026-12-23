@@ -147,6 +147,8 @@ dependencies {
     implementation(libs.androidx.work)
     implementation(libs.zxing.cpp)
     implementation(libs.litert)
+    // Reads the text on a label, on the phone. The manifest takes out what it would tell Google.
+    implementation(libs.mlkit.text)
     constraints {
         implementation(libs.guava) { because("Health Connect brings 33.2.1, which has a known vulnerability (GHSA-xxph-c9ww-hj94)") }
     }

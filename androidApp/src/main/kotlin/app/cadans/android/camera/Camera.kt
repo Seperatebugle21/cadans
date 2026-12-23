@@ -10,6 +10,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.compose.CameraXViewfinder
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
+import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
 import androidx.camera.core.SurfaceRequest
@@ -80,6 +81,27 @@ fun CameraPicture(front: Boolean, modifier: Modifier = Modifier, watcher: () -> 
         } finally {
             withContext(Dispatchers.Main.immediate + NonCancellable) { provider.unbindAll() }
             withContext(thread + NonCancellable) { eyes.close() }
+        }
+    }
+    request?.let { CameraXViewfinder(it, modifier) }
+}
+
+/** Shows the camera, and [capture] can take a photo of it. The photo stays in the memory of the app. */
+@Composable
+fun CameraPhoto(capture: ImageCapture, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val owner = LocalLifecycleOwner.current
+    var request by remember { mutableStateOf<SurfaceRequest?>(null) }
+    LaunchedEffect(owner, capture) {
+        val provider = ProcessCameraProvider.awaitInstance(context)
+        val selector = if (provider.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA)) CameraSelector.DEFAULT_BACK_CAMERA else CameraSelector.Builder().build()
+        val preview = Preview.Builder().build().apply { setSurfaceProvider { request = it } }
+        try {
+            provider.unbindAll()
+            provider.bindToLifecycle(owner, selector, preview, capture)
+            awaitCancellation()
+        } finally {
+            withContext(Dispatchers.Main.immediate + NonCancellable) { provider.unbindAll() }
         }
     }
     request?.let { CameraXViewfinder(it, modifier) }

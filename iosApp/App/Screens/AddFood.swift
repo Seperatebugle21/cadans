@@ -330,6 +330,8 @@ struct FoodForm: View {
     @State private var serving = ""
     @State private var values: [Nutrient: String] = [:]
     @State private var share = true
+    @State private var photo = false
+    @State private var label: LabelReading?
 
     private var canShare: Bool { full && shares && app.core.products.canShare && app.core.products.isBarcode(code: code.trimmed) }
 
@@ -356,6 +358,18 @@ struct FoodForm: View {
                         NumberField(label: "\(t[.servingWeight]) (\(optional))", text: $serving, unit: "g")
                     }
                 }
+                if full {
+                    Section {
+                        Button { photo = true } label: { Label(t[.labelTitle], systemImage: "doc.viewfinder") }.accessibilityIdentifier("labelPhoto")
+                    } footer: {
+                        if let label {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(t[label.sure ? .labelSure : .labelUnsure]).look(.label)
+                                if label.per100g[.sodium] != nil { Quiet(t[.labelSalt]) }
+                            }
+                        }
+                    }
+                }
                 Section {
                     ForEach(fields, id: \.self) { nutrient in
                         NumberField(label: t.name(value: nutrient), text: Binding { values[nutrient] ?? "" } set: { values[nutrient] = $0 }, unit: nutrient.unit, problem: wrong(nutrient) ? t[.checkNumber] : nil)
@@ -367,6 +381,14 @@ struct FoodForm: View {
             }
         }
         .onAppear(perform: fill)
+        .sheet(isPresented: $photo) { LabelSheet(onRead: take) }
+    }
+
+    private func take(_ read: LabelReading) {
+        label = read
+        for nutrient in fields {
+            if let amount = read.per100g[nutrient] { values[nutrient] = app.t.number(value: amount, decimals: nutrient.unit == "g" ? 2 : 0) }
+        }
     }
 
     private func fill() {

@@ -194,6 +194,48 @@ final class PlatformTests: XCTestCase {
         return try XCTUnwrap(Bundle(for: PlatformTests.self).url(forResource: parts[0], withExtension: parts[1]))
     }
 
+    /// A drawn label, read with the real text recognition of iOS.
+    private func label(_ rows: [String]) -> UIImage {
+        let size = CGSize(width: 1400, height: 140 + 90 * rows.count)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: size, format: format).image { canvas in
+            UIColor.white.setFill()
+            canvas.fill(CGRect(origin: .zero, size: size))
+            for (row, text) in rows.enumerated() {
+                for (column, words) in text.split(separator: "|").enumerated() {
+                    (String(words) as NSString).draw(at: CGPoint(x: [60, 760, 1130][column], y: 80 + 90 * row), withAttributes: [.font: UIFont.systemFont(ofSize: 44), .foregroundColor: UIColor.black])
+                }
+            }
+        }
+    }
+
+    func testALabelIsReadWhateverWayItIsHeld() throws {
+        let picture = try XCTUnwrap(label([
+            "Voedingswaarde|per 100 g|per 45 g", "Energie|1550 kJ / 368 kcal|166 kcal", "Vetten|6,2 g|2,8 g", "waarvan verzadigde vetzuren|1,1 g|0,5 g",
+            "Koolhydraten|62 g|28 g", "waarvan suikers|15 g|6,8 g", "Vezels|9,4 g|4,2 g", "Eiwitten|11 g|5,0 g", "Zout|0,05 g|0,02 g",
+        ]).jpegData(compressionQuality: 0.95))
+        let upright = try LabelReader.read(picture)
+        XCTAssertTrue(upright.sure)
+        for (nutrient, amount) in [(Nutrient.energy, 368.0), (.fat, 6.2), (.saturatedfat, 1.1), (.carbs, 62), (.sugar, 15), (.fiber, 9.4), (.protein, 11), (.sodium, 20)] {
+            XCTAssertEqual(try XCTUnwrap(upright.per100g[nutrient], nutrient.name), amount, accuracy: 0.01, nutrient.name)
+        }
+        let flat = try XCTUnwrap(UIImage(data: picture)?.cgImage)
+        let turned = UIGraphicsImageRenderer(size: CGSize(width: flat.height, height: flat.width), format: { $0.scale = 1; return $0 }(UIGraphicsImageRendererFormat())).image { canvas in
+            canvas.cgContext.translateBy(x: CGFloat(flat.height), y: 0)
+            canvas.cgContext.rotate(by: .pi / 2)
+            UIImage(cgImage: flat).draw(at: .zero)
+        }
+        let sideways = try LabelReader.read(XCTUnwrap(turned.cgImage))
+        XCTAssertTrue(sideways.sure)
+        XCTAssertEqual(sideways.per100g[.energy], 368)
+    }
+
+    func testAPhotoWithoutALabelGivesNothing() throws {
+        XCTAssertFalse(try LabelReader.read(XCTUnwrap(label(["Bakkerij De Molen"]).jpegData(compressionQuality: 0.9))).found)
+        XCTAssertThrowsError(try LabelReader.read(Data("no picture".utf8)))
+    }
+
     func testAPhotoStandsUprightAndForgetsWhereItWasMade() throws {
         func facts(_ data: Data) throws -> [CFString: Any] {
             let source = try XCTUnwrap(CGImageSourceCreateWithData(data as CFData, nil))

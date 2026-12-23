@@ -28,7 +28,10 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -60,6 +63,7 @@ import app.cadans.model.FoodSource
 import app.cadans.model.Meal
 import app.cadans.model.Nutrient
 import app.cadans.model.Nutrients
+import app.cadans.nutrition.LabelReading
 import app.cadans.nutrition.MealIdeas
 import app.cadans.nutrition.NutritionMath
 import app.cadans.text.T
@@ -234,7 +238,15 @@ internal class TypedFood(val name: String, val brand: String?, val barcode: Stri
 
 /** With [full] a food per 100 g for the own list, otherwise only the numbers of one meal. [start] is what is known already. */
 @Composable
-internal fun FoodForm(title: String, barcode: String?, full: Boolean, onDismiss: () -> Unit, start: Food? = null, onSave: (TypedFood) -> Unit) {
+internal fun FoodForm(
+    title: String,
+    barcode: String?,
+    full: Boolean,
+    onDismiss: () -> Unit,
+    start: Food? = null,
+    label: @Composable (() -> Unit, (LabelReading) -> Unit) -> Unit = { close, read -> LabelDialog(close, read) },
+    onSave: (TypedFood) -> Unit,
+) {
     val core = LocalCore.current
     val t = LocalTexts.current
     var name by remember { mutableStateOf(start?.name.orEmpty()) }
@@ -242,6 +254,8 @@ internal fun FoodForm(title: String, barcode: String?, full: Boolean, onDismiss:
     var code by remember { mutableStateOf(barcode ?: "") }
     var serving by remember { mutableStateOf(start?.servingGrams?.let { t.number(it, 1) }.orEmpty()) }
     var share by remember { mutableStateOf(true) }
+    var photo by remember { mutableStateOf(false) }
+    var reading by remember { mutableStateOf<LabelReading?>(null) }
     val values = remember { mutableStateMapOf<Nutrient, String>().apply { start?.per100g?.amounts?.forEach { (nutrient, amount) -> put(nutrient, t.number(amount, 1)) } } }
     val fields = if (full) Nutrient.macros + listOf(Nutrient.SaturatedFat, Nutrient.Sugar, Nutrient.Fiber, Nutrient.Sodium) else Nutrient.macros
     val amounts = values.mapNotNull { (nutrient, text) -> t.parse(text)?.let { nutrient to it } }.toMap()
@@ -261,6 +275,12 @@ internal fun FoodForm(title: String, barcode: String?, full: Boolean, onDismiss:
                     NumberField("${t[T.BarcodeLabel]} (${t[T.Optional]})", code, { code = it }, Modifier.padding(top = 8.dp).fillMaxWidth(), whole = true)
                     NumberField("${t[T.ServingWeight]} (${t[T.Optional]})", serving, { serving = it }, Modifier.padding(top = 8.dp).fillMaxWidth(), "g")
                     Text(t[T.Per100g], Modifier.padding(top = 16.dp), style = MaterialTheme.typography.titleMedium)
+                    SoftButton({ photo = true }, Modifier.padding(vertical = 8.dp).fillMaxWidth()) {
+                        Glyph(R.drawable.ic_document_scanner)
+                        Text(t[T.Label_Title], Modifier.padding(start = 10.dp))
+                    }
+                    reading?.let { read -> Text(t[if (read.sure) T.Label_Sure else T.Label_Unsure], Modifier.padding(bottom = 4.dp).semantics { liveRegion = LiveRegionMode.Polite }) }
+                    if (reading?.per100g?.get(Nutrient.Sodium) != null) Quiet(t[T.Label_Salt])
                     Quiet(t[T.UnknownExplained])
                 }
                 items(fields.size) { index ->
@@ -270,5 +290,10 @@ internal fun FoodForm(title: String, barcode: String?, full: Boolean, onDismiss:
                 if (canShare) item { Toggle(t[T.ProductShare], t[if (admin) T.ProductShareNow else T.ProductShareBody], share) { share = !share } }
             }
         }
+    }
+    if (photo) label({ photo = false }) { read ->
+        photo = false
+        reading = read
+        read.per100g.amounts.forEach { (nutrient, amount) -> if (nutrient in fields) values[nutrient] = t.number(amount, if (nutrient.unit == "g") 2 else 0) }
     }
 }

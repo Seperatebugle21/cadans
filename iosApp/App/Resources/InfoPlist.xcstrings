@@ -65,25 +65,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Used to scan barcodes and to count repetitions. Nothing is recorded."
+            "value": "Used to scan barcodes, read labels and count repetitions. Nothing is kept."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Om streepjescodes te scannen en herhalingen te tellen. Er wordt niets opgenomen."
+            "value": "Om streepjescodes te scannen, etiketten te lezen en herhalingen te tellen. Er wordt niets bewaard."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pour scanner les codes-barres et compter les répétitions. Rien n’est enregistré."
+            "value": "Pour scanner les codes-barres, lire les étiquettes et compter les répétitions. Rien n’est conservé."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zum Scannen von Barcodes und zum Zählen von Wiederholungen. Nichts wird aufgezeichnet."
+            "value": "Zum Scannen von Barcodes, zum Lesen von Etiketten und zum Zählen von Wiederholungen. Nichts wird gespeichert."
           }
         }
       }
