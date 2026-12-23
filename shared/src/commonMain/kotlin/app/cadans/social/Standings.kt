@@ -89,17 +89,18 @@ class ChallengeBoard(val challenge: Challenge, private val today: LocalDate, meI
     /** Whether somebody else waits for an answer. */
     val waitsForMe: Boolean get() = challenge.waiting > 0 || breaksToAnswer.isNotEmpty()
 
-    /** What this person did today, also when others still have to confirm it. */
-    private val doneToday: Int = mineOn(today)?.takeIf { it.state == ScoreState.Counts || it.state == ScoreState.Waiting }?.value ?: 0
+    /** What somebody did today, also when others still have to confirm it. */
+    private fun doneToday(who: Standing?): Int = who?.person?.scores?.firstOrNull { it.day == today }?.takeIf { it.state == ScoreState.Counts || it.state == ScoreState.Waiting }?.value ?: 0
 
     /**
      * A day with a goal asks until it is reached. A week or month asks every day until something was done that day, or
      * until the goal is reached. What the app measures for a whole group goes by itself.
      */
-    val asks: Asks = run {
-        val now = mine?.periods?.getOrNull(period ?: -1)
-        val away = mine?.person?.breaks.orEmpty().any { it.state == BreakState.Yes && today in it.from..it.to }
-        when {
+    private fun asks(who: Standing?): Asks {
+        val now = who?.periods?.getOrNull(period ?: -1)
+        val away = who?.person?.breaks.orEmpty().any { it.state == BreakState.Yes && today in it.from..it.to }
+        val doneToday = doneToday(who)
+        return when {
             now == null || away || challenge.rests(today) || now.state == PeriodState.Excused -> Asks.Nothing
             challenge.mode != ChallengeMode.Each -> if (!challenge.measure.entered) Asks.Nothing else if (doneToday > 0) Asks.Done else Asks.Something
             now.state == PeriodState.Reached -> Asks.Done
@@ -108,8 +109,13 @@ class ChallengeBoard(val challenge: Challenge, private val today: LocalDate, meI
         }
     }
 
+    val asks: Asks = asks(mine)
+
+    /** Who else still has something to do today. Only right after the challenge was opened, because before that only the own days are known. */
+    val idle: List<ChallengePerson> = standings.filter { !it.me && it.person.id != null && asks(it) == Asks.Something }.map { it.person }
+
     /** What is left of the own goal of this day, week or month. */
-    val left: Int? = if (challenge.mode != ChallengeMode.Each) null else goal?.let { it - maxOf(mine?.periods?.getOrNull(period ?: -1)?.total ?: 0, if (challenge.period == Period.Day) doneToday else 0) }?.takeIf { it > 0 }
+    val left: Int? = if (challenge.mode != ChallengeMode.Each) null else goal?.let { it - maxOf(mine?.periods?.getOrNull(period ?: -1)?.total ?: 0, if (challenge.period == Period.Day) doneToday(mine) else 0) }?.takeIf { it > 0 }
 
     /** How far somebody is, from 0 to 1: towards the goal of this period, or next to who has the most. */
     fun share(standing: Standing?): Double = when {

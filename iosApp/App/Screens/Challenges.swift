@@ -27,6 +27,7 @@ struct ChallengeScreen: View {
     @State private var inviting = false
     @State private var pausing = false
     @State private var person: KnownPerson?
+    @State private var cheering: KnownPerson?
 
     private var board: ChallengeBoard? {
         _ = loaded
@@ -44,6 +45,7 @@ struct ChallengeScreen: View {
         .task { await load() }
         .refreshable { await load() }
         .sheet(item: $person) { PersonSheet(person: $0, requests: requests, more: extras(board, $0)) }
+        .sheet(item: $cheering) { who in CheerSheet(name: who.name) { words in act { try await $0.nudge(challenge: id, person: who.id, words: words) } } }
         .sheet(isPresented: $pausing) { if let board { BreakForm(board: board) { from, to, reason, note in act { try await $0.takeBreak(challenge: id, from: from, to: to, reason: reason, note: note) } } } }
         .sheet(isPresented: $inviting) {
             if let board {
@@ -110,6 +112,7 @@ struct ChallengeScreen: View {
         }
         if !board.teams.isEmpty { Teams(board: board) }
         people(board)
+        if challenge.joined, !suspended { idle(book) }
         if challenge.joined { Leads(.posts(challenge: id), t[.posts], symbol: "bubble.left.fill").padding(.top, 12) }
         breaks(board, enabled: !requests.busy && !suspended)
         Block(title: t[.challengeMeasure]) {
@@ -133,6 +136,7 @@ struct ChallengeScreen: View {
             if joins {
                 Feel.done()
                 loaded += 1
+                await Reminders.joined(app.core)
             } else { router.back() }
         }
     }
@@ -152,6 +156,27 @@ struct ChallengeScreen: View {
             ForEach(Array(board.challenge.people.filter { !$0.joined }.enumerated()), id: \.offset) { _, waiting in
                 RuleLine()
                 PersonRow(name: waiting.name ?? t[.somebodyElse], note: t[.friendWaiting], leads: false)
+            }
+        }
+    }
+
+    /// Who still has something to do today, with a button to send a few words.
+    @ViewBuilder
+    private func idle(_ book: SocialBook) -> some View {
+        let t = app.t
+        let waiting = book.idle(challenge: id).compactMap { who in who.id.map { KnownPerson(id: $0, name: who.name ?? t[.somebodyElse], friend: nil) } }
+        if !waiting.isEmpty {
+            Block(title: t[.nudgeOpen]) {
+                Rows(waiting, id: \.id) { who in
+                    HStack(spacing: 14) {
+                        Initial(name: who.name)
+                        Text(who.name).look(.name).frame(maxWidth: .infinity, alignment: .leading)
+                        if book.nudged(challenge: id, person: who.id) { Quiet(t[.nudgeSent]) } else {
+                            Button(t[.nudgeSend]) { cheering = who }.soft().disabled(requests.busy)
+                        }
+                    }
+                    .frame(minHeight: 68)
+                }
             }
         }
     }
@@ -177,6 +202,31 @@ struct ChallengeScreen: View {
                     .frame(minHeight: 60)
                 }
                 if can { Button(t[rule == .ask ? .breakAskFor : .breakTake]) { pausing = true }.soft().disabled(!enabled).padding(.top, 8) }
+            }
+        }
+    }
+}
+
+/// Fixed sentences, so that nobody can send something mean.
+private struct CheerSheet: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.dismiss) private var dismiss
+    let name: String
+    let onSend: (Nudge) -> Void
+
+    var body: some View {
+        let t = app.t
+        Drawer {
+            VStack(alignment: .leading, spacing: 6) {
+                Headline(t.with(key: .nudgeTo, first: name), .subhead)
+                Quiet(t.with(key: .nudgeNote, first: name))
+            }
+            Rows(Nudge.entries, id: \.ordinal) { words in
+                Button {
+                    Feel.done()
+                    dismiss()
+                    onSend(words)
+                } label: { Entry(title: t.name(value: words), symbol: "paperplane.fill", leads: false) }.pressable()
             }
         }
     }

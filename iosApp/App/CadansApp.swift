@@ -18,6 +18,7 @@ struct CadansApp: App {
                 }
             }
             .task { await start() }
+            .task(id: phase == .active && app != nil) { if phase == .active, let app { await News.follow(app.core) } }
         }
         .onChange(of: phase) { _, now in
             guard let app else { return }
@@ -58,14 +59,15 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
 
     /// With the app open the workout already shows that the pause is over, and it makes its own sound.
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
-        notification.request.identifier == RestTimer.alertId ? [] : notification.request.identifier.hasPrefix("reminder-") ? [.banner, .sound] : [.sound]
+        notification.request.identifier == RestTimer.alertId ? [] : notification.request.identifier.hasPrefix("reminder-") || notification.request.identifier.hasPrefix(News.prefix) ? [.banner, .list, .sound] : [.sound]
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler done: @escaping () -> Void) {
-        if response.notification.request.identifier.hasPrefix(News.prefix) {
+        let id = response.notification.request.identifier
+        if id.hasPrefix(News.prefix) {
             Task {
                 let app = await AppModel.opened.value
-                app.wantsNews = true
+                app.wanted = id == News.desk ? [.developer] : [.friends, .news]
             }
         }
         done()
@@ -94,6 +96,8 @@ extension AppModel {
 
     /// Being offline is normal, so a failure here is only shown on the account screen.
     func syncQuietly() async {
+        // Also without an account, for who lets the app look up products on the internet.
+        try? await core.products.keepUp()
         guard let account = core.account, account.signedIn else { return }
         try? await account.sync()
         try? await core.social?.keepUp()

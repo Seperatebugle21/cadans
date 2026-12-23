@@ -182,6 +182,7 @@ select pg_temp.as_('e');
 select public.social_leave();
 select pg_temp.as_('a');
 select pg_temp.check(pg_temp.names('friends') = 'Cleo', 'who leaves disappears for friends');
+select pg_temp.with_code(auth.uid()::text);
 select public.delete_account();
 select pg_temp.as_('c');
 select pg_temp.check(pg_temp.names('friends') = '' and public.social_state() #>> '{challenges,0,by}' is null, 'a deleted account leaves no name behind');

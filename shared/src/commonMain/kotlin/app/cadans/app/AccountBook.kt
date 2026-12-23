@@ -261,16 +261,40 @@ class AccountBook internal constructor(
         social.forget()
         store.putSetting(WAY, null)
         store.putSetting(MAILED, null)
+        provenAtMs = 0
     }
 
-    /** Deletes the account on the server first, so a failure leaves everything as it was. */
+    /** Sends a code to the own address. Only who can read that mail can delete the account. */
     @Throws(Exception::class)
-    suspend fun deleteAccount() {
+    suspend fun mailDeleteCode() = cloud.sendCode()
+
+    /**
+     * Deletes the account on the server first, so a failure leaves everything as it was. Without a [code] it only works
+     * after [deleteLater]. The code works once, so when only the rest failed, trying again does not need a new one.
+     */
+    @Throws(Exception::class)
+    suspend fun deleteAccount(code: String?) {
+        if (code != null && store.now.ms() - provenAtMs > PROOF_MS) {
+            cloud.signInWithCode(email.orEmpty(), digits(code), CodePurpose.NewPhone)
+            provenAtMs = store.now.ms()
+        }
         social.removeFiles()
         cloud.deleteAccount()
         forget()
+        store.putSetting(LEAVING, null)
         store.putSetting(OWNER, null)
     }
+
+    private var provenAtMs = 0L
+
+    /** For who gets no e-mail any more. Returns from when on the account can be deleted without a code. */
+    @Throws(Exception::class)
+    suspend fun deleteLater(): Long = cloud.deleteLater().also { store.putSetting(LEAVING, it.toString()) }
+
+    /** The moment that [deleteLater] gave, as long as it still means something. */
+    val leavingAtMs: Long? get() = store.setting(LEAVING)?.toLongOrNull()?.takeIf { store.now.ms() - it < LEAVING_COUNTS_MS }
+
+    val canLeaveNow: Boolean get() = leavingAtMs?.let { store.now.ms() >= it } ?: false
 
     companion object {
         const val MIN_PASSWORD = 10
@@ -284,6 +308,13 @@ class AccountBook internal constructor(
         private const val WANTED = "wanted"
         private const val MAILED = "code_mailed"
         private const val MAIL_WORKS_MS = 15 * 60_000L
+
+        /** A little less than the quarter of an hour of the server. */
+        private const val PROOF_MS = 14 * 60_000L
+        private const val LEAVING = "account_leaving"
+
+        /** The server forgets the wish fourteen days after it was made, so eleven days after the moment that it gave. */
+        private const val LEAVING_COUNTS_MS = 11 * 24 * 3_600_000L
         private val CONSENT_AGE = mapOf("BE" to 13, "FR" to 15)
     }
 }

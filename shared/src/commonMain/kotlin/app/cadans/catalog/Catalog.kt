@@ -1,6 +1,7 @@
 package app.cadans.catalog
 
 import app.cadans.catalog.db.CatalogDatabase
+import app.cadans.catalog.db.CatalogQueries
 import app.cadans.model.Equipment
 import app.cadans.model.Exercise
 import app.cadans.model.Experience
@@ -44,8 +45,24 @@ class Catalog(generic: SqlDriver, openFoodFacts: SqlDriver, private val language
         for (code in variants(barcode)) {
             offQueries.foodByCode(code).executeAsOneOrNull()?.let { return food(it, FoodSource.OpenFoodFacts) }
         }
-        return null
+        return packed(barcode)?.takeIf { it.per100g[Nutrient.Energy] != null }
     }
+
+    /** A product of which the app knows the name and not the values, so that nobody has to type the name. */
+    fun nameOnly(barcode: String): Food? = packed(barcode)?.takeIf { it.per100g[Nutrient.Energy] == null }
+
+    private val words by lazy { extra(offQueries, "words") }
+
+    private fun packed(barcode: String): Food? {
+        val code = barcode.filter(Char::isDigit).takeIf { it.length in 8..14 }?.toLongOrNull() ?: return null
+        val block = offQueries.packOf(code).executeAsOneOrNull() ?: return null
+        return Pack.find(block.data_, words ?: return null, block.first, code)
+    }
+
+    /** The products that people added themselves until this build, as the server gives them. */
+    internal fun shared(): String? = extra(genericQueries, "shared")?.decodeToString()
+
+    private fun extra(queries: CatalogQueries, name: String): ByteArray? = queries.extraOf(name).executeAsOneOrNull()
 
     /** One of the common foods from USDA. */
     fun common(code: String): Food? = genericQueries.foodByCode(code).executeAsOneOrNull()?.let { food(it, FoodSource.Generic) }
@@ -62,7 +79,8 @@ class Catalog(generic: SqlDriver, openFoodFacts: SqlDriver, private val language
         return (common.map { food(it, FoodSource.Generic) } + branded + tail.map { food(it, FoodSource.Generic) }).take(max)
     }
 
-    fun foodCount(): Long = genericQueries.foodCount().executeAsOne() + offQueries.foodCount().executeAsOne()
+    /** Everything that a scan or a search can find. */
+    fun foodCount(): Long = genericQueries.foodCount().executeAsOne() + offQueries.foodCount().executeAsOne() + (extra(offQueries, "barcodes")?.decodeToString()?.toLongOrNull() ?: 0)
 
     private fun exercise(row: ExerciseRow, lang: String) = Exercise(
         id = row.id,
@@ -102,6 +120,15 @@ class Catalog(generic: SqlDriver, openFoodFacts: SqlDriver, private val language
             val digits = barcode.filter(Char::isDigit)
             val bare = digits.trimStart('0')
             return listOf(digits, digits.padStart(13, '0'), bare.padStart(8, '0'), bare.padStart(13, '0')).filter { it.length >= 8 }.distinct()
+        }
+
+        /** Whether the last digit fits the others. Codes that a shop gives out itself mean something else in every shop, so those do not count. */
+        internal fun isBarcode(code: String): Boolean {
+            if (code.length !in 8..14 || !code.all { it in '0'..'9' }) return false
+            val digits = code.padStart(14, '0').map { it - '0' }
+            val sum = digits.dropLast(1).withIndex().sumOf { (place, digit) -> if (place % 2 == 0) digit * 3 else digit }
+            val ofShop = if (code.length == 8) code[0] == '2' else digits[0] == 0 && (digits[1] == 2 || digits[1] == 0 && digits[2] == 2)
+            return code.any { it != '0' } && (10 - sum % 10) % 10 == digits.last() && !ofShop
         }
 
         internal fun nutrients(text: String): Nutrients =

@@ -42,7 +42,7 @@ data class CloudConfig(val url: String, val publicKey: String) {
     }
 }
 
-enum class CloudProblem { Offline, WrongCredentials, WrongCode, EmailNotConfirmed, EmailTaken, WeakPassword, SignedOut, TooManyRequests, StorageFull, Server, Suspended, WrongGroup, UnknownFriendCode, TooOften, FilesLeft, NotUnder18, NoAccountYet, MailFailed }
+enum class CloudProblem { Offline, WrongCredentials, WrongCode, EmailNotConfirmed, EmailTaken, WeakPassword, SignedOut, TooManyRequests, StorageFull, Server, Suspended, WrongGroup, UnknownFriendCode, TooOften, FilesLeft, NotUnder18, NoAccountYet, MailFailed, NeedsCode }
 
 /** Another company that can say who somebody is. [key] is what the server calls it. */
 enum class SignInWay(internal val key: String, val label: String, internal val scopes: String? = null) {
@@ -62,6 +62,13 @@ enum class CodePurpose(internal val type: String) { ConfirmEmail("signup"), NewP
 class CloudException(val problem: CloudProblem, detail: String = "") : Exception("$problem $detail".trim()) {
     /** The server does not have the function that was called: a file of backend/migrations has not been run there yet. */
     internal val missing: Boolean get() = "PGRST202" in message.orEmpty()
+
+    /** The server understood what was sent and never takes it: a wrong argument, or something outside its limits. */
+    internal val refused: Boolean get() = REFUSED.any { it in message.orEmpty() }
+
+    private companion object {
+        val REFUSED = listOf("22023", "23514", "22P02")
+    }
 }
 
 @Serializable
@@ -268,8 +275,17 @@ class Cloud(private val config: CloudConfig, engine: HttpClientEngine, private v
         keep(null)
     }
 
+    internal suspend fun deleteLater(): Long = Instant.parse(json.parseToJsonElement(call("delete_later", JsonObject(emptyMap()))).jsonPrimitive.content).toEpochMilliseconds()
+
     /** Calls a function of the database and returns its JSON. */
     internal suspend fun call(function: String, arguments: JsonObject): String = authorized(HttpMethod.Post, "rest/v1/rpc/$function", arguments).bodyAsText()
+
+    /** The same for the few functions that are open to everybody, so that it also works without an account. */
+    internal suspend fun callOpen(function: String, arguments: JsonObject): String =
+        if (session != null) call(function, arguments) else send(HttpMethod.Post, "rest/v1/rpc/$function", arguments).bodyAsText()
+
+    /** Hears after every answer whether the server works. Without a connection there is no answer, so that says nothing about it. */
+    internal var onAnswer: (works: Boolean) -> Unit = {}
 
     // Photos and videos. The server only opens a file for people who may see the post or proof that it belongs to.
 
@@ -330,6 +346,7 @@ class Cloud(private val config: CloudConfig, engine: HttpClientEngine, private v
             if (e is kotlinx.coroutines.CancellationException) throw e
             throw CloudException(CloudProblem.Offline, e.message ?: "")
         }
+        onAnswer(response.status.value < 500)
         if (!response.status.isSuccess()) throw problem(response)
         return response
     }
@@ -364,6 +381,7 @@ class Cloud(private val config: CloudConfig, engine: HttpClientEngine, private v
             code == "CDN05" -> CloudProblem.TooOften
             code == "CDN07" -> CloudProblem.FilesLeft
             code == "CDN08" -> CloudProblem.NotUnder18
+            code == "CDN09" -> CloudProblem.NeedsCode
             code in setOf("invalid_credentials", "invalid_grant", "refresh_token_not_found", "refresh_token_already_used") -> CloudProblem.WrongCredentials
             response.status.value == 429 -> CloudProblem.TooManyRequests
             response.status.value == 401 -> CloudProblem.SignedOut

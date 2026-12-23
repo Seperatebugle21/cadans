@@ -58,7 +58,7 @@ class CadansApp : Application() {
         }
         scope.launch {
             val core = core.await()
-            core.social?.state?.map { it?.me != null }?.distinctUntilChanged()?.collect { News.schedule(this@CadansApp, core) }
+            core.social?.state?.map { (it?.me != null) to (it?.moderator == true) }?.distinctUntilChanged()?.collect { News.schedule(this@CadansApp, core) }
         }
         scope.launch {
             // Shortly after the start and after each pause in the changes. Signed out or offline this does nothing.
@@ -66,6 +66,7 @@ class CadansApp : Application() {
             core.store.revision.debounce(4000).collect {
                 if (core.account?.signedIn == true && core.sync?.hasKey == true) core.sync?.sync()
                 core.social?.keepUp()
+                core.products.keepUp()
                 if (core.autoBackup.due()) core.backUp(this@CadansApp)
             }
         }

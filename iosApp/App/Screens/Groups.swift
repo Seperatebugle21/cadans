@@ -227,10 +227,20 @@ struct NewsScreen: View {
     var body: some View {
         let t = app.t
         let notices = app.social?.notices ?? []
+        let calls = app.social == nil ? [] : app.core.social?.calls() ?? []
         Page(title: t[.news]) {
             Problem(requests: requests)
-            if notices.isEmpty { EmptyNote(text: t[.newsNone]) }
-            Rows(notices, id: \.id) { notice in NavigationLink(value: notice.route) { NoticeRow(notice: notice, fresh: fresh.contains(notice.id)) }.pressable() }
+            if notices.isEmpty, calls.isEmpty { EmptyNote(text: t[.newsNone]) }
+            Rows(calls, id: \.id) { call in
+                NavigationLink(value: Route.challenge(call.challenge)) {
+                    NewsRow(symbol: call.kind == .done ? "checkmark" : "star.fill", text: t.text(call: call, challenge: app.core.social?.nameOf(call: call) ?? ""), at: call.at, fresh: true)
+                }
+                .pressable()
+            }
+            if !calls.isEmpty, !notices.isEmpty { RuleLine() }
+            Rows(notices, id: \.id) { notice in
+                NavigationLink(value: notice.route) { NewsRow(symbol: notice.symbol, text: t.text(notice: notice), at: notice.at, fresh: fresh.contains(notice.id)) }.pressable()
+            }
         }
         .task { await load() }
         .refreshable { await load() }
@@ -270,22 +280,24 @@ extension Notice {
     }
 }
 
-private struct NoticeRow: View {
+private struct NewsRow: View {
     @Environment(AppModel.self) private var app
     @Environment(\.ground) private var ground
-    let notice: Notice
+    let symbol: String
+    let text: String
+    let at: String
     let fresh: Bool
 
     var body: some View {
         HStack(spacing: 14) {
-            Image(systemName: notice.symbol).font(.system(size: 18, weight: .bold))
+            Image(systemName: symbol).font(.system(size: 18, weight: .bold))
                 .foregroundStyle(fresh ? ground.onPop : ground.ink)
                 .frame(width: 46, height: 46)
                 .background(fresh ? ground.pop : ground.panel, in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(app.t.text(notice: notice)).look(fresh ? .name : .body).fixedSize(horizontal: false, vertical: true)
-                Quiet(app.t.moment(at: notice.at))
+                Text(text).look(fresh ? .name : .body).fixedSize(horizontal: false, vertical: true)
+                Quiet(app.t.moment(at: at))
             }
             .multilineTextAlignment(.leading)
             Spacer(minLength: 0)

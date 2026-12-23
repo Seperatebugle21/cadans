@@ -127,9 +127,11 @@ import app.cadans.android.ui.settings.AdminFeedbackScreen
 import app.cadans.android.ui.settings.AdminLetInScreen
 import app.cadans.android.ui.settings.AdminPeopleScreen
 import app.cadans.android.ui.settings.AdminPersonScreen
+import app.cadans.android.ui.settings.AdminProductsScreen
 import app.cadans.android.ui.settings.AdminReportsScreen
 import app.cadans.android.ui.settings.AdminServerScreen
 import app.cadans.android.ui.settings.BackupScreen
+import app.cadans.android.ui.settings.DeveloperScreen
 import app.cadans.android.ui.settings.FeedbackScreen
 import app.cadans.android.ui.settings.HealthDataScreen
 import app.cadans.android.ui.settings.LocalLock
@@ -284,10 +286,14 @@ private fun MainScreens(start: Route) {
     val navigator = remember(controller) { Navigator(controller) }
     val news by News.asked.collectAsStateWithLifecycle()
     LaunchedEffect(news) {
-        if (!news) return@LaunchedEffect
-        News.asked.value = false
-        navigator.open(Route.Friends)
-        navigator.open(Route.News)
+        when (news ?: return@LaunchedEffect) {
+            News.Goal.Friends -> {
+                navigator.open(Route.Friends)
+                navigator.open(Route.News)
+            }
+            News.Goal.Desk -> navigator.open(Route.Developer)
+        }
+        News.asked.value = null
     }
     MailCodeQuestion()
     val destination = controller.currentBackStackEntryAsState().value?.destination
@@ -471,8 +477,10 @@ private fun NavGraphBuilder.screens(go: Navigator, touched: Offset?) {
     at<Route.Account>(Place.Home, go) { AccountScreen(go) }
     at<Route.About>(Place.Home, go) { AboutScreen(go) }
     at<Route.Feedback>(Place.Home, go) { FeedbackScreen(go) }
+    at<Route.Developer>(Place.Home, go) { DeveloperScreen(go) }
     at<Route.AdminReports>(Place.Home, go) { AdminReportsScreen(go) }
     at<Route.AdminFeedback>(Place.Home, go) { AdminFeedbackScreen(go) }
+    at<Route.AdminProducts>(Place.Home, go) { AdminProductsScreen(go) }
     at<Route.AdminPeople>(Place.Home, go) { AdminPeopleScreen(go) }
     at<Route.AdminPerson>(Place.Home, go) { AdminPersonScreen(go, it.id) }
     at<Route.AdminLetIn>(Place.Home, go) { AdminLetInScreen(go) }

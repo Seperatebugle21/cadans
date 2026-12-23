@@ -89,9 +89,11 @@ import app.cadans.android.ui.parts.Together
 import app.cadans.android.ui.parts.rememberDraft
 import app.cadans.android.ui.parts.rememberGrowth
 import app.cadans.android.ui.parts.rows
+import app.cadans.android.ui.settings.rememberReminderSwitch
 import app.cadans.android.ui.training.CountDialog
 import app.cadans.android.ui.training.HoldDialog
 import app.cadans.android.workout.Rest
+import app.cadans.app.Reminder
 import app.cadans.app.SocialBook
 import app.cadans.social.BreakReason
 import app.cadans.social.BreakRule
@@ -106,6 +108,7 @@ import app.cadans.social.ChallengePhase
 import app.cadans.social.Growth
 import app.cadans.social.Measure
 import app.cadans.social.MediaFile
+import app.cadans.social.Nudge
 import app.cadans.social.Period
 import app.cadans.social.PeriodState
 import app.cadans.social.Person
@@ -117,11 +120,11 @@ import app.cadans.social.Standing
 import app.cadans.social.ToConfirm
 import app.cadans.store.Days
 import app.cadans.text.T
+import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
-import kotlin.math.roundToInt
 
 @Composable
 fun ChallengeScreen(go: Navigator, id: String) {
@@ -137,6 +140,8 @@ fun ChallengeScreen(go: Navigator, id: String) {
     var inviting by remember { mutableStateOf(false) }
     var pausing by remember { mutableStateOf(false) }
     var person by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var cheering by remember { mutableStateOf<ChallengePerson?>(null) }
+    val reminder = rememberReminderSwitch(Reminder.Challenge)
     fun act(action: suspend () -> Unit) = requests.run { action(); loaded++ }
     LaunchedEffect(id) { act { book.refresh(); book.open(id) } }
     val board = remember(state, id, round, loaded) { book.challenge(id, round) }
@@ -148,7 +153,11 @@ fun ChallengeScreen(go: Navigator, id: String) {
         val challenge = board.challenge
         item { Header(board) { round = it } }
         if (!challenge.joined) {
-            item { Join(challenge, free && !suspended) { joins, team -> act { book.respond(id, joins, team); if (joins) book.open(id) else go.back() } } }
+            item { Join(challenge, free && !suspended) { joins, team ->
+                // The reminder is on by itself, but the phone still has to allow notifications.
+                if (joins && reminder.on) reminder.set(true) {}
+                act { book.respond(id, joins, team); if (joins) book.open(id) else go.back() }
+            } }
         } else if (challenge.measure.entered && board.round == board.currentRound) {
             item { EnterPanel(board, free) { day, amount, camera, note, media -> act { book.enter(id, day, amount, camera, note, media) } } }
         }
@@ -164,6 +173,12 @@ fun ChallengeScreen(go: Navigator, id: String) {
         rows(board.standings) { standing ->
             val theirs = standing.person.id?.let { it to (standing.person.name ?: "") }?.takeIf { !standing.me }
             StandingRow(board, standing, theirs?.let { { person = it } })
+        }
+        val idle = if (challenge.joined && !suspended) book.idle(id) else emptyList()
+        if (idle.isNotEmpty()) item {
+            Section(t[T.NudgeOpen]) {
+                idle.forEach { who -> IdleRow(who, sent = who.id?.let { book.nudged(id, it) } == true, free) { cheering = who } }
+            }
         }
         val waiting = challenge.people.filter { !it.joined }
         if (waiting.isNotEmpty() && board.phase != ChallengePhase.Done) rows(waiting) { PersonRow(it.name ?: t[T.SomebodyElse], t[T.FriendWaiting], null) }
@@ -199,9 +214,35 @@ fun ChallengeScreen(go: Navigator, id: String) {
         val others = remember(state) { whoCanJoin(book, state, board.challenge.group).filter { it.id !in known } }
         InviteForm(others) { people -> inviting = false; act { book.inviteTo(id, people) } }
     }
+    cheering?.let { who ->
+        Sheet({ cheering = null }) { Cheer(who.name ?: t[T.SomebodyElse]) { words -> cheering = null; who.id?.let { act { book.nudge(id, it, words) } } } }
+    }
     person?.let { (who, name) ->
         val more = if (board?.challenge?.mine == true) listOf(t[T.ChallengeRemove] to { act { book.removeFrom(id, who) } }) else emptyList()
         PersonDialog(who, name, state?.friends?.firstOrNull { it.id == who }, requests, go, more) { person = null }
+    }
+}
+
+/** Somebody who still has something to do today, with a button to send a few words. */
+@Composable
+private fun IdleRow(who: ChallengePerson, sent: Boolean, free: Boolean, onCheer: () -> Unit) {
+    val t = LocalTexts.current
+    val name = who.name ?: t[T.SomebodyElse]
+    Row(Modifier.fillMaxWidth().heightIn(min = 68.dp).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Initial(name)
+        Text(name, Modifier.weight(1f).padding(horizontal = 14.dp), style = MaterialTheme.typography.titleMedium)
+        if (sent) Quiet(t[T.NudgeSent]) else SoftButton(onCheer, enabled = free) { Text(t[T.NudgeSend]) }
+    }
+}
+
+/** Fixed sentences, so that nobody can send something mean. */
+@Composable
+private fun ColumnScope.Cheer(name: String, onSend: (Nudge) -> Unit) {
+    val t = LocalTexts.current
+    Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
+        Headline(t.with(T.NudgeTo, name), style = MaterialTheme.typography.headlineSmall)
+        Quiet(t.with(T.NudgeNote, name), Modifier.padding(top = 6.dp, bottom = 10.dp))
+        Nudge.entries.forEach { words -> Entry(t.of(words), trailing = { Glyph(R.drawable.ic_send) }) { onSend(words) } }
     }
 }
 
@@ -481,6 +522,7 @@ fun NewChallengeScreen(go: Navigator, group: String?) {
     val state by book.state.collectAsStateWithLifecycle()
     val requests = rememberRequests()
     var draft by remember { mutableStateOf<ChallengeDraft?>(null) }
+    val reminder = rememberReminderSwitch(Reminder.Challenge)
 
     /** What the app made of a sentence, before the person agrees with it. */
     var read by remember { mutableStateOf<Reading?>(null) }
@@ -520,7 +562,7 @@ fun NewChallengeScreen(go: Navigator, group: String?) {
                 ChallengeForm(book, now, me, others, today) { draft = it }
                 Problem(requests)
                 Go(
-                    t[if (now.people.isEmpty()) T.ChallengeStart else T.ChallengeSend], { requests.run { go.replace(Route.Challenge(book.create(now))) } }, Modifier.padding(top = 20.dp),
+                    t[if (now.people.isEmpty()) T.ChallengeStart else T.ChallengeSend], { requests.run { go.replace(Route.Challenge(book.create(now))) }; if (reminder.on) reminder.set(true) {} }, Modifier.padding(top = 20.dp),
                     enabled = !requests.busy && now.complete, icon = if (now.people.isEmpty()) R.drawable.ic_flag else R.drawable.ic_send,
                 )
             }

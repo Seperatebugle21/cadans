@@ -2,6 +2,7 @@ package app.cadans.android.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -18,16 +19,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.cadans.android.R
+import app.cadans.android.platform.News
 import app.cadans.android.ui.LocalCore
 import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.Navigator
 import app.cadans.android.ui.Route
+import app.cadans.android.ui.food.FoodForm
 import app.cadans.android.ui.parts.Button
 import app.cadans.android.ui.parts.Confirm
 import app.cadans.android.ui.parts.Entry
@@ -43,11 +47,13 @@ import app.cadans.android.ui.parts.SoftButton
 import app.cadans.android.ui.parts.Stepper
 import app.cadans.android.ui.parts.rows
 import app.cadans.android.ui.social.Media
+import app.cadans.android.ui.social.NotifyToggle
 import app.cadans.android.ui.social.Problem
 import app.cadans.android.ui.social.Requests
 import app.cadans.android.ui.social.rememberRequests
 import app.cadans.app.AdminBook
 import app.cadans.app.SocialBook
+import app.cadans.social.AskedProduct
 import app.cadans.social.DecisionKind
 import app.cadans.social.Member
 import app.cadans.social.OpenAppeal
@@ -56,15 +62,20 @@ import app.cadans.social.OpenReport
 import app.cadans.sync.CloudException
 import app.cadans.text.T
 
+/** Where the notification about what waits leads. */
+@Composable
+fun DeveloperScreen(go: Navigator) = Screen(LocalTexts.current[T.Developer], go::back) { item { DeveloperSection(go, titled = false) } }
+
 /** At the bottom of the settings, and only for who runs the app. The server checks that again at every request. */
 @Composable
-fun DeveloperSection(go: Navigator) {
+fun DeveloperSection(go: Navigator, titled: Boolean = true) {
     val core = LocalCore.current
     val social = core.social ?: return
     val admin = core.admin ?: return
     val t = LocalTexts.current
     val known by social.state.collectAsStateWithLifecycle()
     val waiting by admin.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     LaunchedEffect(known?.moderator) {
         try {
             social.look()
@@ -72,17 +83,25 @@ fun DeveloperSection(go: Navigator) {
         } catch (_: CloudException) {
             // The pages themselves say what is wrong.
         }
+        // Who sees this section has seen what waits.
+        admin.looked()
+        News.clear(context, News.Goal.Desk)
     }
     if (!admin.allowed) return
     fun open(count: Int?) = count?.takeIf { it > 0 }?.let { t.with(T.AdminOpen, it) }
-    Section(t[T.Developer]) {
-        if (!admin.ready) return@Section Quiet(t[T.AdminOld])
+    val desk = remember(known, waiting) { admin.waiting() }
+    val list: @Composable ColumnScope.() -> Unit = list@{
+        desk?.problems?.forEach { Text(t.of(it), Modifier.padding(vertical = 6.dp), color = MaterialTheme.colorScheme.error) }
+        if (!admin.ready) return@list
         Entry(t[T.AdminReports], open(waiting?.let { it.reports.size + it.appeals.size }), R.drawable.ic_flag) { go.open(Route.AdminReports) }
         Entry(t[T.AdminFeedback], open(waiting?.feedback?.size), R.drawable.ic_chat_bubble) { go.open(Route.AdminFeedback) }
+        Entry(t[T.AdminProducts], open(desk?.products), R.drawable.ic_barcode_scanner) { go.open(Route.AdminProducts) }
         Entry(t[T.AdminPeople], icon = R.drawable.ic_group) { go.open(Route.AdminPeople) }
         Entry(t[T.AdminLetIn], icon = R.drawable.ic_lock) { go.open(Route.AdminLetIn) }
         Entry(t[T.AdminServer], icon = R.drawable.ic_cloud) { go.open(Route.AdminServer) }
+        NotifyToggle(t[T.AdminNotify], t.with(T.AdminNotifyBody, AdminBook.AGAIN_HOURS), admin::notifies)
     }
+    if (titled) Section(t[T.Developer], content = list) else Column(content = list)
 }
 
 @Composable
@@ -209,6 +228,58 @@ private fun FeedbackCard(admin: AdminBook, feedback: OpenFeedback, requests: Req
         FlowRow(Modifier.padding(top = 12.dp), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
             if (email != null) SoftButton({ links.openUri("mailto:$email?subject=Cadans") }) { Text(t[T.AdminMail]) }
             SoftButton({ requests.run { admin.close(feedback.id) } }, enabled = !requests.busy) { Text(t[T.Done]) }
+        }
+    }
+}
+
+/** What people typed over from a label. An admin compares it, corrects it where needed, and then everybody finds it. */
+@Composable
+fun AdminProductsScreen(go: Navigator) {
+    val core = LocalCore.current
+    val admin = core.admin ?: return
+    val t = LocalTexts.current
+    val requests = rememberRequests()
+    var open by remember { mutableStateOf<List<AskedProduct>?>(null) }
+    var changing by remember { mutableStateOf<AskedProduct?>(null) }
+    fun settle(action: suspend () -> Unit) = requests.run {
+        action()
+        open = admin.products()
+        // The own phone then finds it at once.
+        core.products.keepUp()
+    }
+    LaunchedEffect(Unit) { requests.run { open = admin.products() } }
+    Screen(t[T.AdminProducts], go::back) {
+        item { Quiet(t[T.AdminProductsBody], Modifier.padding(bottom = 10.dp)) }
+        item { Problem(requests) }
+        val products = open ?: return@Screen
+        if (products.isEmpty()) item { Quiet(t[T.AdminProductsNone]) }
+        items(products.size, { products[it].id }) { index ->
+            val product = products[index]
+            ProductCard(product, !requests.busy, onChange = { changing = product }, onRefuse = { settle { admin.refuse(product) } }) {
+                settle { admin.approve(product, product.name, product.brand, product.nutrients, product.serving) }
+            }
+        }
+    }
+    changing?.let { product ->
+        FoodForm(t[T.AdminApprove], product.code, full = true, { changing = null }, product.food) { typed ->
+            changing = null
+            settle { admin.approve(product, typed.name, typed.brand, typed.nutrients, typed.serving) }
+        }
+    }
+}
+
+@Composable
+private fun ProductCard(product: AskedProduct, free: Boolean, onChange: () -> Unit, onRefuse: () -> Unit, onApprove: () -> Unit) {
+    val t = LocalTexts.current
+    Panel(Modifier.padding(vertical = 6.dp)) {
+        Text(product.name, style = MaterialTheme.typography.titleMedium)
+        Quiet(listOfNotNull(product.brand, product.code, t.moment(product.at)).joinToString(" · "), Modifier.padding(bottom = 6.dp))
+        product.nutrients.amounts.forEach { (nutrient, amount) -> Line(t.of(nutrient), "${t.number(amount, 1)} ${nutrient.unit}") }
+        product.serving?.let { Line(t[T.ServingWeight], "${t.number(it, 1)} g") }
+        FlowRow(Modifier.padding(top = 12.dp), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
+            Button(onApprove, enabled = free) { Text(t[T.AdminApprove]) }
+            SoftButton(onChange, enabled = free) { Text(t[T.Edit]) }
+            SoftButton(onRefuse, enabled = free) { Text(t[T.AdminRefuse]) }
         }
     }
 }

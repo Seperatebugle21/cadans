@@ -69,6 +69,7 @@ end $$;
 select pg_temp.check((select count(*) from public.item where key = repeat('f', 64)) = 0, 'nothing of the refused batch is stored');
 
 -- Deleting the account removes everything of this user and nothing of the other.
+select pg_temp.with_code('00000000-0000-0000-0000-00000000000a');
 select public.delete_account();
 reset role;
 select pg_temp.check((select count(*) from public.item) = 1 and (select count(*) from auth.users) = 1, 'only the deleted user is gone');
@@ -81,6 +82,6 @@ select pg_temp.check((select count(*) from pg_class c join pg_namespace n on n.o
 select pg_temp.check((select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and p.prosecdef and not coalesce(p.proconfig, '{}') @> array['search_path=""']) = 0, 'every privileged function has a fixed search path');
 select pg_temp.check((select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-    where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')) = 0, 'no function is open to anonymous callers');
+    where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute') and p.proname <> 'products_since') = 0, 'no function is open to anonymous callers, except the list of products');
 
 rollback;

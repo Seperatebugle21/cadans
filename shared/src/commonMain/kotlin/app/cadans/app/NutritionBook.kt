@@ -30,7 +30,7 @@ data class DayValue(val day: LocalDate, val value: Double)
 /** Something to buy for the planned meals, added up over all of them. */
 data class ShoppingItem(val food: Food, val grams: Double, val bought: Boolean)
 
-class NutritionBook internal constructor(private val store: RecordStore, private val shelves: Shelves, private val catalog: Catalog) {
+class NutritionBook internal constructor(private val store: RecordStore, private val shelves: Shelves, private val catalog: Catalog, private val shared: SharedFoods) {
     private val now get() = store.now
 
     /** The meal someone most likely wants to log at this moment. */
@@ -84,13 +84,17 @@ class NutritionBook internal constructor(private val store: RecordStore, private
         val words = text.lowercase().split(' ').filter { it.isNotEmpty() }
         if (words.isEmpty()) return emptyList()
         val own = (store.all(shelves.foods) + recipes().map(NutritionMath::asFood)).filter { f -> words.all(f.name.lowercase()::contains) }
-        return own + catalog.search(text)
+        val taken = own.map { it.code }.toSet()
+        return own + shared.search(words).filter { it.code !in taken } + catalog.search(text)
     }
 
     /** Somebody typed these numbers, so a database must not replace them. */
     internal fun isOwn(food: Food): Boolean = food.source == FoodSource.Custom
 
-    fun byBarcode(code: String): Food? = store.get(shelves.foods, code) ?: catalog.food(code)
+    fun byBarcode(code: String): Food? = own(code) ?: shared.food(code) ?: catalog.food(code)
+
+    /** What this person typed over from the label. */
+    internal fun own(code: String): Food? = Catalog.variants(code).firstNotNullOfOrNull { store.get(shelves.foods, it) } ?: store.get(shelves.foods, code)
 
     /** Foods from the last 60 days, most used first, each with the portion used last. */
     fun recent(max: Int = 25): List<FoodLog> =

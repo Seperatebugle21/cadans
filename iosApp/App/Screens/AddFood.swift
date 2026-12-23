@@ -74,12 +74,12 @@ struct FoodSearch<Extra: View>: View {
     }
 
     private enum Way: Identifiable {
-        case scan, unknown(String), create(String?)
+        case scan, result(String), create(String?, Food?)
         var id: String {
             switch self {
             case .scan: "scan"
-            case let .unknown(code): "unknown\(code)"
-            case let .create(code): "create\(code ?? "")"
+            case let .result(code): "result\(code)"
+            case let .create(code, _): "create\(code ?? "")"
             }
         }
     }
@@ -123,7 +123,7 @@ struct FoodSearch<Extra: View>: View {
                     if found.isEmpty { EmptyNote(text: t.with(key: .searchFoodEmpty, first: text.trimmed)) }
                     Rows(found, id: \.code) { food in row(food, nil) { chosen = Chosen(food: food) } }
                 }
-                Button(t[.createFood]) { way = .create(nil) }.flush().padding(.top, 8)
+                Button(t[.createFood]) { way = .create(nil, nil) }.flush().padding(.top, 8)
             }
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(t[.cancel]) { dismiss() } } }
         }
@@ -139,18 +139,10 @@ struct FoodSearch<Extra: View>: View {
         .sheet(item: $way) { way in
             switch way {
             case .scan: ScannerSheet(onCode: scanned)
-            case let .unknown(code):
-                NavigationStack {
-                    EmptyNote(title: t[.productUnknown], text: "\(t[.productUnknownBody]) (\(code))", action: t[.createFood]) { self.way = .create(code) }
-                        .padding(20).frame(maxHeight: .infinity, alignment: .top)
-                        .toolbar { ToolbarItem(placement: .cancellationAction) { Button(t[.close]) { self.way = nil } } }
-                }
-                .presentationDetents([.medium])
-                .sheetLook(ground)
-            case let .create(code):
-                FoodForm(title: t[.createFood], barcode: code, full: true) { made in
-                    chosen = Chosen(food: app.core.nutrition.createFood(name: made.name, brand: made.brand, barcode: made.barcode, per100g: made.amounts, servingGrams: made.serving?.boxed))
-                }
+            case let .result(code):
+                ScanResult(code: code, onFood: { food in openNext { chosen = Chosen(food: food) } }, onCreate: { start in openNext { self.way = .create(code, start) } })
+            case let .create(code, start):
+                FoodForm(title: t[.createFood], barcode: code, full: true, start: start) { chosen = Chosen(food: app.create($0)) }
             }
         }
     }
@@ -161,15 +153,82 @@ struct FoodSearch<Extra: View>: View {
     }
 
     private func scanned(_ code: String) {
+        let food = app.core.nutrition.byBarcode(code: code)
+        openNext { if let food { chosen = Chosen(food: food) } else { way = .result(code) } }
+    }
+
+    /// The next sheet can only open once this one has gone.
+    private func openNext(_ open: @escaping () -> Void) {
         way = nil
-        // The next sheet can only open once this one has gone.
         Task {
-            async let gone: Void? = try? Task.sleep(for: .milliseconds(450))
-            var food = app.core.nutrition.byBarcode(code: code)
-            if food == nil, app.core.products.online { food = try? await app.core.products.find(code: code).product?.food }
-            _ = await gone
-            if let food { chosen = Chosen(food: food) } else { way = .unknown(code) }
+            try? await Task.sleep(for: .milliseconds(450))
+            open()
         }
+    }
+}
+
+extension AppModel {
+    /// Keeps what somebody typed over from a label, and sends it to who runs the app when they agreed to that.
+    func create(_ made: TypedFood) -> Food {
+        let food = core.nutrition.createFood(name: made.name, brand: made.brand, barcode: made.barcode, per100g: made.amounts, servingGrams: made.serving?.boxed)
+        if made.share { Task { _ = try? await core.products.share(food: food) } }
+        return food
+    }
+}
+
+/// Looks further for a barcode that the app does not know by itself, and says what is known already.
+private struct ScanResult: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.ground) private var ground
+    let code: String
+    let onFood: (Food) -> Void
+    let onCreate: (Food?) -> Void
+    @State private var answer: Scanned?
+
+    var body: some View {
+        let t = app.t
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    if let answer {
+                        let known = answer.start
+                        EmptyNote(
+                            title: known.map { [$0.name, $0.brand].compactMap { $0 }.joined(separator: " · ") } ?? t[.productUnknown],
+                            text: "\(t[known == nil ? .productUnknownBody : .productAlmostBody]) (\(code))", action: t[.createFood]
+                        ) { onCreate(known) }
+                        if answer.offline {
+                            Quiet(t[.productNowhere])
+                            Button(t[.retry]) { Task { await look() } }.flush()
+                        }
+                        if !app.core.products.online {
+                            AskOnline {
+                                app.core.products.online = true
+                                Task { await look() }
+                            }
+                        }
+                    } else {
+                        HStack(spacing: 12) {
+                            ProgressView()
+                            Quiet(t[.productLoading])
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+                .padding(20)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(t[.close]) { dismiss() } } }
+        }
+        .presentationDetents([.medium, .large])
+        .sheetLook(ground)
+        .task { await look() }
+    }
+
+    private func look() async {
+        withAnimation(.settle) { answer = nil }
+        guard let found = try? await app.core.products.scan(code: code) else { return }
+        if let food = found.food { onFood(food) } else { withAnimation(.settle) { answer = found } }
     }
 }
 
@@ -250,21 +309,29 @@ struct TypedFood {
     let barcode: String?
     let amounts: Nutrients
     let serving: Double?
+    /// Whether it goes to who runs the app, for everybody.
+    let share: Bool
 }
 
-/// With `full` a food per 100 g for the own list, otherwise only the numbers of one meal.
+/// With `full` a food per 100 g for the own list, otherwise only the numbers of one meal. `start` is what is known already.
 struct FoodForm: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
     let title: String
     let barcode: String?
     let full: Bool
+    var start: Food?
+    /// Whether the form can offer to share it with everybody.
+    var shares = true
     let onSave: (TypedFood) -> Void
     @State private var name = ""
     @State private var brand = ""
     @State private var code = ""
     @State private var serving = ""
     @State private var values: [Nutrient: String] = [:]
+    @State private var share = true
+
+    private var canShare: Bool { full && shares && app.core.products.canShare && app.core.products.isBarcode(code: code.trimmed) }
 
     private var fields: [Nutrient] { Nutrient.companion.macros + (full ? [.saturatedfat, .sugar, .fiber, .sodium] : []) }
     private var amounts: [Nutrient: Double] { values.compactMapValues { app.t.parse(text: $0)?.doubleValue } }
@@ -294,15 +361,28 @@ struct FoodForm: View {
                         NumberField(label: t.name(value: nutrient), text: Binding { values[nutrient] ?? "" } set: { values[nutrient] = $0 }, unit: nutrient.unit, problem: wrong(nutrient) ? t[.checkNumber] : nil)
                     }
                 } header: { if full { Text(t[.per100g]).look(.name).textCase(nil) } } footer: { if full { Quiet(t[.unknownExplained]) } }
+                if canShare {
+                    Section { Toggle(t[.productShare], isOn: $share) } footer: { Quiet(t[app.core.admin?.allowed == true ? .productShareNow : .productShareBody]) }
+                }
             }
         }
-        .onAppear { if code.isEmpty { code = barcode ?? "" } }
+        .onAppear(perform: fill)
+    }
+
+    private func fill() {
+        guard code.isEmpty, name.isEmpty, values.isEmpty else { return }
+        code = barcode ?? ""
+        guard let start else { return }
+        name = start.name
+        brand = start.brand ?? ""
+        serving = start.servingGrams.map { app.t.number(value: $0.doubleValue, decimals: 1) } ?? ""
+        for nutrient in fields { values[nutrient] = start.per100g[nutrient].map { app.t.number(value: $0, decimals: 1) } }
     }
 
     private func save() {
         let made = TypedFood(
             name: name.trimmed, brand: brand.trimmed.nonEmpty, barcode: code.trimmed.nonEmpty,
-            amounts: Nutrients(amounts: amounts.mapValues { $0.boxed }), serving: app.t.parse(text: serving)?.doubleValue.inside(0.1...10_000)
+            amounts: Nutrients(amounts: amounts.mapValues { $0.boxed }), serving: app.t.parse(text: serving)?.doubleValue.inside(0.1...10_000), share: canShare && share
         )
         dismiss()
         onSave(made)

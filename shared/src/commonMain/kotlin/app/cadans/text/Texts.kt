@@ -77,8 +77,10 @@ import app.cadans.product.Watched
 import app.cadans.social.BreakReason
 import app.cadans.social.BreakRule
 import app.cadans.social.BreakState
+import app.cadans.social.CallKind
 import app.cadans.social.Challenge
 import app.cadans.social.ChallengeBoard
+import app.cadans.social.ChallengeCall
 import app.cadans.social.ChallengeDraft
 import app.cadans.social.ChallengeMode
 import app.cadans.social.ChallengePhase
@@ -91,6 +93,7 @@ import app.cadans.social.Member
 import app.cadans.social.Moment
 import app.cadans.social.Move
 import app.cadans.social.Notice
+import app.cadans.social.Nudge
 import app.cadans.social.Period
 import app.cadans.social.PeriodState
 import app.cadans.social.PostCard
@@ -99,6 +102,8 @@ import app.cadans.social.ReactionKind
 import app.cadans.social.ReportReason
 import app.cadans.social.ScoreState
 import app.cadans.social.ServerNumbers
+import app.cadans.social.ServerProblem
+import app.cadans.social.Waiting
 import app.cadans.store.Now
 import app.cadans.sync.CloudProblem
 import app.cadans.training.Attempt
@@ -486,6 +491,19 @@ class Texts(language: String, private val now: Now) {
 
     fun text(notice: Notice): String = with(T.valueOf("Notice_${notice.kind.name}"), notice.name)
 
+    /** [challenge] is the title of the challenge that it is about. */
+    fun text(call: ChallengeCall, challenge: String): String =
+        if (call.kind == CallKind.Done) with(T.Call_Done, call.name, challenge) else with(T.Call_Nudge, call.name, of(call.nudge), challenge)
+
+    /** What waits for an admin, such as "3 feedback, 1 product". A problem of the server comes first. */
+    fun lines(waiting: Waiting): List<String> {
+        val counts = listOf("Reports" to waiting.reports, "Appeals" to waiting.appeals, "Feedback" to waiting.feedback, "Products" to waiting.products).filter { it.second > 0 }
+            .map { (what, n) -> if (n == 1) this[T.valueOf("AdminCount_${what}One")] else with(T.valueOf("AdminCount_$what"), n) }
+        return waiting.problems.map(::of) + listOf(counts.joinToString(", ")).filter { it.isNotEmpty() }
+    }
+
+    fun title(waiting: Waiting): String = this[if (waiting.problems.isEmpty()) T.AdminWaits else T.AdminTrouble]
+
     fun sets(count: Int): String = if (count == 1) this[T.OneSet] else with(T.SetCount, count)
 
     fun people(count: Int): String = if (count == 1) this[T.GroupPeopleOne] else with(T.GroupPeople, count)
@@ -657,6 +675,8 @@ class Texts(language: String, private val now: Now) {
     fun of(value: DataSource) = named("Source", value)
     fun of(value: CoachPermission) = named("Permission", value)
     fun of(value: CloudProblem) = named("Cloud", value)
+    fun of(value: ServerProblem) = named("ServerProblem", value)
+    fun of(value: Nudge) = named("Nudge", value)
     fun of(value: ReportReason) = named("ReportReason", value)
     fun of(value: FeedbackKind) = named("Feedback", value)
     fun of(value: ChallengeMode) = named("Mode", value)

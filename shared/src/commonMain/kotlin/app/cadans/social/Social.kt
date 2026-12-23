@@ -18,6 +18,12 @@ data class SocialState(
     val challenges: List<Challenge> = emptyList(),
     val groups: List<Group> = emptyList(),
     val notices: List<Notice> = emptyList(),
+    /** What others in a challenge let know today and yesterday. */
+    val calls: List<ChallengeCall> = emptyList(),
+    /** Who this person encouraged today, and in which challenge. */
+    val nudged: List<Nudged> = emptyList(),
+    /** Only for the people who run the app. */
+    val desk: Desk? = null,
     /** Up to which file in backend/migrations the server is set up. It says so from the fourth on. */
     val level: Int = 3,
 ) {
@@ -101,6 +107,41 @@ data class Notice(
     val challenge: String? = null,
     val at: String,
     val seen: Boolean = false,
+)
+
+@Serializable
+enum class CallKind {
+    /** [ChallengeCall.name] did it today. */
+    @SerialName("done")
+    Done,
+
+    /** [ChallengeCall.name] sends a few words of encouragement. */
+    @SerialName("nudge")
+    Nudge,
+}
+
+/** Something about a challenge that only matters today, and only as long as this person still has to do something for it. */
+@Serializable
+data class ChallengeCall(val id: Long, val kind: CallKind, val name: String, val challenge: String, val words: Int = 0, val at: String) {
+    val nudge: Nudge get() = Nudge.entries.getOrElse(words) { Nudge.Go }
+}
+
+/** The sentences that somebody can send. There are no free words, so nobody can send something mean. The order is that of the server. */
+enum class Nudge { Go, Turn, Streak, Together }
+
+@Serializable
+data class Nudged(val challenge: String, val person: String)
+
+/** How much waits for the people who run the app. [mark] changes when something new comes in. */
+@Serializable
+data class Desk(
+    val reports: Int = 0,
+    val appeals: Int = 0,
+    val feedback: Int = 0,
+    val products: Int = 0,
+    val mark: String = "",
+    @SerialName("data_bytes") val dataBytes: Long = 0,
+    @SerialName("file_bytes") val fileBytes: Long = 0,
 )
 
 @Serializable

@@ -39,6 +39,18 @@ CREATE TABLE food (
     nutrients TEXT NOT NULL
 );
 
+-- Products that only the scanner finds, 256 in a row, sorted by barcode. tools/build_catalog.py writes them and Pack.kt reads them.
+CREATE TABLE pack (
+    first INTEGER NOT NULL PRIMARY KEY,
+    data BLOB NOT NULL
+);
+
+-- 'words' and 'barcodes' belong to pack, and 'shared' holds the products that people added until this build.
+CREATE TABLE extra (
+    name TEXT NOT NULL PRIMARY KEY,
+    data BLOB NOT NULL
+);
+
 CREATE VIRTUAL TABLE food_text USING fts4(name, brand, tokenize=unicode61);
 
 allExercises:
@@ -60,3 +72,9 @@ ORDER BY food.popularity DESC, length(food.name) LIMIT :max;
 
 foodCount:
 SELECT COUNT(*) FROM food;
+
+packOf:
+SELECT * FROM pack WHERE first <= :code ORDER BY first DESC LIMIT 1;
+
+extraOf:
+SELECT data FROM extra WHERE name = ?;

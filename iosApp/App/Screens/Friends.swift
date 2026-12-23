@@ -569,7 +569,7 @@ struct SocialSettingsScreen: View {
                 } footer: { Quiet(t[.socialNameHint]) }
                 Section {
                     Toggle(t[.socialShare], isOn: Binding { me.shares } set: { on in requests.run { try await book.update(name: me.name, shares: on) } }).disabled(requests.busy)
-                    NewsToggle(book: book)
+                    NotifyToggle(title: t[.newsNotify], note: t[.newsNotifyBody], wanted: Binding { book.notifies } set: { book.notifies = $0 })
                 } footer: { Quiet([t[.socialSees], me.minor ? t[.socialMinor] : nil, t[.socialOpen]].compactMap { $0 }.joined(separator: "\n\n")) }
                 if let blocked = app.social?.blocked, !blocked.isEmpty {
                     Part(t[.blocked]) {
@@ -591,27 +591,30 @@ struct SocialSettingsScreen: View {
     }
 }
 
-private struct NewsToggle: View {
+/// Switches a kind of notifications that come from the server. The phone asks for permission when that is still needed.
+struct NotifyToggle: View {
     @Environment(AppModel.self) private var app
     @State private var on = false
     @State private var allowed = true
-    let book: SocialBook
+    let title: String
+    let note: String
+    @Binding var wanted: Bool
 
     var body: some View {
         let t = app.t
         VStack(alignment: .leading, spacing: 4) {
-            Toggle(t[.newsNotify], isOn: Binding { on && allowed } set: { set($0) })
-            Quiet(t[on && !allowed ? .notificationsOff : .newsNotifyBody])
+            Toggle(title, isOn: Binding { on && allowed } set: { set($0) })
+            Quiet(on && !allowed ? t[.notificationsOff] : note)
         }
         .task {
-            on = book.notifies
+            on = wanted
             allowed = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .authorized
         }
     }
 
     private func set(_ new: Bool) {
         on = new
-        book.notifies = new
+        wanted = new
         if new { Task { allowed = await Reminders.ask() } }
     }
 }

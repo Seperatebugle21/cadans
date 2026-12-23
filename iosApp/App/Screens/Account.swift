@@ -38,12 +38,18 @@ private struct AccountSteps: View {
     @State private var mail = ""
     /// The other companies that the server lets people sign in with.
     @State private var ways: [SignInWay] = []
+    @State private var deleting = false
 
     var body: some View {
         let t = app.t
         Group {
             if let problem { Text(problem).look(.name).foregroundStyle(ground.error) }
-            content
+            if deleting, account.signedIn {
+                DeleteAccount(account: account, start: start) {
+                    problem = nil
+                    deleting = false
+                }
+            } else { content }
         }
         .disabled(busy)
         .task {
@@ -134,13 +140,11 @@ private struct AccountSteps: View {
                 Button(t[.cancel]) { step = nil }
             }
         default:
-            if account.signedIn { SignedIn(account: account, start: start) } else { signIn }
+            if account.signedIn { SignedIn(account: account, start: start) { deleting = true } } else { signIn }
         }
     }
 
-    private var mailCode: some View {
-        Words(app.t[.emailCode], text: $mail).textContentType(.oneTimeCode).keyboardType(.numberPad)
-    }
+    private var mailCode: some View { MailCode(text: $mail) }
 
     private func explain(_ title: T, _ text: T) -> some View {
         Section {
@@ -208,16 +212,80 @@ private struct RecoveryCode: View {
     }
 }
 
+private struct MailCode: View {
+    @Environment(AppModel.self) private var app
+    @Binding var text: String
+
+    var body: some View { Words(app.t[.emailCode], text: $text).textContentType(.oneTimeCode).keyboardType(.numberPad) }
+}
+
+/// First the warning, then a code by e-mail, and only with that code the account goes away.
+private struct DeleteAccount: View {
+    @Environment(AppModel.self) private var app
+    let account: AccountBook
+    let start: (@escaping () async throws -> AccountStep?) -> Void
+    let onDone: () -> Void
+    @State private var mailed = false
+    @State private var code = ""
+    @State private var waiting = false
+    @State private var until: Int64?
+
+    var body: some View {
+        let t = app.t
+        Section {
+            Text(t[.deleteAccount]).look(.title)
+            Text(mailed ? t.with(key: .deleteAccountMail, first: account.email ?? "") : t[.deleteAccountBody]).fixedSize(horizontal: false, vertical: true)
+        }
+        Section {
+            if mailed {
+                MailCode(text: $code)
+                Button(t[.deleteAccount], role: .destructive) { delete(code) }.disabled(code.trimmed.isEmpty)
+                Button(t[.sendAgain], action: mail)
+            } else { Button(t[.deleteAccountNext], action: mail) }
+            Button(t[.cancel], action: onDone)
+        }
+        Section {
+            if until == nil { Button(t[.deleteLater]) { waiting = true } } else if account.canLeaveNow { Button(t[.deleteAccount], role: .destructive) { delete(nil) } }
+        } footer: {
+            if let until { Quiet(account.canLeaveNow ? t[.deleteLaterNow] : t.with(key: .deleteLaterFrom, first: "\(t.date(day: app.core.dayOf(epochMs: until))), \(t.time(epochMs: until))")) }
+        }
+        .onAppear { until = account.leavingAtMs?.int64Value }
+        .confirm(t[.deleteLater], t[.deleteLaterBody], action: t[.deleteLaterGo], shown: $waiting) {
+            start {
+                let moment = try await account.deleteLater()
+                withAnimation(.settle) { until = moment.int64Value }
+                return AccountStepReady.shared
+            }
+        }
+    }
+
+    private func mail() {
+        start {
+            try await account.mailDeleteCode()
+            withAnimation(.settle) { mailed = true }
+            return AccountStepReady.shared
+        }
+    }
+
+    private func delete(_ code: String?) {
+        start {
+            try await account.deleteAccount(code: code)
+            onDone()
+            return nil
+        }
+    }
+}
+
 private struct SignedIn: View {
     @Environment(AppModel.self) private var app
     let account: AccountBook
     let start: (@escaping () async throws -> AccountStep?) -> Void
+    let onDelete: () -> Void
     @State private var devices: [CloudDevice] = []
     @State private var showCode = false
     @State private var byMail = false
     @State private var leaving = false
     @State private var everywhere = false
-    @State private var deleting = false
 
     var body: some View {
         let t = app.t
@@ -271,13 +339,7 @@ private struct SignedIn: View {
                 return nil
             }
         }
-        Section { Button(t[.deleteAccount], role: .destructive) { deleting = true } }
-            .confirm(t[.deleteAccount], t[.deleteAccountBody], action: t[.deleteAccount], shown: $deleting) {
-                start {
-                    try await account.deleteAccount()
-                    return nil
-                }
-            }
+        Section { Button(t[.deleteAccount], role: .destructive, action: onDelete) }
     }
 
     @ViewBuilder

@@ -18,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -56,7 +57,6 @@ import app.cadans.app.ProductFound
 import app.cadans.coach.Diet
 import app.cadans.home.Place
 import app.cadans.product.Allergen
-import app.cadans.product.Product
 import app.cadans.store.Days
 import app.cadans.text.ProductLine
 import app.cadans.text.T
@@ -67,6 +67,7 @@ import app.cadans.text.productMore
 import app.cadans.text.productScores
 import app.cadans.text.productValues
 import app.cadans.text.wishes
+import kotlinx.coroutines.launch
 
 /** Everything about one product, and questions about it. */
 @Composable
@@ -82,6 +83,7 @@ fun ProductScreen(go: Navigator, code: String) {
     var creating by remember { mutableStateOf(false) }
     var portion by remember { mutableStateOf<T?>(null) }
     var added by remember { mutableStateOf<T?>(null) }
+    val scope = rememberCoroutineScope()
     val wishes = live { it.products.wishes() }
     LaunchedEffect(code, online, again) {
         looking = true
@@ -117,7 +119,10 @@ fun ProductScreen(go: Navigator, code: String) {
         item {
             Section(t[T.ProductValues]) {
                 val lines = t.productValues(product, perPortion)
-                if (lines.isEmpty()) Quiet(t[T.ProductNoValues]) else {
+                if (lines.isEmpty()) {
+                    Quiet(t[T.ProductNoValues])
+                    SoftButton({ creating = true }, Modifier.padding(top = 10.dp)) { Text(t[T.CreateFood]) }
+                } else {
                     Segments(listOf(false, true), perPortion, { if (it) t.perPortion(product) else t[if (product.liquid) T.Per100ml else T.Per100g] }) { perPortion = it }
                     Lines(lines)
                 }
@@ -157,8 +162,9 @@ fun ProductScreen(go: Navigator, code: String) {
             portion = null
         }
     }
-    if (creating) FoodForm(t[T.CreateFood], code, full = true, { creating = false }) { name, brand, barcode, nutrients, serving ->
-        core.nutrition.createFood(name, brand, barcode, nutrients, serving)
+    if (creating) FoodForm(t[T.CreateFood], code, full = true, { creating = false }, product?.food ?: core.products.nameOnly(code)) { typed ->
+        val food = core.nutrition.createFood(typed.name, typed.brand, typed.barcode, typed.nutrients, typed.serving)
+        if (typed.share) scope.launch { core.products.share(food) }
         creating = false
         again++
     }
@@ -175,7 +181,7 @@ private fun Verdict(card: ProductCard) = Painted(if (card.warning) Place.Blush e
 
 /** Nothing leaves the phone before somebody chose that. */
 @Composable
-private fun AskOnline(onYes: () -> Unit) {
+internal fun AskOnline(onYes: () -> Unit) {
     val t = LocalTexts.current
     Panel {
         Text(t[T.ProductOnlineTitle], style = MaterialTheme.typography.titleLarge)
@@ -185,7 +191,7 @@ private fun AskOnline(onYes: () -> Unit) {
 }
 
 @Composable
-private fun Looking() = Row(Modifier.semantics(mergeDescendants = true) {}.padding(vertical = 8.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+internal fun Looking() = Row(Modifier.semantics(mergeDescendants = true) {}.padding(vertical = 8.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
     CircularProgressIndicator(Modifier.size(22.dp), LocalGround.current.ink, strokeWidth = 3.dp)
     Quiet(LocalTexts.current[T.ProductLoading])
 }

@@ -52,8 +52,10 @@ sealed interface Route {
     @Serializable data object Account : Route
     @Serializable data object About : Route
     @Serializable data object Feedback : Route
+    @Serializable data object Developer : Route
     @Serializable data object AdminReports : Route
     @Serializable data object AdminFeedback : Route
+    @Serializable data object AdminProducts : Route
     @Serializable data object AdminPeople : Route
     @Serializable data class AdminPerson(val id: String) : Route
     @Serializable data object AdminLetIn : Route

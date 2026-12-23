@@ -1,5 +1,9 @@
 package app.cadans.social
 
+import app.cadans.app.SharedFoods
+import app.cadans.model.Food
+import app.cadans.model.FoodSource
+import app.cadans.model.Nutrients
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -11,6 +15,30 @@ data class AdminState(
     val feedback: List<OpenFeedback> = emptyList(),
     val numbers: ServerNumbers = ServerNumbers(),
 )
+
+/** What is wrong with the server, as far as an app can see that. */
+enum class ServerProblem {
+    /** It answered several times in a row that it has a problem. */
+    Down,
+
+    /** A file of backend/migrations was not run yet. */
+    Old,
+    DataFull,
+    FilesFull,
+}
+
+/** Everything that waits for an admin now. */
+class Waiting(val reports: Int, val appeals: Int, val feedback: Int, val products: Int, val problems: List<ServerProblem>) {
+    val total: Int get() = reports + appeals + feedback + products
+    val nothing: Boolean get() = total == 0 && problems.isEmpty()
+}
+
+/** A product that somebody typed over from the label. [per100] uses the names of the app's own list of nutrients. */
+@Serializable
+data class AskedProduct(val id: Long, val code: String, val name: String, val brand: String? = null, val per100: Map<String, Double> = emptyMap(), val serving: Double? = null, val at: String) {
+    val nutrients: Nutrients get() = SharedFoods.nutrients(per100)
+    val food: Food get() = Food(code, name, brand, FoodSource.Custom, nutrients, serving)
+}
 
 /** [name] is what the person was called at the time of the report. */
 @Serializable

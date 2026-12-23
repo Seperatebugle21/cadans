@@ -57,8 +57,8 @@ struct ProductScreen: View {
             }
         }
         .sheet(isPresented: $creating) {
-            FoodForm(title: t[.createFood], barcode: code, full: true) { made in
-                _ = app.core.nutrition.createFood(name: made.name, brand: made.brand, barcode: made.barcode, per100g: made.amounts, servingGrams: made.serving?.boxed)
+            FoodForm(title: t[.createFood], barcode: code, full: true, start: found?.product?.food ?? app.core.products.nameOnly(code: code)) { made in
+                _ = app.create(made)
                 Task { await look() }
             }
         }
@@ -94,18 +94,12 @@ struct ProductScreen: View {
         .padding(.vertical, 14)
     }
 
-    /// Nothing leaves the phone before somebody chose that.
     @ViewBuilder
     private func internet(_ t: Texts) -> some View {
         if !online {
-            Panel {
-                Text(t[.productOnlineTitle]).look(.title)
-                Text(t[.productOnlineBody]).fixedSize(horizontal: false, vertical: true)
-                Button(t[.productOnlineYes]) {
-                    app.core.products.online = true
-                    Task { await look() }
-                }
-                .filled().padding(.top, 6)
+            AskOnline {
+                app.core.products.online = true
+                Task { await look() }
             }
         } else if looking {
             HStack(spacing: 12) {
@@ -123,7 +117,10 @@ struct ProductScreen: View {
     private func values(_ product: Product, _ t: Texts) -> some View {
         let lines = t.productValues(product: product, portion: perPortion)
         Block(title: t[.productValues]) {
-            if lines.isEmpty { Quiet(t[.productNoValues]) } else {
+            if lines.isEmpty {
+                Quiet(t[.productNoValues])
+                Button(t[.createFood]) { creating = true }.soft().padding(.top, 8)
+            } else {
                 Segments(items: [false, true], selected: perPortion) { $0 ? t.perPortion(product: product) : t[product.liquid ? .per100ml : .per100g] } pick: { perPortion = $0 }
                     .padding(.bottom, 6)
                 rows(lines)
@@ -174,6 +171,20 @@ struct ProductScreen: View {
         } else {
             EmptyNote(title: t[.productUnknown], text: "\(t[.productUnknownBody]) (\(code))", action: t[.createFood]) { creating = true }
             internet(t)
+        }
+    }
+}
+
+/// Nothing leaves the phone before somebody chose that.
+struct AskOnline: View {
+    @Environment(AppModel.self) private var app
+    let onYes: () -> Void
+
+    var body: some View {
+        Panel {
+            Text(app.t[.productOnlineTitle]).look(.title)
+            Text(app.t[.productOnlineBody]).fixedSize(horizontal: false, vertical: true)
+            Button(app.t[.productOnlineYes], action: onYes).filled().padding(.top, 6)
         }
     }
 }

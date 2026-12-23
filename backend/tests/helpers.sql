@@ -25,6 +25,11 @@ create function pg_temp.become(id text) returns void language sql as $$
     select set_config('request.jwt.claims', case when id = '' then '' else json_build_object('sub', id, 'role', 'authenticated')::text end, true)
 $$;
 
+-- Somebody who typed a code from an e-mail a moment ago.
+create function pg_temp.with_code(id text) returns void language sql as $$
+    select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'amr', json_build_array(json_build_object('method', 'otp', 'timestamp', extract(epoch from now())::bigint)))::text, true)
+$$;
+
 create function pg_temp.item(n int, clock text, body text default 'cipher') returns jsonb language sql as $$
     select jsonb_build_object('key', lpad(to_hex(n), 64, '0'), 'clock', clock, 'body', body)
 $$;

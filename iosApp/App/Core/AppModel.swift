@@ -20,7 +20,7 @@ final class AppModel {
     var tab = Tab.today
     var workoutOpen = false
     /// Somebody touched a notification about friends.
-    var wantsNews = false
+    var wanted: [Route] = []
 
     /// Empty means: follow the device.
     var language: String { didSet { Self.defaults.set(language, forKey: Self.languageKey); revision += 1 } }

@@ -9,8 +9,10 @@ import app.cadans.social.BreakReason
 import app.cadans.social.BreakState
 import app.cadans.social.Challenge
 import app.cadans.social.ChallengeBoard
+import app.cadans.social.ChallengeCall
 import app.cadans.social.ChallengeDraft
 import app.cadans.social.ChallengeMode
+import app.cadans.social.ChallengePerson
 import app.cadans.social.ChallengePhase
 import app.cadans.social.ChallengePreset
 import app.cadans.social.ChallengeReader
@@ -20,7 +22,7 @@ import app.cadans.social.Group
 import app.cadans.social.GroupChange
 import app.cadans.social.Measure
 import app.cadans.social.MediaFile
-import app.cadans.social.Notice
+import app.cadans.social.Nudge
 import app.cadans.social.Period
 import app.cadans.social.Person
 import app.cadans.social.Post
@@ -200,12 +202,24 @@ class SocialBook internal constructor(
     /** For the background: only for who takes part, and it is fine when it fails. */
     @Throws(Exception::class)
     suspend fun keepUp() {
-        if (state.value?.me == null) return
+        val now = state.value
+        if (!signedIn || now != null && now.me == null && !now.moderator) return
         try {
-            refresh()
+            // A quick look costs almost nothing. Now and then everything, because it also sends the own steps and minutes.
+            if (now == null || now.level < CALLING || store.now.ms() - (store.setting(LOADED)?.toLongOrNull() ?: 0) > HOUR) refresh() else peek()
         } catch (_: CloudException) {
             return
         }
+    }
+
+    /** Asks whether something is new, and only then for what it is. For an app that is open, so it can be asked often. */
+    @Throws(Exception::class)
+    suspend fun peek() {
+        if (!signedIn || (state.value?.level ?: 0) < CALLING) return
+        val mark = call("news_mark") {}
+        if (mark == store.setting(MARK)) return
+        refresh()
+        store.putSetting(MARK, mark)
     }
 
     @Throws(Exception::class)
@@ -411,13 +425,43 @@ class SocialBook internal constructor(
         get() = store.setting(NOTIFIES) != "no"
         set(value) = store.putSetting(NOTIFIES, if (value) null else "no")
 
-    /** News that this device did not show a notification for yet. Asking for it counts as shown. */
-    fun freshNews(): List<Notice> {
-        val shown = store.setting(SHOWN)?.toLongOrNull() ?: 0
-        val fresh = state.value?.news.orEmpty().filter { it.id > shown }
-        fresh.maxOfOrNull { it.id }?.let { store.putSetting(SHOWN, it.toString()) }
+    /** News that this device did not show a notification for yet, in a sentence each and the newest first. Asking for it counts as shown. */
+    fun freshNews(): List<String> {
+        val t = texts()
+        val notices = fresh(SHOWN, state.value?.news.orEmpty()) { it.id }.map { it.at to t.text(it) }
+        val calls = fresh(CALLED, calls()) { it.id }.map { it.at to t.text(it, nameOf(it)) }
+        return (notices + calls).sortedByDescending { Instant.parse(it.first) }.map { it.second }.distinct()
+    }
+
+    private fun <A> fresh(setting: String, all: List<A>, id: (A) -> Long): List<A> {
+        val shown = store.setting(setting)?.toLongOrNull() ?: 0
+        val fresh = all.filter { id(it) > shown }
+        fresh.maxOfOrNull(id)?.let { store.putSetting(setting, it.toString()) }
         return fresh
     }
+
+    // Calls: somebody else did it already, or sends a few words
+
+    /** What others let know today about the challenges in which this person still has something to do. */
+    fun calls(): List<ChallengeCall> {
+        val open = on(today).filter { it.state == PlannedState.Open }.map { it.challenge.id }.toSet()
+        return state.value?.calls.orEmpty().filter { it.challenge in open && store.now.dayOf(Instant.parse(it.at).toEpochMilliseconds()) == today }
+    }
+
+    fun nameOf(call: ChallengeCall): String = state.value?.challenges?.firstOrNull { it.id == call.challenge }?.let { texts().title(it) }.orEmpty()
+
+    /** Who can use a few words, in a challenge that was opened. Empty when the server does not know this yet. */
+    fun idle(challenge: String): List<ChallengePerson> {
+        if ((state.value?.level ?: 0) < CALLING || challenge !in opened) return emptyList()
+        return challenge(challenge)?.takeIf { it.phase == ChallengePhase.Running }?.idle.orEmpty()
+    }
+
+    fun nudged(challenge: String, person: String): Boolean = state.value?.nudged.orEmpty().any { it.challenge == challenge && it.person == person }
+
+    /** Once a day for everybody in every challenge. */
+    @Throws(Exception::class)
+    suspend fun nudge(challenge: String, person: String, words: Nudge) =
+        act("challenge_nudge") { put("challenge", challenge); put("person", person); put("words", words.ordinal) }
 
     // Challenges
 
@@ -550,7 +594,7 @@ class SocialBook internal constructor(
     }
 
     fun forget() {
-        listOf(KEPT, POSTS, SHOWN, TIDIED).forEach { store.putSetting(it, null) }
+        listOf(KEPT, POSTS, SHOWN, CALLED, MARK, LOADED, TIDIED).forEach { store.putSetting(it, null) }
         sent = emptyList()
         opened.clear()
         photos.clear()
@@ -573,6 +617,7 @@ class SocialBook internal constructor(
         val text = call("social_state") {}
         val fresh = decode<SocialState>(text)
         store.putSetting(KEPT, text)
+        store.putSetting(LOADED, store.now.ms().toString())
         mutable.value = fresh
         keepOwnWork(fresh)
     }
@@ -647,9 +692,16 @@ class SocialBook internal constructor(
         const val SHORTEST_WORKOUT = 10
         private const val GROWING = 4
         private const val TIMING = 6
+
+        /** The number of the file in backend/migrations with calls, products and what waits for an admin. */
+        internal const val CALLING = 7
+        private const val HOUR = 3_600_000L
         private const val KEPT = "social"
         private const val POSTS = "social_posts"
         private const val SHOWN = "social_news_shown"
+        private const val CALLED = "social_calls_shown"
+        private const val MARK = "social_mark"
+        private const val LOADED = "social_loaded"
         private const val NOTIFIES = "social_news_notify"
         private const val TIDIED = "social_files_tidied"
         private const val MOST_PHOTO_MEMORY = 24 * 1024 * 1024

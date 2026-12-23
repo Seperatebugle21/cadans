@@ -8,14 +8,14 @@ enum Route: Hashable {
     case report, recipes, shopping, recipe(String?), targets, nutrients(Day), product(String), avoid
     case recovery, sleep, night(Day), metric(Metric), activities, links, checkIn(Day), milestones
     case friends, addFriend, socialSettings, news, feedback
-    case adminReports, adminFeedback, adminPeople, adminPerson(String), adminLetIn, adminServer
+    case developer, adminReports, adminFeedback, adminProducts, adminPeople, adminPerson(String), adminLetIn, adminServer
     case group(String), groupPeople(String), newGroup
     case post(String), posts(challenge: String), newPost(group: String?, challenge: String?)
     case challenge(String), newChallenge(group: String?), challengeForm(ChallengePreset?, group: String?), challengeRead(ReadChallenge, group: String?)
 
     var hue: Hue {
         switch self {
-        case .settings, .profile, .permissions, .reminders, .healthData, .account, .backup, .trash, .about, .arrange, .feedback, .adminReports, .adminFeedback, .adminPeople, .adminPerson, .adminLetIn, .adminServer: .home
+        case .settings, .profile, .permissions, .reminders, .healthData, .account, .backup, .trash, .about, .arrange, .feedback, .developer, .adminReports, .adminFeedback, .adminProducts, .adminPeople, .adminPerson, .adminLetIn, .adminServer: .home
         case .plan, .proposal, .routine, .workout, .exercises, .exercise, .best, .day: .training
         case .recipes, .shopping, .recipe, .targets, .nutrients, .product, .avoid: .food
         case .recovery, .metric, .links, .report: .health
@@ -137,11 +137,12 @@ struct MainTabs: View {
         .fullScreenCover(isPresented: $app.workoutOpen) { WorkoutScreen() }
         .modifier(MailCodeQuestion())
         .onOpenURL { app.open($0) }
-        .onChange(of: app.wantsNews, initial: true) {
-            guard app.wantsNews else { return }
-            app.wantsNews = false
+        .onChange(of: app.wanted, initial: true) {
+            guard !app.wanted.isEmpty else { return }
+            let wanted = app.wanted
+            app.wanted = []
             app.tab = .today
-            parts.router(.today).path = [.friends, .news]
+            parts.router(.today).path = wanted
         }
     }
 
@@ -341,8 +342,10 @@ struct Destination: View {
         case let .posts(challenge): PostsScreen(challenge: challenge)
         case let .newPost(group, challenge): NewPostScreen(group: group, challenge: challenge)
         case .feedback: FeedbackScreen()
+        case .developer: DeveloperScreen()
         case .adminReports: AdminReportsScreen()
         case .adminFeedback: AdminFeedbackScreen()
+        case .adminProducts: AdminProductsScreen()
         case .adminPeople: AdminPeopleScreen()
         case let .adminPerson(id): AdminPersonScreen(id: id)
         case .adminLetIn: AdminLetInScreen()

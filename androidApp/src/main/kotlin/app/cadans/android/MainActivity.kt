@@ -10,7 +10,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import app.cadans.android.platform.DevicePreferences
 import app.cadans.android.platform.DeviceState
 import app.cadans.android.platform.News
@@ -20,7 +22,9 @@ import app.cadans.android.platform.hideFromRecents
 import app.cadans.android.ui.CadansRoot
 import app.cadans.android.ui.settings.Lock
 import app.cadans.app.AppCore
+import app.cadans.sync.CloudException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -33,12 +37,26 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch { core = cadans.core.await() }
         SignInReturn.take(intent)
         News.take(intent)
+        lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { lookForNews(cadans.core.await()) } }
         val device = DeviceState(DevicePreferences(this))
         val lock = Lock(cadans.lock, PhoneOwnerCheck(this))
         setContent {
             val hide = lock.state.on
             LaunchedEffect(hide) { hideFromRecents(hide) }
             core?.let { CadansRoot(it, device, lock = lock) }
+        }
+    }
+
+    /** As long as the app is open. Nearly always the answer is that nothing changed, which costs a few bytes. */
+    private suspend fun lookForNews(core: AppCore) {
+        while (true) {
+            delay(45_000)
+            try {
+                core.social?.peek()
+            } catch (_: CloudException) {
+                // The pages themselves say what is wrong.
+            }
+            News.tell(this, core)
         }
     }
 

@@ -47,13 +47,13 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
     val catalog = Catalog(platform.genericCatalog, platform.openFoodFactsCatalog, platform::language)
     val profiles = ProfileBook(store, shelves)
     val training = TrainingBook(store, shelves, catalog, profiles)
-    val nutrition = NutritionBook(store, shelves, catalog)
+    private val sharedFoods = SharedFoods(store, catalog::shared)
+    val nutrition = NutritionBook(store, shelves, catalog, sharedFoods)
     val health = HealthBook(store, shelves, profiles)
     val coach = CoachBook(store, shelves, profiles, training, nutrition, health)
     val backup = Backup(store)
     val autoBackup = AutoBackup(store, backup, platform.secrets)
     val milestones = MilestoneBook(store, shelves, profiles, training, health)
-    val reminders = ReminderBook(store, training, nutrition, health, profiles)
 
     /** Null when this build has no cloud project configured. The app then works fully offline. */
     val cloud: Cloud? = platform.cloud?.let { Cloud(it, platform.httpEngine, platform.secrets, now::ms) }
@@ -62,8 +62,10 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
     /** Null together with [cloud]. */
     val social: SocialBook? = cloud?.let { SocialBook(store, it, profiles, training, health) { texts() } }
 
+    val reminders = ReminderBook(store, training, nutrition, health, profiles) { day -> social?.on(day).orEmpty() }
+
     /** Null together with [cloud]. The server decides who may use it. */
-    val admin: AdminBook? = if (cloud != null && social != null) AdminBook(cloud, social) else null
+    val admin: AdminBook? = if (cloud != null && social != null) AdminBook(store, cloud, social) else null
 
     /** Null together with [cloud]. */
     val account: AccountBook? = if (cloud != null && sync != null && social != null) AccountBook(store, cloud, sync, social, profiles, platform) else null
@@ -72,7 +74,7 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
     private val language = platform::language
 
     val trash = TrashBook(store, shelves) { texts() }
-    val products = ProductBook(store, shelves, nutrition, platform.httpEngine, platform::language)
+    val products = ProductBook(store, shelves, nutrition, catalog, sharedFoods, cloud, platform.httpEngine, platform::language)
     val talk = CoachTalk(store, profiles, training, nutrition, health, products) { texts() }
     val reports = ReportBook(store, training, nutrition, health, profiles) { texts() }
 

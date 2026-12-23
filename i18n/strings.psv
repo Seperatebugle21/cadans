@@ -470,7 +470,12 @@ TypeBarcode | Type the number | Nummer intypen | Saisir le numéro | Nummer eing
 CameraDenied | Cadans needs the camera to scan. You can allow it in the settings of your device, or type the number. | Cadans heeft de camera nodig om te scannen. Je kunt dat toestaan in de instellingen van je toestel, of het nummer intypen. | Cadans a besoin de l’appareil photo pour scanner. Autorise-le dans les réglages de ton appareil ou saisis le numéro. | Cadans braucht die Kamera zum Scannen. Erlaube es in den Einstellungen deines Geräts oder gib die Nummer ein.
 OpenSettings | Open settings | Instellingen openen | Ouvrir les réglages | Einstellungen öffnen
 ProductUnknown | This product is not in the database yet | Dit product staat nog niet in de databank | Ce produit n’est pas encore dans la base | Dieses Produkt ist noch nicht in der Datenbank
-ProductUnknownBody | Copy the values from the label once, and the next scan will find it. | Neem de waarden één keer over van het etiket, dan vindt de volgende scan het wel. | Recopie une fois les valeurs de l’étiquette, le prochain scan le trouvera. | Übertrage einmal die Werte vom Etikett, dann findet es der nächste Scan.
+ProductUnknownBody | Copy the values from the label once, and the next scan finds it. | Neem de waarden één keer over van het etiket, dan vindt de volgende scan het wel. | Recopie une fois les valeurs de l’étiquette, et le prochain scan le trouvera. | Schreib die Werte einmal vom Etikett ab, dann findet es der nächste Scan.
+ProductAlmost | Almost there | Bijna klaar | Presque fini | Fast geschafft
+ProductAlmostBody | The name is known, but not the nutritional values. Copy them once from the label. | De naam is bekend, maar de voedingswaarden niet. Neem ze één keer over van het etiket. | Le nom est connu, mais pas les valeurs nutritionnelles. Recopie-les une fois de l’étiquette. | Der Name ist bekannt, die Nährwerte nicht. Schreib sie einmal vom Etikett ab.
+ProductShare | Share this product with everybody | Deel dit product met iedereen | Partager ce produit avec tout le monde | Produkt mit allen teilen
+ProductShareBody | Somebody of Cadans checks it first. Only the product is sent, not what you eat. | Iemand van Cadans kijkt het eerst na. Enkel het product wordt verstuurd, niet wat jij eet. | Quelqu’un de Cadans le vérifie d’abord. Seul le produit est envoyé, pas ce que tu manges. | Jemand von Cadans prüft es zuerst. Nur das Produkt wird gesendet, nicht was du isst.
+ProductShareNow | You are an admin, so everybody gets it at once. | Je bent beheerder, dus iedereen krijgt het meteen. | Tu es administrateur, donc tout le monde le reçoit aussitôt. | Du bist Admin, also bekommen es alle sofort.
 CreateFood | Create food | Voeding aanmaken | Créer un aliment | Lebensmittel erstellen
 BrandLabel | Brand | Merk | Marque | Marke
 BarcodeLabel | Barcode | Barcode | Code-barres | Barcode
@@ -511,7 +516,7 @@ UnknownValue | Not on the label | Staat niet op het etiket | Absent de l’étiq
 UnknownExplained | A missing value is unknown, not zero. The real total can be higher. | Een ontbrekende waarde is onbekend, niet nul. Het echte totaal kan hoger liggen. | Une valeur manquante est inconnue, pas nulle. Le total réel peut être plus élevé. | Ein fehlender Wert ist unbekannt, nicht null. Die tatsächliche Summe kann höher sein.
 FoodSource_OpenFoodFacts | Open Food Facts | Open Food Facts | Open Food Facts | Open Food Facts
 FoodSource_Generic | USDA reference value | Referentiewaarde USDA | Valeur de référence USDA | USDA-Referenzwert
-FoodSource_Custom | Your own food | Eigen voeding | Ton aliment | Eigenes Lebensmittel
+FoodSource_Custom | Typed over from the label | Overgenomen van het etiket | Recopié de l’étiquette | Vom Etikett abgeschrieben
 FoodSource_Recipe | Your recipe | Eigen recept | Ta recette | Dein Rezept
 FoodSource_QuickAdd | Typed in | Zelf ingevuld | Saisi à la main | Selbst eingegeben
 Portion | Portion | Portie | Portion | Portion
@@ -992,13 +997,14 @@ ThemeSystem | Automatic | Automatisch | Automatique | Automatisch
 ThemeLight | Light | Licht | Clair | Hell
 ThemeDark | Dark | Donker | Sombre | Dunkel
 Reminders | Reminders | Herinneringen | Rappels | Erinnerungen
-RemindersBody | All off by default. Cadans never sends more than you choose here. | Standaard staat alles uit. Cadans stuurt nooit meer dan wat je hier kiest. | Tout est désactivé par défaut. Cadans n’envoie jamais plus que ce que tu choisis ici. | Standardmäßig ist alles aus. Cadans schickt nie mehr, als du hier auswählst.
+RemindersBody | Cadans reminds you of a challenge that you joined. Everything else is off until you choose it here. | Cadans herinnert je aan een uitdaging waar je aan meedoet. De rest staat uit tot je het hier aanzet. | Cadans te rappelle un défi auquel tu participes. Le reste est désactivé tant que tu ne l’actives pas ici. | Cadans erinnert dich an eine Challenge, bei der du mitmachst. Alles andere ist aus, bis du es hier einschaltest.
 Reminder_CheckIn | Daily check-in | Dagelijkse check-in | Bilan quotidien | Täglicher Check-in
 Reminder_Water | Water | Water | Eau | Wasser
 Reminder_Training | Training | Training | Entraînement | Training
 Reminder_Food | Log your food | Voeding noteren | Noter tes repas | Essen eintragen
 Reminder_Bedtime | Bedtime | Bedtijd | Heure du coucher | Schlafenszeit
 Reminder_Week | Look back at the week, on Sunday | Terugblik op de week, op zondag | Bilan de la semaine, le dimanche | Wochenrückblick, am Sonntag
+Reminder_Challenge | Challenge not done yet | Uitdaging nog niet gedaan | Défi pas encore fait | Challenge noch nicht erledigt
 ReminderText_CheckIn | How do you feel today? | Hoe voel je je vandaag? | Comment te sens-tu aujourd’hui ? | Wie fühlst du dich heute?
 ReminderText_Water | You have not reached your water goal yet. | Je hebt je waterdoel nog niet gehaald. | Tu n’as pas encore atteint ton objectif d’eau. | Du hast dein Wasserziel noch nicht erreicht.
 ReminderText_Training | Your next workout is ready. | Je volgende training staat klaar. | Ta prochaine séance est prête. | Dein nächstes Training wartet.
@@ -1006,6 +1012,7 @@ ReminderText_Planned | {0} is planned for today and still open. | {0} staat vand
 ReminderText_Food | Take a minute to log today’s food. | Neem een minuut om je voeding van vandaag te noteren. | Prends une minute pour noter tes repas du jour. | Nimm dir eine Minute für dein heutiges Essen.
 ReminderText_Bedtime | Time to wind down. | Tijd om tot rust te komen. | C’est l’heure de te détendre. | Zeit, zur Ruhe zu kommen.
 ReminderText_Week | The report under Health shows how your week went. | Het rapport bij Gezondheid toont hoe je week was. | Le bilan sous Santé montre comment s’est passée ta semaine. | Der Bericht unter Gesundheit zeigt, wie deine Woche war.
+ReminderText_Challenge | Still to do today: {0} | Vandaag nog te doen: {0} | Encore à faire aujourd’hui : {0} | Heute noch zu tun: {0}
 NotificationsOff | Notifications are turned off for Cadans on this device. | Meldingen staan uit voor Cadans op dit toestel. | Les notifications sont désactivées pour Cadans sur cet appareil. | Mitteilungen sind für Cadans auf diesem Gerät ausgeschaltet.
 HealthData | Health data | Gezondheidsgegevens | Données de santé | Gesundheitsdaten
 HealthConnected | Connected | Gekoppeld | Connecté | Verbunden
@@ -1148,10 +1155,18 @@ SignOutEverywhere | Sign out on all devices | Uitloggen op alle toestellen | Se 
 SignOutNote | Your data stays on this device. Other devices lose access within an hour. | Je gegevens blijven op dit toestel. Andere toestellen verliezen binnen het uur hun toegang. | Tes données restent sur cet appareil. Les autres perdent l’accès dans l’heure. | Deine Daten bleiben auf diesem Gerät. Andere Geräte verlieren innerhalb einer Stunde den Zugriff.
 DeleteAccount | Delete account | Account verwijderen | Supprimer le compte | Konto löschen
 DeleteAccountBody | This removes your account and all synced data from the server at once. The data on this device stays. | Dit verwijdert je account en alle gesynchroniseerde gegevens meteen van de server. De gegevens op dit toestel blijven staan. | Ton compte et toutes les données synchronisées sont supprimés immédiatement du serveur. Les données de cet appareil restent. | Dein Konto und alle synchronisierten Daten werden sofort vom Server gelöscht. Die Daten auf diesem Gerät bleiben.
+DeleteAccountMail | We sent a code to {0}. Type it here to delete your account. | We stuurden een code naar {0}. Vul die hier in om je account te verwijderen. | Nous avons envoyé un code à {0}. Saisis-le ici pour supprimer ton compte. | Wir haben einen Code an {0} geschickt. Gib ihn hier ein, um dein Konto zu löschen.
+DeleteAccountNext | Send me a code | Stuur mij een code | Envoie-moi un code | Code schicken
+DeleteLater | I get no e-mail | Ik krijg geen e-mail | Je ne reçois pas d’e-mail | Ich bekomme keine E-Mail
+DeleteLaterBody | Without a code you have to wait three days, so that nobody else can delete your account in a moment. | Zonder code moet je drie dagen wachten, zodat niemand anders je account zomaar kan verwijderen. | Sans code, il faut attendre trois jours, pour que personne d’autre ne puisse supprimer ton compte en un instant. | Ohne Code musst du drei Tage warten, damit niemand anders dein Konto einfach löschen kann.
+DeleteLaterGo | Wait three days | Drie dagen wachten | Attendre trois jours | Drei Tage warten
+DeleteLaterFrom | From {0} on you can delete your account here without a code. | Vanaf {0} kan je je account hier zonder code verwijderen. | À partir du {0}, tu peux supprimer ton compte ici sans code. | Ab {0} kannst du dein Konto hier ohne Code löschen.
+DeleteLaterNow | You can delete your account now without a code. | Je kan je account nu zonder code verwijderen. | Tu peux maintenant supprimer ton compte sans code. | Du kannst dein Konto jetzt ohne Code löschen.
 Cloud_Offline | No connection. Your changes are safe on this device. | Geen verbinding. Je wijzigingen staan veilig op dit toestel. | Pas de connexion. Tes modifications sont en sécurité sur cet appareil. | Keine Verbindung. Deine Änderungen sind sicher auf diesem Gerät.
 Cloud_WrongCredentials | E-mail or password is not correct | E-mail of wachtwoord klopt niet | E-mail ou mot de passe incorrect | E-Mail oder Passwort ist falsch
 Cloud_WrongCode | This code is not correct or has expired | Deze code klopt niet of is verlopen | Ce code est incorrect ou a expiré | Dieser Code ist falsch oder abgelaufen
 Cloud_MailFailed | The e-mail could not be sent. You can still get in with your recovery code. | De e-mail kon niet verstuurd worden. Met je herstelcode kom je er wel in. | L’e-mail n’a pas pu être envoyé. Tu peux entrer avec ton code de récupération. | Die E-Mail konnte nicht gesendet werden. Mit deinem Wiederherstellungscode kommst du trotzdem hinein.
+Cloud_NeedsCode | Ask for a new code first. | Vraag eerst een nieuwe code. | Demande d’abord un nouveau code. | Fordere zuerst einen neuen Code an.
 Cloud_EmailNotConfirmed | Confirm your e-mail address first | Bevestig eerst je e-mailadres | Confirme d’abord ton adresse e-mail | Bestätige zuerst deine E-Mail-Adresse
 Cloud_EmailTaken | This address already has an account. Sign in instead. | Dit adres heeft al een account. Log in. | Cette adresse a déjà un compte. Connecte-toi. | Zu dieser Adresse gibt es schon ein Konto. Melde dich an.
 Cloud_WeakPassword | Choose a longer password, at least 10 characters | Kies een langer wachtwoord, minstens 10 tekens | Choisis un mot de passe plus long, au moins 10 caractères | Wähle ein längeres Passwort mit mindestens 10 Zeichen
@@ -1173,6 +1188,7 @@ WidgetEmpty | Open Cadans to set up | Open Cadans om in te stellen | Ouvre Cadan
 ChannelWorkout | Running workout | Lopende training | Séance en cours | Laufendes Training
 ChannelReminders | Reminders | Herinneringen | Rappels | Erinnerungen
 ChannelNews | Friends and challenges | Vrienden en uitdagingen | Amis et défis | Freunde und Challenges
+ChannelAdmin | For admins | Voor beheerders | Pour les administrateurs | Für Admins
 Friends | Friends | Vrienden | Amis | Freunde
 SocialOffline | No connection. You see what was known last. | Geen verbinding. Je ziet wat het laatst bekend was. | Pas de connexion. Tu vois les dernières données connues. | Keine Verbindung. Du siehst den letzten bekannten Stand.
 SocialIntro | Train together with people you know. Nobody can look you up: only somebody with your code can ask to be friends. | Train samen met mensen die je kent. Niemand kan je opzoeken: alleen wie jouw code heeft, kan vragen om vrienden te worden. | Entraîne-toi avec des personnes que tu connais. Personne ne peut te chercher : seul quelqu’un qui a ton code peut te demander en ami. | Trainiere mit Leuten, die du kennst. Niemand kann nach dir suchen: Nur wer deinen Code hat, kann dir eine Anfrage schicken.
@@ -1393,6 +1409,17 @@ Notice_ProofNo | {0} did not accept your result | {0} aanvaardde je resultaat ni
 Notice_BreakAsk | {0} asks for a break | {0} vraagt een pauze | {0} demande une pause | {0} möchte pausieren
 Notice_BreakYes | {0} approved your break | {0} keurde je pauze goed | {0} a approuvé ta pause | {0} hat deine Pause genehmigt
 Notice_BreakNo | {0} declined your break | {0} weigerde je pauze | {0} a refusé ta pause | {0} hat deine Pause abgelehnt
+Call_Done | {0} already did “{1}” today. Your turn! | {0} deed “{1}” vandaag al. Nu jij nog! | {0} a déjà fait « {1} » aujourd’hui. À ton tour ! | {0} hat „{1}“ heute schon geschafft. Jetzt du!
+Call_Nudge | {0}: “{1}” ({2}) | {0}: “{1}” ({2}) | {0} : « {1} » ({2}) | {0}: „{1}“ ({2})
+Nudge_Go | Come on, you can do it! | Komaan, je kan het! | Allez, tu peux le faire ! | Komm, du schaffst das!
+Nudge_Turn | Mine is done. Now you! | Ik heb het gedaan. Nu jij! | C’est fait pour moi. À toi ! | Ich bin fertig. Jetzt du!
+Nudge_Streak | Do not break your streak! | Hou je reeks vol! | Ne casse pas ta série ! | Halte deine Serie!
+Nudge_Together | Shall we do it together? | Zullen we het samen doen? | On le fait ensemble ? | Machen wir es zusammen?
+NudgeOpen | Still to do today | Vandaag nog niet gedaan | Pas encore fait aujourd’hui | Heute noch offen
+NudgeSend | Encourage | Aanmoedigen | Encourager | Anfeuern
+NudgeTo | Encourage {0} | {0} aanmoedigen | Encourager {0} | {0} anfeuern
+NudgeNote | {0} gets a notification from the app. You can do this once a day. | {0} krijgt een melding van de app. Dit kan één keer per dag. | {0} reçoit une notification de l’app. C’est possible une fois par jour. | {0} bekommt eine Mitteilung der App. Das geht einmal am Tag.
+NudgeSent | Sent | Verstuurd | Envoyé | Gesendet
 ReportReason_Content | Photo, video or text that does not belong here | Foto, video of tekst die hier niet hoort | Photo, vidéo ou texte déplacé | Foto, Video oder Text, der nicht hierher gehört
 ReportReason_Spam | Advertising or spam | Reclame of spam | Publicité ou spam | Werbung oder Spam
 Decision_Removal | Something you posted was removed | Iets wat je plaatste is verwijderd | Un de tes contenus a été retiré | Etwas von dir wurde entfernt
@@ -1529,6 +1556,27 @@ AdminReportsNone | There are no open reports. | Er zijn geen open meldingen. | A
 AdminAppeals | Objections | Bezwaren | Contestations | Einsprüche
 AdminFeedback | Feedback from people | Feedback van gebruikers | Avis des utilisateurs | Feedback von Nutzern
 AdminFeedbackNone | There is no unread feedback. | Er is geen ongelezen feedback. | Aucun avis non lu. | Es gibt kein ungelesenes Feedback.
+AdminProducts | New products | Nieuwe producten | Nouveaux produits | Neue Produkte
+AdminProductsBody | Compare the numbers with what such a product usually has, and correct them where needed. After approval everybody finds it. | Vergelijk de cijfers met wat zo’n product normaal heeft en verbeter ze waar nodig. Na goedkeuring vindt iedereen het. | Compare les chiffres avec ceux d’un produit semblable et corrige-les si besoin. Après approbation, tout le monde le trouve. | Vergleiche die Zahlen mit einem ähnlichen Produkt und korrigiere sie, wenn nötig. Nach der Freigabe finden es alle.
+AdminProductsNone | No products are waiting. | Er wachten geen producten. | Aucun produit en attente. | Es warten keine Produkte.
+AdminApprove | Approve | Goedkeuren | Approuver | Freigeben
+AdminRefuse | Refuse | Weigeren | Refuser | Ablehnen
+AdminNotify | Notify me when something waits | Meld het als er iets wacht | M’avertir quand quelque chose attend | Melden, wenn etwas wartet
+AdminNotifyBody | One notification, however much comes in. If you have not looked after {0} hours, it comes once more. | Eén melding, hoeveel er ook binnenkomt. Heb je na {0} uur nog niet gekeken, dan komt ze nog eens. | Une seule notification, quel que soit le nombre. Si tu n’as pas regardé après {0} heures, elle revient. | Eine Mitteilung, egal wie viel kommt. Hast du nach {0} Stunden nicht nachgesehen, kommt sie noch einmal.
+AdminWaits | Something is waiting for you | Er wacht iets op je | Quelque chose t’attend | Etwas wartet auf dich
+AdminTrouble | There is a problem with the server | Er is een probleem met de server | Il y a un problème avec le serveur | Es gibt ein Problem mit dem Server
+AdminCount_Reports | {0} reports | {0} meldingen | {0} signalements | {0} Meldungen
+AdminCount_Appeals | {0} objections | {0} bezwaren | {0} contestations | {0} Einsprüche
+AdminCount_Feedback | {0} feedback | {0} feedback | {0} avis | {0} Feedback
+AdminCount_Products | {0} products | {0} producten | {0} produits | {0} Produkte
+AdminCount_ReportsOne | 1 report | 1 melding | 1 signalement | 1 Meldung
+AdminCount_AppealsOne | 1 objection | 1 bezwaar | 1 contestation | 1 Einspruch
+AdminCount_FeedbackOne | 1 feedback | 1 feedback | 1 avis | 1 Feedback
+AdminCount_ProductsOne | 1 product | 1 product | 1 produit | 1 Produkt
+ServerProblem_Down | The server keeps answering with an error. | De server geeft telkens een fout terug. | Le serveur répond sans cesse par une erreur. | Der Server antwortet immer wieder mit einem Fehler.
+ServerProblem_Old | The server still needs a file. Run 0007_products.sql in Supabase. | De server mist nog een bestand. Voer 0007_products.sql uit in Supabase. | Il manque un fichier au serveur. Exécute 0007_products.sql dans Supabase. | Dem Server fehlt noch eine Datei. Führe 0007_products.sql in Supabase aus.
+ServerProblem_DataFull | The database is almost full. | De databank zit bijna vol. | La base de données est presque pleine. | Die Datenbank ist fast voll.
+ServerProblem_FilesFull | The space for photos and videos is almost full. | De ruimte voor foto’s en video’s is bijna op. | L’espace pour les photos et vidéos est presque plein. | Der Platz für Fotos und Videos ist fast voll.
 AdminPeople | Everybody with an account | Alle gebruikers | Tous les comptes | Alle Konten
 AdminPeopleNone | Nobody found. | Niemand gevonden. | Personne trouvé. | Niemand gefunden.
 AdminSearch | Name or e-mail address | Naam of e-mailadres | Nom ou adresse e-mail | Name oder E-Mail-Adresse

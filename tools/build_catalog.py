@@ -3,12 +3,18 @@
 
 Output: build/catalog/generic.db (exercises and USDA foods) and build/catalog/off.db (Open Food
 Facts, ODbL). They stay separate files because ODbL is a share-alike licence.
+
+When build/catalog/shared.json exists, the products that people added themselves go along too.
+tools/fetch_products.py gets that file from the server.
 """
+import collections
 import gzip
 import json
+import lzma
 import re
 import sqlite3
 import sys
+import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -19,7 +25,7 @@ sys.path.insert(0, str(ROOT / "tools/drawings"))
 
 
 def read(name):
-    opener = gzip.open if name.endswith(".gz") else open
+    opener = {".gz": gzip.open, ".xz": lzma.open}.get(Path(name).suffix, open)
     with opener(DATA / name, "rt", encoding="utf-8") as f:
         for line in f:
             if line.strip() and not line.startswith("#"):
@@ -97,6 +103,38 @@ def add_exercises(db):
     assert not missing, f"Exercises without a drawing: {missing}"
 
 
+# How many products go in one block. The app unpacks a whole block to read one of them.
+BLOCK = 256
+
+
+def add_barcodes(db):
+    """More than a million products that only the scanner finds, packed so that they fit on a phone. Pack.kt reads this."""
+    rows = [(int(row[0]), row[1:]) for row in read("barcodes_off.tsv.xz")]
+    # Words that come back often, so that every block can point to them instead of repeating them.
+    words = collections.Counter(word for _, row in rows[::7] for word in re.findall(r"\S+ ?", f"{row[0]}\n{row[1]}"))
+    often = sorted(words.items(), key=lambda x: (-x[1] * (len(x[0]) - 2), x[0]))[:3600]
+    dictionary = "".join(word for word, _ in reversed(often)).encode()[-32000:]
+    db.execute("INSERT INTO extra VALUES ('words', ?)", (dictionary,))
+    db.execute("INSERT INTO extra VALUES ('barcodes', ?)", (str(len(rows)).encode(),))
+    for start in range(0, len(rows), BLOCK):
+        block = rows[start:start + BLOCK]
+        codes = [code for code, _ in block]
+        steps = "\n".join(str(b - a) for a, b in zip(codes[:1] + codes, codes))
+        # Column by column, because the same kind of text next to each other packs better.
+        text = "\x01".join([steps, *("\n".join(column) for column in zip(*(row for _, row in block)))])
+        packer = zlib.compressobj(9, zlib.DEFLATED, -15, 9, zlib.Z_DEFAULT_STRATEGY, dictionary)
+        db.execute("INSERT INTO pack VALUES (?,?)", (codes[0], packer.compress(text.encode()) + packer.flush()))
+
+
+def add_shared(db):
+    path = OUT / "shared.json"
+    if not path.exists():
+        return 0
+    products = json.loads(path.read_text(encoding="utf-8"))
+    db.execute("INSERT INTO extra VALUES ('shared', ?)", (json.dumps(products, ensure_ascii=False, separators=(",", ":")).encode(),))
+    return len(products)
+
+
 def finish(db):
     db.execute("INSERT INTO food_text(food_text) VALUES ('optimize')")
     db.commit()
@@ -104,19 +142,27 @@ def finish(db):
     db.close()
 
 
+def count_barcodes(db):
+    row = db.execute("SELECT data FROM extra WHERE name = 'barcodes'").fetchone()
+    return int(row[0]) if row else 0
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     generic = create("generic.db")
     add_exercises(generic)
     add_foods(generic, read("foods_generic.tsv.gz"))
+    shared = add_shared(generic)
     finish(generic)
     off = create("off.db")
     add_foods(off, read("foods_off.tsv.gz"))
+    add_barcodes(off)
     finish(off)
     for path in sorted(OUT.glob("*.db")):
         db = sqlite3.connect(path)
         counts = [db.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in ("exercise", "drawing", "food")]
-        print(f"{path.name}: {counts[0]} exercises, {counts[1]} drawings, {counts[2]} foods, {path.stat().st_size / 1e6:.1f} MB")
+        print(f"{path.name}: {counts[0]} exercises, {counts[1]} drawings, {counts[2]} foods, {count_barcodes(db)} more barcodes, {path.stat().st_size / 1e6:.1f} MB")
+    print(f"{shared} products from people")
 
 
 if __name__ == "__main__":

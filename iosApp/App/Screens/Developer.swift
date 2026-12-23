@@ -3,6 +3,122 @@ import SwiftUI
 
 // The pages for who runs the app. The server checks at every request who asks. Nothing on them is stored on the phone.
 
+/// Where the notification about what waits leads.
+struct DeveloperScreen: View {
+    @Environment(AppModel.self) private var app
+
+    var body: some View { Board(title: app.t[.developer]) { DeveloperPart(title: nil) } }
+}
+
+/// At the bottom of the settings, and only for who runs the app. The server checks that again at every request.
+struct DeveloperPart: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.ground) private var ground
+    let title: String?
+    @State private var open: AdminState?
+
+    var body: some View {
+        if app.social?.moderator == true, let admin = app.core.admin, admin.allowed {
+            Section { rows(admin) } header: { if let title { Text(title).look(.name).textCase(nil) } }
+                .task { await look(admin) }
+            Section {
+                NotifyToggle(title: app.t[.adminNotify], note: app.t.with(key: .adminNotifyBody, first: Int(AdminBook.companion.AGAIN_HOURS)), wanted: Binding { admin.notifies } set: { admin.notifies = $0 })
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func rows(_ admin: AdminBook) -> some View {
+        let t = app.t
+        let waiting = admin.waiting()
+        ForEach(waiting?.problems ?? [], id: \.ordinal) { Text(t.name(value: $0)).foregroundStyle(ground.error).fixedSize(horizontal: false, vertical: true) }
+        if admin.ready {
+            SettingLink(route: .adminReports, title: .adminReports, symbol: "flag", note: count((open?.reports.count ?? 0) + (open?.appeals.count ?? 0)))
+            SettingLink(route: .adminFeedback, title: .adminFeedback, symbol: "text.bubble", note: count(open?.feedback.count ?? 0))
+            SettingLink(route: .adminProducts, title: .adminProducts, symbol: "barcode.viewfinder", note: count(Int(waiting?.products ?? 0)))
+            SettingLink(route: .adminPeople, title: .adminPeople, symbol: "person.3")
+            SettingLink(route: .adminLetIn, title: .adminLetIn, symbol: "key")
+            SettingLink(route: .adminServer, title: .adminServer, symbol: "server.rack")
+        }
+    }
+
+    private func count(_ number: Int) -> String? { number == 0 ? nil : app.t.with(key: .adminOpen, first: number) }
+
+    private func look(_ admin: AdminBook) async {
+        open = admin.now
+        // Who sees this part has seen what waits.
+        admin.looked()
+        News.clear(News.desk)
+        guard admin.ready else { return }
+        // The pages themselves say what is wrong.
+        try? await admin.refresh()
+        open = admin.now
+    }
+}
+
+/// What people typed over from a label. An admin compares it, corrects it where needed, and then everybody finds it.
+struct AdminProductsScreen: View {
+    @Environment(AppModel.self) private var app
+    @State private var requests = Requests()
+    @State private var open: [AskedProduct]?
+    @State private var changing: AskedProduct?
+
+    var body: some View {
+        let t = app.t
+        Page(title: t[.adminProducts]) {
+            Quiet(t[.adminProductsBody]).padding(.bottom, 12)
+            Problem(requests: requests)
+            if let open {
+                if open.isEmpty { Quiet(t[.adminProductsNone]) }
+                ForEach(open, id: \.id) { product in panel(product, t).padding(.bottom, 12) }
+            }
+        }
+        .task {
+            guard let admin = app.core.admin else { return }
+            await requests.wait { open = try await admin.products() }
+        }
+        .sheet(item: $changing) { product in
+            FoodForm(title: t[.adminApprove], barcode: product.code, full: true, start: product.food, shares: false) { made in
+                settle { try await $0.approve(product: product, name: made.name, brand: made.brand, nutrients: made.amounts, serving: made.serving?.boxed) }
+            }
+        }
+    }
+
+    private func panel(_ product: AskedProduct, _ t: Texts) -> some View {
+        Panel {
+            Text(product.name).look(.name)
+            Quiet([product.brand, product.code, t.moment(at: product.at)].compactMap { $0 }.joined(separator: " · "))
+            ForEach(Nutrient.entries.filter { product.nutrients[$0] != nil }, id: \.ordinal) { nutrient in
+                Line(label: t.name(value: nutrient), value: "\(t.number(value: product.nutrients[nutrient] ?? 0, decimals: 1)) \(nutrient.unit)")
+            }
+            if let serving = product.serving?.doubleValue { Line(label: t[.servingWeight], value: "\(t.number(value: serving, decimals: 1)) g") }
+            Flow(spacing: 10) {
+                Button(t[.adminApprove]) {
+                    settle { try await $0.approve(product: product, name: product.name, brand: product.brand, nutrients: product.nutrients, serving: product.serving) }
+                }
+                .filled()
+                Button(t[.edit]) { changing = product }.soft()
+                Button(t[.adminRefuse]) { settle { try await $0.refuse(product: product) } }.soft()
+            }
+            .disabled(requests.busy)
+            .padding(.top, 6)
+        }
+    }
+
+    private func settle(_ action: @escaping (AdminBook) async throws -> Void) {
+        guard let admin = app.core.admin else { return }
+        requests.run {
+            try await action(admin)
+            let left = try await admin.products()
+            withAnimation(.settle) { open = left }
+            // This phone then finds it at once.
+            try? await app.core.products.keepUp()
+        }
+    }
+}
+
+extension AskedProduct: @retroactive Identifiable {}
+
 struct AdminReportsScreen: View {
     @Environment(AppModel.self) private var app
     @State private var requests = Requests()

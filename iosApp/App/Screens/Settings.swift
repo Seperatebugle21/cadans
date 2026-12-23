@@ -41,31 +41,11 @@ struct SettingsScreen: View {
                 link(.feedback, .feedbackTitle, "bubble.left")
                 link(.about, .about, "info.circle")
             }
-            if app.social?.moderator == true, let admin = app.core.admin, admin.allowed { developer(admin) }
+            DeveloperPart(title: t[.developer])
         }
-        .onAppear { waiting = app.core.admin?.now }
         .task(id: app.social?.moderator) {
-            guard let social = app.core.social, let admin = app.core.admin else { return }
-            // The pages themselves say what is wrong.
-            try? await social.look()
-            guard admin.allowed, admin.ready else { return }
-            try? await admin.refresh()
-            waiting = admin.now
-        }
-    }
-
-    /// Only for who runs the app. The server checks that again at every request.
-    private func developer(_ admin: AdminBook) -> some View {
-        let t = app.t
-        func open(_ count: Int) -> String? { count == 0 ? nil : t.with(key: .adminOpen, first: count) }
-        return Part(t[.developer]) {
-            if admin.ready {
-                link(.adminReports, .adminReports, "flag", note: open((waiting?.reports.count ?? 0) + (waiting?.appeals.count ?? 0)))
-                link(.adminFeedback, .adminFeedback, "text.bubble", note: open(waiting?.feedback.count ?? 0))
-                link(.adminPeople, .adminPeople, "person.3")
-                link(.adminLetIn, .adminLetIn, "key")
-                link(.adminServer, .adminServer, "server.rack")
-            } else { Text(t[.adminOld]) }
+            // For somebody who never opened the part with friends. The pages themselves say what is wrong.
+            try? await app.core.social?.look()
         }
     }
 
@@ -78,7 +58,18 @@ struct SettingsScreen: View {
         return [(value: "", name: t[.themeSystem]), (value: "light", name: t[.themeLight]), (value: "dark", name: t[.themeDark])]
     }
 
-    private func link(_ route: Route, _ title: T, _ symbol: String, note: String? = nil) -> some View {
+    private func link(_ route: Route, _ title: T, _ symbol: String) -> some View { SettingLink(route: route, title: title, symbol: symbol) }
+}
+
+/// A row of the settings that opens a page.
+struct SettingLink: View {
+    @Environment(AppModel.self) private var app
+    let route: Route
+    let title: T
+    let symbol: String
+    var note: String?
+
+    var body: some View {
         NavigationLink(value: route) {
             Label {
                 VStack(alignment: .leading, spacing: 2) {

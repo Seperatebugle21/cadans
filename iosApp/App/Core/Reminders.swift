@@ -7,8 +7,8 @@ import UserNotifications
 /// are planned one by one, and today's is dropped as soon as it is no longer needed.
 enum Reminders {
     private static let prefix = "reminder-"
-    /// iOS keeps 64 notifications at most: five daily reminders, the weekly one and the rest timer have to fit.
-    static let daysAhead = 12
+    /// iOS keeps 64 notifications at most: six daily reminders, the weekly one, the news and the rest timer have to fit.
+    static let daysAhead = 9
 
     static func schedule(_ core: AppCore) async {
         let center = UNUserNotificationCenter.current()
@@ -47,6 +47,13 @@ enum Reminders {
     static func set(_ kind: Reminder, _ minute: Int?, _ core: AppCore) async {
         core.reminders.set(kind: kind, minuteOfDay: minute?.boxed)
         if minute != nil { _ = await ask() }
+        await schedule(core)
+    }
+
+    /// Who joins a challenge gets its reminder, unless they switched that off. The phone still has to allow notifications.
+    static func joined(_ core: AppCore) async {
+        guard core.reminders.time(kind: .challenge) != nil else { return }
+        _ = await ask()
         await schedule(core)
     }
 

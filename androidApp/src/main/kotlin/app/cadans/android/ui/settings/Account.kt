@@ -58,8 +58,8 @@ import app.cadans.sync.SignInWay
 import app.cadans.sync.SyncState
 import app.cadans.sync.WrongSecretException
 import app.cadans.text.T
-import kotlinx.coroutines.launch
 import java.time.Instant
+import kotlinx.coroutines.launch
 
 @Composable
 fun AccountScreen(go: Navigator) {
@@ -76,6 +76,7 @@ fun AccountContent(signInOnly: Boolean = false) {
     var busy by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf<String?>(null) }
     var email by remember { mutableStateOf(account.email ?: "") }
+    var deleting by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     fun run(action: suspend () -> AccountStep?) {
@@ -102,7 +103,7 @@ fun AccountContent(signInOnly: Boolean = false) {
     }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         problem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        when (val now = step) {
+        if (deleting) DeleteAccount(account, busy, ::run) { problem = null; deleting = false } else when (val now = step) {
             is AccountStep.SaveRecoveryCode -> {
                 Text(t[T.RecoveryCodeTitle], style = MaterialTheme.typography.headlineSmall)
                 Quiet(t[T.RecoveryCodeBody])
@@ -152,7 +153,7 @@ fun AccountContent(signInOnly: Boolean = false) {
                 Button({ run { account.choosePassword(email, code, password) } }, Modifier.heightIn(min = 48.dp), enabled = !busy && code.isNotBlank() && password.isNotEmpty()) { Text(t[T.Save]) }
                 Flush({ step = null }, enabled = !busy) { Text(t[T.Cancel]) }
             }
-            else -> if (account.signedIn) SignedIn(account, busy, ::run) else SignIn(account, signInOnly, busy, email, { email = it }, ::run)
+            else -> if (account.signedIn) SignedIn(account, busy, ::run, onDelete = { deleting = true }) else SignIn(account, signInOnly, busy, email, { email = it }, ::run)
         }
     }
 }
@@ -211,14 +212,13 @@ private fun SignIn(account: AccountBook, signInOnly: Boolean, busy: Boolean, ema
 }
 
 @Composable
-private fun SignedIn(account: AccountBook, busy: Boolean, run: (suspend () -> AccountStep?) -> Unit) {
+private fun SignedIn(account: AccountBook, busy: Boolean, run: (suspend () -> AccountStep?) -> Unit, onDelete: () -> Unit) {
     val core = LocalCore.current
     val t = LocalTexts.current
     val state = core.sync?.state?.collectAsStateWithLifecycle()?.value ?: return
     var devices by remember { mutableStateOf<List<CloudDevice>>(emptyList()) }
     var code by remember { mutableStateOf(false) }
     var leaving by remember { mutableStateOf<Boolean?>(null) }
-    var deleting by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { run { devices = account.devices(); AccountStep.Ready } }
     val status = when (state) {
         SyncState.Idle -> if (account.waitingChanges > 0) t.with(T.SyncWaiting, account.waitingChanges) else ""
@@ -247,7 +247,39 @@ private fun SignedIn(account: AccountBook, busy: Boolean, run: (suspend () -> Ac
     }
     SoftButton({ leaving = false }, enabled = !busy) { Text(t[T.SignOut]) }
     Flush({ leaving = true }, enabled = !busy) { Text(t[T.SignOutEverywhere]) }
-    Flush({ deleting = true }, enabled = !busy) { Text(t[T.DeleteAccount], color = MaterialTheme.colorScheme.error) }
+    Flush(onDelete, enabled = !busy) { Text(t[T.DeleteAccount], color = MaterialTheme.colorScheme.error) }
     leaving?.let { everywhere -> Confirm(t[if (everywhere) T.SignOutEverywhere else T.SignOut], t[T.SignOutNote], t[T.SignOut], { leaving = null }) { run { account.signOut(everywhere); null } } }
-    if (deleting) Confirm(t[T.DeleteAccount], t[T.DeleteAccountBody], t[T.DeleteAccount], { deleting = false }) { run { account.deleteAccount(); null } }
+}
+
+/** First the warning, then a code by e-mail, and only with that code the account goes away. */
+@Composable
+private fun DeleteAccount(account: AccountBook, busy: Boolean, run: (suspend () -> AccountStep?) -> Unit, onDone: () -> Unit) {
+    val core = LocalCore.current
+    val t = LocalTexts.current
+    var mailed by remember { mutableStateOf(false) }
+    var code by remember { mutableStateOf("") }
+    var waiting by remember { mutableStateOf(false) }
+    var until by remember { mutableStateOf(account.leavingAtMs) }
+
+    fun mail() = run { account.mailDeleteCode(); mailed = true; AccountStep.Ready }
+
+    fun delete(code: String?) = run { account.deleteAccount(code); onDone(); null }
+    Text(t[T.DeleteAccount], style = MaterialTheme.typography.headlineSmall)
+    if (mailed) {
+        Quiet(t.with(T.DeleteAccountMail, account.email ?: ""))
+        MailCode(code) { code = it }
+        Button({ delete(code) }, Modifier.heightIn(min = 48.dp), enabled = !busy && code.isNotBlank()) { Text(t[T.DeleteAccount]) }
+        Flush(::mail, enabled = !busy) { Text(t[T.SendAgain]) }
+    } else {
+        Text(t[T.DeleteAccountBody], style = MaterialTheme.typography.bodyLarge)
+        Button(::mail, Modifier.heightIn(min = 48.dp), enabled = !busy) { Text(t[T.DeleteAccountNext]) }
+    }
+    val moment = until
+    if (moment == null) Flush({ waiting = true }, enabled = !busy) { Text(t[T.DeleteLater]) }
+    else if (account.canLeaveNow) {
+        Quiet(t[T.DeleteLaterNow])
+        SoftButton({ delete(null) }, enabled = !busy) { Text(t[T.DeleteAccount]) }
+    } else Quiet(t.with(T.DeleteLaterFrom, "${t.date(core.store.now.dayOf(moment))}, ${t.time(moment)}"))
+    Flush(onDone, enabled = !busy) { Text(t[T.Cancel]) }
+    if (waiting) Confirm(t[T.DeleteLater], t[T.DeleteLaterBody], t[T.DeleteLaterGo], { waiting = false }) { run { until = account.deleteLater(); AccountStep.Ready } }
 }

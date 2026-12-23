@@ -100,6 +100,7 @@ import app.cadans.social.SocialState
 import app.cadans.sync.CloudException
 import app.cadans.sync.CloudProblem
 import app.cadans.text.T
+import kotlin.reflect.KMutableProperty0
 import kotlinx.coroutines.launch
 
 /** Runs one request at a time and keeps what went wrong for the screen to show. */
@@ -537,7 +538,7 @@ fun SocialSettingsScreen(go: Navigator) {
             NameField(name) { name = it }
             if (name.trim() != me.name) Button({ requests.run { book.update(name, me.shares) } }, enabled = !requests.busy && name.trim().length >= 2) { Text(t[T.Save]) }
             Toggle(t[T.SocialShare], null, me.shares) { requests.run { book.update(me.name, !me.shares) } }
-            NewsToggle(book)
+            NotifyToggle(t[T.NewsNotify], t[T.NewsNotifyBody], book::notifies)
             Text(t[T.SocialSees], Modifier.padding(top = 8.dp))
             if (me.minor) Text(t[T.SocialMinor], Modifier.padding(top = 8.dp))
             Quiet(t[T.SocialOpen], Modifier.padding(top = 8.dp))
@@ -555,17 +556,18 @@ fun SocialSettingsScreen(go: Navigator) {
     if (leaving) Confirm(t[T.SocialLeave], t[T.SocialLeaveBody], t[T.SocialLeave], { leaving = false }) { requests.run { book.leave(); go.back() } }
 }
 
+/** Switches a kind of notifications that come from the server. The phone asks for permission when that is still needed. */
 @Composable
-private fun NewsToggle(book: SocialBook) {
+fun NotifyToggle(title: String, note: String, wanted: KMutableProperty0<Boolean>) {
     val t = LocalTexts.current
     val context = LocalContext.current
     val core = LocalCore.current
-    var on by remember { mutableStateOf(book.notifies) }
+    var on by remember { mutableStateOf(wanted.get()) }
     var allowed by remember { mutableStateOf(NotificationManagerCompat.from(context).areNotificationsEnabled()) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed = it }
-    Toggle(t[T.NewsNotify], t[T.NewsNotifyBody], on && allowed) {
+    Toggle(title, note, on && allowed) {
         on = !(on && allowed)
-        book.notifies = on
+        wanted.set(on)
         News.schedule(context, core)
         if (on && !allowed) {
             if (Build.VERSION.SDK_INT >= 33) ask.launch(Manifest.permission.POST_NOTIFICATIONS)

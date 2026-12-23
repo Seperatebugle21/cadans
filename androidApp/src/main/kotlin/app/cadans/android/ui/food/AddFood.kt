@@ -36,6 +36,7 @@ import app.cadans.android.ui.LocalCore
 import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.Navigator
 import app.cadans.android.ui.live
+import app.cadans.android.ui.onboarding.Toggle
 import app.cadans.android.ui.parts.Confirm
 import app.cadans.android.ui.parts.Empty
 import app.cadans.android.ui.parts.Entry
@@ -50,8 +51,11 @@ import app.cadans.android.ui.parts.Section
 import app.cadans.android.ui.parts.Sheet
 import app.cadans.android.ui.parts.SoftButton
 import app.cadans.android.ui.parts.TextButton
+import app.cadans.android.ui.onboarding.Toggle
 import app.cadans.android.ui.parts.rows
+import app.cadans.app.Scanned
 import app.cadans.model.Food
+import app.cadans.model.FoodSource
 import app.cadans.model.Meal
 import app.cadans.model.Nutrient
 import app.cadans.model.Nutrients
@@ -91,8 +95,8 @@ fun AddFoodScreen(go: Navigator, day: LocalDate, meal: Meal) {
         core.nutrition.log(food, grams, meal, day)
         done()
     }
-    if (quick) FoodForm(t[T.QuickAdd], barcode = null, full = false, { quick = false }) { name, _, _, nutrients, _ ->
-        core.nutrition.quickAdd(name.ifBlank { t[T.QuickAdd] }, nutrients, meal, day)
+    if (quick) FoodForm(t[T.QuickAdd], barcode = null, full = false, { quick = false }) { typed ->
+        core.nutrition.quickAdd(typed.name.ifBlank { t[T.QuickAdd] }, typed.nutrients, meal, day)
         quick = false
         done()
     }
@@ -113,9 +117,21 @@ fun FoodSearch(
     var text by rememberSaveable { mutableStateOf("") }
     var chosen by remember { mutableStateOf<Pair<Food, Double?>?>(null) }
     var scanning by remember { mutableStateOf(false) }
-    var unknown by remember { mutableStateOf<String?>(null) }
+    // The barcode that was scanned, and what came out of it once that is known.
+    var scanned by remember { mutableStateOf<Pair<String, Scanned?>?>(null) }
     var creating by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+
+    fun look(code: String) {
+        scanned = code to null
+        scope.launch {
+            val answer = core.products.scan(code)
+            if (scanned?.first != code) return@launch
+            val food = answer.food
+            scanned = if (food == null) code to answer else null
+            if (food != null) chosen = food to null
+        }
+    }
     val recent = live { it.nutrition.recent() }
     val found = live(text) { if (text.isBlank()) emptyList() else it.nutrition.search(text) }
 
@@ -142,23 +158,29 @@ fun FoodSearch(
     chosen?.let { (food, grams) -> PortionSheet(food, grams ?: food.servingGrams ?: 100.0, action, { chosen = null }) { chosen = null; onPick(food, it) } }
     if (scanning) ScannerDialog({ scanning = false }) { code ->
         scanning = false
-        scope.launch {
-            // What the app does not know by itself is looked up when that is allowed.
-            val food = core.nutrition.byBarcode(code) ?: if (core.products.online) core.products.find(code).product?.food else null
-            if (food != null) chosen = food to null else unknown = code
-        }
+        look(code)
     }
-    unknown?.let { code ->
-        Sheet({ unknown = null }) {
+    scanned?.let { (code, answer) ->
+        Sheet({ scanned = null }) {
             Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
-                Empty(t[T.ProductUnknown], "${t[T.ProductUnknownBody]} ($code)", t[T.CreateFood]) { creating = true }
+                if (answer == null) return@Column Looking()
+                val known = answer.start
+                if (known != null) Empty(listOfNotNull(known.name, known.brand).joinToString(" · "), "${t[T.ProductAlmostBody]} ($code)", t[T.CreateFood]) { creating = true }
+                else Empty(t[T.ProductUnknown], "${t[T.ProductUnknownBody]} ($code)", t[T.CreateFood]) { creating = true }
+                if (answer.offline) {
+                    Quiet(t[T.ProductNowhere])
+                    Flush({ look(code) }) { Text(t[T.Retry]) }
+                }
+                if (!core.products.online) AskOnline { core.products.online = true; look(code) }
             }
         }
     }
-    if (creating) FoodForm(t[T.CreateFood], unknown, full = true, { creating = false }) { name, brand, barcode, nutrients, serving ->
-        chosen = core.nutrition.createFood(name, brand, barcode, nutrients, serving) to null
+    if (creating) FoodForm(t[T.CreateFood], scanned?.first, full = true, { creating = false }, scanned?.second?.start) { typed ->
+        val food = core.nutrition.createFood(typed.name, typed.brand, typed.barcode, typed.nutrients, typed.serving)
+        if (typed.share) scope.launch { core.products.share(food) }
+        chosen = food to null
         creating = false
-        unknown = null
+        scanned = null
     }
 }
 
@@ -203,23 +225,31 @@ fun PortionSheet(food: Food, initial: Double, action: String, onDismiss: () -> U
     if (asking && onDelete != null) Confirm("${t[T.Delete]}: ${food.name}", t[T.DeleteBody], t[T.Delete], { asking = false }, onDelete)
 }
 
-/** With [full] a food per 100 g for the own list, otherwise only the numbers of one meal. */
+/** What somebody typed into [FoodForm]. With [share] it goes to the people who run the app, for everybody. */
+internal class TypedFood(val name: String, val brand: String?, val barcode: String?, val nutrients: Nutrients, val serving: Double?, val share: Boolean)
+
+/** With [full] a food per 100 g for the own list, otherwise only the numbers of one meal. [start] is what is known already. */
 @Composable
-internal fun FoodForm(title: String, barcode: String?, full: Boolean, onDismiss: () -> Unit, onSave: (String, String?, String?, Nutrients, Double?) -> Unit) {
+internal fun FoodForm(title: String, barcode: String?, full: Boolean, onDismiss: () -> Unit, start: Food? = null, onSave: (TypedFood) -> Unit) {
+    val core = LocalCore.current
     val t = LocalTexts.current
-    var name by remember { mutableStateOf("") }
-    var brand by remember { mutableStateOf("") }
+    var name by remember { mutableStateOf(start?.name.orEmpty()) }
+    var brand by remember { mutableStateOf(start?.brand.orEmpty()) }
     var code by remember { mutableStateOf(barcode ?: "") }
-    var serving by remember { mutableStateOf("") }
-    val values = remember { mutableStateMapOf<Nutrient, String>() }
+    var serving by remember { mutableStateOf(start?.servingGrams?.let { t.number(it, 1) }.orEmpty()) }
+    var share by remember { mutableStateOf(true) }
+    val values = remember { mutableStateMapOf<Nutrient, String>().apply { start?.per100g?.amounts?.forEach { (nutrient, amount) -> put(nutrient, t.number(amount, 1)) } } }
     val fields = if (full) Nutrient.macros + listOf(Nutrient.SaturatedFat, Nutrient.Sugar, Nutrient.Fiber, Nutrient.Sodium) else Nutrient.macros
     val amounts = values.mapNotNull { (nutrient, text) -> t.parse(text)?.let { nutrient to it } }.toMap()
     // Nothing contains more than 100 g of protein, carbs or fat per 100 g, or more energy than pure fat.
+    val admin = core.admin?.allowed == true
+    // An admin who looks at a product of somebody else shares it by approving it.
+    val canShare = full && core.products.canShare && core.products.isBarcode(code) && start?.source != FoodSource.Custom
     val wrong = if (!full) emptySet() else amounts.filter { (n, v) -> (n == Nutrient.Energy && v > 900) || (n.unit == "g" && v > 100) }.keys
     Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Surface {
             Screen(title, onDismiss, actions = {
-                TextButton({ onSave(name.trim(), brand.trim().ifEmpty { null }, code.trim().ifEmpty { null }, Nutrients(amounts), t.parse(serving)?.takeIf { it > 0 }) }, enabled = (name.isNotBlank() || !full) && Nutrient.Energy in amounts && wrong.isEmpty()) { Text(t[T.Save]) }
+                TextButton({ onSave(TypedFood(name.trim(), brand.trim().ifEmpty { null }, code.trim().ifEmpty { null }, Nutrients(amounts), t.parse(serving)?.takeIf { it > 0 }, canShare && share)) }, enabled = (name.isNotBlank() || !full) && Nutrient.Energy in amounts && wrong.isEmpty()) { Text(t[T.Save]) }
             }) {
                 item { Field(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(t[T.NameLabel]) }, singleLine = true) }
                 if (full) item {
@@ -233,6 +263,7 @@ internal fun FoodForm(title: String, barcode: String?, full: Boolean, onDismiss:
                     val nutrient = fields[index]
                     NumberField(t.of(nutrient), values[nutrient] ?: "", { values[nutrient] = it }, Modifier.fillMaxWidth(), nutrient.unit, error = t[T.CheckNumber].takeIf { nutrient in wrong }, last = index == fields.lastIndex)
                 }
+                if (canShare) item { Toggle(t[T.ProductShare], t[if (admin) T.ProductShareNow else T.ProductShareBody], share) { share = !share } }
             }
         }
     }

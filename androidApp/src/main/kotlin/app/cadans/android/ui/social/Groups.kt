@@ -1,5 +1,6 @@
 package app.cadans.android.ui.social
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -55,6 +57,7 @@ import app.cadans.android.ui.parts.SoftButton
 import app.cadans.android.ui.parts.arrive
 import app.cadans.android.ui.parts.rows
 import app.cadans.social.Audience
+import app.cadans.social.CallKind
 import app.cadans.social.Challenge
 import app.cadans.social.ChallengePhase
 import app.cadans.social.Comment
@@ -204,6 +207,7 @@ fun NewsScreen(go: Navigator) {
     val t = LocalTexts.current
     val state by book.state.collectAsStateWithLifecycle()
     val requests = rememberRequests()
+    val context = LocalContext.current
     // What was new when the page opened keeps its mark until it closes.
     var fresh by remember { mutableStateOf(state?.news.orEmpty().map { it.id }.toSet()) }
     LaunchedEffect(Unit) {
@@ -212,12 +216,15 @@ fun NewsScreen(go: Navigator) {
             fresh = fresh + book.state.value?.news.orEmpty().map { it.id }
             book.seenNews()
         }
+        News.clear(context, News.Goal.Friends)
     }
     Screen(t[T.News], go::back) {
         item { Problem(requests) }
         val notices = state?.notices.orEmpty()
-        if (notices.isEmpty()) item { Empty(null, t[T.NewsNone]) }
-        rows(notices, { it.id }) { notice -> NoticeRow(notice, notice.id in fresh) { go.open(goalOf(notice)) } }
+        val calls = if (state == null) emptyList() else book.calls()
+        if (notices.isEmpty() && calls.isEmpty()) item { Empty(null, t[T.NewsNone]) }
+        rows(calls, { "call${it.id}" }) { call -> NewsRow(if (call.kind == CallKind.Done) R.drawable.ic_check else R.drawable.ic_star, t.text(call, book.nameOf(call)), call.at, true) { go.open(Route.Challenge(call.challenge)) } }
+        rows(notices, { it.id }) { notice -> NewsRow(iconOf(notice.kind), t.text(notice), notice.at, notice.id in fresh) { go.open(goalOf(notice)) } }
     }
 }
 
@@ -229,24 +236,25 @@ fun goalOf(notice: Notice): Route = when {
     else -> Route.Friends
 }
 
+private fun iconOf(kind: NoticeKind): Int = when (kind) {
+    NoticeKind.FriendAsk, NoticeKind.FriendYes -> R.drawable.ic_person
+    NoticeKind.GroupInvite -> R.drawable.ic_group
+    NoticeKind.ChallengeInvite -> R.drawable.ic_flag
+    NoticeKind.Reaction -> R.drawable.ic_thumb_up
+    NoticeKind.Comment -> R.drawable.ic_chat_bubble
+    NoticeKind.Proof, NoticeKind.ProofYes, NoticeKind.ProofNo -> R.drawable.ic_check
+    NoticeKind.BreakAsk, NoticeKind.BreakYes, NoticeKind.BreakNo -> R.drawable.ic_timer
+}
+
 @Composable
-private fun NoticeRow(notice: Notice, fresh: Boolean, onOpen: () -> Unit) {
+private fun NewsRow(@DrawableRes icon: Int, text: String, at: String, fresh: Boolean, onOpen: () -> Unit) {
     val t = LocalTexts.current
-    val icon = when (notice.kind) {
-        NoticeKind.FriendAsk, NoticeKind.FriendYes -> R.drawable.ic_person
-        NoticeKind.GroupInvite -> R.drawable.ic_group
-        NoticeKind.ChallengeInvite -> R.drawable.ic_flag
-        NoticeKind.Reaction -> R.drawable.ic_thumb_up
-        NoticeKind.Comment -> R.drawable.ic_chat_bubble
-        NoticeKind.Proof, NoticeKind.ProofYes, NoticeKind.ProofNo -> R.drawable.ic_check
-        NoticeKind.BreakAsk, NoticeKind.BreakYes, NoticeKind.BreakNo -> R.drawable.ic_timer
-    }
     val ground = LocalGround.current
     Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen).heightIn(min = 72.dp).padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(46.dp).background(if (fresh) ground.pop else ground.panel, CircleShape), Alignment.Center) { Glyph(icon, if (fresh) ground.onPop else ground.ink) }
         Column(Modifier.weight(1f).padding(start = 14.dp)) {
-            Text(t.text(notice), style = if (fresh) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge)
-            Quiet(t.moment(notice.at))
+            Text(text, style = if (fresh) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge)
+            Quiet(t.moment(at))
         }
     }
 }

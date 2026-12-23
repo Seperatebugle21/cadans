@@ -50,15 +50,16 @@ import app.cadans.social.FeedbackKind
 import app.cadans.social.Measure
 import app.cadans.social.MediaFile
 import app.cadans.social.Move
+import app.cadans.social.Nudge
 import app.cadans.social.Period
 import app.cadans.social.PeriodState
 import app.cadans.social.ProofRule
 import app.cadans.social.ReactionKind
 import app.cadans.social.ReportReason
 import app.cadans.social.ScoreState
+import app.cadans.social.ServerProblem
 import app.cadans.sync.CloudDevice
 import app.cadans.sync.CloudProblem
-import app.cadans.text.T
 import app.cadans.text.Texts
 import app.cadans.text.of
 import app.cadans.training.MuscleFocus
@@ -69,6 +70,7 @@ import app.cadans.training.RecordKind
 import app.cadans.training.Strength
 import app.cadans.training.VolumeVerdict
 import app.cadans.training.WorkoutSteps
+import kotlin.time.Instant
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
@@ -79,7 +81,6 @@ import kotlinx.datetime.LocalDate
 import platform.Foundation.NSData
 import platform.Foundation.create
 import platform.posix.memcpy
-import kotlin.time.Instant
 
 /**
  * One name for all the `of` functions of [Texts]. Kotlin tells them apart by type, but in Swift
@@ -112,6 +113,8 @@ fun Texts.name(value: Any): String = when (value) {
     is DataSource -> of(value)
     is CoachPermission -> of(value)
     is CloudProblem -> of(value)
+    is ServerProblem -> of(value)
+    is Nudge -> of(value)
     is ReportReason -> of(value)
     is FeedbackKind -> of(value)
     is ChallengeMode -> of(value)

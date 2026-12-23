@@ -18,63 +18,79 @@ import app.cadans.android.MainActivity
 import app.cadans.android.R
 import app.cadans.android.cadans
 import app.cadans.app.AppCore
-import app.cadans.social.Notice
 import app.cadans.text.T
-import kotlinx.coroutines.flow.MutableStateFlow
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
- * Looks for news from friends about once an hour, because Cadans has no service of another company that could push it.
- * Android decides the exact moment and saves the battery first.
+ * Looks for news about four times an hour, because Cadans has no service of another company that could push it. Android
+ * does not allow more, decides the exact moment itself and saves the battery first. While the app is open it looks more often.
  */
 object News {
+    /** What a notification was about. */
+    enum class Goal { Friends, Desk }
+
     private const val CHANNEL = "news"
+    private const val DESK_CHANNEL = "desk"
     private const val WORK = "news"
     private const val OPEN = "news"
+    private const val FIRST = 300
 
-    /** Somebody touched the notification and wants to see the news. It waits until the app is unlocked. */
-    val asked = MutableStateFlow(false)
+    /** Somebody touched a notification and wants to see what it is about. It waits until the app is unlocked. */
+    val asked = MutableStateFlow<Goal?>(null)
 
     fun take(intent: Intent) {
-        if (!intent.getBooleanExtra(OPEN, false)) return
-        asked.value = true
+        asked.value = Goal.entries.firstOrNull { it.name == intent.getStringExtra(OPEN) } ?: return
         intent.removeExtra(OPEN)
     }
 
-    /** Only somebody who takes part and wants it has work in the background. */
+    /** Only somebody who takes part or runs the app, and wants it, has work in the background. */
     fun schedule(context: Context, core: AppCore) {
         val work = WorkManager.getInstance(context)
-        val wanted = core.social?.let { it.signedIn && it.notifies && it.state.value?.me != null } == true
+        val friends = core.social?.let { it.signedIn && it.notifies && it.state.value?.me != null } == true
+        val wanted = friends || core.admin?.let { it.allowed && it.notifies } == true
         if (!wanted) {
             work.cancelUniqueWork(WORK)
             return
         }
-        val request = PeriodicWorkRequestBuilder<NewsWorker>(1, TimeUnit.HOURS)
+        val request = PeriodicWorkRequestBuilder<NewsWorker>(15, TimeUnit.MINUTES)
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).setRequiresBatteryNotLow(true).build()).build()
-        work.enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.KEEP, request)
+        work.enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.UPDATE, request)
     }
 
-    fun show(context: Context, core: AppCore, news: List<Notice>) {
-        if (news.isEmpty()) return
+    /** Shows what this device did not tell yet. */
+    fun tell(context: Context, core: AppCore) {
         val t = core.texts()
+        core.social?.takeIf { it.notifies }?.freshNews()?.takeIf { it.isNotEmpty() }?.let { show(context, Goal.Friends, CHANNEL, t[T.ChannelNews], it, it.size) }
+        val admin = core.admin ?: return
+        // As long as nobody looked this gives nothing, so the notification that is there already just stays.
+        admin.alert()?.let { show(context, Goal.Desk, DESK_CHANNEL, t[T.ChannelAdmin], listOf(t.title(it)) + t.lines(it), it.total) }
+        if (admin.waiting()?.nothing == true) clear(context, Goal.Desk)
+    }
+
+    /** Takes the notification away, because somebody looks at what it is about. */
+    fun clear(context: Context, goal: Goal) = NotificationManagerCompat.from(context).cancel(FIRST + goal.ordinal)
+
+    private fun show(context: Context, goal: Goal, channel: String, name: String, lines: List<String>, count: Int) {
         val manager = NotificationManagerCompat.from(context)
-        manager.createNotificationChannel(NotificationChannelCompat.Builder(CHANNEL, NotificationManager.IMPORTANCE_DEFAULT).setName(t[T.ChannelNews]).build())
+        manager.createNotificationChannel(NotificationChannelCompat.Builder(channel, NotificationManager.IMPORTANCE_DEFAULT).setName(name).build())
         if (!manager.areNotificationsEnabled()) return
-        val open = PendingIntent.getActivity(context, 300, Intent(context, MainActivity::class.java).putExtra(OPEN, true), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        val lines = news.sortedByDescending { it.id }.map(t::text).distinct()
-        val notification = NotificationCompat.Builder(context, CHANNEL)
+        val open = PendingIntent.getActivity(
+            context, FIRST + goal.ordinal, Intent(context, MainActivity::class.java).putExtra(OPEN, goal.name), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val notification = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(lines.first())
             .setStyle(NotificationCompat.InboxStyle().also { style -> lines.drop(1).take(5).forEach(style::addLine) })
             .setContentText(lines.getOrNull(1))
-            .setNumber(news.size)
+            .setNumber(count)
             .setContentIntent(open)
             .setAutoCancel(true)
             // The lock screen shows that there is news, not from whom.
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .build()
         try {
-            manager.notify(300, notification)
+            manager.notify(FIRST + goal.ordinal, notification)
         } catch (_: SecurityException) {
             // Permission was withdrawn between the check and the call.
         }
@@ -84,9 +100,8 @@ object News {
 class NewsWorker(context: Context, parameters: WorkerParameters) : CoroutineWorker(context, parameters) {
     override suspend fun doWork(): Result {
         val core = applicationContext.cadans.core.await()
-        val book = core.social ?: return Result.success()
-        book.keepUp()
-        if (book.notifies) News.show(applicationContext, core, book.freshNews())
+        core.social?.keepUp()
+        News.tell(applicationContext, core)
         return Result.success()
     }
 }

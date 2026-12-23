@@ -2,8 +2,11 @@ package app.cadans
 
 import app.cadans.app.AccountStep
 import app.cadans.app.AppCore
+import app.cadans.app.Shared
 import app.cadans.model.ActivityType
 import app.cadans.model.Metric
+import app.cadans.model.Nutrient
+import app.cadans.model.Nutrients
 import app.cadans.social.Asks
 import app.cadans.social.Audience
 import app.cadans.social.BreakReason
@@ -16,6 +19,7 @@ import app.cadans.social.FeedbackKind
 import app.cadans.social.Measure
 import app.cadans.social.MediaFile
 import app.cadans.social.NoticeKind
+import app.cadans.social.Nudge
 import app.cadans.social.PeriodState
 import app.cadans.social.PostCard
 import app.cadans.social.ProofRule
@@ -89,6 +93,24 @@ class CloudLiveTest {
         error("No e-mail arrived for $address")
     }
 
+    private fun inbox(address: String): Int {
+        val inbox = System.getenv("CADANS_TEST_MAIL") ?: "http://localhost:54325"
+        return Json.parseToJsonElement(URI("$inbox/api/v1/search?query=${URLEncoder.encode("to:\"$address\"", "UTF-8")}").toURL().readText()).jsonObject.getValue("messages").jsonArray.size
+    }
+
+    /** With a code from an e-mail, as somebody has to do it. */
+    private suspend fun AppCore.deleteForGood() {
+        val address = checkNotNull(me.email)
+        val before = inbox(address)
+        assertEquals(CloudProblem.NeedsCode, assertFailsWith<CloudException> { me.deleteAccount(null) }.problem)
+        delay(1100)
+        me.mailDeleteCode()
+        assertFailsWith<CloudException> { me.deleteAccount("000000") }
+        assertTrue(me.signedIn, "A wrong code changes nothing")
+        me.deleteAccount(mail(address, CODE, before + 1))
+        assertFalse(me.signedIn)
+    }
+
     private suspend fun newAccount(): AppCore {
         val a = device()
         assertEquals(AccountStep.ConfirmEmail, a.me.signUp(email, password))
@@ -102,7 +124,7 @@ class CloudLiveTest {
         delay(1100)
         val b = device()
         assertEquals(AccountStep.EnterMailCode(email, null), b.me.signIn(email, password))
-        assertEquals(AccountStep.Ready, b.me.openWithMailCode(mail(email, NEW_PHONE, number)))
+        assertEquals(AccountStep.Ready, b.me.openWithMailCode(mail(email, CODE, number)))
         return b
     }
 
@@ -131,7 +153,7 @@ class CloudLiveTest {
         assertEquals(81.25, a.profiles.latestWeight(), "Signing out keeps the data on the device")
 
         b.me.signIn(email, password)
-        b.me.deleteAccount()
+        b.deleteForGood()
         assertEquals(CloudProblem.WrongCredentials, assertFailsWith<CloudException> { b.me.signIn(email, password) }.problem)
         assertEquals(81.25, b.profiles.latestWeight())
     }
@@ -201,13 +223,13 @@ class CloudLiveTest {
 
         val b = device()
         assertEquals(AccountStep.EnterMailCode(email, null), b.me.finishSignIn(browse(b.me.signInPage(SignInWay.GitHub)), onlyExisting = true))
-        assertEquals(AccountStep.Ready, b.me.openWithMailCode(mail(email, NEW_PHONE)))
+        assertEquals(AccountStep.Ready, b.me.openWithMailCode(mail(email, CODE)))
         b.me.sync()
         assertEquals(81.25, b.profiles.latestWeight())
 
         b.me.signInPage(SignInWay.GitHub)
         assertNull(b.me.finishSignIn("cadans://login?error=access_denied&error_description=The+user+changed+their+mind", onlyExisting = false))
-        a.me.deleteAccount()
+        a.deleteForGood()
     }
 
     @Test
@@ -263,10 +285,10 @@ class CloudLiveTest {
         assertNull(b.api.keptKey(), "A password alone does not get the key")
         assertEquals(CloudProblem.WrongCode, assertFailsWith<CloudException> { b.me.openWithMailCode("000000") }.problem)
         assertEquals(AccountStep.EnterMailCode(email, null), b.me.proceed(), "Opening the page again sends nothing")
-        val first = mail(email, NEW_PHONE, number = 2)
+        val first = mail(email, CODE, number = 2)
         delay(1100)
         assertEquals(AccountStep.EnterMailCode(email, null), b.me.sendCodeAgain())
-        val second = mail(email, NEW_PHONE, number = 3)
+        val second = mail(email, CODE, number = 3)
         if (first != second) assertEquals(CloudProblem.WrongCode, assertFailsWith<CloudException> { b.me.openWithMailCode(first) }.problem)
         assertEquals(AccountStep.Ready, b.me.openWithMailCode(" $second "))
         assertEquals(81.25, b.profiles.latestWeight(), "The data comes along at once")
@@ -536,7 +558,7 @@ class CloudLiveTest {
         val second = anna.friends.publish("", null, again, Audience())
         val file = checkNotNull(cleo.friends.post(second)?.media)
         assertTrue(cleo.friends.photo(file).isNotEmpty())
-        anna.me.deleteAccount()
+        anna.deleteForGood()
         assertEquals(emptyList(), bram.friends.posts())
         assertEquals(CloudProblem.Server, assertFailsWith<CloudException> { bram.friends.photo(file) }.problem)
     }
@@ -573,9 +595,10 @@ class CloudLiveTest {
     }
 
     /** Only possible in the database itself, just as on the real server. */
-    private fun makeAdmin(core: AppCore) {
-        val insert = "insert into app.moderator values ('${core.api.session!!.user.id}')"
-        val psql = ProcessBuilder("docker", "compose", "-f", "../backend/compose.yml", "exec", "-T", "-e", "PGPASSWORD=local-test-only", "db", "psql", "-h", "localhost", "-U", "postgres", "-d", "postgres", "-c", insert)
+    private fun makeAdmin(core: AppCore) = database("insert into app.moderator values ('${core.api.session!!.user.id}')")
+
+    private fun database(command: String) {
+        val psql = ProcessBuilder("docker", "compose", "-f", "../backend/compose.yml", "exec", "-T", "-e", "PGPASSWORD=local-test-only", "db", "psql", "-h", "localhost", "-U", "postgres", "-d", "postgres", "-c", command)
             .redirectErrorStream(true).start()
         val said = psql.inputStream.bufferedReader().readText()
         assertEquals(0, psql.waitFor(), said)
@@ -670,6 +693,113 @@ class CloudLiveTest {
     }
 
     @Test
+    fun whoGetsNoMailWaitsBeforeAnAccountGoes() = runBlocking {
+        val a = newAccount()
+        assertNull(a.me.leavingAtMs)
+        val from = a.me.deleteLater()
+        assertEquals(3.0, (from - now.time) / 86_400_000.0, 0.01)
+        assertEquals(from, a.me.deleteLater(), "Asking again does not start over")
+        assertFalse(a.me.canLeaveNow)
+        assertEquals(CloudProblem.NeedsCode, assertFailsWith<CloudException> { a.me.deleteAccount(null) }.problem)
+        database("update app.leaving set asked_at = now() - interval '3 days 1 minute' where user_id = '${a.api.session!!.user.id}'")
+        now.advanceDays(3)
+        now.time += 1000
+        assertTrue(a.me.canLeaveNow)
+        a.me.deleteAccount(null)
+        assertFalse(a.me.signedIn)
+        assertNull(a.me.leavingAtMs)
+    }
+
+    @Test
+    fun friendsHearThatSomebodyDidItAndSendAFewWords() = runBlocking {
+        val anna = person("Anna")
+        val bram = person("Bram")
+        befriend(anna, bram)
+        val today = now.today()
+        val id = anna.friends.create(checkNotNull(anna.friends.read("elke dag 20 push-ups met Bram")).draft)
+        bram.friends.refresh()
+        bram.friends.respond(id, true)
+        bram.friends.seenNews()
+        bram.friends.freshNews()
+        assertEquals(emptyList(), bram.friends.calls())
+
+        // Anna is done, and Bram is not yet.
+        anna.friends.enter(id, today, 20)
+        bram.friends.peek()
+        val done = bram.friends.calls().single()
+        assertEquals(listOf("Anna already did “${bram.friends.nameOf(done)}” today. Your turn!"), bram.friends.freshNews())
+        assertEquals(emptyList(), bram.friends.freshNews(), "Once is enough")
+
+        assertEquals(emptyList(), anna.friends.idle(id), "The days of others are only known after opening")
+        anna.friends.open(id)
+        val who = checkNotNull(anna.friends.idle(id).single().id)
+        assertFalse(anna.friends.nudged(id, who))
+        anna.friends.nudge(id, who, Nudge.Streak)
+        assertTrue(anna.friends.nudged(id, who))
+        assertFailsWith<CloudException> { anna.friends.nudge(id, who, Nudge.Go) }
+        bram.friends.peek()
+        assertTrue(bram.friends.freshNews().single().startsWith("Anna: “Do not break your streak!”"))
+
+        // Once it is done, nobody has to say anything any more.
+        bram.friends.enter(id, today, 20)
+        assertEquals(emptyList(), bram.friends.calls())
+        anna.friends.open(id)
+        assertEquals(emptyList(), anna.friends.idle(id))
+    }
+
+    /** A barcode that no other run used, with the right last digit. */
+    private fun freshBarcode(): String {
+        val digits = "49" + List(10) { kotlin.random.Random.nextInt(10) }.joinToString("")
+        val sum = digits.withIndex().sumOf { (i, c) -> (c - '0') * if (i % 2 == 0) 1 else 3 }
+        return digits + (10 - sum % 10) % 10
+    }
+
+    @Test
+    fun anUnknownProductGoesToAnAdminAndThenToEverybody() = runBlocking {
+        val anna = person("Anna")
+        val bram = person("Bram")
+        val values = Nutrients(mapOf(Nutrient.Energy to 250.0, Nutrient.Protein to 7.5))
+        val code = freshBarcode()
+        assertTrue(anna.products.canShare)
+        assertNull(anna.products.scan(code).food)
+        val soup = anna.nutrition.createFood("Soep van de bakker", "Bakker", code, values, 300.0)
+        assertEquals(Shared.Asked, anna.products.share(soup))
+        now.time += 120_000
+        assertNull(bram.products.scan(code).food, "Nobody looked at it yet")
+
+        makeAdmin(bram)
+        bram.friends.refresh()
+        val desk = checkNotNull(bram.admin)
+        assertTrue(checkNotNull(desk.waiting()).products >= 1)
+        assertTrue(checkNotNull(desk.alert()).products >= 1)
+        assertNull(desk.alert(), "One notification")
+        val asked = checkNotNull(desk.products()).single { it.code == code }
+        assertEquals(soup.per100g, asked.nutrients)
+        desk.approve(asked, "Soep", "Bakker", Nutrients(values.amounts + (Nutrient.Fat to 3.0)), 300.0)
+        assertTrue(checkNotNull(desk.products()).none { it.code == code })
+
+        // Also on a phone without an account, when it may look on the internet.
+        val other = device()
+        other.products.keepUp()
+        assertNull(other.nutrition.byBarcode(code))
+        other.products.online = true
+        other.products.keepUp()
+        assertEquals("Soep" to 3.0, checkNotNull(other.nutrition.byBarcode(code)).let { it.name to it.per100g[Nutrient.Fat] })
+        assertEquals("Soep van de bakker", anna.nutrition.byBarcode(code)?.name, "Somebody's own numbers stay")
+
+        // An admin adds something for everybody at once, and can take it away again.
+        val own = freshBarcode()
+        assertEquals(Shared.Added, bram.products.share(bram.nutrition.createFood("Taart", null, own, values, null)))
+        now.advanceDays(1)
+        other.products.keepUp()
+        assertEquals("Taart", other.nutrition.byBarcode(own)?.name)
+        desk.removeProduct(own)
+        now.advanceDays(1)
+        other.products.keepUp()
+        assertNull(other.nutrition.byBarcode(own))
+    }
+
+    @Test
     fun aChallengeInSeconds() = runBlocking {
         val anna = person("Anna")
         val bram = person("Bram")
@@ -734,6 +864,6 @@ class CloudLiveTest {
     }
 
     private companion object {
-        const val NEW_PHONE = "Your code for a new phone"
+        const val CODE = "Your code for Cadans"
     }
 }
