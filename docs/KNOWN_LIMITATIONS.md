@@ -39,6 +39,7 @@
 - An iPhone has no heart rate sensor. A workout in Apple Health only gets measured energy with a strap or earphones that measure it. Otherwise it holds the estimate of the app. There is no app for the watch.
 - From iOS 26 the workout in Apple Health runs along with the training. Before that it is written when the training is over. When the phone is locked at that moment, Apple Health cannot be reached. The app then says so and tries again when you come back to it. Shorter than a minute is not kept, and at most three hours.
 - Bringing a deleted training back from the trash does not put it back in Apple Health.
+- The virtual iPhone (iOS 26.2) makes up a heart rate during a workout, and Apple Health can lock itself up while doing so (`HDFakeDataCollector` and `HDWorkoutManager` wait for each other). It mostly happens with a training that was going on already for a while. A real iPhone does not make up a heart rate. The app stops waiting after some seconds, says that the training is not in Apple Health yet and tries again later.
 - Reminders are planned 12 days ahead, because iOS keeps at most 64. If you do not open the app for longer, they stop.
 - The language model of the phone is used for questions that the coach does not know (iOS 26 with Apple Intelligence). **What it answers was never checked**, because the virtual iPhones do not have it.
 - Reading the whole history was never tried with years of real data from a watch. Heart rate variability older than three months becomes one average a day.
