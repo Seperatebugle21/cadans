@@ -13,6 +13,10 @@ Last updated on 23 December 2026, version 0.1.0.
 | Introduction with questions that depend on age and goals | Tested | Tested |
 | Home screen that arranges itself, or as you like it | Tested | Tested |
 | Training: exercises, a plan by muscles, intensity, length and days, routines, fixed days and skipping, workout, rest timer, records, progress | Tested | Tested |
+| A moving drawing for each of the 919 exercises, and one that fits for own exercises | Tested | Tested |
+| Small sounds in a workout, with an icon to turn them off | Tested, never heard on a real phone | Tested, never heard on a real phone |
+| Records of push-ups, plank, squats and pull-ups, by camera or by hand | Tested | Tested |
+| A page for each day of this week with everything to do | Tested | Tested |
 | Seconds instead of repetitions, with a timer | Tested | Tested |
 | Own repetitions for a challenge in the training of that day | Tested | Tested |
 | Trainings in Apple Health and Fitness, with time and energy | Not built for Health Connect | Tested in the simulator, never with a heart rate sensor |
@@ -22,17 +26,20 @@ Last updated on 23 December 2026, version 0.1.0.
 | Milestones: a weight, a lift or a distance to reach, with or without a day | Tested | Tested |
 | Coach with fixed rules: advice for today, analysis, answers to questions, permissions, memory and proposals | Tested | Tested |
 | Scanning a product in the coach: everything on the label, warnings, questions about it | Tested, never with a real camera | Tested, never with a real camera |
+| What goes together, such as sleep and energy, and a page about the week that can be shared with friends | Tested | Tested |
+| A product that nobody knows goes to the admins, who approve it for everybody | Tested against a local server. The real one needs `0007_products.sql` first | Same core, own screens tested with a stand-in server |
 | Language model of the phone for questions that the coach does not know | Not built | Everything around it tested, **its answers never checked** |
 | Reading Health Connect and Apple Health | Conversion tested, never with a real watch | Conversion tested, never with a real watch |
 | Reminders, widgets, app lock | Tested | Tested |
-| Counting repetitions with the camera | Tested with simulated movement and a real photo | Tested with simulated movement. Finding a body in a photo does not run in the simulator, so **that part is untested** |
+| Counting repetitions with the camera | Tested with simulated movement and a real photo. The counting itself was measured on real videos, see [AI_MODELS](docs/AI_MODELS.md) | Tested with simulated movement; the same counting. Finding a body in a photo does not run in the simulator, so **that part is untested** |
 | Encrypted backup, automatic backup, export, erase | Tested | Tested |
 | Account, encrypted sync, devices | Tested against a local server, not yet with people on the real one | Same core and own screens, not yet with people on the real one |
 | A code by e-mail on a new phone | Tested against a local server with real e-mails. The real one has the file for it since 23 December 2026, but no e-mail from it has been seen yet | Same core, own screen tested with a stand-in server |
 | Friends, groups, posts with photos and videos, comments, news | Tested against a local server, not yet with people on the real one | Same core and own screens, not yet with people on the real one |
-| Challenges by the day, week or month, up to a year and with a goal that goes up, also in seconds, with proof, confirmation, breaks, teams and rounds | Tested against a local server, not yet with people on the real one | Same core and own screens, not yet with people on the real one |
+| Challenges by the day, week or month, up to a year and with a goal that goes up, also in seconds, with proof, confirmation, breaks, teams, rounds, reminders and encouragement | Tested against a local server, not yet with people on the real one | Same core and own screens, not yet with people on the real one |
 | Blocking, reporting, objections, moderation, feedback | Tested against a local server, not yet with people on the real one | Same core and own screens, not yet with people on the real one |
-| Developer pages for admins: reports, feedback, people, letting somebody in, numbers | Tested against a local server, not yet on the real one | Same core and own screens, not yet on the real one |
+| Developer pages for admins: reports, feedback, people, letting somebody in, new products, numbers, and one notification for everything that waits | Tested against a local server, not yet on the real one | Same core and own screens, not yet on the real one |
+| Deleting an account with a code by e-mail | Tested against a local server with real e-mails | Same core, own screen tested with a stand-in server |
 | Dutch, English, French, German; light, dark, large text, tablet | Tested | Tested |
 
 Accounts, sync and friends need a server. The owner made a Supabase project on 22 December 2026, and the builds use it since then. Every build checks from outside that the database is complete, closed to strangers and that signing in is on. The owner signed in on it with Google the same day. Sync between two phones, friends and photos **have not been tried on it yet**. Without the address of a server the apps hide these screens: [DEPLOYMENT](docs/DEPLOYMENT.md).
@@ -49,7 +56,7 @@ These were in the original plan and are missing. The apps show no buttons for th
 - Choosing and downloading models
 
 **Friends**
-- Push notifications. The app looks for news in the background instead, about once an hour at most.
+- Push notifications. The app looks for news in the background instead: at the soonest every 15 minutes, and the phone decides when.
 - Challenges with people outside your friends and groups. That is a choice, for safety.
 
 **Accounts and devices**
@@ -58,7 +65,7 @@ These were in the original plan and are missing. The apps show no buttons for th
 
 **Smaller**
 - Allergies and diets as a filter in the food search
-- Pictures of exercises. There are 919 exercises, not thousands.
+- More exercises than the 919 there are
 - Voting on ideas, surveys and automatic crash reports
 - A system for paid features. Nothing is paid; [ROADMAP](docs/ROADMAP.md) says where it would go.
 
@@ -72,10 +79,11 @@ The coach page of the iPhone app stopped answering in a test while it scrolled b
 
 ## Next steps
 
-1. Install the Android app on a phone and use it for a week: a workout, food, a night of sleep, reminders.
-2. Check the trademarks for the name ([BRAND](docs/BRAND.md)), and choose a licence for the code.
-3. See whether a code by e-mail arrives from the real server. Then try a new phone, sync, friends and photos with two phones.
-4. An Apple Developer account, if the iPhone app has to go in the App Store or needs push notifications.
+1. Run `backend/migrations/0007_products.sql` on the real server.
+2. Install the Android app on a phone and use it for a week: a workout, food, a night of sleep, reminders.
+3. Check the trademarks for the name ([BRAND](docs/BRAND.md)), and choose a licence for the code.
+4. See whether a code by e-mail arrives from the real server. Then try a new phone, sync, friends and photos with two phones.
+5. An Apple Developer account, if the iPhone app has to go in the App Store or needs push notifications.
 
 ## Decisions
 
