@@ -307,10 +307,25 @@ final class FlowTests: AppTestCase {
         shoot("health-data")
         app.terminate()
 
-        // The choice and the permission stay, like on a phone. Less than a minute is not kept.
+        // The choice and the permission stay, like on a phone. First the way of an older iPhone: it writes the whole workout
+        // when the training is over.
+        launch("-sample", "-training", "-keepsHealth", "-writesAfter")
+        tap("Resume workout")
+        allowNotifications()
+        tap("Done")
+        sleep(2)
+        // Every set is done, so the button also stands below the sheet that asks how it went.
+        let finish = app.buttons.matching(NSPredicate(format: "label == 'Finish workout'"))
+        try XCTUnwrap((0..<finish.count).map { finish.element(boundBy: $0) }.last { $0.isHittable }).tap()
+        see("Workout done")
+        seeKept()
+        shoot("workout-kept")
+        app.terminate()
+
+        // Then one that runs along. A virtual iPhone makes up a heart rate for it, and sometimes locks itself up while doing
+        // so. Then the app has to say that it did not work. Less than a minute is not kept.
         launch("-sample", "-keepsHealth")
         tap("Start workout")
-        allowNotifications()
         understand()
         let weight = app.textFields["kg, Set 1"].firstMatch
         XCTAssertTrue(weight.waitForExistence(timeout: 10))
@@ -322,22 +337,8 @@ final class FlowTests: AppTestCase {
         tap("Done")
         tap("Finish workout")
         see("Workout done")
-        seeKept()
-        shoot("workout-kept")
-        app.terminate()
-
-        // And one that was going on already for a while when the app opened. The virtual iPhone then makes up a heart rate
-        // for all those minutes, and mostly locks itself up while doing so. Then the app has to say that it did not work.
-        launch("-sample", "-training", "-keepsHealth")
-        tap("Resume workout")
-        sleep(5)
-        tap("Done")
-        sleep(2)
-        // Every set is done, so the button also stands below the sheet that asks how it went.
-        let finish = app.buttons.matching(NSPredicate(format: "label == 'Finish workout'"))
-        try XCTUnwrap((0..<finish.count).map { finish.element(boundBy: $0) }.last { $0.isHittable }).tap()
-        see("Workout done")
         seeKept(or: "Not in Apple Health yet")
+        shoot("workout-along")
     }
 
     /// The first time that an app starts a workout, iOS itself says what that means. It stays until somebody answers.

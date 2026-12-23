@@ -237,7 +237,8 @@ jobs:
         id: phone
         run: tools/virtual_iphone.sh "iPhone 17 Pro"
       - name: Unit tests
-        if: ${{ matrix.part == 'training' }}
+        # Both halves, because a virtual iPhone that did nothing yet is too slow for the first test on its screen.
+        if: ${{ matrix.part != 'one' }}
         run: tools/xcode.sh test-without-building -destination "$PHONE" -only-testing:CadansTests -resultBundlePath out/unit.xcresult
       # Also when a unit test failed, because waiting for a Mac takes longer than these tests.
       - name: Tests through the screen

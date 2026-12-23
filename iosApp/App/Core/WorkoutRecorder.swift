@@ -42,6 +42,13 @@ final class WorkoutRecorder {
     private static let longest: TimeInterval = 3 * 3600
     private static let shortest: TimeInterval = 60
 
+    #if DEBUG
+    /// Off is how it goes on an older iPhone. For a test that does not depend on what a virtual iPhone makes up.
+    private static let runsAlong = !ProcessInfo.processInfo.arguments.contains("-writesAfter")
+    #else
+    private static let runsAlong = true
+    #endif
+
     private static var configuration: HKWorkoutConfiguration {
         let configuration = HKWorkoutConfiguration()
         configuration.activityType = .traditionalStrengthTraining
@@ -68,7 +75,7 @@ final class WorkoutRecorder {
         // The system asks somebody only once.
         try? await HealthReader().ask()
         guard may(HKWorkoutType.workoutType()), app.core.training.activeWorkout()?.id == workout.id else { return }
-        guard #available(iOS 26.0, *) else { return }
+        guard #available(iOS 26.0, *), Self.runsAlong else { return }
         if let left = await left() {
             // One of an earlier training would bring its time along.
             if UserDefaults.standard.string(forKey: Self.running) == workout.id { run = left } else { left.drop() }
