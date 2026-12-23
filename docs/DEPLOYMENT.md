@@ -138,6 +138,10 @@ So connect one before you let in people you do not know. Under *Authentication, 
 
 The app asks for the code in these e-mails. The standard templates only contain a link and would not work.
 
+Give all three the subject `Cadans: {{ .Token }}`. The code then already stands in the notification. The name before the address comes from *Sender name* in the SMTP settings, and the round picture next to it is the profile picture of the Gmail account.
+
+`tools/make_emails.py` makes these files. They load nothing from the internet, so no program for e-mail blocks a picture and nobody can see whether they were read.
+
 A code now opens somebody's data, so make guessing harder: under *Authentication, Sign In / Providers, Email*, set the *Email OTP Expiration* to 900 seconds and the *Email OTP Length* to 8. Keep *Secure email change* on.
 
 ### The keys that the server keeps

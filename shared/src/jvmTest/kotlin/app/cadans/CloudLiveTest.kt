@@ -113,7 +113,7 @@ class CloudLiveTest {
     private suspend fun newAccount(): AppCore {
         val a = device()
         assertEquals(AccountStep.ConfirmEmail, a.me.signUp(email, password))
-        assertEquals(AccountStep.Ready, a.me.confirmEmail(email, mail(email, "Confirm your e-mail address")))
+        assertEquals(AccountStep.Ready, a.me.confirmEmail(email, mail(email, "Welcome to Cadans")))
         assertEquals(true, a.me.codeByMail)
         return a
     }
@@ -263,10 +263,10 @@ class CloudLiveTest {
     fun signingInBeforeConfirmingAsksForTheCodeInTheLanguageOfTheApp(): Unit = runBlocking {
         val a = core(now, TestPlatform(OkHttp.create(), CloudConfig(server!!, "local"), lang = "nl", platformName = "ios"))
         assertEquals(AccountStep.ConfirmEmail, a.me.signUp(email, password))
-        mail(email, "Bevestig je e-mailadres")
+        mail(email, "Welkom bij Cadans")
         delay(1100) // The server sends at most one e-mail a second to the same person.
         assertEquals(AccountStep.ConfirmEmail, a.me.signIn(email, password))
-        assertEquals(AccountStep.Ready, a.me.confirmEmail(email, mail(email, "Bevestig je e-mailadres", number = 2)))
+        assertEquals(AccountStep.Ready, a.me.confirmEmail(email, mail(email, "Welkom bij Cadans", number = 2)))
         delay(1100)
         assertEquals(AccountStep.EnterMailCode(email, null), device().me.signIn(email, password))
         mail(email, "Je code voor Cadans", number = 3)
@@ -341,7 +341,7 @@ class CloudLiveTest {
         a.health.add(Metric.Weight, 81.25, now.today())
         a.me.signOut(everywhere = false)
         a.me.signUp("other-$email", password)
-        assertEquals(AccountStep.OtherAccountsData, a.me.confirmEmail("other-$email", mail("other-$email", "Confirm")))
+        assertEquals(AccountStep.OtherAccountsData, a.me.confirmEmail("other-$email", mail("other-$email", "Welcome to Cadans")))
         assertEquals(AccountStep.Ready, a.me.replaceOtherAccountsData())
         assertNull(a.profiles.latestWeight())
         a.me.sync()
@@ -411,7 +411,7 @@ class CloudLiveTest {
         core.profiles.save(lifter().copy(birthDate = Days.of(born, 3, 4)))
         val address = "$name-$email"
         core.me.signUp(address, password)
-        core.me.confirmEmail(address, mail(address, "Confirm your e-mail address"))
+        core.me.confirmEmail(address, mail(address, "Welcome to Cadans"))
         core.friends.refresh()
         assertNull(core.seen.me)
         core.friends.join(name)

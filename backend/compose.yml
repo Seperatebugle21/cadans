@@ -46,6 +46,9 @@ services:
       GOTRUE_MAILER_TEMPLATES_CONFIRMATION: http://gateway/emails/confirmation.html
       GOTRUE_MAILER_TEMPLATES_RECOVERY: http://gateway/emails/recovery.html
       GOTRUE_MAILER_TEMPLATES_MAGIC_LINK: http://gateway/emails/code.html
+      GOTRUE_MAILER_SUBJECTS_CONFIRMATION: "Cadans: {{ .Token }}"
+      GOTRUE_MAILER_SUBJECTS_RECOVERY: "Cadans: {{ .Token }}"
+      GOTRUE_MAILER_SUBJECTS_MAGIC_LINK: "Cadans: {{ .Token }}"
       GOTRUE_SMTP_HOST: mail
       GOTRUE_SMTP_PORT: "1025"
       GOTRUE_SMTP_ADMIN_EMAIL: cadans@example.com

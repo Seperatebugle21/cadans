@@ -1,24 +1,70 @@
-{{ $language := printf "%v" .Data.language -}}
-<div style="font-family:-apple-system,Roboto,'Segoe UI',sans-serif;font-size:16px;line-height:1.5;max-width:480px;margin:0 auto;padding:24px">
-{{ if eq $language "nl" -}}
-<h1 style="font-size:22px;margin:0 0 12px">Je code voor Cadans</h1>
-<p style="margin:0 0 20px">Vul deze code in Cadans in, op het toestel waar ze gevraagd wordt:</p>
-<p style="font-size:30px;font-weight:700;letter-spacing:4px;margin:0 0 20px">{{ .Token }}</p>
-<p style="color:#5b6163;margin:0">Heb je deze code niet zelf gevraagd? Geef ze dan aan niemand en kies een nieuw wachtwoord: iemand anders heeft het jouwe gebruikt.</p>
-{{ else if eq $language "fr" -}}
-<h1 style="font-size:22px;margin:0 0 12px">Ton code pour Cadans</h1>
-<p style="margin:0 0 20px">Saisis ce code dans Cadans, sur l’appareil qui le demande :</p>
-<p style="font-size:30px;font-weight:700;letter-spacing:4px;margin:0 0 20px">{{ .Token }}</p>
-<p style="color:#5b6163;margin:0">Tu n’as pas demandé ce code ? Ne le donne à personne et choisis un nouveau mot de passe : quelqu’un d’autre a utilisé le tien.</p>
-{{ else if eq $language "de" -}}
-<h1 style="font-size:22px;margin:0 0 12px">Dein Code für Cadans</h1>
-<p style="margin:0 0 20px">Gib diesen Code in Cadans ein, auf dem Gerät, das danach fragt:</p>
-<p style="font-size:30px;font-weight:700;letter-spacing:4px;margin:0 0 20px">{{ .Token }}</p>
-<p style="color:#5b6163;margin:0">Du hast diesen Code nicht angefordert? Dann gib ihn niemandem und wähle ein neues Passwort: Jemand anders hat deines benutzt.</p>
-{{ else -}}
-<h1 style="font-size:22px;margin:0 0 12px">Your code for Cadans</h1>
-<p style="margin:0 0 20px">Enter this code in Cadans, on the device that asks for it:</p>
-<p style="font-size:30px;font-weight:700;letter-spacing:4px;margin:0 0 20px">{{ .Token }}</p>
-<p style="color:#5b6163;margin:0">You did not ask for this code? Then give it to nobody and choose a new password: somebody else used yours.</p>
-{{ end -}}
-</div>
+{{- /* Made by tools/make_emails.py */ -}}
+{{- $lang := "en" -}}
+{{- $title := "Your code for Cadans" -}}
+{{- $what := "Enter this code on the device that asks for it." -}}
+{{- $safe := "Nobody of Cadans ever asks for this code." -}}
+{{- $else := "You did not ask for this code? Then choose a new password: somebody else used yours." -}}
+{{- $asked := printf "%v" .Data.language -}}
+{{- if eq $asked "nl" -}}
+{{- $lang = "nl" -}}
+{{- $title = "Je code voor Cadans" -}}
+{{- $what = "Vul deze code in op het toestel dat erom vraagt." -}}
+{{- $safe = "Niemand van Cadans vraagt ooit naar deze code." -}}
+{{- $else = "Heb je deze code niet zelf gevraagd? Kies dan een nieuw wachtwoord: iemand anders heeft het jouwe gebruikt." -}}
+{{- else if eq $asked "fr" -}}
+{{- $lang = "fr" -}}
+{{- $title = "Ton code pour Cadans" -}}
+{{- $what = "Saisis ce code sur l’appareil qui le demande." -}}
+{{- $safe = "Personne chez Cadans ne te demandera jamais ce code." -}}
+{{- $else = "Tu n’as pas demandé ce code ? Choisis un nouveau mot de passe : quelqu’un d’autre a utilisé le tien." -}}
+{{- else if eq $asked "de" -}}
+{{- $lang = "de" -}}
+{{- $title = "Dein Code für Cadans" -}}
+{{- $what = "Gib diesen Code auf dem Gerät ein, das danach fragt." -}}
+{{- $safe = "Niemand von Cadans fragt dich je nach diesem Code." -}}
+{{- $else = "Du hast diesen Code nicht angefordert? Dann wähle ein neues Passwort: Jemand anders hat deines benutzt." -}}
+{{- end -}}
+<!doctype html>
+<html lang="{{ $lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<meta name="format-detection" content="telephone=no,date=no">
+<title>{{ $title }}</title>
+<style>
+:root { color-scheme: light dark }
+a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important }
+@media (prefers-color-scheme: dark) {
+  .page { background: #120d0b !important }
+  .note { background: #292321 !important; color: #f6ece7 !important }
+}
+</style>
+</head>
+<body class="page" style="margin:0;padding:0;background:#ffffff">
+<div style="display:none;max-height:0;overflow:hidden">{{ .Token }} · {{ $what }}</div>
+<table role="presentation" class="page" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff">
+<tr><td align="center" style="padding:16px 12px 32px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:500px;font-family:-apple-system,BlinkMacSystemFont,Roboto,'Segoe UI',Helvetica,Arial,sans-serif;text-align:left">
+<tr><td bgcolor="#ff6540" style="background:#ff6540;color:#210600;border-radius:36px;padding:36px 24px 24px">
+<table role="presentation" cellpadding="0" cellspacing="0" aria-hidden="true"><tr>
+<td valign="middle" height="120" style="height:120px;padding-right:9px"><div style="width:24px;height:40px;border-radius:12px;background:#210600;font-size:0;line-height:0">&nbsp;</div></td>
+<td valign="middle" height="120" style="height:120px;padding-right:9px"><div style="width:24px;height:80px;border-radius:12px;background:#210600;font-size:0;line-height:0">&nbsp;</div></td>
+<td valign="middle" height="120" style="height:120px;padding-right:9px"><div style="width:24px;height:120px;border-radius:12px;background:#ffffff;font-size:0;line-height:0">&nbsp;</div></td>
+<td valign="middle" height="120" style="height:120px;padding-right:9px"><div style="width:24px;height:60px;border-radius:12px;background:#210600;font-size:0;line-height:0">&nbsp;</div></td>
+</tr></table>
+<h1 style="margin:32px 0 0;font-size:36px;line-height:1.08;font-weight:800;letter-spacing:-1px;color:#210600">{{ $title }}</h1>
+<p style="margin:12px 0 28px;font-size:17px;line-height:1.45;color:#210600">{{ $what }}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td align="center" bgcolor="#ffffff" style="background:#ffffff;color:#210600;border-radius:24px;padding:24px 4px 24px 7px;font-size:36px;line-height:1.1;font-weight:800;letter-spacing:3px;white-space:nowrap">{{ .Token }}</td>
+</tr></table>
+</td></tr>
+<tr><td height="12" style="height:12px;font-size:0;line-height:0">&nbsp;</td></tr>
+<tr><td class="note" style="background:#f1f1f0;color:#1b0f0b;border-radius:28px;padding:20px 24px;font-size:15px;line-height:1.5">
+<strong>{{ $safe }}</strong><br>{{ $else }}</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>
