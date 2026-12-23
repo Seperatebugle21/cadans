@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: One test through the screen of the iPhone, to find out why it fails. Leaves out everything else.
+        description: One test through the screen of the iPhone, to find out why it fails, or the word package for only the app of the iPhone. Leaves out everything else.
       times:
         description: How often to repeat that test
         default: "5"
@@ -17,7 +17,7 @@ permissions:
 # While somebody works on one app only, [iphone] or [android] in the message of a commit leaves out the tests of the
 # other. Those runs do not cancel each other, because a Mac can keep a build waiting for a long time.
 concurrency:
-  group: ci-${{ github.ref }}-${{ github.event.inputs.only && 'one' || contains(github.event.head_commit.message, '[iphone]') && 'iphone' || contains(github.event.head_commit.message, '[android]') && 'android' || 'all' }}
+  group: ci-${{ github.ref }}-${{ github.event.inputs.only == 'package' && 'package' || github.event.inputs.only && 'one' || contains(github.event.head_commit.message, '[iphone]') && 'iphone' || contains(github.event.head_commit.message, '[android]') && 'android' || 'all' }}
   cancel-in-progress: true
 
 jobs:
@@ -188,7 +188,7 @@ jobs:
 
   ios:
     name: iOS ${{ matrix.part }} on ${{ matrix.mac }}
-    if: ${{ !contains(github.event.head_commit.message, '[android]') }}
+    if: ${{ github.event.inputs.only != 'package' && !contains(github.event.head_commit.message, '[android]') }}
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 100
     strategy:
@@ -304,7 +304,7 @@ jobs:
   ios-package:
     name: iOS package on ${{ matrix.mac }}
     # Next to the tests and not after them, so that the app is ready when they pass.
-    if: ${{ !github.event.inputs.only && !contains(github.event.head_commit.message, '[android]') }}
+    if: ${{ github.event.inputs.only == 'package' || !github.event.inputs.only && !contains(github.event.head_commit.message, '[android]') }}
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 60
     strategy:

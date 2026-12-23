@@ -28,7 +28,7 @@ Last updated on 23 December 2026, version 0.1.0.
 | Counting repetitions with the camera | Tested with simulated movement and a real photo | Tested with simulated movement. Finding a body in a photo does not run in the simulator, so **that part is untested** |
 | Encrypted backup, automatic backup, export, erase | Tested | Tested |
 | Account, encrypted sync, devices | Tested against a local server, not yet with people on the real one | Same core and own screens, not yet with people on the real one |
-| A code by e-mail on a new phone | Tested against a local server with real e-mails. The real one needs `0006_code.sql` and a mail service first | Same core, own screen **not opened in a test** |
+| A code by e-mail on a new phone | Tested against a local server with real e-mails. The real one needs `0006_code.sql` and a mail service first | Same core, own screen tested with a stand-in server |
 | Friends, groups, posts with photos and videos, comments, news | Tested against a local server, not yet with people on the real one | Same core and own screens, not yet with people on the real one |
 | Challenges by the day, week or month, up to a year and with a goal that goes up, also in seconds, with proof, confirmation, breaks, teams and rounds | Tested against a local server, not yet with people on the real one | Same core and own screens, not yet with people on the real one |
 | Blocking, reporting, objections, moderation, feedback | Tested against a local server, not yet with people on the real one | Same core and own screens, not yet with people on the real one |
@@ -37,7 +37,7 @@ Last updated on 23 December 2026, version 0.1.0.
 
 Accounts, sync and friends need a server. The owner made a Supabase project on 22 December 2026, and the builds use it since then. Every build checks from outside that the database is complete, closed to strangers and that signing in is on. The owner signed in on it with Google the same day. Sync between two phones, friends and photos **have not been tried on it yet**. Without the address of a server the apps hide these screens: [DEPLOYMENT](docs/DEPLOYMENT.md).
 
-**Last full round, 23 December 2026, all passed:** 263 tests of the core, 272 checks of the database, 101 tests of the Android app, the released Android app on virtual phones with Android 8 and 17, and on a virtual iPhone with the newest iOS 33 tests of the app and 31 that go through the screens. One more iPhone test needs a real camera and is skipped there.
+**Last full round, 23 December 2026, all passed:** 263 tests of the core, 272 checks of the database, 101 tests of the Android app, the released Android app on virtual phones with Android 8 and 17, and on a virtual iPhone with the newest iOS 33 tests of the app and 31 that go through the screens. The screen for the code by e-mail came later and passed on macOS 15. One more iPhone test needs a real camera and is skipped there.
 
 ## Not built
 

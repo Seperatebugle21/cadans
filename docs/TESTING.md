@@ -35,7 +35,7 @@ Sample data only exists in test code and debug builds. Release builds do not con
 
 ## A fault that does not always happen
 
-Under *Actions, CI, Run workflow* one test of the iPhone screens can be repeated: `only` is its name, such as `CoachTests/testTheCoachKnowsTheDayAndAnswers`, and `times` how often. When the app stops, `tools/crashes.py` prints the report of macOS. When it no longer answers, `tools/hangs.py` prints what the main thread was doing.
+Under *Actions, CI, Run workflow* one test of the iPhone screens can be repeated: `only` is its name, such as `CoachTests/testTheCoachKnowsTheDayAndAnswers`, and `times` how often. With the word `package` as `only` it makes just the app of the iPhone, for when no Mac was free for it. When the app stops, `tools/crashes.py` prints the report of macOS. When it no longer answers, `tools/hangs.py` prints what the main thread was doing.
 
 ## Not tested
 
