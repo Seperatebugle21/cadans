@@ -157,6 +157,7 @@ struct ExerciseScreen: View {
     private struct Found {
         let exercise: Exercise?
         let drawing: Drawing?
+        let guide: Guide?
         let progress: [ProgressPoint]
         let alternatives: [Exercise]
     }
@@ -172,17 +173,22 @@ struct ExerciseScreen: View {
         Page(title: data?.exercise?.name ?? "") {
             if let data, let exercise = data.exercise {
                 if let drawing = data.drawing { ExercisePicture(exercise: exercise, drawing: drawing) }
-                progress(data.progress)
                 Block(title: t[.technique]) {
-                    ForEach(t.cues(value: exercise.movement), id: \.self) { cue in
-                        HStack(alignment: .firstTextBaseline, spacing: 10) {
-                            Text(verbatim: "•").accessibilityHidden(true)
-                            Text(cue)
+                    if let guide = data.guide {
+                        Text(guide.how).fixedSize(horizontal: false, vertical: true)
+                        Text(verbatim: "\(t[.watchOut]): \(guide.watch)").fontWeight(.semibold).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
+                    } else {
+                        ForEach(t.cues(value: exercise.movement), id: \.self) { cue in
+                            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                                Text(verbatim: "•").accessibilityHidden(true)
+                                Text(cue)
+                            }
+                            .padding(.vertical, 3)
                         }
-                        .padding(.vertical, 3)
                     }
                     Quiet(t[.cueSafety]).padding(.top, 6)
                 }
+                progress(data.progress)
                 Line(label: t[.mainMuscles], value: exercise.primary.map { t.name(value: $0) }.joined(separator: ", "))
                 if !exercise.secondary.isEmpty { Line(label: t[.alsoWorks], value: exercise.secondary.map { t.name(value: $0) }.joined(separator: ", ")) }
                 if let equipment = exercise.equipment { Line(label: t[.equipmentLabel], value: t.name(value: equipment)) }
@@ -198,7 +204,7 @@ struct ExerciseScreen: View {
         .toolbar { ToolbarItem(placement: .topBarTrailing) { if data?.exercise?.custom == true { Button(t[.delete_], systemImage: "trash") { deleting = true } } } }
         .reads($data) { core in
             let exercise = core.training.exercise(id: id)
-            return Found(exercise: exercise, drawing: exercise.flatMap { core.training.drawing(exercise: $0) }, progress: core.training.progress(exerciseId: id), alternatives: Array(core.training.alternatives(id: id).prefix(6)))
+            return Found(exercise: exercise, drawing: exercise.flatMap { core.training.drawing(exercise: $0) }, guide: exercise.flatMap { core.training.guide(exercise: $0) }, progress: core.training.progress(exerciseId: id), alternatives: Array(core.training.alternatives(id: id).prefix(6)))
         }
         .confirm(t[.delete_], t[.discardWorkoutBody], action: t[.delete_], shown: $deleting) {
             app.core.training.deleteExercise(id: id)

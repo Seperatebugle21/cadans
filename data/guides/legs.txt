@@ -1,0 +1,518 @@
+# How an exercise is done // what to watch out for. Written for this app, in English, Dutch, French and German.
+# tools/guides.py says which exercise gets which text.
+
+@squat-back
+Rest the bar on your upper back and stand with your feet about shoulder width apart. Breathe in, sit down between your hips and push up through your whole foot. // Do not let your knees fall inward or your heels come up.
+Leg de stang op je bovenrug en zet je voeten ongeveer op schouderbreedte. Adem in, zak tussen je heupen en duw jezelf omhoog via je hele voet. // Laat je knieën niet naar binnen vallen en hou je hielen op de grond.
+Pose la barre sur le haut du dos, pieds à peu près à largeur d’épaules. Inspire, descends entre tes hanches et remonte en poussant sur tout le pied. // Ne laisse pas tes genoux rentrer ni tes talons se lever.
+Leg die Stange auf den oberen Rücken und stell die Füße etwa schulterbreit. Einatmen, zwischen den Hüften absenken und über den ganzen Fuß hochdrücken. // Lass die Knie nicht nach innen fallen und die Fersen am Boden.
+
+@squat-front
+Hold the weight in front of your shoulders or in the crook of your arms, with your elbows high. Squat down with an upright chest and push up through your whole foot. // Do not let your elbows and chest drop: then the weight pulls you forward.
+Hou het gewicht voor je schouders of in je elleboogplooi, met je ellebogen hoog. Zak met een rechte borst en duw jezelf omhoog via je hele voet. // Laat je ellebogen en borst niet zakken: dan trekt het gewicht je naar voren.
+Tiens la charge devant les épaules ou au creux des bras, coudes hauts. Descends la poitrine droite et remonte en poussant sur tout le pied. // Ne laisse pas tomber les coudes et la poitrine : la charge te tirerait en avant.
+Halte das Gewicht vor den Schultern oder in der Armbeuge, Ellbogen hoch. Mit aufrechter Brust absenken und über den ganzen Fuß hochdrücken. // Lass Ellbogen und Brust nicht absinken, sonst zieht dich das Gewicht nach vorn.
+
+@squat-goblet
+Hold the weight close against your chest with both hands. Sit down between your knees, elbows on the inside, and push up through your whole foot. // Keep your chest up and do not let the weight drift away from you.
+Hou het gewicht met beide handen dicht tegen je borst. Zak tussen je knieën, ellebogen aan de binnenkant, en duw jezelf omhoog via je hele voet. // Hou je borst omhoog en laat het gewicht niet van je weg zakken.
+Tiens la charge contre la poitrine à deux mains. Descends entre tes genoux, coudes à l’intérieur, et remonte en poussant sur tout le pied. // Garde la poitrine haute et ne laisse pas la charge s’éloigner.
+Halte das Gewicht mit beiden Händen nah an der Brust. Zwischen den Knien absenken, Ellbogen innen, und über den ganzen Fuß hochdrücken. // Brust oben halten und das Gewicht nicht vom Körper weg sinken lassen.
+
+@squat-body
+Stand with your feet about shoulder width apart, toes slightly out. Bend knees and hips together, go as deep as your heels allow and stand up again. // Do not let your knees fall inward or your back go round.
+Zet je voeten ongeveer op schouderbreedte, tenen licht naar buiten. Buig knieën en heupen samen, zak zo diep als je hielen op de grond blijven en kom weer recht. // Laat je knieën niet naar binnen vallen en je rug niet bol worden.
+Pieds à peu près à largeur d’épaules, pointes légèrement ouvertes. Plie genoux et hanches ensemble, descends tant que les talons restent au sol, puis relève-toi. // Ne laisse pas tes genoux rentrer ni ton dos s’arrondir.
+Füße etwa schulterbreit, Zehen leicht nach außen. Knie und Hüfte zusammen beugen, so tief, wie die Fersen am Boden bleiben, und wieder aufstehen. // Knie nicht nach innen fallen lassen und den Rücken nicht rund machen.
+
+@squat-overhead
+Hold the weight above your head with straight arms, over the middle of your feet. Squat down slowly and keep pushing the weight up. // Start light, and stop when your arms drift forward.
+Hou het gewicht met gestrekte armen boven je hoofd, boven het midden van je voeten. Zak traag en blijf het gewicht omhoog duwen. // Begin licht en stop wanneer je armen naar voren zakken.
+Tiens la charge au-dessus de la tête, bras tendus, à l’aplomb du milieu des pieds. Descends lentement en continuant de pousser vers le haut. // Commence léger et arrête si tes bras partent vers l’avant.
+Halte das Gewicht mit gestreckten Armen über dem Kopf, über der Fußmitte. Langsam absenken und dabei weiter nach oben drücken. // Leicht beginnen und aufhören, wenn die Arme nach vorn wandern.
+
+@squat-box
+Stand in front of the box or chair and push your hips back. Sit down under control until you touch it, and stand up without swinging. // Do not drop onto the seat and stay tight when you touch it.
+Ga voor de bank of stoel staan en duw je heupen naar achter. Zak gecontroleerd tot je ze raakt en kom recht zonder te zwaaien. // Laat je niet op de zit vallen en blijf aangespannen wanneer je ze raakt.
+Place-toi devant le banc ou la chaise et recule les hanches. Descends en contrôlant jusqu’à le toucher, puis relève-toi sans élan. // Ne te laisse pas tomber sur l’assise et reste gainé au contact.
+Stell dich vor die Bank oder den Stuhl und schieb die Hüfte zurück. Kontrolliert absenken, bis du sie berührst, und ohne Schwung aufstehen. // Nicht auf die Sitzfläche fallen und beim Berühren angespannt bleiben.
+
+@squat-sumo
+Stand wide with your toes turned out. Sink straight down, push your knees out over your toes and stand up by squeezing your glutes. // Do not let your knees fall inward or your trunk lean forward.
+Sta breed met je tenen naar buiten. Zak recht naar beneden, duw je knieën naar buiten over je tenen en kom recht met aangespannen billen. // Laat je knieën niet naar binnen vallen en leun niet naar voren.
+Écarte les pieds, pointes vers l’extérieur. Descends à la verticale, genoux poussés au-dessus des orteils, et remonte en serrant les fessiers. // Ne laisse pas tes genoux rentrer ni ton buste pencher.
+Breit stehen, Zehen nach außen. Senkrecht absenken, Knie über die Zehen nach außen drücken und mit angespanntem Gesäß aufstehen. // Knie nicht nach innen fallen lassen und nicht nach vorn lehnen.
+
+@squat-one-leg
+Stand on one leg and keep the other one off the floor. Bend slowly, as deep as you control, and push up through your whole foot. // Do not let your knee fall inward. Hold on to something or use a box while you learn it.
+Sta op één been en hou het andere van de grond. Buig traag, zo diep als je controle hebt, en duw jezelf omhoog via je hele voet. // Laat je knie niet naar binnen vallen. Hou je vast of gebruik een bankje zolang je het leert.
+Tiens-toi sur une jambe, l’autre décollée du sol. Plie lentement, aussi bas que tu contrôles, et remonte en poussant sur tout le pied. // Ne laisse pas le genou rentrer. Tiens-toi ou utilise un banc pour apprendre.
+Auf einem Bein stehen, das andere bleibt in der Luft. Langsam beugen, so tief du es kontrollierst, und über den ganzen Fuß hochdrücken. // Knie nicht nach innen fallen lassen. Zum Lernen festhalten oder eine Bank nutzen.
+
+@squat-machine
+Lean your back flat against the pad and put your feet about shoulder width on the plate. Bend your knees under control and push the weight up again. // Keep your lower back against the pad and do not lock your knees hard.
+Leun met je rug vlak tegen het kussen en zet je voeten ongeveer op schouderbreedte. Buig je knieën gecontroleerd en duw het gewicht weer omhoog. // Hou je onderrug tegen het kussen en klik je knieën niet hard op slot.
+Plaque le dos contre le dossier, pieds à peu près à largeur d’épaules. Plie les genoux en contrôlant, puis repousse la charge. // Garde le bas du dos contre le dossier et ne verrouille pas brutalement les genoux.
+Rücken flach ans Polster, Füße etwa schulterbreit auf die Platte. Knie kontrolliert beugen und das Gewicht wieder hochdrücken. // Unteren Rücken am Polster lassen und die Knie nicht hart durchstrecken.
+
+@leg-press
+Keep your back and hips against the pad and put your feet about shoulder width on the plate. Lower the weight until your knees are well bent and push it away. // Stop before your hips roll off the seat, and do not lock your knees hard.
+Hou je rug en heupen tegen het kussen en zet je voeten ongeveer op schouderbreedte op de plaat. Laat het gewicht zakken tot je knieën goed gebogen zijn en duw het weg. // Stop voor je heupen van de zit rollen en klik je knieën niet hard op slot.
+Dos et hanches contre le dossier, pieds à peu près à largeur d’épaules sur le plateau. Descends jusqu’à bien plier les genoux, puis repousse. // Arrête avant que tes hanches ne décollent et ne verrouille pas brutalement les genoux.
+Rücken und Hüfte ans Polster, Füße etwa schulterbreit auf die Platte. Gewicht senken, bis die Knie gut gebeugt sind, und wegdrücken. // Aufhören, bevor sich die Hüfte vom Sitz löst, und die Knie nicht hart durchstrecken.
+
+@squat-sissy
+Keep your body in one line from your knees to your shoulders. Lean back slowly while your knees bend, and come up with the strength of your thighs. // Go only as deep as your knees allow without pain, and hold on to something at first.
+Hou je lichaam in één lijn van je knieën tot je schouders. Leun traag naar achter terwijl je knieën buigen en kom omhoog met de kracht van je bovenbenen. // Ga maar zo diep als je knieën zonder pijn toelaten en hou je in het begin vast.
+Garde le corps aligné des genoux aux épaules. Penche-toi lentement en arrière en pliant les genoux et remonte avec la force des cuisses. // Descends seulement tant que les genoux ne font pas mal et tiens-toi au début.
+Körper von den Knien bis zu den Schultern in einer Linie halten. Langsam zurücklehnen, während die Knie beugen, und mit der Kraft der Oberschenkel hochkommen. // Nur so tief, wie die Knie schmerzfrei mitmachen, und dich anfangs festhalten.
+
+@squat-side
+Stand wide and shift your weight to one side. Bend that knee deeply, keep the other leg straight and push yourself back to the middle. // Keep the heel of the bent leg on the floor and your chest up.
+Sta breed en verplaats je gewicht naar één kant. Buig die knie diep, hou het andere been gestrekt en duw jezelf terug naar het midden. // Hou de hiel van je gebogen been op de grond en je borst omhoog.
+Écarte les jambes et porte ton poids d’un côté. Plie bien ce genou, garde l’autre jambe tendue et repousse-toi vers le centre. // Garde le talon de la jambe pliée au sol et la poitrine haute.
+Breit stehen und das Gewicht auf eine Seite verlagern. Dieses Knie tief beugen, das andere Bein gestreckt lassen und zurück zur Mitte drücken. // Die Ferse des gebeugten Beins bleibt am Boden, die Brust oben.
+
+@squat-hold
+Lower yourself until your thighs are about level with the floor and stay there. Spread your weight over both feet and keep breathing. // Do not lean on your thighs with your hands, and come up when your knees hurt.
+Zak tot je bovenbenen ongeveer evenwijdig met de grond zijn en blijf daar. Verdeel je gewicht over je hele voeten en blijf ademen. // Steun niet met je handen op je benen en kom recht als je knieën pijn doen.
+Descends jusqu’à avoir les cuisses à peu près parallèles au sol et tiens la position. Répartis ton poids sur tout le pied et respire. // Ne t’appuie pas sur les cuisses avec les mains et relève-toi si tes genoux font mal.
+Absenken, bis die Oberschenkel etwa parallel zum Boden sind, und halten. Gewicht auf den ganzen Fuß verteilen und weiteratmen. // Hände nicht auf die Oberschenkel stützen und aufstehen, wenn die Knie schmerzen.
+
+@wall-sit
+Lean your back flat against the wall and slide down until your knees make a right angle. Stay there and keep breathing. // Keep your knees above your ankles and your hands off your legs.
+Leun met je rug vlak tegen de muur en glij naar beneden tot je knieën een rechte hoek maken. Blijf zo zitten en blijf ademen. // Hou je knieën boven je enkels en je handen van je benen.
+Plaque le dos au mur et glisse jusqu’à avoir les genoux à angle droit. Tiens la position en respirant. // Garde les genoux au-dessus des chevilles et les mains loin des jambes.
+Rücken flach an die Wand und hinuntergleiten, bis die Knie im rechten Winkel sind. So bleiben und weiteratmen. // Knie über den Knöcheln halten, Hände nicht auf die Beine.
+
+@squat-landmine
+Hold the end of the bar with both hands in front of your chest. Squat down with an upright chest and push the bar up and slightly away as you rise. // Stay on your whole foot and do not round your back.
+Hou het uiteinde van de stang met beide handen voor je borst. Zak met een rechte borst en duw de stang omhoog en licht van je weg wanneer je rechtkomt. // Blijf op je hele voet staan en maak je rug niet bol.
+Tiens l’extrémité de la barre à deux mains devant la poitrine. Descends le buste droit et pousse la barre vers le haut et un peu vers l’avant en remontant. // Reste sur tout le pied et n’arrondis pas le dos.
+Das Ende der Stange mit beiden Händen vor der Brust halten. Mit aufrechter Brust absenken und die Stange beim Aufstehen nach oben und leicht weg drücken. // Auf dem ganzen Fuß bleiben und den Rücken nicht runden.
+
+@squat-jefferson
+Stand with the bar between your legs, one hand in front of you and one behind. Bend your knees and lift the bar by standing up straight. // Keep your trunk facing forward, and swap your hands and feet halfway.
+Sta met de stang tussen je benen, één hand voor je en één achter je. Buig je knieën en til de stang op door recht te komen. // Draai je romp niet mee en wissel halverwege van handen en voeten.
+Place la barre entre tes jambes, une main devant et une derrière. Plie les genoux et soulève la barre en te redressant. // Garde le buste de face et inverse mains et pieds à mi-parcours.
+Die Stange steht zwischen den Beinen, eine Hand vorn, eine hinten. Knie beugen und die Stange heben, indem du dich aufrichtest. // Rumpf nicht verdrehen und nach der Hälfte Hände und Füße wechseln.
+
+@duck-walk
+Go down into a deep squat with your chest up. Walk forward in small steps without standing up. // Stop when your knees hurt, and do not bounce.
+Zak in een diepe hurkzit met je borst omhoog. Stap vooruit met kleine pasjes zonder recht te komen. // Stop als je knieën pijn doen en veer niet op en neer.
+Descends en squat profond, poitrine haute. Avance à petits pas sans te relever. // Arrête si tes genoux font mal et ne rebondis pas.
+In die tiefe Hocke gehen, Brust oben. Mit kleinen Schritten vorwärts gehen, ohne aufzustehen. // Bei Knieschmerzen aufhören und nicht federn.
+
+@deadlift
+Stand with the bar over the middle of your feet and grab it just outside your legs. Make your back long, push the floor away and stand up with the bar against your legs. // Do not round your back and do not jerk the bar off the floor.
+Sta met de stang boven het midden van je voeten en pak ze net buiten je benen vast. Maak je rug lang, duw de grond weg en kom recht met de stang tegen je benen. // Maak je rug niet bol en ruk de stang niet van de grond.
+Place la barre au-dessus du milieu des pieds et saisis-la juste à l’extérieur des jambes. Allonge le dos, repousse le sol et redresse-toi, barre contre les jambes. // N’arrondis pas le dos et n’arrache pas la barre du sol.
+Die Stange liegt über der Fußmitte, Griff knapp außerhalb der Beine. Rücken lang machen, den Boden wegdrücken und mit der Stange an den Beinen aufstehen. // Den Rücken nicht runden und die Stange nicht vom Boden reißen.
+
+@deadlift-sumo
+Stand very wide with your toes out and grab the weight between your legs. Push your knees out, keep your chest up and stand up. // Do not let your knees fall inward or your hips shoot up first.
+Sta heel breed met je tenen naar buiten en pak het gewicht tussen je benen vast. Duw je knieën naar buiten, hou je borst omhoog en kom recht. // Laat je knieën niet naar binnen vallen en je heupen niet als eerste omhoog schieten.
+Pieds très écartés, pointes ouvertes, saisis la charge entre les jambes. Pousse les genoux vers l’extérieur, poitrine haute, et redresse-toi. // Ne laisse pas les genoux rentrer ni les hanches monter en premier.
+Sehr breit stehen, Zehen nach außen, das Gewicht zwischen den Beinen greifen. Knie nach außen drücken, Brust oben, aufstehen. // Knie nicht nach innen fallen und die Hüfte nicht zuerst hochschießen lassen.
+
+@deadlift-romanian
+Stand tall with the weight in front of your thighs and your knees slightly bent. Push your hips back until you feel your hamstrings stretch, and come up by squeezing your glutes. // Keep the weight close to your legs and your back straight, not as low as possible.
+Sta rechtop met het gewicht voor je bovenbenen en je knieën licht gebogen. Duw je heupen naar achter tot je je hamstrings voelt rekken en kom recht met aangespannen billen. // Hou het gewicht dicht bij je benen en je rug recht: het hoeft niet zo laag mogelijk.
+Debout, charge devant les cuisses, genoux légèrement pliés. Recule les hanches jusqu’à sentir l’étirement des ischios et redresse-toi en serrant les fessiers. // Garde la charge près des jambes et le dos droit : inutile d’aller le plus bas possible.
+Aufrecht stehen, Gewicht vor den Oberschenkeln, Knie leicht gebeugt. Hüfte zurückschieben, bis die Beinrückseite dehnt, und mit angespanntem Gesäß aufrichten. // Gewicht nah an den Beinen und Rücken gerade halten; so tief wie möglich ist nicht nötig.
+
+@deadlift-one-leg
+Stand on one leg with a slightly bent knee. Tip forward from your hip while your free leg goes back, and come up by squeezing your glute. // Keep your hips level and your back straight. Lightly touch a wall if you lose your balance.
+Sta op één been met je knie licht gebogen. Kantel vanuit je heup naar voren terwijl je vrije been naar achter gaat en kom recht met je bil aangespannen. // Hou je heupen recht en je rug lang. Raak een muur aan als je je evenwicht verliest.
+Debout sur une jambe, genou légèrement plié. Bascule depuis la hanche pendant que l’autre jambe part en arrière, puis redresse-toi en serrant le fessier. // Garde le bassin de face et le dos droit. Touche un mur si tu perds l’équilibre.
+Auf einem Bein stehen, Knie leicht gebeugt. Aus der Hüfte nach vorn kippen, das freie Bein geht nach hinten, und mit angespanntem Gesäß aufrichten. // Hüfte gerade und Rücken lang halten. Bei Unsicherheit leicht an die Wand fassen.
+
+@deadlift-trap-bar
+Stand in the middle of the bar and grab the handles next to you. Bend knees and hips, make your back long and stand up by pushing the floor away. // Do not round your back and do not lean back at the top.
+Ga in het midden van de stang staan en pak de handvatten naast je vast. Buig knieën en heupen, maak je rug lang en kom recht door de grond weg te duwen. // Maak je rug niet bol en leun bovenaan niet achterover.
+Place-toi au centre de la barre et saisis les poignées à tes côtés. Plie genoux et hanches, allonge le dos et redresse-toi en repoussant le sol. // N’arrondis pas le dos et ne te penche pas en arrière en haut.
+In die Mitte der Stange stellen und die Griffe neben dir fassen. Knie und Hüfte beugen, Rücken lang machen und aufstehen, indem du den Boden wegdrückst. // Den Rücken nicht runden und oben nicht zurücklehnen.
+
+@deadlift-light
+Put the weight next to or between your feet. Push your hips back, bend your knees, grab it with a straight back and stand up. // Lift with your legs and hips, not with a round back.
+Zet het gewicht naast of tussen je voeten. Duw je heupen naar achter, buig je knieën, pak het met een rechte rug vast en kom recht. // Til met je benen en heupen, niet met een bolle rug.
+Pose la charge à côté de tes pieds ou entre eux. Recule les hanches, plie les genoux, saisis-la dos droit et redresse-toi. // Soulève avec les jambes et les hanches, pas avec un dos rond.
+Das Gewicht steht neben oder zwischen den Füßen. Hüfte zurück, Knie beugen, mit geradem Rücken greifen und aufstehen. // Mit Beinen und Hüfte heben, nicht mit rundem Rücken.
+
+@rack-pull
+Put the bar on blocks or in the rack at about knee height. Grab it, make your back long and stand up by pushing your hips forward. // Do not lean back at the top and do not drop the bar back.
+Leg de stang op blokken of in het rek, ongeveer op kniehoogte. Pak ze vast, maak je rug lang en kom recht door je heupen naar voren te duwen. // Leun bovenaan niet achterover en laat de stang niet terugvallen.
+Pose la barre sur des blocs ou dans le rack, à hauteur de genoux. Saisis-la, allonge le dos et redresse-toi en avançant les hanches. // Ne te penche pas en arrière en haut et ne laisse pas retomber la barre.
+Die Stange liegt etwa auf Kniehöhe auf Blöcken oder im Rack. Greifen, Rücken lang machen und aufrichten, indem du die Hüfte nach vorn schiebst. // Oben nicht zurücklehnen und die Stange nicht fallen lassen.
+
+@good-morning
+Rest the weight on your upper back and bend your knees slightly. Push your hips back with a straight back until you feel your hamstrings, and come up again. // Start light and stop before your back goes round.
+Leg het gewicht op je bovenrug en buig je knieën licht. Duw je heupen met een rechte rug naar achter tot je je hamstrings voelt en kom weer recht. // Begin licht en stop voor je rug bol wordt.
+Pose la charge sur le haut du dos, genoux légèrement pliés. Recule les hanches dos droit jusqu’à sentir les ischios, puis redresse-toi. // Commence léger et arrête avant que le dos ne s’arrondisse.
+Gewicht auf den oberen Rücken legen, Knie leicht beugen. Hüfte mit geradem Rücken zurückschieben, bis die Beinrückseite dehnt, und aufrichten. // Leicht beginnen und aufhören, bevor der Rücken rund wird.
+
+@back-extension
+Set the pad just below your hips and hang down with a long back. Lift your upper body until you are in one line, by squeezing your glutes. // Do not swing and do not bend further back than straight.
+Zet het kussen net onder je heupen en hang naar beneden met een lange rug. Til je bovenlichaam op tot je in één lijn bent, met je billen aangespannen. // Zwaai niet en ga niet verder achterover dan recht.
+Règle le coussin juste sous les hanches et descends le dos long. Remonte le buste jusqu’à l’alignement en serrant les fessiers. // Ne te balance pas et ne dépasse pas l’alignement.
+Polster knapp unter der Hüfte einstellen und mit langem Rücken absenken. Oberkörper mit angespanntem Gesäß anheben, bis alles eine Linie ist. // Nicht schwingen und nicht über die gerade Linie hinaus.
+
+@back-extension-ball
+Lie with your belly on the ball and push your feet against the floor or a wall. Lift your chest until your body is in one line, and lower slowly. // Keep looking at the floor, so that your neck stays long.
+Lig met je buik op de bal en duw je voeten tegen de grond of een muur. Til je borst op tot je lichaam één lijn is en zak traag. // Blijf naar de grond kijken, zodat je nek lang blijft.
+Allonge le ventre sur le ballon, pieds calés au sol ou contre un mur. Lève la poitrine jusqu’à l’alignement et redescends lentement. // Garde les yeux vers le sol pour allonger la nuque.
+Mit dem Bauch auf den Ball legen, Füße gegen Boden oder Wand drücken. Brust anheben, bis der Körper eine Linie ist, und langsam senken. // Blick zum Boden, damit der Nacken lang bleibt.
+
+@reverse-hyper
+Lie with your hips on the edge and hold on tight. Lift your legs until they are in line with your back, and lower them slowly. // Do not swing your legs above that line: your lower back pays for it.
+Lig met je heupen op de rand en hou je goed vast. Til je benen op tot ze in lijn zijn met je rug en laat ze traag zakken. // Zwaai je benen niet hoger dan die lijn: dat voelt je onderrug.
+Allonge-toi les hanches au bord et tiens-toi bien. Lève les jambes jusqu’à l’alignement du dos et redescends lentement. // Ne lance pas les jambes plus haut : c’est le bas du dos qui paie.
+Mit der Hüfte an der Kante liegen und gut festhalten. Beine heben, bis sie in einer Linie mit dem Rücken sind, und langsam senken. // Beine nicht höher schwingen, das geht in den unteren Rücken.
+
+@hip-thrust
+Lean your shoulder blades on the bench with the weight on your hips. Push your hips up until your body is flat from knees to shoulders, and squeeze your glutes. // Keep your chin tucked in and do not arch your lower back.
+Leun met je schouderbladen op de bank met het gewicht op je heupen. Duw je heupen omhoog tot je vlak bent van knieën tot schouders en span je billen aan. // Hou je kin ingetrokken en maak je onderrug niet hol.
+Appuie les omoplates sur le banc, charge sur les hanches. Monte les hanches jusqu’à être plat des genoux aux épaules et serre les fessiers. // Garde le menton rentré et ne cambre pas le bas du dos.
+Schulterblätter auf die Bank, Gewicht auf die Hüfte. Hüfte hochdrücken, bis du von den Knien bis zu den Schultern flach bist, und das Gesäß anspannen. // Kinn eingezogen lassen und kein Hohlkreuz machen.
+
+@glute-bridge
+Lie on your back with your knees bent and your feet flat. Push your hips up until your knees, hips and shoulders are in line, and lower slowly. // Push through your heels and do not arch your lower back.
+Lig op je rug met je knieën gebogen en je voeten plat. Duw je heupen omhoog tot je knieën, heupen en schouders in één lijn zijn en zak traag. // Duw via je hielen en maak je onderrug niet hol.
+Allonge-toi sur le dos, genoux pliés, pieds à plat. Monte les hanches jusqu’à aligner genoux, hanches et épaules, puis redescends lentement. // Pousse dans les talons et ne cambre pas le bas du dos.
+Rückenlage, Knie gebeugt, Füße flach. Hüfte heben, bis Knie, Hüfte und Schultern eine Linie sind, und langsam senken. // Über die Fersen drücken und kein Hohlkreuz machen.
+
+@frog-pump
+Lie on your back with the soles of your feet together and your knees out. Push your hips up in short, strong movements and squeeze your glutes. // Keep your chin tucked in and push from your glutes, not from your back.
+Lig op je rug met je voetzolen tegen elkaar en je knieën open. Duw je heupen met korte, krachtige bewegingen omhoog en span je billen aan. // Hou je kin ingetrokken en duw vanuit je billen, niet vanuit je rug.
+Allonge-toi sur le dos, plantes de pieds jointes, genoux ouverts. Monte les hanches par petits mouvements puissants en serrant les fessiers. // Garde le menton rentré et pousse avec les fessiers, pas avec le dos.
+Rückenlage, Fußsohlen zusammen, Knie offen. Hüfte mit kurzen, kräftigen Bewegungen heben und das Gesäß anspannen. // Kinn einziehen und aus dem Gesäß drücken, nicht aus dem Rücken.
+
+@pull-through
+Stand with your back to the cable or band and hold it between your legs. Let your hips go back, then push them forward until you stand tall. // Your arms only hold on: the movement comes from your hips.
+Sta met je rug naar de kabel of band en hou hem tussen je benen vast. Laat je heupen naar achter gaan en duw ze dan naar voren tot je rechtop staat. // Je armen houden alleen vast: de beweging komt uit je heupen.
+Dos à la poulie ou à l’élastique, tiens-le entre les jambes. Laisse reculer les hanches, puis avance-les jusqu’à être droit. // Les bras ne font que tenir : le mouvement vient des hanches.
+Mit dem Rücken zum Kabel oder Band stehen und es zwischen den Beinen halten. Hüfte zurück, dann nach vorn drücken, bis du aufrecht stehst. // Die Arme halten nur, die Bewegung kommt aus der Hüfte.
+
+@swing
+Swing the weight back between your legs with a straight back. Snap your hips forward so that it floats up by itself, and let it fall back. // Do not lift with your arms and do not turn it into a squat.
+Zwaai het gewicht met een rechte rug tussen je benen naar achter. Schiet je heupen naar voren zodat het vanzelf omhoog zweeft en laat het terugvallen. // Til niet met je armen en maak er geen squat van.
+Balance la charge entre les jambes, dos droit. Projette les hanches vers l’avant pour qu’elle monte toute seule, puis laisse-la revenir. // Ne lève pas avec les bras et n’en fais pas un squat.
+Das Gewicht mit geradem Rücken zwischen den Beinen nach hinten schwingen. Hüfte nach vorn schnellen, damit es von allein hochschwebt, und zurückfallen lassen. // Nicht mit den Armen heben und keine Kniebeuge daraus machen.
+
+@clean
+Lift the bar along your legs, then jump up and shrug hard. Pull yourself under the bar and catch it on your shoulders with high elbows. // Learn it with an empty bar, and keep the bar close to your body.
+Til de stang langs je benen, strek dan explosief en trek je schouders op. Trek jezelf onder de stang en vang ze op je schouders met hoge ellebogen. // Leer het met een lege stang en hou ze dicht bij je lichaam.
+Monte la barre le long des jambes, puis étends-toi d’un coup en haussant les épaules. Passe sous la barre et reçois-la sur les épaules, coudes hauts. // Apprends à vide et garde la barre près du corps.
+Die Stange an den Beinen entlang heben, dann explosiv strecken und die Schultern hochziehen. Unter die Stange tauchen und sie mit hohen Ellbogen auf den Schultern fangen. // Mit leerer Stange lernen und sie nah am Körper halten.
+
+@clean-light
+Bring the weight up from between your legs or from the floor with your hips. Keep it close to your body and catch it softly at your shoulder. // Do not let it slam on your forearm: turn your hand around the weight.
+Breng het gewicht met je heupen omhoog vanaf de grond of van tussen je benen. Hou het dicht bij je lichaam en vang het zacht op aan je schouder. // Laat het niet op je onderarm slaan: draai je hand rond het gewicht.
+Monte la charge du sol ou d’entre les jambes avec les hanches. Garde-la près du corps et reçois-la en douceur à l’épaule. // Ne la laisse pas claquer sur l’avant-bras : tourne la main autour.
+Das Gewicht mit der Hüfte vom Boden oder zwischen den Beinen hochbringen. Nah am Körper führen und weich an der Schulter fangen. // Nicht auf den Unterarm knallen lassen: die Hand um das Gewicht drehen.
+
+@snatch
+Take a wide grip and lift the bar along your legs. Extend explosively, pull yourself under the bar and catch it above your head with straight arms. // Learn it with an empty bar or a stick, and with a coach if you can.
+Pak de stang breed vast en til ze langs je benen. Strek explosief, trek jezelf onder de stang en vang ze met gestrekte armen boven je hoofd. // Leer het met een lege stang of een stok, en als het kan met een trainer.
+Prise large, monte la barre le long des jambes. Étends-toi d’un coup, passe dessous et reçois-la au-dessus de la tête, bras tendus. // Apprends avec une barre vide ou un bâton, et si possible avec un coach.
+Breit greifen und die Stange an den Beinen entlang heben. Explosiv strecken, darunter tauchen und sie mit gestreckten Armen über dem Kopf fangen. // Mit leerer Stange oder Stock lernen, am besten mit Trainer.
+
+@snatch-light
+Swing or lift the weight up in one movement with your hips. Pull it close along your body and punch your hand up, so that it ends above your head. // Do not let it slam on your wrist, and lower it under control.
+Zwaai of til het gewicht in één beweging omhoog met je heupen. Trek het dicht langs je lichaam en stoot je hand omhoog, zodat het boven je hoofd eindigt. // Laat het niet op je pols slaan en breng het gecontroleerd terug.
+Monte la charge d’un seul mouvement avec les hanches. Fais-la passer près du corps et pousse la main vers le haut pour finir au-dessus de la tête. // Ne la laisse pas claquer sur le poignet et redescends en contrôlant.
+Das Gewicht in einer Bewegung mit der Hüfte hochbringen. Nah am Körper ziehen und die Hand nach oben stoßen, bis es über dem Kopf ist. // Nicht aufs Handgelenk knallen lassen und kontrolliert senken.
+
+@olympic-pull
+Lift the bar along your legs with a straight back. Extend hips, knees and ankles in one go and shrug your shoulders up. // Your arms stay long until the very end: the speed comes from your legs.
+Til de stang met een rechte rug langs je benen. Strek heupen, knieën en enkels in één keer en trek je schouders op. // Je armen blijven lang tot het allerlaatste: de snelheid komt uit je benen.
+Monte la barre le long des jambes, dos droit. Étends hanches, genoux et chevilles d’un coup et hausse les épaules. // Les bras restent longs jusqu’à la fin : la vitesse vient des jambes.
+Die Stange mit geradem Rücken an den Beinen entlang heben. Hüfte, Knie und Knöchel auf einmal strecken und die Schultern hochziehen. // Die Arme bleiben bis zuletzt lang, das Tempo kommt aus den Beinen.
+
+@clean-press
+Bring the weight to your shoulders in one movement with your hips and legs. Stand firm, then press it above your head until your arms are straight. // Squeeze your glutes when you press, so that your back does not arch.
+Breng het gewicht in één beweging naar je schouders met je heupen en benen. Sta stevig en duw het dan boven je hoofd tot je armen gestrekt zijn. // Span je billen aan bij het duwen, zodat je rug niet hol trekt.
+Amène la charge aux épaules d’un seul mouvement avec les hanches et les jambes. Stabilise-toi, puis pousse au-dessus de la tête, bras tendus. // Serre les fessiers en poussant pour ne pas cambrer.
+Das Gewicht in einer Bewegung mit Hüfte und Beinen zu den Schultern bringen. Fest stehen, dann über den Kopf drücken, bis die Arme gestreckt sind. // Beim Drücken das Gesäß anspannen, damit kein Hohlkreuz entsteht.
+
+@jerk
+Start with the weight on your shoulders. Dip a little, drive up hard with your legs and drop under the weight with straight arms. // Dip straight down, not forward, and stand still before you lower it.
+Begin met het gewicht op je schouders. Zak even kort, duw krachtig met je benen en duik met gestrekte armen onder het gewicht. // Zak recht naar beneden, niet naar voren, en sta stil voor je het laat zakken.
+Pars avec la charge aux épaules. Fléchis un peu, pousse fort avec les jambes et glisse-toi dessous, bras tendus. // Fléchis à la verticale, pas vers l’avant, et stabilise-toi avant de redescendre.
+Das Gewicht liegt auf den Schultern. Kurz einknicken, kräftig aus den Beinen drücken und mit gestreckten Armen darunter tauchen. // Senkrecht einknicken, nicht nach vorn, und erst still stehen, dann senken.
+
+@snatch-balance
+Rest the bar on your upper back with a wide grip. Dip, push yourself down fast and catch the bar above your head in a deep squat. // Practise with a stick first, and keep pushing the bar up.
+Leg de stang breed vastgepakt op je bovenrug. Veer kort in, duw jezelf snel naar beneden en vang de stang boven je hoofd in een diepe squat. // Oefen eerst met een stok en blijf de stang omhoog duwen.
+Barre sur le haut du dos, prise large. Fléchis, pousse-toi vite vers le bas et reçois la barre au-dessus de la tête en squat profond. // Entraîne-toi d’abord avec un bâton et continue de pousser la barre.
+Die Stange liegt breit gegriffen auf dem oberen Rücken. Kurz einknicken, dich schnell nach unten drücken und die Stange in der tiefen Hocke über dem Kopf fangen. // Erst mit einem Stock üben und die Stange weiter hochdrücken.
+
+@to-shoulder
+Stand over the weight and pull it onto your lap with a tight back. Hug it, then extend your hips hard and roll it up to or over your shoulder. // Do not round your back at the start, and make sure nobody stands behind you.
+Ga over het gewicht staan en trek het met een strakke rug op je schoot. Omarm het, strek dan krachtig je heupen en rol het op of over je schouder. // Maak je rug bij de start niet bol en let op dat er niemand achter je staat.
+Place-toi au-dessus de la charge et amène-la sur les cuisses, dos gainé. Serre-la contre toi, puis étends fort les hanches et roule-la sur l’épaule ou par-dessus. // N’arrondis pas le dos au départ et vérifie que personne n’est derrière toi.
+Über das Gewicht stellen und es mit festem Rücken auf den Schoß ziehen. Umarmen, dann die Hüfte kräftig strecken und es auf oder über die Schulter rollen. // Am Anfang den Rücken nicht runden und darauf achten, dass niemand hinter dir steht.
+
+@glute-ham
+Kneel with your feet fixed and your body straight from knees to head. Lower yourself forward as slowly as you can and pull yourself back with your hamstrings. // Do not bend at the hips. Catch yourself with your hands when it gets too heavy.
+Kniel met je voeten vast en je lichaam recht van knieën tot hoofd. Laat je zo traag mogelijk naar voren zakken en trek je terug met je hamstrings. // Knik niet in je heupen. Vang je op met je handen wanneer het te zwaar wordt.
+À genoux, pieds bloqués, corps droit des genoux à la tête. Descends vers l’avant le plus lentement possible et reviens avec les ischios. // Ne plie pas aux hanches. Rattrape-toi avec les mains si c’est trop dur.
+Knien, Füße fixiert, Körper gerade von den Knien bis zum Kopf. So langsam wie möglich nach vorn senken und mit der Beinrückseite zurückziehen. // Nicht in der Hüfte einknicken. Mit den Händen abfangen, wenn es zu schwer wird.
+
+@jefferson-curl
+Stand tall with a very light weight. Roll down bone by bone, starting with your chin, and roll up again in the same way. // Move slowly and stay light: this is to become supple, not strong.
+Sta rechtop met een heel licht gewicht. Rol wervel per wervel naar beneden, te beginnen met je kin, en rol op dezelfde manier weer op. // Beweeg traag en blijf licht: dit is om soepel te worden, niet sterk.
+Debout avec une charge très légère. Déroule vertèbre par vertèbre en commençant par le menton, puis remonte de la même façon. // Bouge lentement et reste léger : c’est pour la souplesse, pas la force.
+Aufrecht stehen mit sehr leichtem Gewicht. Wirbel für Wirbel abrollen, beginnend beim Kinn, und genauso wieder aufrollen. // Langsam und leicht bleiben: das macht beweglich, nicht stark.
+
+@hamstring-walkout
+Lift your hips into a bridge. Walk your feet away from you in small steps on your heels, and walk back again. // Do not let your hips drop while your feet move.
+Til je heupen op tot een brug. Stap met kleine pasjes op je hielen van je weg en weer terug. // Laat je heupen niet zakken terwijl je voeten bewegen.
+Monte les hanches en pont. Éloigne les pieds à petits pas sur les talons, puis reviens. // Ne laisse pas descendre les hanches pendant que les pieds bougent.
+Hüfte in die Brücke heben. Mit kleinen Schritten auf den Fersen von dir weggehen und wieder zurück. // Die Hüfte nicht absinken lassen, während die Füße gehen.
+
+@complex
+Go from one movement to the next without putting the weights down: down to the floor, push up or row, stand up and lift them overhead. // Take light weights and keep your back straight every time you pick them up.
+Ga van de ene beweging naar de andere zonder de gewichten los te laten: naar de grond, opdrukken of roeien, rechtkomen en ze boven je hoofd brengen. // Neem lichte gewichten en hou je rug recht telkens als je ze optilt.
+Enchaîne les mouvements sans lâcher les charges : au sol, pompe ou tirage, relève-toi et monte-les au-dessus de la tête. // Prends léger et garde le dos droit chaque fois que tu les soulèves.
+Von einer Bewegung in die nächste, ohne die Gewichte abzulegen: zum Boden, Liegestütz oder Rudern, aufstehen und über den Kopf heben. // Leichte Gewichte nehmen und den Rücken bei jedem Heben gerade halten.
+
+@tire-flip
+Squat close to the tyre with your hands under the edge and your chest against it. Push it up with your legs, turn your hands and push it over. // Do not lift with your arms or a round back.
+Hurk dicht bij de band met je handen onder de rand en je borst ertegen. Duw hem met je benen omhoog, draai je handen en duw hem om. // Til niet met je armen of met een bolle rug.
+Accroupis-toi près du pneu, mains sous le bord, poitrine contre lui. Pousse-le avec les jambes, retourne les mains et renverse-le. // Ne soulève pas avec les bras ni avec le dos rond.
+Nah am Reifen hocken, Hände unter den Rand, Brust dagegen. Mit den Beinen hochdrücken, Hände drehen und umstoßen. // Nicht mit den Armen oder rundem Rücken heben.
+
+@stone-load
+Stand over the stone or bag and pull it onto your lap. Hug it tight, stand up and push your hips forward to load it. // Keep it against your body and do not turn your back while you lift.
+Ga over de steen of zak staan en trek hem op je schoot. Omarm hem stevig, kom recht en duw je heupen naar voren om hem neer te leggen. // Hou hem tegen je lichaam en draai je rug niet tijdens het tillen.
+Place-toi au-dessus de la pierre ou du sac et amène-le sur les cuisses. Serre-le, relève-toi et avance les hanches pour le déposer. // Garde-le contre toi et ne tourne pas le dos en soulevant.
+Über den Stein oder Sack stellen und ihn auf den Schoß ziehen. Fest umarmen, aufstehen und mit der Hüfte nach vorn ablegen. // Nah am Körper halten und den Rücken beim Heben nicht verdrehen.
+
+@lunge
+Step forward and lower your back knee until it almost touches the floor. Push yourself back up through your front foot. // Keep your front heel down and your knee in line with your toes.
+Stap naar voren en laat je achterste knie zakken tot ze bijna de grond raakt. Duw jezelf terug omhoog via je voorste voet. // Hou je voorste hiel op de grond en je knie in lijn met je tenen.
+Fais un pas en avant et descends le genou arrière presque jusqu’au sol. Remonte en poussant sur le pied avant. // Garde le talon avant au sol et le genou dans l’axe des orteils.
+Einen Schritt nach vorn, das hintere Knie fast bis zum Boden senken. Über den vorderen Fuß wieder hochdrücken. // Vordere Ferse am Boden, Knie in Richtung der Zehen.
+
+@lunge-reverse
+Step backward and lower your back knee until it almost touches the floor. Pull yourself back up with your front leg. // Keep your weight on your front foot and do not push off with the back one.
+Stap naar achter en laat je achterste knie zakken tot ze bijna de grond raakt. Trek jezelf weer omhoog met je voorste been. // Hou je gewicht op je voorste voet en zet niet af met de achterste.
+Fais un pas en arrière et descends le genou arrière presque jusqu’au sol. Remonte avec la jambe avant. // Garde le poids sur le pied avant et ne pousse pas avec l’autre.
+Einen Schritt nach hinten, das hintere Knie fast bis zum Boden senken. Mit dem vorderen Bein wieder hochkommen. // Das Gewicht bleibt auf dem vorderen Fuß, nicht mit dem hinteren abstoßen.
+
+@lunge-walk
+Take a long step, lower your back knee and go straight on into the next step with your other leg. // Stay upright and take your time: do not fall into every step.
+Zet een grote stap, laat je achterste knie zakken en ga meteen door naar de volgende stap met je andere been. // Blijf rechtop en neem je tijd: val niet in elke stap.
+Fais un grand pas, descends le genou arrière et enchaîne avec l’autre jambe. // Reste droit et prends ton temps : ne tombe pas dans chaque pas.
+Einen großen Schritt machen, das hintere Knie senken und direkt mit dem anderen Bein weitergehen. // Aufrecht bleiben und dir Zeit lassen: nicht in jeden Schritt fallen.
+
+@lunge-side
+Take a wide step to the side and push your hips back over that leg. Keep the other leg straight and push yourself back. // Keep both feet flat and your knee in line with your toes.
+Zet een brede stap opzij en duw je heupen naar achter boven dat been. Hou het andere been gestrekt en duw jezelf terug. // Hou beide voeten plat en je knie in lijn met je tenen.
+Fais un grand pas de côté et recule les hanches au-dessus de cette jambe. Garde l’autre tendue et repousse-toi. // Garde les deux pieds à plat et le genou dans l’axe des orteils.
+Einen breiten Schritt zur Seite und die Hüfte über diesem Bein zurückschieben. Das andere Bein bleibt gestreckt, dann zurückdrücken. // Beide Füße flach, Knie in Richtung der Zehen.
+
+@lunge-curtsy
+Step backward and across behind your other leg, as in a curtsy. Lower your back knee and push yourself up through your front foot. // Keep your hips facing forward and your front knee over your toes.
+Stap schuin naar achter, achter je andere been, zoals bij een reverence. Laat je achterste knie zakken en duw jezelf omhoog via je voorste voet. // Hou je heupen naar voren gericht en je voorste knie boven je tenen.
+Recule en croisant derrière l’autre jambe, comme pour une révérence. Descends le genou arrière et remonte en poussant sur le pied avant. // Garde le bassin de face et le genou avant au-dessus des orteils.
+Schräg nach hinten hinter das andere Bein treten, wie bei einem Knicks. Hinteres Knie senken und über den vorderen Fuß hochdrücken. // Die Hüfte zeigt nach vorn, das vordere Knie über den Zehen.
+
+@split-squat
+Stand in a long step, with your back heel up. Lower your back knee straight down and push up through your front foot. Your feet stay where they are. // Keep your upper body tall and most of your weight on the front foot.
+Sta in een grote stap met je achterste hiel omhoog. Laat je achterste knie recht zakken en duw jezelf omhoog via je voorste voet. Je voeten blijven staan. // Hou je bovenlichaam recht en het meeste gewicht op je voorste voet.
+Place-toi en grand pas, talon arrière levé. Descends le genou arrière à la verticale et remonte sur le pied avant. Les pieds restent en place. // Garde le buste droit et l’essentiel du poids sur le pied avant.
+In einem großen Schritt stehen, hintere Ferse oben. Hinteres Knie senkrecht senken und über den vorderen Fuß hochdrücken. Die Füße bleiben stehen. // Oberkörper aufrecht, das meiste Gewicht auf dem vorderen Fuß.
+
+@split-bulgarian
+Put the top of your back foot on a bench behind you. Lower your back knee towards the floor and push up through your front foot. // Stand far enough from the bench, so that your front heel stays down.
+Leg de wreef van je achterste voet op een bank achter je. Laat je achterste knie naar de grond zakken en duw jezelf omhoog via je voorste voet. // Sta ver genoeg van de bank, zodat je voorste hiel op de grond blijft.
+Pose le dessus du pied arrière sur un banc derrière toi. Descends le genou arrière vers le sol et remonte sur le pied avant. // Place-toi assez loin du banc pour garder le talon avant au sol.
+Den Spann des hinteren Fußes auf eine Bank hinter dir legen. Hinteres Knie zum Boden senken und über den vorderen Fuß hochdrücken. // Weit genug von der Bank stehen, damit die vordere Ferse unten bleibt.
+
+@b-stance
+Stand on one leg and rest the toes of your other foot just behind it for balance. Do the movement with your front leg. // Keep almost all your weight on the front foot, and switch sides after the set.
+Sta op één been en zet de tenen van je andere voet er net achter voor je evenwicht. Doe de beweging met je voorste been. // Hou bijna al je gewicht op je voorste voet en wissel van kant na de set.
+Tiens-toi sur une jambe et pose les orteils de l’autre pied juste derrière pour l’équilibre. Fais le mouvement avec la jambe avant. // Garde presque tout le poids sur le pied avant et change de côté après la série.
+Auf einem Bein stehen, die Zehen des anderen Fußes knapp dahinter fürs Gleichgewicht. Die Bewegung mit dem vorderen Bein machen. // Fast das ganze Gewicht bleibt vorn; nach dem Satz die Seite wechseln.
+
+@step-up
+Put your whole foot on the bench. Pull yourself up with that leg until you stand straight, and lower yourself slowly. // Do not push off with the foot on the floor.
+Zet je hele voet op de bank. Trek jezelf met dat been omhoog tot je recht staat en zak traag terug. // Zet niet af met de voet op de grond.
+Pose tout le pied sur le banc. Monte avec cette jambe jusqu’à être droit et redescends lentement. // Ne pousse pas avec le pied resté au sol.
+Den ganzen Fuß auf die Bank stellen. Mit diesem Bein hochziehen, bis du aufrecht stehst, und langsam absenken. // Nicht mit dem Fuß am Boden abstoßen.
+
+@step-side
+Stand sideways next to a step with one foot on it. Rise on that leg and lower the other foot slowly until it lightly touches the floor. // Keep your hips level and your knee in line with your toes.
+Sta zijwaarts naast een opstap met één voet erop. Kom omhoog op dat been en laat je andere voet traag zakken tot hij de grond licht raakt. // Hou je heupen recht en je knie in lijn met je tenen.
+Place-toi de côté, un pied sur une marche. Monte sur cette jambe et descends lentement l’autre pied jusqu’à effleurer le sol. // Garde le bassin horizontal et le genou dans l’axe des orteils.
+Seitlich neben eine Stufe stellen, ein Fuß darauf. Auf diesem Bein hochkommen und den anderen Fuß langsam senken, bis er den Boden leicht berührt. // Hüfte gerade, Knie in Richtung der Zehen.
+
+@leg-extension
+Sit with your knees at the edge and the pad on your shins. Straighten your legs, hold for a moment at the top and lower slowly. // Stay seated and do not swing the weight up.
+Zit met je knieën aan de rand en het kussen op je schenen. Strek je benen, hou bovenaan even vast en laat traag zakken. // Blijf goed zitten en zwaai het gewicht niet omhoog.
+Assieds-toi, genoux au bord, coussin sur les tibias. Tends les jambes, tiens un instant en haut et redescends lentement. // Reste bien assis et ne lance pas la charge.
+Sitzen, Knie an der Kante, Polster auf den Schienbeinen. Beine strecken, oben kurz halten und langsam senken. // Sitzen bleiben und das Gewicht nicht hochschwingen.
+
+@leg-curl
+Put the pad or strap just above your heels. Pull your heels towards your bottom, hold for a moment and let them go back slowly. // Keep your hips still: do not lift or twist them.
+Zet het kussen of de band net boven je hielen. Trek je hielen naar je billen, hou even vast en laat ze traag terugkeren. // Hou je heupen stil: til of draai ze niet.
+Place le coussin ou la sangle juste au-dessus des talons. Ramène les talons vers les fesses, tiens un instant et reviens lentement. // Garde les hanches immobiles, sans les lever ni les tourner.
+Polster oder Schlaufe knapp über die Fersen. Fersen zum Gesäß ziehen, kurz halten und langsam zurück. // Die Hüfte bleibt ruhig: nicht anheben oder drehen.
+
+@leg-curl-slide
+Lie on your back with your heels on the ball, sliders or straps and lift your hips. Pull your heels towards you and let them slide away slowly. // Keep your hips up the whole time.
+Lig op je rug met je hielen op de bal, glijders of banden en til je heupen op. Trek je hielen naar je toe en laat ze traag weer weggaan. // Hou je heupen de hele tijd omhoog.
+Sur le dos, talons sur le ballon, les patins ou les sangles, monte les hanches. Ramène les talons vers toi et laisse-les repartir lentement. // Garde les hanches hautes tout le temps.
+Rückenlage, Fersen auf Ball, Gleitern oder Schlingen, Hüfte heben. Fersen zu dir ziehen und langsam wieder weggleiten lassen. // Die Hüfte bleibt die ganze Zeit oben.
+
+@calf-raise
+Stand with the balls of your feet on the floor or on an edge. Rise as high as you can, hold for a moment and lower your heels slowly. // Do not bounce, and keep your ankles straight.
+Sta met de bal van je voeten op de grond of op een rand. Kom zo hoog mogelijk op je tenen, hou even vast en laat je hielen traag zakken. // Veer niet en laat je enkels niet naar buiten kantelen.
+Appuie l’avant des pieds au sol ou sur un rebord. Monte le plus haut possible, tiens un instant et descends lentement les talons. // Ne rebondis pas et garde les chevilles droites.
+Mit den Fußballen auf dem Boden oder einer Kante stehen. So hoch wie möglich kommen, kurz halten und die Fersen langsam senken. // Nicht federn und die Knöchel gerade halten.
+
+@calf-seated
+Sit with the weight on your knees and the balls of your feet on the edge. Push your heels up as high as you can and lower them slowly. // Do not bounce at the bottom.
+Zit met het gewicht op je knieën en de bal van je voeten op de rand. Duw je hielen zo hoog mogelijk en laat ze traag zakken. // Veer onderaan niet terug.
+Assis, charge sur les genoux, avant des pieds sur le rebord. Monte les talons le plus haut possible et descends lentement. // Ne rebondis pas en bas.
+Sitzen, Gewicht auf den Knien, Fußballen auf der Kante. Fersen so hoch wie möglich drücken und langsam senken. // Unten nicht federn.
+
+@calf-press
+Put only the balls of your feet on the plate and keep your legs almost straight. Push the plate away with your toes and let it come back slowly. // Do not bend your knees along, and hold the plate safely before you let go.
+Zet alleen de bal van je voeten op de plaat en hou je benen bijna gestrekt. Duw de plaat weg met je tenen en laat ze traag terugkomen. // Buig je knieën niet mee en zet de plaat vast voor je loslaat.
+Pose seulement l’avant des pieds sur le plateau, jambes presque tendues. Pousse avec les orteils et laisse revenir lentement. // Ne plie pas les genoux et bloque le plateau avant de relâcher.
+Nur die Fußballen auf die Platte, Beine fast gestreckt. Mit den Zehen wegdrücken und langsam zurückkommen lassen. // Knie nicht mitbeugen und die Platte sichern, bevor du loslässt.
+
+@tibialis
+Keep your heels on the floor and pull your toes up towards your shins as far as you can. Lower them slowly. // Do not swing with your hips or trunk.
+Hou je hielen op de grond en trek je tenen zo ver mogelijk naar je schenen. Laat ze traag zakken. // Zwaai niet mee met je heupen of romp.
+Garde les talons au sol et tire les orteils vers les tibias le plus possible. Redescends lentement. // Ne t’aide pas des hanches ni du buste.
+Fersen am Boden lassen und die Zehen so weit wie möglich zu den Schienbeinen ziehen. Langsam senken. // Nicht mit Hüfte oder Rumpf schwingen.
+
+@foot-strength
+Stand or walk quietly, preferably barefoot. Use the muscles of your feet and ankles to keep your balance or lift your arch. // Move slowly, and stand near a wall when you wobble.
+Sta of stap rustig, liefst op blote voeten. Gebruik de spieren van je voeten en enkels om je evenwicht te houden of je voetboog op te trekken. // Beweeg traag en blijf dicht bij een muur als je wiebelt.
+Tiens-toi debout ou marche calmement, de préférence pieds nus. Utilise les muscles des pieds et des chevilles pour garder l’équilibre ou creuser la voûte. // Bouge lentement et reste près d’un mur si tu vacilles.
+Ruhig stehen oder gehen, am besten barfuß. Mit den Muskeln von Füßen und Knöcheln das Gleichgewicht halten oder das Fußgewölbe anheben. // Langsam bewegen und nah an einer Wand bleiben, wenn du wackelst.
+
+@hip-abduction
+Stand tall or lie on your side. Move your leg away to the side with your toes pointing forward, and bring it back slowly. // Do not lean your upper body along and do not swing.
+Sta rechtop of lig op je zij. Beweeg je been opzij met je tenen naar voren en breng het traag terug. // Leun niet mee met je bovenlichaam en zwaai niet.
+Debout ou allongé sur le côté. Écarte la jambe, orteils vers l’avant, et ramène-la lentement. // Ne penche pas le buste et ne prends pas d’élan.
+Aufrecht stehen oder auf der Seite liegen. Das Bein mit den Zehen nach vorn zur Seite führen und langsam zurück. // Den Oberkörper nicht mitneigen und nicht schwingen.
+
+@hip-machine
+Sit with your back against the pad. Push or squeeze your knees against the pads, hold for a moment and go back slowly. // Do not let the weight fall back.
+Zit met je rug tegen het kussen. Duw je knieën open of knijp ze samen, hou even vast en ga traag terug. // Laat het gewicht niet terugvallen.
+Assieds-toi, dos contre le dossier. Écarte ou serre les genoux contre les coussins, tiens un instant et reviens lentement. // Ne laisse pas retomber la charge.
+Mit dem Rücken am Polster sitzen. Knie gegen die Polster auf- oder zudrücken, kurz halten und langsam zurück. // Das Gewicht nicht zurückfallen lassen.
+
+@clamshell
+Lie on your side with your knees bent and your feet together. Open your top knee like a shell, and close it slowly. // Do not let your hips roll backward.
+Lig op je zij met je knieën gebogen en je voeten tegen elkaar. Open je bovenste knie als een schelp en sluit ze traag. // Laat je heupen niet naar achter rollen.
+Allongé sur le côté, genoux pliés, pieds joints. Ouvre le genou du dessus comme une coquille et referme lentement. // Ne laisse pas le bassin rouler en arrière.
+Seitenlage, Knie gebeugt, Füße zusammen. Das obere Knie wie eine Muschel öffnen und langsam schließen. // Die Hüfte nicht nach hinten rollen lassen.
+
+@adduction
+Bring your leg or knees towards the middle with the muscles on the inside of your thighs. Hold for a moment and go back slowly. // Stay upright and do not swing.
+Breng je been of je knieën naar het midden met de spieren aan de binnenkant van je dijen. Hou even vast en ga traag terug. // Blijf recht en zwaai niet.
+Ramène la jambe ou les genoux vers le centre avec l’intérieur des cuisses. Tiens un instant et reviens lentement. // Reste droit et ne prends pas d’élan.
+Das Bein oder die Knie mit der Innenseite der Oberschenkel zur Mitte bringen. Kurz halten und langsam zurück. // Aufrecht bleiben und nicht schwingen.
+
+@band-walk
+Put the band around your legs and bend your knees slightly. Take steps to the side or forward and keep the band tight. // Do not let your knees fall inward or your feet touch.
+Doe de band rond je benen en buig je knieën licht. Zet stappen opzij of naar voren en hou de band gespannen. // Laat je knieën niet naar binnen vallen en je voeten elkaar niet raken.
+Place l’élastique autour des jambes, genoux légèrement pliés. Fais des pas de côté ou en avant en gardant l’élastique tendu. // Ne laisse pas les genoux rentrer ni les pieds se toucher.
+Band um die Beine legen, Knie leicht beugen. Schritte zur Seite oder nach vorn machen und das Band gespannt halten. // Knie nicht nach innen fallen lassen, Füße berühren sich nicht.
+
+@kickback
+Keep your belly tight and your back still. Push your leg backward from your hip, squeeze your glute and bring it back slowly. // Do not arch your lower back to get higher.
+Hou je buik aangespannen en je rug stil. Duw je been vanuit je heup naar achter, span je bil aan en breng het traag terug. // Trek je onderrug niet hol om hoger te geraken.
+Garde le ventre gainé et le dos immobile. Pousse la jambe en arrière depuis la hanche, serre le fessier et reviens lentement. // Ne creuse pas le bas du dos pour monter plus haut.
+Bauch anspannen, Rücken ruhig halten. Das Bein aus der Hüfte nach hinten drücken, Gesäß anspannen und langsam zurück. // Kein Hohlkreuz machen, um höher zu kommen.
+
+@hip-lift-prone
+Lie on your belly and make yourself long. Lift your legs a little with your glutes and lower or switch them under control. // Do not go too high: your lower back should not pinch.
+Lig op je buik en maak je lang. Til je benen een beetje op met je billen en laat ze gecontroleerd zakken of wisselen. // Ga niet te hoog: je onderrug mag niet knellen.
+Allonge-toi sur le ventre et étire-toi. Lève un peu les jambes avec les fessiers, puis redescends ou alterne en contrôlant. // Ne monte pas trop haut : le bas du dos ne doit pas pincer.
+Bauchlage, lang machen. Die Beine mit dem Gesäß ein wenig heben und kontrolliert senken oder wechseln. // Nicht zu hoch: der untere Rücken darf nicht klemmen.
+
+@hip-flexion
+Stand tall and pull your knee up against the resistance. Hold for a moment and lower it slowly. // Do not lean back.
+Sta rechtop en trek je knie op tegen de weerstand in. Hou even vast en laat traag zakken. // Leun niet achterover.
+Tiens-toi droit et monte le genou contre la résistance. Tiens un instant et redescends lentement. // Ne te penche pas en arrière.
+Aufrecht stehen und das Knie gegen den Widerstand hochziehen. Kurz halten und langsam senken. // Nicht zurücklehnen.
+
+@knee-gentle
+Tighten the muscle above your knee and straighten your leg slowly. Hold for a few seconds and relax. // This is a gentle exercise: it should not hurt.
+Span de spier boven je knie aan en strek je been traag. Hou enkele seconden vast en ontspan. // Dit is een rustige oefening: het mag geen pijn doen.
+Contracte le muscle au-dessus du genou et tends lentement la jambe. Tiens quelques secondes et relâche. // C’est un exercice doux : il ne doit pas faire mal.
+Den Muskel über dem Knie anspannen und das Bein langsam strecken. Ein paar Sekunden halten und lösen. // Eine sanfte Übung: sie darf nicht wehtun.
+
+@jump-squat
+Dip into a shallow squat and jump up as high as you can. Land softly on your whole foot and go straight on into the next one. // Land with bent knees that do not fall inward.
+Zak kort in een halve squat en spring zo hoog mogelijk. Land zacht op je hele voet en ga meteen door naar de volgende. // Land met gebogen knieën die niet naar binnen vallen.
+Descends en demi-squat et saute le plus haut possible. Atterris en douceur sur tout le pied et enchaîne. // Atterris genoux pliés, sans les laisser rentrer.
+Kurz in eine halbe Kniebeuge und so hoch wie möglich springen. Weich auf dem ganzen Fuß landen und gleich weiter. // Mit gebeugten Knien landen, die nicht nach innen fallen.
+
+@jump-box
+Stand close to the box, swing your arms and jump onto it with both feet. Stand up straight and step down calmly. // Choose a height that you easily reach, and do not jump down backward.
+Sta dicht bij de box, zwaai je armen en spring er met beide voeten op. Kom recht en stap er rustig af. // Kies een hoogte die je makkelijk haalt en spring er niet achterwaarts af.
+Place-toi près du box, balance les bras et saute dessus à pieds joints. Redresse-toi et redescends calmement. // Choisis une hauteur facile et ne saute pas en arrière pour descendre.
+Nah an der Box stehen, mit den Armen schwingen und mit beiden Füßen daraufspringen. Aufrichten und ruhig heruntersteigen. // Eine Höhe wählen, die du leicht schaffst, und nicht rückwärts herunterspringen.
+
+@jump-depth
+Step off the box and land on both feet. Jump away again at once, with as little time on the floor as you can. // Only for trained legs. Start with a low box and stop when you land loudly.
+Stap van de box en land op beide voeten. Spring meteen weer weg, met zo weinig mogelijk tijd op de grond. // Alleen voor getrainde benen. Begin met een lage box en stop als je luid landt.
+Descends du box et atterris sur les deux pieds. Repars aussitôt, avec le moins de temps possible au sol. // Réservé aux jambes entraînées. Commence bas et arrête si l’atterrissage devient bruyant.
+Von der Box steigen und auf beiden Füßen landen. Sofort wieder abspringen, mit möglichst wenig Zeit am Boden. // Nur für trainierte Beine. Mit niedriger Box beginnen und aufhören, wenn du laut landest.
+
+@jump-broad
+Swing your arms back, bend your knees and jump forward as far as you can. Land on both feet and hold your balance. // Land softly with bent knees, on a floor that is not slippery.
+Zwaai je armen naar achter, buig je knieën en spring zo ver mogelijk. Land op beide voeten en hou je evenwicht. // Land zacht met gebogen knieën, op een vloer die niet glad is.
+Balance les bras en arrière, plie les genoux et saute le plus loin possible. Atterris sur les deux pieds et stabilise-toi. // Atterris en douceur, genoux pliés, sur un sol qui ne glisse pas.
+Arme zurückschwingen, Knie beugen und so weit wie möglich springen. Auf beiden Füßen landen und das Gleichgewicht halten. // Weich mit gebeugten Knien landen, auf rutschfestem Boden.
+
+@jump-tuck
+Jump straight up and pull your knees towards your chest. Land softly on the balls of your feet and take off again. // Keep your chest up: bring your knees to your chest and not the other way round.
+Spring recht omhoog en trek je knieën naar je borst. Land zacht op de bal van je voeten en spring opnieuw. // Hou je borst omhoog: je knieën gaan naar je borst en niet andersom.
+Saute à la verticale et ramène les genoux vers la poitrine. Atterris en douceur sur l’avant du pied et repars. // Garde la poitrine haute : ce sont les genoux qui montent.
+Senkrecht hochspringen und die Knie zur Brust ziehen. Weich auf den Fußballen landen und wieder abspringen. // Brust oben halten: die Knie kommen zur Brust, nicht umgekehrt.
+
+@jump-split
+Start in a lunge. Jump up, switch your legs in the air and land softly in a lunge again. // Keep your upper body tall and do not let your back knee hit the floor.
+Begin in een uitvalspas. Spring omhoog, wissel je benen in de lucht en land zacht weer in een uitvalspas. // Hou je bovenlichaam recht en laat je achterste knie de grond niet raken.
+Pars en fente. Saute, change de jambe en l’air et retombe en douceur en fente. // Garde le buste droit et ne laisse pas le genou arrière taper le sol.
+Im Ausfallschritt beginnen. Hochspringen, die Beine in der Luft wechseln und weich wieder im Ausfallschritt landen. // Oberkörper aufrecht, das hintere Knie schlägt nicht auf den Boden.
+
+@jump-bound
+Push off hard with one leg and leap far forward or to the side. Land on the other leg, hold for a moment and leap on. // Land softly and keep your knee above your foot.
+Zet krachtig af met één been en spring ver naar voren of opzij. Land op je andere been, blijf even staan en spring verder. // Land zacht en hou je knie boven je voet.
+Pousse fort sur une jambe et bondis loin devant ou de côté. Atterris sur l’autre, stabilise un instant et repars. // Atterris en douceur, genou au-dessus du pied.
+Kräftig mit einem Bein abstoßen und weit nach vorn oder zur Seite springen. Auf dem anderen Bein landen, kurz halten und weiter. // Weich landen, Knie über dem Fuß.
+
+@jump-hop
+Make small, quick jumps on the balls of your feet. Keep your knees soft and your feet on the floor for as short as possible. // Stay low and light: it is about speed and not about height.
+Maak kleine, snelle sprongetjes op de bal van je voeten. Hou je knieën soepel en je voeten zo kort mogelijk op de grond. // Blijf laag en licht: het gaat om snelheid, niet om hoogte.
+Fais de petits sauts rapides sur l’avant du pied. Garde les genoux souples et le contact au sol le plus court possible. // Reste bas et léger : c’est la vitesse qui compte, pas la hauteur.
+Kleine, schnelle Sprünge auf den Fußballen. Knie weich und die Füße so kurz wie möglich am Boden. // Niedrig und leicht bleiben: Tempo zählt, nicht Höhe.
+
+@jump-over
+Jump over the hurdles or cones with both feet and swing your arms along. Take off again as soon as you land. // Start with low obstacles that fall over when you touch them.
+Spring met beide voeten over de horden of kegels en zwaai je armen mee. Spring weer op zodra je landt. // Begin met lage hindernissen die omvallen als je ze raakt.
+Saute à pieds joints par-dessus les haies ou les cônes en t’aidant des bras. Repars dès que tu touches le sol. // Commence avec des obstacles bas qui tombent si tu les touches.
+Mit beiden Füßen über die Hürden oder Kegel springen, Arme schwingen mit. Sofort nach dem Landen wieder abspringen. // Mit niedrigen Hindernissen beginnen, die umfallen, wenn du sie berührst.
+
+@jacks
+Jump your feet apart while your arms go up or out, and jump back together. Find a rhythm that you can keep up. // Land softly with loose knees.
+Spring je voeten uit elkaar terwijl je armen omhoog of opzij gaan en spring weer samen. Zoek een ritme dat je kunt volhouden. // Land zacht met losse knieën.
+Écarte les pieds en sautant pendant que les bras montent ou s’ouvrent, puis reviens. Trouve un rythme que tu peux tenir. // Atterris en douceur, genoux souples.
+Die Füße auseinander springen, während die Arme hoch oder zur Seite gehen, und wieder zusammen. Einen Rhythmus finden, den du halten kannst. // Weich mit lockeren Knien landen.
+
+@sprint-drill
+Do this drill at full attention: short, tall and fast. Drive your knee up and push the floor away behind you. // Warm up well first and rest long enough between the rounds.
+Doe deze oefening kort, rechtop en snel. Breng je knie krachtig omhoog en duw de grond achter je weg. // Warm eerst goed op en rust lang genoeg tussen de rondes.
+Fais cet exercice court, droit et rapide. Monte le genou avec force et repousse le sol derrière toi. // Échauffe-toi bien et repose-toi assez entre les passages.
+Diese Übung kurz, aufrecht und schnell machen. Das Knie kräftig hochbringen und den Boden hinter dir wegdrücken. // Vorher gut aufwärmen und zwischen den Runden lange genug ausruhen.

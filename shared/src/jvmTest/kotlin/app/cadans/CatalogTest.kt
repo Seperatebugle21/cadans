@@ -59,4 +59,30 @@ class CatalogTest {
         assertEquals(catalog.exercises().size, catalog.exercises().map { it.name.lowercase() }.toSet().size)
         assertTrue(catalog.exercises().all { it.primary.isNotEmpty() })
     }
+
+    @Test
+    fun everyExerciseSaysHowItIsDoneInEveryLanguage() {
+        val all = listOf("en", "nl", "fr", "de").map { language ->
+            lang = language
+            catalog.exercises().associate { it.id to assertNotNull(catalog.guide(it.id), "${it.name} in $language") }
+        }
+        for ((id, english) in all.first()) {
+            val said = all.map { it.getValue(id) }
+            assertEquals(4, said.map { it.how }.toSet().size, "$id says the same in two languages")
+            assertTrue(said.all { it.how.length in 40..480 && it.watch.length in 15..220 }, "$id: ${english.how}")
+            assertTrue(said.all { it.how.last() in ".!" && it.watch.last() in ".!" && "//" !in it.how }, id)
+        }
+        lang = "xx"
+        assertEquals(all.first().values.first(), catalog.guide(all.first().keys.first()), "a language that is not there falls back on English")
+        assertNull(catalog.guide("something-of-somebody"))
+    }
+
+    @Test
+    fun theExplanationFitsTheWayAnExerciseIsDone() {
+        lang = "en"
+        fun how(name: String) = assertNotNull(catalog.guide(catalog.exercises().first { catalog.englishName(it.id) == name }.id)).how
+        val row = how("Barbell Row")
+        assertTrue(how("Paused Barbell Row").startsWith(row) && how("Paused Barbell Row").length > row.length)
+        assertTrue(how("Push-Up") != row && how("Tree Pose") != row)
+    }
 }

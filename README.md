@@ -8,7 +8,7 @@ It works without an account and without internet. There are no ads, no trackers 
 
 ## What it does
 
-- **Training**: 2569 exercises with a moving drawing each, a plan based on your answers, sets with supersets, warm-ups, drop sets and effort, a rest timer on the lock screen, records and progress
+- **Training**: 2569 exercises with a moving drawing and a short explanation each, a plan based on your answers, sets with supersets, warm-ups, drop sets and effort, a rest timer on the lock screen, records and progress
 - **Food**: 107,000 products to search in, a scanner that knows 1.5 million barcodes, recipes, meal planning with a shopping list, and vitamins and minerals. Unknown values are shown as unknown.
 - **Health**: sleep, heart rate, weight and activities from Apple Health or Health Connect, and a recovery estimate that shows how it was made
 - **Coach**: what to do today, a full analysis, what goes together in your sleep, training and food, and answers to your questions, from fixed rules with your own numbers. It asks before it changes anything.

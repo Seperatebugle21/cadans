@@ -1,0 +1,593 @@
+@bench-press
+Lie with your shoulder blades pulled together and your feet flat on the floor. Lower the bar to the middle of your chest and push it up until your arms are straight. // Keep your elbows at an angle, not straight out, and use a rack or a spotter.
+Lig met je schouderbladen tegen elkaar en je voeten plat op de grond. Laat de stang zakken naar het midden van je borst en duw ze omhoog tot je armen gestrekt zijn. // Hou je ellebogen schuin, niet recht opzij, en gebruik een rek of iemand die meehelpt.
+Allonge-toi, omoplates serrées, pieds à plat au sol. Descends la barre vers le milieu de la poitrine et pousse jusqu’à tendre les bras. // Garde les coudes en biais, pas à l’horizontale, et utilise un rack ou un pareur.
+Mit zusammengezogenen Schulterblättern liegen, Füße flach am Boden. Die Stange zur Brustmitte senken und hochdrücken, bis die Arme gestreckt sind. // Ellbogen schräg, nicht ganz zur Seite, und ein Rack oder einen Helfer nutzen.
+
+@bench-dumbbell
+Lie with your shoulder blades pulled together and hold the weights above your chest. Lower them next to your chest and push them up again. // Keep your wrists straight above your elbows, and put the weights down on your thighs first.
+Lig met je schouderbladen tegen elkaar en hou de gewichten boven je borst. Laat ze zakken tot naast je borst en duw ze weer omhoog. // Hou je polsen recht boven je ellebogen en leg de gewichten na de set eerst op je bovenbenen.
+Allonge-toi, omoplates serrées, charges au-dessus de la poitrine. Descends-les à côté de la poitrine et repousse. // Garde les poignets au-dessus des coudes et repose d’abord les charges sur les cuisses.
+Mit zusammengezogenen Schulterblättern liegen, Gewichte über der Brust. Neben die Brust senken und wieder hochdrücken. // Handgelenke über den Ellbogen halten und die Gewichte danach erst auf den Oberschenkeln ablegen.
+
+@floor-press
+Lie on the floor with your knees bent. Lower the weight until your upper arms softly touch the floor, wait a moment and push it up. // Do not let your elbows bang on the floor.
+Lig op de grond met je knieën gebogen. Laat het gewicht zakken tot je bovenarmen de grond zacht raken, wacht even en duw het omhoog. // Laat je ellebogen niet op de grond botsen.
+Allonge-toi au sol, genoux pliés. Descends la charge jusqu’à ce que les bras touchent doucement le sol, marque un temps et pousse. // Ne laisse pas les coudes taper le sol.
+Auf dem Boden liegen, Knie gebeugt. Das Gewicht senken, bis die Oberarme sanft den Boden berühren, kurz warten und hochdrücken. // Die Ellbogen nicht auf den Boden knallen lassen.
+
+@chest-press-machine
+Set the seat so that the handles are level with the middle of your chest. Keep your shoulder blades against the pad, push forward and come back slowly. // Do not let your shoulders roll forward at the end.
+Zet de stoel zo dat de handvatten ter hoogte van het midden van je borst zijn. Hou je schouderbladen tegen het kussen, duw naar voren en kom traag terug. // Laat je schouders op het einde niet naar voren rollen.
+Règle le siège pour avoir les poignées à hauteur du milieu de la poitrine. Garde les omoplates contre le dossier, pousse et reviens lentement. // Ne laisse pas les épaules rouler vers l’avant en fin de mouvement.
+Den Sitz so einstellen, dass die Griffe auf Höhe der Brustmitte sind. Schulterblätter am Polster lassen, nach vorn drücken und langsam zurück. // Die Schultern am Ende nicht nach vorn rollen.
+
+@chest-press-standing
+Stand, sit or kneel firmly with your belly tight and the handles next to your chest. Push your hands forward until your arms are straight and let them come back slowly. // Do not lean into it and do not let your shoulders creep up.
+Sta, zit of kniel stevig met je buik aangespannen en de handvatten naast je borst. Duw je handen naar voren tot je armen gestrekt zijn en laat ze traag terugkomen. // Hang er niet in en trek je schouders niet op.
+Debout, assis ou à genoux, bien stable, ventre gainé, poignées à côté de la poitrine. Pousse vers l’avant jusqu’à tendre les bras et reviens lentement. // Ne te jette pas en avant et ne hausse pas les épaules.
+Fest stehen, sitzen oder knien, Bauch angespannt, Griffe neben der Brust. Hände nach vorn drücken, bis die Arme gestreckt sind, und langsam zurück. // Nicht hineinlehnen und die Schultern nicht hochziehen.
+
+@squeeze-press
+Press your hands or the weights firmly together in front of your chest. Keep that pressure while you push away and come back slowly. // The squeezing is the work: do not let go of it on the way back.
+Druk je handen of de gewichten stevig tegen elkaar voor je borst. Hou die druk vast terwijl je wegduwt en kom traag terug. // Het knijpen is het werk: laat het niet los op de terugweg.
+Presse fort les mains ou les charges l’une contre l’autre devant la poitrine. Garde la pression en poussant et reviens lentement. // C’est la pression qui travaille : ne la relâche pas au retour.
+Hände oder Gewichte vor der Brust fest zusammendrücken. Den Druck halten, während du wegdrückst, und langsam zurück. // Das Zusammendrücken ist die Arbeit: auf dem Rückweg nicht nachlassen.
+
+@push-up
+Put your hands a bit wider than your shoulders and make your body one straight line. Lower your chest to just above the floor and push yourself up. // Do not let your hips sag, and keep your elbows at an angle.
+Zet je handen iets breder dan je schouders en maak je lichaam één rechte lijn. Laat je borst zakken tot net boven de grond en duw jezelf omhoog. // Laat je heupen niet doorzakken en hou je ellebogen schuin.
+Place les mains un peu plus larges que les épaules, corps bien aligné. Descends la poitrine juste au-dessus du sol et repousse. // Ne laisse pas les hanches s’affaisser et garde les coudes en biais.
+Hände etwas breiter als die Schultern, der Körper ist eine gerade Linie. Die Brust bis knapp über den Boden senken und hochdrücken. // Die Hüfte nicht durchhängen lassen und die Ellbogen schräg halten.
+
+@push-up-close
+Put your hands close together under your chest. Lower yourself with your elbows along your body and push up until your arms are straight. // Keep your body in one line, and put your hands a bit wider when your wrists hurt.
+Zet je handen dicht bij elkaar onder je borst. Zak met je ellebogen langs je lichaam en duw jezelf omhoog tot je armen gestrekt zijn. // Hou je lichaam in één lijn en zet je handen iets breder als je polsen pijn doen.
+Rapproche les mains sous la poitrine. Descends les coudes le long du corps et repousse jusqu’à tendre les bras. // Garde le corps aligné et écarte un peu les mains si tes poignets font mal.
+Hände eng zusammen unter der Brust. Mit den Ellbogen am Körper absenken und hochdrücken, bis die Arme gestreckt sind. // Körper in einer Linie halten; bei Schmerzen im Handgelenk die Hände etwas breiter setzen.
+
+@push-up-side
+Shift your weight to one arm while you lower yourself, so that this side does most of the work. Push up and go to the other side. // Keep your hips level and do not go lower than you can control.
+Verplaats je gewicht naar één arm terwijl je zakt, zodat die kant het meeste werk doet. Duw jezelf omhoog en ga naar de andere kant. // Hou je heupen recht en zak niet dieper dan je controle hebt.
+Porte ton poids sur un bras en descendant, pour que ce côté travaille le plus. Repousse et change de côté. // Garde les hanches de niveau et ne descends pas plus bas que tu contrôles.
+Beim Absenken das Gewicht auf einen Arm verlagern, damit diese Seite am meisten arbeitet. Hochdrücken und zur anderen Seite. // Hüfte gerade halten und nicht tiefer gehen, als du kontrollierst.
+
+@push-up-jump
+Lower yourself as in a normal push-up and push up so hard that your hands leave the floor. Catch yourself with bent elbows. // Only when you can easily do ten normal ones, and stop when you land hard.
+Zak zoals bij een gewone push-up en duw zo krachtig dat je handen loskomen van de grond. Vang jezelf op met gebogen ellebogen. // Alleen als je vlot tien gewone kunt, en stop als je hard landt.
+Descends comme pour une pompe normale et pousse si fort que les mains décollent. Réceptionne-toi coudes pliés. // Seulement si tu en fais dix normales sans peine, et arrête si tu retombes lourdement.
+Wie beim normalen Liegestütz absenken und so kräftig drücken, dass die Hände abheben. Mit gebeugten Ellbogen abfangen. // Nur wenn du zehn normale leicht schaffst, und aufhören, wenn du hart landest.
+
+@push-up-pike
+Put your hands on the floor and push your hips up, so that you look like an upside-down V. Lower the top of your head towards the floor and push up again. // Keep your weight over your hands and your neck loose.
+Zet je handen op de grond en duw je heupen omhoog, zodat je op een omgekeerde V lijkt. Laat je kruin naar de grond zakken en duw jezelf weer omhoog. // Hou je gewicht boven je handen en je nek los.
+Mains au sol, monte les hanches pour former un V à l’envers. Descends le sommet du crâne vers le sol et repousse. // Garde le poids au-dessus des mains et la nuque relâchée.
+Hände auf den Boden und die Hüfte hochdrücken, wie ein umgedrehtes V. Den Scheitel zum Boden senken und wieder hochdrücken. // Das Gewicht bleibt über den Händen, der Nacken locker.
+
+@push-up-wave
+Start with your hips high. Dive with your chest between your hands close along the floor and come up with your chest forward. Go back in the way that the exercise asks. // Do not press into your lower back when your chest is up.
+Begin met je heupen hoog. Duik met je borst tussen je handen laag langs de grond en kom uit met je borst naar voren. Ga daarna terug naar de start. // Duw niet door in je onderrug wanneer je borst omhoog is.
+Pars les hanches hautes. Plonge la poitrine entre les mains au ras du sol et ressors poitrine en avant. Reviens ensuite au départ. // Ne force pas sur le bas du dos quand la poitrine est haute.
+Mit hoher Hüfte beginnen. Mit der Brust zwischen den Händen knapp über den Boden tauchen und mit der Brust nach vorn hochkommen. Dann zurück zum Start. // Oben nicht in den unteren Rücken drücken.
+
+@push-up-scapula
+Stand in a push-up position with straight arms. Let your chest sink between your shoulder blades and push the floor away until your upper back is wide. // Your elbows stay straight: only your shoulder blades move.
+Sta in de houding voor een push-up met gestrekte armen. Laat je borst tussen je schouderbladen zakken en duw de grond weg tot je bovenrug breed is. // Je ellebogen blijven gestrekt: alleen je schouderbladen bewegen.
+En position de pompe, bras tendus. Laisse la poitrine descendre entre les omoplates, puis repousse le sol jusqu’à élargir le haut du dos. // Les coudes restent tendus : seules les omoplates bougent.
+In der Liegestützposition mit gestreckten Armen. Die Brust zwischen die Schulterblätter sinken lassen und den Boden wegdrücken, bis der obere Rücken breit ist. // Die Ellbogen bleiben gestreckt, nur die Schulterblätter bewegen sich.
+
+@push-up-more
+Do a calm push-up with your body in one line and add the extra movement when you are up. Return your hand or foot before you go down again. // Do not twist your hips and do not rush.
+Doe een rustige push-up met je lichaam in één lijn en voeg bovenaan de extra beweging toe. Zet je hand of voet terug voor je weer zakt. // Draai niet met je heupen en haast je niet.
+Fais une pompe calme, corps aligné, et ajoute le mouvement supplémentaire en haut. Repose la main ou le pied avant de redescendre. // Ne tourne pas les hanches et ne te presse pas.
+Einen ruhigen Liegestütz mit geradem Körper machen und oben die Zusatzbewegung einbauen. Hand oder Fuß zurückstellen, bevor du wieder senkst. // Hüfte nicht verdrehen und nicht hetzen.
+
+@push-up-hold
+Hold yourself still in the push-up position, with your body in one line and your belly and glutes tight. // Stop when your hips start to sag.
+Hou jezelf stil in de houding van een push-up, met je lichaam in één lijn en je buik en billen aangespannen. // Stop wanneer je heupen beginnen door te zakken.
+Tiens la position de la pompe sans bouger, corps aligné, ventre et fessiers gainés. // Arrête quand tes hanches commencent à s’affaisser.
+Die Liegestützposition still halten, Körper in einer Linie, Bauch und Gesäß angespannt. // Aufhören, wenn die Hüfte absinkt.
+
+@dip
+Hold yourself up on straight arms with your shoulders low. Bend your elbows until your upper arms are about level with the floor and push yourself up. // Do not go so deep that your shoulders roll forward.
+Hou jezelf op met gestrekte armen en lage schouders. Buig je ellebogen tot je bovenarmen ongeveer evenwijdig met de grond zijn en duw jezelf omhoog. // Zak niet zo diep dat je schouders naar voren rollen.
+En appui bras tendus, épaules basses. Plie les coudes jusqu’à avoir les bras à peu près parallèles au sol et repousse. // Ne descends pas au point que les épaules roulent vers l’avant.
+Mit gestreckten Armen und tiefen Schultern stützen. Ellbogen beugen, bis die Oberarme etwa parallel zum Boden sind, und hochdrücken. // Nicht so tief gehen, dass die Schultern nach vorn rollen.
+
+@dip-bench
+Put your hands on the edge behind you and slide your hips just in front of it. Bend your elbows backward and push yourself up until your arms are straight. // Stay close to the edge and stop before your shoulders hurt.
+Zet je handen op de rand achter je en schuif je heupen er net voor. Buig je ellebogen naar achter en duw jezelf omhoog tot je armen gestrekt zijn. // Blijf dicht bij de rand en stop voor je schouders pijn doen.
+Mains sur le bord derrière toi, hanches juste devant. Plie les coudes vers l’arrière et repousse jusqu’à tendre les bras. // Reste près du bord et arrête avant que tes épaules ne fassent mal.
+Hände auf die Kante hinter dir, die Hüfte knapp davor. Ellbogen nach hinten beugen und hochdrücken, bis die Arme gestreckt sind. // Nah an der Kante bleiben und aufhören, bevor die Schultern schmerzen.
+
+@support-hold
+Push yourself up until your arms are straight and stay there. Pull your shoulders down, away from your ears, and squeeze your belly. // Do not hang in your shoulders.
+Duw jezelf omhoog tot je armen gestrekt zijn en blijf zo. Trek je schouders weg van je oren en span je buik aan. // Ga niet in je schouders hangen.
+Pousse jusqu’à tendre les bras et tiens la position. Abaisse les épaules, loin des oreilles, et gaine le ventre. // Ne t’affaisse pas dans les épaules.
+Hochdrücken, bis die Arme gestreckt sind, und halten. Schultern weg von den Ohren ziehen und den Bauch anspannen. // Nicht in den Schultern hängen.
+
+@press-landmine
+Hold the end of the bar at your shoulder and stand or kneel firmly. Push it forward and up until your arm is straight, and let it come back slowly. // Keep your ribs down and do not lean back.
+Hou het uiteinde van de stang aan je schouder en sta of kniel stevig. Duw het schuin omhoog tot je arm gestrekt is en laat het traag terugkomen. // Hou je ribben laag en leun niet achterover.
+Tiens l’extrémité de la barre à l’épaule, debout ou à genoux, bien stable. Pousse vers l’avant et le haut jusqu’à tendre le bras et reviens lentement. // Garde les côtes basses et ne te penche pas en arrière.
+Das Stangenende an der Schulter halten und fest stehen oder knien. Schräg nach oben drücken, bis der Arm gestreckt ist, und langsam zurück. // Rippen unten lassen und nicht zurücklehnen.
+
+@press-shoulder
+Hold the weight at shoulder height with your forearms upright and squeeze your glutes and belly. Push it straight up until your arms are straight and lower it slowly. // Do not lean back to get the weight up.
+Hou het gewicht op schouderhoogte met je onderarmen rechtop en span je billen en buik aan. Duw het recht omhoog tot je armen gestrekt zijn en laat het traag zakken. // Leun niet achterover om het gewicht omhoog te krijgen.
+Tiens la charge à hauteur d’épaules, avant-bras verticaux, fessiers et ventre gainés. Pousse à la verticale jusqu’à tendre les bras et redescends lentement. // Ne te penche pas en arrière pour monter la charge.
+Das Gewicht auf Schulterhöhe halten, Unterarme senkrecht, Gesäß und Bauch angespannt. Senkrecht hochdrücken, bis die Arme gestreckt sind, und langsam senken. // Nicht zurücklehnen, um das Gewicht hochzubekommen.
+
+@press-machine
+Set the seat so that the handles are at shoulder height. Keep your back against the pad, push up and lower slowly. // Do not pull your shoulders up to your ears.
+Zet de stoel zo dat de handvatten op schouderhoogte zijn. Hou je rug tegen het kussen, duw omhoog en laat traag zakken. // Trek je schouders niet op naar je oren.
+Règle le siège pour avoir les poignées à hauteur d’épaules. Garde le dos contre le dossier, pousse et redescends lentement. // Ne monte pas les épaules vers les oreilles.
+Den Sitz so einstellen, dass die Griffe auf Schulterhöhe sind. Rücken am Polster lassen, hochdrücken und langsam senken. // Die Schultern nicht zu den Ohren ziehen.
+
+@push-press
+Hold the weight on your shoulders and dip a little with your knees. Push up hard with your legs and finish the movement with your arms. // Dip straight down, and do not lean back when you press.
+Hou het gewicht op je schouders en zak even kort door je knieën. Duw krachtig met je benen en maak de beweging af met je armen. // Zak recht naar beneden en leun niet achterover bij het duwen.
+Charge aux épaules, fléchis un peu les genoux. Pousse fort avec les jambes et termine avec les bras. // Fléchis à la verticale et ne te penche pas en arrière en poussant.
+Das Gewicht auf den Schultern, kurz in die Knie gehen. Kräftig aus den Beinen drücken und mit den Armen beenden. // Senkrecht einknicken und beim Drücken nicht zurücklehnen.
+
+@thruster
+Hold the weight at your shoulders and squat down. Stand up fast and use that speed to push the weight above your head in one movement. // Keep your elbows up in the squat and find a steady rhythm.
+Hou het gewicht aan je schouders en zak in een squat. Kom snel recht en gebruik die snelheid om het gewicht in één beweging boven je hoofd te duwen. // Hou je ellebogen hoog in de squat en zoek een vast ritme.
+Charge aux épaules, descends en squat. Relève-toi vite et profite de l’élan pour pousser la charge au-dessus de la tête d’un seul mouvement. // Garde les coudes hauts dans le squat et trouve un rythme régulier.
+Das Gewicht an den Schultern halten und in die Kniebeuge gehen. Schnell aufstehen und den Schwung nutzen, um es in einer Bewegung über den Kopf zu drücken. // Ellbogen in der Kniebeuge hoch halten und einen festen Rhythmus finden.
+
+@press-arnold
+Start with the weights in front of your face and your palms towards you. Turn your hands out while you push up, and turn them back on the way down. // Turn smoothly during the whole movement, not only at the top.
+Begin met de gewichten voor je gezicht en je handpalmen naar je toe. Draai je handen naar buiten terwijl je omhoog duwt en draai ze terug bij het zakken. // Draai vloeiend tijdens de hele beweging, niet alleen bovenaan.
+Pars charges devant le visage, paumes vers toi. Tourne les mains vers l’extérieur en poussant et reviens en descendant. // Tourne de façon fluide sur tout le trajet, pas seulement en haut.
+Mit den Gewichten vor dem Gesicht und den Handflächen zu dir beginnen. Beim Hochdrücken die Hände nach außen drehen, beim Senken zurück. // Über den ganzen Weg gleichmäßig drehen, nicht nur oben.
+
+@press-behind-neck
+Lower the bar behind your head to about ear height and push it up again. Take a wide grip and keep your chest up. // This asks a lot of your shoulders: stay light, and choose a normal press if it pinches.
+Laat de stang achter je hoofd zakken tot ongeveer oorhoogte en duw ze weer omhoog. Pak breed vast en hou je borst omhoog. // Dit vraagt veel van je schouders: blijf licht en kies een gewone press als het knelt.
+Descends la barre derrière la tête à peu près à hauteur d’oreilles et repousse. Prise large, poitrine haute. // C’est exigeant pour les épaules : reste léger et choisis un développé normal si ça pince.
+Die Stange hinter dem Kopf bis etwa Ohrhöhe senken und wieder hochdrücken. Breit greifen, Brust oben. // Das fordert die Schultern: leicht bleiben und normal drücken, wenn es klemmt.
+
+@press-side
+Hold the weight at your shoulder and press it up with one arm at a time, while your trunk stays tall and quiet. // Do not lean to the side unless the exercise asks for it, and look straight ahead.
+Hou het gewicht aan je schouder en duw het met één arm tegelijk omhoog, terwijl je romp recht en stil blijft. // Leun niet opzij, behalve als de oefening dat vraagt, en kijk recht vooruit.
+Charge à l’épaule, pousse un bras à la fois pendant que le buste reste droit et calme. // Ne te penche pas sur le côté, sauf si l’exercice le demande, et regarde devant toi.
+Das Gewicht an der Schulter halten und mit einem Arm nach dem anderen hochdrücken, der Rumpf bleibt aufrecht und ruhig. // Nicht zur Seite lehnen, außer die Übung verlangt es, und geradeaus schauen.
+
+@handstand-push-up
+Go into a handstand with your belly and glutes tight. Bend your elbows until your head almost touches the floor and push yourself up. // Put something soft under your head, and learn the handstand first.
+Ga in handstand met je buik en billen aangespannen. Buig je ellebogen tot je hoofd bijna de grond raakt en duw jezelf omhoog. // Leg iets zachts onder je hoofd en leer eerst de handstand.
+Monte en équilibre, ventre et fessiers gainés. Plie les coudes jusqu’à presque toucher le sol avec la tête et repousse. // Mets quelque chose de mou sous la tête et apprends d’abord l’équilibre.
+In den Handstand gehen, Bauch und Gesäß angespannt. Ellbogen beugen, bis der Kopf fast den Boden berührt, und hochdrücken. // Etwas Weiches unter den Kopf legen und erst den Handstand lernen.
+
+@handstand
+Put your hands shoulder width apart and push the floor away. Make your body long, squeeze your belly and glutes and look at a point between your hands. // Practise with your belly to a wall, and make sure you can come down safely.
+Zet je handen op schouderbreedte en duw de grond weg. Maak je lang, span je buik en billen aan en kijk naar een punt tussen je handen. // Oefen met je buik naar een muur en zorg dat je veilig naar beneden kunt.
+Mains à largeur d’épaules, repousse le sol. Allonge-toi, gaine ventre et fessiers et fixe un point entre les mains. // Entraîne-toi ventre au mur et assure-toi de pouvoir redescendre sans danger.
+Hände schulterbreit, den Boden wegdrücken. Lang machen, Bauch und Gesäß anspannen und auf einen Punkt zwischen den Händen schauen. // Mit dem Bauch zur Wand üben und wissen, wie du sicher herunterkommst.
+
+@headstand
+Make a triangle with your forearms or hands and your head. Push with your arms so that little weight rests on your head, and bring your legs up slowly. // Come down at once if you feel pressure in your neck.
+Maak een driehoek met je onderarmen of handen en je hoofd. Duw met je armen zodat er weinig gewicht op je hoofd rust en breng je benen traag omhoog. // Kom meteen naar beneden als je druk in je nek voelt.
+Forme un triangle avec les avant-bras ou les mains et la tête. Pousse avec les bras pour alléger la tête et monte les jambes lentement. // Redescends tout de suite si tu sens une pression dans la nuque.
+Mit Unterarmen oder Händen und dem Kopf ein Dreieck bilden. Mit den Armen drücken, damit wenig Gewicht auf dem Kopf liegt, und die Beine langsam heben. // Sofort herunterkommen, wenn du Druck im Nacken spürst.
+
+@planche
+Put your hands on the floor with straight arms and lean forward until your shoulders are far past your hands. Push your upper back wide and take weight off your feet. // Build this up over months, and warm up your wrists well.
+Zet je handen op de grond met gestrekte armen en leun naar voren tot je schouders ver voorbij je handen zijn. Duw je bovenrug breed en haal gewicht van je voeten. // Bouw dit op over maanden en warm je polsen goed op.
+Mains au sol, bras tendus, penche-toi jusqu’à avoir les épaules loin devant les mains. Élargis le haut du dos et allège les pieds. // Progresse sur des mois et échauffe bien les poignets.
+Hände auf den Boden, Arme gestreckt, nach vorn lehnen, bis die Schultern weit vor den Händen sind. Den oberen Rücken breit machen und die Füße entlasten. // Über Monate aufbauen und die Handgelenke gut aufwärmen.
+
+@upright-row
+Hold the weight in front of your thighs. Pull it up close along your body with your elbows leading, to about the height of your chest, and lower slowly. // Do not pull higher than your shoulders, and use a wider grip if it pinches.
+Hou het gewicht voor je bovenbenen. Trek het dicht langs je lichaam omhoog, met je ellebogen eerst, tot ongeveer borsthoogte en laat traag zakken. // Trek niet hoger dan je schouders en pak breder vast als het knelt.
+Charge devant les cuisses. Tire-la le long du corps, coudes en premier, jusqu’à hauteur de poitrine environ et redescends lentement. // Ne monte pas les coudes au-dessus des épaules et élargis la prise si ça pince.
+Das Gewicht vor den Oberschenkeln halten. Nah am Körper hochziehen, Ellbogen voran, bis etwa Brusthöhe, und langsam senken. // Nicht höher als die Schultern ziehen und breiter greifen, wenn es klemmt.
+
+@rotate-press
+Raise your elbows to the side and turn your forearms up until they point to the ceiling. Do it slowly, with a light weight. // Stop when your shoulder pinches: this is about control and not about weight.
+Til je ellebogen opzij en draai je onderarmen omhoog tot ze naar het plafond wijzen. Doe het traag, met een licht gewicht. // Stop als je schouder knelt: het gaat om controle, niet om gewicht.
+Lève les coudes sur les côtés et tourne les avant-bras vers le haut jusqu’à pointer le plafond. Fais-le lentement, avec une charge légère. // Arrête si l’épaule pince : c’est le contrôle qui compte, pas la charge.
+Ellbogen zur Seite heben und die Unterarme nach oben drehen, bis sie zur Decke zeigen. Langsam und mit leichtem Gewicht. // Aufhören, wenn die Schulter klemmt: es geht um Kontrolle, nicht um Gewicht.
+
+@row-bent
+Bend forward from your hips with a straight back. Pull the weight to your belly with your elbows close, hold for a moment and lower slowly. // Do not swing with your trunk and do not round your back.
+Buig vanuit je heupen naar voren met een rechte rug. Trek het gewicht naar je buik met je ellebogen dicht bij je, hou even vast en laat traag zakken. // Zwaai niet met je romp en maak je rug niet bol.
+Penche-toi depuis les hanches, dos droit. Tire la charge vers le ventre, coudes près du corps, tiens un instant et redescends lentement. // Ne t’aide pas du buste et n’arrondis pas le dos.
+Aus der Hüfte mit geradem Rücken vorbeugen. Das Gewicht zum Bauch ziehen, Ellbogen nah am Körper, kurz halten und langsam senken. // Nicht mit dem Rumpf schwingen und den Rücken nicht runden.
+
+@row-one-arm
+Rest one hand on a bench or your knee and keep your back flat. Pull the weight to your hip with your elbow close, and lower it until your arm is long. // Do not twist your trunk to get it up.
+Steun met één hand op een bank of je knie en hou je rug vlak. Trek het gewicht naar je heup met je elleboog dicht bij je en laat het zakken tot je arm lang is. // Draai je romp niet mee om het omhoog te krijgen.
+Appuie une main sur un banc ou ton genou, dos plat. Tire la charge vers la hanche, coude près du corps, et redescends jusqu’à allonger le bras. // Ne tourne pas le buste pour la monter.
+Eine Hand auf Bank oder Knie stützen, Rücken flach. Das Gewicht zur Hüfte ziehen, Ellbogen nah am Körper, und senken, bis der Arm lang ist. // Den Rumpf nicht verdrehen, um es hochzubekommen.
+
+@row-supported
+Lie or lean with your chest against the pad, so that your back does not have to hold you. Pull your elbows back, squeeze your shoulder blades together and lower slowly. // Keep your chest on the pad.
+Lig of leun met je borst tegen het kussen, zodat je rug je niet moet tegenhouden. Trek je ellebogen naar achter, knijp je schouderbladen samen en laat traag zakken. // Hou je borst op het kussen.
+Appuie la poitrine contre le support : ton dos n’a rien à tenir. Tire les coudes en arrière, serre les omoplates et redescends lentement. // Garde la poitrine contre le support.
+Die Brust ans Polster legen, damit der Rücken nichts halten muss. Ellbogen nach hinten ziehen, Schulterblätter zusammen und langsam senken. // Die Brust bleibt am Polster.
+
+@row-seated
+Sit or stand tall with your arms long. Pull the handle to your belly with your elbows along your body, squeeze your shoulder blades together and go back slowly. // Do not rock with your upper body.
+Zit of sta recht met lange armen. Trek de greep naar je buik met je ellebogen langs je lichaam, knijp je schouderbladen samen en ga traag terug. // Wieg niet met je bovenlichaam.
+Assis ou debout, bien droit, bras longs. Tire la poignée vers le ventre, coudes le long du corps, serre les omoplates et reviens lentement. // Ne te balance pas avec le buste.
+Aufrecht sitzen oder stehen, Arme lang. Den Griff zum Bauch ziehen, Ellbogen am Körper, Schulterblätter zusammen und langsam zurück. // Nicht mit dem Oberkörper schaukeln.
+
+@row-high
+Pull the handle or weight towards your upper chest with your elbows out to the side. Squeeze your shoulder blades together and go back slowly. // Keep your shoulders low, away from your ears.
+Trek de greep of het gewicht naar je bovenborst met je ellebogen opzij. Knijp je schouderbladen samen en ga traag terug. // Hou je schouders laag, weg van je oren.
+Tire la poignée ou la charge vers le haut de la poitrine, coudes écartés. Serre les omoplates et reviens lentement. // Garde les épaules basses, loin des oreilles.
+Den Griff oder das Gewicht zur oberen Brust ziehen, Ellbogen nach außen. Schulterblätter zusammenziehen und langsam zurück. // Die Schultern bleiben tief, weg von den Ohren.
+
+@row-body
+Hang under the bar, rings or straps with your body in one line. Pull your chest up to your hands and lower yourself slowly. // Do not let your hips sag. Stand more upright to make it easier.
+Hang onder de stang, ringen of banden met je lichaam in één lijn. Trek je borst naar je handen en zak traag terug. // Laat je heupen niet doorzakken. Ga rechter staan om het makkelijker te maken.
+Suspends-toi sous la barre, les anneaux ou les sangles, corps aligné. Tire la poitrine vers les mains et redescends lentement. // Ne laisse pas les hanches s’affaisser. Tiens-toi plus droit pour faciliter.
+Unter Stange, Ringen oder Schlingen hängen, Körper in einer Linie. Die Brust zu den Händen ziehen und langsam senken. // Hüfte nicht durchhängen lassen. Aufrechter stehen macht es leichter.
+
+@row-plank
+Stand in a push-up position with your feet wide. Pull one weight to your hip while your body stays still, put it down and switch sides. // Do not turn your hips: go lighter if they move.
+Sta in de houding van een push-up met je voeten breed. Trek één gewicht naar je heup terwijl je lichaam stil blijft, zet het neer en wissel van kant. // Draai niet met je heupen: neem lichter als ze bewegen.
+En position de pompe, pieds écartés. Tire une charge vers la hanche sans bouger le corps, repose-la et change de côté. // Ne tourne pas les hanches : prends plus léger si elles bougent.
+In der Liegestützposition mit breiten Füßen. Ein Gewicht zur Hüfte ziehen, der Körper bleibt ruhig, ablegen und Seite wechseln. // Hüfte nicht drehen: leichter nehmen, wenn sie sich bewegt.
+
+@row-long-bar
+Stand over the bar and bend forward with a straight back. Pull the end of the bar to your chest or belly and lower it slowly. // Do not come up with your trunk while you pull.
+Sta boven de stang en buig voorover met een rechte rug. Trek het uiteinde van de stang naar je borst of buik en laat het traag zakken. // Kom niet recht met je romp terwijl je trekt.
+Place-toi au-dessus de la barre et penche-toi, dos droit. Tire l’extrémité vers la poitrine ou le ventre et redescends lentement. // Ne redresse pas le buste en tirant.
+Über der Stange stehen und mit geradem Rücken vorbeugen. Das Stangenende zu Brust oder Bauch ziehen und langsam senken. // Beim Ziehen den Rumpf nicht aufrichten.
+
+@face-pull
+Pull the rope towards your face with your elbows high and wide. Turn your hands back at the end, hold for a moment and go back slowly. // Do not lean back, and use a light weight.
+Trek het touw naar je gezicht met je ellebogen hoog en breed. Draai op het einde je handen naar achter, hou even vast en ga traag terug. // Leun niet achterover en neem een licht gewicht.
+Tire la corde vers le visage, coudes hauts et écartés. Tourne les mains vers l’arrière à la fin, tiens un instant et reviens lentement. // Ne te penche pas en arrière et prends léger.
+Das Seil zum Gesicht ziehen, Ellbogen hoch und weit. Am Ende die Hände nach hinten drehen, kurz halten und langsam zurück. // Nicht zurücklehnen und leichtes Gewicht nehmen.
+
+@pull-up
+Hang from the bar with long arms and pull your shoulders down first. Pull your chest towards the bar until your chin is above it, and lower yourself all the way. // Do not swing or kick with your legs.
+Hang met lange armen aan de stang en trek eerst je schouders naar beneden. Trek je borst naar de stang tot je kin erboven is en zak helemaal terug. // Zwaai of trap niet met je benen.
+Suspends-toi bras longs et abaisse d’abord les épaules. Tire la poitrine vers la barre jusqu’à passer le menton et redescends complètement. // Ne te balance pas et ne donne pas de coups de jambes.
+Mit langen Armen hängen und zuerst die Schultern nach unten ziehen. Die Brust zur Stange ziehen, bis das Kinn darüber ist, und ganz absenken. // Nicht schwingen oder mit den Beinen treten.
+
+@chin-up
+Hang from the bar with your palms towards you, about shoulder width apart. Pull yourself up until your chin is above the bar, and lower yourself all the way. // Keep your elbows in front of you and do not swing.
+Hang aan de stang met je handpalmen naar je toe, ongeveer op schouderbreedte. Trek jezelf op tot je kin boven de stang is en zak helemaal terug. // Hou je ellebogen voor je en zwaai niet.
+Suspends-toi paumes vers toi, à peu près à largeur d’épaules. Tire jusqu’à passer le menton au-dessus de la barre et redescends complètement. // Garde les coudes devant toi et ne te balance pas.
+An der Stange hängen, Handflächen zu dir, etwa schulterbreit. Hochziehen, bis das Kinn über der Stange ist, und ganz absenken. // Ellbogen vor dem Körper halten und nicht schwingen.
+
+@pull-up-kip
+Swing between a hollow and an arched body and use that speed to bring yourself to the bar. Keep the rhythm going from one to the next. // Only when you can do five strict pull-ups: otherwise it is too hard on your shoulders.
+Zwaai tussen een holle en een bolle houding en gebruik die snelheid om bij de stang te komen. Hou het ritme vast van de ene naar de andere. // Alleen als je vijf gewone pull-ups kunt: anders is het te zwaar voor je schouders.
+Balance-toi entre position creuse et cambrée et utilise cet élan pour monter à la barre. Garde le rythme d’une répétition à l’autre. // Seulement si tu fais cinq tractions strictes : sinon c’est trop dur pour les épaules.
+Zwischen Hohl- und Bogenhaltung schwingen und den Schwung nutzen, um zur Stange zu kommen. Den Rhythmus halten. // Nur wenn du fünf saubere Klimmzüge schaffst, sonst ist es zu viel für die Schultern.
+
+@muscle-up
+Pull yourself up fast and high, close to your body. Lean your chest over the bar or rings and push yourself up until your arms are straight. // First learn deep dips and high pull-ups, so that you do not twist your shoulders.
+Trek jezelf snel en hoog op, dicht bij je lichaam. Leun met je borst over de stang of ringen en duw jezelf omhoog tot je armen gestrekt zijn. // Leer eerst diepe dips en hoge pull-ups, zodat je je schouders niet verdraait.
+Tire vite et haut, près du corps. Passe la poitrine au-dessus de la barre ou des anneaux et pousse jusqu’à tendre les bras. // Apprends d’abord les dips profonds et les tractions hautes pour protéger tes épaules.
+Schnell und hoch ziehen, nah am Körper. Die Brust über Stange oder Ringe bringen und hochdrücken, bis die Arme gestreckt sind. // Erst tiefe Dips und hohe Klimmzüge lernen, um die Schultern zu schützen.
+
+@pulldown
+Sit firmly, with your thighs under the pad if there is one, and take the bar. Pull it to your upper chest with your elbows down, and let it go up slowly until your arms are long. // Do not lean far back and do not swing.
+Zit stevig, met je bovenbenen onder het kussen als er een is, en neem de stang vast. Trek ze naar je bovenborst met je ellebogen naar beneden en laat ze traag omhoog tot je armen lang zijn. // Leun niet ver achterover en zwaai niet.
+Installe-toi solidement, cuisses sous le coussin s’il y en a un, et saisis la barre. Tire-la vers le haut de la poitrine, coudes vers le bas, et laisse remonter lentement jusqu’à allonger les bras. // Ne te penche pas trop en arrière et ne te balance pas.
+Fest sitzen, Oberschenkel unter dem Polster, falls es eines gibt, und die Stange greifen. Zur oberen Brust ziehen, Ellbogen nach unten, und langsam hochlassen, bis die Arme lang sind. // Nicht weit zurücklehnen und nicht schwingen.
+
+@pulldown-straight
+Get into a firm position with your arms almost straight in front of you. Pull the handle down to your thighs in an arc and let it come up slowly. // Your elbows do not bend: the work is in your back.
+Neem een stevige houding aan met je armen bijna gestrekt voor je. Trek de greep in een boog naar je bovenbenen en laat ze traag terug omhoog komen. // Je ellebogen buigen niet mee: het werk zit in je rug.
+Installe-toi solidement, bras presque tendus devant toi. Tire la poignée en arc vers les cuisses et laisse remonter lentement. // Les coudes ne plient pas : c’est le dos qui travaille.
+Eine feste Position einnehmen, Arme fast gestreckt vor dir. Den Griff im Bogen zu den Oberschenkeln ziehen und langsam hochlassen. // Die Ellbogen beugen nicht mit, die Arbeit macht der Rücken.
+
+@hang
+Hang from the bar with a firm grip and long arms. Pull your shoulders slightly away from your ears and keep breathing. // Step off before your grip fails, and do not drop yourself.
+Hang aan de stang met een stevige greep en lange armen. Trek je schouders een beetje weg van je oren en blijf ademen. // Stap eraf voor je greep het begeeft en laat je niet vallen.
+Suspends-toi avec une prise ferme, bras longs. Éloigne un peu les épaules des oreilles et respire. // Descends avant que ta prise ne lâche, sans te laisser tomber.
+Mit festem Griff und langen Armen hängen. Schultern leicht von den Ohren wegziehen und weiteratmen. // Absteigen, bevor der Griff nachgibt, und nicht fallen lassen.
+
+@hang-top
+Pull or jump up until your chin is above the bar and stay there. Keep your chest close and your shoulders low, and come down slowly when you get tired. // Do not hang your chin on the bar.
+Trek jezelf op of spring tot je kin boven de stang is en blijf daar. Hou je borst dichtbij en je schouders laag en zak traag als je moe wordt. // Haak je kin niet over de stang.
+Monte ou saute jusqu’à passer le menton au-dessus de la barre et tiens. Garde la poitrine proche, épaules basses, et redescends lentement. // N’accroche pas le menton à la barre.
+Hochziehen oder hochspringen, bis das Kinn über der Stange ist, und halten. Brust nah, Schultern tief, bei Müdigkeit langsam senken. // Das Kinn nicht auf die Stange legen.
+
+@lever
+Hang with straight arms and lift your body with your belly and glutes tight, until it is as level as you can hold. Tuck your knees to make it easier. // Build it up step by step, and stop when your elbows or shoulders hurt.
+Hang met gestrekte armen en til je lichaam op met je buik en billen aangespannen, tot het zo horizontaal is als je kunt houden. Trek je knieën in om het makkelijker te maken. // Bouw het stap voor stap op en stop als je ellebogen of schouders pijn doen.
+Suspends-toi bras tendus et monte le corps, ventre et fessiers gainés, aussi horizontal que tu peux tenir. Replie les genoux pour faciliter. // Progresse pas à pas et arrête si coudes ou épaules font mal.
+Mit gestreckten Armen hängen und den Körper mit angespanntem Bauch und Gesäß so waagrecht heben, wie du es hältst. Knie anziehen macht es leichter. // Schritt für Schritt aufbauen und bei Schmerzen in Ellbogen oder Schultern aufhören.
+
+@skin-the-cat
+Hang from rings or a bar, tuck your knees and roll your hips backward between your arms. Go only as far as your shoulders allow and roll back slowly. // Keep a tight grip and never drop into it.
+Hang aan ringen of een stang, trek je knieën in en rol je heupen naar achter tussen je armen. Ga maar zo ver als je schouders toelaten en rol traag terug. // Hou stevig vast en laat je er nooit in vallen.
+Suspendu aux anneaux ou à la barre, replie les genoux et roule les hanches en arrière entre les bras. Va seulement aussi loin que tes épaules le permettent et reviens lentement. // Garde une prise ferme et ne te laisse jamais tomber.
+An Ringen oder Stange hängen, Knie anziehen und die Hüfte rückwärts zwischen den Armen durchrollen. Nur so weit, wie die Schultern es zulassen, und langsam zurück. // Fest greifen und dich nie hineinfallen lassen.
+
+@rope-climb
+Hold the rope firmly and pull yourself up hand over hand. Clamp the rope with your feet if the exercise lets you, and come down in the same way. // Do not slide down: it burns your hands.
+Hou het touw stevig vast en trek jezelf hand over hand omhoog. Klem het touw met je voeten als de oefening dat toelaat en kom op dezelfde manier naar beneden. // Glij niet naar beneden: dat verbrandt je handen.
+Tiens fermement la corde et monte main après main. Bloque-la avec les pieds si l’exercice le permet et redescends de la même façon. // Ne te laisse pas glisser : ça brûle les mains.
+Das Seil fest greifen und Hand über Hand hochziehen. Mit den Füßen klemmen, wenn die Übung es erlaubt, und genauso herunterkommen. // Nicht herunterrutschen: das verbrennt die Hände.
+
+@pullover
+Lie down and hold the weight above your chest with slightly bent arms. Lower it in an arc behind your head until you feel a stretch, and bring it back. // Keep your ribs down and do not go further than feels good.
+Ga liggen en hou het gewicht boven je borst met licht gebogen armen. Laat het in een boog achter je hoofd zakken tot je rek voelt en breng het terug. // Hou je ribben laag en ga niet verder dan goed voelt.
+Allonge-toi, charge au-dessus de la poitrine, bras légèrement pliés. Descends-la en arc derrière la tête jusqu’à sentir l’étirement et reviens. // Garde les côtes basses et ne va pas plus loin que confortable.
+Hinlegen und das Gewicht mit leicht gebeugten Armen über der Brust halten. Im Bogen hinter den Kopf senken, bis es dehnt, und zurück. // Rippen unten lassen und nicht weiter gehen, als es angenehm ist.
+
+@fly
+Hold the weights above your chest with slightly bent elbows. Open your arms in a wide arc until you feel your chest stretch, and bring them back together. // Keep the bend in your elbows the same, and do not go deeper than your shoulders allow.
+Hou de gewichten boven je borst met licht gebogen ellebogen. Open je armen in een wijde boog tot je je borst voelt rekken en breng ze weer samen. // Hou je ellebogen even gebogen en ga niet dieper dan je schouders toelaten.
+Charges au-dessus de la poitrine, coudes légèrement pliés. Ouvre les bras en grand arc jusqu’à sentir l’étirement et ramène-les. // Garde le même angle aux coudes et ne descends pas plus bas que tes épaules le permettent.
+Die Gewichte über der Brust halten, Ellbogen leicht gebeugt. Arme im weiten Bogen öffnen, bis die Brust dehnt, und wieder zusammenführen. // Den Winkel im Ellbogen halten und nicht tiefer gehen, als die Schultern erlauben.
+
+@fly-cable
+Get into a firm position with your arms out and your elbows slightly bent. Bring your hands together in front of you in a wide arc and let them go back slowly. // Do not turn it into a push: your elbows keep the same bend.
+Neem een stevige houding aan met je armen open en je ellebogen licht gebogen. Breng je handen in een wijde boog voor je samen en laat ze traag terugkeren. // Maak er geen duwbeweging van: je ellebogen blijven even gebogen.
+Installe-toi solidement, bras ouverts, coudes légèrement pliés. Ramène les mains devant toi en grand arc et reviens lentement. // N’en fais pas une poussée : les coudes gardent le même angle.
+Eine feste Position einnehmen, Arme offen, Ellbogen leicht gebeugt. Die Hände im weiten Bogen vor dir zusammenführen und langsam zurück. // Keine Druckbewegung daraus machen: der Winkel im Ellbogen bleibt.
+
+@fly-machine
+Sit with your back against the pad and the handles at chest height. Bring your arms together in front of you, squeeze for a moment and go back slowly. // Do not let the weight pull your shoulders far back.
+Zit met je rug tegen het kussen en de handvatten op borsthoogte. Breng je armen voor je samen, knijp even en ga traag terug. // Laat het gewicht je schouders niet ver naar achter trekken.
+Dos contre le dossier, poignées à hauteur de poitrine. Ramène les bras devant toi, serre un instant et reviens lentement. // Ne laisse pas la charge tirer les épaules trop en arrière.
+Rücken ans Polster, Griffe auf Brusthöhe. Arme vor dir zusammenführen, kurz drücken und langsam zurück. // Das Gewicht darf die Schultern nicht weit nach hinten ziehen.
+
+@curl
+Keep your back tall and your elbows next to your body. Bend your arms until the weight is at your shoulders and lower it slowly. // Your elbows stay in place, and you do not swing with your back.
+Hou je rug recht en je ellebogen naast je lichaam. Buig je armen tot het gewicht bij je schouders is en laat het traag zakken. // Je ellebogen blijven op hun plaats en je zwaait niet met je rug.
+Garde le dos droit et les coudes le long du corps. Plie les bras jusqu’à amener la charge aux épaules et redescends lentement. // Les coudes restent en place et le dos ne se balance pas.
+Rücken aufrecht, Ellbogen am Körper. Arme beugen, bis das Gewicht an den Schultern ist, und langsam senken. // Die Ellbogen bleiben, wo sie sind, und der Rücken schwingt nicht.
+
+@curl-hammer
+Hold the weights with your thumbs up, as you would hold a hammer. Bend your arms without turning your hands and lower slowly. // Keep your elbows next to your body and do not swing.
+Hou de gewichten vast met je duimen omhoog, zoals je een hamer vasthoudt. Buig je armen zonder je handen te draaien en laat traag zakken. // Hou je ellebogen naast je lichaam en zwaai niet.
+Tiens les charges pouces vers le haut, comme un marteau. Plie les bras sans tourner les mains et redescends lentement. // Garde les coudes le long du corps et ne te balance pas.
+Die Gewichte mit den Daumen nach oben halten, wie einen Hammer. Arme beugen, ohne die Hände zu drehen, und langsam senken. // Ellbogen am Körper lassen und nicht schwingen.
+
+@curl-preacher
+Rest your upper arms on the pad. Bend your arms until your forearms are almost upright, and lower the weight slowly until they are nearly straight. // Do not let the weight drop at the bottom: that is hard on your elbows.
+Leg je bovenarmen op het kussen. Buig je armen tot je onderarmen bijna rechtop staan en laat het gewicht traag zakken tot ze bijna gestrekt zijn. // Laat het gewicht onderaan niet vallen: dat is zwaar voor je ellebogen.
+Pose les bras sur le pupitre. Plie jusqu’à avoir les avant-bras presque verticaux et redescends lentement, bras presque tendus. // Ne laisse pas tomber la charge en bas : les coudes n’aiment pas ça.
+Die Oberarme aufs Polster legen. Beugen, bis die Unterarme fast senkrecht sind, und langsam senken, bis die Arme fast gestreckt sind. // Das Gewicht unten nicht fallen lassen: das belastet die Ellbogen.
+
+@curl-incline
+Lean back on the sloping bench and let your arms hang straight down. Bend your arms without moving your elbows forward, and lower slowly. // Take a lighter weight than standing up: your muscle starts stretched here.
+Leun achterover op de schuine bank en laat je armen recht naar beneden hangen. Buig je armen zonder je ellebogen naar voren te brengen en laat traag zakken. // Neem lichter dan bij staand: je spier start hier uitgerekt.
+Adosse-toi au banc incliné, bras pendants. Plie les bras sans avancer les coudes et redescends lentement. // Prends plus léger que debout : le muscle part étiré.
+Auf der Schrägbank zurücklehnen, die Arme hängen senkrecht. Beugen, ohne die Ellbogen nach vorn zu nehmen, und langsam senken. // Leichter nehmen als im Stehen: der Muskel startet hier gedehnt.
+
+@curl-concentration
+Rest your elbow against the inside of your thigh or keep it in one place. Bend your arm all the way, squeeze for a moment and lower slowly. // Only your forearm moves.
+Steun je elleboog tegen de binnenkant van je dij of hou hem op één plaats. Buig je arm helemaal, knijp even en laat traag zakken. // Alleen je onderarm beweegt.
+Cale le coude contre l’intérieur de la cuisse ou garde-le fixe. Plie complètement le bras, serre un instant et redescends lentement. // Seul l’avant-bras bouge.
+Den Ellbogen innen am Oberschenkel abstützen oder an einer Stelle halten. Ganz beugen, kurz anspannen und langsam senken. // Nur der Unterarm bewegt sich.
+
+@curl-spider
+Lie with your chest on the sloping bench and let your arms hang straight down. Bend your arms and lower them slowly until they are straight. // Your upper arms stay upright and do not swing.
+Lig met je borst op de schuine bank en laat je armen recht naar beneden hangen. Buig je armen en laat ze traag zakken tot ze gestrekt zijn. // Je bovenarmen blijven rechtop en zwaaien niet.
+Poitrine sur le banc incliné, bras pendants. Plie les bras et redescends lentement jusqu’à les tendre. // Les bras restent verticaux et ne se balancent pas.
+Mit der Brust auf der Schrägbank liegen, die Arme hängen senkrecht. Beugen und langsam senken, bis sie gestreckt sind. // Die Oberarme bleiben senkrecht und schwingen nicht.
+
+@curl-reverse
+Hold the weight with your palms down. Bend your arms with your elbows next to your body and lower slowly. // Keep your wrists straight and take less weight than for a normal curl.
+Hou het gewicht vast met je handpalmen naar beneden. Buig je armen met je ellebogen naast je lichaam en laat traag zakken. // Hou je polsen recht en neem minder gewicht dan bij een gewone curl.
+Tiens la charge paumes vers le bas. Plie les bras, coudes le long du corps, et redescends lentement. // Garde les poignets droits et prends moins lourd que pour un curl normal.
+Das Gewicht mit den Handflächen nach unten halten. Arme beugen, Ellbogen am Körper, und langsam senken. // Handgelenke gerade halten und weniger Gewicht nehmen als beim normalen Curl.
+
+@curl-zottman
+Bend your arms with your palms up. Turn your hands at the top and lower the weights slowly with your palms down. // Turn only at the top, and keep your elbows still.
+Buig je armen met je handpalmen omhoog. Draai je handen bovenaan en laat de gewichten traag zakken met je handpalmen naar beneden. // Draai alleen bovenaan en hou je ellebogen stil.
+Plie les bras paumes vers le haut. Tourne les mains en haut et redescends lentement paumes vers le bas. // Ne tourne qu’en haut et garde les coudes immobiles.
+Arme mit den Handflächen nach oben beugen. Oben die Hände drehen und die Gewichte langsam mit den Handflächen nach unten senken. // Nur oben drehen und die Ellbogen ruhig halten.
+
+@curl-drag
+Pull the weight up close along your body while your elbows go backward. Squeeze at the top and lower along the same way. // The weight keeps touching you, and your shoulders stay low.
+Trek het gewicht dicht langs je lichaam omhoog terwijl je ellebogen naar achter gaan. Knijp bovenaan en laat langs dezelfde weg zakken. // Het gewicht blijft je raken en je schouders blijven laag.
+Monte la charge le long du corps pendant que les coudes reculent. Serre en haut et redescends par le même chemin. // La charge reste au contact et les épaules restent basses.
+Das Gewicht eng am Körper hochziehen, während die Ellbogen nach hinten gehen. Oben anspannen und auf demselben Weg senken. // Das Gewicht berührt dich die ganze Zeit, die Schultern bleiben tief.
+
+@curl-21
+Do seven curls in the lower half, seven in the upper half and seven whole ones, without resting. // Start with less weight than you think, and do not swing.
+Doe zeven curls in de onderste helft, zeven in de bovenste helft en zeven volledige, zonder te rusten. // Begin met minder gewicht dan je denkt en zwaai niet.
+Fais sept curls sur la moitié basse, sept sur la moitié haute et sept complets, sans pause. // Prends moins lourd que tu ne penses et ne te balance pas.
+Sieben Curls in der unteren Hälfte, sieben in der oberen und sieben ganze, ohne Pause. // Mit weniger Gewicht beginnen, als du denkst, und nicht schwingen.
+
+@curl-body
+Lean back with your arms straight and your body in one line. Bend your elbows and pull your hands to your forehead, and go back slowly. // Your elbows stay up: do not turn it into a row.
+Leun achterover met gestrekte armen en je lichaam in één lijn. Buig je ellebogen en trek je handen naar je voorhoofd, en ga traag terug. // Je ellebogen blijven hoog: maak er geen roeibeweging van.
+Penche-toi en arrière, bras tendus, corps aligné. Plie les coudes pour amener les mains au front et reviens lentement. // Les coudes restent hauts : n’en fais pas un tirage.
+Mit gestreckten Armen zurücklehnen, Körper in einer Linie. Ellbogen beugen, Hände zur Stirn ziehen und langsam zurück. // Die Ellbogen bleiben oben: kein Rudern daraus machen.
+
+@curl-hold
+Bend your elbows to a right angle and keep the weight there. Stand tall and keep breathing. // Put it down when your back starts to help.
+Buig je ellebogen tot een rechte hoek en hou het gewicht daar. Sta rechtop en blijf ademen. // Zet het neer wanneer je rug begint mee te helpen.
+Plie les coudes à angle droit et garde la charge là. Tiens-toi droit et respire. // Pose-la quand le dos commence à aider.
+Ellbogen im rechten Winkel beugen und das Gewicht dort halten. Aufrecht stehen und weiteratmen. // Absetzen, wenn der Rücken anfängt zu helfen.
+
+@pushdown
+Stand close to the cable or band with your elbows next to your body. Push the handle down until your arms are straight and let it come up slowly. // Your upper arms do not move, and you do not lean on it.
+Sta dicht bij de kabel of band met je ellebogen naast je lichaam. Duw de greep naar beneden tot je armen gestrekt zijn en laat ze traag omhoog komen. // Je bovenarmen bewegen niet en je hangt er niet op.
+Près de la poulie ou de l’élastique, coudes le long du corps. Pousse la poignée vers le bas jusqu’à tendre les bras et laisse remonter lentement. // Les bras ne bougent pas et tu ne t’appuies pas dessus.
+Nah am Kabel oder Band stehen, Ellbogen am Körper. Den Griff nach unten drücken, bis die Arme gestreckt sind, und langsam hochlassen. // Die Oberarme bewegen sich nicht, und du lehnst dich nicht darauf.
+
+@triceps-overhead
+Hold the weight above your head with your elbows pointing up. Bend only your elbows, let the weight sink behind your head and straighten your arms again. // Do not let your elbows flare out or your back arch.
+Hou het gewicht boven je hoofd met je ellebogen omhoog gericht. Buig alleen je ellebogen, laat het gewicht achter je hoofd zakken en strek je armen weer. // Laat je ellebogen niet uitwaaieren en trek je rug niet hol.
+Charge au-dessus de la tête, coudes vers le haut. Plie seulement les coudes, descends derrière la tête et retends les bras. // Ne laisse pas les coudes s’écarter ni le dos se creuser.
+Das Gewicht über dem Kopf halten, Ellbogen zeigen nach oben. Nur die Ellbogen beugen, hinter den Kopf senken und wieder strecken. // Ellbogen nicht nach außen fallen lassen und kein Hohlkreuz machen.
+
+@skull-crusher
+Lie down and hold the weight above you with straight arms. Bend only your elbows until the weight is near your forehead, and straighten your arms again. // Go slowly, and keep your elbows pointing up.
+Ga liggen en hou het gewicht met gestrekte armen boven je. Buig alleen je ellebogen tot het gewicht dicht bij je voorhoofd is en strek je armen weer. // Ga traag en hou je ellebogen omhoog gericht.
+Allonge-toi, charge au-dessus de toi, bras tendus. Plie seulement les coudes jusqu’à approcher le front et retends les bras. // Va lentement et garde les coudes vers le haut.
+Hinlegen und das Gewicht mit gestreckten Armen über dir halten. Nur die Ellbogen beugen, bis es nah an der Stirn ist, und wieder strecken. // Langsam arbeiten, die Ellbogen zeigen nach oben.
+
+@triceps-kickback
+Bend forward with a straight back and keep your upper arm along your body. Straighten your arm backward, hold for a moment and bend it slowly. // Do not swing the weight: only your forearm moves.
+Buig voorover met een rechte rug en hou je bovenarm langs je lichaam. Strek je arm naar achter, hou even vast en buig traag terug. // Zwaai het gewicht niet: alleen je onderarm beweegt.
+Penche-toi dos droit, bras le long du corps. Tends l’avant-bras vers l’arrière, tiens un instant et reviens lentement. // Ne lance pas la charge : seul l’avant-bras bouge.
+Mit geradem Rücken vorbeugen, Oberarm am Körper. Den Arm nach hinten strecken, kurz halten und langsam beugen. // Das Gewicht nicht schwingen: nur der Unterarm bewegt sich.
+
+@triceps-body
+Lean on your hands with your body in one line. Bend only your elbows, so that your head comes down towards your hands, and push yourself back up. // Stand more upright to make it easier, and keep your hips straight.
+Leun op je handen met je lichaam in één lijn. Buig alleen je ellebogen, zodat je hoofd naar je handen zakt, en duw jezelf terug omhoog. // Ga rechter staan om het makkelijker te maken en hou je heupen recht.
+En appui sur les mains, corps aligné. Plie seulement les coudes pour descendre la tête vers les mains et repousse. // Redresse-toi pour faciliter et garde les hanches droites.
+Auf die Hände stützen, Körper in einer Linie. Nur die Ellbogen beugen, damit der Kopf zu den Händen sinkt, und zurückdrücken. // Aufrechter stehen macht es leichter; die Hüfte bleibt gerade.
+
+@triceps-press
+Lie on the bench and hold the weight close. Lower it towards your chin or upper chest with your elbows forward, and push it up with the back of your arms. // Take light weights until you know the movement well.
+Lig op de bank en hou het gewicht smal vast. Laat het naar je kin of bovenborst zakken met je ellebogen naar voren en duw het omhoog met de achterkant van je armen. // Neem lichte gewichten tot je de beweging goed kent.
+Allongé sur le banc, prise serrée. Descends la charge vers le menton ou le haut de la poitrine, coudes en avant, et repousse avec l’arrière des bras. // Reste léger tant que tu ne maîtrises pas le mouvement.
+Auf der Bank liegen, enger Griff. Das Gewicht mit den Ellbogen nach vorn zu Kinn oder oberer Brust senken und mit der Armrückseite hochdrücken. // Leicht bleiben, bis du die Bewegung gut kennst.
+
+@lateral-raise
+Keep your back tall, with your elbows slightly bent. Lift your arms to the side up to shoulder height and lower them slowly. // Do not swing, and keep your shoulders away from your ears.
+Hou je rug recht, met je ellebogen licht gebogen. Til je armen opzij tot schouderhoogte en laat ze traag zakken. // Zwaai niet en trek je schouders niet op naar je oren.
+Dos droit, coudes légèrement pliés. Lève les bras sur les côtés jusqu’à hauteur d’épaules et redescends lentement. // Ne prends pas d’élan et garde les épaules loin des oreilles.
+Rücken aufrecht, Ellbogen leicht gebeugt. Arme seitlich bis Schulterhöhe heben und langsam senken. // Nicht schwingen und die Schultern nicht zu den Ohren ziehen.
+
+@front-raise
+Keep your back tall and hold the weight in front of your thighs. Lift it forward with almost straight arms up to shoulder height and lower it slowly. // Do not lean back to get it up.
+Hou je rug recht en het gewicht voor je bovenbenen. Til het met bijna gestrekte armen naar voren tot schouderhoogte en laat het traag zakken. // Leun niet achterover om het omhoog te krijgen.
+Dos droit, charge devant les cuisses. Lève-la devant toi, bras presque tendus, jusqu’à hauteur d’épaules et redescends lentement. // Ne te penche pas en arrière pour la monter.
+Rücken aufrecht, Gewicht vor den Oberschenkeln. Mit fast gestreckten Armen nach vorn bis Schulterhöhe heben und langsam senken. // Nicht zurücklehnen, um es hochzubekommen.
+
+@raise-overhead
+Lift the weight with almost straight arms from your thighs or side in a wide arc until it is above your head, and go back the same way. // Keep your belly tight and stay light.
+Til het gewicht met bijna gestrekte armen vanaf je dijen of zij in een wijde boog tot boven je hoofd en ga langs dezelfde weg terug. // Hou je buik aangespannen en blijf licht.
+Lève la charge, bras presque tendus, des cuisses ou du côté en grand arc jusqu’au-dessus de la tête, puis reviens par le même chemin. // Garde le ventre gainé et reste léger.
+Das Gewicht mit fast gestreckten Armen von den Oberschenkeln oder der Seite im weiten Bogen über den Kopf heben und genauso zurück. // Bauch angespannt halten und leicht bleiben.
+
+@rear-fly
+Bend forward or lean on a bench with your back straight. Open your arms to the side with slightly bent elbows, squeeze your shoulder blades and lower slowly. // Take a light weight and do not swing.
+Buig voorover of leun op een bank met een rechte rug. Open je armen opzij met licht gebogen ellebogen, knijp je schouderbladen samen en laat traag zakken. // Neem een licht gewicht en zwaai niet.
+Penche-toi ou appuie-toi sur un banc, dos droit. Ouvre les bras sur les côtés, coudes légèrement pliés, serre les omoplates et redescends lentement. // Prends léger et sans élan.
+Mit geradem Rücken vorbeugen oder auf eine Bank lehnen. Arme mit leicht gebeugten Ellbogen zur Seite öffnen, Schulterblätter zusammenziehen und langsam senken. // Leicht nehmen und nicht schwingen.
+
+@raise-ytw
+Lift your straight arms with your thumbs up, in the shape of the letter that the exercise is named after. Pull your shoulder blades down and hold for a moment. // Use very little weight: small muscles do the work here.
+Til je gestrekte armen op met je duimen omhoog, in de vorm van de letter waar de oefening naar genoemd is. Trek je schouderbladen naar beneden en hou even vast. // Neem heel weinig gewicht: hier werken kleine spieren.
+Lève les bras tendus, pouces vers le haut, en dessinant la lettre qui donne son nom à l’exercice. Abaisse les omoplates et tiens un instant. // Très léger : ce sont de petits muscles qui travaillent.
+Die gestreckten Arme mit den Daumen nach oben heben, in der Form des Buchstabens, nach dem die Übung heißt. Schulterblätter nach unten ziehen und kurz halten. // Sehr wenig Gewicht: hier arbeiten kleine Muskeln.
+
+@rotation-out
+Bend your elbow to a right angle and keep it in one place. Turn your forearm outward or up as far as is comfortable, and go back slowly. // Go slowly and light, without moving your trunk.
+Buig je elleboog tot een rechte hoek en hou hem op één plaats. Draai je onderarm naar buiten of omhoog, zo ver als het prettig is, en ga traag terug. // Ga traag en licht, zonder je romp mee te draaien.
+Plie le coude à angle droit et garde-le fixe. Tourne l’avant-bras vers l’extérieur ou le haut tant que c’est confortable et reviens lentement. // Lent et léger, sans tourner le buste.
+Den Ellbogen rechtwinklig beugen und an einer Stelle halten. Den Unterarm nach außen oder oben drehen, so weit es angenehm ist, und langsam zurück. // Langsam und leicht, ohne den Rumpf mitzudrehen.
+
+@rotation-in
+Bend your elbow to a right angle and keep it in one place. Turn your forearm inward in front of your body, and go back slowly. // Do not let your shoulder roll forward.
+Buig je elleboog tot een rechte hoek en hou hem op één plaats. Draai je onderarm naar binnen voor je lichaam en ga traag terug. // Laat je schouder niet naar voren rollen.
+Plie le coude à angle droit et garde-le fixe. Tourne l’avant-bras vers l’intérieur devant toi et reviens lentement. // Ne laisse pas l’épaule rouler vers l’avant.
+Den Ellbogen rechtwinklig beugen und an einer Stelle halten. Den Unterarm nach innen vor den Körper drehen und langsam zurück. // Die Schulter nicht nach vorn rollen lassen.
+
+@pull-apart
+Hold the band in front of you with long arms. Pull it apart until your shoulder blades meet, hold for a moment and go back slowly. // Keep your shoulders low and your ribs down.
+Hou de band voor je vast met lange armen. Trek hem uit elkaar tot je schouderbladen elkaar raken, hou even vast en ga traag terug. // Hou je schouders laag en je ribben beneden.
+Tiens l’élastique devant toi, bras longs. Écarte-le jusqu’à rapprocher les omoplates, tiens un instant et reviens lentement. // Garde les épaules et les côtes basses.
+Das Band mit langen Armen vor dir halten. Auseinanderziehen, bis sich die Schulterblätter treffen, kurz halten und langsam zurück. // Schultern tief und Rippen unten halten.
+
+@dislocate
+Hold a stick or band with a very wide grip. Bring it with straight arms from in front of you over your head to your back, and back again. // Go wider when it pinches, and never force it.
+Hou een stok of band heel breed vast. Breng hem met gestrekte armen van voor je over je hoofd naar je rug en weer terug. // Pak breder vast als het knelt en forceer nooit.
+Tiens un bâton ou un élastique avec une prise très large. Passe-le bras tendus de l’avant vers le dos par-dessus la tête, puis reviens. // Élargis la prise si ça pince et ne force jamais.
+Einen Stock oder ein Band sehr breit greifen. Mit gestreckten Armen von vorn über den Kopf zum Rücken führen und zurück. // Breiter greifen, wenn es klemmt, und nie erzwingen.
+
+@halo
+Hold the weight with both hands in front of your face. Move it in a circle close around your head, and change direction halfway. // Keep your head still and your belly tight.
+Hou het gewicht met beide handen voor je gezicht. Beweeg het in een cirkel dicht rond je hoofd en verander halverwege van richting. // Hou je hoofd stil en je buik aangespannen.
+Tiens la charge à deux mains devant le visage. Fais-la tourner près de la tête et change de sens à mi-parcours. // Garde la tête immobile et le ventre gainé.
+Das Gewicht mit beiden Händen vor dem Gesicht halten. Im Kreis nah um den Kopf führen und nach der Hälfte die Richtung wechseln. // Kopf still halten, Bauch angespannt.
+
+@arms-hold-out
+Hold your arms out to the side or in front of you and keep them at shoulder height. Stand tall and breathe calmly. // Stop when you start to pull up your shoulders or lean back.
+Hou je armen gestrekt opzij of voor je en hou ze op schouderhoogte. Sta rechtop en adem rustig. // Stop wanneer je je schouders optrekt of achterover leunt.
+Tends les bras sur les côtés ou devant toi à hauteur d’épaules. Tiens-toi droit et respire calmement. // Arrête quand tu hausses les épaules ou te penches en arrière.
+Die Arme seitlich oder vor dir auf Schulterhöhe halten. Aufrecht stehen und ruhig atmen. // Aufhören, wenn du die Schultern hochziehst oder dich zurücklehnst.
+
+@steer
+Hold the weight in front of you with almost straight arms at chest height. Turn or swing it slowly from side to side. // Keep your shoulders low and your trunk still.
+Hou het gewicht met bijna gestrekte armen op borsthoogte voor je. Draai of zwaai het traag van links naar rechts. // Hou je schouders laag en je romp stil.
+Tiens la charge devant toi, bras presque tendus, à hauteur de poitrine. Tourne-la ou balance-la lentement de gauche à droite. // Garde les épaules basses et le buste immobile.
+Das Gewicht mit fast gestreckten Armen auf Brusthöhe vor dir halten. Langsam von Seite zu Seite drehen oder schwingen. // Schultern tief, Rumpf ruhig.
+
+@serratus-punch
+Hold your arm straight in front of you. Push your hand a little further away by letting your shoulder blade slide forward, and come back slowly. // Your elbow stays straight: it is a small movement.
+Hou je arm gestrekt voor je. Duw je hand nog een beetje verder weg door je schouderblad naar voren te laten glijden en kom traag terug. // Je elleboog blijft gestrekt: het is een kleine beweging.
+Tends le bras devant toi. Pousse la main un peu plus loin en laissant glisser l’omoplate vers l’avant et reviens lentement. // Le coude reste tendu : le mouvement est petit.
+Den Arm gestreckt vor dir halten. Die Hand noch ein Stück weiter wegdrücken, indem das Schulterblatt nach vorn gleitet, und langsam zurück. // Der Ellbogen bleibt gestreckt: eine kleine Bewegung.
+
+@wall-slide
+Stand with your back or forearms against the wall. Slide your arms up as high as you can without losing contact, and slide them back down. // Do not arch your lower back away from the wall.
+Sta met je rug of onderarmen tegen de muur. Schuif je armen zo hoog mogelijk zonder het contact te verliezen en schuif ze terug naar beneden. // Trek je onderrug niet hol van de muur weg.
+Dos ou avant-bras contre le mur. Glisse les bras le plus haut possible sans perdre le contact, puis redescends. // Ne creuse pas le bas du dos en t’éloignant du mur.
+Mit dem Rücken oder den Unterarmen an der Wand stehen. Arme so hoch wie möglich schieben, ohne den Kontakt zu verlieren, und wieder hinunter. // Den unteren Rücken nicht von der Wand wegwölben.
+
+@shrug
+Keep your back tall, with the weight in your hands and your arms long. Lift your shoulders straight up towards your ears, hold for a moment and lower slowly. // Do not roll your shoulders and do not bend your elbows.
+Hou je rug recht, met het gewicht in je handen en je armen lang. Trek je schouders recht omhoog naar je oren, hou even vast en laat traag zakken. // Rol niet met je schouders en buig je ellebogen niet.
+Dos droit, charge en main, bras longs. Monte les épaules tout droit vers les oreilles, tiens un instant et redescends lentement. // Ne fais pas rouler les épaules et ne plie pas les coudes.
+Rücken aufrecht, Gewicht in den Händen, Arme lang. Schultern gerade zu den Ohren heben, kurz halten und langsam senken. // Schultern nicht rollen und Ellbogen nicht beugen.
+
+@shoulder-blade-pull
+Keep your arms straight. Pull your shoulder blades down and together without bending your elbows, hold for a moment and let go slowly. // It is a small movement: do not pull with your arms.
+Hou je armen gestrekt. Trek je schouderbladen naar beneden en naar elkaar zonder je ellebogen te buigen, hou even vast en laat traag los. // Het is een kleine beweging: trek niet met je armen.
+Garde les bras tendus. Abaisse et rapproche les omoplates sans plier les coudes, tiens un instant et relâche lentement. // C’est un petit mouvement : ne tire pas avec les bras.
+Arme gestreckt lassen. Schulterblätter nach unten und zusammen ziehen, ohne die Ellbogen zu beugen, kurz halten und langsam lösen. // Eine kleine Bewegung: nicht mit den Armen ziehen.
+
+@wrist-curl
+Rest your forearms on a bench or your thighs with your palms up. Let the weight roll down to your fingers and curl your wrists up. // Only your hands move. Use a light weight and go slowly.
+Laat je onderarmen rusten op een bank of je bovenbenen met je handpalmen omhoog. Laat het gewicht zakken en krul je polsen omhoog. // Alleen je handen bewegen. Neem een licht gewicht en ga traag.
+Avant-bras posés sur un banc ou les cuisses, paumes vers le haut. Laisse descendre la charge et enroule les poignets vers le haut. // Seules les mains bougent. Prends léger et va lentement.
+Unterarme auf Bank oder Oberschenkel legen, Handflächen nach oben. Das Gewicht sinken lassen und die Handgelenke hochrollen. // Nur die Hände bewegen sich. Leicht und langsam arbeiten.
+
+@wrist-extension
+Rest your forearms on a bench or your thighs with your palms down, or let your arms hang. Lift the back of your hands and lower them slowly. // Take less weight than for a normal wrist curl.
+Laat je onderarmen rusten op een bank of je bovenbenen met je handpalmen naar beneden, of laat je armen hangen. Til de rug van je handen op en laat ze traag zakken. // Neem minder gewicht dan bij een gewone polscurl.
+Avant-bras posés paumes vers le bas, ou bras pendants. Lève le dos des mains et redescends lentement. // Prends moins lourd que pour un curl de poignets normal.
+Unterarme mit den Handflächen nach unten ablegen oder die Arme hängen lassen. Die Handrücken heben und langsam senken. // Weniger Gewicht nehmen als beim normalen Handgelenk-Curl.
+
+@wrist-roller
+Hold the roller in front of you with both hands. Roll the weight up by turning your wrists in turns, and roll it down slowly. // Do not let the rope unroll by itself.
+Hou de roller met beide handen voor je. Rol het gewicht op door om beurten je polsen te draaien en rol het traag weer af. // Laat het touw niet vanzelf afrollen.
+Tiens le rouleau devant toi à deux mains. Enroule la charge en tournant les poignets tour à tour, puis déroule lentement. // Ne laisse pas la corde se dérouler toute seule.
+Die Rolle mit beiden Händen vor dir halten. Das Gewicht durch abwechselndes Drehen der Handgelenke aufrollen und langsam abrollen. // Das Seil nicht von allein abrollen lassen.
+
+@wrist-turn
+Hold the weight at one end and rest your forearm. Turn or tilt your hand slowly from one side to the other. // Your elbow and forearm stay still, and the weight stays light.
+Hou het gewicht aan één kant vast en laat je onderarm rusten. Draai of kantel je hand traag van de ene naar de andere kant. // Je elleboog en onderarm blijven stil en het gewicht blijft licht.
+Tiens la charge par une extrémité, avant-bras posé. Tourne ou incline lentement la main d’un côté à l’autre. // Le coude et l’avant-bras restent immobiles, la charge reste légère.
+Das Gewicht an einem Ende halten, Unterarm ablegen. Die Hand langsam von einer Seite zur anderen drehen oder kippen. // Ellbogen und Unterarm bleiben ruhig, das Gewicht leicht.
+
+@grip
+Squeeze as hard as you can with your whole hand, hold for a moment and let go slowly. // Stop when you get cramp in your hand or pain at your elbow.
+Knijp zo hard als je kunt met je hele hand, hou even vast en laat traag los. // Stop als je kramp in je hand krijgt of pijn aan je elleboog.
+Serre le plus fort possible avec toute la main, tiens un instant et relâche lentement. // Arrête en cas de crampe dans la main ou de douleur au coude.
+Mit der ganzen Hand so fest wie möglich drücken, kurz halten und langsam lösen. // Bei Krampf in der Hand oder Schmerz am Ellbogen aufhören.
+
+@grip-hold
+Make yourself tall and hold the weight still with a firm grip. Keep your shoulders low and your wrists straight. // Put it down before it slips out of your fingers.
+Maak je lang en hou het gewicht stil met een stevige greep. Hou je schouders laag en je polsen recht. // Zet het neer voor het uit je vingers glijdt.
+Grandis-toi et garde la charge immobile avec une prise ferme. Épaules basses, poignets droits. // Pose-la avant qu’elle ne te glisse des doigts.
+Lang werden und das Gewicht mit festem Griff still halten. Schultern tief, Handgelenke gerade. // Absetzen, bevor es dir aus den Fingern rutscht.
+
+@finger-work
+Open and close your fingers slowly against the weight or band, as far as you can. // Move calmly and do not bend your wrist along.
+Open en sluit je vingers traag tegen het gewicht of de band, zo ver als je kunt. // Beweeg rustig en buig je pols niet mee.
+Ouvre et ferme lentement les doigts contre la charge ou l’élastique, le plus loin possible. // Bouge calmement sans plier le poignet.
+Die Finger langsam gegen Gewicht oder Band öffnen und schließen, so weit du kannst. // Ruhig bewegen und das Handgelenk nicht mitbeugen.
+
+@neck
+Move or push your head slowly against the resistance, while the rest of your body stays still. // Use very little resistance and never make jerky movements.
+Beweeg of duw je hoofd traag tegen de weerstand in, terwijl de rest van je lichaam stil blijft. // Neem heel weinig weerstand en maak nooit schokkende bewegingen.
+Bouge ou pousse lentement la tête contre la résistance, le reste du corps immobile. // Très peu de résistance et jamais de mouvement brusque.
+Den Kopf langsam gegen den Widerstand bewegen oder drücken, der Rest des Körpers bleibt ruhig. // Sehr wenig Widerstand und nie ruckartig bewegen.
+
+@chin-tuck
+Look straight ahead and slide your head back, as if you make a double chin. Hold for a few seconds and let go. // Do not tilt your head up or down.
+Kijk recht vooruit en schuif je hoofd naar achter, alsof je een dubbele kin maakt. Hou enkele seconden vast en laat los. // Kantel je hoofd niet omhoog of omlaag.
+Regarde droit devant et recule la tête, comme pour faire un double menton. Tiens quelques secondes et relâche. // N’incline pas la tête vers le haut ni vers le bas.
+Geradeaus schauen und den Kopf nach hinten schieben, als würdest du ein Doppelkinn machen. Ein paar Sekunden halten und lösen. // Den Kopf nicht nach oben oder unten kippen.

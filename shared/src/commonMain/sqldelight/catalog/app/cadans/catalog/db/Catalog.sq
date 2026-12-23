@@ -16,7 +16,16 @@ CREATE TABLE exercise (
     planRank INTEGER NOT NULL DEFAULT 0,
     -- How long a set usually lasts, or 0 when it is counted in repetitions.
     seconds INTEGER NOT NULL DEFAULT 0,
-    drawing INTEGER REFERENCES drawing(number)
+    drawing INTEGER REFERENCES drawing(number),
+    -- The keys of its explanation in guide, with spaces between them: one text and the sentences that come after it.
+    guide TEXT NOT NULL
+);
+
+-- How an exercise is done, in every language. tools/guides.py says which exercise gets what.
+CREATE TABLE guide (
+    key TEXT NOT NULL PRIMARY KEY,
+    -- JSON object: language -> text. A key without a + holds two: how to do it and what to watch out for.
+    texts TEXT NOT NULL
 );
 
 -- How an exercise is done, as a figure that moves. Several exercises can share one.
@@ -58,6 +67,9 @@ SELECT * FROM exercise ORDER BY name;
 
 drawingOf:
 SELECT drawing.data FROM exercise JOIN drawing ON drawing.number = exercise.drawing WHERE exercise.id = ?;
+
+guideOf:
+SELECT texts FROM guide WHERE key = ?;
 
 commonFood:
 SELECT * FROM food WHERE popularity > 0 ORDER BY popularity DESC;

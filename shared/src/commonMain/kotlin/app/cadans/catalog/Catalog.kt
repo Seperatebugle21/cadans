@@ -7,12 +7,14 @@ import app.cadans.model.Exercise
 import app.cadans.model.Experience
 import app.cadans.model.Food
 import app.cadans.model.FoodSource
+import app.cadans.model.Guide
 import app.cadans.model.Muscle
 import app.cadans.model.Nutrient
 import app.cadans.model.Nutrients
 import app.cadans.training.Drawing
 import app.cash.sqldelight.db.SqlDriver
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import app.cadans.catalog.db.Exercise as ExerciseRow
@@ -52,6 +54,17 @@ class Catalog(generic: SqlDriver, openFoodFacts: SqlDriver, private val language
         Drawing.read(runCatching { drawingData(exercise.id) }.getOrNull(), exercise.primary)
 
     internal fun drawingData(id: String): ByteArray? = genericQueries.drawingOf(id).executeAsOneOrNull()
+
+    private val guides by lazy { rows.associate { it.id to it.guide.split(' ') } }
+
+    /** How it is done and what to watch out for. Null for an exercise that is not in the catalog. */
+    fun guide(id: String): Guide? {
+        val keys = guides[id] ?: return null
+        val lang = language()
+        fun text(key: String) = genericQueries.guideOf(key).executeAsOneOrNull()?.let { Json.parseToJsonElement(it).jsonObject }?.let { it[lang] ?: it["en"] }
+        val (how, watch) = (text(keys.first()) ?: return null).jsonArray.map { it.jsonPrimitive.content }
+        return Guide((listOf(how) + keys.drop(1).mapNotNull { text(it)?.jsonPrimitive?.content }).joinToString(" "), watch)
+    }
 
     fun food(barcode: String): Food? {
         for (code in variants(barcode)) {

@@ -23,7 +23,7 @@ The strokes show how long you moved each day of this week.
 - **Tap the set number** to make it a warm-up, drop set or set to failure, or to note how many repetitions you had left.
 - **The menu of an exercise** lets you swap it, add warm-up sets or remove it.
 - **Find an exercise** by its name, its English name, a muscle, the equipment, or a kind such as *yoga* or *pilates*.
-- **How it goes**: every exercise has a moving drawing, on its page and in a workout.
+- **How it goes**: every exercise has a moving drawing and a short explanation with what to watch out for. In a workout, *How to do it* leads to it.
 - **Sound**: a short tone when a rest is over or a timer starts. The speaker at the top turns it off.
 - **Your records**, at the bottom of Training: push-ups, plank, squats and pull-ups in one go. Let the camera count, use the timer, or fill it in yourself.
 - **Count with the camera** (same menu, still being tried out): put your phone at your side, about two metres away, with your whole body in the picture, and hold the starting position. When a push-up or squat was clearly not deep enough, the app says so. The number is only filled in when you tap *Use*, and you can correct it first.

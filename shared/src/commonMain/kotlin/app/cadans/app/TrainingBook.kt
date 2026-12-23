@@ -7,6 +7,7 @@ import app.cadans.model.ChallengeWork
 import app.cadans.model.Equipment
 import app.cadans.model.Exercise
 import app.cadans.model.Experience
+import app.cadans.model.Guide
 import app.cadans.model.MovementPattern
 import app.cadans.model.Muscle
 import app.cadans.model.RepRange
@@ -104,6 +105,8 @@ class TrainingBook internal constructor(
 
     /** How it is done, as a figure that moves. Null for an exercise that somebody made: those have no drawing. */
     fun drawing(exercise: Exercise): Drawing? = if (exercise.custom) null else catalog.drawing(exercise)
+    /** How to do it and what to watch out for. Null for an exercise that somebody made: for those there are only the general tips. */
+    fun guide(exercise: Exercise): Guide? = if (exercise.custom) null else catalog.guide(exercise.id)
     fun drawing(of: Best): Drawing? = exercise(of.exerciseId)?.let(::drawing)
 
     /** An exercise with the words that lead to it. [known] ones come first: those that plans use, and those that somebody made. */

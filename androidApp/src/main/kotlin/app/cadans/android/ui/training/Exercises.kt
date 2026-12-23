@@ -156,6 +156,16 @@ fun ExerciseScreen(go: Navigator, id: String) {
     var deleting by remember { mutableStateOf(false) }
     Screen(exercise.name, go::back, actions = { if (exercise.custom) Action(R.drawable.ic_delete, t[T.Delete]) { deleting = true } }) {
         if (drawing != null) item { ExercisePicture(exercise, drawing) }
+        item {
+            Section(t[T.Technique]) {
+                val guide = remember(id, t) { core.training.guide(exercise) }
+                if (guide != null) {
+                    Text(guide.how, style = MaterialTheme.typography.bodyLarge)
+                    Text("${t[T.WatchOut]}: ${guide.watch}", Modifier.padding(top = 10.dp), style = MaterialTheme.typography.titleSmall)
+                } else t.cues(exercise.movement).forEach { cue -> Text("•  $cue", Modifier.padding(vertical = 4.dp), style = MaterialTheme.typography.bodyLarge) }
+                Quiet(t[T.CueSafety], Modifier.padding(top = 8.dp))
+            }
+        }
         val points = data.second
         val ofMax = points.any { it.estimatedMaxKg != null }
         val ofTime = !ofMax && points.lastOrNull()?.topSeconds != null
@@ -167,12 +177,6 @@ fun ExerciseScreen(go: Navigator, id: String) {
                     { if (ofMax) t.kg(it) else if (ofTime) t.held(it.roundToInt()) else t.with(T.RepsCount, t.number(it)) }, t[T.Progress],
                 )
                 if (ofMax) Quiet(t[T.EstimatedMaxNote], Modifier.padding(top = 8.dp))
-            }
-        }
-        item {
-            Section(t[T.Technique]) {
-                t.cues(exercise.movement).forEach { cue -> Text("•  $cue", Modifier.padding(vertical = 4.dp), style = MaterialTheme.typography.bodyLarge) }
-                Quiet(t[T.CueSafety], Modifier.padding(top = 8.dp))
             }
         }
         item {

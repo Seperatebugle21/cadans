@@ -433,6 +433,7 @@ private fun ExercisePage(entry: WorkoutExercise, index: Int, count: Int, go: Nav
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (counting.timed && open != null) SoftButton({ holding = true }) { Glyph(R.drawable.ic_timer, modifier = Modifier.padding(end = 8.dp)); Text(t[T.HoldTimer]) }
             SoftButton({ onChange(entry.copy(sets = entry.sets + core.training.newSet(entry.sets.lastOrNull()))) }) { Text(t[T.AddSet]) }
+            SoftButton({ go.open(Route.ExerciseDetail(entry.exerciseId)) }) { Text(t[T.HowTo]) }
         }
     }
     if (watching && move != null && open != null) CountDialog(entry.name, move, { watching = false }, { reps -> watching = false; change(open.copy(reps = reps)) })

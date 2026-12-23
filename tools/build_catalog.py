@@ -22,6 +22,7 @@ DATA = ROOT / "data"
 SCHEMA = ROOT / "shared/src/commonMain/sqldelight/catalog/app/cadans/catalog/db/Catalog.sq"
 OUT = ROOT / "build/catalog"
 sys.path.insert(0, str(ROOT / "tools/drawings"))
+from guides import Guides  # noqa: E402
 
 
 def read(name):
@@ -94,19 +95,24 @@ def add_exercises(db):
         rows.append(row)
         if seconds is not None:
             timed[row[0]] = seconds
+    guides = Guides()
     for row in rows:
         key, name, category, level, compound, equipment, pattern, primary, secondary = row
         rank, en, nl, fr, de = names.pop(key, ("0", name, "", "", ""))
         db.execute(
-            "INSERT INTO exercise VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO exercise VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (key, en, translations(nl, fr, de), category, level, int(compound), equipment or None, pattern,
-             primary, secondary, int(rank), timed.pop(key, SECONDS.get(pattern, 0)), drawings.pop(name, None)),
+             primary, secondary, int(rank), timed.pop(key, SECONDS.get(pattern, 0)), drawings.pop(name, None),
+             guides.of(name, category)),
         )
     assert not names, f"Names without an exercise: {sorted(names)}"
     assert not timed, f"Seconds without an exercise: {sorted(timed)}"
     assert not drawings, f"Drawings without an exercise: {sorted(drawings)}"
     missing = [name for name, in db.execute("SELECT name FROM exercise WHERE drawing IS NULL")]
     assert not missing, f"Exercises without a drawing: {missing}"
+    guides.check()
+    for key, texts in guides.rows():
+        db.execute("INSERT INTO guide VALUES (?,?)", (key, json.dumps(texts, ensure_ascii=False, separators=(",", ":"))))
 
 
 # How many products go in one block. The app unpacks a whole block to read one of them.

@@ -8,7 +8,7 @@ The first version, for Android 8 and newer and iOS 17 and newer.
 
 ### Training
 
-- 2569 exercises with a moving drawing each, from barbells and machines to yoga, Pilates and stretching, your own exercises, routines and a first plan based on your answers
+- 2569 exercises with a moving drawing and a short explanation each, from barbells and machines to yoga, Pilates and stretching, your own exercises, routines and a first plan based on your answers
 - Workouts with supersets, warm-ups, drop sets, sets to failure and effort, which survive closing the app
 - Rest timer on the lock screen, records, progress and training per muscle
 - Fixed days for a routine or every so many days, with a way to skip, an overview of the week and a reminder for what is still open

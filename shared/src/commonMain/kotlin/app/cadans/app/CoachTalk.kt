@@ -541,7 +541,8 @@ class CoachTalk internal constructor(
 
     private fun technique(exercise: Exercise, question: String) = CoachAnswer(
         question, Topic.Technique,
-        listOf(t.with(T.Say_Technique, exercise.name) + t.cues(exercise.movement).joinToString("") { "\n• $it" }),
+        training.guide(exercise)?.let { listOf("${t.with(T.Say_Technique, exercise.name)} ${it.how}", "${t[T.WatchOut]}: ${it.watch}") }
+            ?: listOf(t.with(T.Say_Technique, exercise.name) + t.cues(exercise.movement).joinToString("") { "\n• $it" }),
         exercises = listOf(exercise), next = listOf(Topic.WarmUp, Topic.Reps, Topic.Injury),
     )
 

@@ -142,6 +142,9 @@ data class Exercise(
         get() = MovementPattern.entries.firstOrNull { it.name == pattern } ?: MovementPattern.Isolation
 }
 
+/** How to do an exercise and what to watch out for, each in one or a few sentences. */
+data class Guide(val how: String, val watch: String)
+
 /** What this person did for a challenge on one day. It stands next to the workouts of that day and is not one itself. */
 @Serializable
 data class ChallengeWork(

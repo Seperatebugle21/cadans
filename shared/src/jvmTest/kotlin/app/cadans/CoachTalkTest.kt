@@ -8,6 +8,7 @@ import app.cadans.home.HomeCard
 import app.cadans.model.CoachPermission
 import app.cadans.model.Meal
 import app.cadans.model.Metric
+import app.cadans.model.Muscle
 import app.cadans.model.Nutrient
 import app.cadans.model.Schedule
 import app.cadans.store.Days
@@ -228,7 +229,10 @@ class CoachTalkTest {
         val squat = core.talk.ask("How do I do a squat?")
         assertEquals(Topic.Technique, squat.topic)
         assertTrue("squat" in squat.exercises.single().name.lowercase())
-        assertTrue(squat.lines.single().lines().size >= 3)
+        assertEquals(core.training.guide(squat.exercises.single())!!.let { listOf(it.how, it.watch) }, squat.lines.map { it.substringAfter(": ") })
+        // An exercise that somebody made has the general tips.
+        core.training.createExercise("Bear hold", null, listOf(Muscle.Abs), emptyList(), compound = false, timed = true)
+        assertTrue(core.talk.ask("how do I do a bear hold").lines.single().lines().size >= 3)
         val back = core.talk.ask("exercises for my back")
         assertEquals(Topic.Exercises, back.topic)
         assertTrue(back.exercises.size in 2..4)

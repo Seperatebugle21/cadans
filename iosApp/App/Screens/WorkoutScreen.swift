@@ -458,6 +458,7 @@ private struct ExercisePage: View {
                     Flow(spacing: 8) {
                         if counting.timed, open != nil { Button(t[.holdTimer], systemImage: "timer") { holding = true }.soft() }
                         Button(t[.addSet]) { onChange(entry.with(sets: entry.sets + [app.core.training.doNewSet(after: entry.sets.last)])) }.soft()
+                        Button(t[.howTo]) { router.open(.exercise(entry.exerciseId)) }.soft()
                     }
                 }
                 .animation(.settle, value: entry.sets.map(\.id))

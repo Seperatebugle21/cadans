@@ -1,0 +1,253 @@
+# One more sentence for a special way of doing the exercise. It stands behind the text above, one or two per exercise.
+
++one-side
+Do both sides the same number of times, and start with your weaker side.
+Doe beide kanten even vaak en begin met je zwakste kant.
+Fais autant de répétitions de chaque côté, en commençant par le plus faible.
+Beide Seiten gleich oft machen und mit der schwächeren beginnen.
+
++alternate
+Switch sides with every repetition.
+Wissel bij elke herhaling van kant.
+Change de côté à chaque répétition.
+Bei jeder Wiederholung die Seite wechseln.
+
++pause
+Stay still for a moment at the hardest point.
+Blijf op het zwaarste punt even stil.
+Reste immobile un instant au point le plus dur.
+Am schwersten Punkt kurz stillhalten.
+
++dead
+Start every repetition from a complete standstill, without bouncing.
+Begin elke herhaling vanuit volledige stilstand, zonder te veren.
+Démarre chaque répétition à l’arrêt complet, sans rebond.
+Jede Wiederholung aus dem völligen Stillstand beginnen, ohne zu federn.
+
++incline
+The bench slopes up: you feel it more at the top of your chest and in your shoulders.
+De bank staat schuin omhoog: je voelt het meer bovenaan je borst en in je schouders.
+Le banc est incliné : tu le sens plus en haut de la poitrine et dans les épaules.
+Die Bank steht schräg nach oben: du spürst es mehr oben in der Brust und in den Schultern.
+
++incline-hands
+With your hands higher than your feet it becomes easier: a good way to learn it.
+Met je handen hoger dan je voeten wordt het makkelijker: goed om het te leren.
+Avec les mains plus hautes que les pieds c’est plus facile : idéal pour apprendre.
+Mit den Händen höher als den Füßen ist es leichter: gut zum Lernen.
+
++decline
+The bench slopes down: fix your legs well and get up slowly afterwards.
+De bank staat schuin omlaag: zet je benen goed vast en kom achteraf traag recht.
+Le banc est décliné : bloque bien les jambes et relève-toi lentement après.
+Die Bank fällt ab: Beine gut fixieren und danach langsam aufrichten.
+
++decline-feet
+With your feet higher than your hands it becomes heavier for your shoulders and upper chest.
+Met je voeten hoger dan je handen wordt het zwaarder voor je schouders en bovenborst.
+Avec les pieds plus hauts que les mains, c’est plus dur pour les épaules et le haut de la poitrine.
+Mit den Füßen höher als den Händen wird es schwerer für Schultern und obere Brust.
+
++close
+Your hands are close together: more work for your triceps.
+Je handen staan dicht bij elkaar: meer werk voor je triceps.
+Mains rapprochées : plus de travail pour les triceps.
+Die Hände sind eng zusammen: mehr Arbeit für den Trizeps.
+
++wide
+Your hands are wider than usual, so the movement gets shorter.
+Je handen staan breder dan gewoonlijk, dus de beweging wordt korter.
+Les mains sont plus écartées que d’habitude : le mouvement est plus court.
+Die Hände sind breiter als sonst, der Weg wird kürzer.
+
++wide-feet
+Your feet are wider than usual: push your knees out over your toes.
+Je voeten staan breder dan gewoonlijk: duw je knieën naar buiten over je tenen.
+Les pieds sont plus écartés que d’habitude : pousse les genoux au-dessus des orteils.
+Die Füße stehen breiter als sonst: Knie über die Zehen nach außen drücken.
+
++narrow-feet
+Your feet are close together: go only as deep as your heels stay down.
+Je voeten staan dicht bij elkaar: zak maar zo diep als je hielen op de grond blijven.
+Les pieds sont rapprochés : descends seulement tant que les talons restent au sol.
+Die Füße stehen eng: nur so tief gehen, wie die Fersen unten bleiben.
+
++underhand
+Hold with your palms up or towards you, so that your biceps helps more.
+Pak vast met je handpalmen omhoog of naar je toe, zodat je biceps meer helpt.
+Prise paumes vers le haut ou vers toi : le biceps aide davantage.
+Mit den Handflächen nach oben oder zu dir greifen, dann hilft der Bizeps mehr.
+
++reverse-press
+Hold with your palms towards your face and use a spotter: the bar can slip more easily.
+Pak vast met je handpalmen naar je gezicht en laat iemand meehelpen: de stang glijdt makkelijker weg.
+Prise paumes vers le visage, avec un pareur : la barre glisse plus facilement.
+Mit den Handflächen zum Gesicht greifen und einen Helfer nutzen: die Stange rutscht leichter weg.
+
++neutral
+Your palms face each other, which is often kinder to your shoulders.
+Je handpalmen wijzen naar elkaar, dat is vaak prettiger voor je schouders.
+Les paumes se font face, ce qui ménage souvent les épaules.
+Die Handflächen zeigen zueinander, das ist oft angenehmer für die Schultern.
+
++snatch-grip
+Take the bar very wide and keep your upper back extra tight.
+Pak de stang heel breed vast en hou je bovenrug extra strak.
+Saisis la barre très large et gaine bien le haut du dos.
+Die Stange sehr breit greifen und den oberen Rücken besonders fest halten.
+
++band
+The band pulls harder the further you go: keep it under control on the way back too.
+De band trekt harder hoe verder je gaat: hou hem ook op de terugweg onder controle.
+L’élastique tire plus fort à mesure que tu avances : contrôle aussi le retour.
+Das Band zieht stärker, je weiter du gehst: auch auf dem Rückweg kontrollieren.
+
++band-help
+The band helps you at the bottom: step out of it carefully.
+De band helpt je onderaan: stap er voorzichtig uit.
+L’élastique t’aide en bas : sors-en avec prudence.
+Das Band hilft dir unten: vorsichtig aussteigen.
+
++chains
+The weight gets heavier at the top: push on until the end.
+Het gewicht wordt bovenaan zwaarder: duw door tot het einde.
+La charge s’alourdit en haut : pousse jusqu’au bout.
+Oben wird das Gewicht schwerer: bis zum Ende durchdrücken.
+
++smith
+The bar moves along a fixed line: place your feet or bench so that this line fits you.
+De stang volgt een vaste lijn: zet je voeten of bank zo dat die lijn bij je past.
+La barre suit une ligne fixe : place les pieds ou le banc pour qu’elle te convienne.
+Die Stange läuft auf einer festen Linie: Füße oder Bank so stellen, dass sie für dich passt.
+
++machine
+Set the seat and the pads to your own size first.
+Stel eerst de zit en de kussens in op jouw lengte.
+Règle d’abord le siège et les coussins à ta taille.
+Zuerst Sitz und Polster auf deine Größe einstellen.
+
++ball
+The ball wobbles: take a lighter weight and place your feet wide.
+De bal wiebelt: neem een lichter gewicht en zet je voeten breed.
+Le ballon bouge : prends plus léger et écarte les pieds.
+Der Ball wackelt: leichteres Gewicht nehmen und die Füße breit stellen.
+
++unstable
+The surface wobbles: start slowly and without weight.
+De ondergrond wiebelt: begin traag en zonder gewicht.
+La surface bouge : commence lentement et sans charge.
+Der Untergrund wackelt: langsam und ohne Gewicht beginnen.
+
++straps
+Your feet or hands hang in the straps: hold your belly tight, so that you do not swing.
+Je voeten of handen hangen in de banden: hou je buik strak, zodat je niet slingert.
+Pieds ou mains dans les sangles : gaine le ventre pour ne pas te balancer.
+Füße oder Hände hängen in den Schlingen: Bauch fest halten, damit du nicht schwingst.
+
++half-kneeling
+Kneel on one knee and squeeze the glute of that side.
+Kniel op één knie en span de bil van die kant aan.
+Un genou au sol, serre le fessier de ce côté.
+Auf einem Knie knien und das Gesäß dieser Seite anspannen.
+
++kneeling
+Kneel upright with your hips straight and your glutes tight.
+Kniel rechtop met je heupen gestrekt en je billen aangespannen.
+À genoux, buste droit, hanches tendues et fessiers gainés.
+Aufrecht knien, Hüfte gestreckt, Gesäß angespannt.
+
++knees
+From your knees it is easier: keep a straight line from your knees to your head.
+Vanop je knieën is het makkelijker: hou een rechte lijn van je knieën tot je hoofd.
+Sur les genoux c’est plus facile : garde une ligne droite des genoux à la tête.
+Auf den Knien ist es leichter: eine gerade Linie von den Knien bis zum Kopf halten.
+
++seated
+You sit, so your legs cannot help: keep your back tall.
+Je zit, dus je benen kunnen niet helpen: hou je rug recht.
+Tu es assis, les jambes n’aident pas : garde le dos droit.
+Du sitzt, die Beine helfen nicht mit: Rücken aufrecht halten.
+
++deficit
+You stand higher, so the way down is longer: go lighter than usual.
+Je staat hoger, dus de weg naar beneden is langer: neem lichter dan gewoonlijk.
+Tu es surélevé, la descente est plus longue : prends plus léger que d’habitude.
+Du stehst erhöht, der Weg ist länger: leichter nehmen als sonst.
+
++heels
+Your heels stand higher, so that you can go deeper with an upright chest.
+Je hielen staan hoger, zodat je dieper kunt met een rechte borst.
+Les talons sont surélevés : tu descends plus bas, buste droit.
+Die Fersen stehen erhöht, so kommst du mit aufrechter Brust tiefer.
+
++slow
+Go down very slowly, in about four or five seconds.
+Zak heel traag, in ongeveer vier of vijf seconden.
+Descends très lentement, en quatre ou cinq secondes.
+Sehr langsam absenken, in etwa vier oder fünf Sekunden.
+
++bottoms-up
+Hold the kettlebell upside down and squeeze hard, so that it stays upright.
+Hou de kettlebell ondersteboven vast en knijp hard, zodat hij recht blijft.
+Tiens la kettlebell à l’envers et serre fort pour qu’elle reste droite.
+Die Kettlebell verkehrt herum halten und fest zudrücken, damit sie aufrecht bleibt.
+
++weighted
+Hang or hold the extra weight so that it cannot swing.
+Hang of hou het extra gewicht zo dat het niet kan slingeren.
+Fixe ou tiens la charge ajoutée pour qu’elle ne se balance pas.
+Das Zusatzgewicht so hängen oder halten, dass es nicht schwingt.
+
++jump
+Land softly on both feet before you go on.
+Land zacht op beide voeten voor je verdergaat.
+Atterris en douceur sur les deux pieds avant de continuer.
+Weich auf beiden Füßen landen, bevor du weitermachst.
+
++overhead
+Keep the weight above your head with a straight arm the whole time.
+Hou het gewicht de hele tijd met een gestrekte arm boven je hoofd.
+Garde la charge au-dessus de la tête, bras tendu, tout le temps.
+Das Gewicht die ganze Zeit mit gestrecktem Arm über dem Kopf halten.
+
++twist
+Turn your trunk calmly along, and come back to the middle before the next one.
+Draai je romp rustig mee en kom terug naar het midden voor de volgende.
+Tourne le buste calmement et reviens au centre avant la suivante.
+Den Rumpf ruhig mitdrehen und vor der nächsten zur Mitte zurückkommen.
+
++press-after
+Finish by pressing the weight above your head, and only then lower it.
+Eindig door het gewicht boven je hoofd te duwen en laat het pas dan zakken.
+Termine en poussant la charge au-dessus de la tête, puis redescends.
+Zum Schluss das Gewicht über den Kopf drücken und erst dann senken.
+
++curl-after
+Bend your arms and bring the weights to your shoulders when you are up.
+Buig je armen en breng de gewichten naar je schouders als je recht staat.
+Plie les bras et amène les charges aux épaules une fois debout.
+Oben die Arme beugen und die Gewichte zu den Schultern bringen.
+
++knee-after
+Bring your knee up when you stand, and hold your balance for a moment.
+Breng je knie omhoog als je recht staat en hou even je evenwicht.
+Monte le genou une fois debout et garde l’équilibre un instant.
+Im Stand das Knie hochbringen und kurz das Gleichgewicht halten.
+
++pulse
+Make small, short movements in the lowest part without standing up.
+Maak kleine, korte bewegingen in het laagste deel zonder recht te komen.
+Fais de petits mouvements courts en bas, sans te relever.
+Unten kleine, kurze Bewegungen machen, ohne aufzustehen.
+
++half
+Do only a part of the movement, on purpose and under control.
+Doe bewust maar een deel van de beweging, met controle.
+Ne fais volontairement qu’une partie du mouvement, en contrôlant.
+Bewusst nur einen Teil der Bewegung machen, kontrolliert.
+
++other-side
+Do the other side as well, for just as long.
+Doe ook de andere kant, even lang.
+Fais aussi l’autre côté, aussi longtemps.
+Auch die andere Seite machen, genauso lang.

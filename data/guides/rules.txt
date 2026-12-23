@@ -1,0 +1,448 @@
+# Which exercise gets which explanation. The first rule that fits the English name (in small letters) wins.
+# Left the key of the text in the other files here, right a regular expression.
+
+[yoga]
+flow                    sun salutation|vinyasa|power yoga
+tai-chi                 tai chi|qigong
+session-calm            session
+cobra                   cobra|upward-facing|sphinx
+backbend                camel|standing backbend|fish pose
+wheel                   wheel
+crow                    crow
+forearm-balance         forearm stand|dolphin
+inversion               shoulder stand|plow
+rest-lying              corpse|legs up
+happy-baby              happy baby
+puppy                   puppy
+thread-needle           thread
+glute-bridge            bridge
+butterfly               bound angle|butterfly
+hero-back               reclined hero
+sit-tall                easy pose|lotus|staff|^hero
+garland                 garland|goddess
+chair                   chair
+side-angle              extended side|gate
+triangle                triangle
+balance                 half moon|dancer|tree|eagle|warrior iii|standing split
+warrior                 warrior
+low-lunge               low crescent
+warrior                 crescent lunge
+lizard                  lizard
+fold-half               half forward
+fold                    forward fold|ragdoll
+mountain                mountain
+child                   child
+
+[stretching]
+backbend                looking at ceiling
+stretch-quad            half locust
+cobra                   lower back curl
+flutter                 scissor kick
+crunch                  toe touchers
+stretch-knee            knee circles
+stretch-world           world's greatest|groiners|walking lunge with reach|reverse lunge with torso
+downward-dog            downward dog calf|downward-facing dog
+dog-leg                 knee to nose|three-legged dog
+walk-stretch            ^walking |frankenstein walk
+swing-leg               leg swing|front leg raises|rear leg raises|side leg raises
+inchworm                inchworm
+roll                    smr|foam roll |massage|ball release
+breathing               breathing
+vacuum                  vacuum
+superman                superman
+bow                     ^bow pose
+superman                locust
+stretch-neck            neck|chin to chest|levator|upper trapezius
+stretch-foot            toe stretch|shin stretch|anterior tib
+stretch-ankle           ankle circles|ankle mobil|ankle pump|peroneals stretch|posterior tibialis
+stretch-calf            ^(?!.*hamstring).*calf stretch|soleus|gastroc
+stretch-hamstring-lying leg-up hamstring|lying hamstring|90/90 hamstring|band hamstring|hand-to-big|intermediate groin
+stretch-hamstring       hamstring|chair leg extended|half split|toe touches|head-to-knee|runner's stretch|upper back-leg grab
+splits                  splits?$|straddle$
+stretch-side            side bend|(?<!tricep )side stretch|lateral stretch|side-lying floor|crescent moon|gate pose|mermaid
+stretch-hip-side        it band
+stretch-hip-mobility    hip switch|hip circles|hip controlled|banded hip mobil|lying knee rock|adductor rock|rocking frog
+stretch-hip-flexor      hip flexor|couch stretch
+stretch-quad            quad(?!ruped)
+stretch-glute           glute|figure four|ankle on the knee|90/90 hip stretch|knee across the body|cow face|eagle pose
+pigeon                  ^(?:king )?pigeon|sleeping pigeon
+stretch-adductor        adductor|groin(?! and)|frog stretch|side lunge
+stretch-back-round      groin and back|knees to chest|one knee to chest|hug a ball|round.*back|chair lower back|pyramid|pilates spine|upper back stretch
+stretch-back-lying-turn iron crosses|lying crossover|scorpion|supine spinal
+stretch-back-turn       twist|middle back|spinal stretch|thoracic rotation|open book|torso rotation|windmills|chest stretch with rotation|spine twist|middle back|spinal stretch|pilates saw
+stretch-back-open       thoracic extension|chest opener$|back extension stretch
+wall-slide              wall angel|floor angel|snow angel
+stretch-squat           sit squats|squat
+child                   child's pose
+stretch-spine-move      cat stretch|cat-cow|segmental
+pelvic                  pelvic
+stretch-wrist           (?<!side )wrist|forearm|finger|prayer
+stretch-triceps         triceps?
+stretch-biceps          biceps
+stretch-lat             lat |lat$|one arm against|one handed hang
+stretch-shoulder-move   arm circles|arm swing|elbow circles|shoulder circles|scapular circle|shoulder raise|shoulder controlled|round the world|dynamic chest|dynamic back
+stretch-chest           chest|chair upper body|elbows back|cactus
+stretch-shoulder        shoulder|deltoid|eagle arms|side wrist|sleeper
+stretch-long            overhead|upward
+session-calm            session|yin
+
+[other]
+run                     trail running
+battle-rope             battle rope|battling ropes
+burpee                  burpee|sprawl$|squat thrust
+push-up-jump            clapping|plyo|push-up depth jump
+serratus-punch          serratus
+fly-cable               cable iron cross
+arms-hold-out           ^iron cross|crucifix|lateral raise hold|small arm circle
+rear-fly                rear delt|low-pulley side lateral
+floor-press             floor press
+crunch-stand            standing (?:bicycle|elbow|side crunch)
+leg-raise-hang          hanging (?:bicycle|flutter|pike|l-sit)|hanging.*raise|raise hold on parallel
+bicycle                 air bike
+plank-move              plank jack|plank hip|plank to push-up|plank with|spiderman plank
+plank-side              ^(?!.*push).*side plank
+plank-reverse           reverse plank
+crunch                  curl-up
+sit-up                  sit-up and press|sprinter sit
+cardio-machine          ladder climbing|arm bike
+step-cardio             step aerobics
+climb                   bouldering|rock climbing
+paddle                  canoe|kayak|paddling
+rope-climb              london bridges
+dead-bug                dead bug
+v-up                    cocoons
+push-up-side            isometric wipers
+pass-kettlebell         figure 8|pass between
+twist-seat              seated (?:barbell|cable) twist|seated torso
+crunch-weight           cable crunch
+crunch-side             twisting sit-up
+pallof                  pallof
+curl                    cable squat curl|high pulley
+row-seated              squat (?:cable )?row
+squat-belt              belt squat|weighted squat
+squat-behind            barbell hack squat
+squat-shoulder          landmine hack|sandbag shoulder squat
+squat-hands             dumbbell squat(?: with curl)?$|suitcase squat|trap bar squat$
+back-extension-ball     downward facing balance
+lunge-walk              walking lunge
+clean                   rack delivery
+clean-press             circus bell
+glute-bridge            hip lift with band
+kickback                ^leg lift
+hip-lift-prone          ^flutter kicks
+raise-overhead          raise to overhead|raise over head|raise above head|front raise and pullover|lu raise
+pilates-hundred         hundred
+pilates-roll            roll-over|roll-up|rolling like|open-leg rocker
+pilates-stretch         pilates (?:double|single)-leg stretch|scissors$|reformer knee stretch
+pilates-legs            leg circle|lying circle|single-leg kick|double-leg kick|kneeling side kick|leg lowers
+v-up                    teaser
+superman                pilates swan
+session-calm            pilates session
+leg-press               reformer footwork
+
+get-up                  get-up
+windmill                windmill|bent press
+get-up                  arm bar$
+
+complex                 devil's press|man maker
+clean-press             (?:clean|cluster).*(?:press|jerk|thruster|cycle)|barbell cluster|double kettlebell long cycle
+clean-light             clean and squat
+clean                   clean and front squat
+squat-front             clean recovery|front squat|front barbell squat$|^(?:sandbag )?zercher squats?$|cross-arm|frankenstein squat
+olympic-pull            clean pull|snatch pull|high pull(?!ey)|clean shrug|snatch shrug|panda pull|clean high|snatch high
+deadlift                clean deadlift|snatch deadlift
+snatch-balance          snatch balance|drop snatch|tall snatch
+snatch-light            (?:kettlebell|dumbbell).*snatch(?!-)
+snatch                  snatch(?!-)
+clean-light             (?:kettlebell|dumbbell|medicine ball|sandbag).*clean|bottoms-up clean
+clean                   clean
+press-landmine          landmine (?:push press|split jerk|press)|linear jammer|landmine linear
+jerk                    jerk recovery|jerk balance|(?:push|split|power|squat|kettlebell) jerk|jerk$
+push-press              jerk dip|push press
+thruster                thruster
+
+to-shoulder             (?:to|over) shoulder
+stone-load              stone over bar|atlas stone|keg load|sandbag load
+tire-flip               tire flip
+clean-press             log lift
+carry-front             conan|stone carry|keg carry|bear hug carry|zercher carry|front-rack carry|husafell|medicine ball carry|cross-body carry
+carry-overhead          overhead carry|waiter carry|bottoms-up kettlebell carry
+carry                   carry|farmer|yoke|power stairs
+push-heavy              sled push|prowler|sled overhead backward|forward drag|car push
+pull-heavy              sled (?:pull|drag|row)|backward drag|truck pull|forward sled|lateral sled|bear crawl sled|sled drag
+grip-hold               pinch|axle hold|barbell hold|dumbbell hold|head hold
+
+jump-box                box jump|bench jump|step-up jump
+jump-depth              depth|drop push
+throw                   throw|chest pass|chest push|medicine ball scoop|catch and|heavy bag thrust|return push|side toss|medicine ball full twist
+slam                    slam|sledgehammer
+squeeze-press           isometric chest
+sprint-drill            skip$|fast skipping|box skip|butt kick|arm drill|wall drill|start technique|moving claw|quick leap|sprint drill|bench sprint|straight-leg run|high knees|hop-sprint
+jump-tuck               tuck jump
+jump-split              split jump|scissors jump|lunge jump|split squat jump|jump lunge|lunge sprint|stride jump
+jump-broad              broad jump|long jump|frog hops
+jump-hop                pogo|line hop|leg hop|ladder single
+jump-over               hurdle|cone hop|over a bar
+jump-bound              bound|lateral hop|single-leg push-off|single leg push-off|triple
+jacks                   jumping jacks|half jack|cross jack|seal jack|scissor jack|step jack|star jump|squat jack
+agility                 shuffle|carioca|ladder|t-drill|five-ten|shuttle|side step|fast feet
+swing                   vertical swing|swing
+jump-squat              jump squat|squat jump|rocket jump|vertical jump|jump$
+
+swim                    swimming|treading|kickboard
+cardio-machine          elliptical|stairmaster|ski machine|ladder climbing|vertical climber|arm bike|ergometer|step mill|cross-country
+row-machine             rowing
+bike                    bicycl|biking|bike|spinning|cycling
+rope-jump               rope jumping|double-under
+easy-cardio             aerobics|aqua|water walking|dancing|march in place|jog in place|butt kicks
+walk                    walking|hiking|rucking|power walking|treadmill walk
+sprint                  sprint|hill
+run                     run$|run(?:ning)?\b|jogging|runner|stair running
+skate                   skating
+box                     punch|jab|hook|uppercut|strike|front kick|side kick|roundhouse|shadow box|speed bag|heavy bag|bob and|cross$
+wall-ball               wall ball
+rope-climb              climbing|bouldering|rope climb|peg board
+crawl                   sit-through
+crawl                   crawl|crab walk|gorilla walk|lizard
+
+chin-tuck               chin tuck
+neck                    neck (?:ext|flex|side|res|ex|press (?:front|back|side))|wall neck|head harness
+
+wall-sit                wall sit
+duck-walk               duck walk
+squat-jefferson         jefferson squat
+jefferson-curl          jefferson curl
+squat-side              cossack
+lunge-side              lateral lunge
+adduction               ball squeeze|adduct|inner thigh|copenhagen
+hip-machine             thigh abductor|seated band hip abduction
+hip-abduction           hip abduction|side-lying (?:band )?leg raise|weighted side-lying|side-lying leg
+clamshell               clamshell
+band-walk               band walk|monster walk
+knee-gentle             quad set|terminal knee|short-arc|straight leg raise$
+hip-flexion             hip flexion|standing knee raise
+kickback                donkey kick(?!.*calf)|glute kickback|standing band kickback|cable kickback|hip extension with bands
+hamstring-walkout       hamstring walkout
+glute-ham               nordic hamstring|assisted nordic|glute.ham
+squat-sissy             sissy|reverse nordic
+leg-curl-slide          ball leg curl|sliding leg curl|suspended leg curl|hamstring slides
+leg-curl                leg curl|hamstring curl|prone manual|towel curl
+leg-extension           leg extension
+calf-press              calf press
+tibialis                tibialis|reverse calf|heel walk
+calf-seated             seated calf|seated one-leg calf|seated.*calf raise
+calf-raise              calf raise|calf raises|tiptoe
+foot-strength           foot doming|balance board|downward facing balance
+rollout                 rollout|ab wheel|ab roller|body saw|fallout|stir the pot
+
+squat-machine           hack squat machine|lying machine squat|pendulum|v-squat|^hack squat$|narrow stance hack|single-leg hack|reverse hack
+leg-press               leg press
+split-bulgarian         bulgarian split|smith single-leg split
+squat-back              smith machine hack
+squat-one-leg           pistol|one leg barbell squat|shrimp|skater squat|single-leg.*(?:squat)
+b-stance                b-stance|staggered-stance
+lunge-side              side split squat|sliding lateral
+split-squat             split squat|elevated back lunge
+lunge-curtsy            curtsy
+lunge-reverse           reverse lunge|rear lunge
+lunge-walk              walking lunge|lunge pass
+lunge                   lunge
+squat-overhead          overhead.*squat|squat.*overhead|sots
+step-side               lateral step|step-down|poliquin
+step-up                 step.?ups?|stair
+squat-landmine          landmine.*squat
+squat-sumo              sumo.*squat|plie
+squat-box               box squat|squat to a bench|chair squat|sit-to-stand|anderson|pin squat
+squat-hold              squat hold|spanish squat
+squat-goblet            goblet|plate squat|bear hug squat|cable squat$|medicine ball squat
+deadlift-light          cable deadlift
+squat-body              bodyweight squat|prisoner|hindu squat|suspended squat|squat pulse|mini-band squat|one-and-a-half|squat to calf|band squat|kneeling squat
+squat-back              squat
+
+good-morning            good morning(?!.*pull through)
+pull-through            pull.through
+hip-thrust              hip thrust
+frog-pump               frog pump
+glute-bridge            glute bridge(?! floor)|bridge|butt lift
+reverse-hyper           reverse hyper
+back-extension-ball     ball back extension|ball hyper|no hyperextension bench
+back-extension          back extension(?! stretch)|hyperext
+deadlift-one-leg        single-leg.*(?:deadlift|good morning)|one-legged deadlift
+rack-pull               rack pull|block pull|pulls? from blocks
+deadlift-romanian       romanian|stiff.leg|dimel|wide stance stiff
+deadlift-sumo           sumo deadlift
+deadlift-trap-bar       trap bar deadlift|car deadlift|leverage deadlift|rickshaw deadlift
+deadlift-light          (?:kettlebell|dumbbell|plate|sandbag|landmine|one-arm side) deadlift|suitcase deadlift
+deadlift                deadlift
+
+handstand-push-up       handstand push
+handstand               handstand|wall walk
+headstand               headstand
+planche                 ^(?:full|straddle|tuck) planche|planche lean|pseudo planche
+push-up-pike            pike push|pike hold
+push-up-wave            dive bomber|hindu push|push-up to downward
+push-up-scapula         scapular push
+row-plank               renegade|plank row
+push-up-side            archer push|typewriter push|one-arm.*push-up|single-arm push|uneven|staggered push|sliding fly|lateral push-up walk
+push-up-hold            push-up hold
+push-up-close           (?:diamond|close.*|sphinx|tiger bend) push-up|push-up.*close(?!.*wide)|push-ups - close
+push-up-more            (?:push-up|push up) (?:with (?!feet)|jack|to)|spiderman push|clock push|one-leg push
+push-up                 push-?up
+support-hold            support hold
+triceps-body            bodyweight triceps|body tricep|suspended triceps
+dip-bench               bench dip|floor dip
+dip                     dips?\b
+halo                    halo
+triceps-overhead        seated triceps press
+press-behind-neck       behind.*neck.*press|press.*behind|bradford
+triceps-press           california|jm press|tate press|press to chin|lying triceps press|to skull
+squeeze-press           squeeze press|svend|press-out
+chest-press-machine     (?:machine|leverage).*chest press
+chest-press-standing    (?:cable|band).*chest press|incline band press|decline band press|standing.*chest press
+bench-dumbbell          (?:dumbbell|kettlebell|db).*(?:bench press|bench with palms|press on stability|incline.*press|decline.*press)|incline dumbbell press|flat bench cable press|close-grip dumbbell press
+bench-press             neck press|bench press|board press|pin presses|larsen|spoto|chain press|swiss bar press|smith machine (?:decline|close-grip incline) press|ez-bar press|decline smith
+face-pull               face pull|to neck
+
+press-arnold            arnold
+rotate-press            cuban
+press-side              press to the side|para press|seesaw|see-saw
+press-machine           (?:leverage|machine).*shoulder press|viking
+press-shoulder          curl and press
+press-shoulder          military|press$|press -|press with|presses$
+
+upright-row             upright
+skin-the-cat            skin the cat|german hang
+lever                   (?<!-)lever\b(?! bar)|ice cream|inverted hang|human flag
+row-supported           chest-supported landmine row|lying t-bar row
+row-long-bar            landmine row|long bar|t-bar|meadows
+row-supported           chest-supported(?!.*rear)|seal row|batwing|head-supported|incline.*row|bench pull|cambered|bench cable row
+row-one-arm             one-arm (?:dumbbell|bent|machine|band bent).*row|kroc|dead-stop dumbbell|suitcase row|one-arm row|split-stance|alternating kettlebell row|bird dog row
+rear-fly                rear-delt|rear lateral|reverse fl|reverse machine fl|back flyes|sled reverse
+row-high                high row|high pulley row|low pulley
+row-body                inverted|ring row|suspended row|mid row|doorway row|table row|towel row|body-up|bench mid rows|one-arm suspended row
+row-seated              ^(?!.*(?:bent.over|pendlay)).*(?:seated|cable|band|machine|standing|shotgun|kneeling).*rows?\b
+row-bent                row
+
+muscle-up               muscle.up
+pull-up-kip             kipping|butterfly pull
+hang-top                flexed arm|chin-over
+shoulder-blade-pull     active hang|scapular pull
+hang                    hang$|dead hang|towel hang
+chin-up                 chin-?ups?|chins?$
+pull-up                 pull.?ups?\b
+pulldown-straight       straight-arm pull|incline pushdown|sliding lat|prone floor
+pulldown                pulldown|pull-down|lat pull
+
+pull-apart              pull.apart
+dislocate               dislocate
+shoulder-blade-pull     scapular retraction|middle back shrug
+shrug                   shrug
+rotation-in             internal rotation
+rotation-out            external rotation|rotation at 90
+raise-ytw               \b[wyt] raise|trap raise|scaption|empty can|shoulder raise|straight raises
+wall-slide              wall slide
+steer                   car drivers|pirate ships
+arms-hold-out           ^iron cross|crucifix|raise hold|small arm circle
+front-raise             front.*raise|front raise|dumbbell raise$
+lateral-raise           lateral|deltoid|power partials|side laterals
+fly-cable               crossover|cross over|iron cross|(?:cable|band).*(?:chest )?fly|cable fl
+fly-machine             butterfly$|machine chest fly
+fly                     fly|around the worlds
+pullover                pullover
+
+curl-body               suspended biceps|ring biceps
+triceps-machine         machine (?:overhead )?triceps
+curl-21                 21s
+curl-hold               curl hold
+curl-zottman            zottman
+wrist-roller            roller
+finger-work             finger
+wrist-curl              ^(?!.*(?:reverse|palms-down)).*wrist curl
+wrist-turn              pronation|supination|deviation|lever bar|wrist rotation|lying supination
+grip                    gripper|squeeze$|towel wring|hand squeeze
+wrist-extension         knuckle rock|wrist curl
+curl-reverse            reverse.*curl|curl.*reverse
+curl-hammer             hammer
+curl-preacher           preacher
+curl-spider             spider curl|prone incline|high bench|lying against
+curl-incline            incline.*curl|bayesian|behind the body|flexor|over incline
+curl-concentration      concentration
+curl-drag               drag curl
+curl                    curl
+
+pushdown                pushdown|cable one arm tricep|cross-body cable triceps
+triceps-kickback        kickback|bent-over.*triceps
+skull-crusher           skull|low cable triceps|chain handle|lying.*tricep|floor.*tricep|decline.*triceps|incline (?:barbell|dumbbell|cable) triceps|rolling|cable incline|ball dumbbell triceps|pronated|supinated
+triceps-overhead        tricep|overhead ext
+
+leg-raise-hang          hanging|toes to bar|parallel bars|ab strap|knees to elbows|gorilla chin
+dragon-flag             dragon
+l-sit                   l-sit|v-sit$|v-sit hold|pike leg lift
+bicycle                 bicycle|air bike|elbow to knee|cross-body crunch
+bear                    bear plank|spider crawl
+mountain-climber        mountain
+tuck-in                 exercise ball pull|slide crunch|(?:ball|sliding|suspended|plank to) pike|knee tuck|suspended reverse
+plank-reverse           reverse plank|tabletop|crab toe
+plank-move              plank (?:hip|knee|shoulder|toe|up|walk|with|to)|spiderman plank
+plank                   plank
+seat-tuck               leg pull-in|in-and-out|leg tucks|bench leg pull
+crunch-reverse          reverse crunch|hip raise|butt-ups|bottoms up|leg raise with hip
+flutter                 flutter|scissor
+leg-raise-floor         leg raise|single-leg raise|toe tap$|windshield|isometric wipers
+side-raise-floor        side jackknife|side v-up|side-lying crunch
+v-up                    v-up|jackknife|tuck-up|sprinter sit|double crunch|tuck crunch
+hollow                  hollow|boat hold
+superman                superman|arch |cobra|swimmer|prone back|locust
+bird-dog                bird dog
+chop                    chop|cable lift|diagonal lift|judo|spell caster
+russian-twist           russian|plate twist|figure 8|seated.*twist|pass between
+twist-stand             twist|landmine 180|landmine rotation|torso rotation|cable twist
+side-bend               side bend|side crunch
+crunch-weight           (?:cable|rope|band|machine).*crunch|crunch machine
+crunch-side             oblique|heel touch|twisting
+sit-up                  sit.?ups?|otis
+crunch                  crunch|curl-up
+
+[extra]
+band-help       band assisted|reverse band
+jump            jumping pull|burpee pull
+bottoms-up      bottoms-up kettlebell (?!carry)
+overhead        overhead.*(?:lunge|split|step-up)
+press-after     sit-up and press|curl and press|face pull to press|pullover to press|squat with press
+curl-after      (?:squat|lunge) with curl|squat curl
+knee-after      (?:lunge|step-up) with knee
+twist           lunge with twist|with a twist|half turn|oblique twists|with rotation @pallof
+alternate       alternat|seesaw|see-saw
+one-side        ^(?!.*alternat).*(?:single-leg|one-leg|one leg|one-arm|one arm|single-arm|single arm|suitcase (?:carry|row|barbell|deadlift))|@(?:b-stance|split|curl-concentration|lunge-side|step-|windmill|get-up|plank-side|serratus|clamshell|kickback)
+other-side      ^(?!.*(?:rock|frog|butterfly|straddle|toe touches|upper trap)).*@(?:stretch-(?:hamstring|quad|hip-flexor|glute|calf|side|hip-side|back-lying-turn|triceps|world)|pigeon|lizard|low-lunge|warrior|balance|triangle|side-angle|thread-needle|dog-leg)
+pause           paused?\b|halting
+dead            dead-stop|pendlay|\bpin\b|off pins|anderson|dead clean
+incline-hands   incline push-up|wall push-up
+decline-feet    decline push-up|push-?ups?.* feet (?:elevated|on)
+incline         (?:incline|low-to-high).*@(?:bench|chest|squeeze|fly|triceps-press)
+decline         (?:decline|high-to-low).*@(?:bench|chest|squeeze|fly|skull|pullover|triceps-press|crunch|sit-up)
+close           close-grip.*(?:press|push)
+wide            wide-grip|wide dumbbell|push-up wide
+wide-feet       wide.stance
+narrow-feet     narrow stance
+reverse-press   reverse.grip.*press|reverse triceps bench
+underhand       underhand|reverse.grip|yates
+neutral         neutral|palms?.in|palms facing in|hammer grip|swiss bar (?!hammer)|v-bar
+snatch-grip     snatch-grip
+heels           heel-elevated|cyclist
+deficit         deficit|extended range
+knees           knee push|kneeling diamond|knee plank|knee side plank|on knees
+half-kneeling   half-kneeling
+kneeling        tall-kneeling|kneeling.*@(?:pulldown|pushdown|curl|triceps-overhead|fly-cable|face-pull|crunch-weight|row)
+ball            (?:stability|exercise) ball(?!.*(?:chest stretch|back ext|hyper))|physioball
+unstable        bosu|medicine ball (?:push|plank)
+straps          suspended|with straps
+seated          ^(?!.*(?:bent-over)).*seated.*@(?:press-|curl$|curl-(?:hammer|zottman|reverse)|lateral|front-raise|triceps-overhead|good-morning|face-pull|shrug|chest-press-standing|fly-cable|swing)
+slow            negative|eccentric|tempo
+chains          chains|chain press
+band            ^(?!.*(?:assisted|reverse band|mini-band)).*\bbands?\b(?!.*@(?:stretch|dislocate|pull-apart|chest-press-standing|band-walk|pushdown))
+smith           smith
+machine         (?:machine|leverage)(?!.*(?:smith|@(?:chest-press|press-machine|fly-machine|crunch-weight|cardio|squat-machine|hip-machine|row-machine|triceps-machine|leg-press)))
+weighted        weighted.*@(?:pull-up|chin-up|dip|push-up|plank|crunch|sit-up|leg-raise|russian|v-up|dead-bug|bird-dog|back-ext|reverse-hyper|side-bend)
+pulse           pulse
+half            partials|board press|3/4|half (?:dumbbell|kettlebell) get-up

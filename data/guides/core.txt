@@ -1,0 +1,383 @@
+@crunch
+Lie on your back with your knees bent. Curl your ribs towards your hips until your shoulder blades leave the floor, and lower slowly. // Do not pull on your head: your chin stays a fist away from your chest.
+Lig op je rug met je knieën gebogen. Krul je ribben naar je heupen tot je schouderbladen van de grond komen en laat traag zakken. // Trek niet aan je hoofd: je kin blijft een vuist van je borst.
+Sur le dos, genoux pliés. Enroule les côtes vers le bassin jusqu’à décoller les omoplates et redescends lentement. // Ne tire pas sur la tête : garde un poing entre le menton et la poitrine.
+Rückenlage, Knie gebeugt. Die Rippen zur Hüfte einrollen, bis sich die Schulterblätter lösen, und langsam senken. // Nicht am Kopf ziehen: zwischen Kinn und Brust bleibt eine Faust Platz.
+
+@crunch-side
+Curl up and turn one shoulder towards the opposite hip or knee. Lower slowly and go to the other side. // Turn from your ribs, and do not pull your elbow or head around.
+Krul omhoog en draai één schouder naar je andere heup of knie. Laat traag zakken en ga naar de andere kant. // Draai vanuit je ribben en trek niet aan je elleboog of hoofd.
+Enroule le buste et tourne une épaule vers la hanche ou le genou opposé. Redescends lentement et change de côté. // Tourne depuis les côtes, sans tirer sur le coude ni la tête.
+Einrollen und eine Schulter zur gegenüberliegenden Hüfte oder zum Knie drehen. Langsam senken und zur anderen Seite. // Aus den Rippen drehen, nicht an Ellbogen oder Kopf ziehen.
+
+@crunch-reverse
+Lie on your back and pull your knees towards your chest. Curl your hips off the floor and lower them slowly. // Do not swing your legs: your belly does the lifting.
+Lig op je rug en trek je knieën naar je borst. Krul je heupen van de grond en laat ze traag zakken. // Zwaai niet met je benen: je buik doet het tilwerk.
+Sur le dos, ramène les genoux vers la poitrine. Enroule le bassin pour le décoller et redescends lentement. // Ne balance pas les jambes : c’est le ventre qui soulève.
+Rückenlage, Knie zur Brust ziehen. Die Hüfte vom Boden einrollen und langsam senken. // Nicht mit den Beinen schwingen: der Bauch hebt.
+
+@crunch-weight
+Hold the weight or cable close to your head or chest. Curl your ribs towards your hips against the resistance and go back slowly. // Bend your back and not your hips, and do not pull with your arms.
+Hou het gewicht of de kabel dicht bij je hoofd of borst. Krul je ribben naar je heupen tegen de weerstand in en ga traag terug. // Buig je rug en niet je heupen, en trek niet met je armen.
+Tiens la charge ou le câble près de la tête ou de la poitrine. Enroule les côtes vers le bassin contre la résistance et reviens lentement. // Plie le dos et non les hanches, et ne tire pas avec les bras.
+Gewicht oder Kabel nah an Kopf oder Brust halten. Die Rippen gegen den Widerstand zur Hüfte einrollen und langsam zurück. // Den Rücken beugen, nicht die Hüfte, und nicht mit den Armen ziehen.
+
+@sit-up
+Lie on your back with your knees bent. Roll up bone by bone until you sit, and roll back down slowly. // Do not throw yourself up with your arms or neck.
+Lig op je rug met je knieën gebogen. Rol wervel per wervel omhoog tot je zit en rol traag terug. // Gooi jezelf niet omhoog met je armen of nek.
+Sur le dos, genoux pliés. Remonte vertèbre par vertèbre jusqu’à être assis et redescends lentement. // Ne te lance pas avec les bras ou la nuque.
+Rückenlage, Knie gebeugt. Wirbel für Wirbel aufrollen, bis du sitzt, und langsam zurückrollen. // Nicht mit Armen oder Nacken hochwerfen.
+
+@v-up
+Lie long on your back. Lift your legs and upper body at the same time, reach for your feet and lower yourself with control. // Bend your knees when your lower back starts to arch.
+Lig lang op je rug. Til je benen en bovenlichaam tegelijk op, reik naar je voeten en zak gecontroleerd terug. // Buig je knieën wanneer je onderrug hol begint te trekken.
+Allonge-toi sur le dos, bien étiré. Lève les jambes et le buste en même temps, touche tes pieds et redescends en contrôlant. // Plie les genoux si le bas du dos se creuse.
+Lang auf dem Rücken liegen. Beine und Oberkörper gleichzeitig heben, zu den Füßen greifen und kontrolliert senken. // Knie beugen, wenn der untere Rücken ins Hohlkreuz geht.
+
+@bicycle
+Lie on your back and lift your shoulders. Bring one elbow towards the opposite knee while your other leg stretches, and switch smoothly. // Go slowly and turn your chest, not only your elbows.
+Lig op je rug en til je schouders op. Breng één elleboog naar je andere knie terwijl je andere been zich strekt en wissel vloeiend. // Ga traag en draai je borst, niet alleen je ellebogen.
+Sur le dos, épaules décollées. Amène un coude vers le genou opposé pendant que l’autre jambe s’allonge, puis alterne. // Va lentement et tourne la poitrine, pas seulement les coudes.
+Rückenlage, Schultern angehoben. Einen Ellbogen zum gegenüberliegenden Knie bringen, während sich das andere Bein streckt, und fließend wechseln. // Langsam arbeiten und die Brust drehen, nicht nur die Ellbogen.
+
+@leg-raise-floor
+Lie on your back and press your lower back into the floor. Lift your legs and lower them slowly, only as far as your back stays down. // Bend your knees when your lower back comes off the floor.
+Lig op je rug en duw je onderrug in de grond. Til je benen op en laat ze traag zakken, maar zo ver als je rug op de grond blijft. // Buig je knieën wanneer je onderrug loskomt.
+Sur le dos, plaque le bas du dos au sol. Lève les jambes et redescends-les lentement, tant que le dos reste au sol. // Plie les genoux si le bas du dos décolle.
+Rückenlage, den unteren Rücken in den Boden drücken. Beine heben und langsam senken, nur so weit, wie der Rücken unten bleibt. // Knie beugen, wenn sich der untere Rücken löst.
+
+@leg-raise-hang
+Hang or support yourself firmly. Pull your knees or legs up by curling your hips, and lower them slowly. // Do not swing. Bend your knees to make it easier.
+Hang of steun stevig. Trek je knieën of benen op door je heupen te krullen en laat ze traag zakken. // Zwaai niet. Buig je knieën om het makkelijker te maken.
+Suspends-toi ou appuie-toi fermement. Monte les genoux ou les jambes en enroulant le bassin et redescends lentement. // Ne te balance pas. Plie les genoux pour faciliter.
+Fest hängen oder stützen. Knie oder Beine hochziehen, indem du die Hüfte einrollst, und langsam senken. // Nicht schwingen. Mit gebeugten Knien ist es leichter.
+
+@flutter
+Lie on your back and press your lower back into the floor. Keep your legs low and move them in small, calm strokes. // Lift your legs higher when your back starts to arch.
+Lig op je rug en duw je onderrug in de grond. Hou je benen laag en beweeg ze met kleine, rustige slagen. // Hou je benen hoger wanneer je rug hol begint te trekken.
+Sur le dos, plaque le bas du dos au sol. Garde les jambes basses et bouge-les par petits battements calmes. // Monte les jambes si le dos se creuse.
+Rückenlage, den unteren Rücken in den Boden drücken. Die Beine tief halten und mit kleinen, ruhigen Schlägen bewegen. // Beine höher nehmen, wenn der Rücken ins Hohlkreuz geht.
+
+@plank
+Lean on your forearms or hands with your body in one line from head to heels. Squeeze your belly and glutes and keep breathing. // Do not let your hips sag or stick up.
+Steun op je onderarmen of handen met je lichaam in één lijn van hoofd tot hielen. Span je buik en billen aan en blijf ademen. // Laat je heupen niet doorzakken of omhoog steken.
+En appui sur les avant-bras ou les mains, corps aligné de la tête aux talons. Gaine le ventre et les fessiers et respire. // Ne laisse pas les hanches s’affaisser ni remonter.
+Auf Unterarme oder Hände stützen, Körper in einer Linie vom Kopf bis zu den Fersen. Bauch und Gesäß anspannen und weiteratmen. // Hüfte nicht durchhängen lassen oder hochstrecken.
+
+@plank-side
+Lean on one forearm or hand with your elbow under your shoulder. Lift your hips until your body is one straight line, and keep breathing. // Do not let your hips drop or roll backward.
+Steun op één onderarm of hand met je elleboog onder je schouder. Til je heupen op tot je lichaam één rechte lijn is en blijf ademen. // Laat je heupen niet zakken of naar achter draaien.
+En appui sur un avant-bras ou une main, coude sous l’épaule. Monte les hanches jusqu’à aligner le corps et respire. // Ne laisse pas les hanches descendre ni partir en arrière.
+Auf einen Unterarm oder eine Hand stützen, Ellbogen unter der Schulter. Hüfte heben, bis der Körper eine Linie ist, und weiteratmen. // Hüfte nicht sinken oder nach hinten kippen lassen.
+
+@plank-move
+Start in a plank with your body in one line. Do the movement slowly while your hips stay as still as you can. // Put your feet wider when your hips wobble.
+Begin in een plank met je lichaam in één lijn. Doe de beweging traag terwijl je heupen zo stil mogelijk blijven. // Zet je voeten breder als je heupen wiebelen.
+Pars en planche, corps aligné. Fais le mouvement lentement en gardant les hanches aussi immobiles que possible. // Écarte les pieds si les hanches bougent.
+In der Planke mit geradem Körper beginnen. Die Bewegung langsam machen, während die Hüfte so ruhig wie möglich bleibt. // Füße breiter stellen, wenn die Hüfte wackelt.
+
+@plank-reverse
+Sit with your legs forward and your hands behind you. Lift your hips until your body is one line, with your chest open. // Do not let your hips sink, and keep your neck long.
+Zit met je benen naar voren en je handen achter je. Til je heupen op tot je lichaam één lijn is, met je borst open. // Laat je heupen niet zakken en hou je nek lang.
+Assis, jambes devant, mains derrière toi. Monte les hanches jusqu’à aligner le corps, poitrine ouverte. // Ne laisse pas les hanches descendre et garde la nuque longue.
+Mit gestreckten Beinen sitzen, Hände hinter dir. Hüfte heben, bis der Körper eine Linie ist, Brust offen. // Hüfte nicht sinken lassen, Nacken lang halten.
+
+@mountain-climber
+Stand in a push-up position. Pull your knees one by one towards your chest in a steady rhythm. // Keep your hips low and your shoulders above your hands.
+Sta in de houding van een push-up. Trek je knieën om beurten naar je borst in een vast ritme. // Hou je heupen laag en je schouders boven je handen.
+En position de pompe. Ramène les genoux tour à tour vers la poitrine à un rythme régulier. // Garde les hanches basses et les épaules au-dessus des mains.
+In der Liegestützposition. Die Knie abwechselnd in festem Rhythmus zur Brust ziehen. // Hüfte tief, Schultern über den Händen.
+
+@hollow
+Lie on your back and press your lower back into the floor. Lift your shoulders and legs a little, like a shallow bowl, and hold or rock. // Bend your knees or lift your legs higher when your back comes off the floor.
+Lig op je rug en duw je onderrug in de grond. Til je schouders en benen een beetje op, als een ondiepe kom, en hou vast of schommel. // Buig je knieën of hou je benen hoger als je rug loskomt.
+Sur le dos, plaque le bas du dos au sol. Décolle un peu les épaules et les jambes, comme un bol, et tiens ou balance-toi. // Plie les genoux ou monte les jambes si le dos décolle.
+Rückenlage, den unteren Rücken in den Boden drücken. Schultern und Beine leicht anheben, wie eine flache Schale, und halten oder schaukeln. // Knie beugen oder Beine höher, wenn sich der Rücken löst.
+
+@superman
+Lie on your belly with your arms and legs long. Lift them a little off the floor, hold for a moment and lower slowly. // Look at the floor and do not throw yourself up.
+Lig op je buik met je armen en benen lang. Til ze een beetje van de grond, hou even vast en laat traag zakken. // Kijk naar de grond en gooi jezelf niet omhoog.
+Sur le ventre, bras et jambes allongés. Décolle-les un peu du sol, tiens un instant et redescends lentement. // Regarde le sol et ne te lance pas.
+Bauchlage, Arme und Beine lang. Leicht vom Boden heben, kurz halten und langsam senken. // Zum Boden schauen und nicht hochreißen.
+
+@dead-bug
+Lie on your back with your arms up and your knees above your hips. Lower the opposite arm and leg slowly, come back and switch. // Your lower back stays on the floor all the time.
+Lig op je rug met je armen omhoog en je knieën boven je heupen. Laat je andere arm en been traag zakken, kom terug en wissel. // Je onderrug blijft de hele tijd op de grond.
+Sur le dos, bras vers le haut, genoux au-dessus des hanches. Descends lentement un bras et la jambe opposée, reviens et change. // Le bas du dos reste au sol tout le temps.
+Rückenlage, Arme nach oben, Knie über der Hüfte. Langsam einen Arm und das gegenüberliegende Bein senken, zurück und wechseln. // Der untere Rücken bleibt immer am Boden.
+
+@bird-dog
+Go on your hands and knees with a flat back. Stretch one arm forward and the opposite leg backward, hold for a moment and switch. // Do not arch your back or turn your hips.
+Ga op handen en knieën staan met een vlakke rug. Strek één arm naar voren en je andere been naar achter, hou even vast en wissel. // Trek je rug niet hol en draai je heupen niet.
+À quatre pattes, dos plat. Tends un bras devant et la jambe opposée derrière, tiens un instant et change. // Ne creuse pas le dos et ne tourne pas les hanches.
+Vierfüßlerstand, Rücken flach. Einen Arm nach vorn und das gegenüberliegende Bein nach hinten strecken, kurz halten und wechseln. // Kein Hohlkreuz machen und die Hüfte nicht drehen.
+
+@russian-twist
+Sit with your knees bent and lean back a little with a long back. Turn your chest slowly from one side to the other. // Turn your whole trunk, not only your arms, and do not round your back.
+Zit met je knieën gebogen en leun een beetje achterover met een lange rug. Draai je borst traag van de ene naar de andere kant. // Draai je hele romp, niet alleen je armen, en maak je rug niet bol.
+Assis, genoux pliés, penche-toi un peu en arrière, dos long. Tourne lentement la poitrine d’un côté à l’autre. // Tourne tout le buste, pas seulement les bras, et n’arrondis pas le dos.
+Mit gebeugten Knien sitzen und mit langem Rücken leicht zurücklehnen. Die Brust langsam von einer Seite zur anderen drehen. // Den ganzen Rumpf drehen, nicht nur die Arme, und den Rücken nicht runden.
+
+@twist-stand
+Stand firm with your knees soft. Turn your trunk with straight arms in front of you, and let your back foot turn along. // Do not only pull with your arms, and stop the movement under control.
+Sta stevig met soepele knieën. Draai je romp met gestrekte armen voor je en laat je achterste voet meedraaien. // Trek niet alleen met je armen en rem de beweging gecontroleerd af.
+Tiens-toi solidement, genoux souples. Tourne le buste, bras tendus devant toi, et laisse pivoter le pied arrière. // Ne tire pas qu’avec les bras et freine le mouvement en contrôlant.
+Fest stehen, Knie locker. Den Rumpf mit gestreckten Armen drehen und den hinteren Fuß mitdrehen lassen. // Nicht nur mit den Armen ziehen und die Bewegung kontrolliert abbremsen.
+
+@chop
+Move the weight or cable with long arms in a diagonal line across your body, from high to low or from low to high. // Turn from your hips and trunk, and keep your belly tight.
+Beweeg het gewicht of de kabel met lange armen schuin langs je lichaam, van hoog naar laag of van laag naar hoog. // Draai vanuit je heupen en romp en hou je buik aangespannen.
+Déplace la charge ou le câble bras longs, en diagonale devant toi, de haut en bas ou de bas en haut. // Tourne depuis les hanches et le buste, ventre gainé.
+Gewicht oder Kabel mit langen Armen schräg am Körper vorbeiführen, von oben nach unten oder umgekehrt. // Aus Hüfte und Rumpf drehen, Bauch angespannt.
+
+@pallof
+Stand sideways to the cable or band and hold it against your chest. Push it straight forward, resist the pull to the side and come back slowly. // Do not turn with it: standing still is the exercise.
+Sta met je zij naar de kabel of band en hou hem tegen je borst. Duw hem recht naar voren, weersta de trek opzij en kom traag terug. // Draai niet mee: stil blijven is de oefening.
+De profil par rapport à la poulie ou à l’élastique, tiens-le contre la poitrine. Pousse droit devant, résiste à la traction et reviens lentement. // Ne tourne pas : rester immobile est l’exercice.
+Seitlich zum Kabel oder Band stehen und es an der Brust halten. Gerade nach vorn drücken, dem Zug zur Seite widerstehen und langsam zurück. // Nicht mitdrehen: Stillhalten ist die Übung.
+
+@side-bend
+Stand tall and bend straight to one side. Pull yourself back up with the muscles on the other side of your waist. // Do not lean forward or backward, and use one weight at a time.
+Sta rechtop en buig recht naar één kant. Trek jezelf terug recht met de spieren aan de andere kant van je middel. // Leun niet naar voren of achter en gebruik één gewicht tegelijk.
+Debout, penche-toi à la verticale d’un côté. Remonte avec les muscles de l’autre côté de la taille. // Ne penche ni en avant ni en arrière et n’utilise qu’une charge à la fois.
+Aufrecht stehen und gerade zur Seite beugen. Mit den Muskeln der anderen Seite wieder aufrichten. // Nicht nach vorn oder hinten lehnen und nur ein Gewicht nutzen.
+
+@side-raise-floor
+Lie on your side with your body long. Lift your legs, your upper body or both a little with the muscles in your waist, and lower slowly. // Do not roll forward or backward.
+Lig lang op je zij. Til je benen, je bovenlichaam of allebei een beetje op met de spieren in je middel en laat traag zakken. // Rol niet naar voren of naar achter.
+Allongé sur le côté, corps étiré. Lève un peu les jambes, le buste ou les deux avec les muscles de la taille et redescends lentement. // Ne roule ni en avant ni en arrière.
+Lang auf der Seite liegen. Beine, Oberkörper oder beides mit den Muskeln der Taille leicht heben und langsam senken. // Nicht nach vorn oder hinten rollen.
+
+@rollout
+Kneel or stand behind the wheel, bar, ball or sliders. Roll slowly forward with a tight belly, as far as your back stays flat, and pull yourself back. // Stop before your lower back sags.
+Kniel of sta achter het wiel, de stang, de bal of de glijders. Rol traag naar voren met een strakke buik, zo ver als je rug vlak blijft, en trek jezelf terug. // Stop voor je onderrug doorzakt.
+À genoux ou debout derrière la roue, la barre, le ballon ou les patins. Roule lentement vers l’avant, ventre gainé, tant que le dos reste plat, puis reviens. // Arrête avant que le bas du dos ne s’affaisse.
+Hinter Rad, Stange, Ball oder Gleitern knien oder stehen. Mit festem Bauch langsam nach vorn rollen, solange der Rücken flach bleibt, und zurückziehen. // Aufhören, bevor der untere Rücken durchhängt.
+
+@tuck-in
+Stand on your hands with your feet on the ball, sliders or in the straps. Pull your knees or hips up with your belly, and go back slowly. // Do not let your hips sag when your legs go back.
+Steun op je handen met je voeten op de bal, glijders of in de banden. Trek je knieën of heupen op met je buik en ga traag terug. // Laat je heupen niet doorzakken wanneer je benen teruggaan.
+En appui sur les mains, pieds sur le ballon, les patins ou dans les sangles. Ramène les genoux ou monte les hanches avec le ventre et reviens lentement. // Ne laisse pas les hanches s’affaisser au retour.
+Auf die Hände stützen, Füße auf Ball, Gleitern oder in Schlingen. Knie oder Hüfte mit dem Bauch hochziehen und langsam zurück. // Hüfte beim Zurückgehen nicht durchhängen lassen.
+
+@seat-tuck
+Sit on the edge or the floor and lean back a little. Pull your knees to your chest and stretch your legs out again without touching the floor. // Keep your chest open and your back long.
+Zit op de rand of de grond en leun een beetje achterover. Trek je knieën naar je borst en strek je benen weer zonder de grond te raken. // Hou je borst open en je rug lang.
+Assis au bord ou au sol, penche-toi un peu en arrière. Ramène les genoux vers la poitrine et retends les jambes sans toucher le sol. // Garde la poitrine ouverte et le dos long.
+Auf der Kante oder dem Boden sitzen und leicht zurücklehnen. Knie zur Brust ziehen und die Beine wieder strecken, ohne den Boden zu berühren. // Brust offen, Rücken lang.
+
+@l-sit
+Put your hands next to your hips and push yourself up with straight arms. Lift your legs in front of you, bent or straight, and hold. // Push your shoulders down, and tuck your knees if it is too hard.
+Zet je handen naast je heupen en duw jezelf op met gestrekte armen. Til je benen voor je op, gebogen of gestrekt, en hou vast. // Duw je schouders naar beneden en trek je knieën in als het te zwaar is.
+Mains à côté des hanches, pousse jusqu’à tendre les bras. Lève les jambes devant toi, pliées ou tendues, et tiens. // Abaisse les épaules et replie les genoux si c’est trop dur.
+Hände neben die Hüfte und mit gestreckten Armen hochdrücken. Beine vor dir heben, gebeugt oder gestreckt, und halten. // Schultern nach unten drücken und die Knie anziehen, wenn es zu schwer ist.
+
+@dragon-flag
+Lie on a bench and hold on behind your head. Lift your whole body on your shoulder blades and lower it slowly in one straight line. // Do not bend at the hips. Tuck your knees while you learn it.
+Lig op een bank en hou je vast achter je hoofd. Til je hele lichaam op je schouderbladen en laat het traag zakken in één rechte lijn. // Knik niet in je heupen. Trek je knieën in zolang je het leert.
+Allongé sur un banc, tiens-toi derrière la tête. Lève tout le corps sur les omoplates et redescends lentement, bien aligné. // Ne plie pas aux hanches. Replie les genoux pour apprendre.
+Auf einer Bank liegen und hinter dem Kopf festhalten. Den ganzen Körper auf die Schulterblätter heben und langsam in einer Linie senken. // Nicht in der Hüfte knicken. Zum Lernen die Knie anziehen.
+
+@get-up
+Lie down and push the weight up with one straight arm. Stand up step by step: elbow, hand, hips up, knee, stand. Go back the same way. // Keep looking at the weight, and learn it without weight first.
+Ga liggen en duw het gewicht met één gestrekte arm omhoog. Kom stap voor stap recht: elleboog, hand, heupen op, knie, staan. Ga op dezelfde manier terug. // Blijf naar het gewicht kijken en leer het eerst zonder gewicht.
+Allongé, pousse la charge d’un bras tendu. Relève-toi étape par étape : coude, main, hanches, genou, debout. Reviens par le même chemin. // Garde les yeux sur la charge et apprends d’abord sans poids.
+Hinlegen und das Gewicht mit einem gestreckten Arm hochdrücken. Schritt für Schritt aufstehen: Ellbogen, Hand, Hüfte hoch, Knie, Stand. Genauso zurück. // Das Gewicht im Blick behalten und erst ohne Gewicht lernen.
+
+@windmill
+Hold the weight above your head and turn your feet away from it. Push your hip to the side and slide your other hand down your leg, with your eyes on the weight. // Keep your back long and go only as low as you control.
+Hou het gewicht boven je hoofd en draai je voeten ervan weg. Duw je heup opzij en laat je andere hand langs je been zakken, met je ogen op het gewicht. // Hou je rug lang en ga maar zo laag als je controle hebt.
+Charge au-dessus de la tête, pieds tournés à l’opposé. Pousse la hanche sur le côté et glisse l’autre main le long de la jambe, les yeux sur la charge. // Garde le dos long et descends seulement tant que tu contrôles.
+Das Gewicht über dem Kopf halten, Füße davon weg drehen. Hüfte zur Seite schieben und die andere Hand am Bein hinuntergleiten lassen, Blick zum Gewicht. // Rücken lang halten und nur so tief gehen, wie du kontrollierst.
+
+@bear
+Go on your hands and feet with your knees just above the floor. Hold still or move opposite hand and foot together in small steps. // Keep your back flat and your hips low.
+Ga op handen en voeten staan met je knieën net boven de grond. Hou stil of beweeg je hand en andere voet samen met kleine pasjes. // Hou je rug vlak en je heupen laag.
+En appui sur les mains et les pieds, genoux juste au-dessus du sol. Tiens ou avance une main et le pied opposé à petits pas. // Garde le dos plat et les hanches basses.
+Auf Händen und Füßen, Knie knapp über dem Boden. Stillhalten oder Hand und gegenüberliegenden Fuß mit kleinen Schritten bewegen. // Rücken flach, Hüfte tief.
+
+@vacuum
+Breathe out completely and pull your belly button towards your spine. Hold for a few seconds while you breathe lightly, and let go. // Do not hold your breath until you get dizzy.
+Adem helemaal uit en trek je navel naar je ruggengraat. Hou enkele seconden vast terwijl je licht ademt en laat los. // Hou je adem niet in tot je duizelig wordt.
+Expire complètement et rentre le nombril vers la colonne. Tiens quelques secondes en respirant légèrement, puis relâche. // Ne bloque pas ta respiration jusqu’au vertige.
+Ganz ausatmen und den Bauchnabel zur Wirbelsäule ziehen. Ein paar Sekunden halten, dabei leicht atmen, und lösen. // Nicht die Luft anhalten, bis dir schwindlig wird.
+
+@pelvic
+Lie on your back with your knees bent. Tilt your hips slowly so that your lower back presses into the floor, and let go again. // Move only your hips and keep breathing.
+Lig op je rug met je knieën gebogen. Kantel je bekken traag zodat je onderrug in de grond duwt en laat weer los. // Beweeg alleen je bekken en blijf ademen.
+Sur le dos, genoux pliés. Bascule lentement le bassin pour plaquer le bas du dos au sol, puis relâche. // Ne bouge que le bassin et respire.
+Rückenlage, Knie gebeugt. Das Becken langsam kippen, sodass der untere Rücken in den Boden drückt, und wieder lösen. // Nur das Becken bewegen und weiteratmen.
+
+@pilates-hundred
+Lie on your back, lift your head and legs and stretch your arms along your body. Pump your arms up and down while you breathe in for five and out for five. // Keep your lower back on the floor: bend your knees if you need to.
+Lig op je rug, til je hoofd en benen op en strek je armen langs je lichaam. Pomp je armen op en neer terwijl je vijf tellen in- en vijf tellen uitademt. // Hou je onderrug op de grond: buig je knieën als het nodig is.
+Sur le dos, tête et jambes levées, bras le long du corps. Pompe des bras en inspirant sur cinq temps et en expirant sur cinq. // Garde le bas du dos au sol : plie les genoux si besoin.
+Rückenlage, Kopf und Beine heben, Arme am Körper. Die Arme auf und ab pumpen, fünf Zeiten ein- und fünf ausatmen. // Der untere Rücken bleibt am Boden: Knie beugen, wenn nötig.
+
+@pilates-roll
+Make your back round and roll slowly, bone by bone, with your belly pulled in. Pause in the middle and come back to your balance. // Do not roll onto your neck or use speed.
+Maak je rug rond en rol traag, wervel per wervel, met je buik ingetrokken. Pauzeer even en kom terug in evenwicht. // Rol niet op je nek en gebruik geen vaart.
+Arrondis le dos et roule lentement, vertèbre par vertèbre, ventre rentré. Marque un temps et retrouve l’équilibre. // Ne roule pas sur la nuque et ne prends pas d’élan.
+Den Rücken rund machen und langsam Wirbel für Wirbel rollen, Bauch eingezogen. Kurz innehalten und ins Gleichgewicht zurück. // Nicht auf den Nacken rollen und keinen Schwung holen.
+
+@pilates-legs
+Keep your trunk completely still. Move your leg slowly and precisely, and breathe calmly with the movement. // Make the movement smaller when your hips start to rock.
+Hou je romp helemaal stil. Beweeg je been traag en precies en adem rustig mee. // Maak de beweging kleiner wanneer je heupen beginnen te wiebelen.
+Garde le tronc totalement immobile. Bouge la jambe lentement et avec précision en respirant calmement. // Réduis le mouvement si le bassin commence à bouger.
+Den Rumpf ganz ruhig halten. Das Bein langsam und genau bewegen und ruhig mitatmen. // Die Bewegung kleiner machen, wenn die Hüfte zu wackeln beginnt.
+
+@pilates-stretch
+Lift your head and shoulders and hold your belly in. Stretch and bend your legs in turns in a calm rhythm, together with your breath. // Keep your lower back down and your neck loose.
+Til je hoofd en schouders op en hou je buik ingetrokken. Strek en buig je benen om beurten in een rustig ritme, samen met je adem. // Hou je onderrug beneden en je nek los.
+Lève la tête et les épaules, ventre rentré. Tends et plie les jambes en rythme calme, avec la respiration. // Garde le bas du dos au sol et la nuque souple.
+Kopf und Schultern heben, Bauch eingezogen. Die Beine im ruhigen Rhythmus mit dem Atem strecken und beugen. // Unterer Rücken bleibt unten, Nacken locker.
+
+@carry
+Pick up the weight with a straight back and walk in small, calm steps. Stay tall, with your shoulders low and your belly tight. // Do not lean to one side, and put it down with your legs.
+Til het gewicht op met een rechte rug en stap met kleine, rustige passen. Blijf rechtop, met je schouders laag en je buik aangespannen. // Leun niet naar één kant en zet het neer met je benen.
+Soulève la charge dos droit et marche à petits pas calmes. Reste grand, épaules basses, ventre gainé. // Ne penche pas d’un côté et repose-la avec les jambes.
+Das Gewicht mit geradem Rücken aufheben und mit kleinen, ruhigen Schritten gehen. Aufrecht bleiben, Schultern tief, Bauch fest. // Nicht zur Seite lehnen und mit den Beinen absetzen.
+
+@carry-front
+Hold the weight tight against your chest or in the crook of your arms. Walk in small steps with an upright back. // Do not lean back to balance it, and keep breathing.
+Hou het gewicht stevig tegen je borst of in je elleboogplooi. Stap met kleine passen en een rechte rug. // Leun niet achterover om het te dragen en blijf ademen.
+Tiens la charge serrée contre la poitrine ou au creux des bras. Marche à petits pas, dos droit. // Ne te penche pas en arrière pour compenser et respire.
+Das Gewicht fest an der Brust oder in der Armbeuge halten. Mit kleinen Schritten und aufrechtem Rücken gehen. // Nicht zum Ausgleich zurücklehnen und weiteratmen.
+
+@carry-overhead
+Push the weight above your head and lock your arm. Walk slowly with your ribs down and the weight above your shoulder. // Stop when your arm starts to bend or your back arches.
+Duw het gewicht boven je hoofd en strek je arm. Stap traag met je ribben laag en het gewicht boven je schouder. // Stop wanneer je arm begint te buigen of je rug hol trekt.
+Pousse la charge au-dessus de la tête, bras tendu. Marche lentement, côtes basses, charge à l’aplomb de l’épaule. // Arrête si le bras plie ou si le dos se creuse.
+Das Gewicht über den Kopf drücken, Arm gestreckt. Langsam gehen, Rippen unten, Gewicht über der Schulter. // Aufhören, wenn der Arm beugt oder ein Hohlkreuz entsteht.
+
+@push-heavy
+Lean forward with your arms firm and your back flat. Push the weight on with long, strong steps from your legs. // Do not round your back and do not jerk at the start.
+Leun naar voren met stevige armen en een vlakke rug. Duw het gewicht vooruit met lange, krachtige passen vanuit je benen. // Maak je rug niet bol en ruk niet bij de start.
+Penche-toi en avant, bras fermes, dos plat. Pousse la charge à grands pas puissants avec les jambes. // N’arrondis pas le dos et ne donne pas d’à-coup au départ.
+Nach vorn lehnen, Arme fest, Rücken flach. Das Gewicht mit langen, kräftigen Schritten aus den Beinen schieben. // Rücken nicht runden und am Anfang nicht reißen.
+
+@pull-heavy
+Hold the rope or strap firmly and lean away from the weight. Pull with your legs and back in steady steps or strokes. // Keep your back straight and make sure that the way behind you is free.
+Hou het touw of de riem stevig vast en leun weg van het gewicht. Trek met je benen en rug in gelijkmatige passen of slagen. // Hou je rug recht en zorg dat de weg achter je vrij is.
+Tiens fermement la corde ou la sangle et penche-toi à l’opposé de la charge. Tire avec les jambes et le dos à un rythme régulier. // Garde le dos droit et vérifie que la voie est libre derrière toi.
+Seil oder Gurt fest halten und vom Gewicht weglehnen. Mit Beinen und Rücken in gleichmäßigen Schritten oder Zügen ziehen. // Rücken gerade halten und darauf achten, dass der Weg hinter dir frei ist.
+
+@throw
+Take a light ball and stand firm. Start the movement in your legs and hips and throw the ball away as fast as you can. // Look where the ball goes, and make sure nobody is in the way.
+Neem een lichte bal en sta stevig. Begin de beweging in je benen en heupen en gooi de bal zo snel mogelijk weg. // Kijk waar de bal heen gaat en zorg dat er niemand in de weg staat.
+Prends un ballon léger, bien ancré au sol. Lance le mouvement depuis les jambes et les hanches et jette le ballon le plus vite possible. // Regarde où il va et vérifie que personne n’est sur la trajectoire.
+Einen leichten Ball nehmen und fest stehen. Die Bewegung aus Beinen und Hüfte starten und den Ball so schnell wie möglich werfen. // Schauen, wohin er fliegt, und dass niemand im Weg steht.
+
+@slam
+Lift the ball above your head and make yourself long. Throw it down hard with your belly and arms, and pick it up with bent knees. // Take a ball that does not bounce back, and do not round your back when you pick it up.
+Til de bal boven je hoofd en maak je lang. Gooi hem krachtig neer met je buik en armen en raap hem op met gebogen knieën. // Neem een bal die niet terugstuitert en maak je rug niet bol bij het oprapen.
+Lève le ballon au-dessus de la tête, bien étiré. Jette-le au sol avec le ventre et les bras et ramasse-le genoux pliés. // Prends un ballon qui ne rebondit pas et n’arrondis pas le dos pour le ramasser.
+Den Ball über den Kopf heben und lang machen. Mit Bauch und Armen kräftig auf den Boden werfen und mit gebeugten Knien aufheben. // Einen Ball nehmen, der nicht zurückspringt, und beim Aufheben den Rücken nicht runden.
+
+@wall-ball
+Hold the ball at your chest and squat down. Stand up fast and throw the ball high against the wall. Catch it and go straight into the next squat. // Keep your chest up and stand an arm’s length from the wall.
+Hou de bal aan je borst en zak in een squat. Kom snel recht en gooi de bal hoog tegen de muur. Vang hem en ga meteen door in de volgende squat. // Hou je borst omhoog en sta op een armlengte van de muur.
+Ballon contre la poitrine, descends en squat. Relève-toi vite et lance le ballon haut contre le mur. Rattrape-le et enchaîne. // Garde la poitrine haute et reste à une longueur de bras du mur.
+Den Ball an der Brust halten und in die Kniebeuge gehen. Schnell aufstehen und den Ball hoch an die Wand werfen. Fangen und gleich weiter. // Brust oben, eine Armlänge Abstand zur Wand.
+
+@burpee
+Put your hands on the floor and jump or step back into a push-up position. Come back, stand up and jump. // Land softly and do not let your hips sag. Step instead of jumping to make it easier.
+Zet je handen op de grond en spring of stap naar achter tot de houding van een push-up. Kom terug, kom recht en spring. // Land zacht en laat je heupen niet doorzakken. Stap in plaats van te springen om het makkelijker te maken.
+Pose les mains au sol et saute ou recule en position de pompe. Reviens, redresse-toi et saute. // Atterris en douceur sans laisser les hanches s’affaisser. Marche au lieu de sauter pour faciliter.
+Hände auf den Boden und in die Liegestützposition springen oder steigen. Zurückkommen, aufstehen und springen. // Weich landen, Hüfte nicht durchhängen lassen. Steigen statt springen macht es leichter.
+
+@inchworm
+Bend forward and walk your hands out until you stand in a push-up position. Walk your feet or hands back and stand up. // Keep your belly tight, so that your back does not sag.
+Buig voorover en stap met je handen naar voren tot je in de houding van een push-up staat. Stap met je voeten of handen terug en kom recht. // Hou je buik aangespannen, zodat je rug niet doorzakt.
+Penche-toi et avance les mains jusqu’à la position de pompe. Ramène les pieds ou les mains et redresse-toi. // Garde le ventre gainé pour que le dos ne s’affaisse pas.
+Vorbeugen und mit den Händen nach vorn gehen, bis du in der Liegestützposition bist. Mit Füßen oder Händen zurück und aufrichten. // Bauch fest halten, damit der Rücken nicht durchhängt.
+
+@crawl
+Stay low on your hands and feet and move with small steps, opposite hand and foot together. // Keep your belly tight and your movements quiet.
+Blijf laag op je handen en voeten en beweeg met kleine stappen, je hand en andere voet samen. // Hou je buik aangespannen en beweeg stil.
+Reste bas sur les mains et les pieds et avance à petits pas, main et pied opposés ensemble. // Garde le ventre gainé et des mouvements silencieux.
+Tief auf Händen und Füßen bleiben und mit kleinen Schritten gehen, Hand und gegenüberliegender Fuß zusammen. // Bauch fest, Bewegungen leise.
+
+@walk
+Walk tall with relaxed shoulders and let your arms swing along. Choose a pace at which you can still talk. // Take shorter steps uphill and wear shoes that fit well.
+Stap rechtop met ontspannen schouders en laat je armen meezwaaien. Kies een tempo waarbij je nog kunt praten. // Zet kortere passen bergop en draag schoenen die goed zitten.
+Marche droit, épaules détendues, bras qui se balancent. Choisis une allure à laquelle tu peux encore parler. // Raccourcis les pas en montée et porte de bonnes chaussures.
+Aufrecht mit lockeren Schultern gehen, die Arme schwingen mit. Ein Tempo wählen, bei dem du noch reden kannst. // Bergauf kürzere Schritte machen und gut sitzende Schuhe tragen.
+
+@run
+Run tall with loose shoulders and short, quick steps. Land under your body and find a rhythm that you can keep. // Build up slowly: more minutes first, only then more speed.
+Loop rechtop met losse schouders en korte, snelle passen. Land onder je lichaam en zoek een ritme dat je kunt volhouden. // Bouw rustig op: eerst meer minuten, dan pas meer snelheid.
+Cours droit, épaules relâchées, à petits pas rapides. Pose le pied sous le corps et trouve un rythme tenable. // Progresse doucement : d’abord plus de minutes, ensuite plus de vitesse.
+Aufrecht mit lockeren Schultern und kurzen, schnellen Schritten laufen. Unter dem Körper aufsetzen und einen Rhythmus finden, den du hältst. // Langsam steigern: erst mehr Minuten, dann mehr Tempo.
+
+@sprint
+Warm up well, then run as fast as you can for a short time. Drive your knees and arms and stay relaxed in your face and shoulders. // Rest until your breath is calm again, and stop when a muscle pulls.
+Warm goed op en loop dan even zo snel mogelijk. Gebruik je knieën en armen en hou je gezicht en schouders ontspannen. // Rust tot je adem weer rustig is en stop als een spier trekt.
+Échauffe-toi bien, puis cours le plus vite possible pendant un court moment. Utilise genoux et bras, visage et épaules détendus. // Repose-toi jusqu’à retrouver ton souffle et arrête si un muscle tire.
+Gut aufwärmen, dann kurz so schnell wie möglich laufen. Knie und Arme einsetzen, Gesicht und Schultern locker. // Pausieren, bis der Atem ruhig ist, und aufhören, wenn ein Muskel zieht.
+
+@bike
+Set the saddle so that your knee stays slightly bent at the lowest point. Pedal in smooth circles with relaxed shoulders. // Do not rock with your hips: then your saddle is too high.
+Zet het zadel zo dat je knie op het laagste punt nog licht gebogen is. Trap in vloeiende cirkels met ontspannen schouders. // Wieg niet met je heupen: dan staat je zadel te hoog.
+Règle la selle pour garder le genou légèrement plié au point le plus bas. Pédale en cercles fluides, épaules détendues. // Si ton bassin se balance, la selle est trop haute.
+Den Sattel so einstellen, dass das Knie unten leicht gebeugt bleibt. Rund treten, Schultern locker. // Wenn die Hüfte wackelt, ist der Sattel zu hoch.
+
+@row-machine
+Push off with your legs first, then lean back a little and pull the handle to your ribs. Go back in the opposite order: arms, trunk, legs. // Do not pull with a round back, and take your time on the way back.
+Zet eerst af met je benen, leun dan een beetje achterover en trek de greep naar je ribben. Ga terug in omgekeerde volgorde: armen, romp, benen. // Trek niet met een bolle rug en neem je tijd op de terugweg.
+Pousse d’abord avec les jambes, penche-toi un peu en arrière, puis tire la poignée vers les côtes. Reviens dans l’ordre inverse : bras, buste, jambes. // Ne tire pas le dos rond et prends ton temps au retour.
+Erst mit den Beinen abstoßen, dann leicht zurücklehnen und den Griff zu den Rippen ziehen. In umgekehrter Reihenfolge zurück: Arme, Rumpf, Beine. // Nicht mit rundem Rücken ziehen und dir beim Rückweg Zeit lassen.
+
+@cardio-machine
+Stand or sit upright and start calmly for a few minutes. Find an even rhythm and use your whole range of movement. // Do not hang on the handles, and slow down before you step off.
+Sta of zit rechtop en begin enkele minuten rustig. Zoek een gelijkmatig ritme en gebruik de volledige beweging. // Hang niet op de handvatten en ga trager voor je afstapt.
+Debout ou assis bien droit, commence calmement quelques minutes. Trouve un rythme régulier et utilise toute l’amplitude. // Ne t’appuie pas sur les poignées et ralentis avant de descendre.
+Aufrecht stehen oder sitzen und ein paar Minuten ruhig beginnen. Einen gleichmäßigen Rhythmus finden und die ganze Bewegung nutzen. // Nicht auf die Griffe hängen und vor dem Absteigen langsamer werden.
+
+@rope-jump
+Turn the rope with your wrists and jump just high enough to let it pass. Stay on the balls of your feet with your elbows close. // Land softly and do not jump higher than needed.
+Draai het touw met je polsen en spring net hoog genoeg om het door te laten. Blijf op de bal van je voeten met je ellebogen dichtbij. // Land zacht en spring niet hoger dan nodig.
+Tourne la corde avec les poignets et saute juste assez haut pour la laisser passer. Reste sur l’avant des pieds, coudes près du corps. // Atterris en douceur et ne saute pas plus haut que nécessaire.
+Das Seil aus den Handgelenken drehen und nur so hoch springen, dass es durchpasst. Auf den Fußballen bleiben, Ellbogen nah am Körper. // Weich landen und nicht höher als nötig springen.
+
+@battle-rope
+Stand with bent knees and a firm trunk. Move the ropes fast and evenly with your arms, so that the waves reach the end. // Keep your shoulders low and your back straight.
+Sta met gebogen knieën en een stevige romp. Beweeg de touwen snel en gelijkmatig met je armen, zodat de golven het einde halen. // Hou je schouders laag en je rug recht.
+Genoux pliés, tronc solide. Agite les cordes vite et régulièrement pour que les vagues aillent jusqu’au bout. // Garde les épaules basses et le dos droit.
+Mit gebeugten Knien und festem Rumpf stehen. Die Seile schnell und gleichmäßig bewegen, damit die Wellen bis zum Ende laufen. // Schultern tief, Rücken gerade.
+
+@swim
+Lie long in the water and breathe out calmly under water. Let every stroke glide for a moment. // Do not lift your head too high: then your legs sink.
+Lig lang in het water en adem rustig uit onder water. Laat elke slag even uitglijden. // Til je hoofd niet te hoog op: dan zakken je benen.
+Allonge-toi dans l’eau et expire calmement sous l’eau. Laisse glisser chaque mouvement. // Ne lève pas trop la tête : les jambes coulent.
+Lang im Wasser liegen und unter Wasser ruhig ausatmen. Jeden Zug kurz gleiten lassen. // Den Kopf nicht zu hoch heben, sonst sinken die Beine.
+
+@box
+Stand with one foot forward, your knees soft and your hands at your chin. Punch or kick from your hips and bring your hand or foot straight back. // Keep your wrists straight and do not lock your elbows.
+Sta met één voet naar voren, je knieën soepel en je handen bij je kin. Sla of trap vanuit je heupen en breng je hand of voet meteen terug. // Hou je polsen recht en strek je ellebogen niet op slot.
+Un pied devant, genoux souples, mains au menton. Frappe depuis les hanches et ramène aussitôt la main ou le pied. // Garde les poignets droits et ne verrouille pas les coudes.
+Ein Fuß vorn, Knie locker, Hände am Kinn. Aus der Hüfte schlagen oder treten und Hand oder Fuß sofort zurückholen. // Handgelenke gerade halten und die Ellbogen nicht durchschlagen.
+
+@step-cardio
+Put your whole foot on the step and push yourself up. Keep an even rhythm and change your first foot regularly. // Do not step back too far, and stay upright.
+Zet je hele voet op de step en duw jezelf omhoog. Hou een gelijkmatig ritme en wissel regelmatig van eerste voet. // Stap niet te ver naar achter en blijf rechtop.
+Pose tout le pied sur la marche et monte. Garde un rythme régulier et change souvent de premier pied. // Ne recule pas trop et reste droit.
+Den ganzen Fuß auf die Stufe stellen und hochdrücken. Gleichmäßigen Rhythmus halten und den ersten Fuß regelmäßig wechseln. // Nicht zu weit nach hinten steigen und aufrecht bleiben.
+
+@agility
+Stay low on the balls of your feet and move with short, fast steps. Slow down before you turn and push off with your outside foot. // Use shoes with grip and a floor that is not slippery.
+Blijf laag op de bal van je voeten en beweeg met korte, snelle passen. Rem af voor je draait en zet af met je buitenste voet. // Draag schoenen met grip op een vloer die niet glad is.
+Reste bas sur l’avant des pieds et bouge à petits pas rapides. Freine avant de tourner et pousse sur le pied extérieur. // Porte des chaussures qui accrochent sur un sol non glissant.
+Tief auf den Fußballen bleiben und mit kurzen, schnellen Schritten bewegen. Vor dem Drehen abbremsen und mit dem äußeren Fuß abstoßen. // Schuhe mit Halt und rutschfesten Boden nutzen.
+
+@skate
+Bend your knees and lean forward a little. Push off to the side, glide on one leg and switch calmly. // Wear a helmet and wrist guards when you are on wheels or ice.
+Buig je knieën en leun een beetje naar voren. Zet af naar de zijkant, glij op één been en wissel rustig. // Draag een helm en polsbeschermers op wieltjes of ijs.
+Plie les genoux et penche-toi un peu en avant. Pousse sur le côté, glisse sur une jambe et alterne calmement. // Porte un casque et des protège-poignets sur roues ou sur glace.
+Knie beugen und leicht nach vorn lehnen. Zur Seite abstoßen, auf einem Bein gleiten und ruhig wechseln. // Auf Rollen oder Eis Helm und Handgelenkschützer tragen.
+
+@easy-cardio
+Move on the spot in a rhythm that makes you a little out of breath. Use your arms and stay light on your feet. // Start calmly, and make the steps smaller when you get tired.
+Beweeg op de plaats in een ritme waar je een beetje van hijgt. Gebruik je armen en blijf licht op je voeten. // Begin rustig en maak de passen kleiner als je moe wordt.
+Bouge sur place à un rythme qui t’essouffle un peu. Utilise les bras et reste léger sur les pieds. // Commence calmement et réduis les pas quand tu fatigues.
+Auf der Stelle in einem Rhythmus bewegen, der dich leicht außer Atem bringt. Die Arme nutzen und leichtfüßig bleiben. // Ruhig beginnen und die Schritte kleiner machen, wenn du müde wirst.
