@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
@@ -74,6 +75,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusTarget
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -83,7 +89,6 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -445,7 +450,8 @@ private fun ExercisePage(entry: WorkoutExercise, index: Int, count: Int, go: Nav
 private fun SetRow(set: SetEntry, mark: String, before: SetEntry?, counting: Counting, onChange: (SetEntry) -> Unit, onOpen: () -> Unit, onCheck: () -> Unit) {
     val t = LocalTexts.current
     val haptics = LocalHapticFeedback.current
-    val focus = LocalFocusManager.current
+    val away = remember { FocusRequester() }
+    var leaving by remember { mutableStateOf(false) }
     val ground = LocalGround.current
     val label = t.with(T.SetLabel, mark)
     val back by animateFloatAsState(if (set.done) 0.2f else 0.1f, label = "done")
@@ -469,12 +475,15 @@ private fun SetRow(set: SetEntry, mark: String, before: SetEntry?, counting: Cou
         Box(
             Modifier.width(68.dp).heightIn(min = 60.dp).toggleable(set.done, enabled = ready, role = Role.Checkbox) {
                 haptics.performHapticFeedback(if (it) HapticFeedbackType.Confirm else HapticFeedbackType.ToggleOff)
-                // The rest starts now: the keyboard would leave no room for it.
-                focus.clearFocus()
+                // The rest starts now: the keyboard would leave no room for it. Only clearing the focus is not enough,
+                // because Android 8 then gives it to the first number, and the keyboard is back.
+                leaving = true
+                away.requestFocus()
                 onCheck()
             }.semantics { contentDescription = t.with(T.MarkDone, mark) },
             Alignment.Center,
         ) { Tick(set.done, size = 44.dp, enabled = ready) }
+        Spacer(Modifier.focusRequester(away).onFocusChanged { if (!it.isFocused) leaving = false }.focusProperties { canFocus = leaving }.focusTarget())
     }
 }
 

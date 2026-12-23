@@ -68,6 +68,7 @@ class SocialFlowTest : AppTest() {
         app.show(Route.Post("p1"))
         see("Squat")
         see("102.5 kg × 5 · Yesterday")
+        see(t[T.SocialOffline]) // this line moves everything below it, so a tap has to wait for it
         shoot("post")
         ui.onAllNodesWithContentDescription(t[T.More]).onFirst().performClick()
         tap(t[T.PostDelete])

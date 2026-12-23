@@ -13,6 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -21,6 +22,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -50,6 +52,7 @@ import kotlinx.datetime.minus
 import org.junit.Test
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows
+import org.robolectric.annotation.Config
 import org.robolectric.shadows.AudioDeviceInfoBuilder
 import org.robolectric.shadows.ShadowSystemClock
 import java.time.Duration
@@ -64,6 +67,21 @@ import kotlin.test.assertTrue
 
 /** Training and the coach, used like a person would: tap, type, look at the result and at what was stored. */
 class TrainingFlowTest : AppTest() {
+    /** Android 8 gives a focus that nobody wants back to the first field, and then the keyboard opens again. */
+    @Test
+    @Config(sdk = [26])
+    fun theKeyboardLeavesWhenASetIsDoneOnAndroid8() {
+        val app = Harness().apply { fill() }.show()
+        val t = app.core.texts()
+        tap(t[T.StartWorkout])
+        val reps = ui.onAllNodes(hasContentDescription("${t[T.Reps]}, ${t.with(T.SetLabel, 1)}") and hasSetTextAction()).onFirst()
+        reps.performClick().performTextReplacement("8")
+        reps.assertIsFocused()
+        ui.onAllNodes(hasContentDescription(t.with(T.MarkDone, 1))).onFirst().performClick()
+        ui.onNodeWithText(t[T.SkipRest]).assertIsDisplayed()
+        ui.onAllNodes(hasSetTextAction() and isFocused()).assertCountEquals(0)
+    }
+
     @Test
     fun aWorkoutFromStartToSummary() {
         val app = Harness().apply { fill() }.show()
