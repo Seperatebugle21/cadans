@@ -370,22 +370,23 @@ private struct DecisionPanel: View {
 
     var body: some View {
         let t = app.t
-        let until = book.until(decision: decision)
+        let over = book.isOver(decision: decision)
+        let until = over ? nil : book.until(decision: decision)
         Panel {
-            Text(t.name(value: decision.kind)).look(.name).foregroundStyle(ground.error)
-            Text(t.with(key: .decisionReason, first: decision.reason)).fixedSize(horizontal: false, vertical: true)
+            Text(over ? t[.suspensionOver] : t.name(value: decision.kind)).look(.name).foregroundStyle(over ? ground.ink : ground.error)
+            Text(over ? t[.suspensionOverNote] : t.with(key: .decisionReason, first: decision.reason)).fixedSize(horizontal: false, vertical: true)
             if let until { Quiet(t.with(key: .challengeLastDay, first: t.date(day: until))) }
             if let answer = decision.answer {
                 Text(t.with(key: decision.overturned?.boolValue == true ? .decisionOver : .decisionStands, first: answer))
-            } else if decision.appealed {
+            } else if decision.appealed, !over {
                 Quiet(t[.decisionWaiting])
-            } else if objecting {
+            } else if objecting, !over {
                 Words(t[.decisionObjectHint], text: $note, axis: .vertical).lineLimit(3...8).framed()
                 Button(t[.send]) { requests.run { try await book.appeal(decision: decision.id, note: note) } }.filled().disabled(requests.busy || note.trimmed.count < 10)
             }
             Flow(spacing: 10) {
-                if !decision.appealed, !objecting { Button(t[.decisionObject]) { withAnimation(.settle) { objecting = true } }.soft() }
-                if until == nil || decision.answer != nil { Button(t[.understood]) { requests.run { try await book.seen(decision: decision.id) } }.soft().disabled(requests.busy) }
+                if !decision.appealed, !objecting, !over { Button(t[.decisionObject]) { withAnimation(.settle) { objecting = true } }.soft() }
+                if until == nil { Button(t[.understood]) { requests.run { try await book.seen(decision: decision.id) } }.soft().disabled(requests.busy) }
             }
             .padding(.top, 6)
         }

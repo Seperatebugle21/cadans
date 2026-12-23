@@ -1580,6 +1580,8 @@ You | You | Jij | Toi | Du
 Decision_Warning | You got a warning | Je kreeg een waarschuwing | Tu as reçu un avertissement | Du hast eine Verwarnung bekommen
 Decision_Rename | Your name was removed | Je naam is verwijderd | Ton nom a été retiré | Dein Name wurde entfernt
 Decision_Suspension | You are suspended | Je bent geschorst | Tu es suspendu | Du bist gesperrt
+SuspensionOver | Your suspension is over | Je schorsing is voorbij | Ta suspension est terminée | Deine Sperre ist vorbei
+SuspensionOverNote | You can do everything with friends again. | Je kan weer alles doen met vrienden. | Tu peux à nouveau tout faire avec tes amis. | Du kannst mit Freunden wieder alles machen.
 DecisionReason | Reason: {0} | Reden: {0} | Motif : {0} | Grund: {0}
 DecisionOver | The decision was withdrawn: {0} | De beslissing is ingetrokken: {0} | La décision a été annulée : {0} | Die Entscheidung wurde zurückgenommen: {0}
 DecisionStands | The decision stands: {0} | De beslissing blijft: {0} | La décision est maintenue : {0} | Die Entscheidung bleibt: {0}

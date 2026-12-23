@@ -17,6 +17,7 @@ import app.cadans.social.ChallengePhase
 import app.cadans.social.ChallengePreset
 import app.cadans.social.ChallengeReader
 import app.cadans.social.Decision
+import app.cadans.social.DecisionKind
 import app.cadans.social.FeedbackKind
 import app.cadans.social.Group
 import app.cadans.social.GroupChange
@@ -77,7 +78,7 @@ class SocialBook internal constructor(
 ) {
     private val json = Json { ignoreUnknownKeys = true }
     private val loading = Mutex()
-    private val mutable = MutableStateFlow(store.setting(KEPT)?.let { runCatching { json.decodeFromString<SocialState>(it) }.getOrNull() })
+    private val mutable = MutableStateFlow(store.setting(KEPT)?.let { runCatching { json.decodeFromString<SocialState>(it) }.getOrNull() }?.let(::unread))
 
     /** Null until it was loaded once. */
     val state: StateFlow<SocialState?> = mutable.asStateFlow()
@@ -93,6 +94,22 @@ class SocialBook internal constructor(
     val signedIn: Boolean get() = cloud.session != null
     private val today get() = store.now.today()
     private val minor: Boolean get() = profiles.profile()?.ageBandOn(today)?.isMinor ?: true
+
+    /** Whether a suspension has ended, by itself or because an admin ended it. The server says so, because the clock of a phone can be wrong. */
+    fun isOver(decision: Decision): Boolean = isOver(decision, state.value?.me?.suspended == true)
+
+    private fun isOver(decision: Decision, suspended: Boolean) = decision.kind == DecisionKind.Suspension && (decision.until == null || !suspended)
+
+    /** The server keeps a decision for a while after an objection. What somebody has read stays away until there is an answer. */
+    private fun unread(state: SocialState): SocialState {
+        val read = read()
+        val left = state.decisions.filter { mark(it) !in read }
+        val over = left.filter { isOver(it, state.me?.suspended == true) }
+        return state.copy(decisions = left - over.drop(1).toSet())
+    }
+
+    private fun read(): Set<String> = store.setting(READ)?.split(' ').orEmpty().toSet()
+    private fun mark(decision: Decision) = if (decision.answer == null) "${decision.id}" else "${decision.id}a"
 
     fun until(decision: Decision): LocalDate? = decision.until?.let { store.now.dayOf(Instant.parse(it).toEpochMilliseconds()) }
 
@@ -217,7 +234,8 @@ class SocialBook internal constructor(
     suspend fun peek() {
         if (!signedIn || (state.value?.level ?: 0) < CALLING) return
         val mark = call("news_mark") {}
-        if (mark == store.setting(MARK)) return
+        // The end of a suspension is no news, so somebody who waits for that asks every time.
+        if (mark == store.setting(MARK) && state.value?.me?.suspended != true) return
         refresh()
         store.putSetting(MARK, mark)
     }
@@ -562,7 +580,15 @@ class SocialBook internal constructor(
     }
 
     @Throws(Exception::class)
-    suspend fun seen(decision: Long) = act("decision_seen") { put("decision", decision) }
+    suspend fun seen(decision: Long) {
+        val state = decode<SocialState>(store.setting(KEPT) ?: return)
+        val suspended = state.me?.suspended == true
+        // Several suspensions that ended are one message, so they go together.
+        val now = state.decisions.filter { it.id == decision || isOver(it, suspended) }
+        now.forEach { call("decision_seen") { put("decision", it.id) } }
+        store.putSetting(READ, (read() + now.map(::mark)).joinToString(" "))
+        load()
+    }
 
     @Throws(Exception::class)
     suspend fun appeal(decision: Long, note: String) = act("decision_appeal") { put("decision", decision); put("note", note.trim().take(1000)) }
@@ -594,7 +620,7 @@ class SocialBook internal constructor(
     }
 
     fun forget() {
-        listOf(KEPT, POSTS, SHOWN, CALLED, MARK, LOADED, TIDIED).forEach { store.putSetting(it, null) }
+        listOf(KEPT, POSTS, SHOWN, CALLED, MARK, LOADED, TIDIED, READ).forEach { store.putSetting(it, null) }
         sent = emptyList()
         opened.clear()
         photos.clear()
@@ -603,7 +629,13 @@ class SocialBook internal constructor(
     }
 
     private suspend fun act(function: String, arguments: JsonObjectBuilder.() -> Unit) {
-        call(function, arguments)
+        try {
+            call(function, arguments)
+        } catch (e: CloudException) {
+            // So that the reason stands there at once.
+            if (e.problem == CloudProblem.Suspended) load()
+            throw e
+        }
         load()
     }
 
@@ -618,7 +650,7 @@ class SocialBook internal constructor(
         val fresh = decode<SocialState>(text)
         store.putSetting(KEPT, text)
         store.putSetting(LOADED, store.now.ms().toString())
-        mutable.value = fresh
+        mutable.value = unread(fresh)
         keepOwnWork(fresh)
     }
 
@@ -702,6 +734,7 @@ class SocialBook internal constructor(
         private const val CALLED = "social_calls_shown"
         private const val MARK = "social_mark"
         private const val LOADED = "social_loaded"
+        private const val READ = "social_decisions_read"
         private const val NOTIFIES = "social_news_notify"
         private const val TIDIED = "social_files_tidied"
         private const val MOST_PHOTO_MEMORY = 24 * 1024 * 1024

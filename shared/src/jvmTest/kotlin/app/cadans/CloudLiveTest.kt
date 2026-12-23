@@ -647,7 +647,14 @@ class CloudLiveTest {
         val member = checkNotNull(desk.find(" ANNA-$email "))
         val paused = desk.pause(member, "You did not keep to the rules", 3)
         assertTrue(paused.paused != null && desk.known(member.id) == paused)
+        anna.friends.refresh()
+        val suspension = anna.seen.decisions.first { it.kind == DecisionKind.Suspension }
+        assertTrue(anna.seen.me!!.suspended && !anna.friends.isOver(suspension))
         assertNull(desk.resume(paused).paused)
+        anna.friends.peek()
+        assertTrue(!anna.seen.me!!.suspended && anna.friends.isOver(anna.seen.decisions.first { it.id == suspension.id }), "She hears at once that it ended")
+        anna.friends.seen(suspension.id)
+        assertFalse(anna.seen.decisions.any { it.id == suspension.id })
     }
 
     @Test

@@ -35,6 +35,8 @@ class WaitingTest {
     private var desk = """{"mark": "0"}"""
     private var challenges = "[]"
     private var calls = "[]"
+    private var suspended = false
+    private var decisions = "[]"
     private var shared = "[]"
     private var suggested = "\"asked\""
     private val asked = mutableListOf<Pair<String, String>>()
@@ -44,7 +46,7 @@ class WaitingTest {
             val path = request.url.encodedPath.substringAfterLast('/')
             asked += path to request.body.toByteArray().decodeToString()
             val answer = when (path) {
-                "social_state" -> """{"me": {"id": "me", "name": "Anna", "minor": false, "shares": false}, "level": $level, "moderator": $moderator, "desk": $desk, "challenges": $challenges, "calls": $calls}"""
+                "social_state" -> """{"me": {"id": "me", "name": "Anna", "minor": false, "shares": false, "suspended": $suspended}, "decisions": $decisions, "level": $level, "moderator": $moderator, "desk": $desk, "challenges": $challenges, "calls": $calls}"""
                 "news_mark" -> "\"${desk.hashCode()}\""
                 "product_suggest" -> suggested
                 "products_since" -> shared
@@ -73,6 +75,38 @@ class WaitingTest {
     private suspend fun noon() {
         while (now.minuteOfDay(now.time) / 60 != 12) hours(1.0)
         social.refresh()
+    }
+
+    /** What an admin ends stays on the server as a decision with an end that has passed. */
+    @Test
+    fun aSuspensionThatEndedSaysSoAndGoesAway(): Unit = runBlocking {
+        val decision = { id: Int, until: String -> """{"id": $id, "kind": "suspension", "reason": "Several unwanted messages", "until": "$until", "appealed": true}""" }
+        val end = { hours: Int -> kotlin.time.Instant.fromEpochMilliseconds(now.time + hours * 3_600_000L).toString() }
+        moderator = false
+        suspended = true
+        decisions = "[${decision(7, end(72))}, ${decision(4, end(-200))}]"
+        social.refresh()
+        val running = social.state.value!!.decisions
+        assertFalse(social.isOver(running.first()), "It runs")
+
+        // The admin ends it. The phone hears that without anything new to tell, also when its own clock is behind.
+        social.peek()
+        suspended = false
+        decisions = "[${decision(7, end(1))}, ${decision(4, end(-200))}]"
+        social.peek()
+        val over = social.state.value!!.decisions
+        assertEquals(listOf(7L), over.map { it.id }, "Two that ended are one message")
+        assertTrue(social.isOver(over.single()))
+        asked.clear()
+        social.seen(7)
+        assertEquals(2, asked.count { it.first == "decision_seen" })
+        assertEquals(emptyList(), social.state.value!!.decisions, "The server still keeps it because of the objection")
+
+        decisions = """[{"id": 7, "kind": "suspension", "reason": "Several unwanted messages", "appealed": true, "answer": "You were right", "overturned": true}]"""
+        social.refresh()
+        assertEquals("You were right", social.state.value!!.decisions.single().answer, "An answer that came later is still read")
+        social.seen(7)
+        assertEquals(emptyList(), social.state.value!!.decisions)
     }
 
     @Test

@@ -395,14 +395,16 @@ private fun DecisionCard(book: SocialBook, decision: Decision, requests: Request
     val t = LocalTexts.current
     var objecting by remember { mutableStateOf(false) }
     var note by remember { mutableStateOf("") }
-    val until = book.until(decision)?.let { t.with(T.ChallengeLastDay, t.date(it)) }
+    val over = book.isOver(decision)
+    val until = book.until(decision)?.takeIf { !over }?.let { t.with(T.ChallengeLastDay, t.date(it)) }
     Panel(Modifier.padding(vertical = 6.dp)) {
-        Text(t.of(decision.kind), Modifier.padding(bottom = 6.dp), style = MaterialTheme.typography.titleMedium)
-        Text(t.with(T.DecisionReason, decision.reason))
+        Text(if (over) t[T.SuspensionOver] else t.of(decision.kind), Modifier.padding(bottom = 6.dp), style = MaterialTheme.typography.titleMedium)
+        Text(if (over) t[T.SuspensionOverNote] else t.with(T.DecisionReason, decision.reason))
         if (until != null) Quiet(until)
         val answer = decision.answer
         when {
             answer != null -> Text(t.with(if (decision.overturned == true) T.DecisionOver else T.DecisionStands, answer), Modifier.padding(top = 8.dp))
+            over -> Unit
             decision.appealed -> Quiet(t[T.DecisionWaiting], Modifier.padding(top = 8.dp))
             objecting -> {
                 Field(note, { note = it.take(1000) }, Modifier.fillMaxWidth().padding(top = 8.dp), label = { Text(t[T.DecisionObjectHint]) }, minLines = 3)
@@ -410,8 +412,8 @@ private fun DecisionCard(book: SocialBook, decision: Decision, requests: Request
             }
         }
         FlowRow(Modifier.padding(top = 8.dp), Arrangement.spacedBy(8.dp)) {
-            if (!decision.appealed && !objecting) SoftButton({ objecting = true }) { Text(t[T.DecisionObject]) }
-            if (until == null || answer != null) SoftButton({ requests.run { book.seen(decision.id) } }, enabled = !requests.busy) { Text(t[T.Understood]) }
+            if (!decision.appealed && !objecting && !over) SoftButton({ objecting = true }) { Text(t[T.DecisionObject]) }
+            if (until == null) SoftButton({ requests.run { book.seen(decision.id) } }, enabled = !requests.busy) { Text(t[T.Understood]) }
         }
     }
 }
