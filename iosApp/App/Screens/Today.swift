@@ -165,6 +165,7 @@ extension View {
 
 extension String {
     var capitalizedFirst: String { prefix(1).uppercased() + dropFirst() }
+    var lowercasedFirst: String { prefix(1).lowercased() + dropFirst() }
 }
 
 /// One card: as wide as the screen, with round corners that lie over the card before it.

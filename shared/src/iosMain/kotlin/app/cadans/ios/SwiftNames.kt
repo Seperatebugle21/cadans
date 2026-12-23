@@ -68,6 +68,7 @@ import app.cadans.training.MuscleFocus
 import app.cadans.training.PlanIntensity
 import app.cadans.training.PlannedState
 import app.cadans.training.ProgressStep
+import app.cadans.training.Readiness
 import app.cadans.training.RecordKind
 import app.cadans.training.Strength
 import app.cadans.training.VolumeVerdict
@@ -96,6 +97,7 @@ fun Texts.name(value: Any): String = when (value) {
     is Equipment -> of(value)
     is ActivityType -> of(value)
     is Muscle -> of(value)
+    is Readiness -> of(value)
     is HomeCard -> of(value)
     is SetKind -> of(value)
     is RecordKind -> of(value)

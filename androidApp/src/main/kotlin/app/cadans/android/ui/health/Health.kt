@@ -79,11 +79,12 @@ import app.cadans.model.SleepNight
 import app.cadans.social.Period
 import app.cadans.text.T
 import app.cadans.training.LoadState
+import app.cadans.training.MuscleState
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 
-private data class HealthData(val recovery: RecoveryEstimate?, val scores: List<Pair<LocalDate, Int>>, val night: SleepNight?, val pulse: Measurement?, val latest: List<Measurement>)
+private data class HealthData(val recovery: RecoveryEstimate?, val scores: List<Pair<LocalDate, Int>>, val night: SleepNight?, val pulse: Measurement?, val latest: List<Measurement>, val muscles: List<MuscleState>)
 
 @Composable
 fun HealthScreen(go: Navigator) {
@@ -93,7 +94,7 @@ fun HealthScreen(go: Navigator) {
     val data = live { c ->
         val latest = c.health.latest()
         val recoveries = c.health.recoveries(today, 14)
-        HealthData(recoveries.lastOrNull()?.takeIf { it.day == today }, recoveries.map { it.day to it.score }, c.health.night(today), latest.firstOrNull { it.metric == Metric.RestingHeartRate }, latest)
+        HealthData(recoveries.lastOrNull()?.takeIf { it.day == today }, recoveries.map { it.day to it.score }, c.health.night(today), latest.firstOrNull { it.metric == Metric.RestingHeartRate }, latest, c.training.muscles())
     }
     var adding by remember { mutableStateOf(false) }
     Screen(t[T.TabHealth], trail = {
@@ -120,6 +121,7 @@ fun HealthScreen(go: Navigator) {
                 Fact(data.night?.let { t.duration(it.asleepMinutes) } ?: "–", t[T.SleepTitle]) { go.open(Route.Sleep) }
                 data.pulse?.let { m -> Fact(t.metric(m.metric, m.value), t.of(m.metric)) { go.open(Route.MetricDetail(m.metric.name)) } }
             }
+            BodyCard(data.muscles) { go.open(Route.Body) }
             Column(Modifier.padding(top = 8.dp)) {
                 Entry(t[T.HowAreYou]) { go.open(Route.CheckIn(today.toString())) }
                 Entry(t[T.Activities]) { go.open(Route.Activities) }

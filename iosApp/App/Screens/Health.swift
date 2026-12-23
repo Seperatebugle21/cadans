@@ -7,6 +7,7 @@ private struct HealthData {
     let night: SleepNight?
     let pulse: CadansCore.Measurement?
     let latest: [CadansCore.Measurement]
+    let muscles: [MuscleState]
 }
 
 struct HealthScreen: View {
@@ -37,6 +38,7 @@ struct HealthScreen: View {
                     if let pulse = data.pulse { fact(t.metric(metric: pulse.metric, value: pulse.value), t.name(value: pulse.metric), .metric(pulse.metric)) }
                 }
                 .padding(.vertical, 8)
+                NavigationLink(value: Route.body) { BodyCard(states: data.muscles) }.pressable()
                 Leads(.checkIn(app.core.today), t[.howAreYou])
                 Leads(.activities, t[.activities])
                 Leads(.milestones, t.name(value: HomeCard.milestones))
@@ -65,7 +67,8 @@ struct HealthScreen: View {
             return HealthData(
                 recovery: recoveries.last.flatMap { $0.day == core.today ? $0 : nil },
                 scores: recoveries.map { Double($0.score) },
-                night: core.health.night(day: core.today), pulse: latest.first { $0.metric == .restingheartrate }, latest: latest
+                night: core.health.night(day: core.today), pulse: latest.first { $0.metric == .restingheartrate }, latest: latest,
+                muscles: core.training.muscles()
             )
         }
         .sheet(isPresented: $adding) { MeasurementSheet(metric: nil) }

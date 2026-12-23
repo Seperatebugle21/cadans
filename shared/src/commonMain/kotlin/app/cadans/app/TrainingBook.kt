@@ -32,6 +32,8 @@ import app.cadans.training.Best
 import app.cadans.training.CountedMove
 import app.cadans.training.Drawing
 import app.cadans.training.Holds
+import app.cadans.training.MuscleFatigue
+import app.cadans.training.MuscleState
 import app.cadans.training.NextTarget
 import app.cadans.training.PersonalRecord
 import app.cadans.training.PlanGenerator
@@ -43,6 +45,7 @@ import app.cadans.training.PlannedTraining
 import app.cadans.training.Planner
 import app.cadans.training.Progression
 import app.cadans.training.Split
+import app.cadans.training.Strain
 import app.cadans.training.Strength
 import app.cadans.training.TrainingPlan
 import app.cadans.training.VolumeGuide
@@ -105,8 +108,10 @@ class TrainingBook internal constructor(
 
     /** How it is done, as a figure that moves. Null for an exercise that somebody made: those have no drawing. */
     fun drawing(exercise: Exercise): Drawing? = if (exercise.custom) null else catalog.drawing(exercise)
+
     /** How to do it and what to watch out for. Null for an exercise that somebody made: for those there are only the general tips. */
     fun guide(exercise: Exercise): Guide? = if (exercise.custom) null else catalog.guide(exercise.id)
+
     fun drawing(of: Best): Drawing? = exercise(of.exerciseId)?.let(::drawing)
 
     /** An exercise with the words that lead to it. [known] ones come first: those that plans use, and those that somebody made. */
@@ -152,11 +157,7 @@ class TrainingBook internal constructor(
 
     /** How the camera can count something that somebody typed, such as "Push-ups" or "Pompes", or null when it cannot. */
     fun moveFor(typed: String): CountedMove? {
-        val name = fold(typed.trim())
-        if (name.length < 3) return null
-        if (T.Preset_PushUps.run { listOf(en, nl, fr, de) }.any { fold(it) == name }) return CountedMove.PushUp
-        val found = listOf(name, name.removeSuffix("s")).firstNotNullOfOrNull(::named)
-        return CountedMove.of(found)
+        return CountedMove.of(meant(typed))
     }
 
     /** Other exercises with the same movement and main muscle, that fit the user's equipment. */
@@ -524,6 +525,36 @@ class TrainingBook internal constructor(
         val sets = setsPerMuscle(Days.shift(until, -6), until)
         val level = profiles.profile()?.experience ?: Experience.Beginner
         return VolumeGuide.trackedMuscles.map { m -> (sets[m] ?: 0.0).let { MuscleVolume(m, it, VolumeGuide.verdict(it, level)) } }
+    }
+
+    /** How every muscle is doing now, after the trainings, the activities and what was done for challenges. */
+    fun muscles(): List<MuscleState> {
+        val today = now.today()
+        val from = Days.shift(today, -MuscleFatigue.DAYS)
+        val known = mutableMapOf<String, Exercise?>()
+        val strains = store.between(shelves.workouts, from, today).filter { !it.isActive }.map { workout ->
+            val sets = mutableMapOf<Muscle, Double>()
+            workout.exercises.forEach { e ->
+                val exercise = known.getOrPut(e.exerciseId) { exercise(e.exerciseId) } ?: return@forEach
+                MuscleFatigue.of(exercise, e.sets).forEach { (muscle, count) -> sets[muscle] = (sets[muscle] ?: 0.0) + count * MuscleFatigue.effort(workout.effort) }
+            }
+            Strain(workout.endedAtMs ?: workout.startedAtMs, sets)
+        }
+        val moved = store.between(shelves.activities, from, today).map { Strain(it.startMs + it.minutes * 60_000L, MuscleFatigue.of(it.type, it.minutes)) }
+        // The day is known and not the hour, so it counts from the evening, or from now when that is still to come.
+        val challenges = challengeWork(from, today).mapNotNull { work ->
+            val exercise = known.getOrPut("\n${work.what}") { meant(work.what) } ?: return@mapNotNull null
+            Strain(minOf(now.at(work.day, 18 * 60), now.ms()), MuscleFatigue.of(exercise, work.reps, work.timed))
+        }
+        return MuscleFatigue.states(strains + moved + challenges, now.ms())
+    }
+
+    /** The exercise that somebody typed for a challenge, such as "Push-ups". */
+    private fun meant(typed: String): Exercise? {
+        val name = fold(typed.trim())
+        if (name.length < 3) return null
+        if (T.Preset_PushUps.run { listOf(en, nl, fr, de) }.any { fold(it) == name }) return exercise("pushups")
+        return listOf(name, name.removeSuffix("s")).firstNotNullOfOrNull(::named)
     }
 
     private fun setsPerMuscle(from: LocalDate, to: LocalDate): Map<Muscle, Double> {

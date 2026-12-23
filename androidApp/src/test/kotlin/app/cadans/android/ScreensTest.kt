@@ -56,6 +56,8 @@ class ScreensTest : AppTest() {
     @Test fun training() = draw("training", Route.Training, "nl")
     @Test fun food() = draw("food", Route.Food(), "nl")
     @Test fun health() = draw("health", Route.Health)
+    @Test fun body() = draw("body", Route.Body, "nl")
+    @Test fun bodyDark() = draw("body-dark", Route.Health, "fr", "dark")
     @Test fun recovery() = draw("recovery", Route.Recovery)
     @Test fun sleep() = draw("sleep", Route.Sleep, "de")
     @Test fun night() = night("nl", "light")

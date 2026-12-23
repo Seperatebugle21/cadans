@@ -35,6 +35,7 @@ sealed interface Route {
     @Serializable data class RecipeEditor(val id: String? = null) : Route
 
     @Serializable data object Recovery : Route
+    @Serializable data object Body : Route
     @Serializable data object Sleep : Route
     @Serializable data class Night(val day: String) : Route
     @Serializable data class MetricDetail(val metric: String) : Route

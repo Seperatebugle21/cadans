@@ -106,6 +106,7 @@ import app.cadans.android.ui.food.ScannerDialog
 import app.cadans.android.ui.food.ShoppingScreen
 import app.cadans.android.ui.food.TargetsScreen
 import app.cadans.android.ui.health.ActivitiesScreen
+import app.cadans.android.ui.health.BodyScreen
 import app.cadans.android.ui.health.CheckInScreen
 import app.cadans.android.ui.health.HealthScreen
 import app.cadans.android.ui.health.LinksScreen
@@ -472,6 +473,7 @@ private fun NavGraphBuilder.screens(go: Navigator, touched: Offset?) {
     at<Route.RecipeEditor>(Place.Food, go) { RecipeEditorScreen(go, it.id) }
 
     at<Route.Recovery>(Place.Health, go) { RecoveryScreen(go) }
+    at<Route.Body>(Place.Health, go) { BodyScreen(go) }
     at<Route.Sleep>(Place.Sky, go) { SleepScreen(go) }
     at<Route.Night>(Place.Sky, go) { NightScreen(go, LocalDate.parse(it.day)) }
     at<Route.MetricDetail>(Place.Health, go) { MetricScreen(go, Metric.valueOf(it.metric)) }

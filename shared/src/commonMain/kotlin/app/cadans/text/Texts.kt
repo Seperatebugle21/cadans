@@ -114,22 +114,24 @@ import app.cadans.social.Waiting
 import app.cadans.store.Now
 import app.cadans.sync.CloudProblem
 import app.cadans.training.Attempt
+import app.cadans.training.MuscleState
 import app.cadans.training.PersonalRecord
 import app.cadans.training.PlannedState
 import app.cadans.training.PlannedTraining
 import app.cadans.training.ProgressStep
+import app.cadans.training.Readiness
 import app.cadans.training.RecordKind
 import app.cadans.training.Split
 import app.cadans.training.VolumeVerdict
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.daysUntil
-import kotlinx.datetime.isoDayNumber
-import kotlinx.datetime.number
 import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
+import kotlinx.datetime.isoDayNumber
+import kotlinx.datetime.number
 
 /** Every visible word and number in one language. Both apps use this, so they always say the same. */
 class Texts(language: String, private val now: Now) {
@@ -714,6 +716,22 @@ class Texts(language: String, private val now: Now) {
     fun of(value: Equipment) = named("Equipment", value)
     fun of(value: ActivityType) = named("Activity", value)
     fun of(value: Muscle) = named("Muscle", value)
+    fun of(value: Readiness) = named("Readiness", value)
+
+    /** Which muscles are not ready yet, in a line for the tired ones and one for those that recover. */
+    fun tired(states: List<MuscleState>): List<String> = listOf(Readiness.Tired, Readiness.Recovering).mapNotNull { which ->
+        states.filter { it.readiness == which }.sortedByDescending { it.tired }.takeIf { it.isNotEmpty() }?.joinToString { of(it.muscle).lowercased() }?.let { "${of(which)}: $it" }
+    }.ifEmpty { listOf(this[T.Body_Rested]) }
+
+    /** German gives every noun a capital. */
+    private fun String.lowercased() = if (language == "de") this else replaceFirstChar(Char::lowercase)
+
+    /** How far a muscle is and when it is ready. */
+    fun about(state: MuscleState): String = listOfNotNull(
+        with(T.Body_Percent, percent(state.percent.toDouble())).takeIf { state.readiness != Readiness.Ready },
+        state.readyAtMs?.let { with(T.Body_ReadyOn, soon(now.dayOf(it))) },
+        state.trainedAtMs?.let { with(T.Body_Trained, inLine(now.dayOf(it))) } ?: this[T.Body_NotTrained],
+    ).joinToString(" · ")
     fun of(value: HomeCard) = named("Card", value)
     fun of(value: SetKind) = named("SetKind", value)
     fun of(value: RecordKind) = named("Record", value)

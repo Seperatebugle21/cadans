@@ -6,7 +6,7 @@ enum Route: Hashable {
     case settings, profile, permissions, reminders, healthData, account, backup, trash, about, arrange
     case plan, proposal(PlanWish), routine(String?), workout(String, justFinished: Bool), exercises, exercise(String), best(Move), day(Day), muscles
     case report, week(Int), recipes, shopping, recipe(String?), targets, nutrients(Day), product(String), avoid
-    case recovery, sleep, night(Day), metric(Metric), activities, links, checkIn(Day), milestones
+    case recovery, body, sleep, night(Day), metric(Metric), activities, links, checkIn(Day), milestones
     case friends, addFriend, socialSettings, news, feedback
     case developer, adminReports, adminFeedback, adminProducts, adminPeople, adminPerson(String), adminLetIn, adminServer
     case group(String), groupPeople(String), newGroup
@@ -18,7 +18,7 @@ enum Route: Hashable {
         case .settings, .profile, .permissions, .reminders, .healthData, .account, .backup, .trash, .about, .arrange, .feedback, .developer, .adminReports, .adminFeedback, .adminProducts, .adminPeople, .adminPerson, .adminLetIn, .adminServer: .home
         case .plan, .proposal, .routine, .workout, .exercises, .exercise, .best, .day: .training
         case .recipes, .shopping, .recipe, .targets, .nutrients, .product, .avoid: .food
-        case .recovery, .metric, .links, .report, .week: .health
+        case .recovery, .body, .metric, .links, .report, .week: .health
         case .muscles, .checkIn: .blush
         case .sleep, .night, .milestones: .sky
         case .activities, .friends, .addFriend, .socialSettings, .news, .group, .groupPeople, .newGroup, .post, .posts, .newPost, .challenge, .newChallenge, .challengeForm, .challengeRead: .friends
@@ -362,6 +362,7 @@ struct Destination: View {
         case .adminLetIn: AdminLetInScreen()
         case .adminServer: AdminServerScreen()
         case .recovery: RecoveryScreen()
+        case .body: BodyScreen()
         case .sleep: SleepScreen()
         case let .night(day): NightScreen(day: day)
         case let .day(day): DayScreen(day: day)

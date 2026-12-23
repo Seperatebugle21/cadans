@@ -685,6 +685,19 @@ StartTime | Start | Start | Début | Start
 Pace | Pace | Tempo | Allure | Tempo
 Speed | Speed | Snelheid | Vitesse | Geschwindigkeit
 EnergyEstimated | about {0} kcal, estimated | ongeveer {0} kcal, geschat | environ {0} kcal, estimé | etwa {0} kcal, geschätzt
+Body_Title | Muscle map | Spierkaart | Carte des muscles | Muskelkarte
+Body_Rested | All your muscles are ready. | Al je spieren zijn klaar. | Tous tes muscles sont prêts. | Alle deine Muskeln sind bereit.
+Body_How | An estimate from what you did in the last days: how many sets, how hard it was and how long ago. How you feel counts more. | Een schatting uit wat je de laatste dagen deed: hoeveel sets, hoe zwaar het was en hoelang geleden. Hoe je je voelt, telt meer. | Une estimation d’après ce que tu as fait ces derniers jours : combien de séries, avec quel effort et il y a combien de temps. Ce que tu ressens compte plus. | Eine Schätzung aus dem, was du in den letzten Tagen gemacht hast: wie viele Sätze, wie schwer und wie lange her. Dein Gefühl zählt mehr.
+Body_Tap | Tap a muscle to see how it is doing. | Tik op een spier om te zien hoe het ermee gaat. | Touche un muscle pour voir où il en est. | Tippe auf einen Muskel, um zu sehen, wie es ihm geht.
+Body_Front | Front | Voorkant | Face | Vorne
+Body_Back | Back | Achterkant | Dos | Hinten
+Body_ReadyOn | Ready: {0} | Klaar: {0} | Prêt : {0} | Bereit: {0}
+Body_Trained | Last trained: {0} | Laatst getraind: {0} | Dernier entraînement : {0} | Zuletzt trainiert: {0}
+Body_NotTrained | Not trained in the last days | De laatste dagen niet getraind | Pas entraîné ces derniers jours | In den letzten Tagen nicht trainiert
+Body_Percent | {0} recovered | {0} hersteld | Récupéré à {0} | Zu {0} erholt
+Readiness_Tired | Tired | Moe | Fatigué | Müde
+Readiness_Recovering | Still recovering | Nog aan het herstellen | En récupération | Erholt sich noch
+Readiness_Ready | Ready | Klaar | Prêt | Bereit
 LinksTitle | What goes together | Wat samenhangt | Ce qui va ensemble | Was zusammenhängt
 LinksEmpty | After about three weeks Cadans can compare your sleep, training and food. It only tells you something when it is clear enough. | Na ongeveer drie weken kan Cadans je slaap, training en eten vergelijken. Het zegt pas iets als het duidelijk genoeg is. | Après environ trois semaines, Cadans peut comparer ton sommeil, tes séances et tes repas. Il ne dit quelque chose que si c’est assez net. | Nach etwa drei Wochen kann Cadans Schlaf, Training und Essen vergleichen. Es meldet nur, was deutlich genug ist.
 LinksNote | These things happen together. That does not prove one causes the other. | Deze dingen gaan samen. Dat bewijst niet dat het ene het andere veroorzaakt. | Ces choses vont de pair. Cela ne prouve pas que l’une cause l’autre. | Das tritt gemeinsam auf. Es beweist nicht, dass eins das andere verursacht.
