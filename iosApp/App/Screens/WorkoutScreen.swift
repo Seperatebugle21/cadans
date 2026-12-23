@@ -27,7 +27,10 @@ struct WorkoutScreen: View {
                 if finished != nil {
                     ToolbarItem(placement: .confirmationAction) { Button(t[.done]) { dismiss() } }
                 } else if let workout {
-                    ToolbarItem(placement: .cancellationAction) { Button(t[.close], systemImage: "chevron.down") { dismiss() } }
+                    ToolbarItemGroup(placement: .topBarLeading) {
+                        Button(t[.close], systemImage: "chevron.down") { dismiss() }
+                        SoundButton()
+                    }
                     ToolbarItem(placement: .principal) {
                         VStack(spacing: 0) {
                             Text(Date(ms: workout.startedAtMs), style: .timer).look(.title).monospacedDigit().multilineTextAlignment(.center)

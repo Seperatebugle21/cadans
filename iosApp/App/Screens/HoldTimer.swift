@@ -1,4 +1,3 @@
-import AudioToolbox
 import CadansCore
 import SwiftUI
 
@@ -37,7 +36,10 @@ struct HoldSheet: View {
             .background(ground.field.ignoresSafeArea())
             .smallTitle(name, true)
             .bar(ground)
-            .toolbar { CloseButton() }
+            .toolbar {
+                CloseButton()
+                ToolbarItem(placement: .primaryAction) { SoundButton() }
+            }
         }
         .tint(ground.ink)
         .task { await count() }
@@ -50,8 +52,7 @@ struct HoldSheet: View {
             if now != second {
                 withAnimation(.snappy) { second = now }
                 if now == aim { Feel.done() }
-                // Starting the sound can take a moment, and the count has to go on.
-                if (-3...0).contains(now) || now == aim { DispatchQueue.global(qos: .userInteractive).async { AudioServicesPlaySystemSound(1057) } }
+                if now == aim { Sounds.shared.play(.done) } else if now == 0 { Sounds.shared.play(.go) } else if (-3 ..< 0).contains(now) { Sounds.shared.play(.tick) }
             }
             try? await Task.sleep(for: .milliseconds(50))
         }

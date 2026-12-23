@@ -44,6 +44,8 @@ import app.cadans.training.VolumeGuide
 import app.cadans.training.VolumeVerdict
 import app.cadans.training.WeekFacts
 import app.cadans.training.WorkoutSteps
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.isoDayNumber
@@ -76,6 +78,18 @@ class TrainingBook internal constructor(
     private val profiles: ProfileBook,
 ) {
     private val now get() = store.now
+
+    /** Whether a training makes small sounds. This belongs to the phone and does not travel with the account. */
+    private val heard = MutableStateFlow(store.setting(SOUNDS) != "no")
+    val sounds: StateFlow<Boolean> = heard
+
+    /** The same for the iPhone, which has its own way to follow it. */
+    var hasSounds: Boolean
+        get() = heard.value
+        set(value) {
+            store.putSetting(SOUNDS, if (value) null else "no")
+            heard.value = value
+        }
 
     // Exercises
 
@@ -508,6 +522,7 @@ class TrainingBook internal constructor(
 
     private companion object {
         const val LONGEST = 180
+        const val SOUNDS = "sounds"
         val LOWER = setOf(Muscle.Quads, Muscle.Hamstrings, Muscle.Glutes, Muscle.Adductors)
         val ACCENTS = mapOf('é' to 'e', 'è' to 'e', 'ê' to 'e', 'ë' to 'e', 'à' to 'a', 'â' to 'a', 'ä' to 'a', 'ö' to 'o', 'ô' to 'o', 'ü' to 'u', 'û' to 'u', 'ï' to 'i', 'î' to 'i', 'ç' to 'c')
     }

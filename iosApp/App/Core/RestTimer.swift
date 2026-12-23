@@ -19,7 +19,7 @@ final class RestTimer {
 
     @ObservationIgnored private weak var app: AppModel?
     @ObservationIgnored private var finishing: Task<Void, Never>?
-    private static let alertId = "rest-over"
+    static let alertId = "rest-over"
 
     /// Called once when the app starts. Picks up a workout that was still running when the app was closed.
     func attach(_ app: AppModel) {
@@ -46,25 +46,33 @@ final class RestTimer {
 
     private func set(_ new: Rest?) {
         rest = new
+        plan()
+        refresh()
+    }
+
+    /// Makes sure that somebody hears that the pause is over, also when the app is not on the screen.
+    func plan() {
         finishing?.cancel()
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: [Self.alertId])
-        if let new, let t = app?.t {
+        if let rest, let t = app?.t {
             let content = UNMutableNotificationContent()
             content.title = t[.restOver]
-            content.body = new.next.map { t.with(key: .restNext, first: $0) } ?? ""
-            content.sound = .default
-            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, new.ends.timeIntervalSinceNow), repeats: false)
+            content.body = rest.next.map { t.with(key: .restNext, first: $0) } ?? ""
+            content.sound = Sounds.shared.alert
+            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, rest.ends.timeIntervalSinceNow), repeats: false)
             center.add(UNNotificationRequest(identifier: Self.alertId, content: content, trigger: trigger))
             finishing = Task { [weak self] in
-                try? await Task.sleep(for: .seconds(max(0, new.ends.timeIntervalSinceNow)))
+                try? await Task.sleep(for: .seconds(max(0, rest.ends.timeIntervalSinceNow)))
                 guard !Task.isCancelled else { return }
                 self?.rest = nil
                 self?.refresh()
+                // In the background the notification makes the sound. Whoever comes back later does not have to hear it again.
+                guard UIApplication.shared.applicationState != .background, rest.ends.timeIntervalSinceNow > -2 else { return }
+                Sounds.shared.play(.go)
                 UINotificationFeedbackGenerator().notificationOccurred(.success)
             }
         }
-        refresh()
     }
 
     // MARK: Lock screen and Dynamic Island

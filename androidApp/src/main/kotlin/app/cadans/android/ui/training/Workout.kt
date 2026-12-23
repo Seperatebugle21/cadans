@@ -214,6 +214,7 @@ fun WorkoutScreen(go: Navigator) {
             Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)).heightIn(min = 64.dp).padding(horizontal = Edge - 4.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
                 Round(R.drawable.ic_arrow_back, t[T.Back], go::back)
                 Box(Modifier.weight(1f).padding(start = 4.dp)) { Elapsed(current.startedAtMs) }
+                SoundButton()
                 Button({ finishing = true }) { Text(t[T.Done]) }
                 Box {
                     Round(R.drawable.ic_more_vert, t[T.More], { menu = true })

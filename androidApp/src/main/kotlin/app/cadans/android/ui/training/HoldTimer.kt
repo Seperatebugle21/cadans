@@ -1,7 +1,5 @@
 package app.cadans.android.ui.training
 
-import android.media.AudioManager
-import android.media.ToneGenerator
 import android.os.SystemClock
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -33,6 +31,7 @@ import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.parts.Action
 import app.cadans.android.ui.parts.Go
 import app.cadans.android.ui.parts.Meter
+import app.cadans.android.workout.Sounds
 import app.cadans.text.T
 import kotlinx.coroutines.delay
 
@@ -47,17 +46,17 @@ fun HoldDialog(name: String, seconds: Int?, onDismiss: () -> Unit, onUse: (Int) 
     val started = rememberSaveable { SystemClock.elapsedRealtime() + LEAD * 1000L }
     var second by remember { mutableIntStateOf(-LEAD) }
     val view = LocalView.current
-    val tone = remember { runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, 80) }.getOrNull() }
+    val play = rememberSounds()
     DisposableEffect(Unit) {
         view.keepScreenOn = true
-        onDispose { view.keepScreenOn = false; tone?.release() }
+        onDispose { view.keepScreenOn = false }
     }
     LaunchedEffect(Unit) {
         while (true) {
             val now = Math.floorDiv(SystemClock.elapsedRealtime() - started, 1000L).toInt()
             if (now != second) {
                 second = now
-                if (now in -3..0 || now == goal) tone?.startTone(ToneGenerator.TONE_PROP_BEEP, if (now == 0 || now == goal) 400 else 90)
+                if (now == goal) play(Sounds.Cue.Done) else if (now == 0) play(Sounds.Cue.Go) else if (now in -3..-1) play(Sounds.Cue.Tick)
             }
             delay(50)
         }
@@ -68,6 +67,7 @@ fun HoldDialog(name: String, seconds: Int?, onDismiss: () -> Unit, onUse: (Int) 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Action(R.drawable.ic_arrow_back, t[T.Close], onDismiss)
                     Text(name, Modifier.weight(1f).padding(horizontal = 8.dp), style = MaterialTheme.typography.titleLarge, maxLines = 1)
+                    SoundButton()
                 }
                 Column(Modifier.weight(1f), Arrangement.Center, Alignment.CenterHorizontally) {
                     Text(if (second < 0) t[T.HoldReady] else goal?.let { t.with(T.HoldGoal, t.held(it)) }.orEmpty(), style = MaterialTheme.typography.titleLarge)

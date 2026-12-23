@@ -57,6 +57,7 @@ final class AppModel {
             core.observeSync { [weak self] state in self?.syncState = state },
             core.observeSocial { [weak self] state in self?.social = state },
         ]
+        Sounds.shared.attach(self)
         RestTimer.shared.attach(self)
         WorkoutRecorder.shared.attach(self)
         publish()

@@ -51,6 +51,9 @@ android {
         }
     }
 
+    // The small sounds, which the iPhone uses too. tools/make_sounds.py makes them.
+    sourceSets.getByName("main").res.directories.add("../sounds")
+
     buildFeatures {
         compose = true
         buildConfig = true

@@ -1,7 +1,5 @@
 package app.cadans.android.ui.training
 
-import android.media.AudioManager
-import android.media.ToneGenerator
 import android.os.SystemClock
 import androidx.camera.core.ImageProxy
 import androidx.compose.foundation.background
@@ -50,6 +48,7 @@ import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.parts.Action
 import app.cadans.android.ui.parts.Go
 import app.cadans.android.ui.parts.Quiet
+import app.cadans.android.workout.Sounds
 import app.cadans.text.T
 import app.cadans.training.BodySide
 import app.cadans.training.CountState
@@ -74,10 +73,10 @@ fun CountDialog(
     var state by remember { mutableStateOf(counter.state) }
     var front by rememberSaveable { mutableStateOf(true) }
     val view = LocalView.current
-    val tone = remember { runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, 80) }.getOrNull() }
+    val play = rememberSounds()
     DisposableEffect(Unit) {
         view.keepScreenOn = true
-        onDispose { view.keepScreenOn = false; tone?.release() }
+        onDispose { view.keepScreenOn = false }
     }
 
     fun correct(by: Int) {
@@ -90,11 +89,12 @@ fun CountDialog(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Action(R.drawable.ic_arrow_back, t[T.Close], onDismiss)
                     Text(name, Modifier.weight(1f).padding(horizontal = 8.dp), style = MaterialTheme.typography.titleLarge, maxLines = 1)
+                    SoundButton()
                     Action(R.drawable.ic_flip_camera, t[T.OtherCamera]) { front = !front }
                 }
                 Box(Modifier.weight(1f).fillMaxWidth().clip(MaterialTheme.shapes.large).background(LocalGround.current.panel), Alignment.Center) {
                     picture(front, Modifier.fillMaxSize()) { ms, left, right ->
-                        if (counter.see(ms, left, right)) tone?.startTone(ToneGenerator.TONE_PROP_BEEP, 90)
+                        if (counter.see(ms, left, right)) play(Sounds.Cue.Rep)
                         reps = counter.reps
                         state = counter.state
                     }

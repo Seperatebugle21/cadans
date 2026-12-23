@@ -31,6 +31,17 @@ class EverydayTest {
     }
 
     @Test
+    fun soundsAreOnUntilSomebodyTurnsThemOff() {
+        val platform = TestPlatform()
+        fun training() = core(platform = platform).training
+        assertTrue(training().hasSounds)
+        training().hasSounds = false
+        assertFalse(training().hasSounds, "Also after a new start")
+        training().hasSounds = true
+        assertTrue(training().sounds.value)
+    }
+
+    @Test
     fun remindersAreOffUntilSetAndSurviveOnlyValidTimes() {
         val core = core()
         Reminder.entries.forEach {

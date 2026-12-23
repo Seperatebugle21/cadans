@@ -56,6 +56,7 @@ class WorkoutService : Service() {
                     wake?.acquire(left.coerceAtLeast(0) + 5_000)
                     delay(left)
                     RestTimer.stop()
+                    Sounds.of(this@WorkoutService).play(core.training, Sounds.Cue.Go)
                     alert(rest, core.texts())
                 } else {
                     wake?.takeIf { it.isHeld }?.release()
@@ -87,8 +88,10 @@ class WorkoutService : Service() {
 
     private fun alert(rest: Rest, t: Texts) {
         val manager = NotificationManagerCompat.from(this)
+        // The app makes the sound itself, so it can be turned off in the workout. A channel cannot change its sound afterwards.
+        manager.deleteNotificationChannel("rest")
         manager.createNotificationChannel(
-            NotificationChannelCompat.Builder(ALERT, NotificationManager.IMPORTANCE_HIGH).setName(t[T.RestOver]).setVibrationEnabled(true).setVibrationPattern(longArrayOf(0, 250, 150, 250)).build(),
+            NotificationChannelCompat.Builder(ALERT, NotificationManager.IMPORTANCE_HIGH).setName(t[T.RestOver]).setSound(null, null).setVibrationEnabled(true).setVibrationPattern(longArrayOf(0, 250, 150, 250)).build(),
         )
         if (!manager.areNotificationsEnabled()) return
         val notification = NotificationCompat.Builder(this, ALERT).setSmallIcon(R.drawable.ic_notification).setContentTitle(t[T.RestOver])
@@ -109,7 +112,7 @@ class WorkoutService : Service() {
     companion object {
         private const val ID = 1
         private const val CHANNEL = "workout"
-        private const val ALERT = "rest"
+        private const val ALERT = "rest-over"
         private const val SKIP = "skip"
         private const val MORE = "more"
 

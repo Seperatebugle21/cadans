@@ -1,4 +1,3 @@
-import AudioToolbox
 import AVFoundation
 import CadansCore
 import SwiftUI
@@ -54,7 +53,10 @@ struct CountSheet: View {
             .bar(ground)
             .toolbar {
                 CloseButton()
-                ToolbarItem(placement: .primaryAction) { Button(t[.otherCamera], systemImage: "arrow.triangle.2.circlepath.camera") { front.toggle() } }
+                ToolbarItemGroup(placement: .primaryAction) {
+                    SoundButton()
+                    Button(t[.otherCamera], systemImage: "arrow.triangle.2.circlepath.camera") { front.toggle() }
+                }
             }
         }
         .tint(ground.ink)
@@ -99,8 +101,7 @@ struct CountSheet: View {
 
     private func see(_ ms: Int64, _ left: BodySide?, _ right: BodySide?) {
         guard let counter else { return }
-        // Starting the sound can take a moment, and the pictures have to go on.
-        if counter.see(ms: ms, left: left, right: right) { DispatchQueue.global(qos: .userInteractive).async { AudioServicesPlaySystemSound(1057) } }
+        if counter.see(ms: ms, left: left, right: right) { Sounds.shared.play(.rep) }
         if state != counter.state { state = counter.state }
         if reps != Int(counter.reps) { withAnimation(.snappy) { reps = Int(counter.reps) } }
     }

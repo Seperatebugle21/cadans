@@ -34,6 +34,9 @@ targets:
       - path: ../build/catalog/off.db
         buildPhase: resources
         group: Catalog
+      - path: ../sounds/raw
+        buildPhase: resources
+        group: Sounds
       # Friends and two scanned products for the tests and the pictures. A release leaves them out.
       - path: ../androidApp/src/test/resources/social.json
         buildPhase: resources

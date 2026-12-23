@@ -353,6 +353,8 @@ CountPrivacy | Still being tried out. The images stay on your phone and are not 
 CountUse | Use {0} | {0} gebruiken | Utiliser {0} | {0} übernehmen
 CountCameraDenied | Cadans needs the camera to count. You can allow it in the settings of your device. | Cadans heeft de camera nodig om te tellen. Je kunt dat toestaan in de instellingen van je toestel. | Cadans a besoin de l’appareil photo pour compter. Autorise-le dans les réglages de ton appareil. | Cadans braucht die Kamera zum Zählen. Erlaube es in den Einstellungen deines Geräts.
 OtherCamera | Other camera | Andere camera | Autre caméra | Andere Kamera
+SoundOff | Turn the sound off | Geluid uitzetten | Couper le son | Ton ausschalten
+SoundOn | Turn the sound on | Geluid aanzetten | Activer le son | Ton einschalten
 SkipRest | Skip rest | Rust overslaan | Passer le repos | Pause überspringen
 AddThirtySeconds | +30 s | +30 s | +30 s | +30 s
 FinishWorkout | Finish workout | Training afronden | Terminer la séance | Training beenden

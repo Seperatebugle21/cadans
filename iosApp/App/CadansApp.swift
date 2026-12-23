@@ -56,9 +56,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         return true
     }
 
-    /// With the app open the workout screen already shows that the pause is over, so only the sound remains.
+    /// With the app open the workout already shows that the pause is over, and it makes its own sound.
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
-        notification.request.identifier.hasPrefix("reminder-") ? [.banner, .sound] : [.sound]
+        notification.request.identifier == RestTimer.alertId ? [] : notification.request.identifier.hasPrefix("reminder-") ? [.banner, .sound] : [.sound]
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler done: @escaping () -> Void) {

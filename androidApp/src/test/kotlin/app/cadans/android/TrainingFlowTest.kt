@@ -1,5 +1,7 @@
 package app.cadans.android
 
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
 import android.provider.Settings
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.size
@@ -23,10 +25,13 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import app.cadans.android.ui.CadansRoot
 import app.cadans.android.ui.CadansTheme
+import app.cadans.android.ui.LocalCore
 import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.Route
 import app.cadans.android.ui.training.CountDialog
+import app.cadans.android.ui.training.HoldDialog
 import app.cadans.android.ui.training.See
+import app.cadans.android.workout.Sounds
 import app.cadans.coach.Coach
 import app.cadans.model.Muscle
 import app.cadans.text.T
@@ -37,12 +42,15 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.minus
 import org.junit.Test
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows
+import org.robolectric.shadows.AudioDeviceInfoBuilder
 import org.robolectric.shadows.ShadowSystemClock
 import java.time.Duration
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -115,6 +123,63 @@ class TrainingFlowTest : AppTest() {
         tap(t[T.CountInReps])
         ui.onNode(hasContentDescription("${t[T.Reps]}, ${t.with(T.SetLabel, 1)}") and hasSetTextAction()).assertIsDisplayed()
         assertTrue(app.core.training.activeWorkout()!!.exercises.single().sets.all { it.seconds == null && it.reps == 10 })
+    }
+
+    @Test
+    fun theSecondsBeforeAHoldTickAndTheIconTurnsThatOff() {
+        val app = Harness().apply { fill() }
+        val t = app.core.texts()
+        val pool = Shadows.shadowOf(Sounds.of(app.context).pool)
+        var used = 0
+        var goal by mutableStateOf<Int?>(20)
+        ui.setContent { key(goal) { CompositionLocalProvider(LocalCore provides app.core, LocalTexts provides t) { CadansTheme("light") { HoldDialog("Plank", goal, onDismiss = { }, onUse = { used = it }) } } } }
+        fun pass(seconds: Int) = repeat(seconds) {
+            ShadowSystemClock.advanceBy(Duration.ofSeconds(1))
+            ui.mainClock.advanceTimeBy(200)
+        }
+
+        fun heard() = Sounds.Cue.entries.filter { pool.wasResourcePlayed(it.file) }.also { pool.clearPlayed() }
+        pool.clearPlayed()
+        pass(1)
+        assertEquals(emptyList(), heard(), "Quiet until the last three seconds")
+        pass(3)
+        assertEquals(listOf(Sounds.Cue.Tick), heard())
+        pass(1)
+        assertEquals(listOf(Sounds.Cue.Go), heard())
+        pass(19)
+        assertEquals(emptyList(), heard(), "And quiet while somebody holds on")
+        pass(1)
+        assertEquals(listOf(Sounds.Cue.Done), heard())
+
+        tapIcon(t[T.SoundOff])
+        assertFalse(app.core.training.hasSounds)
+        goal = 10
+        ui.waitForIdle()
+        pass(16)
+        assertEquals(emptyList(), heard())
+        ui.onNodeWithContentDescription(t[T.SoundOn]).assertIsDisplayed()
+        shoot("hold-quiet")
+        assertEquals(0, used)
+    }
+
+    @Test
+    fun aPhoneOnSilentStaysSilentUnlessThereAreHeadphones() {
+        val app = Harness()
+        val sounds = Sounds(app.context)
+        val pool = Shadows.shadowOf(sounds.pool)
+        val audio = app.context.getSystemService(AudioManager::class.java)
+        fun heard(): Boolean {
+            pool.clearPlayed()
+            sounds.play(app.core.training, Sounds.Cue.Go)
+            return pool.wasResourcePlayed(Sounds.Cue.Go.file)
+        }
+        assertTrue(heard())
+        audio.ringerMode = AudioManager.RINGER_MODE_VIBRATE
+        assertFalse(heard())
+        Shadows.shadowOf(audio).setOutputDevices(listOf(AudioDeviceInfoBuilder.newBuilder().setType(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP).build()))
+        assertTrue(heard())
+        app.core.training.hasSounds = false
+        assertFalse(heard())
     }
 
     @Test
@@ -225,7 +290,7 @@ class TrainingFlowTest : AppTest() {
         var used = 0
         var see: See = { _, _, _ -> }
         ui.setContent {
-            CompositionLocalProvider(LocalTexts provides t) {
+            CompositionLocalProvider(LocalCore provides app.core, LocalTexts provides t) {
                 CadansTheme("light") { CountDialog("Squat", CountedJoint.Knee, onDismiss = { }, onUse = { used = it }) { _, _, watch -> see = watch } }
             }
         }
