@@ -1,6 +1,8 @@
 package app.cadans.android
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -53,8 +55,11 @@ class FoodFlowTest : AppTest() {
         val t = app.core.texts()
         ui.onNodeWithContentDescription("${t[T.AddFood]}: ${t.of(Meal.Breakfast)}").performClick()
         ui.onNode(hasSetTextAction()).performTextInput("banana")
+        ui.onNode(hasSetTextAction()).assertIsFocused()
         ui.waitForIdle()
         ui.onAllNodes(hasText("banana", substring = true, ignoreCase = true) and hasClickAction() and !hasSetTextAction()).onFirst().performClick()
+        // With the focus still there the keyboard would come back once the amount is filled in, over the page with the meals.
+        ui.onNode(hasSetTextAction() and hasText("banana")).assertIsNotFocused()
         val amount = ui.onNode(hasSetTextAction() and hasText(t[T.AmountGrams], substring = true))
         // Android 8 gives the first field of a window the focus by itself, so this comes before the tap.
         amount.requestFocus()
