@@ -122,6 +122,7 @@ import app.cadans.android.ui.parts.Confirm
 import app.cadans.android.ui.parts.Edge
 import app.cadans.android.ui.parts.Effort
 import app.cadans.android.ui.parts.Entry
+import app.cadans.android.ui.parts.ExerciseTile
 import app.cadans.android.ui.parts.Field
 import app.cadans.android.ui.parts.Flush
 import app.cadans.android.ui.parts.Glyph
@@ -403,7 +404,12 @@ private fun ExercisePage(entry: WorkoutExercise, index: Int, count: Int, go: Nav
             }
         }
     }
-    Box(Modifier.clickable(role = Role.Button) { go.open(Route.ExerciseDetail(entry.exerciseId)) }.padding(bottom = 8.dp)) { Headline(entry.name) }
+    val drawing = remember(entry.exerciseId) { exercise?.let(core.training::drawing) }
+    Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { go.open(Route.ExerciseDetail(entry.exerciseId)) }.padding(bottom = 8.dp), Arrangement.spacedBy(12.dp)) {
+        Box(Modifier.weight(1f)) { Headline(entry.name) }
+        // With very large letters the name needs all the room.
+        if (drawing != null && LocalDensity.current.fontScale < 1.5f) ExerciseTile(drawing, Modifier.padding(top = 8.dp))
+    }
     WorkoutSteps.barLoad(exercise, entry)?.let { kg ->
         val (plates, rest) = Strength.plates(kg)
         Row(Modifier.padding(bottom = 8.dp).heightIn(min = 72.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {

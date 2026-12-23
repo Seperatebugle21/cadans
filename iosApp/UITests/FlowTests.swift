@@ -284,6 +284,20 @@ final class FlowTests: AppTestCase {
         shoot("exercise-new")
         tap("Save")
         see("Bear hold")
+        // It has no drawing, and its page simply has none.
+        tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Bear hold'")).firstMatch)
+        see("Technique")
+        XCTAssertFalse(app.descendants(matching: .any)["drawing"].firstMatch.exists)
+        shoot("exercise-own")
+    }
+
+    func testAnExerciseShowsHowItIsDone() {
+        launch("-sample")
+        open("training")
+        tap("Exercises")
+        tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Barbell'")).firstMatch)
+        XCTAssertTrue(app.descendants(matching: .any)["drawing"].firstMatch.waitForExistence(timeout: 10))
+        shoot("exercise-drawing")
     }
 
     /// The simulator has the Health app too, so this writes a real workout there.

@@ -3,9 +3,9 @@ package app.cadans
 import app.cadans.catalog.Catalog
 import app.cadans.model.Muscle
 import app.cadans.training.Drawing
-import app.cadans.training.Form
+import app.cadans.training.FigureShape
 import app.cadans.training.Ink
-import app.cadans.training.Stroke
+import app.cadans.training.ShapeKind
 import kotlin.math.abs
 import kotlin.random.Random
 import kotlin.test.Test
@@ -20,13 +20,13 @@ class DrawingTest {
 
     private fun bytes(id: String): ByteArray = assertNotNull(catalog.drawingData(id), id)
 
-    private fun shape(strokes: List<Stroke>) = strokes.map { listOf(it.ink, it.form, it.width, it.points.size) }
+    private fun shape(strokes: List<FigureShape>) = strokes.map { listOf(it.ink, it.kind, it.width, it.points.size) }
 
     @Test
     fun everyExerciseHasADrawingWithTheMusclesThatWork() {
         for (exercise in exercises) {
             val drawing = assertNotNull(catalog.drawing(exercise), exercise.id)
-            for (picture in listOf(drawing.start(), drawing.end(), drawing.at(drawing.seconds * 0.3).strokes)) {
+            for (picture in listOf(drawing.start(), drawing.end(), drawing.at(drawing.seconds * 0.3).shapes)) {
                 assertTrue(picture.count { it.ink == Ink.Body } >= 6, exercise.id)
                 assertTrue(picture.count { it.ink == Ink.Muscle } >= exercise.primary.size, "${exercise.id} shows no ${exercise.primary}")
                 assertTrue(picture.all { s -> s.width > 0 && s.points.size >= 2 && s.points.all { it.isFinite() } }, exercise.id)
@@ -43,14 +43,14 @@ class DrawingTest {
             val pictures = List(moments + 1) { drawing.at(drawing.seconds * it / moments) }
             for (picture in pictures) {
                 assertTrue(picture.opacity in 0.0..1.0)
-                for (stroke in picture.strokes) for (i in stroke.points.indices step 2) {
+                for (stroke in picture.shapes) for (i in stroke.points.indices step 2) {
                     assertTrue(stroke.points[i] in drawing.left - 0.01..drawing.left + drawing.width + 0.01, "${exercise.id} ${stroke.ink} x")
                     assertTrue(stroke.points[i + 1] in drawing.bottom - 0.01..drawing.bottom + drawing.height + 0.01, "${exercise.id} ${stroke.ink} y")
                 }
             }
-            assertEquals(1, pictures.map { shape(it.strokes) }.distinct().size, exercise.id)
+            assertEquals(1, pictures.map { shape(it.shapes) }.distinct().size, exercise.id)
             // It goes round without a jump, unless it faded away in between.
-            pictures.first().strokes.zip(pictures.last().strokes).forEach { (a, b) ->
+            pictures.first().shapes.zip(pictures.last().shapes).forEach { (a, b) ->
                 if (pictures.first().opacity == 1.0) a.points.zip(b.points).forEach { (x, y) -> assertTrue(abs(x - y) < 0.35, exercise.id) }
             }
         }
@@ -92,7 +92,7 @@ class DrawingTest {
             val without = assertNotNull(Drawing.read(squat, emptyList())).start()
             assertTrue(with.size > without.size, muscle.name)
             val mark = with.first { it.ink == Ink.Muscle }
-            assertTrue(mark.form == Form.Line || mark.form == Form.Dot)
+            assertTrue(mark.kind == ShapeKind.Line || mark.kind == ShapeKind.Dot)
         }
         // The thigh of somebody who stands is below the chest.
         fun height(muscle: Muscle) = assertNotNull(Drawing.read(squat, listOf(muscle))).start().first { it.ink == Ink.Muscle }.points[1]

@@ -6,16 +6,16 @@ import kotlin.math.hypot
 /** What a part of a drawing is, which decides its colour. [Gap] has the colour of the background and keeps limbs apart. */
 enum class Ink { Far, Body, Gap, Gear, Prop, Muscle }
 
-enum class Form { Line, Dot, Ring, Area }
+enum class ShapeKind { Line, Dot, Ring, Area }
 
 /**
  * One shape, measured in metres with up as positive. [width] is how thick a line or the edge of an area is, or the radius
  * of a dot or ring. [points] has x and y in turns.
  */
-class Stroke(val ink: Ink, val form: Form, val width: Double, val points: List<Double>)
+class FigureShape(val ink: Ink, val kind: ShapeKind, val width: Double, val points: List<Double>)
 
 /** What to draw at one moment. */
-class Picture(val strokes: List<Stroke>, val opacity: Double)
+class FigurePicture(val shapes: List<FigureShape>, val opacity: Double)
 
 /**
  * How an exercise is done, as a figure that moves. The poses come from tools/drawings and are stored by pack.py.
@@ -27,7 +27,9 @@ class Drawing private constructor(
     private val fromSide: Boolean,
     private val pace: Double,
     private val rest: Double,
+    /** Whether there is ground to draw, at height 0. */
     val floor: Boolean,
+    /** The frame that everything stays in, in metres. */
     val left: Double,
     val bottom: Double,
     val width: Double,
@@ -38,7 +40,7 @@ class Drawing private constructor(
     private val shapes: List<Shape>,
     private val muscles: List<Muscle>,
 ) {
-    private class Shape(val ink: Ink, val form: Form, val width: Double, val part: Part, val points: List<Int>)
+    private class Shape(val ink: Ink, val kind: ShapeKind, val width: Double, val part: Part, val points: List<Int>)
 
     private enum class Part { None, Head, Neck, Torso, Arm, Fore, Thigh, Shin, Foot, Arm2, Fore2, Thigh2, Shin2, Foot2, Hand }
 
@@ -56,21 +58,21 @@ class Drawing private constructor(
     val moves: Boolean get() = seconds > 0
 
     /** The picture after [time] seconds. */
-    fun at(time: Double): Picture {
-        if (!moves || !time.isFinite()) return Picture(strokes(0.0), 1.0)
+    fun at(time: Double): FigurePicture {
+        if (!moves || !time.isFinite()) return FigurePicture(strokes(0.0), 1.0)
         val t = time.mod(seconds)
         return when {
-            loop -> Picture(strokes(t / run * frames), 1.0)
-            once -> Picture(strokes(eased((t - FADE - rest / 2) / run) * (frames - 1)), (minOf(t, seconds - t) / FADE).coerceIn(0.0, 1.0))
-            t < run + rest -> Picture(strokes(eased((t - rest / 2) / run) * (frames - 1)), 1.0)
-            else -> Picture(strokes(eased(1 - (t - run - rest * 1.5) / run) * (frames - 1)), 1.0)
+            loop -> FigurePicture(strokes(t / run * frames), 1.0)
+            once -> FigurePicture(strokes(eased((t - FADE - rest / 2) / run) * (frames - 1)), (minOf(t, seconds - t) / FADE).coerceIn(0.0, 1.0))
+            t < run + rest -> FigurePicture(strokes(eased((t - rest / 2) / run) * (frames - 1)), 1.0)
+            else -> FigurePicture(strokes(eased(1 - (t - run - rest * 1.5) / run) * (frames - 1)), 1.0)
         }
     }
 
     /** For who prefers no movement: how it starts and the pose that is farthest from it. */
-    fun start(): List<Stroke> = strokes(0.0)
+    fun start(): List<FigureShape> = strokes(0.0)
 
-    fun end(): List<Stroke> = strokes(if (loop) (frames / 2).toDouble() else (frames - 1).toDouble())
+    fun end(): List<FigureShape> = strokes(if (loop) (frames / 2).toDouble() else (frames - 1).toDouble())
 
     /** Slow at both ends and even in between. */
     private fun eased(u: Double): Double {
@@ -84,7 +86,7 @@ class Drawing private constructor(
         }
     }
 
-    private fun strokes(frame: Double): List<Stroke> {
+    private fun strokes(frame: Double): List<FigureShape> {
         val i = frame.toInt().coerceIn(0, frames - 1)
         val next = if (loop) (i + 1) % frames else minOf(i + 1, frames - 1)
         val u = frame - i
@@ -95,10 +97,10 @@ class Drawing private constructor(
         }
         val placed = shapes.map { shape -> shape.points.map(::point) }
         val body = shapes.indices.filter { shapes[it].part != Part.None }.associate { shapes[it].part to placed[it] }
-        val out = ArrayList<Stroke>(shapes.size + 8)
+        val out = ArrayList<FigureShape>(shapes.size + 8)
         fun worked(after: Part) = muscles.forEach { muscle -> if (layer(muscle) == after) out += marks(muscle, body) }
         shapes.forEachIndexed { n, shape ->
-            out += Stroke(shape.ink, shape.form, shape.width, placed[n].flatMap { listOf(it.x, it.y) })
+            out += FigureShape(shape.ink, shape.kind, shape.width, placed[n].flatMap { listOf(it.x, it.y) })
             // Each muscle comes right after the part it lies on, so that whatever is in front of that part stays in front.
             if (shape.part != Part.None) worked(shape.part)
         }
@@ -123,23 +125,23 @@ class Drawing private constructor(
     }
 
     private fun mark(width: Double, vararg points: Spot) =
-        Stroke(Ink.Muscle, if (points.size == 1) Form.Dot else Form.Line, width, points.flatMap { listOf(it.x, it.y) })
+        FigureShape(Ink.Muscle, if (points.size == 1) ShapeKind.Dot else ShapeKind.Line, width, points.flatMap { listOf(it.x, it.y) })
 
     /** A line on a limb between two parts of its length, [off] metres from the middle. Seen from the side, positive is the front. */
-    private fun on(limb: List<Spot>, from: Double, to: Double, off: Double, width: Double): Stroke {
+    private fun on(limb: List<Spot>, from: Double, to: Double, off: Double, width: Double): FigureShape {
         val aside = (limb[1] - limb[0]).unit().left() * off
         return mark(width, limb[0].toward(limb[1], from) + aside, limb[0].toward(limb[1], to) + aside)
     }
 
-    private fun marks(muscle: Muscle, body: Map<Part, List<Spot>>): List<Stroke> {
+    private fun marks(muscle: Muscle, body: Map<Part, List<Spot>>): List<FigureShape> {
         val torso = body[Part.Torso].orEmpty()
         val neck = body[Part.Neck].orEmpty()
-        if (layer(muscle) != Part.Torso || !fromSide && muscle in LEGS) return if (fromSide) limb(muscle, body, "", torso) else limb(muscle, body, "", torso) + limb(muscle, body, "2", torso)
+        if (layer(muscle) != Part.Torso || (!fromSide && muscle in LEGS)) return if (fromSide) limb(muscle, body, "", torso) else limb(muscle, body, "", torso) + limb(muscle, body, "2", torso)
         if (neck.size < 2) return emptyList()
         return if (fromSide) trunk(muscle, torso, neck) else front(muscle, torso, neck)
     }
 
-    private fun limb(muscle: Muscle, body: Map<Part, List<Spot>>, side: String, torso: List<Spot>): List<Stroke> {
+    private fun limb(muscle: Muscle, body: Map<Part, List<Spot>>, side: String, torso: List<Spot>): List<FigureShape> {
         fun part(one: Part, other: Part) = body[if (side.isEmpty()) one else other]?.takeIf { it.size >= 2 }
         val thigh = part(Part.Thigh, Part.Thigh2)
         val shin = part(Part.Shin, Part.Shin2)
@@ -170,7 +172,7 @@ class Drawing private constructor(
     }
 
     /** The trunk from the side: hip, waist and shoulder. */
-    private fun trunk(muscle: Muscle, torso: List<Spot>, neck: List<Spot>): List<Stroke> {
+    private fun trunk(muscle: Muscle, torso: List<Spot>, neck: List<Spot>): List<FigureShape> {
         if (torso.size < 3) return emptyList()
         val (hip, waist, shoulder) = torso
         val low = (waist - hip).unit()
@@ -191,12 +193,12 @@ class Drawing private constructor(
     }
 
     /** The trunk from the front or the back: the corners of its shape, first down one side and then up the other. */
-    private fun front(muscle: Muscle, torso: List<Spot>, neck: List<Spot>): List<Stroke> {
+    private fun front(muscle: Muscle, torso: List<Spot>, neck: List<Spot>): List<FigureShape> {
         if (torso.size < 6) return emptyList()
         fun across(row: Int, x: Double) = torso[row].toward(torso[5 - row], x)
         fun upper(x: Double, y: Double) = across(0, x).toward(across(1, x), y)
         fun lower(x: Double, y: Double) = across(1, x).toward(across(2, x), y)
-        fun both(line: (Double) -> Stroke) = listOf(line(0.0), line(1.0))
+        fun both(line: (Double) -> FigureShape) = listOf(line(0.0), line(1.0))
         fun at(side: Double, x: Double) = if (side == 0.0) x else 1 - x
         return when (muscle) {
             Muscle.Chest, Muscle.UpperBack -> both { mark(0.085, upper(at(it, 0.2), 0.3), upper(at(it, 0.4), 0.36)) }
@@ -249,8 +251,10 @@ class Drawing private constructor(
             val flags = data.next()
             val pace = data.count(1000) / 100.0
             val rest = data.next().also { require(it <= 1000) } / 100.0
-            val (left, bottom, width, height) = List(4) { data.signed() / PER_METRE }
-            require(width > 0 && height > 0)
+            val (left, lowest, width, tall) = List(4) { data.signed() / PER_METRE }
+            require(width > 0 && tall > 0)
+            // The ground is always in the frame, also under somebody who hangs.
+            val gap = if ((flags and 4 != 0) && lowest > 0) lowest else 0.0
             val frames = data.count(400)
             val tracks = List(data.count(400)) {
                 val places = DoubleArray(if (data.next() == 0) 2 else 2 * frames)
@@ -266,15 +270,15 @@ class Drawing private constructor(
             }
             val shapes = List(data.count(400)) {
                 val ink = Ink.entries[data.next()]
-                val form = Form.entries[data.next()]
+                val kind = ShapeKind.entries[data.next()]
                 val thick = data.next() / PER_METRE
                 val part = Part.entries[data.next()]
-                Shape(ink, form, thick, part, List(data.count(60)) { data.next().also { require(it in tracks.indices) } })
+                Shape(ink, kind, thick, part, List(data.count(60)) { data.next().also { require(it in tracks.indices) } })
             }
             require(data.done)
             return Drawing(
                 loop = flags and 1 != 0, once = flags and 2 != 0, floor = flags and 4 != 0, fromSide = flags and 8 != 0,
-                pace = pace, rest = rest, left = left, bottom = bottom, width = width, height = height,
+                pace = pace, rest = rest, left = left, bottom = lowest - gap, width = width, height = tall + gap,
                 frames = frames, tracks = tracks, shapes = shapes, muscles = muscles,
             )
         }

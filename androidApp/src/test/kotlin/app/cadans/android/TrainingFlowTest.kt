@@ -1,8 +1,13 @@
 package app.cadans.android
 
+import android.provider.Settings
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
@@ -11,10 +16,12 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
+import app.cadans.android.ui.CadansRoot
 import app.cadans.android.ui.CadansTheme
 import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.Route
@@ -29,6 +36,7 @@ import app.cadans.training.CountedJoint
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.minus
 import org.junit.Test
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.shadows.ShadowSystemClock
 import java.time.Duration
 import kotlin.math.PI
@@ -140,6 +148,48 @@ class TrainingFlowTest : AppTest() {
         tap(t[T.Save])
         val made = app.core.training.findExercises("bear hold", null, null).single()
         assertTrue(made.timed && made.custom)
+    }
+
+    @Test
+    fun anExerciseShowsHowItIsDone() {
+        val app = Harness().apply { fill() }
+        val t = app.core.texts()
+        val bench = app.core.training.exercise("barbell-bench-press-medium-grip")!!
+        app.show(Route.ExerciseDetail(bench.id))
+        ui.onNodeWithContentDescription(t.with(T.ExerciseDrawing, bench.name)).assertIsDisplayed()
+        shoot("exercise")
+        reach(hasText(t[T.Technique]))
+    }
+
+    @Test
+    fun withoutMovementTheStartAndTheEndStandNextToEachOther() {
+        val app = Harness().apply { fill() }
+        Settings.Global.putFloat(RuntimeEnvironment.getApplication().contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
+        val squat = app.core.training.exercise("barbell-full-squat")!!
+        app.show(Route.ExerciseDetail(squat.id))
+        ui.onNodeWithContentDescription(app.core.texts().with(T.ExerciseDrawing, squat.name)).assertIsDisplayed()
+        shoot("exercise-still")
+    }
+
+    @Test
+    fun anOwnExerciseWithoutADrawingLooksAsBefore() {
+        val app = Harness().apply { fill() }
+        val t = app.core.texts()
+        val own = app.core.training.createExercise("Bear hold", null, listOf(Muscle.Abs), emptyList(), compound = false, timed = true)
+        app.core.training.discard(app.core.training.start(null, "Test").id)
+        val workout = app.core.training.start(null, "Test")
+        app.core.training.saveWorkout(workout.copy(exercises = listOf(app.core.training.added(own))))
+        var route by mutableStateOf<Route>(Route.ExerciseDetail(own.id))
+        ui.setContent { key(route) { CadansRoot(app.core, app.device, route) } }
+        ui.waitForIdle()
+        ui.onNodeWithContentDescription(t.with(T.ExerciseDrawing, own.name)).assertDoesNotExist()
+        ui.onNodeWithText(t[T.Technique]).assertIsDisplayed()
+        shoot("exercise-own")
+        // Nor does it leave a hole in a workout.
+        route = Route.ActiveWorkout
+        ui.waitForIdle()
+        ui.onNodeWithText(own.name).assertIsDisplayed()
+        shoot("workout-own")
     }
 
     @Test

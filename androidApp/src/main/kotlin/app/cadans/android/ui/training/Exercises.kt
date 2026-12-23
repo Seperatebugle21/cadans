@@ -37,6 +37,7 @@ import app.cadans.android.ui.parts.Chart
 import app.cadans.android.ui.parts.Choices
 import app.cadans.android.ui.parts.Confirm
 import app.cadans.android.ui.parts.Entry
+import app.cadans.android.ui.parts.ExercisePicture
 import app.cadans.android.ui.parts.Field
 import app.cadans.android.ui.parts.Glyph
 import app.cadans.android.ui.parts.Line
@@ -151,9 +152,11 @@ fun ExerciseScreen(go: Navigator, id: String) {
     val t = LocalTexts.current
     val data = live(id) { c -> Triple(c.training.exercise(id), c.training.progress(id), c.training.alternatives(id).take(6)) } ?: return
     val exercise = data.first ?: return
+    val drawing = remember(id) { core.training.drawing(exercise) }
     var deleting by remember { mutableStateOf(false) }
     Screen(exercise.name, go::back, actions = { if (exercise.custom) Action(R.drawable.ic_delete, t[T.Delete]) { deleting = true } }) {
         item { Text(exercise.name, style = MaterialTheme.typography.headlineSmall) }
+        if (drawing != null) item { ExercisePicture(exercise, drawing) }
         val points = data.second
         val ofMax = points.any { it.estimatedMaxKg != null }
         val ofTime = !ofMax && points.lastOrNull()?.topSeconds != null

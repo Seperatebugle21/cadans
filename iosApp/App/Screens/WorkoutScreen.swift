@@ -117,7 +117,14 @@ private struct Measuring: View {
 /// What the core knows about an exercise next to the sets of today.
 private struct Known {
     let exercise: Exercise?
+    let drawing: Drawing?
     let before: [SetEntry]
+
+    init(_ id: String, _ book: TrainingBook) {
+        exercise = book.exercise(id: id)
+        drawing = exercise.flatMap { book.drawing(exercise: $0) }
+        before = book.lastSets(exerciseId: id)
+    }
 }
 
 private struct RunningWorkout: View {
@@ -177,7 +184,7 @@ private struct RunningWorkout: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
         .onChange(of: workout.exercises.map(\.exerciseId), initial: true) { _, ids in
-            for id in ids where known[id] == nil { known[id] = Known(exercise: app.core.training.exercise(id: id), before: app.core.training.lastSets(exerciseId: id)) }
+            for id in ids where known[id] == nil { known[id] = Known(id, app.core.training) }
         }
         .sensoryFeedback(.selection, trigger: page)
     }
@@ -389,6 +396,7 @@ private struct ExercisePage: View {
     @Environment(AppModel.self) private var app
     @Environment(Router.self) private var router
     @Environment(\.ground) private var ground
+    @Environment(\.dynamicTypeSize) private var size
     let entry: WorkoutExercise
     let known: Known?
     let place: String
@@ -427,7 +435,13 @@ private struct ExercisePage: View {
                             Button(t[.removeExercise], systemImage: "trash", role: .destructive) { onChange(nil) }
                         }
                     }
-                    Button { router.open(.exercise(entry.exerciseId)) } label: { Headline(entry.name) }.pressable()
+                    Button { router.open(.exercise(entry.exerciseId)) } label: {
+                        HStack(alignment: .top, spacing: 12) {
+                            Headline(entry.name).frame(maxWidth: .infinity, alignment: .leading)
+                            if let drawing = known?.drawing, !size.isAccessibilitySize { ExerciseTile(drawing: drawing) }
+                        }
+                    }
+                    .pressable()
                     if let load = steps.barLoad(exercise: known?.exercise, entry: entry)?.doubleValue { bar(load) }
                     ForEach(Array(entry.sets.enumerated()), id: \.element.id) { index, set in
                         SetRow(set: set, mark: marks[index], before: before.indices.contains(index) ? before[index] : nil, counting: counting, onChange: change, onOpen: { editing = set.id }, onCheck: { onCheck(set) }) {

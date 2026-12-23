@@ -156,6 +156,7 @@ struct CountIn: View {
 struct ExerciseScreen: View {
     private struct Found {
         let exercise: Exercise?
+        let drawing: Drawing?
         let progress: [ProgressPoint]
         let alternatives: [Exercise]
     }
@@ -170,6 +171,7 @@ struct ExerciseScreen: View {
         let t = app.t
         Page(title: data?.exercise?.name ?? "") {
             if let data, let exercise = data.exercise {
+                if let drawing = data.drawing { ExercisePicture(exercise: exercise, drawing: drawing) }
                 progress(data.progress)
                 Block(title: t[.technique]) {
                     ForEach(t.cues(value: exercise.movement), id: \.self) { cue in
@@ -195,7 +197,8 @@ struct ExerciseScreen: View {
         }
         .toolbar { ToolbarItem(placement: .topBarTrailing) { if data?.exercise?.custom == true { Button(t[.delete_], systemImage: "trash") { deleting = true } } } }
         .reads($data) { core in
-            Found(exercise: core.training.exercise(id: id), progress: core.training.progress(exerciseId: id), alternatives: Array(core.training.alternatives(id: id).prefix(6)))
+            let exercise = core.training.exercise(id: id)
+            return Found(exercise: exercise, drawing: exercise.flatMap { core.training.drawing(exercise: $0) }, progress: core.training.progress(exerciseId: id), alternatives: Array(core.training.alternatives(id: id).prefix(6)))
         }
         .confirm(t[.delete_], t[.discardWorkoutBody], action: t[.delete_], shown: $deleting) {
             app.core.training.deleteExercise(id: id)
