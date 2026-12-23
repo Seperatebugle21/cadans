@@ -267,7 +267,10 @@ jobs:
         if: ${{ !cancelled() && steps.phone.outcome == 'success' }}
         run: |
           xcrun simctl spawn booted log show --last 100m --style compact --predicate 'subsystem == "app.cadans"' | tail -50 || true
-          [ "$PART" != one ] || xcrun simctl spawn booted log show --last 15m --info --style compact --predicate 'process == "healthd" AND (messageType >= 16 OR category CONTAINS[c] "workout" OR eventMessage CONTAINS[c] "workout")' | cut -c1-400 | tail -400 || true
+          [ "$PART" = one ] || exit 0
+          # What Apple Health itself was doing, for when it does not answer.
+          sample "$(pgrep -x healthd | tail -1)" 2 -mayDie 2> /dev/null | grep -v "^ *+* *[!:|+ ]*[0-9]* .*\(start_wqthread\|__workq_kernreturn\|mach_msg2_trap\)" | cut -c1-220 | head -260 || true
+          xcrun simctl spawn booted log show --last 12m --info --style compact --predicate 'process == "healthd" AND category == "workouts"' | cut -c1-420 | tail -260 || true
         env:
           PART: ${{ matrix.part }}
       - name: Collect the pictures
