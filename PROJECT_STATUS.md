@@ -1,6 +1,6 @@
 # Project status
 
-Last updated on 22 December 2026, version 0.1.0.
+Last updated on 23 December 2026, version 0.1.0.
 
 **Phase:** a first version of both apps. Everything below under *Works* is built, connected to storage and covered by automatic tests. The owner has the iPhone app on a phone; the Android app has not been on a real one yet. Using both for a week is the most important next step.
 
@@ -18,6 +18,7 @@ Last updated on 22 December 2026, version 0.1.0.
 | Trainings in Apple Health and Fitness, with time and energy | Not built for Health Connect | Tested in the simulator, never with a heart rate sensor |
 | Food: search, barcode, recipes, saved meals, meals that fit the day, planning, shopping list, nutrients | Tested | Tested |
 | Sleep, measurements, check-in, recovery, activities, reports | Tested | Tested |
+| A page about each night: phases, heart rate, breathing, oxygen, temperature | Tested with made-up nights, never with a real watch | Tested with made-up nights, never with a real watch |
 | Milestones: a weight, a lift or a distance to reach, with or without a day | Tested | Tested |
 | Coach with fixed rules: advice for today, analysis, answers to questions, permissions, memory and proposals | Tested | Tested |
 | Scanning a product in the coach: everything on the label, warnings, questions about it | Tested, never with a real camera | Tested, never with a real camera |
@@ -27,8 +28,9 @@ Last updated on 22 December 2026, version 0.1.0.
 | Counting repetitions with the camera | Tested with simulated movement and a real photo | Tested with simulated movement. Finding a body in a photo does not run in the simulator, so **that part is untested** |
 | Encrypted backup, automatic backup, export, erase | Tested | Tested |
 | Account, encrypted sync, devices | Tested against a local server, not yet with people on the real one | Same core and own screens, not yet with people on the real one |
+| A code by e-mail on a new phone | Tested against a local server with real e-mails. The real one needs `0006_code.sql` and a mail service first | Same core, own screen **not opened in a test** |
 | Friends, groups, posts with photos and videos, comments, news | Tested against a local server, not yet with people on the real one | Same core and own screens, not yet with people on the real one |
-| Challenges by the day, week or month, up to a year and with a goal that goes up, with proof, confirmation, breaks, teams and rounds | Tested against a local server, not yet with people on the real one | Same core and own screens, not yet with people on the real one |
+| Challenges by the day, week or month, up to a year and with a goal that goes up, also in seconds, with proof, confirmation, breaks, teams and rounds | Tested against a local server, not yet with people on the real one | Same core and own screens, not yet with people on the real one |
 | Blocking, reporting, objections, moderation, feedback | Tested against a local server, not yet with people on the real one | Same core and own screens, not yet with people on the real one |
 | Developer pages for admins: reports, feedback, people, letting somebody in, numbers | Tested against a local server, not yet on the real one | Same core and own screens, not yet on the real one |
 | Dutch, English, French, German; light, dark, large text, tablet | Tested | Tested |
@@ -64,7 +66,7 @@ These were in the original plan and are missing. The apps show no buttons for th
 
 The widgets stayed empty on the iPhone of the owner, after signing the app with an own certificate. The app now has a second way to reach them, and the widget says it when the signature leaves out both. This still has to be seen on that phone.
 
-The coach page of the iPhone app stopped answering in a test while it scrolled back to the top. The cause was not seen. The page is now built all at once instead of piece by piece, and repeated tests still have to show whether that is enough.
+The coach page of the iPhone app stopped answering in a test while it scrolled back to the top. The cause was not seen. The page is now built all at once instead of piece by piece, and the test passed in the full rounds after that.
 
 [KNOWN_LIMITATIONS](docs/KNOWN_LIMITATIONS.md) lists what the apps cannot do or what was not measured.
 
@@ -72,7 +74,7 @@ The coach page of the iPhone app stopped answering in a test while it scrolled b
 
 1. Install the Android app on a phone and use it for a week: a workout, food, a night of sleep, reminders.
 2. Check the trademarks for the name ([BRAND](docs/BRAND.md)), and choose a licence for the code.
-3. Try sync, friends and photos on the real server with two phones, and connect a mail service so that everybody gets the code.
+3. Run `0006_code.sql` on the real server and connect a mail service, so that everybody gets the code. Then try a new phone, sync, friends and photos with two phones.
 4. An Apple Developer account, if the iPhone app has to go in the App Store or needs push notifications.
 
 ## Decisions
@@ -81,7 +83,7 @@ The coach page of the iPhone app stopped answering in a test while it scrolled b
 | --- | --- |
 | One core in Kotlin, two native interfaces | The rules are written and tested once; each app still feels at home on its phone |
 | Data on the phone first, server optional | Works without internet and account, costs nothing |
-| Synced data encrypted on the phone | The server cannot read health data. The price: without password and recovery code it is gone. |
+| Synced data encrypted on the phone, with a copy of the key on the server | People lose a recovery code, so a code by e-mail is enough on a new phone. The price: whoever runs the server could open the data. A switch turns that off. Chosen by the owner on 23 December 2026. |
 | Coach with fixed rules | Can be explained and checked, works offline, never invents |
 | No calorie or weight targets under 18, no account under 13 | Safety |
 | Friends only through a code, no search and no chat | Safety, above all for young people |

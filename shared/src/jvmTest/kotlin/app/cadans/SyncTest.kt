@@ -1,5 +1,6 @@
 package app.cadans
 
+import app.cadans.app.AccountStep
 import app.cadans.app.AppCore
 import app.cadans.model.Metric
 import app.cadans.sync.CloudConfig
@@ -48,6 +49,10 @@ private class FakeServer {
     var emptyPulls = 0
     var refused = 0
 
+    /** Whether 0006_code.sql has run on it, and whether it holds a copy of the key. */
+    var knowsCode = false
+    var kept = false
+
     val engine = MockEngine { handle(it) }
 
     private fun MockRequestHandleScope.json(text: String, status: HttpStatusCode = HttpStatusCode.OK) =
@@ -72,7 +77,12 @@ private class FakeServer {
                 }
                 json(session())
             }
-            "auth/v1/logout" -> json("")
+            "auth/v1/logout", "rest/v1/rpc/register_device" -> json("")
+            "rest/v1/rpc/key_kept", "rest/v1/rpc/key_keep", "rest/v1/rpc/key_open" -> {
+                if (!knowsCode) return json("""{"code":"PGRST202","message":"Could not find the function"}""", HttpStatusCode.NotFound)
+                if ("key_keep" in request.url.encodedPath) kept = true
+                json(if ("key_kept" in request.url.encodedPath) "$kept" else "null")
+            }
             "rest/v1/key_envelope" -> if (request.method.value == "GET") json(JsonArray(listOfNotNull(envelope)).toString()) else {
                 if (envelope != null) return json("""{"code":"23505"}""", HttpStatusCode.Conflict)
                 envelope = body!!.jsonObject
@@ -155,6 +165,33 @@ class SyncTest {
         assertEquals(0, b.store.pendingCount(), "Received data must not be sent back")
         val stored = server.rows.values.joinToString { it.key + it.body } + server.envelope
         assertFalse("measurement" in stored || "Weight" in stored || "81.25" in stored)
+    }
+
+    /** The app is newer than the server. Everything goes as it did before, until somebody runs the new file. */
+    @Test
+    fun aServerWithoutTheNewFileStillGivesARecoveryCode() = runTest {
+        val a = device()
+        val me = checkNotNull(a.account)
+        a.health.add(Metric.Weight, 81.25, now.today())
+        val step = assertIs<AccountStep.SaveRecoveryCode>(me.signIn("a@b.be", "secret-password"))
+        assertIs<SyncState.Done>(me.syncState)
+        assertFalse(me.canMail || me.asksAboutMail())
+        assertNull(me.codeByMail)
+        val b = device()
+        val other = checkNotNull(b.account)
+        assertEquals(AccountStep.EnterRecoveryCode, other.signIn("a@b.be", "secret-password"))
+        assertEquals(AccountStep.Ready, other.unlock(step.code))
+        assertEquals(81.25, weight(b), "The data comes along at once")
+        assertFalse(other.canMail || other.asksAboutMail())
+
+        server.knowsCode = true
+        assertTrue(me.asksAboutMail(), "Somebody who wrote down a recovery code is asked first")
+        assertFalse(server.kept)
+        me.setCodeByMail(true)
+        assertTrue(server.kept)
+        assertEquals(AccountStep.Ready, other.proceed())
+        assertEquals(true, other.codeByMail)
+        assertFalse(other.asksAboutMail())
     }
 
     @Test
