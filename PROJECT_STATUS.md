@@ -27,7 +27,7 @@ Last updated on 23 December 2026, version 0.1.0.
 | Coach with fixed rules: advice for today, analysis, answers to questions, permissions, memory and proposals | Tested | Tested |
 | Scanning a product in the coach: everything on the label, warnings, questions about it | Tested, never with a real camera | Tested, never with a real camera |
 | What goes together, such as sleep and energy, and a page about the week that can be shared with friends | Tested | Tested |
-| A product that nobody knows goes to the admins, who approve it for everybody | Tested against a local server. The real one needs `0007_products.sql` first | Same core, own screens tested with a stand-in server |
+| A product that nobody knows goes to the admins, who approve it for everybody | Tested against a local server. The real one has `0007_products.sql` since 23 December 2026 | Same core, own screens tested with a stand-in server |
 | Language model of the phone for questions that the coach does not know | Not built | Everything around it tested, **its answers never checked** |
 | Reading Health Connect and Apple Health | Conversion tested, never with a real watch | Conversion tested, never with a real watch |
 | Reminders, widgets, app lock | Tested | Tested |
@@ -79,11 +79,10 @@ The coach page of the iPhone app stopped answering in a test while it scrolled b
 
 ## Next steps
 
-1. Run `backend/migrations/0007_products.sql` on the real server.
-2. Install the Android app on a phone and use it for a week: a workout, food, a night of sleep, reminders.
-3. Check the trademarks for the name ([BRAND](docs/BRAND.md)), and choose a licence for the code.
-4. See whether a code by e-mail arrives from the real server. Then try a new phone, sync, friends and photos with two phones.
-5. An Apple Developer account, if the iPhone app has to go in the App Store or needs push notifications.
+1. Install the Android app on a phone and use it for a week: a workout, food, a night of sleep, reminders.
+2. Check the trademarks for the name ([BRAND](docs/BRAND.md)), and choose a licence for the code.
+3. See whether a code by e-mail arrives from the real server. Then try a new phone, sync, friends and photos with two phones.
+4. An Apple Developer account, if the iPhone app has to go in the App Store or needs push notifications.
 
 ## Decisions
 
