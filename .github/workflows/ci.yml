@@ -263,7 +263,9 @@ jobs:
         run: |
           python3 tools/crashes.py ~/Library/Logs/DiagnosticReports
           python3 tools/hangs.py --show out/hangs
-          xcrun simctl spawn booted log show --last 100m --style compact --predicate 'subsystem == "app.cadans"' | tail -50 || true
+      - name: What the app noted about Apple Health
+        if: ${{ !cancelled() && steps.phone.outcome == 'success' }}
+        run: xcrun simctl spawn booted log show --last 100m --style compact --predicate 'subsystem == "app.cadans"' | tail -50 || true
       - name: Collect the pictures
         if: always()
         run: |

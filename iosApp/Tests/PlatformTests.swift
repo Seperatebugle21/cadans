@@ -28,6 +28,17 @@ final class PlatformTests: XCTestCase {
         XCTAssertEqual(result.awakeMinutes?.intValue, 15)
     }
 
+    func testNobodyWaitsForeverForAppleHealth() async throws {
+        let answer = try await inTime("quick", seconds: 5) { 7 }
+        XCTAssertEqual(answer, 7)
+        let before = Date.now
+        do {
+            try await inTime("never", seconds: 0.2) { try await Task.sleep(for: .seconds(60)) }
+            XCTFail("It did not stop")
+        } catch { XCTAssertEqual((error as? NoAnswer)?.to, "never") }
+        XCTAssertLessThan(Date.now.timeIntervalSince(before), 30)
+    }
+
     func testTheSharedPlaceIsReadFromTheSignature() throws {
         let rights = "<key>com.apple.security.application-groups</key><array><string>group.app.cadans.AB12</string></array><key>keychain-access-groups</key><array><string>AB12.*</string></array>"
         let head = "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict>"

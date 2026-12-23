@@ -75,7 +75,11 @@ final class WorkoutRecorder {
         }
         if run == nil {
             do {
-                run = try await LiveWorkout.start(store, Self.configuration, at: Date(ms: workout.startedAtMs), metadata: Self.metadata(workout), onChange: changed)
+                let new = try await LiveWorkout.start(store, Self.configuration, at: Date(ms: workout.startedAtMs), metadata: Self.metadata(workout), onChange: changed)
+                // Somebody can be done with the training before Apple Health is ready to start.
+                guard app.core.training.activeWorkout()?.id == workout.id else { return new.drop() }
+                run = new
+                Self.log.notice("A workout runs along")
             } catch {
                 Self.log.error("No workout runs along: \(String(describing: error), privacy: .public)")
             }
@@ -116,6 +120,7 @@ final class WorkoutRecorder {
             do {
                 let (measured, kept) = try await running.finish(at: to) { missing(workout, $0, from, to) }
                 known = measured
+                Self.log.notice("The running workout finished, kept: \(kept, privacy: .public)")
                 if kept { return done(workout, measured) }
             } catch {
                 Self.log.error("The running workout did not finish: \(String(describing: error), privacy: .public)")
@@ -147,6 +152,7 @@ final class WorkoutRecorder {
             // The energy can be there without its workout.
             if may(HKQuantityType(.activeEnergyBurned)) { _ = try? await store.deleteObjects(of: HKQuantityType(.activeEnergyBurned), predicate: Self.ours(workout.id)) }
             let written = try await write(from: from, to: to, metadata: Self.metadata(workout), energy: missing(workout, known, from, to))
+            Self.log.notice("Written after the training, kept: \(written != nil, privacy: .public)")
             if let written { return done(workout, known?.heartRate == nil ? written : known) }
             if try await stands(workout.id) { return done(workout, known) }
             Self.log.error("Apple Health did not keep the workout and did not say why")
@@ -158,7 +164,10 @@ final class WorkoutRecorder {
 
     /// Throws when nobody can look, such as on a locked phone.
     private func stands(_ id: String) async throws -> Bool {
-        try await !HKSampleQueryDescriptor(predicates: [.workout(Self.ours(id))], sortDescriptors: [], limit: 1).result(for: store).isEmpty
+        let store = store
+        return try await inTime("looking") {
+            try await !HKSampleQueryDescriptor(predicates: [.workout(Self.ours(id))], sortDescriptors: [], limit: 1).result(for: store).isEmpty
+        }
     }
 
     private func done(_ workout: Workout, _ measured: Measured?) {
@@ -186,7 +195,7 @@ final class WorkoutRecorder {
         return to.timeIntervalSince(from) >= shortest ? (from, to) : nil
     }
 
-    private static func ours(_ id: String) -> NSPredicate { HKQuery.predicateForObjects(withMetadataKey: mark, operatorType: .equalTo, value: id) }
+    nonisolated private static func ours(_ id: String) -> NSPredicate { HKQuery.predicateForObjects(withMetadataKey: mark, operatorType: .equalTo, value: id) }
 
     private static var waitingIds: [String] { UserDefaults.standard.stringArray(forKey: waiting) ?? [] }
     private func wait(_ id: String) { UserDefaults.standard.set(Self.waitingIds.filter { $0 != id } + [id], forKey: Self.waiting) }
@@ -223,12 +232,12 @@ final class WorkoutRecorder {
     /// Everything at once, after the training.
     private func write(from: Date, to: Date, metadata: [String: Any], energy: HKSample?) async throws -> Measured? {
         let builder = HKWorkoutBuilder(healthStore: store, configuration: Self.configuration, device: .local())
-        try await builder.beginCollection(at: from)
-        try await builder.addMetadata(metadata)
+        try await inTime("beginning") { try await builder.beginCollection(at: from) }
+        try await inTime("naming") { try await builder.addMetadata(metadata) }
         let heart = try? await heartRate(from: from, to: to)
-        if let energy { try await builder.addSamples([energy]) }
-        try await builder.endCollection(at: to)
-        let done: HKWorkout? = try await builder.finishWorkout()
+        if let energy { try await inTime("the energy") { try await builder.addSamples([energy]) } }
+        try await inTime("ending") { try await builder.endCollection(at: to) }
+        let done: HKWorkout? = try await inTime("keeping") { try await builder.finishWorkout() }
         // Nothing here measured the energy, so a heart rate that a watch left behind does not make it more than an estimate.
         return done == nil ? nil : Measured(heartRate: heart, kcal: nil)
     }
@@ -237,7 +246,31 @@ final class WorkoutRecorder {
     private func heartRate(from: Date, to: Date) async throws -> Double? {
         let minutes = HKQuery.predicateForSamples(withStart: from, end: to, options: .strictStartDate)
         let query = HKStatisticsQueryDescriptor(predicate: .quantitySample(type: HKQuantityType(.heartRate), predicate: minutes), options: .discreteAverage)
-        return try await query.result(for: store)?.averageQuantity()?.doubleValue(for: .beats)
+        let store = store
+        return try await inTime("the heart rate") { try await query.result(for: store)?.averageQuantity()?.doubleValue(for: .beats) }
+    }
+}
+
+struct NoAnswer: Error { let to: String }
+
+/// Apple Health sometimes never answers, and whoever waits for it would wait forever.
+func inTime<T: Sendable>(_ what: String, seconds: Double = 10, _ work: @escaping @Sendable () async throws -> T) async throws -> T {
+    try await withCheckedThrowingContinuation { continuation in
+        let answered = OSAllocatedUnfairLock(initialState: false)
+        let answer: @Sendable (Result<T, any Error>) -> Void = { result in
+            let first = answered.withLock { was in
+                defer { was = true }
+                return !was
+            }
+            if first { continuation.resume(with: result) }
+        }
+        Task.detached {
+            do { answer(.success(try await work())) } catch { answer(.failure(error)) }
+        }
+        Task.detached {
+            try? await Task.sleep(for: .seconds(seconds))
+            answer(.failure(NoAnswer(to: what)))
+        }
     }
 }
 
@@ -274,8 +307,8 @@ private final class LiveWorkout: NSObject, HKWorkoutSessionDelegate, HKLiveWorko
         let new = LiveWorkout(try HKWorkoutSession(healthStore: store, configuration: configuration), store, onChange: onChange)
         new.session.startActivity(with: start)
         do {
-            try await new.builder.beginCollection(at: start)
-            try await new.builder.addMetadata(metadata)
+            try await inTime("beginning along") { try await new.builder.beginCollection(at: start) }
+            try await inTime("naming along") { try await new.builder.addMetadata(metadata) }
         } catch {
             new.drop()
             throw error
@@ -297,9 +330,9 @@ private final class LiveWorkout: NSObject, HKWorkoutSessionDelegate, HKLiveWorko
         // The last samples only come in once it stands still.
         for _ in 0..<30 where session.state != .stopped { try? await Task.sleep(for: .milliseconds(100)) }
         let known = measured
-        if let sample = await missing(known) { try await builder.addSamples([sample]) }
-        try await builder.endCollection(at: end)
-        let done: HKWorkout? = try await builder.finishWorkout()
+        if let sample = await missing(known) { try await inTime("the energy along") { try await self.builder.addSamples([sample]) } }
+        try await inTime("ending along") { try await self.builder.endCollection(at: end) }
+        let done: HKWorkout? = try await inTime("keeping along") { try await self.builder.finishWorkout() }
         session.end()
         return (known, done != nil)
     }

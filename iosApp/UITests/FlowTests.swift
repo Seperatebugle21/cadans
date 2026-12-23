@@ -325,7 +325,7 @@ final class FlowTests: AppTestCase {
         see("Workout done")
         // It stands above the numbers, so without going down. Saving takes a few seconds.
         let kept = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Also kept in Apple Health'")).firstMatch
-        XCTAssertTrue(kept.waitForExistence(timeout: 30), "The workout did not get into Health")
+        XCTAssertTrue(kept.waitForExistence(timeout: 90), "The workout did not get into Health")
         shoot("workout-kept")
     }
 
