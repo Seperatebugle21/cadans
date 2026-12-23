@@ -60,7 +60,12 @@ struct FoodDayScreen: View {
                 }
             }
         }
-        .reads($data, key: day) { FoodDay(logs: $0.nutrition.logs(day: day), planned: $0.nutrition.planned(day: day), summary: $0.nutrition.summary(day: day), target: $0.profiles.target(), water: Int($0.nutrition.water(day: day))) }
+        .onChange(of: data?.logs.count) { _, count in trace("on screen now \(count ?? -1)") }
+        .reads($data, key: day) { core in
+            let logs = core.nutrition.logs(day: day)
+            trace("in the store \(logs.count) in the trash \(core.store.trash().count)")
+            return FoodDay(logs: logs, planned: core.nutrition.planned(day: day), summary: core.nutrition.summary(day: day), target: core.profiles.target(), water: Int(core.nutrition.water(day: day)))
+        }
         .sheet(item: $sheet) { sheet in
             switch sheet {
             case let .add(meal): AddFood(day: day, meal: meal)
@@ -186,6 +191,7 @@ struct FoodDayScreen: View {
 
     private func delete(_ log: FoodLog) {
         app.core.nutrition.delete(id: log.id)
+        trace("deleted \(log.id.prefix(6)), now \(app.core.nutrition.logs(day: day).count)")
         withAnimation(.settle) { deleted = log }
     }
 
@@ -197,6 +203,7 @@ struct FoodDayScreen: View {
                 Text("\(log.food.name): \(app.t[.deleted])").look(.label).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
                 Button(app.t[.undo]) {
                     app.core.nutrition.undoDelete(id: log.id)
+                    trace("undo pressed for \(log.id.prefix(6)), now \(app.core.nutrition.logs(day: day).count)")
                     withAnimation(.settle) { deleted = nil }
                 }
                 .soft()
@@ -210,6 +217,7 @@ struct FoodDayScreen: View {
             .task(id: log.id) {
                 AccessibilityNotification.Announcement("\(log.food.name): \(app.t[.deleted])").post()
                 try? await Task.sleep(for: .seconds(8))
+                trace("the way back goes away, cancelled: \(Task.isCancelled)")
                 if !Task.isCancelled { withAnimation(.settle) { deleted = nil } }
             }
         }
