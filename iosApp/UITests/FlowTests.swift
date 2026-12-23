@@ -54,9 +54,14 @@ class AppTestCase: XCTestCase {
     }
 
     func scroll(to element: XCUIElement) -> Bool {
-        for _ in 0..<8 {
+        for _ in 0..<12 {
             if element.exists && isFree(element) { return true }
-            app.swipeUp(velocity: .slow)
+            // On a slow Mac one swipe can go past it.
+            if element.exists, !element.frame.isEmpty, element.frame.midY < app.frame.minY + 110 {
+                app.swipeDown(velocity: .slow)
+            } else {
+                app.swipeUp(velocity: .slow)
+            }
         }
         return element.exists
     }
