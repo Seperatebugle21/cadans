@@ -87,7 +87,11 @@ fun WorkoutDetailScreen(go: Navigator, id: String, justFinished: Boolean) {
         }
         item {
             FlowRow(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (justFinished) Button(go::back) { Text(t[T.Done]) }
+                if (justFinished) {
+                    Button(go::back) { Text(t[T.Done]) }
+                    val stretching = remember(workout) { core.sessions.after(workout) }
+                    SoftButton({ go.replace(Route.Session(stretching.name)) }) { Text(t.of(stretching)) }
+                }
                 SoftButton({
                     if (core.training.activeWorkout() == null) core.training.repeatWorkout(id)
                     go.replace(Route.ActiveWorkout)

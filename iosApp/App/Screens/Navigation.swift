@@ -4,7 +4,7 @@ import SwiftUI
 /// Every place that a tab can open on top of its first screen.
 enum Route: Hashable {
     case settings, profile, permissions, reminders, healthData, account, backup, trash, about, arrange
-    case plan, proposal(PlanWish), routine(String?), workout(String, justFinished: Bool), exercises, exercise(String), best(Move), day(Day), muscles
+    case plan, proposal(PlanWish), routine(String?), workout(String, justFinished: Bool), exercises, exercise(String), best(Move), day(Day), muscles, session(SessionKind)
     case report, week(Int), recipes, shopping, recipe(String?), targets, nutrients(Day), product(String), avoid
     case recovery, body, sleep, night(Day), metric(Metric), activities, links, checkIn(Day), milestones
     case friends, addFriend, socialSettings, news, feedback
@@ -20,6 +20,7 @@ enum Route: Hashable {
         case .recipes, .shopping, .recipe, .targets, .nutrients, .product, .avoid: .food
         case .recovery, .body, .metric, .links, .report, .week: .health
         case .muscles, .checkIn: .blush
+        case let .session(kind): kind.place.hue
         case .sleep, .night, .milestones: .sky
         case .activities, .friends, .addFriend, .socialSettings, .news, .group, .groupPeople, .newGroup, .post, .posts, .newPost, .challenge, .newChallenge, .challengeForm, .challengeRead: .friends
         }
@@ -329,6 +330,7 @@ struct Destination: View {
         case let .exercise(id): ExerciseScreen(id: id)
         case let .best(move): BestScreen(move: move)
         case .muscles: MusclesScreen()
+        case let .session(kind): SessionScreen(kind: kind)
         case .report: ReportScreen()
         case let .week(back): WeekScreen(back: back)
         case .recipes: RecipesScreen()

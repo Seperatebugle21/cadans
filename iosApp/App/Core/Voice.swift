@@ -14,4 +14,7 @@ final class Voice {
         sentence.voice = voice
         speaker.speak(sentence)
     }
+
+    /// Stops in the middle of a sentence.
+    func hush() { speaker.stopSpeaking(at: .immediate) }
 }

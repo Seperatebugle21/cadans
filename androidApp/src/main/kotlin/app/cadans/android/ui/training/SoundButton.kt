@@ -29,11 +29,17 @@ fun rememberSounds(): (Sounds.Cue) -> Unit {
 @Composable
 fun rememberVoice(): (String) -> Unit {
     val book = LocalCore.current.training
+    val voice = rememberSpeaker()
+    return remember(voice) { { text -> voice.say(book, text) } }
+}
+
+@Composable
+fun rememberSpeaker(): Voice {
     val context = LocalContext.current
     val language = LocalTexts.current.language
     val voice = remember(context, language) { Voice(context, language) }
     DisposableEffect(voice) { onDispose { voice.close() } }
-    return remember(voice) { { text -> voice.say(book, text) } }
+    return voice
 }
 
 /** Turns the small sounds of a training off and on. The choice is remembered. */

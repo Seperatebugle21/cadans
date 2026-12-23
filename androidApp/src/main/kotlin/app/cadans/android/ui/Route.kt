@@ -20,6 +20,8 @@ sealed interface Route {
     @Serializable data object Exercises : Route
     @Serializable data class ExerciseDetail(val id: String) : Route
     @Serializable data object Muscles : Route
+    @Serializable data class Session(val kind: String) : Route
+    @Serializable data class SessionRun(val kind: String, val minutes: Int, val turn: Int) : Route
     @Serializable data class Day(val day: String) : Route
     @Serializable data class Best(val move: String) : Route
 

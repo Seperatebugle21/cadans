@@ -2,18 +2,19 @@ import CadansCore
 import SwiftUI
 
 /// How an exercise is done, as a figure that moves. For somebody who prefers no movement the first and the last pose
-/// stand next to each other.
+/// stand next to each other. With `pose` it is only that last pose.
 struct ExerciseFigure: View {
     @Environment(\.ground) private var ground
     @Environment(\.accessibilityReduceMotion) private var still
     @State private var began = Date.now
     let drawing: Drawing
+    var pose = false
 
     var body: some View {
         let inks = Inks(ground)
-        TimelineView(.animation(paused: still || !drawing.moves)) { time in
+        TimelineView(.animation(paused: still || pose || !drawing.moves)) { time in
             Canvas { context, size in
-                if still && drawing.moves {
+                if pose { paint(drawing.end(), in: CGRect(origin: .zero, size: size), context, inks) } else if still && drawing.moves {
                     let half = CGSize(width: (size.width - 16) / 2, height: size.height)
                     paint(drawing.start(), in: CGRect(origin: .zero, size: half), context, inks)
                     paint(drawing.end(), in: CGRect(origin: CGPoint(x: half.width + 16, y: 0), size: half), context, inks)

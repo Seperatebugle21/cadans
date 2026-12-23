@@ -169,6 +169,8 @@ import app.cadans.android.ui.training.MusclesScreen
 import app.cadans.android.ui.training.PlanScreen
 import app.cadans.android.ui.training.ProposalScreen
 import app.cadans.android.ui.training.RoutineEditorScreen
+import app.cadans.android.ui.training.SessionRunScreen
+import app.cadans.android.ui.training.SessionScreen
 import app.cadans.android.ui.training.TrainingScreen
 import app.cadans.android.ui.training.WorkoutDetailScreen
 import app.cadans.android.ui.training.WorkoutScreen
@@ -185,6 +187,7 @@ import app.cadans.model.Meal
 import app.cadans.model.Metric
 import app.cadans.model.Nutrients
 import app.cadans.nutrition.Targets
+import app.cadans.session.SessionKind
 import app.cadans.social.Challenge
 import app.cadans.social.Group
 import app.cadans.social.Move
@@ -192,10 +195,10 @@ import app.cadans.social.Post
 import app.cadans.sync.Backup
 import app.cadans.text.T
 import app.cadans.training.PlanWish
+import kotlin.math.floor
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
-import kotlin.math.floor
 
 class Navigator(private val nav: NavHostController) {
     /** The card that was touched, from which the next screen grows. */
@@ -462,6 +465,8 @@ private fun NavGraphBuilder.screens(go: Navigator, touched: Offset?) {
     at<Route.Day>(Place.Training, go) { DayScreen(go, LocalDate.parse(it.day)) }
     at<Route.Best>(Place.Training, go) { BestScreen(go, Move.valueOf(it.move)) }
     at<Route.Muscles>(Place.Blush, go) { MusclesScreen(go) }
+    at<Route.Session>(Place.Training, go) { SessionScreen(go, SessionKind.valueOf(it.kind)) }
+    at<Route.SessionRun>(Place.Training, go) { SessionRunScreen(go, SessionKind.valueOf(it.kind), it.minutes, it.turn) }
 
     at<Route.AddFood>(Place.Food, go) { AddFoodScreen(go, LocalDate.parse(it.day), Meal.valueOf(it.meal)) }
     at<Route.Nutrients>(Place.Food, go) { NutrientsScreen(go, LocalDate.parse(it.day)) }

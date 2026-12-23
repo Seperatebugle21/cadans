@@ -294,6 +294,31 @@ NoRoutinesTitle | No routines yet | Nog geen schema’s | Pas encore de programm
 NoRoutinesBody | Let Cadans build one from your goals, or put your own together. | Laat Cadans er een maken op basis van je doelen, of stel er zelf een samen. | Laisse Cadans en créer un selon tes objectifs, ou compose le tien. | Lass Cadans einen aus deinen Zielen erstellen oder stelle selbst einen zusammen.
 History | History | Geschiedenis | Historique | Verlauf
 NoHistoryBody | Your finished workouts appear here. | Je afgewerkte trainingen verschijnen hier. | Tes séances terminées apparaîtront ici. | Hier erscheinen deine beendeten Trainings.
+Sessions_Title | Guided sessions | Begeleide sessies | Séances guidées | Geführte Einheiten
+Sessions_Body | Put your phone down. Cadans shows and says what to do and goes on by itself. | Leg je gsm neer. Cadans toont en zegt wat je doet en gaat vanzelf verder. | Pose ton téléphone. Cadans montre et dit quoi faire, et passe à la suite tout seul. | Leg dein Handy hin. Cadans zeigt und sagt, was du tust, und macht von selbst weiter.
+Session_Yoga | Yoga | Yoga | Yoga | Yoga
+Session_StretchLegs | Stretching after legs | Stretchen na benen | Étirements après les jambes | Dehnen nach dem Beintraining
+Session_StretchUpper | Stretching after upper body | Stretchen na bovenlichaam | Étirements après le haut du corps | Dehnen nach dem Oberkörper
+Session_StretchAll | Stretching for everything | Alles stretchen | Étirements complets | Alles dehnen
+Session_WarmUp | Warm-up | Opwarming | Échauffement | Aufwärmen
+Session_Core | Core | Buik en rug | Abdos et dos | Bauch und Rücken
+Session_Pilates | Pilates | Pilates | Pilates | Pilates
+Session_Evening | Winding down | Tot rust komen | Retour au calme | Zur Ruhe kommen
+Session_Start | Start | Start | Commencer | Starten
+Session_Other | Other exercises | Andere oefeningen | D’autres exercices | Andere Übungen
+Session_BothSides | {0} on each side | {0} per kant | {0} de chaque côté | {0} pro Seite
+Session_Next | Next: {0} | Straks: {0} | Ensuite : {0} | Danach: {0}
+Session_Done | Done. Well done! | Klaar. Goed gedaan! | C’est fini. Bravo ! | Fertig. Gut gemacht!
+Session_Saved | It now stands with your activities. | Het staat nu bij je activiteiten. | C’est maintenant dans tes activités. | Es steht jetzt bei deinen Aktivitäten.
+Session_Stop | Stop now? | Nu stoppen? | Arrêter maintenant ? | Jetzt aufhören?
+Session_StopBody | What you did so far stays with your activities. | Wat je al deed, komt bij je activiteiten. | Ce que tu as déjà fait va dans tes activités. | Was du schon gemacht hast, kommt zu deinen Aktivitäten.
+Session_Pause | Pause | Pauze | Pause | Pause
+Session_Resume | Go on | Ga verder | Continuer | Weiter
+Session_NextOne | Next exercise | Volgende oefening | Exercice suivant | Nächste Übung
+Session_BackOne | Previous exercise | Vorige oefening | Exercice précédent | Vorige Übung
+Side_Both | Both sides | Beide kanten | Les deux côtés | Beide Seiten
+Side_First | First side | Eerste kant | Premier côté | Erste Seite
+Side_Second | Other side | Andere kant | L’autre côté | Andere Seite
 ExerciseLibrary | Exercises | Oefeningen | Exercices | Übungen
 AddExercise | Add exercise | Oefening toevoegen | Ajouter un exercice | Übung hinzufügen
 NewExercise | New exercise | Nieuwe oefening | Nouvel exercice | Neue Übung

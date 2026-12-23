@@ -81,6 +81,9 @@ import app.cadans.product.Product
 import app.cadans.product.ProductAsk
 import app.cadans.product.Suits
 import app.cadans.product.Watched
+import app.cadans.session.SessionKind
+import app.cadans.session.SessionStep
+import app.cadans.session.Side
 import app.cadans.social.BreakReason
 import app.cadans.social.BreakRule
 import app.cadans.social.BreakState
@@ -717,6 +720,11 @@ class Texts(language: String, private val now: Now) {
     fun of(value: ActivityType) = named("Activity", value)
     fun of(value: Muscle) = named("Muscle", value)
     fun of(value: Readiness) = named("Readiness", value)
+    fun of(value: SessionKind) = named("Session", value)
+    fun of(value: Side) = named("Side", value)
+
+    /** "40 s, both sides" */
+    fun about(step: SessionStep): String = held(step.hold).let { if (step.side == Side.Both) it else with(T.Session_BothSides, it) }
 
     /** Which muscles are not ready yet, in a line for the tired ones and one for those that recover. */
     fun tired(states: List<MuscleState>): List<String> = listOf(Readiness.Tired, Readiness.Recovering).mapNotNull { which ->

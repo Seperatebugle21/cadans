@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -138,19 +139,12 @@ fun TrainingScreen(go: Navigator) {
             }
         }
         if (data.routines.isNotEmpty()) item {
-            // The cards run off both edges of the screen, so it is clear that there are more.
-            Row(
-                Modifier.layout { measurable, constraints ->
-                    val more = Edge.roundToPx()
-                    val placed = measurable.measure(constraints.copy(minWidth = 0, maxWidth = constraints.maxWidth + 2 * more))
-                    layout(constraints.maxWidth, placed.height) { placed.place(-more, 0) }
-                }.horizontalScroll(rememberScrollState()).padding(horizontal = Edge).height(IntrinsicSize.Max),
-                Arrangement.spacedBy(12.dp),
-            ) {
+            Shelf {
                 data.routines.forEachIndexed { index, routine -> RoutineCard(routine, index, routine.id == data.next?.id, go, canStart = data.active == null) { begin(routine) } }
             }
         }
         if (data.routines.isNotEmpty()) item { Flush({ go.open(Route.Plan) }, Modifier.padding(top = 8.dp)) { Text(t[T.MakePlan]) } }
+        item { SessionCards(go) }
         item { Section(t[T.History]) { if (data.diary.isEmpty()) Quiet(t[T.NoHistoryBody]) } }
         rows(if (all) data.diary else data.diary.take(8), { it.id }) { HistoryRow(it, go) }
         if (!all && data.diary.size > 8) item { Flush({ all = true }) { Text(t[T.All]) } }
@@ -241,6 +235,18 @@ fun PlannedWeek(days: List<PlannedDay>, today: LocalDate, chosen: LocalDate? = n
 }
 
 /** A routine as a card that springs open. The next one is the bright one. */
+/** Cards next to each other that run off both edges of the screen, so it is clear that there are more. */
+@Composable
+fun Shelf(content: @Composable RowScope.() -> Unit) = Row(
+    Modifier.layout { measurable, constraints ->
+        val more = Edge.roundToPx()
+        val placed = measurable.measure(constraints.copy(minWidth = 0, maxWidth = constraints.maxWidth + 2 * more))
+        layout(constraints.maxWidth, placed.height) { placed.place(-more, 0) }
+    }.horizontalScroll(rememberScrollState()).padding(horizontal = Edge).height(IntrinsicSize.Max),
+    Arrangement.spacedBy(12.dp),
+    content = content,
+)
+
 @Composable
 private fun RoutineCard(routine: Routine, index: Int, next: Boolean, go: Navigator, canStart: Boolean, onStart: () -> Unit) {
     val core = LocalCore.current

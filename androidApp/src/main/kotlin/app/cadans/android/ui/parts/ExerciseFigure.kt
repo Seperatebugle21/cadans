@@ -69,21 +69,22 @@ private fun Ground.of(ink: Ink): Color = when (ink) {
 
 /**
  * How an exercise is done, as a figure that moves. For somebody who prefers no movement the first and the last pose
- * stand next to each other.
+ * stand next to each other. With [pose] it is only that last pose.
  */
 @Composable
-fun ExerciseFigure(drawing: Drawing, modifier: Modifier = Modifier) {
+fun ExerciseFigure(drawing: Drawing, modifier: Modifier = Modifier, pose: Boolean = false) {
     val ground = LocalGround.current
     val still = LocalReducedMotion.current
     var time by remember(drawing) { mutableDoubleStateOf(0.0) }
-    LaunchedEffect(drawing, still) {
-        if (still || !drawing.moves) return@LaunchedEffect
+    LaunchedEffect(drawing, still, pose) {
+        if (still || pose || !drawing.moves) return@LaunchedEffect
         val began = withInfiniteAnimationFrameNanos { it }
         while (true) withInfiniteAnimationFrameNanos { time = (it - began) / 1e9 }
     }
     val path = remember { Path() }
-    Canvas(modifier.graphicsLayer { alpha = if (still) 1f else drawing.at(time).opacity.toFloat() }) {
-        if (still && drawing.moves) {
+    Canvas(modifier.graphicsLayer { alpha = if (still || pose) 1f else drawing.at(time).opacity.toFloat() }) {
+        if (pose) figure(drawing, drawing.end(), Rect(Offset.Zero, size), ground, path)
+        else if (still && drawing.moves) {
             val half = Size((size.width - 16.dp.toPx()) / 2, size.height)
             figure(drawing, drawing.start(), Rect(Offset.Zero, half), ground, path)
             figure(drawing, drawing.end(), Rect(Offset(size.width - half.width, 0f), half), ground, path)

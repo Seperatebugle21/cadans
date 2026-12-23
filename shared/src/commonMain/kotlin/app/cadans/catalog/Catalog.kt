@@ -57,13 +57,13 @@ class Catalog(generic: SqlDriver, openFoodFacts: SqlDriver, private val language
 
     private val guides by lazy { rows.associate { it.id to it.guide.split(' ') } }
 
-    /** How it is done and what to watch out for. Null for an exercise that is not in the catalog. */
-    fun guide(id: String): Guide? {
+    /** How it is done and what to watch out for. Null for an exercise that is not in the catalog. [brief] leaves out that it has two sides or needs something. */
+    fun guide(id: String, brief: Boolean = false): Guide? {
         val keys = guides[id] ?: return null
         val lang = language()
         fun text(key: String) = genericQueries.guideOf(key).executeAsOneOrNull()?.let { Json.parseToJsonElement(it).jsonObject }?.let { it[lang] ?: it["en"] }
         val (how, watch) = (text(keys.first()) ?: return null).jsonArray.map { it.jsonPrimitive.content }
-        return Guide((listOf(how) + keys.drop(1).mapNotNull { text(it)?.jsonPrimitive?.content }).joinToString(" "), watch)
+        return Guide((listOf(how) + keys.drop(if (brief) keys.size else 1).mapNotNull { text(it)?.jsonPrimitive?.content }).joinToString(" "), watch)
     }
 
     fun food(barcode: String): Food? {

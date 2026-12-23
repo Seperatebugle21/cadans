@@ -37,6 +37,7 @@ struct TrainingScreen: View {
                 start(data)
                 if data.plan.state != PlanState.none { Block(title: t[.thisWeek]) { PlannedWeek(days: data.week, today: app.core.today) { router.open(.day($0)) } } }
                 routines(data)
+                SessionCards()
                 history(data)
             }
         } side: {
@@ -322,6 +323,7 @@ struct MusclesScreen: View {
 
 struct WorkoutDetail: View {
     @Environment(AppModel.self) private var app
+    @Environment(Router.self) private var router
     @Environment(\.dismiss) private var dismiss
     let id: String
     let justFinished: Bool
@@ -354,7 +356,10 @@ struct WorkoutDetail: View {
                 if let challenges = data?.challenges, !challenges.isEmpty {
                     Block(title: t[.alsoThatDay]) { Rows(challenges, id: \.id) { WorkRow(work: $0, note: t.why(work: $0)) } }
                 }
-                if !justFinished {
+                if justFinished {
+                    let stretching = app.core.sessions.after(workout: workout)
+                    Button(t.name(value: stretching)) { router.open(.session(stretching)) }.soft().padding(.vertical, 12)
+                } else {
                     Button(t[.repeatWorkout]) {
                         if app.core.training.activeWorkout() == nil { _ = app.core.training.repeatWorkout(id: id) }
                         app.workoutOpen = true

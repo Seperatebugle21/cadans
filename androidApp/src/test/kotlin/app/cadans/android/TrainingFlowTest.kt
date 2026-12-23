@@ -42,19 +42,13 @@ import app.cadans.android.ui.training.See
 import app.cadans.android.workout.Sounds
 import app.cadans.coach.Coach
 import app.cadans.model.Muscle
+import app.cadans.session.SessionKind
+import app.cadans.session.Side
 import app.cadans.social.Move
 import app.cadans.text.T
 import app.cadans.training.BodyPoint
 import app.cadans.training.BodySide
 import app.cadans.training.CountedMove
-import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.minus
-import org.junit.Test
-import org.robolectric.RuntimeEnvironment
-import org.robolectric.Shadows
-import org.robolectric.annotation.Config
-import org.robolectric.shadows.AudioDeviceInfoBuilder
-import org.robolectric.shadows.ShadowSystemClock
 import java.time.Duration
 import kotlin.math.PI
 import kotlin.math.cos
@@ -64,6 +58,14 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.minus
+import org.junit.Test
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows
+import org.robolectric.annotation.Config
+import org.robolectric.shadows.AudioDeviceInfoBuilder
+import org.robolectric.shadows.ShadowSystemClock
 
 /** Training and the coach, used like a person would: tap, type, look at the result and at what was stored. */
 class TrainingFlowTest : AppTest() {
@@ -152,6 +154,63 @@ class TrainingFlowTest : AppTest() {
         tap(t[T.CountInReps])
         ui.onNode(hasContentDescription("${t[T.Reps]}, ${t.with(T.SetLabel, 1)}") and hasSetTextAction()).assertIsDisplayed()
         assertTrue(app.core.training.activeWorkout()!!.exercises.single().sets.all { it.seconds == null && it.reps == 10 })
+    }
+
+    @Test
+    fun aSessionGoesOnByItselfAndIsKept() {
+        val app = Harness().apply { fill() }
+        val t = app.core.texts()
+        val before = app.core.health.activities(app.core.store.now.today(), app.core.store.now.today()).size
+        app.show(Route.Session("StretchLegs"))
+        tap(t.duration(5))
+        tap(t[T.Session_Start])
+        val session = app.core.sessions.make(SessionKind.StretchLegs, 5)
+        fun pass(seconds: Int) = repeat(seconds) {
+            ShadowSystemClock.advanceBy(Duration.ofSeconds(1))
+            ui.mainClock.advanceTimeBy(200)
+        }
+        ui.onNodeWithText(session.steps[0].exercise.name).assertIsDisplayed()
+        ui.onNodeWithText(t.with(T.Session_Next, session.steps[1].exercise.name)).assertExists()
+        pass(12)
+        ui.onNodeWithText("${session.steps[0].hold - 2}").assertIsDisplayed()
+
+        // A pause holds the time.
+        tapIcon(t[T.Session_Pause])
+        pass(30)
+        ui.onNodeWithText("${session.steps[0].hold - 2}").assertIsDisplayed()
+        tapIcon(t[T.Session_Resume])
+
+        val turn = session.steps.indexOfFirst { it.side == Side.Second }
+        repeat(turn) { tapIcon(t[T.Session_NextOne]) }
+        ui.onNodeWithText("${t.of(Side.Second)} · ${t[T.HoldReady]}").assertIsDisplayed()
+        tapIcon(t[T.Session_BackOne])
+        ui.onNodeWithText(t.of(Side.First), substring = true).assertIsDisplayed()
+
+        pass(310)
+        ui.onNodeWithText(t[T.Session_Done]).assertIsDisplayed()
+        ui.onNodeWithText(t[T.Session_Saved]).assertIsDisplayed()
+        shoot("session-done")
+        val kept = app.core.health.activities(app.core.store.now.today(), app.core.store.now.today())
+        assertEquals(before + 1, kept.size, "Once, and not twice")
+        assertEquals(5, kept.maxBy { it.startMs }.minutes)
+    }
+
+    @Test
+    fun aSessionThatIsStoppedKeepsWhatWasDone() {
+        val app = Harness().apply { fill() }
+        val t = app.core.texts()
+        val before = app.core.health.activities(app.core.store.now.today(), app.core.store.now.today()).size
+        app.show(Route.SessionRun("Yoga", 10, 1))
+        repeat(125) {
+            ShadowSystemClock.advanceBy(Duration.ofSeconds(1))
+            ui.mainClock.advanceTimeBy(200)
+        }
+        tapIcon(t[T.Close])
+        ui.onNodeWithText(t[T.Session_StopBody]).assertIsDisplayed()
+        tap(t[T.HoldStop])
+        val kept = app.core.health.activities(app.core.store.now.today(), app.core.store.now.today())
+        assertEquals(before + 1, kept.size)
+        assertEquals(2, kept.maxBy { it.startMs }.minutes)
     }
 
     @Test

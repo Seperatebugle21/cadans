@@ -110,7 +110,9 @@ class TrainingBook internal constructor(
     fun drawing(exercise: Exercise): Drawing? = if (exercise.custom) null else catalog.drawing(exercise)
 
     /** How to do it and what to watch out for. Null for an exercise that somebody made: for those there are only the general tips. */
-    fun guide(exercise: Exercise): Guide? = if (exercise.custom) null else catalog.guide(exercise.id)
+    fun guide(exercise: Exercise): Guide? = guide(exercise, false)
+
+    internal fun guide(exercise: Exercise, brief: Boolean): Guide? = if (exercise.custom) null else catalog.guide(exercise.id, brief)
 
     fun drawing(of: Best): Drawing? = exercise(of.exerciseId)?.let(::drawing)
 

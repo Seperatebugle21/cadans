@@ -12,6 +12,9 @@ import java.util.Locale
  */
 class Voice(private val context: Context, language: String) : AutoCloseable {
     private var ready = false
+
+    /** What had to be said while the voice was still starting. */
+    private var waiting: String? = null
     private var speaker: TextToSpeech? = null
 
     init {
@@ -20,12 +23,25 @@ class Voice(private val context: Context, language: String) : AutoCloseable {
             if (status == TextToSpeech.SUCCESS && speaker != null) {
                 speaker.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
                 ready = speaker.setLanguage(Locale.forLanguageTag(language)) >= TextToSpeech.LANG_AVAILABLE
+                waiting?.let(::speak)
+                waiting = null
             }
         }
     }
 
     fun say(book: TrainingBook, text: String) {
-        if (ready && book.hasSounds && Sounds.of(context).audible()) speaker?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "cadans")
+        if (!book.hasSounds || !Sounds.of(context).audible()) return
+        if (ready) speak(text) else waiting = text
+    }
+
+    /** Stops in the middle of a sentence. */
+    fun hush() {
+        waiting = null
+        if (ready) speaker?.stop()
+    }
+
+    private fun speak(text: String) {
+        if (ready) speaker?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "cadans")
     }
 
     override fun close() {

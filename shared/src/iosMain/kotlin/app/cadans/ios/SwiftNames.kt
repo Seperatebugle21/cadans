@@ -43,6 +43,8 @@ import app.cadans.onboarding.OnboardingAnswers
 import app.cadans.product.Allergen
 import app.cadans.product.Judged
 import app.cadans.product.ProductAsk
+import app.cadans.session.SessionKind
+import app.cadans.session.Side
 import app.cadans.social.BreakReason
 import app.cadans.social.BreakRule
 import app.cadans.social.BreakState
@@ -98,6 +100,8 @@ fun Texts.name(value: Any): String = when (value) {
     is ActivityType -> of(value)
     is Muscle -> of(value)
     is Readiness -> of(value)
+    is SessionKind -> of(value)
+    is Side -> of(value)
     is HomeCard -> of(value)
     is SetKind -> of(value)
     is RecordKind -> of(value)
