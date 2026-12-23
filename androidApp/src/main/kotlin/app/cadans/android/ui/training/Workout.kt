@@ -83,6 +83,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -444,6 +445,7 @@ private fun ExercisePage(entry: WorkoutExercise, index: Int, count: Int, go: Nav
 private fun SetRow(set: SetEntry, mark: String, before: SetEntry?, counting: Counting, onChange: (SetEntry) -> Unit, onOpen: () -> Unit, onCheck: () -> Unit) {
     val t = LocalTexts.current
     val haptics = LocalHapticFeedback.current
+    val focus = LocalFocusManager.current
     val ground = LocalGround.current
     val label = t.with(T.SetLabel, mark)
     val back by animateFloatAsState(if (set.done) 0.2f else 0.1f, label = "done")
@@ -467,6 +469,8 @@ private fun SetRow(set: SetEntry, mark: String, before: SetEntry?, counting: Cou
         Box(
             Modifier.width(68.dp).heightIn(min = 60.dp).toggleable(set.done, enabled = ready, role = Role.Checkbox) {
                 haptics.performHapticFeedback(if (it) HapticFeedbackType.Confirm else HapticFeedbackType.ToggleOff)
+                // The rest starts now: the keyboard would leave no room for it.
+                focus.clearFocus()
                 onCheck()
             }.semantics { contentDescription = t.with(T.MarkDone, mark) },
             Alignment.Center,

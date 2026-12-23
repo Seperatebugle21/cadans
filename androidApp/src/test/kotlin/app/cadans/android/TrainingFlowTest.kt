@@ -14,7 +14,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
@@ -73,8 +75,11 @@ class TrainingFlowTest : AppTest() {
 
         val weight = ui.onAllNodes(hasContentDescription("${t[T.WeightKg]}, ${t.with(T.SetLabel, 1)}") and hasSetTextAction()).onFirst()
         weight.performTextReplacement("82.5")
-        ui.onAllNodes(hasContentDescription("${t[T.Reps]}, ${t.with(T.SetLabel, 1)}") and hasSetTextAction()).onFirst().performTextReplacement("8")
+        val reps = ui.onAllNodes(hasContentDescription("${t[T.Reps]}, ${t.with(T.SetLabel, 1)}") and hasSetTextAction()).onFirst()
+        reps.performClick().performTextReplacement("8")
+        reps.assertIsFocused()
         ui.onAllNodes(hasContentDescription(t.with(T.MarkDone, 1))).onFirst().performClick()
+        reps.assertIsNotFocused() // or the keyboard stays open on top of the rest
         val stored = app.core.training.activeWorkout()!!.exercises.first().sets.first()
         assertEquals(82.5, stored.weightKg)
         assertEquals(8, stored.reps)

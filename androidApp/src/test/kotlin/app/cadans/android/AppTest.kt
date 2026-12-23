@@ -54,7 +54,10 @@ abstract class AppTest {
         ui.waitUntil(5000) { ui.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
     }
 
-    fun tap(text: String) = ui.onAllNodesWithText(text).onFirst().performClick()
+    fun tap(text: String) {
+        see(text) // a menu needs a moment to open
+        ui.onAllNodesWithText(text).onFirst().performClick()
+    }
 
     /** Scrolls until [what] stands free of the bars that float over the beginning and the end of a screen. */
     fun reach(what: SemanticsMatcher) {

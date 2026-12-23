@@ -155,7 +155,6 @@ fun ExerciseScreen(go: Navigator, id: String) {
     val drawing = remember(id) { core.training.drawing(exercise) }
     var deleting by remember { mutableStateOf(false) }
     Screen(exercise.name, go::back, actions = { if (exercise.custom) Action(R.drawable.ic_delete, t[T.Delete]) { deleting = true } }) {
-        item { Text(exercise.name, style = MaterialTheme.typography.headlineSmall) }
         if (drawing != null) item { ExercisePicture(exercise, drawing) }
         val points = data.second
         val ofMax = points.any { it.estimatedMaxKg != null }
