@@ -20,8 +20,11 @@ class PatternBook internal constructor(
     private val health: HealthBook,
     private val profiles: ProfileBook,
 ) {
-    /** Everything that can be compared, first what goes together. [allowed] leaves out the areas that the coach may not see. */
-    fun comparisons(allowed: (CoachPermission) -> Boolean = { true }): List<Comparison> {
+    /** Everything that can be compared, first what goes together. */
+    fun comparisons(): List<Comparison> = comparisons { true }
+
+    /** The same without the areas that the coach may not see. */
+    fun comparisons(allowed: (CoachPermission) -> Boolean): List<Comparison> {
         val today = store.now.today()
         val from = Days.shift(today, -365)
         // Minors get no energy figures anywhere in the app.
