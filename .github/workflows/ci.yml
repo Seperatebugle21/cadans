@@ -247,9 +247,7 @@ jobs:
       - name: Tests through the screen
         if: ${{ !cancelled() && steps.phone.outcome == 'success' }}
         run: |
-          # A slow virtual iPhone sometimes loses a tap. A test that failed gets one more go, and the log still shows both.
-          repeat=(-retry-tests-on-failure -test-iterations 2)
-          [ "$PART" != one ] || repeat=()
+          repeat=()
           [ "${TIMES:-1}" -lt 2 ] || repeat=(-test-iterations "$TIMES" -run-tests-until-failure)
           case "$PART" in
             # Everything that the other half does not name, so that a new test never gets lost.
@@ -261,9 +259,17 @@ jobs:
           trap "kill $!" EXIT
           tools/xcode.sh test-without-building -destination "$PHONE" "${which[@]}" ${repeat[@]+"${repeat[@]}"} -resultBundlePath out/screen.xcresult | tee out/screen.txt
           status=${PIPESTATUS[0]}
-          again=$(grep -oE "Test Case '.*' failed" out/screen.txt | sort -u | tr '\n' ' ')
-          [ -z "$again" ] || echo "::warning::Did not pass the first time: $again"
-          exit "$status"
+          # A slow virtual iPhone sometimes loses a tap. A test that failed gets one more go, and the log still shows both.
+          # Xcode can repeat tests itself, but did not do that here.
+          failed=$(sed -nE "s/^Test Case '-\[([A-Za-z0-9_]+)\.([A-Za-z0-9_]+) ([A-Za-z0-9_]+)\]' failed.*/\1\/\2\/\3/p" out/screen.txt | sort -u)
+          [ -n "$failed" ] && [ "$PART" != one ] || exit "$status"
+          echo "::warning::Did not pass the first time:" $failed
+          again=()
+          for test in $failed; do again+=("-only-testing:$test"); done
+          tools/xcode.sh test-without-building -destination "$PHONE" "${again[@]}" -resultBundlePath out/again.xcresult || exit 1
+          # The second go only counts when it had every test that failed.
+          known=$(xcrun xcresulttool get test-results summary --path out/screen.xcresult | jq .failedTests)
+          [ "$known" = "${#again[@]}" ] || { echo "$known tests failed, and ${#again[@]} got another go"; exit "$status"; }
         env:
           PART: ${{ matrix.part }}
           ONLY: ${{ github.event.inputs.only }}

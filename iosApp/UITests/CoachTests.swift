@@ -187,5 +187,12 @@ final class CoachTests: AppTestCase {
         field.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5)).tap()
         sleep(1)
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 8) + number)
+        // On a slow Mac that tap can put the cursor in front, and then the old number is still there. A double tap selects it.
+        for _ in 0..<3 where field.value as? String != number {
+            field.doubleTap()
+            sleep(1)
+            field.typeText(XCUIKeyboardKey.delete.rawValue + number)
+        }
+        XCTAssertEqual(field.value as? String, number)
     }
 }
