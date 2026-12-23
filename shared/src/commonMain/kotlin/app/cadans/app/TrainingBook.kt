@@ -7,6 +7,7 @@ import app.cadans.model.ChallengeWork
 import app.cadans.model.Equipment
 import app.cadans.model.Exercise
 import app.cadans.model.Experience
+import app.cadans.model.MovementPattern
 import app.cadans.model.Muscle
 import app.cadans.model.RepRange
 import app.cadans.model.Repeat
@@ -79,6 +80,7 @@ class TrainingBook internal constructor(
     private val shelves: Shelves,
     private val catalog: Catalog,
     private val profiles: ProfileBook,
+    private val texts: () -> Texts,
 ) {
     private val now get() = store.now
 
@@ -98,27 +100,59 @@ class TrainingBook internal constructor(
 
     fun exercises(): List<Exercise> = (catalog.exercises() + store.all(shelves.exercises)).sortedBy { it.name.lowercase() }
 
-    fun exercise(id: String): Exercise? = catalog.exercises().firstOrNull { it.id == id } ?: store.get(shelves.exercises, id)
+    fun exercise(id: String): Exercise? = catalog.exercise(id) ?: store.get(shelves.exercises, id)
 
     /** How it is done, as a figure that moves. Null for an exercise that somebody made: those have no drawing. */
     fun drawing(exercise: Exercise): Drawing? = if (exercise.custom) null else catalog.drawing(exercise)
     fun drawing(of: Best): Drawing? = exercise(of.exerciseId)?.let(::drawing)
 
-    fun findExercises(text: String, muscle: Muscle?, equipment: Equipment?): List<Exercise> {
-        val words = fold(text).split(' ').filter { it.isNotEmpty() }
-        val curated = catalog.ranked().filter { it.second > 0 }.map { it.first.id }.toSet()
-        return exercises().filter { e ->
-            val name = fold(e.name)
-            words.all(name::contains) && (muscle == null || muscle in e.primary) && (equipment == null || e.equipment == equipment)
-        }.sortedByDescending { it.id in curated || it.custom }
+    /** An exercise with the words that lead to it. [known] ones come first: those that plans use, and those that somebody made. */
+    private inner class Found(val exercise: Exercise, val known: Boolean) {
+        val name = fold(exercise.name)
+        val also = texts().let { t ->
+            val stretching = t[T.Preset_Stretching].takeIf { exercise.movement == MovementPattern.Stretch }
+            fold(listOfNotNull(catalog.englishName(exercise.id), exercise.category, exercise.equipment?.let(t::of), exercise.primary.joinToString(" ") { t.of(it) }, stretching).joinToString(" "))
+        }
     }
+
+    /** The exercises of the catalog, in order. It takes a moment to make, so it stays until the language changes. */
+    private var library: Pair<List<Pair<Exercise, Int>>, List<Found>>? = null
+
+    private fun library(): List<Found> {
+        val ranked = catalog.ranked()
+        return library?.takeIf { it.first === ranked }?.second ?: ranked.map { (e, rank) -> Found(e, rank > 0) }.sortedBy { it.exercise.name.lowercase() }.also { library = ranked to it }
+    }
+
+    /**
+     * What somebody searches for. A name with all the words comes first. After those come the exercises of which the English
+     * name, the muscle, the equipment or the kind has the words, because many names are the same in every language.
+     */
+    fun findExercises(text: String, muscle: Muscle?, equipment: Equipment?): List<Exercise> {
+        val words = words(text)
+        val own = store.all(shelves.exercises).sortedBy { it.name.lowercase() }.map { Found(it, true) }
+        return (own + library()).filter { (muscle == null || muscle in it.exercise.primary) && (equipment == null || it.exercise.equipment == equipment) }
+            .mapNotNull { found ->
+                val inName = words.all(found.name::contains)
+                if (inName || words.all { it in found.name || it in found.also }) found.exercise to (if (inName) 0 else 2) + (if (found.known) 0 else 1) else null
+            }.sortedBy { it.second }.map { it.first }
+    }
+
+    /** The exercise that somebody most likely means with these words, or null when no name has them. */
+    fun named(text: String): Exercise? {
+        val words = words(text)
+        val fits = { found: Found -> words.all(found.name::contains) }
+        return store.all(shelves.exercises).sortedBy { it.name.lowercase() }.map { Found(it, true) }.firstOrNull(fits)?.exercise
+            ?: library().filter(fits).let { fitting -> fitting.firstOrNull { it.known } ?: fitting.firstOrNull() }?.exercise
+    }
+
+    private fun words(text: String) = fold(text).split(' ').filter { it.isNotEmpty() }
 
     /** How the camera can count something that somebody typed, such as "Push-ups" or "Pompes", or null when it cannot. */
     fun moveFor(typed: String): CountedMove? {
         val name = fold(typed.trim())
         if (name.length < 3) return null
         if (T.Preset_PushUps.run { listOf(en, nl, fr, de) }.any { fold(it) == name }) return CountedMove.PushUp
-        val found = listOf(name, name.removeSuffix("s")).firstNotNullOfOrNull { part -> findExercises(part, null, null).firstOrNull() }
+        val found = listOf(name, name.removeSuffix("s")).firstNotNullOfOrNull(::named)
         return CountedMove.of(found)
     }
 

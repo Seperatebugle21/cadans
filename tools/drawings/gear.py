@@ -273,3 +273,63 @@ def shin(t=.85, off=0, n=0):
 def lever(pivot, place, width=.05, stage="behind"):
     """An arm of a machine that turns around one place."""
     return shape(stage, "line", width, lambda f: [pivot, place(f)], layer=PROP)
+
+
+# More of what is held, for the exercises that we added ourselves
+
+def sandbag(place=None, n=0):
+    """A soft bag that lies in both arms, seen from its end."""
+    at = place or hand(n)
+    return many(shape("middle", "line", .23, lambda f: [plus(at(f), (-.03, .0)), plus(at(f), (.05, .0))]), shape("middle", "line", .03, lambda f: [plus(at(f), (.02, .09)), plus(at(f), (.02, -.09))], layer="gap"))
+
+
+def flat_plate(place=None, half=.2, width=.055, stage="front"):
+    """A plate that lies flat, seen from its side."""
+    at = place or hand()
+    return shape(stage, "line", width, lambda f: [plus(at(f), (-half, 0)), plus(at(f), (half, 0))])
+
+
+def on_spot(place, kind=dumbbell):
+    """What rests on the body instead of in a hand."""
+    if kind is kettlebell:
+        return many(shape("front", "dot", .095, lambda f: [place(f)]), shape("front", "ring", .06, lambda f: [plus(place(f), (0, .11))]))
+    if kind is hammer:
+        return bar_with_heads(lambda f: (plus(place(f), (-.1, 0)), plus(place(f), (.1, 0))), "front")
+    return many(shape("front", "dot", .072, lambda f: [place(f)]), shape("front", "dot", .026, lambda f: [place(f)], layer="gap"))
+
+
+def hip_belt(n=.42):
+    """A plate that hangs from the hips."""
+    return many(shape("front", "line", .025, lambda f: [f.hip, plus(f.hip, (0, -n))]), shape("front", "ring", .14, lambda f: [plus(f.hip, (0, -n - .12))]), shape("front", "dot", .03, lambda f: [plus(f.hip, (0, -n - .12))]))
+
+
+def two_rings(y=2.3, r=.085):
+    """Rings on straps, seen from the front."""
+    return many(*[many(shape("behind", "line", .028, lambda f, n=n: [(f.arms[n][2][0] * .92, y), f.arms[n][2]]), shape("front", "ring", r, lambda f, n=n: [plus(f.arms[n][2], (0, -.03))])) for n in (0, 1)])
+
+
+def straps_from(x, y=1.95, n=None, width=.028):
+    """Straps from above to the hands, seen from the side."""
+    hands = (0,) if n is None else (n,)
+    return many(*[many(shape("front", "line", width, lambda f, h=h: [(x, y), hand(h)(f)]), shape("front", "dot", .042, lambda f, h=h: [hand(h)(f)])) for h in hands])
+
+
+def foot_straps(x, y=1.7):
+    return many(shape("front", "line", .028, lambda f: [(x, y), f.legs[0]["joints"][2]]), shape("front", "dot", .042, lambda f: [f.legs[0]["joints"][2]]))
+
+
+def crossbeam(x0, x1, y):
+    return still("line", .05, (x0, y), (x1, y))
+
+
+def cuffs(r=.055):
+    """Small weights around the ankles."""
+    return shape("front", "dot", r, lambda f: [f.legs[0]["joints"][2] if isinstance(f, Side) else f.legs[0][2]])
+
+
+def loop_band(part=1, width=.045):
+    """A small band around both legs: 1 above the knees and 2 at the ankles, seen from the front."""
+    def place(f, n):
+        a, b, c = f.legs[n][:3]
+        return mix(a, b, .86) if part == 1 else mix(b, c, .9)
+    return shape("front", "line", width, lambda f: [place(f, 0), place(f, 1)])

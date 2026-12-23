@@ -54,7 +54,9 @@ class CatalogTest {
         assertEquals("Bankdrukken", catalog.exercises().first { it.id == "barbell-bench-press-medium-grip" }.name)
         lang = "de"
         assertEquals("Bankdrücken", catalog.exercises().first { it.id == "barbell-bench-press-medium-grip" }.name)
-        assertTrue(catalog.exercises().size > 900)
+        assertTrue(catalog.exercises().size > 2500)
+        assertEquals(catalog.exercises().size, catalog.exercises().map { it.id }.toSet().size)
+        assertEquals(catalog.exercises().size, catalog.exercises().map { it.name.lowercase() }.toSet().size)
         assertTrue(catalog.exercises().all { it.primary.isNotEmpty() })
     }
 }

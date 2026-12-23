@@ -87,8 +87,14 @@ def add_exercises(db):
     names = {row[0]: row[1:] for row in read("exercise_names.tsv")}
     timed = {row[0]: int(row[1]) for row in read("exercises_timed.tsv")}
     drawings = add_drawings(db)
-    for row in [*read("exercises.tsv"), *read("exercises_own.tsv")]:
-        row += [""] * (9 - len(row))
+    rows = [row + [""] * (9 - len(row)) for row in [*read("exercises.tsv"), *read("exercises_own.tsv")]]
+    # What we added ourselves stands next to its drawing.
+    from register import OWN
+    for *row, seconds in OWN.values():
+        rows.append(row)
+        if seconds is not None:
+            timed[row[0]] = seconds
+    for row in rows:
         key, name, category, level, compound, equipment, pattern, primary, secondary = row
         rank, en, nl, fr, de = names.pop(key, ("0", name, "", "", ""))
         db.execute(

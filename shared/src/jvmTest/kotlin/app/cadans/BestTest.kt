@@ -66,5 +66,9 @@ class BestTest {
         for (id in listOf("leg-press", "leg-extensions")) assertEquals(CountedMove.Knee, move(id), id)
         for (id in listOf("pullups", "barbell-curl", "barbell-bench-press-medium-grip")) assertEquals(CountedMove.Elbow, move(id), id)
         for (id in listOf("plank", "crunches", "push-up-to-side-plank")) assertNull(move(id), id)
+        for (id in listOf("diamond-push-up", "archer-push-up", "weighted-push-up")) assertEquals(CountedMove.PushUp, move(id), id)
+        for (id in listOf("wall-push-up", "elevated-pike-push-up")) assertEquals(CountedMove.Elbow, move(id), id)
+        for (id in listOf("pistol-squat", "cossack-squat", "goblet-lateral-lunge")) assertEquals(CountedMove.Knee, move(id), id)
+        for (id in listOf("scapular-push-up", "squat-pulse", "warrior-ii", "machine-pullover", "dumbbell-cuban-rotation", "dumbbell-man-maker")) assertNull(move(id), id)
     }
 }

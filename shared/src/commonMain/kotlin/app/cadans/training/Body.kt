@@ -21,12 +21,13 @@ enum class CountedMove(internal val swing: Double) {
         fun of(exercise: Exercise?): CountedMove? = when {
             exercise == null || exercise.category !in setOf("strength", "powerlifting") -> null
             exercise.id in ODD -> ODD[exercise.id]
+            UNSEEN.containsMatchIn(exercise.id) -> null
             // One leg stays straight, so only the knee of the other one tells something.
-            "step-up" in exercise.id -> Knee
+            ONE_KNEE.containsMatchIn(exercise.id) -> Knee
             else -> when (exercise.movement) {
                 MovementPattern.Squat, MovementPattern.Lunge -> if (exercise.equipment == Equipment.Machine && !exercise.id.startsWith("smith")) Knee else Squat
                 MovementPattern.Hinge -> Hip
-                MovementPattern.PushHorizontal -> if (PUSH_UP.containsMatchIn(exercise.id)) PushUp else Elbow
+                MovementPattern.PushHorizontal -> if (PUSH_UP.containsMatchIn(exercise.id) && !UPRIGHT.containsMatchIn(exercise.id)) PushUp else Elbow
                 MovementPattern.PushVertical, MovementPattern.PullHorizontal, MovementPattern.PullVertical -> Elbow
                 MovementPattern.Isolation -> when (exercise.primary.firstOrNull()) {
                     Muscle.Biceps, Muscle.Triceps -> Elbow
@@ -39,6 +40,18 @@ enum class CountedMove(internal val swing: Double) {
         }
 
         private val PUSH_UP = Regex("push-?ups?")
+
+        /** Push-ups in which the hands or the hips are so high, or the arms stay so low, that the body does not go down as in the others. */
+        private val UPRIGHT = Regex("^wall-push|sphinx|tiger-bend|pike-push")
+
+        private val ONE_KNEE = Regex("step-up|step-down|(lateral|side)-lunge|cossack|pistol|shrimp|skater-squat|suspended-single-leg-squat")
+
+        /** No joint that a camera follows bends far enough, or it bends more than once in one repetition. */
+        private val UNSEEN = Regex(
+            "rotation|cuban|halo|arm-circle|dislocate|climb|skin-the-cat|ice-cream|lever-raise|typewriter|scapular|fly-push|chest-fly|dive-bomber|hindu-push|" +
+                "plank-to|pulse|bridge-march|walkout|wall-walk|to-handstand|clean-and|long-cycle|devils-press|man-maker|frog-pump|straight-leg-raise|heel-dig|" +
+                "terminal-knee|short-arc|push-up-walk",
+        )
 
         /** Named a squat or a push-up, but the body moves in another way: on the knees, only a small dip, or getting up from the floor. */
         private val ODD = mapOf(

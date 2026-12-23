@@ -536,7 +536,7 @@ class CoachTalk internal constructor(
 
     private fun exercise(words: String): Exercise? = if (words.isEmpty()) null else
         generateSequence(words) { it.substringBeforeLast(' ', "").ifEmpty { null } }.firstNotNullOfOrNull { part ->
-            listOf(part, part.removeSuffix("s")).firstNotNullOfOrNull { training.findExercises(it, null, null).firstOrNull() }
+            listOf(part, part.removeSuffix("s")).firstNotNullOfOrNull(training::named)
         }
 
     private fun technique(exercise: Exercise, question: String) = CoachAnswer(

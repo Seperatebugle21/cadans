@@ -106,3 +106,67 @@ def high_bar(half=.62, y=HIGH):
 def side_bar(x=0, y=HIGH):
     """The bar to hang on, seen from its end, with the post behind it."""
     return many(post(x, y, .04), dot(x, y, .035, stage="front"))
+
+
+# More places to start from, for the exercises that we added ourselves
+
+def kneel(torso=88, **k):
+    """On both knees, seen from the side."""
+    return Side(**{"hip": (0, .48), "torso": torso, "foot": (-.42, .06), "toes": 186, **k})
+
+
+def half_kneel(torso=88, **k):
+    """One knee on the ground and the other foot in front."""
+    return Side(**{"hip": (0, .5), "torso": torso, "foot": (.42, A), "foot2": (-.42, .06), "toes2": 186, **k})
+
+
+def long_sit(torso=92, **k):
+    """On the ground with straight legs."""
+    return Side(**{"hip": (0, .11), "torso": torso, "foot": (.84, .08), "toes": 82, **k})
+
+
+def split_stand(torso=86, hip=(0, .84), **k):
+    return Side(**{"hip": hip, "torso": torso, "foot": (.28, A), "foot2": (-.3, A + .06), "toes2": -35, **k})
+
+
+def front_kneel(**k):
+    return Front(**{"hip": (0, .5), "leg": ((.12, .08), (.13, .07), 1, 1, (.02, -.02)), **k})
+
+
+def front_half(**k):
+    return Front(**{"hip": (0, .5), "leg": ((.16, .5), (.17, A)), "leg2": ((.13, .08), (.14, .07), 1, 1, (.02, -.02)), **k})
+
+
+def front_floor(**k):
+    """On the ground with the legs apart."""
+    return Front(**{"hip": (0, .12), "leg": ((.28, .13), (.56, .11)), **k})
+
+
+def front_squat(hip=.5, **k):
+    return Front(**{"hip": (0, hip), "leg": ((.34, .47), (.27, A), 1, 1, (.09, -.04)), "size": .94, **k})
+
+
+def all_fours(**k):
+    return Side(**{"hip": (-.02, .49), "torso": 6, "hand": (.46, .045), "foot": (-.45, .06), "toes": 186, **k})
+
+
+def back_down(**k):
+    """Flat on the back on the ground."""
+    return Side(**{"hip": (0, .11), "torso": 180, "leg": (2, 2, 0), **k})
+
+
+def belly(**k):
+    return Side(**{"hip": (0, .11), "torso": 1, "leg": (0, 0, 60), **k})
+
+
+def bridge(hip=(.02, .4), torso=211, **k):
+    """The hips up, with the shoulders on the ground."""
+    return Side(**{"hip": hip, "torso": torso, "curl": 8, "head": 30, "foot": (.42, A), "arm": (-12, 2), **k})
+
+
+def on_ball(**k):
+    """On the back with a big ball under the shoulders."""
+    return Side(**{"hip": (0, .52), "torso": 180, "foot": (.44, A), "head": -8, **k})
+
+
+big_ball = dot(-.44, .21, .21)

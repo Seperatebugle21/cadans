@@ -24,16 +24,28 @@ class Catalog(generic: SqlDriver, openFoodFacts: SqlDriver, private val language
     private val offQueries = CatalogDatabase(openFoodFacts).catalogQueries
     private val rows: List<ExerciseRow> by lazy { genericQueries.allExercises().executeAsList() }
 
-    /** Names depend on the language, so the list is rebuilt when that changes. */
-    private var cached: Pair<String, List<Pair<Exercise, Int>>>? = null
-
-    fun ranked(): List<Pair<Exercise, Int>> {
-        val lang = language()
-        cached?.takeIf { it.first == lang }?.let { return it.second }
-        return rows.map { exercise(it, lang) to it.planRank.toInt() }.also { cached = lang to it }
+    private class Named(val lang: String, val ranked: List<Pair<Exercise, Int>>) {
+        val byId = ranked.associate { (exercise, _) -> exercise.id to exercise }
     }
 
+    /** Names depend on the language, so the list is rebuilt when that changes. */
+    private var cached: Named? = null
+
+    private fun named(): Named {
+        val lang = language()
+        return cached?.takeIf { it.lang == lang } ?: Named(lang, rows.map { exercise(it, lang) to it.planRank.toInt() }).also { cached = it }
+    }
+
+    fun ranked(): List<Pair<Exercise, Int>> = named().ranked
+
     fun exercises(): List<Exercise> = ranked().map { it.first }
+
+    fun exercise(id: String): Exercise? = named().byId[id]
+
+    private val english by lazy { rows.associate { it.id to it.name } }
+
+    /** What an exercise is called in most books and gyms, whatever the language of the app. */
+    internal fun englishName(id: String): String = english[id].orEmpty()
 
     /** Null when there is none, or when it cannot be read. */
     fun drawing(exercise: Exercise): Drawing? =

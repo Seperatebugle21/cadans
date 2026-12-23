@@ -31,6 +31,28 @@ class EverydayTest {
     }
 
     @Test
+    fun exercisesAreFoundByNameFirstAndAlsoByMuscleKindAndEnglishName() {
+        val training = core(platform = TestPlatform().apply { lang = "nl" }).training
+        fun ids(text: String, muscle: Muscle? = null) = training.findExercises(text, muscle, null).map { it.id }
+        assertEquals(training.exercises().size, ids("").size)
+        assertEquals("barbell-bench-press-medium-grip", ids("bankdrukken").first())
+        assertTrue("barbell-bench-press-medium-grip" in ids("bench press"), "The English name also works in Dutch")
+        assertTrue("downward-facing-dog" in ids("yoga") && "pilates-hundred" in ids("pilates"))
+        assertTrue(training.findExercises("borst", null, null).any { it.primary == listOf(Muscle.Chest) }, "The muscle in the language of the app")
+        assertTrue(training.findExercises("rekken borst", Muscle.Chest, null).all { Muscle.Chest in it.primary })
+        val rows = training.findExercises("push up", null, null)
+        val last = rows.indexOfLast { "push up" in it.name.lowercase().replace('-', ' ') }
+        assertTrue(rows.take(last + 1).all { "push" in it.name.lowercase() }, "Names with the words come before the rest")
+        val own = training.createExercise("Push-up van oma", null, listOf(Muscle.Chest), emptyList(), false, false)
+        assertEquals(own.id, ids("push up").first())
+        assertEquals(own.id, training.named("van oma")?.id)
+        training.deleteExercise(own.id)
+        assertNull(training.named("van oma"))
+        assertNull(training.named("borst en rug"), "Only a name says which exercise is meant")
+        assertTrue(ids("zzzz").isEmpty())
+    }
+
+    @Test
     fun soundsAreOnUntilSomebodyTurnsThemOff() {
         val platform = TestPlatform()
         fun training() = core(platform = platform).training
