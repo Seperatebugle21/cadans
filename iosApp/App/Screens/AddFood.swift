@@ -14,7 +14,6 @@ struct AddFood: View {
         let t = app.t
         FoodSearch(title: t.name(value: meal), action: t[.add], ideas: fitting) { food, grams in
             _ = app.core.nutrition.log(food: food, grams: grams, meal: meal, day: day)
-            trace("logged, now \(app.core.nutrition.logs(day: day).count) at \(app.revision)")
             done()
         } extra: { choose in
             let meals = app.core.nutrition.savedMeals()
@@ -222,7 +221,6 @@ struct PortionSheet: View {
             }
             if macros.contains(where: { food.per100g[$0] == nil }) { Quiet(t[.unknownExplained]) }
             Go(action, symbol: "checkmark") {
-                trace("add pressed, grams: \(grams ?? -1)")
                 guard let grams else { return }
                 dismiss()
                 onDone(grams)

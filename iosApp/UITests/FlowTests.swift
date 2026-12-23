@@ -223,7 +223,7 @@ final class FlowTests: AppTestCase {
         XCTAssertTrue(logged.waitForExistence(timeout: 10) || scroll(to: logged))
         tap(logged)
         tap("Delete")
-        // The way back does not stay for long, so first take it and then look.
+        // This one is of the message, the one of the water has another name.
         tap("Undo")
         XCTAssertTrue(logged.waitForExistence(timeout: 5) || scroll(to: logged))
     }

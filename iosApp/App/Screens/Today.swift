@@ -480,7 +480,8 @@ struct WaterBlock: View {
                     }
                     .filled()
                 }
-                if water > 0 { Button(t[.undo]) { app.core.nutrition.undoWater(day: day) }.soft() }
+                // Next to food that was just deleted there is a second one, so the name says which it is.
+                if water > 0 { Button(t[.undo]) { app.core.nutrition.undoWater(day: day) }.soft().accessibilityLabel("\(t[.undo]): \(t[.cardWater])") }
             }
             .padding(.top, 14)
         }
