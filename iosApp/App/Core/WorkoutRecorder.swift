@@ -203,10 +203,12 @@ final class WorkoutRecorder {
         app.core.training.measured(id: workout.id, energyKcal: measured?.kcal?.boxed, averageHeartRate: Int(heart.rounded()).boxed)
     }
 
-    /// With a heart rate the iPhone knows the energy better than the app. Otherwise what it does not know yet goes in.
+    /// An iPhone that got energy out of a heart rate knows better than the app. Otherwise what it does not know yet goes in.
     private func missing(_ workout: Workout, _ known: Measured?, _ from: Date, _ to: Date) -> HKSample? {
-        guard known?.heartRate == nil, workout.energyEstimated, may(HKQuantityType(.activeEnergyBurned)), let estimate = workout.energyKcal?.doubleValue else { return nil }
-        let kcal = estimate - (known?.kcal ?? 0)
+        guard workout.energyEstimated, may(HKQuantityType(.activeEnergyBurned)), let estimate = workout.energyKcal?.doubleValue else { return nil }
+        let measured = known?.kcal ?? 0
+        if known?.heartRate != nil, measured >= 1 { return nil }
+        let kcal = estimate - measured
         guard kcal >= 1 else { return nil }
         return HKQuantitySample(
             type: HKQuantityType(.activeEnergyBurned), quantity: HKQuantity(unit: .kilocalorie(), doubleValue: kcal), start: from, end: to, metadata: [Self.mark: workout.id]
