@@ -25,7 +25,7 @@ The strokes show how long you moved each day of this week.
 - **Supersets**: link two exercises in the routine. The timer waits until you have done both.
 - When you finish, you see your records. The history is on the Training screen.
 - **Repetitions for a challenge**, such as push-ups, also stand in the history of that day with how many you did. Only yours, never those of the others.
-- **In Apple Health and Fitness too** (iPhone): connect Apple Health under *Settings, Health data* and leave *My workouts in Fitness too* on. Your training then also counts there, with its time and energy. With a heart rate strap or earphones that measure it, the iPhone measures the energy; otherwise it is an estimate.
+- **In Apple Health and Fitness too** (iPhone): connect Apple Health under *Settings, Health data* and leave *My workouts in Fitness too* on. Your training then also counts there, with its time and energy. The first time, the iPhone itself shows a message about it: tap *OK*. With a heart rate strap or earphones that measure it, the iPhone measures the energy; otherwise it is an estimate.
 
 ## Food
 
