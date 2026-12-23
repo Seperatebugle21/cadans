@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: One test through the screen of the iPhone, to find out why it fails, or the word package for only the app of the iPhone. Leaves out everything else.
+        description: One test through the screen of the iPhone, to find out why it fails, the word package for only the app of the iPhone, or the word screens for all tests on the iPhone without the app. Leaves out everything else.
       times:
         description: How often to repeat that test
         default: "5"
@@ -200,7 +200,7 @@ jobs:
         # GitHub often has too few Macs. While somebody waits for the iPhone app, two kinds are asked at once.
         mac: ${{ fromJSON((github.event.inputs.only || contains(github.event.head_commit.message, '[iphone]')) && '["macos-26", "macos-15"]' || '["macos-26"]') }}
         # A slow Mac needs more than an hour for all screens, so two do half of them each. One test alone needs one.
-        part: ${{ fromJSON(github.event.inputs.only && '["one"]' || '["training", "friends"]') }}
+        part: ${{ fromJSON(github.event.inputs.only && github.event.inputs.only != 'screens' && '["one"]' || '["training", "friends"]') }}
     steps:
       - uses: actions/checkout@v6
       - uses: ./.github/actions/setup
