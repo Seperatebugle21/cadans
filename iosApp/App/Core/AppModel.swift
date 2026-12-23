@@ -1,4 +1,5 @@
 import CadansCore
+import os
 import SwiftUI
 import UIKit
 import WidgetKit
@@ -85,6 +86,7 @@ final class AppModel {
 
     private func changed() {
         revision += 1
+        trace("revision \(revision)")
         publish()
     }
 
@@ -198,8 +200,18 @@ private struct Reads<Value>: ViewModifier {
         content.task(id: Stamp(revision: app.revision, key: key)) {
             let core = app.core
             let read = read
+            let revision = app.revision
+            trace("read \(Value.self) at \(revision)")
             let result = await Task.detached(priority: .userInitiated) { read(core) }.value
+            trace("got \(Value.self) at \(revision), cancelled: \(Task.isCancelled)")
             if !Task.isCancelled { value = result }
         }
     }
+}
+
+/// For a look at how a change reaches the screen. Not for a release.
+func trace(_ text: String) {
+    #if DEBUG
+    Logger(subsystem: "app.cadans", category: "screens").notice("\(text, privacy: .public)")
+    #endif
 }
