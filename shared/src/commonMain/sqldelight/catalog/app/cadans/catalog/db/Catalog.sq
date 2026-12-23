@@ -15,7 +15,15 @@ CREATE TABLE exercise (
     -- 0 = not used by the plan generator, 1 = its first choice.
     planRank INTEGER NOT NULL DEFAULT 0,
     -- How long a set usually lasts, or 0 when it is counted in repetitions.
-    seconds INTEGER NOT NULL DEFAULT 0
+    seconds INTEGER NOT NULL DEFAULT 0,
+    drawing INTEGER REFERENCES drawing(number)
+);
+
+-- How an exercise is done, as a figure that moves. Several exercises can share one.
+CREATE TABLE drawing (
+    number INTEGER NOT NULL PRIMARY KEY,
+    -- Written by tools/drawings/pack.py and read by Drawing.kt.
+    data BLOB NOT NULL
 );
 
 CREATE TABLE food (
@@ -35,6 +43,9 @@ CREATE VIRTUAL TABLE food_text USING fts4(name, brand, tokenize=unicode61);
 
 allExercises:
 SELECT * FROM exercise ORDER BY name;
+
+drawingOf:
+SELECT drawing.data FROM exercise JOIN drawing ON drawing.number = exercise.drawing WHERE exercise.id = ?;
 
 commonFood:
 SELECT * FROM food WHERE popularity > 0 ORDER BY popularity DESC;

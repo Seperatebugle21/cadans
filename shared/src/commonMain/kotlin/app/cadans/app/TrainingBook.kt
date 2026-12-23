@@ -25,6 +25,7 @@ import app.cadans.text.T
 import app.cadans.text.Texts
 import app.cadans.text.planDay
 import app.cadans.training.CountedJoint
+import app.cadans.training.Drawing
 import app.cadans.training.Holds
 import app.cadans.training.NextTarget
 import app.cadans.training.PersonalRecord
@@ -81,6 +82,9 @@ class TrainingBook internal constructor(
     fun exercises(): List<Exercise> = (catalog.exercises() + store.all(shelves.exercises)).sortedBy { it.name.lowercase() }
 
     fun exercise(id: String): Exercise? = catalog.exercises().firstOrNull { it.id == id } ?: store.get(shelves.exercises, id)
+
+    /** How it is done, as a figure that moves. Null for an exercise that somebody made: those have no drawing. */
+    fun drawing(exercise: Exercise): Drawing? = if (exercise.custom) null else catalog.drawing(exercise)
 
     fun findExercises(text: String, muscle: Muscle?, equipment: Equipment?): List<Exercise> {
         val words = fold(text).split(' ').filter { it.isNotEmpty() }

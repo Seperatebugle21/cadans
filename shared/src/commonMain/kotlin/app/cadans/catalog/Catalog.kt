@@ -9,6 +9,7 @@ import app.cadans.model.FoodSource
 import app.cadans.model.Muscle
 import app.cadans.model.Nutrient
 import app.cadans.model.Nutrients
+import app.cadans.training.Drawing
 import app.cash.sqldelight.db.SqlDriver
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
@@ -32,6 +33,12 @@ class Catalog(generic: SqlDriver, openFoodFacts: SqlDriver, private val language
     }
 
     fun exercises(): List<Exercise> = ranked().map { it.first }
+
+    /** Null when there is none, or when it cannot be read. */
+    fun drawing(exercise: Exercise): Drawing? =
+        Drawing.read(runCatching { drawingData(exercise.id) }.getOrNull(), exercise.primary)
+
+    internal fun drawingData(id: String): ByteArray? = genericQueries.drawingOf(id).executeAsOneOrNull()
 
     fun food(barcode: String): Food? {
         for (code in variants(barcode)) {

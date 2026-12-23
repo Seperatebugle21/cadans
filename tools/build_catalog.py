@@ -8,12 +8,14 @@ import gzip
 import json
 import re
 import sqlite3
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 SCHEMA = ROOT / "shared/src/commonMain/sqldelight/catalog/app/cadans/catalog/db/Catalog.sq"
 OUT = ROOT / "build/catalog"
+sys.path.insert(0, str(ROOT / "tools/drawings"))
 
 
 def read(name):
@@ -60,20 +62,39 @@ def add_foods(db, rows):
 SECONDS = {"Stretch": 30, "Carry": 40, "Cardio": 600}
 
 
+def add_drawings(db):
+    """The drawings from tools/drawings, and which one goes with the English name of an exercise."""
+    import everything
+    from pack import pack
+    assert not everything.FAULTS, "Drawings that cannot be right:\n" + "\n".join(everything.FAULTS)
+    numbers, of = {}, {}
+    for name, drawing in everything.ALL.items():
+        data = pack(drawing)
+        if data not in numbers:
+            numbers[data] = len(numbers) + 1
+            db.execute("INSERT INTO drawing VALUES (?,?)", (numbers[data], data))
+        of[name] = numbers[data]
+    return of
+
+
 def add_exercises(db):
     names = {row[0]: row[1:] for row in read("exercise_names.tsv")}
     timed = {row[0]: int(row[1]) for row in read("exercises_timed.tsv")}
+    drawings = add_drawings(db)
     for row in [*read("exercises.tsv"), *read("exercises_own.tsv")]:
         row += [""] * (9 - len(row))
         key, name, category, level, compound, equipment, pattern, primary, secondary = row
         rank, en, nl, fr, de = names.pop(key, ("0", name, "", "", ""))
         db.execute(
-            "INSERT INTO exercise VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO exercise VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (key, en, translations(nl, fr, de), category, level, int(compound), equipment or None, pattern,
-             primary, secondary, int(rank), timed.pop(key, SECONDS.get(pattern, 0))),
+             primary, secondary, int(rank), timed.pop(key, SECONDS.get(pattern, 0)), drawings.pop(name, None)),
         )
     assert not names, f"Names without an exercise: {sorted(names)}"
     assert not timed, f"Seconds without an exercise: {sorted(timed)}"
+    assert not drawings, f"Drawings without an exercise: {sorted(drawings)}"
+    missing = [name for name, in db.execute("SELECT name FROM exercise WHERE drawing IS NULL")]
+    assert not missing, f"Exercises without a drawing: {missing}"
 
 
 def finish(db):
@@ -94,8 +115,8 @@ def main():
     finish(off)
     for path in sorted(OUT.glob("*.db")):
         db = sqlite3.connect(path)
-        counts = [db.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in ("exercise", "food")]
-        print(f"{path.name}: {counts[0]} exercises, {counts[1]} foods, {path.stat().st_size / 1e6:.1f} MB")
+        counts = [db.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in ("exercise", "drawing", "food")]
+        print(f"{path.name}: {counts[0]} exercises, {counts[1]} drawings, {counts[2]} foods, {path.stat().st_size / 1e6:.1f} MB")
 
 
 if __name__ == "__main__":
