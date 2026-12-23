@@ -15,13 +15,17 @@ The strokes show how long you moved each day of this week.
 - **Start** with the next routine, or with an empty workout.
 - **Make a plan for me**: choose which muscles you want to train, how hard, how long, how many days and with what. The app then shows the plan with days that suit you, which you can change with a tap. If you already have routines, it asks whether the plan goes next to them or takes their place. What it replaces stays in the trash for 30 days.
 - **Days for a routine**: open it, or choose *Choose days* in its menu. Pick fixed days of the week, or every so many days after the last time. *This week* then shows what is planned, done, skipped or missed.
+- **Tap a day** of *This week* to see everything for that day: the training with its exercises, challenges, meals you planned, and what you did.
 - **Skip today** leaves out what is planned for today, and *Do it today after all* takes that back. A routine that comes every so many days moves along.
 - **A reminder** comes along with the days: only on a day with a training that is still open, and it names that training. A routine that comes every so many days is brought up on three days at most when nothing happens. The time is an hour after you usually start, and can be changed under *Settings, Reminders*.
 - **Fill in** weight and repetitions and tick the set. The rest timer starts by itself and also shows on your lock screen.
 - **Seconds instead of repetitions**: planks, stretches, carries and other things that you hold are counted in seconds. *Start the timer* gives you five seconds to get ready, counts, and fills in the set when you stop. With *Count in reps* or *Count in seconds* in the menu of an exercise you choose the other way, as long as no set is done. In a routine and for an exercise of your own you choose it too.
 - **Tap the set number** to make it a warm-up, drop set or set to failure, or to note how many repetitions you had left.
 - **The menu of an exercise** lets you swap it, add warm-up sets or remove it.
-- **Count with the camera** (same menu, still being tried out): put your phone at your side, about two metres away, and hold the starting position. The number is only filled in when you tap *Use*, and you can correct it first.
+- **How it goes**: every exercise has a moving drawing, on its page and in a workout.
+- **Sound**: a short tone when a rest is over or a timer starts. The speaker at the top turns it off.
+- **Your records**, at the bottom of Training: push-ups, plank, squats and pull-ups in one go. Let the camera count, use the timer, or fill it in yourself.
+- **Count with the camera** (same menu, still being tried out): put your phone at your side, about two metres away, with your whole body in the picture, and hold the starting position. When a push-up or squat was clearly not deep enough, the app says so. The number is only filled in when you tap *Use*, and you can correct it first.
 - **Supersets**: link two exercises in the routine. The timer waits until you have done both.
 - When you finish, you see your records. The history is on the Training screen.
 - **Repetitions for a challenge**, such as push-ups, also stand in the history of that day with how many you did. Only yours, never those of the others.
@@ -32,7 +36,7 @@ The strokes show how long you moved each day of this week.
 - Tap the plus next to a meal to search, scan a barcode, pick a recent food, a recipe or a saved meal, or enter only the numbers.
 - Tap a logged food to change the amount or remove it.
 - *All nutrients* shows vitamins and minerals. "Known for 3 of 5" means that two foods do not state the value, so the real amount may be higher.
-- Not in the list? Create the food yourself from the label.
+- **Not in the list?** The app can look a barcode up on the internet, when you allow that. If nobody knows it, create the food from the label. With *Share this product with everyone* it goes to an admin, and after that everybody can scan it.
 - **Fits today**: when you add food, the app offers meals that fit the energy and protein you have left. It only picks from what you ate, cooked or saved before.
 - **Planning ahead**: go to a coming day (up to two weeks) and add what you want to eat. It counts once you mark it as eaten that day.
 - **Your own calorie goal**: *Daily targets*. If your number is lower than what the app advises, it says why. You can still set it after reading the reasons. A few limits never move: see the questions below.
@@ -48,6 +52,14 @@ The strokes show how long you moved each day of this week.
 - **Connecting your watch**: *Settings, Health data*. The app reads from Apple Health or Health Connect, so your watch has to send its data there first. The first time it reads everything there is, which can take a while with years of data. After that it looks by itself when you open the app.
 - **Only the last 30 days on Android?** Health Connect asks a separate permission for older data. Tap *Also read older data* on the same screen. Old versions of Health Connect cannot give it.
 - On an iPhone *Read new data* on that screen reads everything again, for instance after you allowed something extra.
+
+## Your week
+
+*Health, Your week* puts a week on one page: training, challenges, sleep, food and what was new, next to the week before. On Sunday and Monday it also stands on *Today*. *Share* makes a post of it for your friends, or a text for another app. You choose what goes in, and your weight and what you eat never do.
+
+## What goes together
+
+*Health, What goes together* compares your sleep, training, food and energy, for example "after less than 6 hours of sleep you lift less than usual". It starts after three weeks of data, and says nothing when the difference could be chance. It is a comparison, not a proof.
 
 ## Report
 
@@ -83,6 +95,8 @@ Pick a ready-made one, such as 100 push-ups a day, or make your own. You can als
 - **Rules** under *More*: rest days, how many days somebody may miss, breaks, proof with a photo or video, and how many others have to confirm.
 - **Entering**: type the number, tap +5, +10 or +25, or let the camera count. For seconds there is a timer. You can still fill in an earlier day, until three days after the end.
 - **Ill or on holiday?** Take a break. Your row stays. Only the person who approves it sees the reason.
+- **Somebody still has to do it?** Open the challenge, tap their name and choose a few words of encouragement. They get a notification, once a day at most.
+- **Reminders**: in the evening for what is still open, and when a friend did it and you did not yet. Your phone decides when the app may look, so this can come later. *Settings, Reminders* turns them off.
 - **It can repeat.** Each round starts at zero and the earlier ones stay to look at.
 
 ## Coach
@@ -93,6 +107,7 @@ The coach has its own place in the middle of the bar, between Training and Food.
 - **Ask the coach**: type a question or tap one. For example what you can still eat with what is left, how to reach a goal that is still open, whether you can train with sore muscles or late in the evening, or why something is not a good idea. Meals it suggests can be added to today with one tap.
 - **Scan a product**: point the camera at a barcode, or type the number. You see whether it is something for every day, and everything that is known: values per 100 g and per portion, ingredients, allergens, additives, scores and labels. Then ask about it, for example whether you can eat it tomorrow, whether it is healthy or whether there is palm oil in it. You can add it to today or plan it for tomorrow. The first time, the app asks whether it may look the product up on the internet.
 - **What I do not eat**, in the settings: choose allergens, vegetarian or vegan. The coach then warns you about a scanned product and leaves it out of the meals it suggests.
+- **Turn everything on at once**: a button on the first page of the coach. You can turn off each subject after that.
 - **Your full analysis**: training, food, recovery, sleep, movement and weight. Tap a card to open that part.
 - **What stands out**: remarks with the numbers behind them. A proposal changes nothing until you approve it.
 
@@ -117,6 +132,8 @@ The answers are fixed texts with your own numbers, not a chatbot. If it does not
 **My calorie goal is refused and there is no way around it.** That happens under 18, during pregnancy or breastfeeding, when your weight is already low for your height, without a height and weight, and below 1,200 kcal (or below what your body uses at rest, if that is less). Eating that little is only safe with a doctor watching over it.
 
 **Something was deleted by accident.** *Settings, Trash* keeps it for 30 days.
+
+**How do I delete my account?** *Settings, Account, Delete account*. After the warning you get a code by e-mail, and nothing is deleted before you type it. No e-mail? Then it is possible after three days of waiting.
 
 **The widget on my iPhone stays empty.** Open the app once. When the widget says that the app has to be signed again, the tool that signed it left something out: see *Installing the iOS app* in [DEPLOYMENT](DEPLOYMENT.md).
 

@@ -5,7 +5,7 @@
 | Situation | Protection |
 | --- | --- |
 | Someone gets a copy of the tables | Synced data is only there as ciphertext (AES-256-GCM). Even the kind of item is hidden: keys are an HMAC. Visible are the e-mail address, device names, times and sizes. Whoever controls the whole server gets further, see *Keys*. |
-| A user tries to read someone else's data | Row level security in the database, tested with 272 checks |
+| A user tries to read someone else's data | Row level security in the database, tested with 334 checks |
 | A stranger looks for people | There is no search. A friendship needs a one-time code (10 characters, valid for 7 days, stored as a hash) and a yes from both sides. Tries are limited. |
 | Somebody writes code into a name or a report | Names cannot contain control characters, and the moderation page only ever shows text as text. A test tries this. |
 | A photo tells where somebody lives | The place, the time and the kind of phone are taken out before sending. Tests with a photo and a video that hold a place check this. |
@@ -14,6 +14,8 @@
 | Someone steals a backup file | Encrypted with a password of at least 10 characters (PBKDF2-HMAC-SHA256, 600,000 rounds). For automatic backups the phone keeps the key made from the password, not the password. |
 | Someone takes the session from the phone | Tokens and keys are in the iOS keychain or behind the Android Keystore |
 | Ciphertext is moved or swapped | Every ciphertext is bound to its own key, so it cannot be opened in another place |
+| Somebody with an open phone or a stolen password deletes an account | Deleting needs a code from an e-mail. Without the mailbox it takes three days. |
+| Somebody sends nonsense as a product | An admin looks at each one first. Numbers that cannot be true are refused, and there is a limit for each day. |
 | A secret ends up in the repository | gitleaks scans the whole history on every push |
 | A library has a known leak | `tools/check_dependencies.py` checks every shipped library on every push |
 
@@ -36,6 +38,7 @@
 - Photos and videos are not checked automatically. A moderator only sees them after a report.
 - Whoever can read somebody's e-mail gets into the account and its data, as with most apps. Turn the code by e-mail off if you do not want that.
 - An admin can let somebody in who gets no e-mail. That person then needs only the password or Google, one time within a day, and sees everything. So whoever convinces an admin and has the password gets the data. When the server has no copy of the key, letting in removes the old key and the data under it, and opens nothing.
+- The list of shared products can be read by everybody, also without an account. It holds nothing about who added them.
 - An admin who is careless with their own account gives away the developer pages. They show addresses and names, never encrypted data. What admins do is written down.
 - The moderation page signs in with e-mail and password, without a second factor.
 - Someone with an unlocked phone sees everything, unless the app lock is on (*Settings, App lock*). It asks for a fingerprint, face or phone code at the start and after a minute away, and hides the app in the overview of open apps. The phone does the check; the app never sees the fingerprint. Widgets and notifications stay visible.

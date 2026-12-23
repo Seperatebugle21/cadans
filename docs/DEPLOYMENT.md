@@ -78,7 +78,7 @@ The IPA carries a list of what the app may do: read Apple Health, and share data
 This needs your own Supabase project. The free plan is enough to start, and there is no server to look after.
 
 1. Create a project at [supabase.com](https://supabase.com). Choose Frankfurt or another region in the EU, let it make a strong database password, and keep the *Data API* on.
-2. Open the *SQL Editor*. Paste all of [`0001_sync.sql`](../backend/migrations/0001_sync.sql) and run it. Then do the same with [`0002_social.sql`](../backend/migrations/0002_social.sql), [`0003_together.sql`](../backend/migrations/0003_together.sql), [`0004_growing.sql`](../backend/migrations/0004_growing.sql), [`0005_admin.sql`](../backend/migrations/0005_admin.sql) and [`0006_code.sql`](../backend/migrations/0006_code.sql). Each may run only once, in this order. When the editor asks about Row Level Security, choose *Run and enable RLS*. The files turn it on themselves as well, which the editor does not see, and a second time does no harm. Afterwards `select count(*), count(*) filter (where rowsecurity) from pg_tables where schemaname in ('app', 'public')` shows 29 twice.
+2. Open the *SQL Editor*. Paste all of [`0001_sync.sql`](../backend/migrations/0001_sync.sql) and run it. Then do the same with [`0002_social.sql`](../backend/migrations/0002_social.sql), [`0003_together.sql`](../backend/migrations/0003_together.sql), [`0004_growing.sql`](../backend/migrations/0004_growing.sql), [`0005_admin.sql`](../backend/migrations/0005_admin.sql), [`0006_code.sql`](../backend/migrations/0006_code.sql) and [`0007_products.sql`](../backend/migrations/0007_products.sql). Each may run only once, in this order. When the editor asks about Row Level Security, choose *Run and enable RLS*. The files turn it on themselves as well, which the editor does not see, and a second time does no harm. Afterwards `select count(*), count(*) filter (where rowsecurity) from pg_tables where schemaname in ('app', 'public')` shows 29 twice.
 3. Under *Authentication, Sign In / Providers*, open *Email* and set the minimum password length to 10. Turn **Confirm email** off, or keep it on and connect a mail service first, see [below](#later-e-mail).
 4. Copy the project URL and the **publishable** key (`sb_publishable_…`) from *Connect* or *Settings, API Keys*.
 5. On GitHub, add these under *Settings, Secrets and variables, Actions, **Variables***:
@@ -101,6 +101,7 @@ A project that ran the first files before only needs the new one, in the same wa
 | `0004_growing.sql` | A goal in a challenge that goes up | The app does not offer such a goal |
 | `0005_admin.sql` | The developer pages for admins, and a way to answer feedback | *Settings, Developer* only says that this file is missing |
 | `0006_code.sql` | A code by e-mail on a new phone, and challenges in seconds | A new phone asks for the recovery code, and the app does not offer seconds |
+| `0007_products.sql` | Products that people add for everybody, encouragements, word that a friend finished a challenge, one notification for admins, and a code to delete an account | These are not offered, and an account is deleted after a warning only |
 
 Everything else keeps working, and *The real server* gives a warning.
 
@@ -132,7 +133,7 @@ So connect one before you let in people you do not know. Under *Authentication, 
 | Template | File | When |
 | --- | --- | --- |
 | *Confirm signup* | [`confirmation.html`](../backend/emails/confirmation.html) | A new account |
-| *Magic Link* | [`code.html`](../backend/emails/code.html) | A new phone |
+| *Magic Link* | [`code.html`](../backend/emails/code.html) | A new phone, and deleting an account |
 | *Reset password* | [`recovery.html`](../backend/emails/recovery.html) | A forgotten password |
 
 The app asks for the code in these e-mails. The standard templates only contain a link and would not work.
@@ -155,13 +156,16 @@ Friends and challenges come together with accounts. Somebody has to read the rep
 | --- | --- |
 | Reports | What somebody reported, with the text or photo as it was. Delete the message, warn, take the name away, suspend, or nothing wrong. The person reads your reason and can object. Objections stand below. |
 | Feedback from people | What came in through *Send feedback*, with an address when somebody wants an answer |
+| Products that people added | Name, brand, barcode and values. Compare them with a photo or the shop, correct them, and approve or refuse. An approved one reaches every phone, and goes into the next build. |
 | Everybody with an account | Search by name or address. Dates, number of devices and size of the encrypted data, never what is in it. |
 | Let somebody back in | For somebody who gets no e-mail: they can sign in one time without a code, for a day, and keep everything. For somebody who chose the recovery code and lost it: they start again, and **what stood on the server goes away for good**. Friends and challenges stay. The app says which of the two it is. Make sure first that it is really them. |
 | The server | How many people, posts and files, and how full it is |
 
 The server checks at every request whether somebody is in `app.moderator`, so a changed app gets nothing more. Everything an admin does is written down in `app.decision` or `app.help`.
 
-`admin/index.html` from this repository does the reports, objections and feedback in a browser too. Look regularly, because nobody gets a message about a new one.
+`admin/index.html` from this repository does the reports, objections and feedback in a browser too.
+
+When something waits, the app of an admin gives **one** notification. What comes in after that adds nothing while you have not looked. After six hours without a look it reminds you once more, not at night. The same goes for trouble with the server: errors for ten minutes, a file that was not run, or 80% of the free space used.
 
 Before many people use it: connect a mail service, see above, and read the list at the end of `PRIVACY.md`.
 

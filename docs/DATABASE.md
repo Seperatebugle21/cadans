@@ -28,7 +28,7 @@ A new field in an item needs a default value, so that older documents can still 
 
 ## Food and exercises (`generic.db`, `off.db`)
 
-Read-only, built by `tools/build_catalog.py` and shipped in the app. Open Food Facts has its own file because of its licence. A nutrient that is not known is absent, never zero. Searching uses the FTS4 index `food_text`.
+Read-only, built by `tools/build_catalog.py` and shipped in the app. Open Food Facts has its own file because of its licence. Next to the products that can be searched it holds 1.4 million barcodes in blocks of 256, compressed with a shared dictionary: one lookup opens one block. A nutrient that is not known is absent, never zero. Searching uses the FTS4 index `food_text`.
 
 ## Server
 
@@ -44,7 +44,16 @@ Read-only, built by `tools/build_catalog.py` and shipped in the app. Open Food F
 
 Users can only read their own rows, and writing items goes through `push_items`.
 
-### Friends, groups and challenges (`0002_social.sql` to `0006_code.sql`)
+### Products that people add (`0007_products.sql`)
+
+| Table in `app` | Content |
+| --- | --- |
+| `product` | Approved products: barcode, name, brand, values per 100 g, a portion. A removed one keeps its row, so that phones hear about it. |
+| `product_ask` | What still waits for an admin. Who sent it is only kept for the daily limit. |
+
+Phones ask for everything that is new since the last time, 500 at once, and keep it in `user.db` as a food like any other. `tools/fetch_products.py` puts the same list into the next build, so a new phone knows them without internet.
+
+### Friends, groups and challenges (`0002_social.sql` to `0007_products.sql`)
 
 This data is **not** end-to-end encrypted, because other people see it and moderators have to be able to act. What the app sends by itself is kept small: names, minutes and totals for each day, never food, sleep or health values. Posts, photos and videos hold what somebody chose to share.
 
@@ -61,6 +70,8 @@ This data is **not** end-to-end encrypted, because other people see it and moder
 | `vote`, `break` | Who confirmed or refused a day, and breaks with their reason |
 | `report`, `decision` | Reports, what a moderator decided and why, and the objection |
 | `tally`, `moderator`, `feedback` | Daily limits, who may moderate, messages to the owner |
+| `call` | An encouragement, or word that a friend finished a challenge that is still open for you |
+| `leaving` | Who asked to delete the account without a code from an e-mail, and when |
 | `help` | What an admin did for somebody outside a report: let in, address confirmed, suspended or a suspension ended. It stays when the admin leaves. |
 
 Photos and videos are files in the private bucket `media`, named `person/random.jpg`. Somebody can only open one when they may see the post or proof it belongs to. Only the storage service can delete files, so the app removes what nothing uses any more: when a post goes, once a day, and before an account is deleted.
@@ -73,4 +84,4 @@ Row level security is on for every table, also as a second lock on the tables th
 
 - Speed with four years of data (measured on a build server, not on a phone): one day 4 to 7 ms, a year's trend 131 to 165 ms, the whole history 30 to 65 ms.
 - `StoreTest` and `SyncTest` cover conflicts, trash, order of changes and interrupted sync.
-- `backend/tests/security.sql`, `social.sql` and `together.sql` have 192 checks together, including attempts to read or change another person's rows, to add somebody without a code, and to go over the limits.
+- `backend/tests/security.sql`, `social.sql`, `together.sql` and `products.sql` have 254 checks together, including attempts to read or change another person's rows, to add somebody without a code, and to go over the limits.

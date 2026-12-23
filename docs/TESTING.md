@@ -6,7 +6,7 @@ Every push runs everything below on GitHub. With `[iphone]` or `[android]` in th
 | --- | --- | --- |
 | Core rules | `./gradlew :shared:jvmTest` | Calculations, texts in four languages, storage, sync, food database |
 | The same on iOS | `./gradlew :shared:iosSimulatorArm64Test` (Mac) | Rules that do not need files |
-| Database access | `backend/local.sh up && backend/local.sh test` | 272 checks, including attempts to reach another person's data, guess friend codes and go over limits |
+| Database access | `backend/local.sh up && backend/local.sh test` | 334 checks, including attempts to reach another person's data, guess friend codes and go over limits |
 | Moderation page | `node backend/tests/admin.cjs` | A report, a suspension, an objection and feedback in a real browser, and code in a name that must not run |
 | Core against a real server | `CADANS_TEST_SERVER=http://localhost:54321 ./gradlew :shared:jvmTest` | Account, codes by e-mail, sync between two devices, conflicts, full storage, speed, friends, groups, posts with files, challenges, blocking, and what an admin can and cannot do |
 | Android | `./gradlew :androidApp:testDebugUnitTest :androidApp:lintDebug` | Screens and whole flows, run with Robolectric |
@@ -40,7 +40,7 @@ Under *Actions, CI, Run workflow* one test of the iPhone screens can be repeated
 ## Not tested
 
 - Real phones. The owner has the iPhone app on a phone, but no test runs there.
-- Health data from a real watch, scanning and counting with a real camera, and reminders over several days.
+- Health data from a real watch, scanning with a real camera, and reminders over several days. Counting was tried on videos of real people (`AI_MODELS.md`), not with the camera of a phone.
 - Accounts, friends and files on the hosted Supabase project. Only its settings are checked from outside.
 - Load on a hosted Supabase project. The numbers above come from a small local server.
 - TalkBack and VoiceOver by a person who uses them.

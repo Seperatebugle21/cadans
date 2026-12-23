@@ -27,6 +27,8 @@ This describes what the app does. It is the basis for a privacy statement, not a
 | Photos in your library | The app only gets the one you pick | No |
 | Food searches | On the phone only | No |
 | A scanned product, after you allow looking it up | The last 20 products | No. The barcode and the language of the app go to Open Food Facts, an outside database, which also sees the internet address of the phone like any website. Nothing about you goes with it. |
+| A product that you add and share | Yes | Name, brand, barcode and the values on the label: readable for everybody once an admin approved it. The admin sees that somebody sent it, not who. Never what you ate or how much. Sharing is a switch on that page. |
+| The list of shared products | Yes | The app gets the whole list, so the server never learns which product you scanned |
 | What you do not eat | Yes | Encrypted, when sync is on |
 | Apple Health and Health Connect, back to the first day if you allow it. For the last 30 nights also what a watch measured: heart rate, variability, breathing, oxygen and temperature | Read. Only on an iPhone, and only when you leave that on, your trainings are written to Apple Health with their time and energy. | Encrypted, when sync is on. The heart rate and energy of a training belong to it. |
 | Questions to the coach and its answers | Only while the app runs | No |
@@ -44,6 +46,8 @@ Looking up products on the internet is off until you choose it, on the page of a
 - Off until somebody joins, and what friends see is a separate switch that starts off.
 - There is no search and no public profile. Friends are only made with a one-time code.
 - Never shared by itself: weight, food, sleep, health values, exercises and routes. A post can show a workout, record or milestone, and then the app says that friends see the numbers.
+- Your week can become a post too. You choose what goes in: training, challenges, sleep, and the number of days on which you logged food. The last two start switched off. Your weight and what or how much you eat are never in it.
+- An encouragement in a challenge is one of a few fixed sentences, at most once a day for each person in a challenge. Whoever hides or blocks you gets none.
 - A photo or video is made again before it leaves the phone, without the place, the time and the kind of phone. What can be seen in it stays visible, of course.
 - Posts stay until somebody removes them. Activities disappear for friends after 14 days, and news after 60 days.
 - Leaving or deleting the account removes the name, the friendships, the results, the posts and the files. A report about somebody stays until a moderator closes it, without a link to the deleted account.
@@ -54,7 +58,7 @@ Looking up products on the internet is off until you choose it, on the page of a
 | --- | --- |
 | Access and portability | Settings, Backup, Export: readable JSON |
 | Correction | Everything can be edited |
-| Erasure | Delete an item (30 days in the trash), erase the device, or delete the account with all server data |
+| Erasure | Delete an item (30 days in the trash), erase the device, or delete the account with all server data, with a code from an e-mail so that nobody else can do it |
 | Withdraw consent | Coach permissions, sign out, or the permissions of the system |
 
 ## Minors

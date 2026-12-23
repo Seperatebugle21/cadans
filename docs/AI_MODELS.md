@@ -98,6 +98,20 @@ If the model is missing, refuses or takes longer than 30 seconds, the fixed answ
 
 Android has no such model that every phone offers for free without a download of gigabytes, so it is not used there.
 
+## What goes together
+
+The coach compares days with each other, only for the subjects that somebody allowed:
+
+| Comparison | What is compared |
+| --- | --- |
+| Sleep and training | Hours of sleep, with how much was lifted the day after, next to what is usual for the same exercises |
+| Sleep and energy | Hours of sleep, with the energy in the check-in |
+| Sleep and food | Hours of sleep, with the kcal of the day after |
+| Food and training | The kcal of a day, with the training of the day after |
+| Training and sleep | Days with and without training, with the night that follows |
+
+It says something only when all of this holds: at least 21 days, at least 6 on each side, and a link (Spearman's rank correlation) that stays clear of zero with 99% confidence. Otherwise the page says that nothing shows, or how many days are still missing. Two things that go together do not have to cause each other, and the app says that too. Under 18 there are no comparisons with food.
+
 ## The recovery estimate
 
 | Part | Weight | Compared with |
@@ -140,19 +154,30 @@ Marked in the app as still being tried out.
 | Find the joints | Google's BlazePose, lite version (5.8 MB), on the LiteRT engine | Body detection of iOS (Vision) |
 | Count | The same shared code, `RepCounter.kt` | The same |
 
-The counter follows one joint: the knee for squats and lunges, the hip for deadlifts, the elbow for pressing, pulling and arms, the shoulder for raises. It waits until you hold the starting position. After that, a clear move away and back is one repetition. Exercises where this does not work, such as crunches and calf raises, do not offer it.
+Push-ups and squats are followed with the whole body: how far the chest or the hips go down, compared with that person's own size, from the side and from the front. The other exercises follow one joint: the knee for lunges, the hip for deadlifts, the elbow for pressing, pulling and arms, the shoulder for raises. The counter waits until you hold the starting position. After that, a clear move away and back is one repetition. Exercises where this does not work, such as crunches and calf raises, do not offer it.
+
+A push-up or squat that was clearly not deep enough is not counted, and the app says so. When it doubts, it counts. A plank runs until the camera sees that the body touches the floor or that the position is lost.
 
 - **You decide.** The count can be corrected, and only fills in the set after a tap.
 - **Privacy.** Each picture is looked at once and then forgotten. Nothing is stored or sent.
 - **Licence.** BlazePose is under Apache 2.0, and its [model card](https://storage.googleapis.com/mediapipe-assets/Model%20Card%20BlazePose%20GHUM%203D.pdf) names repetition counting as an intended use.
 - **Why not MediaPipe itself?** Its Android package includes a part that sends usage data to Google. The app uses the same models without that package.
-- **Tested** with 1,920 simulated sets at different speeds and with faulty pictures, and with two photos that MediaPipe analysed as well. **Not yet tested with real people**, so the accuracy in a gym is unknown.
+- **Tested** with 1,920 simulated sets at different speeds and with faulty pictures, with two photos that MediaPipe analysed as well, and with videos of real people, on 23 December 2026. Somebody counted the repetitions in those videos by hand first. The joints came from BlazePose; Vision on an iPhone was not measured.
+
+| Videos of real people | Repetitions | Missed | Too many | Videos with exactly the right number |
+| --- | --- | --- | --- | --- |
+| Push-ups, 47 videos | 192 | 28 | 11 | 23, and 40 within one |
+| Squats, 33 videos | 90 | 14 | 1 | 24 |
+| Lunges, 102 videos | 369 | 77 | 11 | 54 |
+| Bench press | 99 | 34 | not measured | not measured |
+
+These are short clips from the internet: often filmed from a bad angle, with people cut off by the edge or a camera that moves. Somebody who puts the phone down as the app asks should do better, but only a few such videos were tried. The clips are not in this repository.
 
 ## What could be added
 
 | Idea | Condition |
 | --- | --- |
-| Recognising the exercise or judging form | First show that counting works with real people. Wrong advice about form can hurt. |
+| Recognising the exercise or judging form | Counting misses too many repetitions for that. Wrong advice about form can hurt. |
 | The same on Android | When phones offer a model for free without a large download |
 | Recognising food on a photo | No clearly licensed model was found. Portion sizes from a photo stay a rough guess. |
 

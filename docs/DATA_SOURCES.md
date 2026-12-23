@@ -2,12 +2,15 @@
 
 | What | Source | Licence | In the app |
 | --- | --- | --- | --- |
-| Branded products | [Open Food Facts](https://world.openfoodfacts.org), export of 21 December 2026 | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | 107,590 products from Belgium and neighbouring countries |
+| Branded products | [Open Food Facts](https://world.openfoodfacts.org), export of 21 December 2026 | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | 107,590 products from Belgium and neighbouring countries to search in, and 1,391,138 more that the scanner knows. Together 1,498,728 barcodes. Of 45,784 only the name is known. |
 | Everything about a scanned product | [Open Food Facts](https://openfoodfacts.github.io/openfoodfacts-server/api), looked up live and only when allowed | ODbL 1.0 | Ingredients, allergens, traces, additives, Nutri-Score, NOVA group, environmental score, labels, origin and up to 28 more values |
 | Basic foods | [USDA FoodData Central](https://fdc.nal.usda.gov), SR Legacy, April 2018 | Public domain | Generic foods, with own translations of common names |
+| Products that people add | People who use the app, approved by an admin | Theirs to share: only facts from the label | In the list of the next build, and on every phone in between |
+| Moving drawings of the exercises | Own work, made by `tools/drawings` | This project | One for each of the 919 exercises |
+| Sounds during a training | Own work, made by `tools/make_sounds.py` | This project | Three short tones |
 | Exercises | [free-exercise-db](https://github.com/yuhonas/free-exercise-db) and own additions | Unlicense | 919 exercises: names, muscles, equipment, level |
 
-© Open Food Facts contributors. The adapted extract is in `data/foods_off.tsv.gz` and is available under the ODbL.
+© Open Food Facts contributors. The adapted extracts are in `data/foods_off.tsv.gz` and `data/barcodes_off.tsv.xz` and are available under the ODbL.
 
 ## Quality
 

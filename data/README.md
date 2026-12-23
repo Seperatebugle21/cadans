@@ -6,15 +6,16 @@ turns them into `build/catalog/generic.db` and `build/catalog/off.db`.
 | File | Source | Licence |
 | --- | --- | --- |
 | `foods_off.tsv.gz` | [Open Food Facts](https://world.openfoodfacts.org), export of 21 December 2026 | [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/); contents under the [Database Contents License](https://opendatacommons.org/licenses/dbcl/1-0/) |
+| `barcodes_off.tsv.xz` | The same export: 1.4 million more products for the scanner, with only the values on every label | The same |
 | `foods_generic.tsv.gz` | [USDA FoodData Central](https://fdc.nal.usda.gov), SR Legacy, April 2018 | Public domain (CC0) |
 | `generic_names.tsv` | Own translations of common food names | This project |
 | `exercises.tsv` | [free-exercise-db](https://github.com/yuhonas/free-exercise-db): names, muscles, equipment and level only | Published under the Unlicense |
 | `exercises_own.tsv`, `exercise_names.tsv`, `exercises_timed.tsv` | Own additions, translations and which exercises are held instead of repeated | This project |
 
-**© Open Food Facts contributors.** `foods_off.tsv.gz` is an adapted extract: products sold in
+**© Open Food Facts contributors.** Both files are adapted extracts. `barcodes_off.tsv.xz` holds products from all of Europe, or only a name when the values cannot be trusted. `foods_off.tsv.gz` holds products sold in
 Belgium plus popular products from neighbouring countries, without rows that fail plausibility
-checks. As the ODbL requires, this adapted database is itself available under the ODbL. It is kept in
-its own file and is not merged with the other sources.
+checks. As the ODbL requires, these adapted databases are themselves available under the ODbL. They are kept in
+their own file and are not merged with the other sources.
 
 ## Choices worth knowing
 

@@ -8,18 +8,22 @@ The first version, for Android 8 and newer and iOS 17 and newer.
 
 ### Training
 
-- 919 exercises, your own exercises, routines and a first plan based on your answers
+- 919 exercises with a moving drawing each, your own exercises, routines and a first plan based on your answers
 - Workouts with supersets, warm-ups, drop sets, sets to failure and effort, which survive closing the app
 - Rest timer on the lock screen, records, progress and training per muscle
 - Fixed days for a routine or every so many days, with a way to skip, an overview of the week and a reminder for what is still open
 - A plan that follows what you ask for: muscles, how hard, how long, how often and with what. It suggests the days and goes next to your routines or takes their place.
 - Seconds instead of repetitions for planks, stretches, carries and what you choose yourself, with a timer that fills in the set
 - Repetitions for a challenge in the history of that day
-- Counting repetitions with the camera, still being tried out
+- A page for each day of the week with everything that is planned and done
+- Records of push-ups, plank, squats and pull-ups in one go
+- Counting repetitions with the camera, which follows the whole body in push-ups and squats and says when one was not deep enough. Still being tried out.
+- Short sounds when a rest ends or a timer starts, with an icon to turn them off
 
 ### Food
 
-- 107,590 products and basic foods without internet, with a barcode scanner
+- 107,590 products and basic foods to search in without internet, and a scanner that knows 1.5 million barcodes
+- A product that nobody knows can be added for everybody, after an admin looked at it
 - Recipes, saved meals, your own foods, planning up to two weeks ahead, and a shopping list
 - Vitamins and minerals, with unknown values shown as unknown
 - Meals that fit what is left of the day, chosen from what you already eat
@@ -32,6 +36,8 @@ The first version, for Android 8 and newer and iOS 17 and newer.
 - Sleep, measurements, activities, a check-in and a recovery estimate that explains itself
 - A page about each night: the phases over time, the heart rate, breathing, oxygen, temperature and variability, next to what is usual for you
 - Reports from a month up to all years, as text or spreadsheet
+- Your week on one page, with a choice of what friends see when you share it
+- What goes together in sleep, training, food and energy, only when there are enough days to say so
 
 ### Coach
 
@@ -49,13 +55,17 @@ The first version, for Android 8 and newer and iOS 17 and newer.
 - Say in one sentence which challenge you want, and the app fills in the form for you to check
 - Challenges on Today: on top while there is something to do, further down when it is done
 - News from friends, also as a notification
+- An encouragement for who still has to do a challenge, and word when a friend did it and you did not yet
 - Hiding, blocking, reporting, objections, and developer pages for admins: reports, feedback, everybody with an account, letting somebody back in without losing anything, numbers of the server
 - Signing in with an e-mail address, or with Google
 - A code by e-mail on a new phone. The recovery code still works, and is the only way for who does not want the server to keep a key.
+- A code by e-mail before an account is deleted
+- One notification for admins when something waits or the server has a problem, and one more after six hours without a look
 - Only in builds that are connected to a server
 
 ### Everywhere
 
+- A warning before anything is deleted
 - Milestones: a body weight, a lift or a distance to reach, with a day if you like
 - A design with a colour of its own for every part of the app, cards, and movement that can be turned off in the settings of the phone
 - A first screen that arranges itself, widgets, reminders and an app lock

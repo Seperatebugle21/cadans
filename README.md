@@ -4,14 +4,14 @@ An app for training, food, sleep and recovery, for Android and iPhone.
 
 It works without an account and without internet. There are no ads, no trackers and no subscription. Your data stays on your phone; if you turn on sync, it is encrypted before it leaves.
 
-> **Status: first version, not yet tried on a real phone.** `PROJECT_STATUS.md` says exactly what works, what was tested and what is missing.
+> **Status: first version, hardly used on real phones yet.** `PROJECT_STATUS.md` says exactly what works, what was tested and what is missing.
 
 ## What it does
 
-- **Training**: 919 exercises, a plan based on your answers, sets with supersets, warm-ups, drop sets and effort, a rest timer on the lock screen, records and progress
-- **Food**: 107,000 products from Belgium and its neighbours, a barcode scanner, recipes, meal planning with a shopping list, and vitamins and minerals. Unknown values are shown as unknown.
+- **Training**: 919 exercises with a moving drawing each, a plan based on your answers, sets with supersets, warm-ups, drop sets and effort, a rest timer on the lock screen, records and progress
+- **Food**: 107,000 products to search in, a scanner that knows 1.5 million barcodes, recipes, meal planning with a shopping list, and vitamins and minerals. Unknown values are shown as unknown.
 - **Health**: sleep, heart rate, weight and activities from Apple Health or Health Connect, and a recovery estimate that shows how it was made
-- **Coach**: what to do today, a full analysis and answers to your questions, from fixed rules with your own numbers. It asks before it changes anything.
+- **Coach**: what to do today, a full analysis, what goes together in your sleep, training and food, and answers to your questions, from fixed rules with your own numbers. It asks before it changes anything.
 - **Friends**: only through a code, with challenges that forgive an ill week. Off until the owner sets up a server, and nobody sees more than you choose.
 - **Everything else**: widgets, reminders, reports, automatic encrypted backups, encrypted sync, and Dutch, English, French and German
 

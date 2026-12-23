@@ -11,26 +11,32 @@
 - A calorie goal can go below the advice, but not below 1,200 kcal (or resting energy, if that is less), and not under 18, during pregnancy or breastfeeding, or when underweight. More than 10,000 kcal is refused as a typing mistake.
 - With years of health data, the first sync takes a while and uses about 9 of the 20 MB of an account after ten years (an estimate).
 - Signing in with Google, Microsoft and others opens the browser instead of the sheet of the phone itself, and needs the app registered with each company. It works with Google on the real server. The others were only tested against a stand-in.
-- The food database is a snapshot from 21 December 2026 and is updated together with the app.
+- The food database is a snapshot from 21 December 2026 and is updated together with the app. It knows 1.5 million barcodes, but not everything in every shop. Of 45,784 only the name is known.
+- A product that nobody registered has to be entered by somebody and looked at by an admin before others see it. A wrong value that the admin does not notice then reaches everybody, until an admin removes the product.
+- Numbers that a shop makes itself, such as for weighed cheese (they start with 2), mean something else in every shop, so they are not shared.
+- The larger list makes the app about 35 MB bigger on the phone.
 - A product that was entered wrongly in Open Food Facts can look believable. See `DATA_SOURCES.md`.
 - A scanned product only shows what volunteers filled in. The texts and the fixed warning say so, but the app cannot know what is missing. **Never rely on it with an allergy.** The coach leaves out allergens from its own meal ideas, not from foods you ate before with an unclear name.
 - Ingredients stand in the language somebody typed them in. A question such as "is there pork in it" can then miss a word, and the answer says so.
 - A friend with an older version of the app sees a challenge in seconds as repetitions, with the same numbers.
 - Trainings are written to Apple Health, not to Health Connect.
-- 919 exercises have no pictures or videos, because no source with clear rights was found.
+- The moving drawings of the exercises are simple figures of our own. They show the movement, not every detail of the technique, and no trainer has looked at them. An exercise of your own has none.
 - Automatic backups are made while the app is open, not at night. On Android the folder has to come from an app that offers folders; Google Drive does not.
-- Counting with the camera was only tested with simulated movements and photos. It needs a view from the side and can miss or add a repetition.
+- Counting with the camera misses about one in seven push-ups and squats in videos of real people, and more with other exercises (`AI_MODELS.md`). It rarely counts too many. In a plank seen from the front it cannot see knees that touch the floor.
+- What goes together is a comparison, not a proof. Something else can be behind both.
 - The French and German texts have not been read by a native speaker.
 - The age is not verified.
 - What a watch measured at night is read for the last 30 days, and every ten minutes of heart rate becomes one average. "As usual" compares with your own last four weeks and starts after seven nights. It is no medical judgement, and no doctor has looked at it. **It was never tried with a real watch.**
 - Friends and challenges only know what the phone sends. Somebody with a modified app can invent results.
 - There is no chat, on purpose.
-- News from friends is not pushed. The app looks for it in the background, about once an hour at most, and the phone can wait longer. Real push notifications need a paid Apple account and a service that sends them.
+- News from friends is not pushed. While the app is open it looks every 45 seconds. When it is closed the phone decides: every 15 minutes at the soonest, often later. So an encouragement or a challenge that a friend finished can come late. Real push notifications need a paid Apple account and a service that sends them.
 - Videos are at most 30 seconds. Photos and videos have not been sent to a hosted server yet, only to a local one.
 - Photos and videos are not possible under 18.
 - Proof in a challenge can be faked. Only the other people in it can judge it.
 - The free Supabase plan has 1 GB for files. With many videos that fills up.
-- Somebody has to look at the reports. Admins get no message about a new one. The page in the browser is only in English.
+- Somebody has to look at the reports. The notification for admins comes from the phone of the admin itself, so with the same delay as other news. The page in the browser is only in English.
+- That notification also tells about a server that gives errors for ten minutes, that misses a file or that is nearly full. A server that cannot be reached at all looks the same as a phone without internet, so the app says nothing about that.
+- Who gets no code by e-mail can still delete the account, but has to wait three days.
 - An admin sees nothing of what somebody stored. For who turned the code by e-mail off and lost the recovery code, letting in starts the storage on the server anew.
 - The app lock hides the screens, not the widgets and notifications, and it pauses during a workout.
 
