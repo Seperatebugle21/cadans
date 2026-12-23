@@ -1,18 +1,27 @@
 package app.cadans.app
 
 import app.cadans.model.Metric
+import app.cadans.model.Milestone
 import app.cadans.model.Nutrient
 import app.cadans.model.Workout
+import app.cadans.social.CardKind
+import app.cadans.social.Challenge
+import app.cadans.social.PostCard
 import app.cadans.store.Days
 import app.cadans.store.RecordStore
+import app.cadans.text.T
 import app.cadans.text.Texts
+import app.cadans.training.PersonalRecord
+import app.cadans.training.PlannedState
 import app.cadans.training.Strength
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.minus
 import kotlinx.datetime.number
 import kotlinx.datetime.plus
+import kotlin.math.roundToInt
 
 enum class ReportPeriod(internal val months: Int) { Month(1), Quarter(3), Year(12), Everything(0) }
 
@@ -51,6 +60,65 @@ data class Report(
     fun figures(group: ReportGroup): List<ReportFigure> = figures.filter { it.kind.group == group }
 }
 
+/** One day of a week that somebody looks back at. [met] of the [asked] challenges of that day were done. */
+data class WeekDay(val day: LocalDate, val moved: Double, val trained: Boolean, val asleepMinutes: Int?, val logged: Boolean, val asked: Int, val met: Int)
+
+/** How often a challenge was done in a week. */
+data class WeekChallenge(val challenge: Challenge, val asked: Int, val met: Int)
+
+/** What somebody can leave out when friends get to see their week. */
+enum class WeekPart { Training, Challenges, Sleep, Food }
+
+/** A week from Monday to Sunday. A week that still goes on is compared with the same days of the one before. */
+data class Week(
+    val from: LocalDate,
+    val to: LocalDate,
+    val running: Boolean,
+    val days: List<WeekDay>,
+    val figures: List<ReportFigure>,
+    /** Trainings on the plan, and how many of those were done. */
+    val planned: Int,
+    val plannedDone: Int,
+    val challenges: List<WeekChallenge>,
+    val records: List<PersonalRecord>,
+    val milestones: List<Milestone>,
+    val sleepGoalMinutes: Int,
+    val movedMinutes: Double,
+    val movedBefore: Double,
+) {
+    val empty: Boolean get() = figures.isEmpty() && challenges.all { it.met == 0 }
+
+    fun figure(kind: ReportKind): ReportFigure? = figures.firstOrNull { it.kind == kind }
+    fun figures(group: ReportGroup): List<ReportFigure> = figures.filter { it.kind.group == group }
+
+    /** The parts that hold something to show. */
+    val parts: List<WeekPart> get() = WeekPart.entries.filter {
+        when (it) {
+            WeekPart.Training -> movedMinutes > 0
+            WeekPart.Challenges -> challenges.isNotEmpty()
+            WeekPart.Sleep -> figure(ReportKind.Sleep) != null
+            WeekPart.Food -> figure(ReportKind.LoggedDays) != null
+        }
+    }
+
+    /** What friends see of it. Only what is in [shown], and never what somebody weighs or how much they eat. */
+    fun card(title: String, shown: Set<WeekPart>): PostCard {
+        val training = WeekPart.Training in shown && movedMinutes > 0
+        val some = WeekPart.Challenges in shown && challenges.isNotEmpty()
+        return PostCard(
+            CardKind.Workout, title,
+            minutes = movedMinutes.roundToInt().takeIf { training },
+            sets = figure(ReportKind.WorkingSets)?.value?.toInt()?.takeIf { training },
+            volumeKg = figure(ReportKind.LiftedWeight)?.value?.takeIf { training },
+            workouts = figure(ReportKind.Workouts)?.value?.toInt()?.takeIf { training },
+            sleep = figure(ReportKind.Sleep)?.value?.roundToInt()?.takeIf { WeekPart.Sleep in shown },
+            logged = figure(ReportKind.LoggedDays)?.value?.toInt()?.takeIf { WeekPart.Food in shown },
+            met = challenges.sumOf { it.met }.takeIf { some },
+            asked = challenges.sumOf { it.asked }.takeIf { some },
+        )
+    }
+}
+
 /** One day in the spreadsheet. Null means not recorded. */
 internal data class ReportDay(val day: LocalDate, val values: List<Double?>)
 
@@ -61,6 +129,8 @@ class ReportBook internal constructor(
     private val nutrition: NutritionBook,
     private val health: HealthBook,
     private val profiles: ProfileBook,
+    private val milestones: MilestoneBook,
+    private val challenges: (LocalDate) -> List<DayChallenge>,
     private val texts: () -> Texts,
 ) {
     private val now get() = store.now
@@ -81,6 +151,50 @@ class ReportBook internal constructor(
         val beforeEnd = if (to == end) start.minus(1, DateTimeUnit.DAY) else minOf(before.plus(start.daysUntil(to), DateTimeUnit.DAY), start.minus(1, DateTimeUnit.DAY))
         return build(period, start, to, before to beforeEnd, history)
     }
+
+    /** [back] is the number of weeks ago, with 0 for this week. */
+    fun week(back: Int): Week {
+        val today = now.today()
+        val from = Days.shift(Days.startOfWeek(today), -7 * back)
+        val sunday = Days.shift(from, 6)
+        val to = minOf(sunday, today)
+        val history = training.history()
+        val before = Days.shift(from, -7) to Days.shift(to, -7)
+        val compared = measure(before.first, before.second, history)
+        val moved = movedMinutes(from, to)
+        val trained = training.trainedDays(from, to)
+        val nights = health.nights(from, to).associate { it.day to it.asleepMinutes }
+        val logged = nutrition.trend(Nutrient.Energy, from, to).map { it.day }.toSet()
+        val asked = generateSequence(from) { Days.shift(it, 1) }.takeWhile { it <= to }.associateWith(challenges)
+        val planned = training.planned(from, to).filter { it.state != PlannedState.Skipped }
+        return Week(
+            from, sunday, to == today,
+            (0..6).map { Days.shift(from, it) }.map { day ->
+                WeekDay(day, moved[day] ?: 0.0, day in trained, nights[day], day in logged, asked[day].orEmpty().size, asked[day].orEmpty().count { it.state == PlannedState.Done })
+            },
+            measure(from, to, history).map { (kind, value) -> ReportFigure(kind, value, compared[kind]) },
+            planned.size, planned.count { it.state == PlannedState.Done },
+            asked.values.flatten().groupBy { it.challenge.id }.values.map { days -> WeekChallenge(days.first().challenge, days.size, days.count { it.state == PlannedState.Done }) },
+            history.filter { now.dayOf(it.startedAtMs) in from..to }.flatMap(training::records)
+                // One record for each exercise says enough: a heavier weight nearly always is a higher estimate too.
+                .sortedBy { it.kind.ordinal }.distinctBy { it.exerciseId },
+            milestones.all().filter { m -> m.reachedOn?.let { it in from..to } == true }.map { it.milestone },
+            health.sleepGoalMinutes(), moved.values.sum(), movedMinutes(before.first, before.second).values.sum(),
+        )
+    }
+
+    /** The week that [day] is in. */
+    fun weekOf(day: LocalDate): Week = week(Days.startOfWeek(day).daysUntil(Days.startOfWeek(now.today())) / 7)
+
+    /** What goes with a message to friends. Nothing outside [shown] leaves this phone. */
+    fun weekCard(week: Week, shown: Set<WeekPart>): PostCard = texts().let { it.with(T.WeekCard, it.weekTitle(week)) }.let { week.card(it, shown) }
+
+    /** On Sunday it is time to look back at this week, and on Monday at the one that just ended. Null on other days, or when there is nothing to tell. */
+    fun weekToLookAt(): Int? = when (now.today().dayOfWeek) {
+        DayOfWeek.SUNDAY -> 0
+        DayOfWeek.MONDAY -> 1
+        else -> null
+    }?.takeIf { !week(it).empty }
 
     private fun startOf(period: ReportPeriod, day: LocalDate): LocalDate {
         val month = day.month.number

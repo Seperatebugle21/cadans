@@ -19,13 +19,13 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.respondError
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
+import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.isoDayNumber
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlinx.coroutines.runBlocking
-import kotlinx.datetime.isoDayNumber
 
 /** What somebody does for a challenge stands with the training of that day, and what a workout burned. */
 class ChallengeWorkTest {

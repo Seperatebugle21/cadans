@@ -124,6 +124,7 @@ import app.cadans.android.ui.parts.Effort
 import app.cadans.android.ui.parts.Entry
 import app.cadans.android.ui.parts.ExerciseTile
 import app.cadans.android.ui.parts.Field
+import app.cadans.android.ui.parts.Fitted
 import app.cadans.android.ui.parts.Flush
 import app.cadans.android.ui.parts.Glyph
 import app.cadans.android.ui.parts.Go
@@ -154,9 +155,9 @@ import app.cadans.training.CountedMove
 import app.cadans.training.Counting
 import app.cadans.training.Strength
 import app.cadans.training.WorkoutSteps
-import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 @Composable
 fun WorkoutScreen(go: Navigator) {
@@ -266,7 +267,7 @@ private fun Elapsed(sinceMs: Long) {
             delay(1000)
         }
     }
-    Text(LocalTexts.current.clock(((now - sinceMs) / 1000).toInt()), style = MaterialTheme.typography.titleLarge)
+    Fitted(LocalTexts.current.clock(((now - sinceMs) / 1000).toInt()), style = MaterialTheme.typography.titleLarge)
 }
 
 /** One stroke for each exercise, filled as far as its sets are done. */

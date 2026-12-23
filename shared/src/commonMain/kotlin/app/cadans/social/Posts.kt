@@ -40,6 +40,14 @@ data class PostCard(
     @SerialName("weight_kg") val weightKg: Double? = null,
     val reps: Int? = null,
     @SerialName("distance_km") val distanceKm: Double? = null,
+    // Of a whole week. Apps from before that show the other numbers only.
+    val workouts: Int? = null,
+    /** Minutes a night on average. */
+    val sleep: Int? = null,
+    /** Days on which food was written down. */
+    val logged: Int? = null,
+    val met: Int? = null,
+    val asked: Int? = null,
 )
 
 @Serializable

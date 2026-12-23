@@ -114,6 +114,7 @@ import app.cadans.android.ui.health.NightScreen
 import app.cadans.android.ui.health.RecoveryScreen
 import app.cadans.android.ui.health.ReportScreen
 import app.cadans.android.ui.health.SleepScreen
+import app.cadans.android.ui.health.WeekScreen
 import app.cadans.android.ui.onboarding.OnboardingFlow
 import app.cadans.android.ui.parts.LocalBarRoom
 import app.cadans.android.ui.parts.LocalScreenScope
@@ -189,10 +190,10 @@ import app.cadans.social.Post
 import app.cadans.sync.Backup
 import app.cadans.text.T
 import app.cadans.training.PlanWish
-import kotlin.math.floor
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
+import kotlin.math.floor
 
 class Navigator(private val nav: NavHostController) {
     /** The card that was touched, from which the next screen grows. */
@@ -292,6 +293,7 @@ private fun MainScreens(start: Route) {
                 navigator.open(Route.News)
             }
             News.Goal.Desk -> navigator.open(Route.Developer)
+            News.Goal.Week -> navigator.open(Route.Week())
         }
         News.asked.value = null
     }
@@ -466,6 +468,7 @@ private fun NavGraphBuilder.screens(go: Navigator, touched: Offset?) {
     at<Route.Links>(Place.Health, go) { LinksScreen(go) }
     at<Route.Milestones>(Place.Sky, go) { MilestonesScreen(go) }
     at<Route.Report>(Place.Health, go) { ReportScreen(go) }
+    at<Route.Week>(Place.Health, go) { WeekScreen(go, it.back) }
 
     at<Route.Settings>(Place.Home, go) { SettingsScreen(go) }
     at<Route.ProfileSettings>(Place.Home, go) { ProfileScreen(go) }
@@ -498,6 +501,6 @@ private fun NavGraphBuilder.screens(go: Navigator, touched: Offset?) {
     at<Route.News>(Place.Friends, go) { NewsScreen(go) }
     at<Route.Post>(Place.Friends, go) { PostScreen(go, it.id) }
     at<Route.Posts>(Place.Friends, go) { PostsScreen(go, it.challenge) }
-    at<Route.NewPost>(Place.Friends, go) { NewPostScreen(go, it.group, it.challenge) }
+    at<Route.NewPost>(Place.Friends, go) { NewPostScreen(go, it.group, it.challenge, it.week, it.parts) }
     at<Route.ReportContent>(Place.Friends, go) { ReportContentScreen(go, it.post, it.comment) }
 }

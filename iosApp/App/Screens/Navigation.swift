@@ -5,12 +5,12 @@ import SwiftUI
 enum Route: Hashable {
     case settings, profile, permissions, reminders, healthData, account, backup, trash, about, arrange
     case plan, proposal(PlanWish), routine(String?), workout(String, justFinished: Bool), exercises, exercise(String), best(Move), day(Day), muscles
-    case report, recipes, shopping, recipe(String?), targets, nutrients(Day), product(String), avoid
+    case report, week(Int), recipes, shopping, recipe(String?), targets, nutrients(Day), product(String), avoid
     case recovery, sleep, night(Day), metric(Metric), activities, links, checkIn(Day), milestones
     case friends, addFriend, socialSettings, news, feedback
     case developer, adminReports, adminFeedback, adminProducts, adminPeople, adminPerson(String), adminLetIn, adminServer
     case group(String), groupPeople(String), newGroup
-    case post(String), posts(challenge: String), newPost(group: String?, challenge: String?)
+    case post(String), posts(challenge: String), newPost(group: String?, challenge: String?, card: PostCard? = nil)
     case challenge(String), newChallenge(group: String?), challengeForm(ChallengePreset?, group: String?), challengeRead(ReadChallenge, group: String?)
 
     var hue: Hue {
@@ -18,7 +18,7 @@ enum Route: Hashable {
         case .settings, .profile, .permissions, .reminders, .healthData, .account, .backup, .trash, .about, .arrange, .feedback, .developer, .adminReports, .adminFeedback, .adminProducts, .adminPeople, .adminPerson, .adminLetIn, .adminServer: .home
         case .plan, .proposal, .routine, .workout, .exercises, .exercise, .best, .day: .training
         case .recipes, .shopping, .recipe, .targets, .nutrients, .product, .avoid: .food
-        case .recovery, .metric, .links, .report: .health
+        case .recovery, .metric, .links, .report, .week: .health
         case .muscles, .checkIn: .blush
         case .sleep, .night, .milestones: .sky
         case .activities, .friends, .addFriend, .socialSettings, .news, .group, .groupPeople, .newGroup, .post, .posts, .newPost, .challenge, .newChallenge, .challengeForm, .challengeRead: .friends
@@ -320,6 +320,7 @@ struct Destination: View {
         case let .best(move): BestScreen(move: move)
         case .muscles: MusclesScreen()
         case .report: ReportScreen()
+        case let .week(back): WeekScreen(back: back)
         case .recipes: RecipesScreen()
         case .shopping: ShoppingScreen()
         case let .recipe(id): RecipeEditor(id: id)
@@ -340,7 +341,7 @@ struct Destination: View {
         case .newGroup: NewGroupScreen()
         case let .post(id): PostScreen(id: id)
         case let .posts(challenge): PostsScreen(challenge: challenge)
-        case let .newPost(group, challenge): NewPostScreen(group: group, challenge: challenge)
+        case let .newPost(group, challenge, card): NewPostScreen(group: group, challenge: challenge, card: card)
         case .feedback: FeedbackScreen()
         case .developer: DeveloperScreen()
         case .adminReports: AdminReportsScreen()

@@ -19,6 +19,9 @@ import app.cadans.app.ReportPeriod
 import app.cadans.app.ShoppingItem
 import app.cadans.app.SocialBook
 import app.cadans.app.StrengthChange
+import app.cadans.app.Week
+import app.cadans.app.WeekDay
+import app.cadans.app.WeekPart
 import app.cadans.coach.Amount
 import app.cadans.coach.Diet
 import app.cadans.coach.Fact
@@ -26,9 +29,13 @@ import app.cadans.coach.Insight
 import app.cadans.coach.InsightKind
 import app.cadans.coach.ProposedChange
 import app.cadans.coach.Topic
+import app.cadans.health.Comparison
 import app.cadans.health.Confidence
 import app.cadans.health.LinkStrength
+import app.cadans.health.Links
 import app.cadans.health.NightReport
+import app.cadans.health.Pattern
+import app.cadans.health.PatternKind
 import app.cadans.health.Phase
 import app.cadans.health.PhasePart
 import app.cadans.health.PhaseSpan
@@ -114,15 +121,15 @@ import app.cadans.training.ProgressStep
 import app.cadans.training.RecordKind
 import app.cadans.training.Split
 import app.cadans.training.VolumeVerdict
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
+import kotlinx.datetime.isoDayNumber
+import kotlinx.datetime.number
 import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 import kotlin.time.Instant
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.daysUntil
-import kotlinx.datetime.isoDayNumber
-import kotlinx.datetime.number
 
 /** Every visible word and number in one language. Both apps use this, so they always say the same. */
 class Texts(language: String, private val now: Now) {
@@ -514,11 +521,96 @@ class Texts(language: String, private val now: Now) {
     fun text(card: PostCard): String = listOfNotNull(
         card.weightKg?.let { "${kg(it)}${card.reps?.let { r -> " × $r" } ?: ""}" },
         card.distanceKm?.let { "${number(it, 1)} km" },
+        card.workouts?.let(::workouts),
         card.minutes?.let(::duration),
         card.sets?.let(::sets),
         card.volumeKg?.let { "${number(it, 0)} kg" },
+        card.met?.let { met -> card.asked?.let { with(T.WeekMet, met, it) } },
+        card.sleep?.let { with(T.WeekSlept, duration(it)) },
+        card.logged?.let { with(T.WeekLogged, it) },
         card.day?.let(::relative),
     ).joinToString(" · ")
+
+    fun workouts(count: Int): String = if (count == 1) this[T.OneWorkout] else with(T.WorkoutCount, count)
+
+    // A week
+
+    fun of(value: WeekPart) = named("WeekPart", value)
+
+    /** "14 – 20 December", or with both months when the week lies in two of them. */
+    fun weekTitle(week: Week): String {
+        fun day(day: LocalDate) = with(T.DateShort, day.day.toString(), list(T.MonthsLong)[day.month.number - 1])
+        return if (week.from.month == week.to.month && language != "en") "${week.from.day}${if (language == "de") "." else ""} – ${day(week.to)}" else "${day(week.from)} – ${day(week.to)}"
+    }
+
+    /** What stands on top of the page: how much somebody moved, against the week before. */
+    fun headline(week: Week): String {
+        val more = (week.movedMinutes - week.movedBefore).roundToInt()
+        return when {
+            week.movedMinutes < 1 -> this[T.WeekQuiet]
+            week.movedBefore < 1 -> this[T.WeekFirst]
+            more >= 10 -> with(if (week.running) T.WeekMoreSoFar else T.WeekMore, duration(more))
+            more <= -10 -> with(if (week.running) T.WeekLessSoFar else T.WeekLess, duration(-more))
+            else -> this[T.WeekSame]
+        }
+    }
+
+    /** The whole week in one line, for a notification and for Today. */
+    fun summary(week: Week): String = listOfNotNull(
+        week.figure(ReportKind.Workouts)?.let { workouts(it.value.toInt()) },
+        with(T.WeekMoved, duration(week.movedMinutes.roundToInt())).takeIf { week.movedMinutes >= 1 },
+        week.figure(ReportKind.Sleep)?.let { with(T.WeekSlept, duration(it.value.roundToInt())) },
+        week.challenges.sumOf { it.asked }.takeIf { it > 0 }?.let { with(T.WeekMet, week.challenges.sumOf { c -> c.met }, it) },
+    ).joinToString(" · ")
+
+    /** What a screen reader says about one day of the week. */
+    fun spoken(day: WeekDay): String = listOfNotNull(
+        weekday(day.day), duration(day.moved.roundToInt()).takeIf { day.moved >= 1 }?.let { with(T.WeekMoved, it) },
+        day.asleepMinutes?.let { with(T.WeekDaySlept, duration(it)) }, with(T.WeekMet, day.met, day.asked).takeIf { day.asked > 0 },
+    ).joinToString(", ")
+
+    /** The week as plain text, to send to somebody outside the app. Only what is in [shown]. */
+    fun weekText(week: Week, shown: Set<WeekPart>): String = with(T.WeekCard, weekTitle(week)) + "\n" + text(week.card("", shown)).split(" · ").joinToString("\n") { "- $it" }
+
+    // What goes together
+
+    fun of(value: PatternKind) = named("Pattern", value)
+
+    /** "After a night of less than 6 h 30 you do 4% less in training." */
+    fun title(pattern: Pattern): String {
+        val more = if (pattern.kind == PatternKind.TrainingAndSleep) pattern.high > pattern.low else pattern.low > pattern.high
+        val difference = abs(pattern.high - pattern.low)
+        val text = T.valueOf("Pattern_${pattern.kind.name}_${if (more) "More" else "Less"}")
+        return when (pattern.kind) {
+            PatternKind.SleepAndTraining -> with(text, duration(pattern.cut.roundToInt()), percent(difference))
+            PatternKind.SleepAndEnergy -> with(text, duration(pattern.cut.roundToInt()))
+            PatternKind.SleepAndFood -> with(text, duration(pattern.cut.roundToInt()), kcal((difference / 10).roundToInt() * 10.0))
+            PatternKind.FoodAndTraining -> with(text, kcal(pattern.cut), percent(difference))
+            PatternKind.TrainingAndSleep -> with(text, duration(difference.roundToInt()))
+        }
+    }
+
+    /** What the days on one side have in common, such as "Less than 6 h 30". */
+    fun side(pattern: Pattern, high: Boolean): String = when (pattern.kind) {
+        PatternKind.TrainingAndSleep -> this[if (high) T.PatternTrained else T.PatternRested]
+        PatternKind.FoodAndTraining -> with(if (high) T.PatternFrom else T.PatternBelow, kcal(pattern.cut))
+        else -> with(if (high) T.PatternFrom else T.PatternBelow, duration(pattern.cut.roundToInt()))
+    }
+
+    fun value(pattern: Pattern, high: Boolean): String = (if (high) pattern.high else pattern.low).let {
+        when (pattern.kind) {
+            PatternKind.SleepAndTraining, PatternKind.FoodAndTraining -> percent(it)
+            PatternKind.SleepAndEnergy -> "${number(it, 1)}/5"
+            PatternKind.SleepAndFood -> kcal(it)
+            PatternKind.TrainingAndSleep -> duration(it.roundToInt())
+        }
+    }
+
+    /** What the two numbers are, such as "Of what you usually do". */
+    fun measured(kind: PatternKind): String = named("Pattern", kind, "_Of")
+
+    /** How far a comparison is that shows nothing, or nothing yet. */
+    fun state(comparison: Comparison): String = if (comparison.enough) with(T.PatternNone, comparison.days) else with(T.PatternWaits, comparison.days, Links.MIN_DAYS)
 
     fun text(moment: Moment): String {
         val what = if (moment.kind == SocialBook.STRENGTH) this[T.Activity_Gym] else T.entries.firstOrNull { it.name == "Activity_${moment.kind}" }?.let { this[it] } ?: this[T.Activity_Other]
@@ -834,6 +926,7 @@ class Texts(language: String, private val now: Now) {
         return when (insight.kind) {
             InsightKind.Stalled -> with(T.Insight_Stalled, fact?.name ?: "")
             InsightKind.MuscleBehind -> with(T.Insight_MuscleBehind, of(Muscle.valueOf(fact?.name ?: Muscle.Abs.name)))
+            InsightKind.Together -> fact?.pattern?.let(::title) ?: this[T.Insight_Together]
             InsightKind.OnARoll -> with(T.Insight_OnARoll, (fact?.value ?: 0.0).roundToInt())
             else -> named("Insight", insight.kind)
         }
@@ -841,9 +934,10 @@ class Texts(language: String, private val now: Now) {
 
     fun body(insight: Insight): String = named("Insight", insight.kind, "_Body")
 
-    fun label(fact: Fact): String = T.valueOf("Fact_${fact.label}").let { if (it == T.Fact_next_weight) fact.name else this[it] }
+    fun label(fact: Fact): String = fact.pattern?.let { side(it, fact.label == "pattern_high") } ?: T.valueOf("Fact_${fact.label}").let { if (it == T.Fact_next_weight) fact.name else this[it] }
 
     fun value(fact: Fact): String = when (fact.amount) {
+        Amount.Five -> "${number(fact.value, 1)}/5"
         Amount.Minutes -> duration(fact.value.roundToInt())
         Amount.Kilograms -> kg(fact.value)
         Amount.Grams -> "${number(fact.value)} g"

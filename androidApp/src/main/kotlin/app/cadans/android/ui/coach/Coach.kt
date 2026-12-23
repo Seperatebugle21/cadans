@@ -109,6 +109,7 @@ fun CoachScreen(go: Navigator) {
             Section(t[T.AnalysisTitle]) {
                 if (!data.all) Quiet(t[T.AnalysisOff], Modifier.padding(bottom = 8.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { data.parts.forEach { PartCard(it, go) } }
+                Entry(t[T.LinksTitle]) { go.open(Route.Links) }
             }
         }
         if (data.on) item {
@@ -294,6 +295,7 @@ private fun follow(step: CoachStep, core: AppCore, go: Navigator) = when (step) 
     CoachStep.CheckIn -> go.open(Route.CheckIn(core.store.now.today().toString()))
     CoachStep.Training -> go.open(Route.Training)
     CoachStep.Weight -> go.open(Route.MetricDetail(Metric.Weight.name))
+    CoachStep.Links -> go.open(Route.Links)
     CoachStep.Permissions -> go.open(Route.Permissions)
 }
 

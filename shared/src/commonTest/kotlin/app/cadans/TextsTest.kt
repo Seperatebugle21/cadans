@@ -3,6 +3,7 @@ package app.cadans
 import app.cadans.app.CoachStep
 import app.cadans.app.MilestoneBook
 import app.cadans.app.Reminder
+import app.cadans.app.WeekPart
 import app.cadans.coach.Amount
 import app.cadans.coach.Fact
 import app.cadans.coach.Insight
@@ -10,6 +11,7 @@ import app.cadans.coach.InsightKind
 import app.cadans.coach.Topic
 import app.cadans.health.Confidence
 import app.cadans.health.LinkStrength
+import app.cadans.health.PatternKind
 import app.cadans.health.Phase
 import app.cadans.health.RecoveryBand
 import app.cadans.health.RecoveryFactor
@@ -47,12 +49,14 @@ import app.cadans.social.Measure
 import app.cadans.social.Move
 import app.cadans.social.Notice
 import app.cadans.social.NoticeKind
+import app.cadans.social.Nudge
 import app.cadans.social.Period
 import app.cadans.social.PeriodState
 import app.cadans.social.ProofRule
 import app.cadans.social.ReactionKind
 import app.cadans.social.ReportReason
 import app.cadans.social.ScoreState
+import app.cadans.social.ServerProblem
 import app.cadans.store.Days
 import app.cadans.store.Now
 import app.cadans.sync.CloudProblem
@@ -85,11 +89,11 @@ class TextsTest {
                 Equipment.entries.map(t::of) + ActivityType.entries.map(t::of) + Muscle.entries.map(t::of) + HomeCard.entries.map(t::of) + SetKind.entries.map(t::of) +
                 RecordKind.entries.map(t::of) + VolumeVerdict.entries.map(t::of) + ProgressStep.entries.map(t::of) + Meal.entries.map(t::of) + FoodSource.entries.map(t::of) +
                 Nutrient.entries.map(t::of) + EnergyAim.entries.map(t::of) + TargetNote.entries.map(t::of) + Targets.ManualProblem.entries.map(t::of) + Metric.entries.map(t::of) +
-                RecoveryBand.entries.map(t::of) + Confidence.entries.map(t::of) + RecoveryFactor.entries.map(t::of) + Phase.entries.map(t::of) + Vital.entries.map(t::of) + VitalState.entries.map(t::of) + LinkStrength.entries.map(t::of) + DataSource.entries.map(t::of) +
+                RecoveryBand.entries.map(t::of) + Confidence.entries.map(t::of) + RecoveryFactor.entries.map(t::of) + Phase.entries.map(t::of) + Vital.entries.map(t::of) + VitalState.entries.map(t::of) + LinkStrength.entries.map(t::of) + PatternKind.entries.map(t::of) + PatternKind.entries.map(t::measured) + WeekPart.entries.map(t::of) + DataSource.entries.map(t::of) +
                 CoachPermission.entries.map(t::of) + CoachPermission.entries.map(t::about) + CloudProblem.entries.map(t::of) +
                 ReportReason.entries.map(t::of) + FeedbackKind.entries.map(t::of) + ChallengeMode.entries.map(t::of) + DecisionKind.entries.map(t::of) + Measure.entries.map(t::of) + Measure.entries.map(t::rule) + PeriodState.entries.map(t::of) +
                 Period.entries.map(t::of) + BreakRule.entries.map(t::of) + ProofRule.entries.map(t::of) + BreakReason.entries.map(t::of) + BreakState.entries.map(t::of) + ScoreState.entries.map(t::of) + ReactionKind.entries.map(t::of) +
-                Topic.entries.map(t::of) + CoachStep.entries.map(t::of) + Repeat.entries.map(t::of) + PlannedState.entries.map(t::of) + MilestoneKind.entries.map(t::of) + MilestoneBook.Problem.entries.map(t::of) + Reminder.entries.map(t::of) + Reminder.entries.map(t::message) +
+                Topic.entries.map(t::of) + CoachStep.entries.map(t::of) + Repeat.entries.map(t::of) + PlannedState.entries.map(t::of) + MilestoneKind.entries.map(t::of) + MilestoneBook.Problem.entries.map(t::of) + Reminder.entries.map(t::of) + (Reminder.entries - Reminder.Challenge).map(t::message) + Nudge.entries.map(t::of) + ServerProblem.entries.map(t::of) +
                 Split.entries.flatMap { s -> (0..5).map { t.planDay(s, it) } } + MovementPattern.entries.flatMap(t::cues)
             assertTrue(names.all { it.isNotBlank() && '{' !in it })
         }

@@ -1,7 +1,5 @@
 package app.cadans.app
 
-import app.cadans.health.Link
-import app.cadans.health.Links
 import app.cadans.health.NightReport
 import app.cadans.health.Nights
 import app.cadans.health.Recovery
@@ -182,21 +180,6 @@ class HealthBook internal constructor(private val store: RecordStore, private va
             Recovery.estimate(day, listOfNotNull(nights[day]), measurements, loads[Days.shift(day, -1)], checkIns[day], goal)
         }
     }
-
-    // Links between habits
-
-    fun sleepAndEnergy(): Link? = Links.between(
-        nights(yearAgo(), now.today()).associate { it.day to it.asleepMinutes.toDouble() },
-        store.between(shelves.checkIns, yearAgo(), now.today()).mapNotNull { c -> c.energy?.let { c.day to it.toDouble() } }.toMap(),
-    )
-
-    fun sleepAndTraining(): Link? = Links.between(
-        nights(yearAgo(), now.today()).associate { it.day to it.asleepMinutes.toDouble() },
-        store.between(shelves.workouts, yearAgo(), now.today()).filter { !it.isActive && it.volumeKg > 0 }
-            .groupBy { now.dayOf(it.startedAtMs) }.mapValues { (_, w) -> w.sumOf { it.volumeKg } },
-    )
-
-    private fun yearAgo() = Days.shift(now.today(), -365)
 
     // Import
 

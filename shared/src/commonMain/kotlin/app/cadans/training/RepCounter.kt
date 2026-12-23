@@ -262,7 +262,7 @@ private class JointCounting(private val move: CountedMove) : Follower() {
     /** Somebody who stands still is in the starting position. */
     private fun settle(ms: Long, angle: Double) {
         // A pause halfway the first repetition is not a new start.
-        if (usual != null || ready && turns.isNotEmpty()) return
+        if (usual != null || (ready && turns.isNotEmpty())) return
         recent += Turn(ms, angle)
         while (ms - recent.first().ms > STILL_MS) recent.removeFirst()
         if (ms - recent.first().ms < STILL_MS * 0.8 || recent.maxOf { it.angle } - recent.minOf { it.angle } > STILL) return

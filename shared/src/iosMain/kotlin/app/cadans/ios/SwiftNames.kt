@@ -8,10 +8,12 @@ import app.cadans.app.Reminder
 import app.cadans.app.ReportGroup
 import app.cadans.app.ReportKind
 import app.cadans.app.SocialBook
+import app.cadans.app.WeekPart
 import app.cadans.coach.Diet
 import app.cadans.coach.Topic
 import app.cadans.health.Confidence
 import app.cadans.health.LinkStrength
+import app.cadans.health.PatternKind
 import app.cadans.health.Phase
 import app.cadans.health.RecoveryBand
 import app.cadans.health.RecoveryFactor
@@ -70,7 +72,6 @@ import app.cadans.training.RecordKind
 import app.cadans.training.Strength
 import app.cadans.training.VolumeVerdict
 import app.cadans.training.WorkoutSteps
-import kotlin.time.Instant
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
@@ -81,6 +82,7 @@ import kotlinx.datetime.LocalDate
 import platform.Foundation.NSData
 import platform.Foundation.create
 import platform.posix.memcpy
+import kotlin.time.Instant
 
 /**
  * One name for all the `of` functions of [Texts]. Kotlin tells them apart by type, but in Swift
@@ -110,6 +112,8 @@ fun Texts.name(value: Any): String = when (value) {
     is Confidence -> of(value)
     is RecoveryFactor -> of(value)
     is LinkStrength -> of(value)
+    is PatternKind -> of(value)
+    is WeekPart -> of(value)
     is DataSource -> of(value)
     is CoachPermission -> of(value)
     is CloudProblem -> of(value)

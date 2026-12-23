@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
@@ -12,28 +13,34 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import app.cadans.android.ui.Route
 import app.cadans.social.DecisionKind
+import app.cadans.social.ServerProblem
 import app.cadans.text.T
 import com.sun.net.httpserver.HttpServer
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.After
 import org.junit.Test
 import org.robolectric.RuntimeEnvironment
 import java.net.InetSocketAddress
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /** The pages for who runs the app, with fixed answers in place of a server. What the server allows is tested against a real one. */
 class AdminFlowTest : AppTest() {
     private val asked = CopyOnWriteArrayList<Pair<String, JsonObject>>()
     private val answers = Json.parseToJsonElement(checkNotNull(TestApp::class.java.getResource("/admin.json")).readText()).jsonObject
+    private var level = 7
+    private val state get() = checkNotNull(TestApp::class.java.getResource("/social.json")).readText().asAdmin(level)
     private val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
         createContext("/rest/v1/rpc/") { call ->
             val name = call.requestURI.path.substringAfterLast('/')
             asked += name to Json.parseToJsonElement(call.requestBody.readBytes().decodeToString()).jsonObject
-            val body = answers[name]?.toString().orEmpty().encodeToByteArray()
+            val body = (if (name == "social_state") state else answers[name]?.toString().orEmpty()).encodeToByteArray()
             call.responseHeaders.add("Content-Type", "application/json")
             call.sendResponseHeaders(if (body.isEmpty()) 204 else 200, if (body.isEmpty()) -1 else body.size.toLong())
             call.responseBody.use { it.write(body) }
@@ -138,6 +145,52 @@ class AdminFlowTest : AppTest() {
         shoot("admin-person")
         tap(t[T.AdminResume])
         assertEquals("""{"person":"d"}""", asked("admin_resume").toString())
+    }
+
+    @Test
+    fun aProductIsCorrectedAndApprovedForEverybody() {
+        val app = app()
+        val t = app.core.texts()
+        app.show(Route.AdminProducts)
+        waitFor("Oma's koekjes")
+        shoot("admin-products")
+        ui.onAllNodesWithText(t[T.AdminRefuse])[1].performClick()
+        assertEquals(listOf("6", "false", "null"), asked("admin_product").let { sent -> listOf("ask", "agrees", "name").map { sent.getValue(it).jsonPrimitive.content } })
+        ui.waitUntil(5000) { ui.onAllNodes(hasText(t[T.Edit]) and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+        ui.onAllNodesWithText(t[T.Edit]).onFirst().performClick()
+        ui.onNode(hasText("Oma's koekjes") and hasSetTextAction()).performTextReplacement("Koekjes met chocolade")
+        shoot("admin-product-edit")
+        tap(t[T.Save])
+        ui.waitUntil(5000) { asked.any { "Koekjes met chocolade" in it.second.toString() } }
+        val sent = asked("admin_product")
+        assertEquals(listOf("5", "true", "Koekjes met chocolade"), listOf("ask", "agrees", "name").map { sent.getValue(it).jsonPrimitive.content })
+        assertTrue("Energy" in sent.getValue("per100").jsonObject)
+    }
+
+    @Test
+    fun theNotificationLeadsToWhatWaits() {
+        val app = app()
+        val t = app.core.texts()
+        assertEquals(7, app.core.admin?.waiting()?.total)
+        assertNotNull(app.core.admin?.alert())
+        app.show(Route.Developer)
+        waitFor(t[T.AdminProducts])
+        waitFor(t.with(T.AdminOpen, 3))
+        shoot("developer")
+        app.now.time += 7 * 3_600_000L
+        app.core.admin?.looked()
+        assertEquals(null, app.core.admin?.alert(), "Who looked does not need a notification")
+    }
+
+    @Test
+    fun anOldServerIsNamed() {
+        level = 6
+        val app = app()
+        val t = app.core.texts()
+        runBlocking { app.core.social!!.refresh() }
+        app.show(Route.Developer)
+        waitFor(t.of(ServerProblem.Old))
+        shoot("developer-old")
     }
 
     @Test

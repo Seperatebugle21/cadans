@@ -167,7 +167,7 @@ final class CoachTests: AppTestCase {
         tap("Scan a product")
         let field = app.textFields["barcode"].firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 10))
-        type("9999999999994", into: field)
+        type("9876543210982", into: field)
         tap("Search")
         see("Look up products")
         XCTAssertTrue(button("Look up products").exists)

@@ -51,7 +51,6 @@ import app.cadans.android.ui.parts.Section
 import app.cadans.android.ui.parts.Sheet
 import app.cadans.android.ui.parts.SoftButton
 import app.cadans.android.ui.parts.TextButton
-import app.cadans.android.ui.onboarding.Toggle
 import app.cadans.android.ui.parts.rows
 import app.cadans.app.Scanned
 import app.cadans.model.Food
@@ -253,15 +252,15 @@ internal fun FoodForm(title: String, barcode: String?, full: Boolean, onDismiss:
             }) {
                 item { Field(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(t[T.NameLabel]) }, singleLine = true) }
                 if (full) item {
-                    Field(brand, { brand = it }, Modifier.fillMaxWidth(), label = { Text("${t[T.BrandLabel]} (${t[T.Optional]})") }, singleLine = true)
-                    NumberField("${t[T.BarcodeLabel]} (${t[T.Optional]})", code, { code = it }, Modifier.fillMaxWidth(), whole = true)
-                    NumberField("${t[T.ServingWeight]} (${t[T.Optional]})", serving, { serving = it }, Modifier.fillMaxWidth(), "g")
+                    Field(brand, { brand = it }, Modifier.padding(top = 8.dp).fillMaxWidth(), label = { Text("${t[T.BrandLabel]} (${t[T.Optional]})") }, singleLine = true)
+                    NumberField("${t[T.BarcodeLabel]} (${t[T.Optional]})", code, { code = it }, Modifier.padding(top = 8.dp).fillMaxWidth(), whole = true)
+                    NumberField("${t[T.ServingWeight]} (${t[T.Optional]})", serving, { serving = it }, Modifier.padding(top = 8.dp).fillMaxWidth(), "g")
                     Text(t[T.Per100g], Modifier.padding(top = 16.dp), style = MaterialTheme.typography.titleMedium)
                     Quiet(t[T.UnknownExplained])
                 }
                 items(fields.size) { index ->
                     val nutrient = fields[index]
-                    NumberField(t.of(nutrient), values[nutrient] ?: "", { values[nutrient] = it }, Modifier.fillMaxWidth(), nutrient.unit, error = t[T.CheckNumber].takeIf { nutrient in wrong }, last = index == fields.lastIndex)
+                    NumberField(t.of(nutrient), values[nutrient] ?: "", { values[nutrient] = it }, Modifier.padding(top = 8.dp).fillMaxWidth(), nutrient.unit, error = t[T.CheckNumber].takeIf { nutrient in wrong }, last = index == fields.lastIndex)
                 }
                 if (canShare) item { Toggle(t[T.ProductShare], t[if (admin) T.ProductShareNow else T.ProductShareBody], share) { share = !share } }
             }

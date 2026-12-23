@@ -70,6 +70,13 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
                 app.wanted = id == News.desk ? [.developer] : [.friends, .news]
             }
         }
+        // The reminder on Sunday leads to the page it is about.
+        if id.hasPrefix(Reminders.id(.week)) {
+            Task {
+                let app = await AppModel.opened.value
+                app.wanted = [.week(0)]
+            }
+        }
         done()
     }
 }

@@ -41,8 +41,6 @@ import app.cadans.sync.CloudProblem
 import app.cadans.text.Texts
 import app.cadans.training.PlannedState
 import io.ktor.http.ContentType
-import kotlin.time.Instant
-import kotlin.uuid.Uuid
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -62,6 +60,8 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
+import kotlin.time.Instant
+import kotlin.uuid.Uuid
 
 /**
  * Friends, groups, posts and challenges. Unlike everything else in the app this lives on the server,
@@ -203,7 +203,7 @@ class SocialBook internal constructor(
     @Throws(Exception::class)
     suspend fun keepUp() {
         val now = state.value
-        if (!signedIn || now != null && now.me == null && !now.moderator) return
+        if (!signedIn || (now != null && now.me == null && !now.moderator)) return
         try {
             // A quick look costs almost nothing. Now and then everything, because it also sends the own steps and minutes.
             if (now == null || now.level < CALLING || store.now.ms() - (store.setting(LOADED)?.toLongOrNull() ?: 0) > HOUR) refresh() else peek()

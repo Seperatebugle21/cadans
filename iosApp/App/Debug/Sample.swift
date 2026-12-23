@@ -17,11 +17,11 @@ enum Sample {
         if arguments.contains("-friends") {
             secrets.write(name: "session", value: #"{"access_token":"x","refresh_token":"x","user":{"id":"me","email":"anna@example.com"},"expiresAtMs":9999999999999}"#)
             let first = AppModel.platform(folder: folder, device: device, secrets: secrets).core(clock: clock)
-            for name in ["social", "social_posts"] { first.store.putSetting(name: name, content: moved(name, today: first.today).replacing("\"moderator\": false", with: "\"moderator\": \(arguments.contains("-admin"))")) }
+            for name in ["social", "social_posts"] { first.store.putSetting(name: name, content: moved(name, today: first.today).replacing("\"moderator\": false", with: arguments.contains("-admin") ? desk : "\"moderator\": false")) }
         }
-        // The address leads nowhere, so everything social shows what was known last. Only an admin and a new phone get fixed answers.
+        // The address leads nowhere, so everything social shows what was known last. Only with one of these there are fixed answers.
         let cloud = arguments.contains("-friends") || arguments.contains("-newphone")
-        let core = AppModel.platform(folder: folder, device: device, secrets: secrets, cloudUrl: cloud ? "http://127.0.0.1:9" : nil, answers: arguments.contains("-admin") || arguments.contains("-newphone") ? "SampleServer" : nil).core(clock: clock)
+        let core = AppModel.platform(folder: folder, device: device, secrets: secrets, cloudUrl: cloud ? "http://127.0.0.1:9" : nil, answers: arguments.contains { ["-admin", "-newphone", "-online"].contains($0) } ? "SampleServer" : nil).core(clock: clock)
         if arguments.contains("-sample") { fill(core, clock, now: Date.now.ms) }
         // A training of forty minutes, so that a test does not have to wait for one.
         if arguments.contains("-training"), let routine = core.training.nextRoutine() {
@@ -37,6 +37,9 @@ enum Sample {
         }
         return core
     }
+
+    /// What waits for somebody who runs the app.
+    private static let desk = #""moderator": true, "desk": {"reports": 2, "appeals": 1, "feedback": 2, "products": 2, "mark": "9.3.21.6", "data_bytes": 38500000, "file_bytes": 214000000}"#
 
     /// With -locked the app starts locked. The first question fails and the second one succeeds, as with a finger that missed.
     @MainActor
@@ -170,7 +173,8 @@ enum Sample {
     }
 }
 
-/// Answers in place of a server, for the pages of who runs the app and for a phone that somebody signs in on for the first time.
+/// Answers in place of a server: for the pages of who runs the app, for a phone that somebody signs in on for the first time,
+/// and with -online for what friends do for each other.
 /// What a server allows is tested against a real one.
 @objc(SampleServer)
 final class SampleServer: URLProtocol {
@@ -184,12 +188,33 @@ final class SampleServer: URLProtocol {
         let session: [String: Any] = ["access_token": "t", "refresh_token": "r", "expires_in": 3600, "user": ["id": "me", "email": "anna@example.com"]]
         return [
             "settings": ["external": ["email": true]], "token": session, "verify": session, "otp": [String: Any](), "key_envelope": [["salt": "x", "rounds": 1, "wrapped": "x"]],
-            "device": [Any](), "pull_items": [Any](), "push_items": [Any](), "key_open": ["key": String(repeating: "A", count: 43) + "=", "code": "AAAA-BBBB-CCCC"],
+            "device": [Any](), "pull_items": [Any](), "push_items": [Any](), "key_open": ["key": String(repeating: "A", count: 43) + "=", "code": "AAAA-BBBB-CCCC"], "media_left": [Any](),
         ]
     }()
     nonisolated(unsafe) private static var opened = false
 
+    private static let friends: [String: Any] = {
+        let text = Sample.moved("social", today: .from(.now))
+        return (try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any] ?? [:]
+    }()
+    nonisolated(unsafe) private static var nudged: [Any] = []
+
+    /// What a friend reads and answers. It remembers who was encouraged.
+    private func social(_ name: String) -> Any? {
+        let asked = (try? JSONSerialization.jsonObject(with: Data(sent.utf8))) as? [String: Any]
+        switch name {
+        case "social_state": return Self.friends.merging(["nudged": Self.nudged]) { $1 }
+        case "challenge_open": return (Self.friends["challenges"] as? [[String: Any]])?.first { $0["id"] as? String == asked?["challenge"] as? String }
+        case "challenge_nudge": if let asked { Self.nudged.append(asked) }
+        case "product_suggest": return "asked"
+        case "products_since", "media_left": return [Any]()
+        default: break
+        }
+        return nil
+    }
+
     private func answer(_ name: String) -> (Int, Any?) {
+        if ProcessInfo.processInfo.arguments.contains("-online") { return (200, social(name)) }
         guard ProcessInfo.processInfo.arguments.contains("-newphone") else { return (200, Self.answers[name]) }
         if name == "verify" {
             Self.opened = sent.contains("\"12345678\"")

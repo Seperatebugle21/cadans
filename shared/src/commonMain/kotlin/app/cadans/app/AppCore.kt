@@ -50,7 +50,8 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
     private val sharedFoods = SharedFoods(store, catalog::shared)
     val nutrition = NutritionBook(store, shelves, catalog, sharedFoods)
     val health = HealthBook(store, shelves, profiles)
-    val coach = CoachBook(store, shelves, profiles, training, nutrition, health)
+    val patterns = PatternBook(store, shelves, training, nutrition, health, profiles)
+    val coach = CoachBook(store, shelves, profiles, training, nutrition, health, patterns)
     val backup = Backup(store)
     val autoBackup = AutoBackup(store, backup, platform.secrets)
     val milestones = MilestoneBook(store, shelves, profiles, training, health)
@@ -75,8 +76,8 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
 
     val trash = TrashBook(store, shelves) { texts() }
     val products = ProductBook(store, shelves, nutrition, catalog, sharedFoods, cloud, platform.httpEngine, platform::language)
-    val talk = CoachTalk(store, profiles, training, nutrition, health, products) { texts() }
-    val reports = ReportBook(store, training, nutrition, health, profiles) { texts() }
+    val talk = CoachTalk(store, profiles, training, nutrition, health, products, patterns) { texts() }
+    val reports = ReportBook(store, training, nutrition, health, profiles, milestones, { day -> social?.on(day).orEmpty() }) { texts() }
 
     /** The texts for the current language. */
     fun texts(): Texts = language().let { if (Texts(it, store.now).language != texts.language) texts = Texts(it, store.now); texts }

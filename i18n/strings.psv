@@ -684,10 +684,36 @@ Pace | Pace | Tempo | Allure | Tempo
 Speed | Speed | Snelheid | Vitesse | Geschwindigkeit
 EnergyEstimated | about {0} kcal, estimated | ongeveer {0} kcal, geschat | environ {0} kcal, estimé | etwa {0} kcal, geschätzt
 LinksTitle | What goes together | Wat samenhangt | Ce qui va ensemble | Was zusammenhängt
-LinksEmpty | After about three weeks of sleep and check-ins, Cadans shows which days go together. | Na ongeveer drie weken slaap en check-ins toont Cadans wat er samenhangt. | Après environ trois semaines de sommeil et de bilans, Cadans montre ce qui va ensemble. | Nach etwa drei Wochen Schlaf und Check-ins zeigt Cadans, was zusammenhängt.
+LinksEmpty | After about three weeks Cadans can compare your sleep, training and food. It only tells you something when it is clear enough. | Na ongeveer drie weken kan Cadans je slaap, training en eten vergelijken. Het zegt pas iets als het duidelijk genoeg is. | Après environ trois semaines, Cadans peut comparer ton sommeil, tes séances et tes repas. Il ne dit quelque chose que si c’est assez net. | Nach etwa drei Wochen kann Cadans Schlaf, Training und Essen vergleichen. Es meldet nur, was deutlich genug ist.
 LinksNote | These things happen together. That does not prove one causes the other. | Deze dingen gaan samen. Dat bewijst niet dat het ene het andere veroorzaakt. | Ces choses vont de pair. Cela ne prouve pas que l’une cause l’autre. | Das tritt gemeinsam auf. Es beweist nicht, dass eins das andere verursacht.
-LinkUp | More of one goes with more of the other. | Meer van het ene gaat samen met meer van het andere. | Plus de l’un va avec plus de l’autre. | Mehr vom einen geht mit mehr vom anderen einher.
-LinkDown | More of one goes with less of the other. | Meer van het ene gaat samen met minder van het andere. | Plus de l’un va avec moins de l’autre. | Mehr vom einen geht mit weniger vom anderen einher.
+Pattern_SleepAndTraining | Sleep and training | Slaap en training | Sommeil et entraînement | Schlaf und Training
+Pattern_SleepAndTraining_Less | After a night of less than {0} you do {1} less in training. | Na een nacht van minder dan {0} doe je {1} minder in je training. | Après une nuit de moins de {0}, tu fais {1} de moins à l’entraînement. | Nach einer Nacht unter {0} schaffst du im Training {1} weniger.
+Pattern_SleepAndTraining_More | After a night of less than {0} you do {1} more in training. | Na een nacht van minder dan {0} doe je {1} meer in je training. | Après une nuit de moins de {0}, tu fais {1} de plus à l’entraînement. | Nach einer Nacht unter {0} schaffst du im Training {1} mehr.
+Pattern_SleepAndTraining_Of | Of what you usually do with the same exercises | Van wat je gewoonlijk doet met dezelfde oefeningen | De ce que tu fais d’habitude avec les mêmes exercices | Von dem, was du bei denselben Übungen sonst schaffst
+Pattern_SleepAndEnergy | Sleep and energy | Slaap en energie | Sommeil et énergie | Schlaf und Energie
+Pattern_SleepAndEnergy_Less | After a night of less than {0} you have less energy. | Na een nacht van minder dan {0} heb je minder energie. | Après une nuit de moins de {0}, tu as moins d’énergie. | Nach einer Nacht unter {0} hast du weniger Energie.
+Pattern_SleepAndEnergy_More | After a night of less than {0} you have more energy. | Na een nacht van minder dan {0} heb je meer energie. | Après une nuit de moins de {0}, tu as plus d’énergie. | Nach einer Nacht unter {0} hast du mehr Energie.
+Pattern_SleepAndEnergy_Of | Energy in your check-in | Energie in je check-in | Énergie dans ton bilan | Energie in deinem Check-in
+Pattern_SleepAndFood | Sleep and food | Slaap en eten | Sommeil et repas | Schlaf und Essen
+Pattern_SleepAndFood_Less | After a night of less than {0} you eat {1} less. | Na een nacht van minder dan {0} eet je {1} minder. | Après une nuit de moins de {0}, tu manges {1} de moins. | Nach einer Nacht unter {0} isst du {1} weniger.
+Pattern_SleepAndFood_More | After a night of less than {0} you eat {1} more. | Na een nacht van minder dan {0} eet je {1} meer. | Après une nuit de moins de {0}, tu manges {1} de plus. | Nach einer Nacht unter {0} isst du {1} mehr.
+Pattern_SleepAndFood_Of | Eaten that day | Gegeten die dag | Mangé ce jour-là | An diesem Tag gegessen
+Pattern_FoodAndTraining | Food and training | Eten en training | Repas et entraînement | Essen und Training
+Pattern_FoodAndTraining_Less | The day after you eat less than {0} you do {1} less in training. | De dag nadat je minder dan {0} eet, doe je {1} minder in je training. | Le lendemain d’un jour à moins de {0}, tu fais {1} de moins à l’entraînement. | Am Tag nach weniger als {0} schaffst du im Training {1} weniger.
+Pattern_FoodAndTraining_More | The day after you eat less than {0} you do {1} more in training. | De dag nadat je minder dan {0} eet, doe je {1} meer in je training. | Le lendemain d’un jour à moins de {0}, tu fais {1} de plus à l’entraînement. | Am Tag nach weniger als {0} schaffst du im Training {1} mehr.
+Pattern_FoodAndTraining_Of | Of what you usually do, the day after | Van wat je gewoonlijk doet, de dag erna | De ce que tu fais d’habitude, le lendemain | Von dem, was du sonst schaffst, am Tag danach
+Pattern_TrainingAndSleep | Training and the night after | Training en de nacht erna | Entraînement et la nuit suivante | Training und die Nacht danach
+Pattern_TrainingAndSleep_Less | After a day with training you sleep {0} less. | Na een dag met training slaap je {0} minder. | Après un jour d’entraînement, tu dors {0} de moins. | Nach einem Tag mit Training schläfst du {0} weniger.
+Pattern_TrainingAndSleep_More | After a day with training you sleep {0} longer. | Na een dag met training slaap je {0} langer. | Après un jour d’entraînement, tu dors {0} de plus. | Nach einem Tag mit Training schläfst du {0} länger.
+Pattern_TrainingAndSleep_Of | Asleep in the night after | Geslapen in de nacht erna | Sommeil la nuit suivante | Schlaf in der Nacht danach
+PatternBelow | Less than {0} | Minder dan {0} | Moins de {0} | Weniger als {0}
+PatternFrom | {0} or more | {0} of meer | {0} ou plus | {0} oder mehr
+PatternTrained | With training | Met training | Avec entraînement | Mit Training
+PatternRested | Without training | Zonder training | Sans entraînement | Ohne Training
+PatternDays | {0} days | {0} dagen | {0} jours | {0} Tage
+PatternOthers | Also compared | Ook vergeleken | Aussi comparés | Auch verglichen
+PatternNone | Nothing stands out over {0} days | Niets valt op over {0} dagen | Rien de marquant sur {0} jours | Nichts Auffälliges über {0} Tage
+PatternWaits | {0} of the {1} days that are needed | {0} van de {1} dagen die nodig zijn | {0} des {1} jours nécessaires | {0} von {1} nötigen Tagen
 LinkStrength | A {0} link, over {1} days | Een {0} verband, over {1} dagen | Un lien {0}, sur {1} jours | Ein Zusammenhang ({0}), über {1} Tage
 Link_Weak | weak | zwak | faible | schwach
 Link_Moderate | moderate | matig | modéré | mäßig
@@ -720,10 +746,8 @@ Insight_ProteinLow | You eat less protein than your target | Je eet minder eiwit
 Insight_ProteinLow_Body | A portion of dairy, fish, eggs, meat, tofu or beans with each meal usually closes the gap. | Een portie zuivel, vis, ei, vlees, tofu of bonen bij elke maaltijd volstaat meestal. | Une portion de produit laitier, poisson, œuf, viande, tofu ou haricots à chaque repas suffit souvent. | Eine Portion Milchprodukte, Fisch, Ei, Fleisch, Tofu oder Bohnen pro Mahlzeit reicht meist aus.
 Insight_FiberLow | You could use more fibre | Je kunt meer vezels gebruiken | Tu pourrais manger plus de fibres | Mehr Ballaststoffe täten gut
 Insight_FiberLow_Body | Wholegrain bread, beans, vegetables and fruit help. Add them gradually and drink enough. | Volkorenbrood, bonen, groenten en fruit helpen. Bouw rustig op en drink genoeg. | Pain complet, haricots, légumes et fruits aident. Augmente peu à peu et bois assez. | Vollkornbrot, Bohnen, Gemüse und Obst helfen. Steigere langsam und trinke genug.
-Insight_SleepAndEnergy | Your sleep and energy go together | Je slaap en energie hangen samen | Ton sommeil et ton énergie vont de pair | Schlaf und Energie hängen bei dir zusammen
-Insight_SleepAndEnergy_Body | The days after longer or shorter nights differ in how energetic you feel. This shows a pattern, not a cause. | Na langere of kortere nachten voel je je anders qua energie. Dit toont een patroon, geen oorzaak. | Après des nuits plus longues ou plus courtes, ton énergie change. C’est une tendance, pas une cause. | Nach längeren oder kürzeren Nächten fühlst du dich unterschiedlich energiegeladen. Das zeigt ein Muster, keine Ursache.
-Insight_SleepAndTraining | Your sleep and training go together | Je slaap en training hangen samen | Ton sommeil et tes séances vont de pair | Schlaf und Training hängen bei dir zusammen
-Insight_SleepAndTraining_Body | The volume you lift changes along with how long you slept. This shows a pattern, not a cause. | Het volume dat je tilt verandert mee met hoelang je sliep. Dit toont een patroon, geen oorzaak. | Le volume soulevé varie avec la durée de ton sommeil. C’est une tendance, pas une cause. | Dein Trainingsvolumen verändert sich mit deiner Schlafdauer. Das zeigt ein Muster, keine Ursache.
+Insight_Together | What goes together for you | Wat bij jou samenhangt | Ce qui va ensemble chez toi | Was bei dir zusammenhängt
+Insight_Together_Body | Averages of your own days. They happen together, and that does not prove that one causes the other. | Gemiddelden van je eigen dagen. Ze gaan samen, en dat bewijst niet dat het ene het andere veroorzaakt. | Des moyennes de tes propres jours. Ils vont ensemble, sans prouver que l’un cause l’autre. | Durchschnitte deiner eigenen Tage. Sie treten zusammen auf, und das beweist nicht, dass eins das andere verursacht.
 Insight_OnARoll | {0} weeks on track | {0} weken op schema | {0} semaines dans le rythme | {0} Wochen im Plan
 Insight_OnARoll_Body | You reached your planned training days every week. | Je haalde elke week je geplande trainingsdagen. | Tu as tenu chaque semaine tes jours d’entraînement prévus. | Du hast jede Woche deine geplanten Trainingstage erreicht.
 WhyThis | Why am I seeing this? | Waarom zie ik dit? | Pourquoi je vois ça ? | Warum sehe ich das?
@@ -889,6 +913,7 @@ Ask_Recovery | What does my recovery say? | Wat zegt mijn herstel? | Que dit ma 
 Ask_Sleep | How do I sleep better? | Hoe slaap ik beter? | Comment mieux dormir ? | Wie schlafe ich besser?
 Ask_Weight | What is my weight doing? | Wat doet mijn gewicht? | Comment évolue mon poids ? | Wie entwickelt sich mein Gewicht?
 Ask_Steps | How many steps are enough? | Hoeveel stappen zijn genoeg? | Combien de pas suffisent ? | Wie viele Schritte reichen?
+Ask_Together | What goes together for me? | Wat hangt samen bij mij? | Qu’est-ce qui va ensemble chez moi ? | Was hängt bei mir zusammen?
 Ask_Week | How is my week going? | Hoe gaat mijn week? | Comment se passe ma semaine ? | Wie läuft meine Woche?
 Ask_Technique | How do I do an exercise? | Hoe doe ik een oefening? | Comment faire un exercice ? | Wie mache ich eine Übung?
 Ask_Exercises | Which exercises for a muscle? | Welke oefeningen voor een spier? | Quels exercices pour un muscle ? | Welche Übungen für einen Muskel?
@@ -983,6 +1008,7 @@ Do_Sleep | See your sleep | Je slaap bekijken | Voir ton sommeil | Schlaf ansehe
 Do_CheckIn | Do the check-in | Check-in invullen | Faire le bilan | Check-in ausfüllen
 Do_Training | Open Training | Training openen | Ouvrir Entraînement | Training öffnen
 Do_Weight | See your weight | Je gewicht bekijken | Voir ton poids | Gewicht ansehen
+Do_Links | See what goes together | Bekijken wat samenhangt | Voir ce qui va ensemble | Ansehen, was zusammenhängt
 Do_Permissions | Choose what I may see | Kiezen wat ik mag zien | Choisir ce que je peux voir | Auswählen, was ich sehen darf
 Do_LogIdea | Add to today | Toevoegen aan vandaag | Ajouter à aujourd’hui | Zu heute hinzufügen
 Do_Logged | Added | Toegevoegd | Ajouté | Hinzugefügt
@@ -1011,7 +1037,7 @@ ReminderText_Training | Your next workout is ready. | Je volgende training staat
 ReminderText_Planned | {0} is planned for today and still open. | {0} staat vandaag op je schema en is nog niet gedaan. | {0} est prévu aujourd’hui et pas encore fait. | {0} steht heute an und ist noch offen.
 ReminderText_Food | Take a minute to log today’s food. | Neem een minuut om je voeding van vandaag te noteren. | Prends une minute pour noter tes repas du jour. | Nimm dir eine Minute für dein heutiges Essen.
 ReminderText_Bedtime | Time to wind down. | Tijd om tot rust te komen. | C’est l’heure de te détendre. | Zeit, zur Ruhe zu kommen.
-ReminderText_Week | The report under Health shows how your week went. | Het rapport bij Gezondheid toont hoe je week was. | Le bilan sous Santé montre comment s’est passée ta semaine. | Der Bericht unter Gesundheit zeigt, wie deine Woche war.
+ReminderText_Week | Your week is ready to look back at. | Je week staat klaar om terug te kijken. | Ta semaine est prête à être revue. | Deine Woche ist bereit zum Zurückblicken.
 ReminderText_Challenge | Still to do today: {0} | Vandaag nog te doen: {0} | Encore à faire aujourd’hui : {0} | Heute noch zu tun: {0}
 NotificationsOff | Notifications are turned off for Cadans on this device. | Meldingen staan uit voor Cadans op dit toestel. | Les notifications sont désactivées pour Cadans sur cet appareil. | Mitteilungen sind für Cadans auf diesem Gerät ausgeschaltet.
 HealthData | Health data | Gezondheidsgegevens | Données de santé | Gesundheitsdaten
@@ -1064,6 +1090,34 @@ PeriodBefore | Previous period | Vorige periode | Période précédente | Vorher
 PeriodAfter | Next period | Volgende periode | Période suivante | Nächster Zeitraum
 ReportEmpty | Nothing was recorded in this period. | In deze periode is niets genoteerd. | Rien n’a été noté pendant cette période. | In diesem Zeitraum wurde nichts erfasst.
 ReportMoved | Time moved | Tijd bewogen | Temps d’activité | Bewegungszeit
+WeekTitle | Your week | Je week | Ta semaine | Deine Woche
+WeekCard | My week, {0} | Mijn week, {0} | Ma semaine, {0} | Meine Woche, {0}
+WeekBefore | Week before | Week ervoor | Semaine d’avant | Woche davor
+WeekAfter | Week after | Week erna | Semaine d’après | Woche danach
+WeekEmpty | Nothing was recorded in this week. | In deze week is niets genoteerd. | Rien n’a été noté cette semaine. | In dieser Woche wurde nichts erfasst.
+WeekQuiet | A quiet week without training | Een rustige week zonder training | Une semaine calme sans entraînement | Eine ruhige Woche ohne Training
+WeekFirst | A good start | Een goed begin | Un bon début | Ein guter Anfang
+WeekSame | As much as the week before | Evenveel als de week ervoor | Autant que la semaine d’avant | So viel wie in der Woche davor
+WeekMore | {0} more than the week before | {0} meer dan de week ervoor | {0} de plus que la semaine d’avant | {0} mehr als in der Woche davor
+WeekLess | {0} less than the week before | {0} minder dan de week ervoor | {0} de moins que la semaine d’avant | {0} weniger als in der Woche davor
+WeekMoreSoFar | {0} more than last week at this point | {0} meer dan vorige week op dit moment | {0} de plus que la semaine dernière à ce stade | {0} mehr als letzte Woche zu diesem Zeitpunkt
+WeekLessSoFar | {0} less than last week at this point | {0} minder dan vorige week op dit moment | {0} de moins que la semaine dernière à ce stade | {0} weniger als letzte Woche zu diesem Zeitpunkt
+WeekMoved | {0} moved | {0} bewogen | {0} d’activité | {0} bewegt
+WeekSlept | {0} sleep a night | {0} slaap per nacht | {0} de sommeil par nuit | {0} Schlaf pro Nacht
+WeekDaySlept | {0} sleep | {0} slaap | {0} de sommeil | {0} Schlaf
+WeekLogged | Food logged on {0} days | Eten genoteerd op {0} dagen | Repas notés {0} jours | Essen an {0} Tagen erfasst
+WeekMet | Challenges: {0} of {1} | Uitdagingen: {0} van {1} | Défis : {0} sur {1} | Challenges: {0} von {1}
+WeekPlanned | Trainings on your plan | Trainingen op je planning | Séances prévues | Geplante Trainings
+WeekGoal | Your goal is {0} | Je doel is {0} | Ton objectif est de {0} | Dein Ziel ist {0}
+WeekOf | {0} of {1} | {0} van {1} | {0} sur {1} | {0} von {1}
+WeekProud | New this week | Nieuw deze week | Nouveau cette semaine | Neu in dieser Woche
+WeekShare | Share with friends | Delen met vrienden | Partager avec tes amis | Mit Freunden teilen
+WeekSend | Send in another app | Versturen in een andere app | Envoyer dans une autre app | In einer anderen App senden
+WeekShows | Choose what friends see. Your weight and what you eat are never part of it. | Kies wat vrienden zien. Je gewicht en wat je eet staan er nooit bij. | Choisis ce que tes amis voient. Ton poids et ce que tu manges n’y sont jamais. | Wähle, was Freunde sehen. Dein Gewicht und was du isst, sind nie dabei.
+WeekPart_Training | Training | Training | Entraînement | Training
+WeekPart_Challenges | Challenges | Uitdagingen | Défis | Challenges
+WeekPart_Sleep | Sleep | Slaap | Sommeil | Schlaf
+WeekPart_Food | Days with food logged | Dagen met eten genoteerd | Jours avec repas notés | Tage mit erfasstem Essen
 ReportPerWeek | Training and activities per week | Trainingen en activiteiten per week | Séances et activités par semaine | Trainings und Aktivitäten pro Woche
 ReportPerMonth | Training and activities per month | Trainingen en activiteiten per maand | Séances et activités par mois | Trainings und Aktivitäten pro Monat
 ReportStrength | Estimated one-rep max, first and last | Geschat maximum voor één herhaling, eerst en laatst | Maximum estimé sur une répétition, au début et à la fin | Geschätztes Maximum für eine Wiederholung, am Anfang und am Ende
@@ -1267,6 +1321,7 @@ MeasureValue_Steps | {0} steps | {0} stappen | {0} pas | {0} Schritte
 MeasureValue_Reps | {0} times | {0} keer | {0} fois | {0} Mal
 MeasureValue_Done | {0} days | {0} dagen | {0} jours | {0} Tage
 OneWorkout | 1 workout | 1 training | 1 séance | 1 Training
+WorkoutCount | {0} workouts | {0} trainingen | {0} séances | {0} Trainings
 ChallengeWhat_Reps | Which exercise? | Welke oefening? | Quel exercice ? | Welche Übung?
 ChallengeWhat_Done | What do you do? | Wat doe je? | Que fais-tu ? | Was machst du?
 ChallengeName | Name, not required | Naam, niet verplicht | Nom, facultatif | Name, nicht nötig
@@ -1581,7 +1636,6 @@ AdminPeople | Everybody with an account | Alle gebruikers | Tous les comptes | A
 AdminPeopleNone | Nobody found. | Niemand gevonden. | Personne trouvé. | Niemand gefunden.
 AdminSearch | Name or e-mail address | Naam of e-mailadres | Nom ou adresse e-mail | Name oder E-Mail-Adresse
 AdminServer | The server | De server | Le serveur | Der Server
-AdminOld | This needs an update of the server first. Run the file 0005_admin.sql in Supabase. | Hiervoor moet de server eerst bijgewerkt worden. Voer het bestand 0005_admin.sql uit in Supabase. | Le serveur doit d’abord être mis à jour. Exécute le fichier 0005_admin.sql dans Supabase. | Dafür muss der Server erst aktualisiert werden. Führe die Datei 0005_admin.sql in Supabase aus.
 AdminMinor | Somebody under 18 is involved | Er is iemand jonger dan 18 bij betrokken | Une personne de moins de 18 ans est concernée | Jemand unter 18 ist beteiligt
 AdminEarlier | Earlier reports: {0}. Earlier decisions: {1}. | Eerdere meldingen: {0}. Eerdere beslissingen: {1}. | Signalements précédents : {0}. Décisions précédentes : {1}. | Frühere Meldungen: {0}. Frühere Entscheidungen: {1}.
 AdminNameNow | The name is now {0}. | De naam is nu {0}. | Le nom est maintenant {0}. | Der Name ist jetzt {0}.

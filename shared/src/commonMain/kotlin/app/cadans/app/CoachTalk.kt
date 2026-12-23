@@ -48,7 +48,7 @@ data class DayAdvice(val call: DayCall, val title: String, val body: String, val
 data class CoachPart(val card: HomeCard, val title: String, val value: String, val lines: List<String>)
 
 /** Where an answer can lead. */
-enum class CoachStep { Start, Continue, Food, Targets, Recovery, Sleep, CheckIn, Training, Weight, Permissions }
+enum class CoachStep { Start, Continue, Food, Targets, Recovery, Sleep, CheckIn, Training, Weight, Links, Permissions }
 
 /**
  * [topic] is null when the coach did not understand the question or knows nothing about it. [modelled] is true for a
@@ -82,6 +82,7 @@ class CoachTalk internal constructor(
     private val nutrition: NutritionBook,
     private val health: HealthBook,
     private val products: ProductBook,
+    private val patterns: PatternBook,
     private val texts: () -> Texts,
 ) {
     val product = ProductTalk(store, profiles, nutrition, products, texts)
@@ -387,6 +388,7 @@ class CoachTalk internal constructor(
             Topic.Sleep -> say(*(no?.let(::listOf) ?: sleepPart().lines).toTypedArray(), t[T.Say_Sleep], step = if (no != null) CoachStep.Permissions else CoachStep.Sleep, next = listOf(Topic.LateTraining, Topic.Caffeine))
             Topic.Weight -> say(no ?: weightPart().let { if (it.value == "–") it.lines.first() else "${it.value}. ${it.lines.first()}" }, t[T.Say_Weight], step = if (no != null) CoachStep.Permissions else CoachStep.Weight, next = if (isMinor) emptyList() else listOf(Topic.LoseFat, Topic.BuildMuscle))
             Topic.Steps -> say(no ?: stepsPart().lines.firstOrNull(), t[T.Say_Steps], step = CoachStep.Permissions.takeIf { no != null }, next = listOf(Topic.Cardio))
+            Topic.Together -> together(question)
             Topic.Week -> week(question)
             Topic.About -> say(t[T.Say_About], next = suggestions().take(4))
         }
@@ -554,6 +556,15 @@ class CoachTalk internal constructor(
     }
 
     // All of it
+
+    /** What goes together for this person, or how many days that still takes. */
+    private fun together(question: String): CoachAnswer {
+        val all = patterns.comparisons(::may)
+        if (all.isEmpty()) return CoachAnswer(question, Topic.Together, listOf(t.with(T.Say_NoAccess, t.of(CoachPermission.Sleep))), step = CoachStep.Permissions)
+        val found = all.mapNotNull { it.pattern }
+        val lines = if (found.isEmpty()) listOf(t[T.LinksEmpty]) + all.take(IDEAS).map { "${t.of(it.kind)}: ${t.state(it)}" } else found.take(IDEAS).map(t::title) + t[T.LinksNote]
+        return CoachAnswer(question, Topic.Together, lines, step = CoachStep.Links, next = listOf(Topic.Sleep, Topic.Recovery, Topic.Week))
+    }
 
     private fun week(question: String): CoachAnswer {
         val parts = analysis()

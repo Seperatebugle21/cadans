@@ -10,6 +10,8 @@ enum Reminders {
     /// iOS keeps 64 notifications at most: six daily reminders, the weekly one, the news and the rest timer have to fit.
     static let daysAhead = 9
 
+    static func id(_ kind: Reminder) -> String { "\(prefix)\(kind.name)-" }
+
     static func schedule(_ core: AppCore) async {
         let center = UNUserNotificationCenter.current()
         let old = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(prefix) }
@@ -36,7 +38,7 @@ enum Reminders {
                 content.sound = .default
                 let parts = Calendar.gregorian.dateComponents([.year, .month, .day, .hour, .minute], from: moment)
                 return UNNotificationRequest(
-                    identifier: "\(prefix)\(kind.name)-\(ahead)", content: content,
+                    identifier: id(kind) + "\(ahead)", content: content,
                     trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
                 )
             }

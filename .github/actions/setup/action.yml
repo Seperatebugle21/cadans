@@ -1,5 +1,12 @@
 name: Set up
 description: Java, Gradle and the food and exercise data
+inputs:
+  cloud-url:
+    description: The server whose approved products go into this build
+    default: ""
+  cloud-key:
+    description: Its publishable key
+    default: ""
 runs:
   using: composite
   steps:
@@ -17,6 +24,13 @@ runs:
       run: |
         xcode=/Applications/Xcode_26.3.app/Contents/Developer
         if [[ "$(sw_vers -productVersion)" == 15.* ]]; then echo "DEVELOPER_DIR=$xcode" >> "$GITHUB_ENV"; fi
+    - name: Get the products that people added
+      if: inputs.cloud-url != ''
+      shell: bash
+      run: python3 tools/fetch_products.py
+      env:
+        CADANS_CLOUD_URL: ${{ inputs.cloud-url }}
+        CADANS_CLOUD_KEY: ${{ inputs.cloud-key }}
     - name: Build the food and exercise data
       shell: bash
       run: python3 tools/build_catalog.py

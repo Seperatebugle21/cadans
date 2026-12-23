@@ -4,6 +4,9 @@ import app.cadans.model.Muscle
 import app.cadans.model.SetEntry
 import app.cadans.model.Workout
 import app.cadans.model.WorkoutExercise
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
+import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.round
 
@@ -41,6 +44,29 @@ object Strength {
         work.mapNotNull { it.reps }.maxOrNull()?.let { put(RecordKind.MostReps, it.toDouble()) }
         work.mapNotNull { it.seconds }.maxOrNull()?.let { put(RecordKind.LongestHold, it.toDouble()) }
     }
+
+    /**
+     * For each day how the exercises went, as a percentage of what is usual for the same exercise in the weeks around it.
+     * Kilograms alone would say that legs are always a better day than arms.
+     */
+    fun form(history: List<Workout>, from: LocalDate, dayOf: (Long) -> LocalDate): Map<LocalDate, Double> {
+        val done = history.flatMap { w -> w.exercises.map { dayOf(w.startedAtMs) to it } }.filter { (day, _) -> day >= from }
+        val percentages = done.groupBy { it.second.exerciseId }.values.flatMap { all ->
+            val values = all.mapNotNull { (day, e) -> measure(e)?.let { (kind, value) -> Triple(day, kind, value) } }
+            values.mapNotNull { (day, kind, value) ->
+                val around = values.filter { it.second == kind && abs(it.first.daysUntil(day)) <= AROUND_DAYS }.map { it.third }.sorted()
+                if (around.size < 4) null else day to value / around[around.size / 2] * 100
+            }
+        }
+        return percentages.groupBy({ it.first }, { it.second }).mapValues { it.value.average() }
+    }
+
+    /** The one number that tells how an exercise went. */
+    private fun measure(exercise: WorkoutExercise): Pair<RecordKind, Double>? =
+        bests(exercise).let { b -> FORM.firstNotNullOfOrNull { kind -> b[kind]?.let { kind to it } } }
+
+    private val FORM = listOf(RecordKind.EstimatedMax, RecordKind.MostReps, RecordKind.LongestHold)
+    private const val AROUND_DAYS = 45
 
     /** Records set in [workout] against [history]. The first time an exercise is done is a baseline, not a record. */
     fun records(workout: Workout, history: List<Workout>): List<PersonalRecord> {

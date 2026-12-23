@@ -313,14 +313,15 @@ fun Line(label: String, value: String, note: String? = null, onClick: (() -> Uni
             Glyph(icon)
             Spacer(Modifier.width(14.dp))
         }
+        val large = LocalDensity.current.fontScale > 1.3f
         val name = @Composable { modifier: Modifier ->
             Column(modifier) {
-                Text(label, style = MaterialTheme.typography.titleMedium)
+                if (large) Fitted(label, style = MaterialTheme.typography.titleMedium) else Text(label, style = MaterialTheme.typography.titleMedium)
                 if (note != null) Quiet(note)
             }
         }
         val amount = @Composable { Text(value, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.End) }
-        if (LocalDensity.current.fontScale > 1.3f || value.length > 14) {
+        if (large || value.length > 14) {
             // The value goes below the name when both do not fit, instead of breaking words.
             FlowRow(Modifier.weight(1f), Arrangement.SpaceBetween) { name(Modifier.padding(end = 12.dp)); amount() }
         } else {

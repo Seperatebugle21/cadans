@@ -793,6 +793,7 @@ struct ChallengeForm: View {
                     requests.run {
                         let id = try await book.create(draft: draft)
                         Feel.done()
+                        Task { await Reminders.joined(app.core) }
                         // The list of ready-made challenges below goes too.
                         router.replace(.challenge(id), last: 2)
                     }

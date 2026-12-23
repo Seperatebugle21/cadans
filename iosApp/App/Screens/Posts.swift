@@ -342,9 +342,10 @@ struct NewPostScreen: View {
     @State private var card: PostCard?
     @State private var choosing = false
 
-    init(group: String?, challenge: String?) {
+    init(group: String?, challenge: String?, card: PostCard?) {
         self.challenge = challenge
         _group = State(initialValue: group)
+        _card = State(initialValue: card)
     }
 
     var body: some View {

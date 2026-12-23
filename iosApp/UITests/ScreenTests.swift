@@ -70,6 +70,9 @@ final class ScreenTests: AppTestCase {
 
         open("training")
         try keep("training")
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Monday'")).firstMatch)
+        try keep("day")
+        back()
         try visit("Exercises", "exercises")
         tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Barbell'")).firstMatch)
         try keep("exercise")
@@ -98,7 +101,7 @@ final class ScreenTests: AppTestCase {
 
         open("health")
         try keep("health")
-        for (row, picture) in [("Recovery", "recovery"), ("Sleep", "sleep"), ("How do you feel", "check-in"), ("Activities", "activities"), ("Milestones", "milestones"), ("What goes together", "links"), ("Report", "report"), ("Weight", "metric")] {
+        for (row, picture) in [("Recovery", "recovery"), ("Sleep", "sleep"), ("How do you feel", "check-in"), ("Activities", "activities"), ("Milestones", "milestones"), ("What goes together", "links"), ("Your week", "week"), ("Report", "report"), ("Weight", "metric")] {
             try visit(row, picture)
             if picture == "sleep" {
                 try visit("Everything about this night", "night")

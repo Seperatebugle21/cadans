@@ -517,6 +517,9 @@ class TrainingBook internal constructor(
         ProgressPoint(now.dayOf(w.startedAtMs), Strength.bestEstimatedMax(e), work.mapNotNull { it.weightKg }.maxOrNull(), e.sets.sumOf { it.volumeKg }, work.mapNotNull { it.reps }.maxOrNull(), work.mapNotNull { it.seconds }.maxOrNull())
     }
 
+    /** For each day since [from] how somebody did, as a percentage of what is usual for them. */
+    internal fun form(from: LocalDate): Map<LocalDate, Double> = Strength.form(history(), from) { now.dayOf(it) }
+
     /** Weeks in a row, up to last week, in which the planned number of training days was reached. */
     fun weeksOnTrack(): Int {
         val goal = profiles.profile()?.trainingDaysPerWeek ?: return 0

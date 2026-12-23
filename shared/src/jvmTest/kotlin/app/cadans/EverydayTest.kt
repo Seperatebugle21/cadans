@@ -44,10 +44,13 @@ class EverydayTest {
     @Test
     fun remindersAreOffUntilSetAndSurviveOnlyValidTimes() {
         val core = core()
-        Reminder.entries.forEach {
-            assertNull(core.reminders.time(it))
-            assertFalse(core.reminders.due(it))
+        for (kind in Reminder.entries) {
+            // Who joins a challenge asked for this one. Without a challenge it never comes.
+            assertEquals(if (kind == Reminder.Challenge) 19 * 60 + 30 else null, core.reminders.time(kind))
+            assertFalse(core.reminders.due(kind))
         }
+        core.reminders.set(Reminder.Challenge, null)
+        assertNull(core.reminders.time(Reminder.Challenge), "It stays off")
         core.reminders.set(Reminder.Food, 1230)
         assertEquals(1230, core.reminders.time(Reminder.Food))
         assertFailsWith<IllegalArgumentException> { core.reminders.set(Reminder.Food, 1440) }
@@ -60,7 +63,7 @@ class EverydayTest {
         val now = TestNow()
         val core = core(now).apply { profiles.save(lifter()) }
         val today = now.today()
-        val daily = Reminder.entries - Reminder.Week
+        val daily = Reminder.entries - Reminder.Week - Reminder.Challenge
         daily.forEach { core.reminders.set(it, 600) }
         assertTrue(daily.all(core.reminders::due))
 

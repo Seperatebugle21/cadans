@@ -16,7 +16,7 @@ enum class Topic(val needs: CoachPermission? = null) {
     Macros, CalorieGoal(CoachPermission.Nutrition), Eat(CoachPermission.Nutrition), Goals,
     Technique, Exercises, RestDays(CoachPermission.Training), RestBetween, HowHeavy, Reps, WarmUp, Cardio, Stalled(CoachPermission.Training),
     LoseFat, BuildMuscle, ShortTime, Motivation, WhatTrain(CoachPermission.Training), TrainNow(CoachPermission.Training),
-    Recovery(CoachPermission.Recovery), Sleep(CoachPermission.Sleep), Weight(CoachPermission.Health), Steps(CoachPermission.Training), Week, About;
+    Recovery(CoachPermission.Recovery), Sleep(CoachPermission.Sleep), Weight(CoachPermission.Health), Steps(CoachPermission.Training), Together, Week, About;
 
     /** Always answered with the fixed text, on every phone. */
     val fixed: Boolean get() = this <= Injury
@@ -192,6 +192,11 @@ object Questions {
                 "should i+train, should i+work out, should i+exercise, can i+train, can i+work out, bad+train, bad+exercise, bad+work out, good time, good idea, train today, workout today, skip today, overslaan, better to rest, " +
                 "dois je+entrain, puis je+entrain, je peux+entrain, mauvais+entrain, mauvais+sport, bon moment, bonne idee, entrain+aujourd, soll ich+train, darf ich+train, kann ich+train, schlecht+train, schlecht+sport, heute+train, jetzt+train, gute idee",
             "=trainen, =sporten, =train, =training, workout, =exercise, entrainer, trainieren, =sport",
+        ),
+        Rule(
+            Topic.Together,
+            "samenhang, hangt+samen, hangen+samen, verband, invloed, effect+slaap, effect+eten, patroon, patronen, influence, =affect, =affects, pattern, connection, related, go together, impact, " +
+                "va ensemble, vont ensemble, =lien, =liens, tendance, effet+sommeil, zusammenhang, hangt+zusammen, hangen+zusammen, einfluss, auswirkung, muster",
         ),
         Rule(Topic.Recovery, "herstel, =kapot, uitgeput, exhausted, epuise, erschopft, recover, recuperation, recupere, erholung, erholt, regenerat, uitgerust, =hrv, hartslag, heart rate, rythme cardiaque, herzfrequenz, =moe, =tired, fatigue, =mude, vermoeid"),
         Rule(Topic.Sleep, "slaap, slapen, slecht geslapen, sliep, wakker, sleep, slept, insomnia, dormir, =dors, dormi, sommeil, insomnie, schlaf, schlafe, geschlafen, bedtijd, bedtime"),

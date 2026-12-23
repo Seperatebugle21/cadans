@@ -120,11 +120,11 @@ import app.cadans.social.Standing
 import app.cadans.social.ToConfirm
 import app.cadans.store.Days
 import app.cadans.text.T
-import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
+import kotlin.math.roundToInt
 
 @Composable
 fun ChallengeScreen(go: Navigator, id: String) {
@@ -153,11 +153,13 @@ fun ChallengeScreen(go: Navigator, id: String) {
         val challenge = board.challenge
         item { Header(board) { round = it } }
         if (!challenge.joined) {
-            item { Join(challenge, free && !suspended) { joins, team ->
-                // The reminder is on by itself, but the phone still has to allow notifications.
-                if (joins && reminder.on) reminder.set(true) {}
-                act { book.respond(id, joins, team); if (joins) book.open(id) else go.back() }
-            } }
+            item {
+                Join(challenge, free && !suspended) { joins, team ->
+                    // The reminder is on by itself, but the phone still has to allow notifications.
+                    if (joins && reminder.on) reminder.set(true) {}
+                    act { book.respond(id, joins, team); if (joins) book.open(id) else go.back() }
+                }
+            }
         } else if (challenge.measure.entered && board.round == board.currentRound) {
             item { EnterPanel(board, free) { day, amount, camera, note, media -> act { book.enter(id, day, amount, camera, note, media) } } }
         }

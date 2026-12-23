@@ -21,6 +21,7 @@ LATER = {
     "0004_growing.sql": (("POST", "rest/v1/rpc/server_level", {}), "challenges with a goal that goes up"),
     "0005_admin.sql": (("POST", "rest/v1/rpc/admin_state", {}), "the developer pages for admins"),
     "0006_code.sql": (("POST", "rest/v1/rpc/key_kept", {}), "a code by e-mail on a new phone and challenges in seconds"),
+    "0007_products.sql": (("POST", "rest/v1/rpc/admin_products", {}), "products that people add, encouragement in challenges, and a code before an account is deleted"),
 }
 CLOSED = "42501"
 BACK = "cadans://login"

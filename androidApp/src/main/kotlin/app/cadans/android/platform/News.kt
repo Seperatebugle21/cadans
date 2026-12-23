@@ -19,8 +19,8 @@ import app.cadans.android.R
 import app.cadans.android.cadans
 import app.cadans.app.AppCore
 import app.cadans.text.T
-import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.MutableStateFlow
+import java.util.concurrent.TimeUnit
 
 /**
  * Looks for news about four times an hour, because Cadans has no service of another company that could push it. Android
@@ -28,7 +28,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
  */
 object News {
     /** What a notification was about. */
-    enum class Goal { Friends, Desk }
+    enum class Goal { Friends, Desk, Week }
 
     private const val CHANNEL = "news"
     private const val DESK_CHANNEL = "desk"
@@ -38,6 +38,9 @@ object News {
 
     /** Somebody touched a notification and wants to see what it is about. It waits until the app is unlocked. */
     val asked = MutableStateFlow<Goal?>(null)
+
+    /** Opens the app at [goal]. */
+    fun open(context: Context, goal: Goal): Intent = Intent(context, MainActivity::class.java).putExtra(OPEN, goal.name)
 
     fun take(intent: Intent) {
         asked.value = Goal.entries.firstOrNull { it.name == intent.getStringExtra(OPEN) } ?: return
@@ -76,7 +79,7 @@ object News {
         manager.createNotificationChannel(NotificationChannelCompat.Builder(channel, NotificationManager.IMPORTANCE_DEFAULT).setName(name).build())
         if (!manager.areNotificationsEnabled()) return
         val open = PendingIntent.getActivity(
-            context, FIRST + goal.ordinal, Intent(context, MainActivity::class.java).putExtra(OPEN, goal.name), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            context, FIRST + goal.ordinal, open(context, goal), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val notification = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_notification)

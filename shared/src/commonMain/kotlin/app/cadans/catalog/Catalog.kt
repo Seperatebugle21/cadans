@@ -127,7 +127,7 @@ class Catalog(generic: SqlDriver, openFoodFacts: SqlDriver, private val language
             if (code.length !in 8..14 || !code.all { it in '0'..'9' }) return false
             val digits = code.padStart(14, '0').map { it - '0' }
             val sum = digits.dropLast(1).withIndex().sumOf { (place, digit) -> if (place % 2 == 0) digit * 3 else digit }
-            val ofShop = if (code.length == 8) code[0] == '2' else digits[0] == 0 && (digits[1] == 2 || digits[1] == 0 && digits[2] == 2)
+            val ofShop = if (code.length == 8) code[0] == '2' else digits[0] == 0 && (digits[1] == 2 || (digits[1] == 0 && digits[2] == 2))
             return code.any { it != '0' } && (10 - sum % 10) % 10 == digits.last() && !ofShop
         }
 

@@ -29,6 +29,8 @@ private struct TodayData {
     /// What runs now, with what still asks something first.
     let challenges: [ChallengeBoard]
     let milestones: [MilestoneProgress]
+    /// On Sunday and Monday: how many weeks ago the week is that is worth a look, with its numbers.
+    let week: (back: Int, week: Week)?
 
     init(_ core: AppCore) {
         let day = core.today
@@ -58,6 +60,7 @@ private struct TodayData {
         social = core.social?.state.value as? SocialState
         challenges = core.social?.running() ?? []
         milestones = Array(core.milestones.all().prefix(3))
+        week = core.reports.weekToLookAt().map { (Int(truncating: $0), core.reports.week(back: $0.int32Value)) }
     }
 }
 
@@ -191,6 +194,7 @@ private struct DeckCard: View {
             if let date {
                 Text(date).look(.name).lineLimit(1).minimumScaleFactor(0.6).frame(height: 44).padding(.trailing, 110).padding(.bottom, 14)
                     .accessibilityAddTraits(.isHeader)
+                if let (back, week) = data.week { LookBack(week: week) { grow(into: .week(back)) } }
             }
             CardContents(card: card, data: data, lead: lead, open: card == .water ? nil : open, openWorkout: openWorkout)
         }
@@ -242,6 +246,31 @@ private struct DeckCard: View {
 
     private func openWorkout() {
         parts.curtain.draw(from: spot.frame, corner: 38, Hue.training.ground(evening: evening).field) { app.workoutOpen = true }
+    }
+}
+
+/// Leads to the page about the week, on the days that it is about to end or just did.
+private struct LookBack: View {
+    @Environment(AppModel.self) private var app
+    let week: Week
+    let open: () -> Void
+
+    var body: some View {
+        Button(action: open) {
+            Panel {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(app.t[.weekTitle]).look(.name)
+                        Quiet(app.t.summary(week: week))
+                    }
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: "arrow.right").font(.system(size: 18, weight: .bold)).accessibilityHidden(true)
+                }
+            }
+        }
+        .pressable()
+        .padding(.bottom, 22)
     }
 }
 

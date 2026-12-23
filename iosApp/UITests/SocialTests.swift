@@ -159,6 +159,10 @@ final class SocialTests: AppTestCase {
         see("Can the rest timer make a different sound?")
         keep("admin-feedback")
         back()
+        tap(starting("New products"))
+        see("Oma's koekjes")
+        keep("admin-products")
+        back()
         tap("Everybody with an account")
         see("bram@example.com")
         keep("admin-people")
@@ -204,6 +208,70 @@ final class SocialTests: AppTestCase {
         see("The server keeps your key for this")
         keep("account-signed-in")
         XCTAssertTrue(app.switches["Code by e-mail on a new device"].firstMatch.exists)
+
+        // The account goes away with another code from the e-mail, and not before.
+        tap("Delete account")
+        see("This removes your account and all synced data from the server at once. The data on this device stays.")
+        tap("Send me a code")
+        see("We sent a code to anna@example.com. Type it here to delete your account.")
+        keep("account-delete")
+        type("12345678", into: app.textFields["Code from the e-mail"].firstMatch)
+        tap("Delete account")
+        XCTAssertTrue(app.textFields["E-mail"].firstMatch.waitForExistence(timeout: 10))
+    }
+
+    private func openOnline() {
+        app = XCUIApplication()
+        app.launchArguments = ["-sample", "-friends", "-online", "-language", "en"]
+        app.launch()
+        XCTAssertTrue(part("today").waitForExistence(timeout: 20))
+    }
+
+    func testAFriendWhoStillHasToDoItGetsAFewWords() {
+        openOnline()
+        tap("Settings")
+        tap("Friends")
+        tap("Challenges")
+        tap(starting("100 × Push-ups a day"))
+        tap("Encourage")
+        see("Hanne")
+        keep("challenge-encourage")
+        tap("Mine is done. Now you!")
+        see("Sent")
+        keep("challenge-encouraged")
+    }
+
+    func testAWeekIsSharedByChoice() {
+        openOnline()
+        open("health")
+        tap(starting("Your week"))
+        keep("week")
+        tap("Week before")
+        see("Trainings on your plan")
+        keep("week-before")
+        tap("Share")
+        see("Choose what friends see. Your weight and what you eat are never part of it.")
+        keep("week-share")
+        tap("Share with friends")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'My week,'")).firstMatch.waitForExistence(timeout: 5))
+        keep("week-post")
+    }
+
+    func testAProductThatNobodyKnowsGoesToTheAdmins() {
+        openOnline()
+        open("food")
+        tap("Add food: Breakfast")
+        tap("Scan barcode")
+        type("9876543210982", into: app.textFields["barcode"])
+        tap("Search")
+        see("This product is not in the database yet")
+        tap("Create food")
+        type("Oma's koekjes", into: app.textFields["Name"].firstMatch)
+        type("480", into: app.textFields["Energy"].firstMatch)
+        XCTAssertTrue(scroll(to: app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Share this product'")).firstMatch))
+        keep("product-share")
+        tap("Save")
+        XCTAssertTrue(app.textFields["Amount in grams"].waitForExistence(timeout: 10))
     }
 
     /// Nobody else sees that these pages exist.

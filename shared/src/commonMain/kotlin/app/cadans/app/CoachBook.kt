@@ -19,6 +19,7 @@ class CoachBook internal constructor(
     private val training: TrainingBook,
     private val nutrition: NutritionBook,
     private val health: HealthBook,
+    private val patterns: PatternBook,
 ) {
     private val now get() = store.now
 
@@ -44,8 +45,7 @@ class CoachBook internal constructor(
             exercises = given(CoachPermission.Training) { training.progressForCoach() }.orEmpty(),
             musclesBehind = given(CoachPermission.Training) { training.musclesBehind() }.orEmpty(),
             weeksOnTrack = given(CoachPermission.Training) { training.weeksOnTrack() } ?: 0,
-            sleepEnergy = given(CoachPermission.Sleep) { given(CoachPermission.Recovery) { health.sleepAndEnergy() } },
-            sleepTraining = given(CoachPermission.Sleep) { given(CoachPermission.Training) { health.sleepAndTraining() } },
+            pattern = patterns.comparisons(consents::allows).firstOrNull()?.pattern,
         )
         val declined = recentlyDeclined()
         return Coach.insights(input).map { if (it.kind.name in declined) it.copy(proposal = null) else it }

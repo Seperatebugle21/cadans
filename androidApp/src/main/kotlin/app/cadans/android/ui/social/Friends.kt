@@ -100,8 +100,8 @@ import app.cadans.social.SocialState
 import app.cadans.sync.CloudException
 import app.cadans.sync.CloudProblem
 import app.cadans.text.T
-import kotlin.reflect.KMutableProperty0
 import kotlinx.coroutines.launch
+import kotlin.reflect.KMutableProperty0
 
 /** Runs one request at a time and keeps what went wrong for the screen to show. */
 class Requests(private val launch: (suspend () -> Unit) -> Unit) {

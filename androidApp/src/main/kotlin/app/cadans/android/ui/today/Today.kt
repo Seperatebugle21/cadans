@@ -74,6 +74,7 @@ import app.cadans.android.ui.groundOf
 import app.cadans.android.ui.health.MilestoneBlock
 import app.cadans.android.ui.live
 import app.cadans.android.ui.parts.Action
+import app.cadans.android.ui.parts.Arrow
 import app.cadans.android.ui.parts.Bars
 import app.cadans.android.ui.parts.Button
 import app.cadans.android.ui.parts.Face
@@ -86,6 +87,7 @@ import app.cadans.android.ui.parts.LocalArrival
 import app.cadans.android.ui.parts.LocalBarRoom
 import app.cadans.android.ui.parts.Moon
 import app.cadans.android.ui.parts.PageWidth
+import app.cadans.android.ui.parts.Panel
 import app.cadans.android.ui.parts.Quiet
 import app.cadans.android.ui.parts.Ring
 import app.cadans.android.ui.parts.Rolling
@@ -106,6 +108,7 @@ import app.cadans.app.MilestoneProgress
 import app.cadans.app.MuscleVolume
 import app.cadans.app.PlanState
 import app.cadans.app.PlanToday
+import app.cadans.app.Week
 import app.cadans.coach.Coach
 import app.cadans.coach.Insight
 import app.cadans.health.Recovery
@@ -162,6 +165,8 @@ private data class TodayData(
     /** What runs now, with what still asks something first. */
     val challenges: List<ChallengeBoard>,
     val milestones: List<MilestoneProgress>,
+    /** On Sunday and Monday: how many weeks ago the week is that is worth a look, with its numbers. */
+    val week: Pair<Int, Week>?,
 )
 
 private fun read(core: AppCore): TodayData {
@@ -195,6 +200,7 @@ private fun read(core: AppCore): TodayData {
         social = core.social?.state?.value,
         challenges = core.social?.running().orEmpty(),
         milestones = core.milestones.all().take(3),
+        week = core.reports.weekToLookAt()?.let { it to core.reports.week(it) },
     )
 }
 
@@ -279,7 +285,10 @@ private fun LazyItemScope.DeckCard(card: HomeCard, index: Int, cards: List<HomeC
             .then(open).then(fill).fillMaxWidth(),
     ) {
         Column(Modifier.widthIn(max = PageWidth).padding(start = 24.dp, end = 24.dp, top = if (header) 6.dp else 26.dp, bottom = if (last) LocalBarRoom.current + 56.dp else 30.dp)) {
-            if (header) Header(data.day, go)
+            if (header) {
+                Header(data.day, go)
+                data.week?.let { (back, week) -> LookBack(week) { go.open(Route.Week(back)) } }
+            }
             CompositionLocalProvider(LocalGround provides if (field == ground.panel || card == HomeCard.Water) ground.onCard else ground) {
                 Contents(card, data, go, lead = index == 0 && header)
             }
@@ -294,6 +303,21 @@ private fun Header(day: LocalDate, go: Navigator) {
         Text(t.with(T.DateWithWeekday, t.weekday(day).replaceFirstChar { it.uppercase() }, t.date(day)), Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
         Action(R.drawable.ic_tune, t[T.CustomizeHome]) { go.open(Route.Arrange) }
         Action(R.drawable.ic_settings, t[T.Settings]) { go.open(Route.Settings) }
+    }
+}
+
+/** Leads to the page about the week, on the days that it is about to end or just did. */
+@Composable
+private fun LookBack(week: Week, onOpen: () -> Unit) {
+    val t = LocalTexts.current
+    Panel(Modifier.padding(bottom = 22.dp), onOpen) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(t[T.WeekTitle], style = MaterialTheme.typography.titleMedium)
+                Quiet(t.summary(week))
+            }
+            Arrow()
+        }
     }
 }
 

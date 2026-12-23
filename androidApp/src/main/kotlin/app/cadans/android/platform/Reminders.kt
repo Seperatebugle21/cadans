@@ -46,7 +46,7 @@ object Reminders {
         val manager = NotificationManagerCompat.from(context)
         manager.createNotificationChannel(NotificationChannelCompat.Builder(CHANNEL, NotificationManager.IMPORTANCE_DEFAULT).setName(t[T.ChannelReminders]).build())
         if (!manager.areNotificationsEnabled()) return
-        val open = PendingIntent.getActivity(context, 100 + kind.ordinal, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+        val open = PendingIntent.getActivity(context, 100 + kind.ordinal, if (kind == Reminder.Week) News.open(context, News.Goal.Week) else Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(t.of(kind))

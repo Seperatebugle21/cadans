@@ -4,7 +4,6 @@ import SwiftUI
 struct SettingsScreen: View {
     @Environment(AppModel.self) private var app
     @Environment(\.ground) private var ground
-    @State private var waiting: AdminState?
 
     var body: some View {
         @Bindable var app = app

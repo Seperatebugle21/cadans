@@ -30,6 +30,7 @@ sealed interface Route {
     @Serializable data object Avoid : Route
     @Serializable data object Recipes : Route
     @Serializable data object Report : Route
+    @Serializable data class Week(val back: Int = 0) : Route
     @Serializable data object Shopping : Route
     @Serializable data class RecipeEditor(val id: String? = null) : Route
 
@@ -73,6 +74,6 @@ sealed interface Route {
     @Serializable data object News : Route
     @Serializable data class Post(val id: String) : Route
     @Serializable data class Posts(val challenge: String) : Route
-    @Serializable data class NewPost(val group: String? = null, val challenge: String? = null) : Route
+    @Serializable data class NewPost(val group: String? = null, val challenge: String? = null, val week: String? = null, val parts: String = "") : Route
     @Serializable data class ReportContent(val post: String, val comment: Long? = null) : Route
 }

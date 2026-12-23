@@ -65,8 +65,6 @@ import app.cadans.android.ui.parts.Trash
 import app.cadans.android.ui.parts.rows
 import app.cadans.app.DayValue
 import app.cadans.app.Report
-import app.cadans.health.Link
-import app.cadans.health.LinkStrength
 import app.cadans.health.Links
 import app.cadans.health.NightReport
 import app.cadans.health.Recovery
@@ -127,6 +125,7 @@ fun HealthScreen(go: Navigator) {
                 Entry(t[T.Activities]) { go.open(Route.Activities) }
                 Entry(t.of(HomeCard.Milestones)) { go.open(Route.Milestones) }
                 Entry(t[T.LinksTitle]) { go.open(Route.Links) }
+                Entry(t[T.WeekTitle]) { go.open(Route.Week()) }
                 Entry(t[T.ReportTitle]) { go.open(Route.Report) }
             }
         }
@@ -334,24 +333,6 @@ private fun MetricChart(metric: Metric, days: List<DayValue>) {
     val t = LocalTexts.current
     val total = metric == Metric.Steps || metric == Metric.ActiveMinutes || metric == Metric.ActiveEnergy
     Chart(days.map { Point(it.day.toEpochDays().toDouble(), t.date(it.day), it.value) }, { t.metric(metric, it) }, t.of(metric), fromZero = total)
-}
-
-@Composable
-fun LinksScreen(go: Navigator) {
-    val t = LocalTexts.current
-    val links = live { c -> listOfNotNull(c.health.sleepAndEnergy()?.let { T.Insight_SleepAndEnergy to it }, c.health.sleepAndTraining()?.let { T.Insight_SleepAndTraining to it }) }
-    Screen(t[T.LinksTitle], go::back) {
-        if (links == null) return@Screen
-        if (links.isEmpty()) item { Quiet(t[T.LinksEmpty]) }
-        rows<Pair<T, Link>>(links) { (title, link) ->
-            Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(t[title], style = MaterialTheme.typography.titleMedium)
-                Text(t[if (link.positive) T.LinkUp else T.LinkDown], style = MaterialTheme.typography.bodyLarge)
-                Quiet(t.with(T.LinkStrength, t.of(link.strength), link.days))
-            }
-        }
-        if (links.isNotEmpty()) item { Quiet(t[T.LinksNote], Modifier.padding(top = 12.dp)) }
-    }
 }
 
 @Composable

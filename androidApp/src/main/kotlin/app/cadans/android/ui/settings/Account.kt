@@ -58,8 +58,8 @@ import app.cadans.sync.SignInWay
 import app.cadans.sync.SyncState
 import app.cadans.sync.WrongSecretException
 import app.cadans.text.T
-import java.time.Instant
 import kotlinx.coroutines.launch
+import java.time.Instant
 
 @Composable
 fun AccountScreen(go: Navigator) {

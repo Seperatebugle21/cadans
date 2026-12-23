@@ -19,5 +19,10 @@
   {"id": "me", "name": "Anna", "email": "anna@example.com", "minor": false, "since": "2026-11-20T10:00:00Z", "seen": "2026-12-09T17:00:00Z", "confirmed": true, "ways": ["google"], "devices": 2, "locked": true, "bytes": 912000, "helper": true, "reports": 0},
   {"id": "d", "name": "Dries", "email": "dries@example.com", "minor": false, "since": "2026-11-18T10:00:00Z", "seen": "2026-12-08T17:00:00Z", "confirmed": true, "ways": ["google", "email"], "devices": 1, "locked": true, "bytes": 77000, "paused": "2026-12-16T10:00:00Z", "helper": false, "reports": 3},
   {"id": "z", "email": "zoe@example.com", "since": "2026-11-02T10:00:00Z", "confirmed": false, "ways": ["email"], "devices": 0, "locked": false, "bytes": 0, "helper": false, "reports": 0}
- ]
+ ],
+  "media_left": [],
+  "admin_products": [
+    {"id": 5, "code": "9876543210982", "name": "Oma's koekjes", "brand": "Bakkerij Peeters", "per100": {"Energy": 480, "Protein": 6.5, "Carbs": 62, "Fat": 22, "Sugar": 28}, "serving": 25, "at": "2026-12-09T14:00:00Z"},
+    {"id": 6, "code": "9876543210999", "name": "Iets", "per100": {"Energy": 1}, "at": "2026-12-08T09:00:00Z"}
+  ]
 }

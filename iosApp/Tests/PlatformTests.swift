@@ -237,13 +237,10 @@ final class PlatformTests: XCTestCase {
 
     @MainActor
     func testNewsBecomesOneNotification() throws {
-        let core = CoreTests.core()
-        XCTAssertNil(News.message(core, []))
-        func notice(_ id: Int64, _ name: String) -> Notice { Notice(id: id, kind: .friendask, name: name, post: nil, group: nil, challenge: nil, at: "2026-12-09T10:00:00Z", seen: false) }
-        let content = try XCTUnwrap(News.message(core, [notice(1, "Bram"), notice(3, "Cleo"), notice(2, "Bram")])).content
-        XCTAssertTrue(content.title.contains("Cleo"), content.title)
-        XCTAssertTrue(content.body.contains("Bram"), content.body)
-        XCTAssertFalse(content.body.contains("\n"), "The same sentence only stands there once")
+        XCTAssertNil(News.message(News.latest, []))
+        let content = try XCTUnwrap(News.message(News.latest, ["Cleo wants to be friends", "Bram already did “Push-ups” today. Your turn!"])).content
+        XCTAssertEqual(content.title, "Cleo wants to be friends")
+        XCTAssertEqual(content.body, "Bram already did “Push-ups” today. Your turn!")
     }
 
     /// Bars once had no width and nobody noticed, because the axes were there.

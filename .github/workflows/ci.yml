@@ -76,6 +76,9 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: ./.github/actions/setup
+        with:
+          cloud-url: ${{ vars.CADANS_CLOUD_URL }}
+          cloud-key: ${{ vars.CADANS_CLOUD_KEY }}
       - name: Install the Android platform
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" > /dev/null
       - name: Lint
@@ -315,6 +318,9 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: ./.github/actions/setup
+        with:
+          cloud-url: ${{ vars.CADANS_CLOUD_URL }}
+          cloud-key: ${{ vars.CADANS_CLOUD_KEY }}
       - name: Create the Xcode project
         run: |
           which xcodegen || brew install --quiet xcodegen

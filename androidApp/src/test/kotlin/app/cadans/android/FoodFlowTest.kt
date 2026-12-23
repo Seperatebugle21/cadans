@@ -22,9 +22,9 @@ import app.cadans.model.Nutrient
 import app.cadans.nutrition.MealIdeas
 import app.cadans.store.Days
 import app.cadans.text.T
+import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import org.junit.Test
 
 /** Finding, logging and removing food. */
 class FoodFlowTest : AppTest() {

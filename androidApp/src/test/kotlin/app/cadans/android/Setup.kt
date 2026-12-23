@@ -45,6 +45,10 @@ class TestNow(var time: Long = 1_796_836_800_000) : Now {
     override fun zone(): TimeZone = TimeZone.of("Europe/Brussels")
 }
 
+/** What the server sends to somebody who runs the app. */
+fun String.asAdmin(level: Int = 7) = replace("\"level\": 7", "\"level\": $level")
+    .replace("\"moderator\": false", """"moderator": true, "desk": {"reports":2,"appeals":1,"feedback":2,"products":2,"mark":"9.3.21.6","data_bytes":38500000,"file_bytes":214000000}""")
+
 /**
  * The key store of Android only exists on a phone, so secrets stay in memory here.
  * With [admin] this person runs the app. With [social] somebody is signed in with friends and a challenge, as the app last saw them. The address leads nowhere, so every request fails.
@@ -61,7 +65,7 @@ private class TestPlatform(platform: AndroidPlatform, social: Boolean, server: S
         if (social) {
             secrets.write("session", """{"access_token":"x","refresh_token":"x","user":{"id":"me","email":"anna@example.com"},"expiresAtMs":9999999999999}""")
             val store = RecordStore(userDatabase, TestNow())
-            for (name in listOf("social", "social_posts")) store.putSetting(name, checkNotNull(TestApp::class.java.getResource("/$name.json")).readText().replace("\"moderator\": false", "\"moderator\": $admin"))
+            for (name in listOf("social", "social_posts")) store.putSetting(name, checkNotNull(TestApp::class.java.getResource("/$name.json")).readText().let { if (admin) it.asAdmin() else it })
         }
     }
 }

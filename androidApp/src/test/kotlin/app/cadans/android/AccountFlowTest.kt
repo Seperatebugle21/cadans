@@ -4,8 +4,10 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import app.cadans.android.ui.Route
@@ -45,6 +47,9 @@ class AccountFlowTest : AppTest() {
                 "rpc/key_forget" -> 204 to "".also { kept = false }
                 "rpc/key_keep" -> 204 to "".also { kept = true }
                 "rpc/register_device" -> 204 to ""
+                "rpc/media_left" -> 200 to "[]"
+                "rpc/delete_account" -> 204 to ""
+                "rpc/delete_later" -> 200 to "\"2026-12-12T17:20:00Z\""
                 else -> 404 to "{}"
             }
             call.responseHeaders.add("Content-Type", "application/json")
@@ -120,6 +125,59 @@ class AccountFlowTest : AppTest() {
         ui.waitUntil(5000) { kept }
         assertTrue(ui.onAllNodesWithText(t[T.CodeByMailAsk]).fetchSemanticsNodes().isEmpty())
         assertEquals(true, app.core.account?.codeByMail)
+    }
+
+    @Test
+    fun anAccountOnlyGoesAwayWithTheCodeFromTheMail() {
+        val app = app(social = true)
+        val t = app.core.texts()
+        app.secrets.write("data_key", "${"A".repeat(43)}=")
+        app.show(Route.Account)
+        waitFor("anna@example.com")
+        val delete = hasText(t[T.DeleteAccount]) and isEnabled()
+        ui.waitUntil(5000) { ui.onAllNodes(delete).fetchSemanticsNodes().isNotEmpty() }
+        reach(delete)
+        ui.onNode(delete).performClick()
+        see(t[T.DeleteAccountBody])
+        shoot("account-delete")
+        assertEquals(0, asked.count { it == "otp" })
+        tap(t[T.DeleteAccountNext])
+        waitFor(t.with(T.DeleteAccountMail, "anna@example.com"))
+        type(t[T.EmailCode], "111")
+        ui.onAllNodesWithText(t[T.DeleteAccount]).onLast().performClick()
+        waitFor(t.of(CloudProblem.WrongCode))
+        shoot("account-delete-code")
+        assertFalse("rpc/delete_account" in asked)
+        type(t[T.EmailCode], CODE)
+        ui.onAllNodesWithText(t[T.DeleteAccount]).onLast().performClick()
+        ui.waitUntil(5000) { "rpc/delete_account" in asked }
+        waitFor(t[T.SignIn])
+        assertEquals(false, app.core.account?.signedIn)
+        assertTrue(app.core.training.history().isNotEmpty(), "What is on the phone stays")
+    }
+
+    @Test
+    fun withoutAMailAnAccountGoesAwayAfterThreeDays() {
+        val app = app(social = true)
+        val t = app.core.texts()
+        app.secrets.write("data_key", "${"A".repeat(43)}=")
+        app.show(Route.Account)
+        waitFor("anna@example.com")
+        val delete = hasText(t[T.DeleteAccount]) and isEnabled()
+        ui.waitUntil(5000) { ui.onAllNodes(delete).fetchSemanticsNodes().isNotEmpty() }
+        reach(delete)
+        ui.onNode(delete).performClick()
+        see(t[T.DeleteAccountBody])
+        reach(hasText(t[T.DeleteLater]))
+        tap(t[T.DeleteLater])
+        see(t[T.DeleteLaterBody])
+        assertFalse("rpc/delete_later" in asked)
+        tap(t[T.DeleteLaterGo])
+        ui.waitUntil(5000) { app.core.account?.leavingAtMs != null }
+        assertEquals(false, app.core.account?.canLeaveNow)
+        shoot("account-delete-later")
+        app.now.time += 3 * 24 * 3_600_000L
+        assertEquals(true, app.core.account?.canLeaveNow)
     }
 
     private companion object {

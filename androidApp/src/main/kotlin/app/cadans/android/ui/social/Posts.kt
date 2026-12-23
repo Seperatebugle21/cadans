@@ -84,6 +84,7 @@ import app.cadans.android.ui.parts.bounce
 import app.cadans.android.ui.parts.rows
 import app.cadans.app.Feed
 import app.cadans.app.SocialBook
+import app.cadans.app.WeekPart
 import app.cadans.app.postCards
 import app.cadans.home.Place
 import app.cadans.model.Food
@@ -97,6 +98,7 @@ import app.cadans.social.PostCard
 import app.cadans.social.ReactionKind
 import app.cadans.text.T
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 
 /** The first letter of a name on a colour that stays the same for that name. */
 @Composable
@@ -286,7 +288,7 @@ fun PostsScreen(go: Navigator, challenge: String) {
 }
 
 @Composable
-fun NewPostScreen(go: Navigator, group: String?, challenge: String?) {
+fun NewPostScreen(go: Navigator, group: String?, challenge: String?, week: String? = null, parts: String = "") {
     val core = LocalCore.current
     val book = core.social ?: return
     val t = LocalTexts.current
@@ -294,7 +296,7 @@ fun NewPostScreen(go: Navigator, group: String?, challenge: String?) {
     val requests = rememberRequests()
     val picked = rememberPicked()
     var words by rememberSaveable { mutableStateOf("") }
-    var card by remember { mutableStateOf<PostCard?>(null) }
+    var card by remember { mutableStateOf(week?.let { day -> core.reports.weekCard(core.reports.weekOf(LocalDate.parse(day)), WeekPart.entries.filter { it.name in parts.split(',') }.toSet()) }) }
     var choosing by remember { mutableStateOf(false) }
     var where by rememberSaveable { mutableStateOf(group) }
     val me = state?.me ?: return

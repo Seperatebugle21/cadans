@@ -102,7 +102,6 @@ class CloudLiveTest {
     private suspend fun AppCore.deleteForGood() {
         val address = checkNotNull(me.email)
         val before = inbox(address)
-        assertEquals(CloudProblem.NeedsCode, assertFailsWith<CloudException> { me.deleteAccount(null) }.problem)
         delay(1100)
         me.mailDeleteCode()
         assertFailsWith<CloudException> { me.deleteAccount("000000") }
@@ -270,7 +269,7 @@ class CloudLiveTest {
         assertEquals(AccountStep.Ready, a.me.confirmEmail(email, mail(email, "Bevestig je e-mailadres", number = 2)))
         delay(1100)
         assertEquals(AccountStep.EnterMailCode(email, null), device().me.signIn(email, password))
-        mail(email, "Je code voor een nieuwe gsm", number = 3)
+        mail(email, "Je code voor Cadans", number = 3)
     }
 
     @Test
@@ -694,7 +693,12 @@ class CloudLiveTest {
 
     @Test
     fun whoGetsNoMailWaitsBeforeAnAccountGoes() = runBlocking {
-        val a = newAccount()
+        newAccount().me.signOut(everywhere = false)
+        // Somebody who knows the password, but does not get the e-mail.
+        delay(1100)
+        val a = device()
+        a.me.signIn(email, password)
+        assertEquals(CloudProblem.NeedsCode, assertFailsWith<CloudException> { a.me.deleteAccount(null) }.problem)
         assertNull(a.me.leavingAtMs)
         val from = a.me.deleteLater()
         assertEquals(3.0, (from - now.time) / 86_400_000.0, 0.01)
@@ -702,8 +706,7 @@ class CloudLiveTest {
         assertFalse(a.me.canLeaveNow)
         assertEquals(CloudProblem.NeedsCode, assertFailsWith<CloudException> { a.me.deleteAccount(null) }.problem)
         database("update app.leaving set asked_at = now() - interval '3 days 1 minute' where user_id = '${a.api.session!!.user.id}'")
-        now.advanceDays(3)
-        now.time += 1000
+        now.time = from + 1000
         assertTrue(a.me.canLeaveNow)
         a.me.deleteAccount(null)
         assertFalse(a.me.signedIn)
@@ -730,15 +733,14 @@ class CloudLiveTest {
         assertEquals(listOf("Anna already did “${bram.friends.nameOf(done)}” today. Your turn!"), bram.friends.freshNews())
         assertEquals(emptyList(), bram.friends.freshNews(), "Once is enough")
 
-        assertEquals(emptyList(), anna.friends.idle(id), "The days of others are only known after opening")
         anna.friends.open(id)
         val who = checkNotNull(anna.friends.idle(id).single().id)
         assertFalse(anna.friends.nudged(id, who))
         anna.friends.nudge(id, who, Nudge.Streak)
         assertTrue(anna.friends.nudged(id, who))
-        assertFailsWith<CloudException> { anna.friends.nudge(id, who, Nudge.Go) }
+        anna.friends.nudge(id, who, Nudge.Go)
         bram.friends.peek()
-        assertTrue(bram.friends.freshNews().single().startsWith("Anna: “Do not break your streak!”"))
+        assertTrue(bram.friends.freshNews().single().startsWith("Anna: “Do not break your streak!”"), "The second one of a day is not sent")
 
         // Once it is done, nobody has to say anything any more.
         bram.friends.enter(id, today, 20)

@@ -49,6 +49,7 @@ struct CoachScreen: View {
                     Block(title: t[.analysisTitle]) {
                         if !data.all { Quiet(t[.analysisOff]).padding(.bottom, 4) }
                         VStack(spacing: 10) { ForEach(data.parts, id: \.card) { PartCard(part: $0) } }
+                        Leads(.links, t[.linksTitle])
                     }
                 }
             }
@@ -370,6 +371,7 @@ private struct AnswerBlock: View {
         case .checkin: router.open(.checkIn(app.core.today))
         case .training: parts.show(.training, from: spot.frame, evening: evening, app)
         case .weight: router.open(.metric(.weight))
+        case .links: router.open(.links)
         case .permissions: router.open(.permissions)
         default: app.train(app.core.training.nextRoutine())
         }

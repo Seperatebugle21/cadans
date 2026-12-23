@@ -294,7 +294,7 @@ class PlanAndCoachTest : AppTest() {
     fun nothingIsLookedUpBeforeSomebodyChoseThat() {
         val app = Harness("nl").apply { fill() }
         val t = app.core.texts()
-        app.show(Route.Product("9999999999994"))
+        app.show(Route.Product("9876543210982"))
         see(t[T.ProductUnknown])
         reach(hasText(t[T.ProductOnlineYes]))
         shoot("product-ask")
@@ -302,7 +302,7 @@ class PlanAndCoachTest : AppTest() {
         assertTrue(app.core.products.unasked)
         reach(hasText(t[T.CreateFood]))
         tap(t[T.CreateFood])
-        see("9999999999994")
+        see("9876543210982")
     }
 
     @Test

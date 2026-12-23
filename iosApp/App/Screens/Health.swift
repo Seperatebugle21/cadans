@@ -41,6 +41,7 @@ struct HealthScreen: View {
                 Leads(.activities, t[.activities])
                 Leads(.milestones, t.name(value: HomeCard.milestones))
                 Leads(.links, t[.linksTitle])
+                Leads(.week(0), t[.weekTitle])
                 Leads(.report, t[.reportTitle])
             }
         } side: {
@@ -357,38 +358,62 @@ struct MetricScreen: View {
 
 // MARK: Links and check-in
 
+/// What goes together over the past year, and what was compared without showing anything.
 struct LinksScreen: View {
-    private struct Found: Identifiable {
-        let title: T
-        let link: CadansCore.Link
-        var id: T { title }
-    }
-
     @Environment(AppModel.self) private var app
-    @State private var links: [Found]?
+    @State private var all: [Comparison]?
 
     var body: some View {
         let t = app.t
         Page(title: t[.linksTitle]) {
-            if let links {
-                if links.isEmpty { Quiet(t[.linksEmpty]).padding(.vertical, 12) }
-                Rows(links, id: \.id) { found in
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(t[found.title]).look(.name)
-                        Text(t[found.link.positive ? .linkUp : .linkDown])
-                        Quiet(t.with(key: .linkStrength, first: t.name(value: found.link.strength), second: found.link.days))
-                    }
-                    .padding(.vertical, 12)
-                    .accessibilityElement(children: .combine)
+            if let all {
+                let found = all.compactMap(\.pattern)
+                let others = all.filter { $0.pattern == nil }
+                Quiet(t[found.isEmpty ? .linksEmpty : .linksNote]).padding(.bottom, 4)
+                VStack(spacing: 14) { ForEach(found, id: \.kind) { PatternCard(pattern: $0) } }.padding(.vertical, found.isEmpty ? 0 : 10)
+                if !others.isEmpty {
+                    Heading(title: t[.patternOthers])
+                    Rows(others, id: \.kind) { Line(label: t.name(value: $0.kind), value: "", note: t.state(comparison: $0)) }
                 }
-                if !links.isEmpty { Quiet(t[.linksNote]).padding(.vertical, 12) }
             }
         }
-        .reads($links) { core in
-            [
-                core.health.sleepAndEnergy().map { Found(title: .insightSleepAndEnergy, link: $0) },
-                core.health.sleepAndTraining().map { Found(title: .insightSleepAndTraining, link: $0) },
-            ].compactMap { $0 }
+        .reads($all) { $0.patterns.comparisons() }
+    }
+}
+
+/// A pattern in one sentence, with the two averages it comes from.
+private struct PatternCard: View {
+    @Environment(AppModel.self) private var app
+    let pattern: CadansCore.Pattern
+
+    var body: some View {
+        let t = app.t
+        Slab(hue: hue) {
+            Text(t.name(value: pattern.kind)).look(.name)
+            Headline(t.title(pattern: pattern), .small)
+            HStack(alignment: .top, spacing: 16) {
+                ForEach([false, true], id: \.self) { high in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Headline(t.value(pattern: pattern, high: high), .headline)
+                        Text(t.side(pattern: pattern, high: high)).look(.name)
+                        Quiet(t.with(key: .patternDays, first: high ? pattern.highDays : pattern.lowDays))
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            .padding(.vertical, 6)
+            Quiet(t.measured(kind: pattern.kind))
+            Quiet(t.with(key: .linkStrength, first: t.name(value: pattern.link.strength), second: pattern.link.days))
+        }
+    }
+
+    private var hue: Hue {
+        switch pattern.kind {
+        case .sleepandenergy: .friends
+        case .sleepandfood: .food
+        case .trainingandsleep: .sky
+        default: .training
         }
     }
 }

@@ -1,7 +1,8 @@
 package app.cadans.coach
 
 import app.cadans.health.Confidence
-import app.cadans.health.Link
+import app.cadans.health.Pattern
+import app.cadans.health.PatternKind
 import app.cadans.health.RecoveryBand
 import app.cadans.health.RecoveryEstimate
 import app.cadans.health.SleepSummary
@@ -29,15 +30,16 @@ enum class InsightKind(val needs: Set<CoachPermission>) {
     MuscleBehind(setOf(CoachPermission.Training)),
     ProteinLow(setOf(CoachPermission.Nutrition)),
     FiberLow(setOf(CoachPermission.Nutrition)),
-    SleepAndEnergy(setOf(CoachPermission.Sleep, CoachPermission.Recovery)),
-    SleepAndTraining(setOf(CoachPermission.Sleep, CoachPermission.Training)),
+
+    /** Every pattern has its own needs, see [Pattern]. */
+    Together(emptySet()),
     OnARoll(setOf(CoachPermission.Training)),
 }
 
-enum class Amount { Minutes, Kilograms, Grams, Kilocalories, Count, Percent, Score, Name }
+enum class Amount { Minutes, Kilograms, Grams, Kilocalories, Count, Percent, Score, Five, Name }
 
 /** One number the advice rests on. The app shows these under "Why am I seeing this?". */
-data class Fact(val label: String, val amount: Amount, val value: Double = 0.0, val name: String = "")
+data class Fact(val label: String, val amount: Amount, val value: Double = 0.0, val name: String = "", val pattern: Pattern? = null)
 
 data class Insight(val kind: InsightKind, val facts: List<Fact>, val proposal: ProposedChange? = null)
 
@@ -95,8 +97,7 @@ data class CoachInput(
     val exercises: List<ExerciseProgress> = emptyList(),
     val musclesBehind: List<Pair<Muscle, Double>> = emptyList(),
     val weeksOnTrack: Int = 0,
-    val sleepEnergy: Link? = null,
-    val sleepTraining: Link? = null,
+    val pattern: Pattern? = null,
 )
 
 /**
@@ -149,8 +150,7 @@ object Coach {
                 Insight(kind, listOf(Fact("average_fiber", Amount.Grams, it.fiber!!), Fact("target_fiber", Amount.Grams, goal!!.toDouble())))
             }
         }
-        InsightKind.SleepAndEnergy -> i.sleepEnergy?.let { Insight(kind, link(it)) }
-        InsightKind.SleepAndTraining -> i.sleepTraining?.let { Insight(kind, link(it)) }
+        InsightKind.Together -> i.pattern?.let { Insight(kind, together(it)) }
         InsightKind.OnARoll -> i.weeksOnTrack.takeIf { it >= 3 }?.let { Insight(kind, listOf(Fact("weeks_on_track", Amount.Count, it.toDouble()))) }
     }
 
@@ -184,8 +184,18 @@ object Coach {
         return if (after == routine) null else ProposedChange.NewRoutine(routine, after)
     }
 
-    private fun link(link: Link): List<Fact> = listOf(
-        Fact("link_strength", Amount.Name, link.rho, link.strength.name),
-        Fact("days_compared", Amount.Count, link.days.toDouble()),
-    )
+    private fun together(pattern: Pattern): List<Fact> {
+        val amount = when (pattern.kind) {
+            PatternKind.SleepAndTraining, PatternKind.FoodAndTraining -> Amount.Percent
+            PatternKind.SleepAndEnergy -> Amount.Five
+            PatternKind.SleepAndFood -> Amount.Kilocalories
+            PatternKind.TrainingAndSleep -> Amount.Minutes
+        }
+        return listOf(
+            Fact("pattern_low", amount, pattern.low, pattern = pattern),
+            Fact("pattern_high", amount, pattern.high, pattern = pattern),
+            Fact("link_strength", Amount.Name, pattern.link.rho, pattern.link.strength.name),
+            Fact("days_compared", Amount.Count, pattern.link.days.toDouble()),
+        )
+    }
 }
