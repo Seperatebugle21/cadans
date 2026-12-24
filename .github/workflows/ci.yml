@@ -247,8 +247,9 @@ jobs:
       - name: Tests through the screen
         if: ${{ !cancelled() && steps.phone.outcome == 'success' }}
         run: |
+          # Only one test is repeated. All of them five times would never be done in time.
           repeat=()
-          [ "${TIMES:-1}" -lt 2 ] || repeat=(-test-iterations "$TIMES" -run-tests-until-failure)
+          [ "$PART" != one ] || [ "${TIMES:-1}" -lt 2 ] || repeat=(-test-iterations "$TIMES" -run-tests-until-failure)
           case "$PART" in
             # Everything that the other half does not name, so that a new test never gets lost.
             training) which=(-only-testing:CadansUITests -skip-testing:CadansUITests/SocialTests -skip-testing:CadansUITests/CoachTests) ;;
