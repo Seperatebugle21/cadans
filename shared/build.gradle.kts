@@ -20,6 +20,7 @@ abstract class GenerateTexts : DefaultTask() {
     fun generate() {
         val placeholders = Regex("""\{\d}""")
         val seen = mutableSetOf<String>()
+        val inSwift = mutableSetOf<String>()
         val entries = table.get().asFile.readLines().filter { it.isNotBlank() && !it.startsWith("#") }.map { line ->
             val cells = line.split(" | ").map { it.trim() }
             require(cells.size == 5 && cells.all { it.isNotEmpty() }) { "Expected a key and four texts: $line" }
@@ -27,6 +28,8 @@ abstract class GenerateTexts : DefaultTask() {
             require(cells.drop(1).map { placeholders.findAll(it).map { m -> m.value }.sorted().toList() }.distinct().size == 1) { "Different values in ${cells[0]}" }
             // Without a name of its own an entry reaches Swift in lower case only: customizehomebody.
             val swift = cells[0].split("_").joinToString("") { it.replaceFirstChar(Char::uppercase) }.replaceFirstChar(Char::lowercase)
+            // Swift would show one text in the place of the other.
+            require(inSwift.add(swift)) { "Another key is also called $swift in Swift: ${cells[0]}" }
             "    @ObjCName(\"$swift\") ${cells[0]}(" + cells.drop(1).joinToString(", ") { "\"" + it.replace("\\", "\\\\").replace("\"", "\\\"").replace("$", "\\$") + "\"" } + "),"
         }
         output.get().file("app/cadans/text/T.kt").asFile.apply { parentFile.mkdirs() }.writeText(

@@ -129,7 +129,7 @@ class CoachTalk internal constructor(
         val next = training.nextRoutine() ?: return DayAdvice(DayCall.Setup, t[T.Day_Setup], t[T.Day_Setup_Body], reasons(), null)
         val often = trainedOften()
         if (tired() || often != null) return DayAdvice(DayCall.Easy, t[T.Day_Easy], t[T.Day_Easy_Body], listOfNotNull(often?.let { t.with(T.Why_Often, it) }) + reasons(), null)
-        return DayAdvice(DayCall.Free, t[T.Day_Free], t.with(T.Day_Free_Body, next.name), reasons(), next)
+        return DayAdvice(DayCall.Free, t[T.Day_GoodOne], t.with(T.Day_Free_Body, next.name), reasons(), next)
     }
 
     private fun nextLine(): String? = training.nextPlanned()?.let(t::next)

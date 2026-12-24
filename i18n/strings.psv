@@ -750,7 +750,7 @@ StartTime | Start | Start | Début | Start
 Pace | Pace | Tempo | Allure | Tempo
 Speed | Speed | Snelheid | Vitesse | Geschwindigkeit
 EnergyEstimated | about {0} kcal, estimated | ongeveer {0} kcal, geschat | environ {0} kcal, estimé | etwa {0} kcal, geschätzt
-Body_Title | Muscle map | Spierkaart | Carte des muscles | Muskelkarte
+MuscleMap | Muscle map | Spierkaart | Carte des muscles | Muskelkarte
 Body_Rested | All your muscles are ready. | Al je spieren zijn klaar. | Tous tes muscles sont prêts. | Alle deine Muskeln sind bereit.
 Body_How | An estimate from what you did in the last days: how many sets, how hard it was and how long ago. How you feel counts more. | Een schatting uit wat je de laatste dagen deed: hoeveel sets, hoe zwaar het was en hoelang geleden. Hoe je je voelt, telt meer. | Une estimation d’après ce que tu as fait ces derniers jours : combien de séries, avec quel effort et il y a combien de temps. Ce que tu ressens compte plus. | Eine Schätzung aus dem, was du in den letzten Tagen gemacht hast: wie viele Sätze, wie schwer und wie lange her. Dein Gefühl zählt mehr.
 Body_Tap | Tap a muscle to see how it is doing. | Tik op een spier om te zien hoe het ermee gaat. | Touche un muscle pour voir où il en est. | Tippe auf einen Muskel, um zu sehen, wie es ihm geht.
@@ -902,7 +902,7 @@ Day_Go | Today: {0} | Vandaag: {0} | Aujourd’hui : {0} | Heute: {0}
 Day_Go_Body | It is planned for today and nothing speaks against it. | Dit staat vandaag op je schema en niets houdt je tegen. | C’est prévu aujourd’hui et rien ne s’y oppose. | Das steht heute an, und nichts spricht dagegen.
 Day_Lighter | {0}, but lighter | {0}, maar lichter | {0}, en plus léger | {0}, aber leichter
 Day_Lighter_Body | Do fewer sets or take less weight today. Skipping is fine too. | Doe vandaag minder sets of neem minder gewicht. Overslaan mag ook. | Fais moins de séries ou prends moins lourd aujourd’hui. Passer ton tour est permis aussi. | Mach heute weniger Sätze oder nimm weniger Gewicht. Auslassen ist auch in Ordnung.
-Day_Free | A good day to train | Een goede dag om te trainen | Un bon jour pour t’entraîner | Ein guter Tag zum Trainieren
+Day_GoodOne | A good day to train | Een goede dag om te trainen | Un bon jour pour t’entraîner | Ein guter Tag zum Trainieren
 Day_Free_Body | {0} is next in line. | {0} is aan de beurt. | {0} vient ensuite. | {0} ist als Nächstes dran.
 Day_Easy | Take it easy today | Doe het vandaag rustig aan | Vas-y doucement aujourd’hui | Mach heute langsam
 Day_Easy_Body | A walk or some stretching is enough. Tomorrow you train better. | Een wandeling of wat stretchen is genoeg. Morgen train je beter. | Une marche ou quelques étirements suffisent. Demain, tu t’entraîneras mieux. | Ein Spaziergang oder etwas Dehnen reicht. Morgen trainierst du besser.

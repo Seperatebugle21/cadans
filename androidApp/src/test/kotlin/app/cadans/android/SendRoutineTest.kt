@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isToggleable
@@ -12,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import app.cadans.android.platform.News
 import app.cadans.android.ui.Route
 import app.cadans.model.Muscle
@@ -228,6 +230,10 @@ class SendRoutineTest : AppTest() {
         shoot("friend-link")
         type(t[T.FriendCode], "ABCDE")
         ui.onNodeWithText(t[T.FriendAsk]).assertIsNotEnabled()
+        // Letter by letter, and as a whole.
+        type(t[T.FriendCode], "")
+        "Mijn code voor Cadans: BCDEF-34567".forEach { ui.onNode(hasSetTextAction() and hasText(t[T.FriendCode])).performTextInput("$it") }
+        see("BCDEF-34567")
         type(t[T.FriendCode], t.with(T.FriendCodeText, "ABCDE-23456"))
         tap(t[T.FriendAsk])
         assertEquals("ABCDE-23456", sent("friend_ask").getValue("code").jsonPrimitive.content)

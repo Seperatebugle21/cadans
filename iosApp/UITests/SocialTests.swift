@@ -282,7 +282,8 @@ final class SocialTests: AppTestCase {
         XCTAssertTrue(app.images["QR code for your friend"].firstMatch.exists)
         keep("friend-code")
         see("Nora")
-        tap("Accept")
+        // Dries stands above her.
+        tap(app.buttons.matching(NSPredicate(format: "label == 'Accept'")).element(boundBy: 1))
         see("Nora is now your friend")
         keep("friend-yes")
         // A whole message that somebody pasted or typed.

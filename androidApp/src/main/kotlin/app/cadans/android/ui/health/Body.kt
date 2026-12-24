@@ -130,7 +130,7 @@ private fun Legend(modifier: Modifier = Modifier) {
 fun BodyCard(states: List<MuscleState>, onOpen: () -> Unit) {
     val t = LocalTexts.current
     Panel(Modifier.padding(vertical = 8.dp), onOpen) {
-        Text(t[T.Body_Title], Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+        Text(t[T.MuscleMap], Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
         Bodies(states, Modifier.padding(vertical = 14.dp).widthIn(max = 420.dp).align(Alignment.CenterHorizontally))
         t.tired(states).forEach { Text(it, Modifier.padding(top = 2.dp), style = MaterialTheme.typography.bodyLarge) }
         Legend(Modifier.padding(top = 12.dp))
@@ -143,7 +143,7 @@ fun BodyScreen(go: Navigator) {
     val ground = LocalGround.current
     val states = live { it.training.muscles() }
     var chosen by rememberSaveable { mutableStateOf<Muscle?>(null) }
-    Screen(t[T.Body_Title], go::back) {
+    Screen(t[T.MuscleMap], go::back) {
         if (states == null) return@Screen
         item {
             Column {

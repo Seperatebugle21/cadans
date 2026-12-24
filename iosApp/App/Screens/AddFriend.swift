@@ -86,8 +86,8 @@ struct AddFriendScreen: View {
                     .accessibilityIdentifier("friend-code")
                     .framed()
                     .onChange(of: theirs) {
-                        // A whole message can be pasted here too.
-                        if theirs.count > 11 { theirs = book.codeIn(text: theirs) ?? String(theirs.prefix(20)) }
+                        // A whole message can stand here too. Somebody who types it has not come to the code yet.
+                        if theirs.count > 11 { theirs = book.codeIn(text: theirs) ?? String(theirs.prefix(200)) }
                     }
                 Button(t[.friendAsk]) { ask(book, theirs) }.filled().disabled(requests.busy || book.codeIn(text: theirs) == nil)
             }

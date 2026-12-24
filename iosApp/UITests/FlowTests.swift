@@ -57,7 +57,11 @@ class AppTestCase: XCTestCase {
         for _ in 0..<12 {
             if element.exists && isFree(element) { return true }
             // On a slow Mac one swipe can go past it.
-            if element.exists, !element.frame.isEmpty, element.frame.midY < app.frame.minY + 110 {
+            let past = element.exists && !element.frame.isEmpty && element.frame.midY < app.frame.minY + 125
+            if app.keyboards.firstMatch.exists {
+                // Only half of the screen is left. A swipe goes right past a field, and a swipe back closes the sheet.
+                drag(past ? 0.18 : -0.18)
+            } else if past {
                 app.swipeDown(velocity: .slow)
             } else {
                 app.swipeUp(velocity: .slow)
@@ -66,9 +70,16 @@ class AppTestCase: XCTestCase {
         return element.exists
     }
 
-    /// Whether a finger can reach it. What lies below the bar with the parts counts as hittable for XCTest.
+    /// Moves the page by a part of the screen and holds still at the end.
+    private func drag(_ part: Double) {
+        let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: part < 0 ? 0.48 : 0.28))
+        from.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: (part < 0 ? 0.48 : 0.28) + part)), withVelocity: .slow, thenHoldForDuration: 0.2)
+    }
+
+    /// Whether a finger can reach it. What lies below one of the bars counts as hittable for XCTest.
     private func isFree(_ element: XCUIElement) -> Bool {
         guard element.isHittable else { return false }
+        if element.elementType == .textField && element.frame.midY < app.frame.minY + 125 { return false }
         let bar = part("today")
         return !bar.exists || !bar.isHittable || element.frame.midY < bar.frame.minY - 4
     }

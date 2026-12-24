@@ -104,7 +104,7 @@ struct BodyCard: View {
     var body: some View {
         let t = app.t
         Panel {
-            Text(t[.bodyTitle]).look(.title)
+            Text(t[.muscleMap]).look(.title)
             Bodies(states: states).frame(maxWidth: 420).frame(maxWidth: .infinity).padding(.vertical, 8)
             ForEach(t.tired(states: states), id: \.self) { Text($0).fixedSize(horizontal: false, vertical: true) }
             Legend().padding(.top, 4)
@@ -123,7 +123,7 @@ struct BodyScreen: View {
 
     var body: some View {
         let t = app.t
-        Page(title: t[.bodyTitle]) {
+        Page(title: t[.muscleMap]) {
             if let states {
                 VStack(alignment: .leading, spacing: 14) {
                     VStack(spacing: 8) {

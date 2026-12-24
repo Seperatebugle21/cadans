@@ -111,7 +111,7 @@ fun AddFriendScreen(go: Navigator, given: String? = null) {
                 if (wrong) Text(t[T.FriendScanWrong], Modifier.padding(bottom = 8.dp), color = MaterialTheme.colorScheme.error)
                 Field(
                     // A whole message can be pasted here too.
-                    theirs, { theirs = if (it.length > 11) book.codeIn(it) ?: it.take(20) else it }, Modifier.fillMaxWidth(), label = { Text(t[T.FriendCode]) }, singleLine = true,
+                    theirs, { theirs = if (it.length > 11) book.codeIn(it) ?: it.take(200) else it }, Modifier.fillMaxWidth(), label = { Text(t[T.FriendCode]) }, singleLine = true,
                     keyboardOptions = KeyboardOptions(KeyboardCapitalization.Characters, autoCorrectEnabled = false),
                 )
                 Button({ ask(theirs) }, Modifier.padding(top = 12.dp).heightIn(min = 48.dp), enabled = !requests.busy && book.codeIn(theirs) != null) { Text(t[T.FriendAsk]) }
