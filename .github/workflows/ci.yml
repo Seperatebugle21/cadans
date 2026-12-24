@@ -17,7 +17,7 @@ permissions:
 # While somebody works on one app only, [iphone] or [android] in the message of a commit leaves out the tests of the
 # other. Those runs do not cancel each other, because a Mac can keep a build waiting for a long time.
 concurrency:
-  group: ci-${{ github.ref }}-${{ github.event.inputs.only == 'package' && 'package' || github.event.inputs.only && 'one' || contains(github.event.head_commit.message, '[iphone]') && 'iphone' || contains(github.event.head_commit.message, '[android]') && 'android' || 'all' }}
+  group: ci-${{ github.ref }}-${{ github.event.inputs.only == 'package' && 'package' || github.event.inputs.only || contains(github.event.head_commit.message, '[iphone]') && 'iphone' || contains(github.event.head_commit.message, '[android]') && 'android' || 'all' }}
   cancel-in-progress: true
 
 jobs:
