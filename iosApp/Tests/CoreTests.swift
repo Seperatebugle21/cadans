@@ -232,7 +232,7 @@ final class CoreTests: XCTestCase {
 
     func testCoachAnswersSiri() async throws {
         let app = await AppModel.opened.value
-        let answer = Aloud.answer(app) { $0.say(topic: .today) }
+        let answer = await Aloud.answer(app) { $0.say(topic: .today) }
         XCTAssertFalse(answer.isEmpty)
         XCTAssertFalse(answer.contains("\n"))
         XCTAssertLessThanOrEqual(CoachShortcuts.appShortcuts.count, 10)
