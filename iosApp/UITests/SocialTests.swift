@@ -241,6 +241,57 @@ final class SocialTests: AppTestCase {
         keep("challenge-encouraged")
     }
 
+    func testARoutineGoesToAFriend() {
+        openOnline()
+        open("training")
+        tap(starting("More: "))
+        tap("Send to a friend")
+        see("Your friends see the exercises, sets and repetitions and take the routine over with one tap. Your days and weights stay with you.")
+        XCTAssertFalse(button("Send").isEnabled)
+        tap(starting("Bram"))
+        keep("routine-send")
+        tap("Send")
+        see("Sent to Bram.")
+        keep("routine-sent")
+        tap("Done")
+        XCTAssertTrue(starting("More: ").waitForExistence(timeout: 5))
+    }
+
+    func testARoutineOfAFriendIsTakenOver() {
+        openOnline()
+        tap("Settings")
+        tap("Friends")
+        tap(starting("Hanne sent you a routine"))
+        see("Wall push")
+        keep("routine-look")
+        tap("Take it over")
+        see("It is with your routines now.")
+        keep("routine-taken")
+        tap("Choose days")
+        XCTAssertTrue(app.textFields.matching(NSPredicate(format: "value == 'Chest at home'")).firstMatch.waitForExistence(timeout: 5))
+    }
+
+    func testACodeIsShownAndSomebodyUsesIt() {
+        openOnline()
+        tap("Settings")
+        tap("Friends")
+        tap("Friends")
+        tap("Add a friend")
+        tap("Make a code")
+        see("ABCDE-23456")
+        XCTAssertTrue(app.images["QR code for your friend"].firstMatch.exists)
+        keep("friend-code")
+        see("Nora")
+        tap("Accept")
+        see("Nora is now your friend")
+        keep("friend-yes")
+        // A whole message that somebody pasted or typed.
+        type("My code for Cadans: BCDEF-34567", into: app.textFields["friend-code"].firstMatch)
+        XCTAssertTrue(button("Ask to be friends").isEnabled)
+        tap("Ask to be friends")
+        XCTAssertTrue(button("Add a friend").waitForExistence(timeout: 5))
+    }
+
     func testAWeekIsSharedByChoice() {
         openOnline()
         open("health")

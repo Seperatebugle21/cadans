@@ -145,7 +145,9 @@ dependencies {
     implementation(libs.androidx.media.effect)
     // At least 2.12: Glance brings 2.7.1, whose shrinking rules lose a constructor, and then the released app crashes at once.
     implementation(libs.androidx.work)
+    // Reads codes with the camera. The other one draws them, and also does that in the tests, where there is no phone.
     implementation(libs.zxing.cpp)
+    implementation(libs.zxing.core)
     implementation(libs.litert)
     // Reads the text on a label, on the phone. The manifest takes out what it would tell Google.
     implementation(libs.mlkit.text)

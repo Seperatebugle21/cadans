@@ -104,5 +104,5 @@ select pg_temp.refused(format('select public.challenge_entry(%L, current_date, 2
 select public.social_update('Anna', true, true);
 select pg_temp.refused('select pg_temp.start(''{"target": 181}'')', 'the goal is lower under 18');
 insert into made select 'young', pg_temp.start('{"target": 180}');
-select pg_temp.check((public.social_state() ->> 'level')::int = 7, 'the app reads what the server can do');
+select pg_temp.check((public.social_state() ->> 'level')::int = 8, 'the app reads what the server can do');
 rollback;

@@ -228,9 +228,14 @@ struct NewsScreen: View {
         let t = app.t
         let notices = app.social?.notices ?? []
         let calls = app.social == nil ? [] : app.core.social?.calls() ?? []
+        let offers = app.social == nil ? [] : app.core.social?.offers() ?? []
         Page(title: t[.news]) {
             Problem(requests: requests)
-            if notices.isEmpty, calls.isEmpty { EmptyNote(text: t[.newsNone]) }
+            if notices.isEmpty, calls.isEmpty, offers.isEmpty { EmptyNote(text: t[.newsNone]) }
+            Rows(offers, id: \.id) { offer in
+                NavigationLink(value: Route.sentRoutine(offer.id)) { NewsRow(symbol: "dumbbell.fill", text: t.text(offer: offer), at: offer.at, fresh: true) }.pressable()
+            }
+            if !offers.isEmpty, !(calls.isEmpty && notices.isEmpty) { RuleLine() }
             Rows(calls, id: \.id) { call in
                 NavigationLink(value: Route.challenge(call.challenge)) {
                     NewsRow(symbol: call.kind == .done ? "checkmark" : "star.fill", text: t.text(call: call, challenge: app.core.social?.nameOf(call: call) ?? ""), at: call.at, fresh: true)

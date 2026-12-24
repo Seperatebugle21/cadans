@@ -269,6 +269,7 @@ private struct RoutineCard: View {
                 MoreMenu(label: "\(t[.more]): \(routine.name)") {
                     Button(t[.edit], systemImage: "pencil") { router.open(.routine(routine.id)) }
                     Button(t[.chooseDays], systemImage: "calendar") { router.open(.routine(routine.id)) }
+                    if app.core.social?.canSend == true, !routine.exercises.isEmpty { Button(t[.routineSend], systemImage: "paperplane") { router.open(.sendRoutine(routine.id)) } }
                     Button(t[.duplicateRoutine], systemImage: "plus.square.on.square", action: onCopy)
                     Button(t[.delete_], systemImage: "trash", role: .destructive, action: onDelete)
                 }

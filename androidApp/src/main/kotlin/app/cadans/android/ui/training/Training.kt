@@ -272,6 +272,7 @@ private fun RoutineCard(routine: Routine, index: Int, next: Boolean, go: Navigat
                     DropdownMenu(menu, { menu = false }) {
                         DropdownMenuItem({ Text(t[T.ChooseDays]) }, { menu = false; go.open(Route.RoutineEditor(routine.id)) })
                         DropdownMenuItem({ Text(t[T.Edit]) }, { menu = false; go.open(Route.RoutineEditor(routine.id)) })
+                        if (core.social?.canSend == true && routine.exercises.isNotEmpty()) DropdownMenuItem({ Text(t[T.RoutineSend]) }, { menu = false; go.open(Route.SendRoutine(routine.id)) })
                         DropdownMenuItem({ Text(t[T.DuplicateRoutine]) }, { menu = false; core.training.duplicateRoutine(routine.id, t.with(T.CopyName, routine.name)) })
                         DropdownMenuItem({ Text(t[T.Delete]) }, { menu = false; deleting = true })
                     }

@@ -40,24 +40,25 @@ import app.cadans.android.ui.parts.Screen
 import app.cadans.text.T
 import zxingcpp.BarcodeReader
 
-/** Reads product barcodes on the device. No image is stored or sent anywhere. */
+/** Reads product barcodes, or the [square] code of a friend, on the device. No image is stored or sent anywhere. */
 @Composable
-fun ScannerDialog(onDismiss: () -> Unit, onCode: (String) -> Unit) {
+fun ScannerDialog(onDismiss: () -> Unit, square: Boolean = false, onCode: (String) -> Unit) {
     val t = LocalTexts.current
     val hasCamera = hasCamera()
     var typed by remember { mutableStateOf("") }
     Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Surface(Modifier.fillMaxSize()) {
-            Screen(t[T.ScanBarcode], onDismiss) {
+            Screen(t[if (square) T.FriendScan else T.ScanBarcode], onDismiss) {
                 if (hasCamera) item {
                     WithCamera(T.CameraDenied) {
                         Column {
-                            BarcodeCamera(onCode)
-                            Quiet(t[T.ScanHint], Modifier.padding(vertical = 12.dp))
+                            BarcodeCamera(square, onCode)
+                            Quiet(t[if (square) T.FriendScanHint else T.ScanHint], Modifier.padding(vertical = 12.dp))
                         }
                     }
                 }
-                item {
+                // The code of a friend is typed on the page itself.
+                if (!square) item {
                     Column {
                         NumberField(t[T.TypeBarcode], typed, { typed = it }, Modifier.fillMaxWidth(), whole = true, last = true)
                         Button({ onCode(typed) }, Modifier.padding(top = 8.dp), enabled = typed.length >= 8) { Text(t[T.Search]) }
@@ -69,7 +70,7 @@ fun ScannerDialog(onDismiss: () -> Unit, onCode: (String) -> Unit) {
 }
 
 @Composable
-private fun BarcodeCamera(onCode: (String) -> Unit) {
+private fun BarcodeCamera(square: Boolean, onCode: (String) -> Unit) {
     val haptics = LocalHapticFeedback.current
     var found by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(found) {
@@ -78,10 +79,11 @@ private fun BarcodeCamera(onCode: (String) -> Unit) {
             onCode(it)
         }
     }
-    Box(Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(MaterialTheme.shapes.large), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxWidth().aspectRatio(if (square) 1f else 4f / 3f).clip(MaterialTheme.shapes.large), contentAlignment = Alignment.Center) {
         CameraPicture(front = false, Modifier.fillMaxSize()) {
             object : Watcher {
-                val reader = BarcodeReader(BarcodeReader.Options(formats = setOf(BarcodeReader.Format.EAN_13, BarcodeReader.Format.EAN_8, BarcodeReader.Format.UPC_A, BarcodeReader.Format.UPC_E), tryHarder = true, tryRotate = true))
+                val formats = if (square) setOf(BarcodeReader.Format.QR_CODE) else setOf(BarcodeReader.Format.EAN_13, BarcodeReader.Format.EAN_8, BarcodeReader.Format.UPC_A, BarcodeReader.Format.UPC_E)
+                val reader = BarcodeReader(BarcodeReader.Options(formats = formats, tryHarder = true, tryRotate = true))
                 var last: String? = null
 
                 override fun see(image: ImageProxy) {
@@ -92,6 +94,6 @@ private fun BarcodeCamera(onCode: (String) -> Unit) {
                 }
             }
         }
-        Box(Modifier.fillMaxWidth(0.8f).aspectRatio(2.2f).border(3.dp, Color.White, MaterialTheme.shapes.medium))
+        Box(Modifier.fillMaxWidth(if (square) 0.68f else 0.8f).aspectRatio(if (square) 1f else 2.2f).border(3.dp, Color.White, MaterialTheme.shapes.medium))
     }
 }

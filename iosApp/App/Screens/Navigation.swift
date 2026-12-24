@@ -7,7 +7,7 @@ enum Route: Hashable {
     case plan, proposal(PlanWish), routine(String?), workout(String, justFinished: Bool), exercises, exercise(String), best(Move), day(Day), muscles, session(SessionKind)
     case report, week(Int), recipes, shopping, recipe(String?), recipeLink, targets, nutrients(Day), product(String), avoid
     case recovery, body, sleep, night(Day), metric(Metric), activities, links, checkIn(Day), milestones
-    case friends, addFriend, socialSettings, news, feedback
+    case friends, addFriend(String?), sendRoutine(String), sentRoutine(Int64), socialSettings, news, feedback
     case developer, adminReports, adminFeedback, adminProducts, adminPeople, adminPerson(String), adminLetIn, adminServer
     case group(String), groupPeople(String), newGroup
     case post(String), posts(challenge: String), newPost(group: String?, challenge: String?, card: PostCard? = nil)
@@ -22,7 +22,7 @@ enum Route: Hashable {
         case .muscles, .checkIn: .blush
         case let .session(kind): kind.place.hue
         case .sleep, .night, .milestones: .sky
-        case .activities, .friends, .addFriend, .socialSettings, .news, .group, .groupPeople, .newGroup, .post, .posts, .newPost, .challenge, .newChallenge, .challengeForm, .challengeRead: .friends
+        case .activities, .friends, .addFriend, .sendRoutine, .sentRoutine, .socialSettings, .news, .group, .groupPeople, .newGroup, .post, .posts, .newPost, .challenge, .newChallenge, .challengeForm, .challengeRead: .friends
         }
     }
 }
@@ -342,7 +342,9 @@ struct Destination: View {
         case .avoid: AvoidScreen()
         case let .nutrients(day): NutrientsScreen(day: day)
         case .friends: FriendsScreen()
-        case .addFriend: AddFriendScreen()
+        case let .addFriend(code): AddFriendScreen(given: code)
+        case let .sendRoutine(id): SendRoutineScreen(id: id)
+        case let .sentRoutine(id): SentRoutineScreen(id: id)
         case .socialSettings: SocialSettingsScreen()
         case let .challenge(id): ChallengeScreen(id: id)
         case let .newChallenge(group): NewChallengeScreen(group: group)

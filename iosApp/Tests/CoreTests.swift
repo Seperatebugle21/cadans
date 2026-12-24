@@ -105,6 +105,28 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(fresh.tab, .today)
     }
 
+    /// The camera of another phone reads what stands on the screen, and opens the page with the code filled in.
+    @MainActor
+    func testTheCodeOfAFriendGoesFromScreenToPage() throws {
+        let code = FriendCode(text: "ABCDE-23456", untilMs: 0)
+        let picture = try XCTUnwrap(Squares.picture(of: code.link))
+        let large = UIGraphicsImageRenderer(size: CGSize(width: 600, height: 600)).image { canvas in
+            UIColor.white.setFill()
+            canvas.fill(CGRect(x: 0, y: 0, width: 600, height: 600))
+            canvas.cgContext.interpolationQuality = .none
+            UIImage(cgImage: picture).draw(in: CGRect(x: 60, y: 60, width: 480, height: 480))
+        }
+        let reader = try XCTUnwrap(CIDetector(ofType: CIDetectorTypeQRCode, context: nil, options: [CIDetectorAccuracy: CIDetectorAccuracyHigh]))
+        let read = try reader.features(in: CIImage(cgImage: XCTUnwrap(large.cgImage))).compactMap { ($0 as? CIQRCodeFeature)?.messageString }
+        XCTAssertEqual(read, ["cadans://friend?code=ABCDE-23456"])
+        let app = AppModel(core: Self.core(filled: true))
+        try app.open(XCTUnwrap(URL(string: XCTUnwrap(read.first))))
+        XCTAssertEqual(app.wanted, [.friends, .addFriend("ABCDE-23456")])
+        app.wanted = []
+        app.open(URL(string: "cadans://friend?code=nothing")!)
+        XCTAssertEqual(app.wanted, [.friends, .addFriend(nil)])
+    }
+
     func testHealthDataStaysOutOfTheBackupsOfThePhone() throws {
         XCTAssertEqual(try AppModel.dataFolder().resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup, true)
     }

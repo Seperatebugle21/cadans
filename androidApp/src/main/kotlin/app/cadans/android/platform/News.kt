@@ -18,6 +18,7 @@ import app.cadans.android.MainActivity
 import app.cadans.android.R
 import app.cadans.android.cadans
 import app.cadans.app.AppCore
+import app.cadans.social.FriendCode
 import app.cadans.text.T
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.util.concurrent.TimeUnit
@@ -28,7 +29,7 @@ import java.util.concurrent.TimeUnit
  */
 object News {
     /** What a notification was about, or what a widget opens. */
-    enum class Goal { Friends, Desk, Week, Scan }
+    enum class Goal { Friends, Desk, Week, Scan, Code }
 
     private const val CHANNEL = "news"
     private const val DESK_CHANNEL = "desk"
@@ -39,10 +40,22 @@ object News {
     /** Somebody touched a notification or a widget and wants to see what it is about. It waits until the app is unlocked. */
     val asked = MutableStateFlow<Goal?>(null)
 
+    /** What came with [Goal.Code]: the code of a friend, from the camera of the phone or from a link. */
+    var code: String? = null
+        private set
+
     /** Opens the app at [goal]. */
     fun open(context: Context, goal: Goal): Intent = Intent(context, MainActivity::class.java).putExtra(OPEN, goal.name)
 
     fun take(intent: Intent) {
+        val link = intent.data?.takeIf { it.scheme == "cadans" && it.host == "friend" }?.toString()
+        // Android gives the same link again when somebody comes back to the app from the list of recent ones.
+        if (link != null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) {
+            code = FriendCode.find(link)
+            asked.value = Goal.Code
+            intent.data = null
+            return
+        }
         asked.value = Goal.entries.firstOrNull { it.name == intent.getStringExtra(OPEN) } ?: return
         intent.removeExtra(OPEN)
     }

@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectableGroup
@@ -220,7 +219,7 @@ fun WritePost(name: String, onOpen: () -> Unit) {
 }
 
 @Composable
-private fun Join(book: SocialBook, requests: Requests) {
+fun Join(book: SocialBook, requests: Requests) {
     val core = LocalCore.current
     val t = LocalTexts.current
     var name by remember { mutableStateOf("") }
@@ -247,13 +246,19 @@ private fun NameField(name: String, onChange: (String) -> Unit) {
 /** What other people wait for, above everything else. */
 private fun LazyListScope.waiting(book: SocialBook, state: SocialState, requests: Requests, go: Navigator) {
     items(state.decisions, { "decision${it.id}" }) { DecisionCard(book, it, requests) }
-    items(state.asking, { "ask${it.id}" }) { friend ->
+    items(state.asking, { "ask${it.id}" }) { friend -> FriendAsks(friend, !requests.busy, Modifier.animateItem()) { yes -> requests.run { book.answer(friend.id, yes) } } }
+    items(book.offers(), { "routine${it.id}" }) { offer ->
         val t = LocalTexts.current
-        Ask(friend.name, t[T.FriendAsks], t[T.AcceptRequest], !requests.busy) { yes -> requests.run { book.answer(friend.id, yes) } }
+        // Taking it over happens on its own page, after a look at what is in it.
+        Panel(Modifier.animateItem().padding(vertical = 6.dp), { go.open(Route.SentRoutine(offer.id)) }) {
+            Quiet(t.with(T.RoutineFrom, offer.name))
+            Headline(offer.routine.name, Modifier.padding(vertical = 4.dp), MaterialTheme.typography.headlineSmall)
+            Quiet(offer.routine.exercises.take(4).joinToString { it.name })
+        }
     }
     items(state.groupInvitations, { "group${it.id}" }) { group ->
         val t = LocalTexts.current
-        Ask(group.name, t[T.GroupInvited], t[T.ChallengeJoin], !requests.busy) { yes -> requests.run { book.answerGroup(group.id, yes) } }
+        Ask(group.name, t[T.GroupInvited], t[T.ChallengeJoin], !requests.busy, Modifier.animateItem()) { yes -> requests.run { book.answerGroup(group.id, yes) } }
     }
     items(book.boards().filter { !it.challenge.joined && it.phase != ChallengePhase.Done }, { "challenge${it.challenge.id}" }) { board ->
         val t = LocalTexts.current
@@ -268,9 +273,15 @@ private fun LazyListScope.waiting(book: SocialBook, state: SocialState, requests
 }
 
 @Composable
-private fun LazyItemScope.Ask(name: String, what: String, yes: String, enabled: Boolean, onAnswer: (Boolean) -> Unit) {
+fun FriendAsks(friend: Friend, enabled: Boolean, modifier: Modifier = Modifier, onAnswer: (Boolean) -> Unit) {
     val t = LocalTexts.current
-    Panel(Modifier.animateItem().padding(vertical = 6.dp)) {
+    Ask(friend.name, t[T.FriendAsks], t[T.AcceptRequest], enabled, modifier, onAnswer)
+}
+
+@Composable
+private fun Ask(name: String, what: String, yes: String, enabled: Boolean, modifier: Modifier, onAnswer: (Boolean) -> Unit) {
+    val t = LocalTexts.current
+    Panel(modifier.padding(vertical = 6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Initial(name)
             Column(Modifier.weight(1f).padding(start = 12.dp)) {
@@ -319,7 +330,7 @@ private fun LazyListScope.people(book: SocialBook, state: SocialState, me: Socia
     item {
         val t = LocalTexts.current
         if (state.accepted.isEmpty() && state.waiting.isEmpty()) Quiet(t[T.FriendNone], Modifier.padding(vertical = 12.dp))
-        if (!me.suspended) SoftButton({ go.open(Route.AddFriend) }, Modifier.padding(top = 8.dp)) { Glyph(R.drawable.ic_add); Text(t[T.FriendAdd], Modifier.padding(start = 10.dp)) }
+        if (!me.suspended) SoftButton({ go.open(Route.AddFriend()) }, Modifier.padding(top = 8.dp)) { Glyph(R.drawable.ic_add); Text(t[T.FriendAdd], Modifier.padding(start = 10.dp)) }
     }
     val groups = state.groups.filter { it.joined }
     item {
@@ -484,42 +495,6 @@ private fun ReportForm(go: Navigator, title: String, body: String, reasons: List
             if (canBlock) Toggle(t[T.ReportBlockToo], null, block) { block = !block }
             Problem(requests)
             Button({ reason?.let { requests.run { send(it, note, block); go.back() } } }, Modifier.padding(top = 8.dp).heightIn(min = 48.dp), enabled = reason != null && !requests.busy) { Text(t[T.Send]) }
-        }
-    }
-}
-
-@Composable
-fun AddFriendScreen(go: Navigator) {
-    val book = LocalCore.current.social ?: return
-    val t = LocalTexts.current
-    val context = LocalContext.current
-    val requests = rememberRequests()
-    var mine by remember { mutableStateOf<String?>(null) }
-    var theirs by remember { mutableStateOf("") }
-    Screen(t[T.FriendAdd], go::back) {
-        item {
-            Problem(requests)
-            Text(t[T.FriendCodeBody])
-            val code = mine
-            if (code == null) {
-                Button({ requests.run { mine = book.code() } }, Modifier.padding(top = 12.dp).heightIn(min = 48.dp), enabled = !requests.busy) { Text(t[T.FriendMakeCode]) }
-            } else {
-                SelectionContainer(Modifier.padding(top = 16.dp)) { Text(code, style = MaterialTheme.typography.headlineMedium.copy(fontFamily = FontFamily.Monospace)) }
-                Button(
-                    {
-                        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t.with(T.FriendCodeText, code))
-                        context.startActivity(Intent.createChooser(send, null))
-                    },
-                    Modifier.padding(top = 8.dp).heightIn(min = 48.dp),
-                ) { Text(t[T.Share]) }
-            }
-            Section(t[T.FriendHaveCode]) {
-                Field(
-                    theirs, { theirs = it.take(20) }, Modifier.fillMaxWidth(), label = { Text(t[T.FriendCode]) }, singleLine = true,
-                    keyboardOptions = KeyboardOptions(KeyboardCapitalization.Characters, autoCorrectEnabled = false),
-                )
-                Button({ requests.run { book.ask(theirs); go.back() } }, Modifier.padding(top = 12.dp).heightIn(min = 48.dp), enabled = !requests.busy && theirs.count { it.isLetterOrDigit() } == 10) { Text(t[T.FriendAsk]) }
-            }
         }
     }
 }

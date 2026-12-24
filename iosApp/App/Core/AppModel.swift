@@ -181,6 +181,10 @@ final class AppModel {
                 try? await Task.sleep(for: .milliseconds(700))
                 scanning = true
             }
+        } else if url.host() == "friend" {
+            // The QR code of a friend, read with the camera of the phone itself.
+            workoutOpen = false
+            wanted = [.friends, .addFriend(FriendCode.companion.find(text: url.absoluteString))]
         } else if let tab = Tab(rawValue: url.host() ?? "") {
             self.tab = tab
         }

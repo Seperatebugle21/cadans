@@ -66,7 +66,11 @@ sealed interface Route {
     @Serializable data object AdminServer : Route
 
     @Serializable data object Friends : Route
-    @Serializable data object AddFriend : Route
+
+    /** [code] comes from a link that somebody opened outside the app. */
+    @Serializable data class AddFriend(val code: String? = null) : Route
+    @Serializable data class SendRoutine(val id: String) : Route
+    @Serializable data class SentRoutine(val id: Long) : Route
     @Serializable data object SocialSettings : Route
     @Serializable data class ReportPerson(val id: String, val name: String) : Route
     @Serializable data class Challenge(val id: String) : Route

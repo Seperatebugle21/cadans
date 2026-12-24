@@ -463,6 +463,7 @@ private struct CardContents: View {
             Line(label: t.title(challenge: other.challenge), value: other.asks == .done ? t[.challengesDone] : t.progress(board: other))
         }
         if let asking = social?.asking, !asking.isEmpty { Line(label: t[.friendAsks], value: "\(asking.count)") }
+        if social != nil, let offer = app.core.social?.offers().first { Line(label: t.with(key: .routineFrom, first: offer.name), value: "", note: offer.routine.name) }
         if let invitation = social?.invitations.first { Line(label: t.with(key: .challengeInvite, first: invitation.by ?? t[.somebodyElse]), value: "", note: t.title(challenge: invitation)) }
     }
 

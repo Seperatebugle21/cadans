@@ -21,6 +21,7 @@ import app.cadans.model.Skip
 import app.cadans.model.Workout
 import app.cadans.model.WorkoutExercise
 import app.cadans.social.Move
+import app.cadans.social.RoutineLetter
 import app.cadans.store.Days
 import app.cadans.store.RecordStore
 import app.cadans.store.Shelves
@@ -227,6 +228,26 @@ class TrainingBook internal constructor(
         original.copy(id = store.newId(), name = name, order = routines().size, exercises = original.exercises.map { it.copy(id = store.newId()) })
             .also(::saveRoutine)
     }
+
+    /** What a friend gets of [routine]: the exercises, without the days. */
+    internal fun letter(routine: Routine): RoutineLetter =
+        RoutineLetter(routine.name.trim(), routine.exercises, routine.exercises.mapNotNull { exercise(it.exerciseId)?.takeIf(Exercise::custom) }.distinctBy { it.id })
+
+    /** The same routine for this person, with names from the own list. */
+    internal fun arrived(letter: RoutineLetter): Routine =
+        Routine("", letter.name, exercises = letter.exercises.mapIndexed { i, e -> e.copy(id = "$i", name = e.exerciseId.takeIf { !it.startsWith("own:") }?.let(::exercise)?.name ?: e.name) })
+
+    /** Keeps a routine that somebody else made, together with the exercises that they made for it. */
+    internal fun takeOver(routine: Routine, own: List<Exercise>): Routine {
+        val mine = own.associate { it.id to adopt(it) }
+        val exercises = routine.exercises.map { e -> (mine[e.exerciseId]?.let { e.copy(exerciseId = it.id, name = it.name) } ?: e).copy(id = store.newId()) }
+        return routine.copy(id = store.newId(), order = routines().size, exercises = exercises).also(::saveRoutine)
+    }
+
+    /** An own exercise with the same name and the same muscles is the same one, also when both people made it. */
+    private fun adopt(other: Exercise): Exercise =
+        store.all(shelves.exercises).firstOrNull { it.name.equals(other.name, ignoreCase = true) && it.primary.toSet() == other.primary.toSet() && it.timed == other.timed }
+            ?: other.copy(id = "own:${store.newId()}").also { store.save(shelves.exercises, it) }
 
     fun planned(exercise: Exercise): RoutineExercise =
         RoutineExercise(store.newId(), exercise.id, exercise.name, 3, range(exercise, exercise.timed), if (exercise.compound && !exercise.timed) 120 else 75, timed = exercise.timed)

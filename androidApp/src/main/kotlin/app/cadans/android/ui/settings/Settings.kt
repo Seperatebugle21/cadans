@@ -341,7 +341,7 @@ private val sources = listOf(
     Source("Free Exercise DB", "Unlicense", "https://github.com/yuhonas/free-exercise-db"),
     Source("Funnel Display", "SIL OFL 1.1", "https://github.com/Dicotype/Funnel"),
     Source("Material Symbols", "Apache 2.0", "https://github.com/google/material-design-icons"),
-    Source("ZXing-C++", "Apache 2.0", "https://github.com/zxing-cpp/zxing-cpp"),
+    Source("ZXing, ZXing-C++", "Apache 2.0", "https://github.com/zxing-cpp/zxing-cpp"),
     Source("BlazePose, LiteRT", "Apache 2.0", "https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker"),
     Source("Jetpack, Kotlin, Ktor, SQLDelight", "Apache 2.0", "https://github.com/Seperatebugle21/Cadans"),
 )

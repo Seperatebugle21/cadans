@@ -419,10 +419,28 @@ class CloudLiveTest {
     }
 
     private suspend fun befriend(a: AppCore, b: AppCore) {
-        b.friends.ask(a.friends.code().lowercase())
+        b.friends.ask(a.friends.code().link)
         a.friends.refresh()
         a.friends.answer(a.seen.asking.single().id, true)
         b.friends.refresh()
+    }
+
+    @Test
+    fun aRoutineGoesToAFriendAndIsTakenOver() = runBlocking {
+        val anna = person("Anna")
+        val bram = person("Bram")
+        val made = anna.training.newRoutine("Push day").copy(exercises = listOf(anna.training.planned(anna.training.exercises().first())))
+        assertEquals(CloudProblem.Server, assertFailsWith<CloudException> { anna.friends.send(made, setOf(checkNotNull(bram.seen.me).id)) }.problem)
+        befriend(anna, bram)
+        bram.friends.peek()
+        anna.friends.send(made, setOf(anna.seen.accepted.single().id))
+        bram.friends.peek()
+        val offer = bram.friends.offers().single()
+        assertEquals("Anna sent you a routine: Push day", bram.texts().text(offer))
+        assertEquals(made.exercises.map { it.exerciseId }, bram.friends.take(offer).exercises.map { it.exerciseId })
+        bram.friends.refresh()
+        assertEquals(emptyList(), bram.seen.routines)
+        assertEquals("Push day", bram.training.routines().single { it.exercises.size == 1 }.name)
     }
 
     @Test

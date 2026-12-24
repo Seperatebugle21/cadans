@@ -169,9 +169,9 @@ class WaitingTest {
         assertEquals("There is a problem with the server|The database is almost full.", told())
         admin.looked()
         assertNull(told())
-        level = 6
+        level = AdminBook.NEWEST - 1
         assertEquals(listOf(ServerProblem.Old, ServerProblem.DataFull), (told() to admin.waiting()!!.problems).second)
-        level = 7
+        level = AdminBook.NEWEST
         desk = """{"mark": "0"}"""
         assertNull(told())
         admin.looked()

@@ -1,10 +1,11 @@
 import AVFoundation
 import SwiftUI
 
-/// Reads a barcode with the camera, or takes the number when there is no camera or no permission.
+/// Reads a barcode with the camera, or takes the number when there is no camera or no permission. With `square` it reads the code of a friend.
 struct ScannerSheet: View {
     @Environment(AppModel.self) private var app
     @Environment(\.ground) private var ground
+    var square = false
     let onCode: (String) -> Void
     @State private var allowed: Bool?
     @State private var typed = ""
@@ -15,11 +16,11 @@ struct ScannerSheet: View {
             VStack(spacing: 16) {
                 switch allowed {
                 case true?:
-                    CameraReader(onCode: found)
+                    CameraReader(square: square, onCode: found)
                         .clipShape(RoundedRectangle(cornerRadius: 38, style: .continuous))
-                        .overlay { RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(.white, lineWidth: 4).frame(width: 260, height: 140) }
-                        .accessibilityLabel(t[.scanHint])
-                    Quiet(t[.scanHint])
+                        .overlay { RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(.white, lineWidth: 4).frame(width: 260, height: square ? 260 : 140) }
+                        .accessibilityLabel(t[square ? .friendScanHint : .scanHint])
+                    Quiet(t[square ? .friendScanHint : .scanHint])
                 case false?:
                     EmptyNote(text: t[.cameraDenied], action: t[.openSettings]) {
                         if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
@@ -27,14 +28,17 @@ struct ScannerSheet: View {
                     Spacer()
                 default: Spacer()
                 }
-                HStack(spacing: 12) {
-                    Words(t[.typeBarcode], text: $typed).keyboardType(.numberPad).accessibilityIdentifier("barcode").framed()
-                    Button(t[.search]) { found(typed.trimmed) }.filled().disabled(typed.trimmed.count < 8)
+                // The code of a friend is typed on the page itself.
+                if !square {
+                    HStack(spacing: 12) {
+                        Words(t[.typeBarcode], text: $typed).keyboardType(.numberPad).accessibilityIdentifier("barcode").framed()
+                        Button(t[.search]) { found(typed.trimmed) }.filled().disabled(typed.trimmed.count < 8)
+                    }
                 }
             }
             .padding(16)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .smallTitle(t[.scanBarcode], true)
+            .smallTitle(t[square ? .friendScan : .scanBarcode], true)
             .toolbar { CloseButton() }
             .bar(ground.onSheet)
         }
@@ -62,9 +66,10 @@ struct CloseButton: ToolbarContent {
 
 /// The camera picture. Codes are read on the device and nothing is recorded.
 private struct CameraReader: UIViewRepresentable {
+    let square: Bool
     let onCode: (String) -> Void
 
-    func makeCoordinator() -> Reader { Reader(onCode: onCode) }
+    func makeCoordinator() -> Reader { Reader(square: square, onCode: onCode) }
 
     func makeUIView(context: Context) -> CameraPreview {
         let view = CameraPreview()
@@ -81,11 +86,15 @@ private struct CameraReader: UIViewRepresentable {
     final class Reader: NSObject, AVCaptureMetadataOutputObjectsDelegate {
         let session = AVCaptureSession()
         private let queue = DispatchQueue(label: "app.cadans.scanner")
+        private let kinds: [AVMetadataObject.ObjectType]
         private let onCode: (String) -> Void
         private var last: String?
         private var done = false
 
-        init(onCode: @escaping (String) -> Void) { self.onCode = onCode }
+        init(square: Bool, onCode: @escaping (String) -> Void) {
+            kinds = square ? [.qr] : [.ean13, .ean8, .upce]
+            self.onCode = onCode
+        }
 
         func start() {
             queue.async { [self] in
@@ -96,7 +105,7 @@ private struct CameraReader: UIViewRepresentable {
                 if session.canAddOutput(output) {
                     session.addOutput(output)
                     output.setMetadataObjectsDelegate(self, queue: .main)
-                    output.metadataObjectTypes = [.ean13, .ean8, .upce].filter(output.availableMetadataObjectTypes.contains)
+                    output.metadataObjectTypes = kinds.filter(output.availableMetadataObjectTypes.contains)
                 }
                 session.commitConfiguration()
                 session.startRunning()

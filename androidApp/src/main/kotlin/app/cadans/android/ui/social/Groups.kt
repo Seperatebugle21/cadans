@@ -222,7 +222,9 @@ fun NewsScreen(go: Navigator) {
         item { Problem(requests) }
         val notices = state?.notices.orEmpty()
         val calls = if (state == null) emptyList() else book.calls()
-        if (notices.isEmpty() && calls.isEmpty()) item { Empty(null, t[T.NewsNone]) }
+        val offers = if (state == null) emptyList() else book.offers()
+        if (notices.isEmpty() && calls.isEmpty() && offers.isEmpty()) item { Empty(null, t[T.NewsNone]) }
+        rows(offers, { "routine${it.id}" }) { offer -> NewsRow(R.drawable.ic_exercise, t.text(offer), offer.at, true) { go.open(Route.SentRoutine(offer.id)) } }
         rows(calls, { "call${it.id}" }) { call -> NewsRow(if (call.kind == CallKind.Done) R.drawable.ic_check else R.drawable.ic_star, t.text(call, book.nameOf(call)), call.at, true) { go.open(Route.Challenge(call.challenge)) } }
         rows(notices, { it.id }) { notice -> NewsRow(iconOf(notice.kind), t.text(notice), notice.at, notice.id in fresh) { go.open(goalOf(notice)) } }
     }

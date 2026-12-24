@@ -98,7 +98,7 @@ struct WritePost: View {
     }
 }
 
-private struct Join: View {
+struct Join: View {
     @Environment(AppModel.self) private var app
     let book: SocialBook
     let requests: Requests
@@ -142,10 +142,23 @@ private struct Waiting: View {
         let t = app.t
         ForEach(state.decisions, id: \.id) { DecisionPanel(book: book, decision: $0, requests: requests).padding(.vertical, 6) }
         ForEach(state.asking, id: \.id) { friend in
-            ask(friend.name, t[.friendAsks], t[.acceptRequest]) { yes in requests.run { try await book.answer(person: friend.id, agrees: yes) } }
+            PersonAsks(name: friend.name, what: t[.friendAsks], yes: t[.acceptRequest], enabled: !requests.busy) { yes in requests.run { try await book.answer(person: friend.id, agrees: yes) } }
+        }
+        ForEach(book.offers(), id: \.id) { offer in
+            // Taking it over happens on its own page, after a look at what is in it.
+            NavigationLink(value: Route.sentRoutine(offer.id)) {
+                Panel {
+                    Quiet(t.with(key: .routineFrom, first: offer.name))
+                    Headline(offer.routine.name, .small)
+                    Quiet(offer.routine.exercises.prefix(4).map(\.name).joined(separator: ", "))
+                }
+                .multilineTextAlignment(.leading)
+            }
+            .pressable()
+            .padding(.vertical, 6)
         }
         ForEach(state.groupInvitations, id: \.id) { group in
-            ask(group.name, t[.groupInvited], t[.challengeJoin]) { yes in requests.run { try await book.answerGroup(group: group.id, joins: yes) } }
+            PersonAsks(name: group.name, what: t[.groupInvited], yes: t[.challengeJoin], enabled: !requests.busy) { yes in requests.run { try await book.answerGroup(group: group.id, joins: yes) } }
         }
         ForEach(book.boards().filter { !$0.challenge.joined && $0.phase != .done }, id: \.challenge.id) { board in
             // Joining happens on the page of the challenge itself, where the rules stand.
@@ -161,8 +174,18 @@ private struct Waiting: View {
             .padding(.vertical, 6)
         }
     }
+}
 
-    private func ask(_ name: String, _ what: String, _ yes: String, onAnswer: @escaping (Bool) -> Void) -> some View {
+/// Somebody who waits for a yes or a no.
+struct PersonAsks: View {
+    @Environment(AppModel.self) private var app
+    let name: String
+    let what: String
+    let yes: String
+    let enabled: Bool
+    let onAnswer: (Bool) -> Void
+
+    var body: some View {
         Panel {
             HStack(spacing: 12) {
                 Initial(name: name)
@@ -172,7 +195,7 @@ private struct Waiting: View {
                 }
             }
             .accessibilityElement(children: .combine)
-            YesNo(yes: yes, no: app.t[.declineRequest], enabled: !requests.busy, onAnswer: onAnswer).padding(.top, 6)
+            YesNo(yes: yes, no: app.t[.declineRequest], enabled: enabled, onAnswer: onAnswer).padding(.top, 6)
         }
         .padding(.vertical, 6)
         .transition(.opacity)
@@ -263,7 +286,7 @@ private struct People: View {
             .pressable()
         }
         if state.accepted.isEmpty, state.waiting.isEmpty { Quiet(t[.friendNone]).padding(.vertical, 12) }
-        if !me.suspended { Button { router.open(.addFriend) } label: { Label(t[.friendAdd], systemImage: "person.badge.plus") }.soft().padding(.top, 8) }
+        if !me.suspended { Button { router.open(.addFriend(nil)) } label: { Label(t[.friendAdd], systemImage: "person.badge.plus") }.soft().padding(.top, 8) }
         Heading(title: t[.groups])
         if groups.isEmpty { Quiet(t[.groupNone]) }
         Rows(groups, id: \.id) { group in
@@ -514,41 +537,6 @@ struct ContentReport: View {
             .bar(ground.onSheet)
         }
         .sheetLook(ground)
-    }
-}
-
-struct AddFriendScreen: View {
-    @Environment(AppModel.self) private var app
-    @Environment(Router.self) private var router
-    @State private var requests = Requests()
-    @State private var mine: String?
-    @State private var theirs = ""
-
-    var body: some View {
-        let t = app.t
-        Board(title: t[.friendAdd]) {
-            if let book = app.core.social {
-                Problem(requests: requests)
-                Section {
-                    if let mine {
-                        Text(mine).look(.headline).textSelection(.enabled).padding(.vertical, 4)
-                        ShareLink(item: t.with(key: .friendCodeText, first: mine)) { Text(t[.share]) }
-                    } else {
-                        Button(t[.friendMakeCode]) { requests.run { mine = try await book.code() } }.disabled(requests.busy)
-                    }
-                } footer: { Quiet(t[.friendCodeBody]) }
-                Part(t[.friendHaveCode]) {
-                    Words(t[.friendCode], text: $theirs).textInputAutocapitalization(.characters).autocorrectionDisabled().monospaced()
-                    Button(t[.friendAsk]) {
-                        requests.run {
-                            try await book.ask(code: theirs)
-                            router.back()
-                        }
-                    }
-                    .disabled(requests.busy || theirs.filter { $0.isLetter || $0.isNumber }.count != 10)
-                }
-            }
-        }
     }
 }
 

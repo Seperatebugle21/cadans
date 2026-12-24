@@ -22,6 +22,8 @@ data class SocialState(
     val calls: List<ChallengeCall> = emptyList(),
     /** Who this person encouraged today, and in which challenge. */
     val nudged: List<Nudged> = emptyList(),
+    /** What friends sent and what waits for an answer, the newest first. */
+    val routines: List<SentRoutine> = emptyList(),
     /** Only for the people who run the app. */
     val desk: Desk? = null,
     /** Up to which file in backend/migrations the server is set up. It says so from the fourth on. */
@@ -122,7 +124,7 @@ enum class CallKind {
 
 /** Something about a challenge that only matters today, and only as long as this person still has to do something for it. */
 @Serializable
-data class ChallengeCall(val id: Long, val kind: CallKind, val name: String, val challenge: String, val words: Int = 0, val at: String) {
+data class ChallengeCall(val id: Long, val kind: CallKind, val name: String, val challenge: String, val words: Int = 0, val at: String, val day: LocalDate? = null) {
     val nudge: Nudge get() = Nudge.entries.getOrElse(words) { Nudge.Go }
 }
 

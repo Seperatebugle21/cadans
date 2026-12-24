@@ -158,6 +158,8 @@ import app.cadans.android.ui.social.PostScreen
 import app.cadans.android.ui.social.PostsScreen
 import app.cadans.android.ui.social.ReportContentScreen
 import app.cadans.android.ui.social.ReportPersonScreen
+import app.cadans.android.ui.social.SendRoutineScreen
+import app.cadans.android.ui.social.SentRoutineScreen
 import app.cadans.android.ui.social.SocialSettingsScreen
 import app.cadans.android.ui.today.ArrangeScreen
 import app.cadans.android.ui.today.TodayScreen
@@ -297,6 +299,10 @@ private fun MainScreens(start: Route) {
             News.Goal.Friends -> {
                 navigator.open(Route.Friends)
                 navigator.open(Route.News)
+            }
+            News.Goal.Code -> {
+                navigator.open(Route.Friends)
+                navigator.open(Route.AddFriend(News.code))
             }
             News.Goal.Desk -> navigator.open(Route.Developer)
             News.Goal.Week -> navigator.open(Route.Week())
@@ -509,7 +515,9 @@ private fun NavGraphBuilder.screens(go: Navigator, touched: Offset?) {
     at<Route.AdminServer>(Place.Home, go) { AdminServerScreen(go) }
 
     at<Route.Friends>(Place.Friends, go) { FriendsScreen(go) }
-    at<Route.AddFriend>(Place.Friends, go) { AddFriendScreen(go) }
+    at<Route.AddFriend>(Place.Friends, go) { AddFriendScreen(go, it.code) }
+    at<Route.SendRoutine>(Place.Friends, go) { SendRoutineScreen(go, it.id) }
+    at<Route.SentRoutine>(Place.Friends, go) { SentRoutineScreen(go, it.id) }
     at<Route.SocialSettings>(Place.Friends, go) { SocialSettingsScreen(go) }
     at<Route.ReportPerson>(Place.Friends, go) { ReportPersonScreen(go, it.id, it.name) }
     at<Route.Challenge>(Place.Friends, go) { ChallengeScreen(go, it.id) }

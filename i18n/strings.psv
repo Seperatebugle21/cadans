@@ -222,6 +222,16 @@ Routines | Routines | Schema’s | Programmes | Trainingspläne
 NewRoutine | New routine | Nieuw schema | Nouveau programme | Neuer Plan
 RoutineName | Routine name | Naam van het schema | Nom du programme | Name des Plans
 RoutineWhen | When | Wanneer | Quand | Wann
+RoutineSend | Send to a friend | Naar een vriend sturen | Envoyer à un ami | An einen Freund senden
+RoutineSendBody | Your friends see the exercises, sets and repetitions and take the routine over with one tap. Your days and weights stay with you. | Je vrienden zien de oefeningen, sets en herhalingen en nemen het schema met één tik over. Je dagen en gewichten blijven bij jou. | Tes amis voient les exercices, les séries et les répétitions, et reprennent le programme en un geste. Tes jours et tes poids restent chez toi. | Deine Freunde sehen die Übungen, Sätze und Wiederholungen und übernehmen den Plan mit einem Tipp. Deine Tage und Gewichte bleiben bei dir.
+RoutineSendNone | You have no friends in Cadans yet to send it to. | Je hebt in Cadans nog geen vrienden om het naar te sturen. | Tu n’as pas encore d’amis dans Cadans à qui l’envoyer. | Du hast in Cadans noch keine Freunde, denen du ihn schicken kannst.
+RoutineSendLater | This works as soon as the server of Cadans has been updated. | Dit werkt zodra de server van Cadans bijgewerkt is. | Cela fonctionnera dès que le serveur de Cadans sera à jour. | Das geht, sobald der Server von Cadans aktualisiert ist.
+RoutineSent | Sent to {0}. | Verstuurd naar {0}. | Envoyé à {0}. | Gesendet an {0}.
+RoutineFrom | {0} sent you a routine | {0} stuurde je een schema | {0} t’a envoyé un programme | {0} hat dir einen Plan geschickt
+RoutineSentYou | {0} sent you a routine: {1} | {0} stuurde je een schema: {1} | {0} t’a envoyé un programme : {1} | {0} hat dir einen Plan geschickt: {1}
+RoutineTake | Take it over | Overnemen | Reprendre | Übernehmen
+RoutineNoThanks | No thanks | Nee, bedankt | Non merci | Nein danke
+RoutineTaken | It is with your routines now. | Het staat nu bij je schema’s. | Il est maintenant avec tes programmes. | Er steht jetzt bei deinen Plänen.
 Repeat_None | No fixed days | Geen vaste dagen | Sans jours fixes | Keine festen Tage
 Repeat_Weekdays | Fixed days | Vaste dagen | Jours fixes | Feste Tage
 Repeat_Every | Every so many days | Om de zoveel dagen | Tous les x jours | Alle paar Tage
@@ -1308,7 +1318,7 @@ Cloud_SignedOut | You were signed out. Sign in again to sync. | Je bent uitgelog
 Cloud_TooManyRequests | Too many attempts. Wait a minute. | Te veel pogingen. Wacht een minuut. | Trop de tentatives. Attends une minute. | Zu viele Versuche. Warte eine Minute.
 Cloud_Suspended | You cannot use friends and challenges at the moment. | Je kunt vrienden en uitdagingen nu niet gebruiken. | Tu ne peux pas utiliser les amis et les défis pour le moment. | Du kannst Freunde und Challenges zurzeit nicht nutzen.
 Cloud_WrongGroup | That is not possible with this group. Choose a lower goal or another kind of challenge. | Dat kan niet met deze groep. Kies een lager doel of een ander soort uitdaging. | Ce n’est pas possible avec ce groupe. Choisis un objectif plus bas ou un autre type de défi. | Das geht mit dieser Gruppe nicht. Wähle ein niedrigeres Ziel oder eine andere Art von Challenge.
-Cloud_UnknownFriendCode | This code does not work. Ask your friend for a new one. | Deze code werkt niet. Vraag je vriend een nieuwe. | Ce code ne fonctionne pas. Demande un nouveau code à ton ami. | Dieser Code funktioniert nicht. Bitte deinen Freund um einen neuen.
+Cloud_UnknownFriendCode | This code does not work, or its five minutes are over. Ask your friend for a new one. | Deze code werkt niet, of haar vijf minuten zijn om. Vraag je vriend een nieuwe. | Ce code ne fonctionne pas, ou ses cinq minutes sont passées. Demande un nouveau code à ton ami. | Dieser Code funktioniert nicht oder seine fünf Minuten sind vorbei. Bitte deinen Freund um einen neuen.
 Cloud_TooOften | That is enough for today. Try again tomorrow. | Dat is genoeg voor vandaag. Probeer het morgen opnieuw. | C’est assez pour aujourd’hui. Réessaie demain. | Das reicht für heute. Versuche es morgen wieder.
 Cloud_StorageFull | Your storage on the server is full | Je opslag op de server is vol | Ton espace sur le serveur est plein | Dein Speicherplatz auf dem Server ist voll
 Cloud_Server | The server did not respond as expected. Try again later. | De server reageerde niet zoals verwacht. Probeer het later opnieuw. | Le serveur n’a pas répondu comme prévu. Réessaie plus tard. | Der Server hat nicht wie erwartet geantwortet. Versuche es später erneut.
@@ -1338,9 +1348,16 @@ SocialShare | Share my activities | Mijn activiteiten delen | Partager mes activ
 SocialLeave | Stop taking part | Stoppen met meedoen | Ne plus participer | Nicht mehr mitmachen
 SocialLeaveBody | Your name, friends, shared activities and challenge results are removed from the server. Your own data stays. | Je naam, vrienden, gedeelde activiteiten en resultaten van uitdagingen worden van de server gehaald. Je eigen gegevens blijven. | Ton nom, tes amis, tes activités partagées et tes résultats de défis sont supprimés du serveur. Tes propres données restent. | Dein Name, deine Freunde, geteilte Aktivitäten und Ergebnisse von Challenges werden vom Server entfernt. Deine eigenen Daten bleiben.
 FriendAdd | Add a friend | Vriend toevoegen | Ajouter un ami | Freund hinzufügen
-FriendCodeBody | Give a code to one person. It works once, for seven days, and you still decide whether you become friends. | Geef een code aan één persoon. Ze werkt één keer, zeven dagen lang, en jij beslist nog altijd of jullie vrienden worden. | Donne un code à une seule personne. Il fonctionne une fois, pendant sept jours, et c’est toujours toi qui décides si vous devenez amis. | Gib einer Person einen Code. Er funktioniert einmal, sieben Tage lang, und du entscheidest trotzdem, ob ihr Freunde werdet.
+FriendCodeBody | Make a code and let your friend scan it, or send it. It works once, for five minutes, and you still decide whether you become friends. | Maak een code en laat je vriend ze scannen, of stuur ze door. Ze werkt één keer, vijf minuten lang, en jij beslist nog altijd of jullie vrienden worden. | Crée un code et fais-le scanner par ton ami, ou envoie-le. Il fonctionne une fois, pendant cinq minutes, et c’est toujours toi qui décides si vous devenez amis. | Erstelle einen Code und lass ihn von deinem Freund scannen oder schick ihn. Er funktioniert einmal, fünf Minuten lang, und du entscheidest weiterhin, ob ihr Freunde werdet.
 FriendMakeCode | Make a code | Code maken | Créer un code | Code erstellen
-FriendCodeText | My code for Cadans: {0} It works once, for seven days. | Mijn code voor Cadans: {0} Ze werkt één keer, zeven dagen lang. | Mon code pour Cadans : {0} Il fonctionne une fois, pendant sept jours. | Mein Code für Cadans: {0} Er funktioniert einmal, sieben Tage lang.
+FriendCodeText | My code for Cadans: {0} It works once, for five minutes. | Mijn code voor Cadans: {0} Ze werkt één keer, vijf minuten lang. | Mon code pour Cadans : {0} Il fonctionne une fois, pendant cinq minutes. | Mein Code für Cadans: {0} Er funktioniert einmal, fünf Minuten lang.
+FriendCodeLeft | Works for another {0} | Nog {0} geldig | Encore valable {0} | Noch {0} gültig
+FriendCodeOver | This code is over. | Deze code is verlopen. | Ce code a expiré. | Dieser Code ist abgelaufen.
+FriendCodeNew | New code | Nieuwe code | Nouveau code | Neuer Code
+FriendCodePicture | QR code for your friend | QR-code voor je vriend | QR code pour ton ami | QR-Code für deinen Freund
+FriendScan | Scan a code | Code scannen | Scanner un code | Code scannen
+FriendScanHint | Point the camera at the QR code of your friend | Richt de camera op de QR-code van je vriend | Vise le QR code de ton ami | Kamera auf den QR-Code deines Freundes richten
+FriendScanWrong | This is not a code from Cadans. | Dit is geen code van Cadans. | Ce n’est pas un code de Cadans. | Das ist kein Code von Cadans.
 FriendHaveCode | Did you get a code? | Heb je een code gekregen? | Tu as reçu un code ? | Hast du einen Code bekommen?
 FriendCode | Code from your friend | Code van je vriend | Code de ton ami | Code von deinem Freund
 FriendAsk | Ask to be friends | Vragen om vrienden te worden | Demander en ami | Anfrage senden

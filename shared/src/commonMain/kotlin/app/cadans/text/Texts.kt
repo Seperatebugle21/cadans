@@ -111,6 +111,7 @@ import app.cadans.social.PostCard
 import app.cadans.social.ProofRule
 import app.cadans.social.ReactionKind
 import app.cadans.social.ReportReason
+import app.cadans.social.RoutineOffer
 import app.cadans.social.ScoreState
 import app.cadans.social.ServerNumbers
 import app.cadans.social.ServerProblem
@@ -503,6 +504,8 @@ class Texts(language: String, private val now: Now) {
     }
 
     fun text(notice: Notice): String = with(T.valueOf("Notice_${notice.kind.name}"), notice.name)
+
+    fun text(offer: RoutineOffer): String = with(T.RoutineSentYou, offer.name, offer.routine.name)
 
     /** [challenge] is the title of the challenge that it is about. */
     fun text(call: ChallengeCall, challenge: String): String =

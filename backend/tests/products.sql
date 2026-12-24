@@ -60,7 +60,8 @@ select pg_temp.check(public.product_suggest('54000001', 'Another name', null, pg
 create function pg_temp.plan(more jsonb) returns jsonb language sql as $$
     select jsonb_build_object('measure', 'reps', 'what', 'Push-ups', 'mode', 'each', 'target', 50, 'starts', current_date - 1, 'period', 'day', 'periods', 30) || more
 $$;
-create function pg_temp.calls(kind text) returns text language sql as $$ select coalesce(string_agg(c ->> 'name', ' ' order by c ->> 'name'), '') from jsonb_array_elements(public.social_state() -> 'calls') c where c ->> 'kind' = $1 $$;
+-- For today. Until noon UTC yesterday is still today somewhere on earth, so then the server also calls about that and the app leaves it out.
+create function pg_temp.calls(kind text) returns text language sql as $$ select coalesce(string_agg(c ->> 'name', ' ' order by c ->> 'name'), '') from jsonb_array_elements(public.social_state() -> 'calls') c where c ->> 'kind' = $1 and c ->> 'day' = current_date::text $$;
 create temp table made (name text, id uuid);
 grant all on made to authenticated;
 grant execute on all functions in schema pg_temp to authenticated;

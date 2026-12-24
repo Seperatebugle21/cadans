@@ -3,6 +3,7 @@ package app.cadans.app
 import app.cadans.model.ChallengeWork
 import app.cadans.model.DataSource
 import app.cadans.model.Metric
+import app.cadans.model.Routine
 import app.cadans.social.Asks
 import app.cadans.social.Audience
 import app.cadans.social.BreakReason
@@ -19,6 +20,7 @@ import app.cadans.social.ChallengeReader
 import app.cadans.social.Decision
 import app.cadans.social.DecisionKind
 import app.cadans.social.FeedbackKind
+import app.cadans.social.FriendCode
 import app.cadans.social.Group
 import app.cadans.social.GroupChange
 import app.cadans.social.Measure
@@ -31,6 +33,8 @@ import app.cadans.social.PostCard
 import app.cadans.social.ReactionKind
 import app.cadans.social.Reading
 import app.cadans.social.ReportReason
+import app.cadans.social.RoutineLetter
+import app.cadans.social.RoutineOffer
 import app.cadans.social.ScoreState
 import app.cadans.social.SocialState
 import app.cadans.social.Wish
@@ -56,6 +60,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
@@ -105,7 +110,8 @@ class SocialBook internal constructor(
         val read = read()
         val left = state.decisions.filter { mark(it) !in read }
         val over = left.filter { isOver(it, state.me?.suspended == true) }
-        return state.copy(decisions = left - over.drop(1).toSet())
+        val answered = answered()
+        return state.copy(decisions = left - over.drop(1).toSet(), routines = state.routines.filter { it.id !in answered })
     }
 
     private fun read(): Set<String> = store.setting(READ)?.split(' ').orEmpty().toSet()
@@ -161,7 +167,7 @@ class SocialBook internal constructor(
     fun asks(): Asks? {
         val social = state.value ?: return null
         if (social.me == null) return null
-        if (social.invitations.isNotEmpty() || social.asking.isNotEmpty()) return Asks.Something
+        if (social.invitations.isNotEmpty() || social.asking.isNotEmpty() || offers().isNotEmpty()) return Asks.Something
         val now = running()
         return if (now.any { it.waitsForMe }) Asks.Something else now.minOfOrNull { it.asks }
     }
@@ -199,6 +205,7 @@ class SocialBook internal constructor(
         if (!signedIn || !loading.tryLock()) return
         try {
             load()
+            tellAnswers()
             val me = state.value?.me ?: return
             if (me.suspended) return
             if (me.minor != minor) call("social_update") { put("name", me.name); put("minor", minor); put("shares", me.shares) }
@@ -256,14 +263,23 @@ class SocialBook internal constructor(
         act("social_leave") {}
     }
 
-    /** A new code that works once, for seven days. The previous one stops working. */
+    /** A new code that works once, for five minutes. The previous one stops working. */
     @Throws(Exception::class)
-    suspend fun code(): String = json.parseToJsonElement(call("friend_code") {}).jsonPrimitive.content.chunked(5).joinToString("-")
+    suspend fun code(): FriendCode {
+        // From before the question, so that the time on the screen never ends later than that of the server.
+        val until = store.now.ms() + FriendCode.LASTS_MS
+        return FriendCode(json.parseToJsonElement(call("friend_code") {}).jsonPrimitive.content.chunked(5).joinToString("-"), until)
+    }
+
+    fun secondsLeft(code: FriendCode): Int = ((code.untilMs - store.now.ms() + 999) / 1000).coerceIn(0, FriendCode.LASTS_MS / 1000).toInt()
+
+    /** The code in what a camera read, what somebody typed or a whole message that they pasted. */
+    fun codeIn(text: String): String? = FriendCode.find(text)
 
     @Throws(Exception::class)
     suspend fun ask(code: String) {
         call("friend_attempt") {}
-        act("friend_ask") { put("code", code) }
+        act("friend_ask") { put("code", codeIn(code) ?: code) }
     }
 
     /** Also ends a friendship or withdraws a request when [agrees] is false. */
@@ -284,6 +300,53 @@ class SocialBook internal constructor(
 
     @Throws(Exception::class)
     suspend fun cheer(moment: Long, active: Boolean) = act("cheer") { put("moment", moment); put("active", active) }
+
+    // Routines
+
+    /** Whether the server can take a routine to a friend. True as long as nobody asked it. */
+    val canSend: Boolean get() = (state.value?.level ?: SENDING) >= SENDING
+
+    /** Sends the exercises of [routine] to friends. The days and the weights stay here. */
+    @Throws(Exception::class)
+    suspend fun send(routine: Routine, people: Set<String>) {
+        call("routine_send") { people(people); put("body", json.encodeToJsonElement(training.letter(routine))) }
+    }
+
+    /** What friends sent and what still waits for an answer. */
+    fun offers(): List<RoutineOffer> = state.value?.routines.orEmpty().mapNotNull { sent ->
+        // What another app sends is not always something that this one can read.
+        val letter = runCatching { json.decodeFromJsonElement<RoutineLetter>(sent.body) }.getOrNull()?.tidy() ?: return@mapNotNull null
+        RoutineOffer(sent.id, sent.person, sent.name, sent.at, training.arrived(letter), letter.own)
+    }
+
+    fun offer(id: Long): RoutineOffer? = offers().firstOrNull { it.id == id }
+
+    /** Puts the routine with the own ones. It also works without a connection, and then the server hears it later. */
+    @Throws(Exception::class)
+    suspend fun take(offer: RoutineOffer): Routine {
+        val routine = training.takeOver(offer.routine, offer.own)
+        decline(offer)
+        return routine
+    }
+
+    @Throws(Exception::class)
+    suspend fun decline(offer: RoutineOffer) {
+        store.putSetting(ANSWERED, (answered() + offer.id).joinToString(" "))
+        mutable.value = state.value?.let(::unread)
+        try {
+            tellAnswers()
+        } catch (_: CloudException) {
+            return
+        }
+    }
+
+    private fun answered(): Set<Long> = store.setting(ANSWERED)?.split(' ')?.mapNotNull(String::toLongOrNull).orEmpty().toSet()
+
+    /** The server keeps a routine until it hears that there was an answer. What was told stays known here until the server no longer gives it. */
+    private suspend fun tellAnswers() {
+        val answered = answered()
+        if (answered.isNotEmpty()) call("routine_close") { putJsonArray("ids") { answered.forEach { add(JsonPrimitive(it)) } } }
+    }
 
     // Groups
 
@@ -448,7 +511,8 @@ class SocialBook internal constructor(
         val t = texts()
         val notices = fresh(SHOWN, state.value?.news.orEmpty()) { it.id }.map { it.at to t.text(it) }
         val calls = fresh(CALLED, calls()) { it.id }.map { it.at to t.text(it, nameOf(it)) }
-        return (notices + calls).sortedByDescending { Instant.parse(it.first) }.map { it.second }.distinct()
+        val routines = fresh(OFFERED, offers()) { it.id }.map { it.at to t.text(it) }
+        return (notices + calls + routines).sortedByDescending { Instant.parse(it.first) }.map { it.second }.distinct()
     }
 
     private fun <A> fresh(setting: String, all: List<A>, id: (A) -> Long): List<A> {
@@ -463,7 +527,8 @@ class SocialBook internal constructor(
     /** What others let know today about the challenges in which this person still has something to do. */
     fun calls(): List<ChallengeCall> {
         val open = on(today).filter { it.state == PlannedState.Open }.map { it.challenge.id }.toSet()
-        return state.value?.calls.orEmpty().filter { it.challenge in open && store.now.dayOf(Instant.parse(it.at).toEpochMilliseconds()) == today }
+        // Somebody who fills in yesterday just after midnight says nothing about today.
+        return state.value?.calls.orEmpty().filter { it.challenge in open && (it.day ?: today) == today && store.now.dayOf(Instant.parse(it.at).toEpochMilliseconds()) == today }
     }
 
     fun nameOf(call: ChallengeCall): String = state.value?.challenges?.firstOrNull { it.id == call.challenge }?.let { texts().title(it) }.orEmpty()
@@ -620,7 +685,7 @@ class SocialBook internal constructor(
     }
 
     fun forget() {
-        listOf(KEPT, POSTS, SHOWN, CALLED, MARK, LOADED, TIDIED, READ).forEach { store.putSetting(it, null) }
+        listOf(KEPT, POSTS, SHOWN, CALLED, MARK, LOADED, TIDIED, READ, OFFERED, ANSWERED).forEach { store.putSetting(it, null) }
         sent = emptyList()
         opened.clear()
         photos.clear()
@@ -650,6 +715,7 @@ class SocialBook internal constructor(
         val fresh = decode<SocialState>(text)
         store.putSetting(KEPT, text)
         store.putSetting(LOADED, store.now.ms().toString())
+        store.putSetting(ANSWERED, answered().intersect(fresh.routines.map { it.id }.toSet()).joinToString(" ").ifEmpty { null })
         mutable.value = unread(fresh)
         keepOwnWork(fresh)
     }
@@ -727,11 +793,16 @@ class SocialBook internal constructor(
 
         /** The number of the file in backend/migrations with calls, products and what waits for an admin. */
         internal const val CALLING = 7
+
+        /** The number of the file in backend/migrations with routines for friends. */
+        private const val SENDING = 8
         private const val HOUR = 3_600_000L
         private const val KEPT = "social"
         private const val POSTS = "social_posts"
         private const val SHOWN = "social_news_shown"
         private const val CALLED = "social_calls_shown"
+        private const val OFFERED = "social_routines_shown"
+        private const val ANSWERED = "social_routines_answered"
         private const val MARK = "social_mark"
         private const val LOADED = "social_loaded"
         private const val READ = "social_decisions_read"

@@ -198,15 +198,37 @@ final class SampleServer: URLProtocol {
         return (try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any] ?? [:]
     }()
     nonisolated(unsafe) private static var nudged: [Any] = []
+    /// Whether a code was made. Then somebody uses it at once.
+    nonisolated(unsafe) private static var coded = false
+    nonisolated(unsafe) private static var closed = false
 
-    /// What a friend reads and answers. It remembers who was encouraged.
+    /// What Hanne sent: something that everybody has and something that she made.
+    private static var routines: [Any] {
+        guard !closed else { return [] }
+        let own: [String: Any] = ["id": "own:1", "name": "Wall push", "pattern": "Isolation", "level": "Beginner", "equipment": NSNull(), "primary": ["Chest"], "secondary": [String](), "compound": false, "category": "strength", "custom": true]
+        let exercises: [[String: Any]] = [["id": "a", "exerciseId": "pushups", "name": "Push-Up", "sets": 4], ["id": "b", "exerciseId": "own:1", "name": "Wall push", "sets": 3]]
+        return [["id": 5, "person": "h", "name": "Hanne", "at": "\(Day.from(.now).iso)T07:00:00Z", "body": ["name": "Chest at home", "exercises": exercises, "own": [own]] as [String: Any]] as [String: Any]]
+    }
+
+    private static var state: [String: Any] {
+        let asking: [Any] = coded ? [["id": "n", "name": "Nora", "state": "asks"]] : []
+        return friends.merging(["nudged": nudged, "routines": routines, "friends": (friends["friends"] as? [Any] ?? []) + asking]) { $1 }
+    }
+
+    /// What a friend reads and answers. It remembers who was encouraged and what was asked.
     private func social(_ name: String) -> Any? {
         let asked = (try? JSONSerialization.jsonObject(with: Data(sent.utf8))) as? [String: Any]
         switch name {
-        case "social_state": return Self.friends.merging(["nudged": Self.nudged]) { $1 }
+        case "social_state": return Self.state
         case "challenge_open": return (Self.friends["challenges"] as? [[String: Any]])?.first { $0["id"] as? String == asked?["challenge"] as? String }
         case "challenge_nudge": if let asked { Self.nudged.append(asked) }
         case "product_suggest": return "asked"
+        case "friend_code":
+            Self.coded = true
+            return "ABCDE23456"
+        case "news_mark": return "\(Self.coded)\(Self.closed)"
+        case "friend_answer": Self.coded = false
+        case "routine_close": Self.closed = true
         case "products_since", "media_left": return [Any]()
         default: break
         }
