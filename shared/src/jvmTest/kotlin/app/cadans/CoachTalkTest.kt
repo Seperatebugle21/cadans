@@ -242,6 +242,12 @@ class CoachTalkTest {
 }
 
 private const val QUESTIONS = """
+Today | nl | hoe ziet mijn dag eruit
+Today | nl | wat moet ik vandaag allemaal doen?
+Today | en | what does my day look like?
+Today | fr | À quoi ressemble ma journée ?
+Today | de | Wie sieht mein Tag heute aus?
+WhatTrain | nl | welke training moet ik vandaag doen
 Menu | nl | maak een weekmenu met boodschappenlijst
 Menu | nl | kan je een eetschema maken voor mij
 Menu | en | plan my meals for the week

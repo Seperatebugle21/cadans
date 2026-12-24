@@ -91,6 +91,10 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: app.cadans
             CFBundleURLSchemes: [cadans]
+        # Siri also listens to "Coach, what does my day look like?".
+        INAlternativeAppNames:
+          - INAlternativeAppName: Coach
+          - INAlternativeAppName: Cadans Coach
         BGTaskSchedulerPermittedIdentifiers: [app.cadans.news]
         # A training in Apple Health goes on when the screen is off.
         UIBackgroundModes: [fetch, workout-processing]

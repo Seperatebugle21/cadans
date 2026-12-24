@@ -15,7 +15,7 @@ enum class Topic(val needs: CoachPermission? = null) {
     Food(CoachPermission.Nutrition), Protein(CoachPermission.Nutrition), Fiber(CoachPermission.Nutrition), Water(CoachPermission.Nutrition),
     Macros, CalorieGoal(CoachPermission.Nutrition), Menu(CoachPermission.Nutrition), Eat(CoachPermission.Nutrition), Goals,
     Technique, Exercises, RestDays(CoachPermission.Training), RestBetween, HowHeavy, Reps, WarmUp, Cardio, Stalled(CoachPermission.Training),
-    LoseFat, BuildMuscle, ShortTime, Motivation, WhatTrain(CoachPermission.Training), TrainNow(CoachPermission.Training),
+    LoseFat, BuildMuscle, ShortTime, Motivation, Today, WhatTrain(CoachPermission.Training), TrainNow(CoachPermission.Training),
     Recovery(CoachPermission.Recovery), Sleep(CoachPermission.Sleep), Weight(CoachPermission.Health), Steps(CoachPermission.Training), Together, Week, About;
 
     /** Always answered with the fixed text, on every phone. */
@@ -120,6 +120,8 @@ object Questions {
         Rule(Topic.Fiber, "vezel, constipatie, verstop, stoelgang, fiber, fibre, constipat, ballaststoff, verstopf"),
         Rule(Topic.Water, "=water, waterdoel, hoeveel+drink, genoeg drink, meer drink, moet+drink, =dorst, hydrat, how much+drink, should i drink, thirst, combien+boire, =eau, =boire, =soif, wasser, wie viel+trink, trinken, durst"),
         Rule(Topic.Macros, "koolhydra, =vet slecht, vetten, =suiker, suikers, macro, carb, is fat bad, fats, sugar, keto, glucide, graisses, sucre, =lipides, kohlenhydrat, fett schlecht, fette, zucker, =makros"),
+        // Before the goal itself, because both have "how many kcal" in them.
+        Rule(Topic.Eat, "kcal+nog over, calorie+nog over, kcal heb ik over, kcal+do i have left, calorie+do i have left, kcal+me reste, calorie+me reste, kcal+noch ubrig, kalorien+noch ubrig"),
         Rule(
             Topic.CalorieGoal,
             "kcal doel, caloriedoel, calorie doel, hoeveel kcal, hoeveel calorie, hoeveel moet ik eten, doel berekend, calorie goal, kcal goal, how many calories should, how many kcal, how many calories, how much should i eat, " +
@@ -190,6 +192,13 @@ object Questions {
         Rule(Topic.ShortTime, "weinig tijd, geen tijd, geen tijd, kort trainen, snel trainen, druk vandaag, minuten tijd, little time, no time, short on time, short workout, quick workout, busy today, peu de temps, pas le temps, pas de temps, seance courte, wenig zeit, keine zeit, kurzes training"),
         Rule(Topic.Motivation, "geen zin, motivatie, gemotiveerd, =lui, geen goesting, don t feel like, do not feel like, dont feel like, motivat, lazy, pas envie, flemme, keine lust, =faul, unmotiviert"),
         Rule(
+            Topic.Today,
+            "hoe ziet+dag, dag eruit, dag er uit, mijn planning, planning van vandaag, plan voor vandaag, wat staat+vandaag, wat moet ik vandaag doen, wat moet ik vandaag allemaal, op het programma, overzicht van vandaag, " +
+                "my day look, day look like, my plan for today, plan for today, what is planned, what s planned, what do i have today, what s on today, what should i do today, overview of today, " +
+                "ma journee ressemble, ressemble ma journee, programme d aujourd hui, programme du jour, prevu aujourd hui, que dois je faire aujourd hui, quoi faire aujourd hui, " +
+                "mein tag aus, wie sieht+mein tag, plan fur heute, was steht heute, was steht+heute an, was muss ich heute machen, was muss ich heute tun, ubersicht von heute",
+        ),
+        Rule(
             Topic.WhatTrain,
             "wat+train, wat+sporten, welke training, welk schema, welke spier, hoe begin, beginnen met, what+train, what workout, which workout, which muscle, what+work out, how do i start, how to start, get started, " +
                 "que dois je+travailler, que dois je+entrain, quoi travailler, que travailler, que+travailler+aujourd, quelle seance, quel muscle, quel programme, comment commencer, was+trainier, welches training, welcher muskel, welchen muskel, wie fange, anfangen",
@@ -207,7 +216,7 @@ object Questions {
                 "va ensemble, vont ensemble, =lien, =liens, tendance, effet+sommeil, zusammenhang, hangt+zusammen, hangen+zusammen, einfluss, auswirkung, muster",
         ),
         Rule(Topic.Recovery, "herstel, =kapot, uitgeput, exhausted, epuise, erschopft, recover, recuperation, recupere, erholung, erholt, regenerat, uitgerust, =hrv, hartslag, heart rate, rythme cardiaque, herzfrequenz, =moe, =tired, fatigue, =mude, vermoeid"),
-        Rule(Topic.Sleep, "slaap, slapen, slecht geslapen, sliep, wakker, sleep, slept, insomnia, dormir, =dors, dormi, sommeil, insomnie, schlaf, schlafe, geschlafen, bedtijd, bedtime"),
+        Rule(Topic.Sleep, "slaap, slapen, geslapen, sliep, wakker, sleep, slept, insomnia, dormir, =dors, dormi, sommeil, insomnie, schlaf, schlafe, geschlafen, bedtijd, bedtime"),
         Rule(Topic.Weight, "mijn gewicht, weeg, =gewicht, my weight, weigh, =weight, mon poids, =poids, pese, mein gewicht, wiege, =kilo, kilo s, =bmi"),
         Rule(Topic.Steps, "stappen, wandel, steps, walk, =pas par jour, =marcher, =marche, nombre de pas, schritte, spazier, gehen+tag, combien de pas"),
         Rule(Topic.Week, "mijn week, deze week, analyse, overzicht, hoe doe ik het, hoe gaat het, hoe ben ik bezig, mijn gegevens, my week, this week, analysis, overview, how am i doing, my data, ma semaine, cette semaine, bilan, analyse, mes donnees, comment ca va, meine woche, diese woche, uberblick, wie lauft, meine daten"),
@@ -220,7 +229,7 @@ object Questions {
         // A topic about something specific stands before the broad ones, so the order of the topics is the order of the answers.
         val sure = rules.filter { hits(it.sure, text) }.map { it.topic }
         val likely = rules.filter { it.topic !in sure && hits(it.likely, text) }.map { it.topic }
-        return Understood(sure + likely, rest(text), muscle(text), diet(text), meal(text))
+        return Understood((sure + likely).distinct(), rest(text), muscle(text), diet(text), meal(text))
     }
 
     internal fun hits(words: String, text: String): Boolean = words.isNotEmpty() && words.split(',').any { word -> word.split('+').all { has(it.trim(), text) } }

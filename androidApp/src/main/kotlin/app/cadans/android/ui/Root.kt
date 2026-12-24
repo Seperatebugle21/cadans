@@ -68,6 +68,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
@@ -94,6 +95,7 @@ import app.cadans.android.R
 import app.cadans.android.platform.DeviceState
 import app.cadans.android.platform.News
 import app.cadans.android.platform.Reminders
+import app.cadans.android.platform.Shortcuts
 import app.cadans.android.ui.coach.CoachScreen
 import app.cadans.android.ui.food.AddFoodScreen
 import app.cadans.android.ui.food.AvoidScreen
@@ -269,6 +271,8 @@ private val tabs = listOf(
 fun CadansRoot(core: AppCore, device: DeviceState, start: Route = Route.Today, lock: Lock? = null) {
     val configuration = LocalConfiguration.current
     val texts = remember(device.language, configuration) { core.texts() }
+    val context = LocalContext.current
+    LaunchedEffect(texts) { Shortcuts.put(context, texts) }
     CompositionLocalProvider(LocalCore provides core, LocalTexts provides texts, LocalDevice provides device, LocalLock provides lock) {
         CadansTheme(device.theme) {
             Box(Modifier.fillMaxSize().background(LocalGround.current.field)) {
@@ -295,7 +299,7 @@ private fun MainScreens(start: Route) {
     val news by News.asked.collectAsStateWithLifecycle()
     var scanning by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(news) {
-        when (news ?: return@LaunchedEffect) {
+        when ((news ?: return@LaunchedEffect).what) {
             News.Goal.Friends -> {
                 navigator.open(Route.Friends)
                 navigator.open(Route.News)
@@ -304,6 +308,7 @@ private fun MainScreens(start: Route) {
                 navigator.open(Route.Friends)
                 navigator.open(Route.AddFriend(News.code))
             }
+            News.Goal.Ask -> navigator.open(Route.Coach)
             News.Goal.Desk -> navigator.open(Route.Developer)
             News.Goal.Week -> navigator.open(Route.Week())
             News.Goal.Scan -> {

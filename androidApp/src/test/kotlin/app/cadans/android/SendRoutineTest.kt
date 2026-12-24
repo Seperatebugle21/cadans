@@ -219,7 +219,7 @@ class SendRoutineTest : AppTest() {
         val app = app()
         val t = app.core.texts()
         News.take(Intent(Intent.ACTION_VIEW, Uri.parse("cadans://friend?code=bcdef34567")))
-        assertEquals(News.Goal.Code to "BCDEF-34567", News.asked.value to News.code)
+        assertEquals(News.Goal.Code to "BCDEF-34567", News.asked.value?.what to News.code)
         app.show(Route.Today)
         waitFor(t[T.FriendHaveCode])
         reach(hasText(t[T.FriendAsk]))

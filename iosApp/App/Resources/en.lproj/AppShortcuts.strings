@@ -1,0 +1,64 @@
+/* What somebody says to Siri. The key is the sentence in SiriQuestions.swift. */
+
+/* What does my day look like? */
+"${applicationName} what does my day look like" = "${applicationName} what does my day look like";
+"What does my day look like ${applicationName}" = "What does my day look like ${applicationName}";
+"Ask ${applicationName} what my day looks like" = "Ask ${applicationName} what my day looks like";
+"${applicationName} what should I do today" = "${applicationName} what should I do today";
+"${applicationName} what is planned today" = "${applicationName} what is planned today";
+
+/* Should I train today? */
+"${applicationName} should I train today" = "${applicationName} should I train today";
+"Should I train today ${applicationName}" = "Should I train today ${applicationName}";
+"Ask ${applicationName} if I should train today" = "Ask ${applicationName} if I should train today";
+"${applicationName} should I work out today" = "${applicationName} should I work out today";
+"${applicationName} can I train today" = "${applicationName} can I train today";
+
+/* Which workout? */
+"${applicationName} which workout should I do today" = "${applicationName} which workout should I do today";
+"Which workout should I do today ${applicationName}" = "Which workout should I do today ${applicationName}";
+"Ask ${applicationName} which workout I do today" = "Ask ${applicationName} which workout I do today";
+"${applicationName} what should I train today" = "${applicationName} what should I train today";
+"${applicationName} which workout is next" = "${applicationName} which workout is next";
+
+/* What can I still eat? */
+"${applicationName} what can I still eat" = "${applicationName} what can I still eat";
+"What can I still eat ${applicationName}" = "What can I still eat ${applicationName}";
+"Ask ${applicationName} what I can still eat" = "Ask ${applicationName} what I can still eat";
+"${applicationName} how many calories do I have left" = "${applicationName} how many calories do I have left";
+"${applicationName} what should I eat tonight" = "${applicationName} what should I eat tonight";
+
+/* What is still open today? */
+"${applicationName} what is still open today" = "${applicationName} what is still open today";
+"What is still open today ${applicationName}" = "What is still open today ${applicationName}";
+"Ask ${applicationName} what is still open today" = "Ask ${applicationName} what is still open today";
+"${applicationName} did I reach my goals" = "${applicationName} did I reach my goals";
+"${applicationName} what is left to do" = "${applicationName} what is left to do";
+
+/* How did I sleep? */
+"${applicationName} how did I sleep" = "${applicationName} how did I sleep";
+"How did I sleep ${applicationName}" = "How did I sleep ${applicationName}";
+"Ask ${applicationName} how I slept" = "Ask ${applicationName} how I slept";
+"${applicationName} how long did I sleep" = "${applicationName} how long did I sleep";
+"${applicationName} how was my sleep" = "${applicationName} how was my sleep";
+
+/* How is my recovery? */
+"${applicationName} how is my recovery" = "${applicationName} how is my recovery";
+"How is my recovery ${applicationName}" = "How is my recovery ${applicationName}";
+"Ask ${applicationName} how my recovery is" = "Ask ${applicationName} how my recovery is";
+"${applicationName} am I recovered" = "${applicationName} am I recovered";
+"${applicationName} what does my recovery say" = "${applicationName} what does my recovery say";
+
+/* How is my week going? */
+"${applicationName} how is my week going" = "${applicationName} how is my week going";
+"How is my week going ${applicationName}" = "How is my week going ${applicationName}";
+"Ask ${applicationName} how my week is going" = "Ask ${applicationName} how my week is going";
+"${applicationName} how am I doing" = "${applicationName} how am I doing";
+"${applicationName} how was this week" = "${applicationName} how was this week";
+
+/* Ask Coach */
+"Ask ${applicationName}" = "Ask ${applicationName}";
+"Ask ${applicationName} something" = "Ask ${applicationName} something";
+"${applicationName} I have a question" = "${applicationName} I have a question";
+"I have a question for ${applicationName}" = "I have a question for ${applicationName}";
+"Talk to ${applicationName}" = "Talk to ${applicationName}";

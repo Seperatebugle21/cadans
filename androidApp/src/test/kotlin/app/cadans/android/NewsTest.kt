@@ -50,7 +50,7 @@ class NewsTest {
 
         val opened = shadowOf(shown.contentIntent).savedIntent
         News.take(opened)
-        assertEquals(News.Goal.Friends, News.asked.value)
+        assertEquals(News.Goal.Friends, News.asked.value?.what)
         News.asked.value = null
         News.take(opened)
         assertNull(News.asked.value, "Coming back to the app later does not open the news again")
@@ -83,7 +83,7 @@ class NewsTest {
         News.tell(app.context, app.core)
         assertEquals(1, app.shown.size, "Nobody looked for a long time")
         News.take(shadowOf(app.shown.single().contentIntent).savedIntent)
-        assertEquals(News.Goal.Desk, News.asked.value)
+        assertEquals(News.Goal.Desk, News.asked.value?.what)
         app.phone.cancelAll()
         admin.looked()
         app.now.time += 24 * HOUR

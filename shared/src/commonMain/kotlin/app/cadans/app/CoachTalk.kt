@@ -21,6 +21,7 @@ import app.cadans.model.Meal
 import app.cadans.model.Metric
 import app.cadans.model.Muscle
 import app.cadans.model.Nutrient
+import app.cadans.model.NutritionTarget
 import app.cadans.model.Routine
 import app.cadans.nutrition.MealIdea
 import app.cadans.product.Product
@@ -86,6 +87,7 @@ class CoachTalk internal constructor(
     private val products: ProductBook,
     private val patterns: PatternBook,
     private val menus: MenuBook,
+    private val plan: (LocalDate) -> DayPlan,
     private val texts: () -> Texts,
 ) {
     val product = ProductTalk(store, profiles, nutrition, products, texts)
@@ -270,6 +272,30 @@ class CoachTalk internal constructor(
         for (part in analysis()) append("- ${part.title}: ${part.value}. ${part.lines.joinToString(" ")}\n")
     }
 
+    // Aloud
+
+    /** The answer on [topic] for somebody who listens, such as through Siri. */
+    fun say(topic: Topic): String = spoken(ask(topic))
+
+    fun say(typed: String): String = spoken(ask(typed))
+
+    /** What of [answer] can be listened to: the part about this person without the explanation, and not too long. */
+    fun spoken(answer: CoachAnswer): String {
+        val topic = answer.topic ?: return t[T.Aloud_Unknown]
+        val general = setOfNotNull(T.entries.firstOrNull { it.name == "Say_${topic.name}" }?.let { t[it] }, t[T.Say_Goals_Tip])
+        val names = answer.ideas.map { it.name } + answer.exercises.take(5).map { it.name }
+        val lines = answer.lines.filterNot { it in general }.ifEmpty { answer.lines } + names.joinToString()
+        val text = lines.filter { it.isNotBlank() }.joinToString(" ") { line ->
+            val whole = line.split('\n').map { it.removePrefix("• ").trim() }.reduce { a, b -> if (a.last() in ENDS) "$a $b" else "$a, $b" }
+            if (whole.last() in ENDS) whole else "$whole."
+        }
+        // What is about safety is always said to the end.
+        if (topic.fixed || (text.length <= ALOUD && answer.menu == null)) return text
+        var said = ""
+        for (sentence in text.split(SENTENCES)) if (said.length + sentence.length < ALOUD) said += "$sentence " else break
+        return said + t[T.Aloud_More]
+    }
+
     // Questions
 
     /** The conversation since the app started, the newest first. It is gone when the app stops. */
@@ -296,6 +322,7 @@ class CoachTalk internal constructor(
         val sum = if (food) nutrition.summary(now.today()) else null
         val call = day()?.call
         val news = listOfNotNull(
+            Topic.Today,
             Topic.TrainNow.takeIf { call == DayCall.Lighter || call == DayCall.Go || call == DayCall.Free },
             Topic.Eat,
             Topic.Menu,
@@ -392,6 +419,7 @@ class CoachTalk internal constructor(
             Topic.BuildMuscle -> say(t[T.Say_BuildMuscle], next = listOf(Topic.Protein, Topic.RestDays, Topic.Reps))
             Topic.ShortTime -> say(t[T.Say_ShortTime], step = start(), next = listOf(Topic.WhatTrain))
             Topic.Motivation -> say(t[T.Say_Motivation], step = start(), next = listOf(Topic.ShortTime, Topic.TrainNow))
+            Topic.Today -> today(question)
             Topic.WhatTrain -> if (no != null) say(no, step = CoachStep.Permissions) else say(*whatTrain().toTypedArray(), step = start() ?: CoachStep.Training, next = listOf(Topic.TrainNow, Topic.RestDays))
             Topic.TrainNow -> if (no != null) say(t[T.Say_TrainNow], no, step = CoachStep.Permissions) else trainNow(question)
             Topic.Recovery -> say(*(no?.let(::listOf) ?: ownRecovery()).toTypedArray(), t[T.Say_Recovery], step = if (no != null) CoachStep.Permissions else if (recovery() == null) CoachStep.CheckIn else CoachStep.Recovery, next = listOf(Topic.TrainNow, Topic.Sleep))
@@ -433,12 +461,11 @@ class CoachTalk internal constructor(
         val simple = Plates.pick(named.ifEmpty { wished }, room, today.toEpochDays().toInt(), nutrition::common)
         // Own meals come first, but a wish such as "without meat" or "with chicken" can only be checked on the simple ones.
         val own = if (diet == Diet.Everything && wishes.avoids.isEmpty() && named.isEmpty()) nutrition.ideas(today, meal, target).filter { meal == Meal.Snack || it.items.size > 1 || it.items.any { item -> item.food.source == FoodSource.Recipe } }.take(2) else emptyList()
-        val toGo = target.proteinG?.let { it - nutrition.summary(today)[Nutrient.Protein] } ?: 0.0
         val care = if (wishes.avoids.isEmpty()) t[T.Say_Eat_Allergy] else t.with(T.Say_Eat_Avoid, t.allergens(wishes.avoids))
         val lines = when {
             left != null && room == null -> listOf(t[T.Say_Eat_Used])
             room == null -> listOf(t[T.Say_Eat_Normal], care)
-            else -> listOf(if (toGo >= 1) t.with(T.Say_Eat_Left, t.kcal(left ?: 0.0), toGo.roundToInt()) else t.with(T.Say_Eat_LeftOnly, t.kcal(left ?: 0.0)), care, t[T.Say_Eat_Fits])
+            else -> listOf(leftToEat(left ?: 0.0, target), care, t[T.Say_Eat_Fits])
         }
         val ideas = if (left != null && room == null) emptyList() else (own + simple).take(IDEAS)
         return CoachAnswer(question, Topic.Eat, lines, ideas, meal, step = CoachStep.Food, next = listOf(Topic.Protein, Topic.Goals, Topic.EatAround))
@@ -531,9 +558,42 @@ class CoachTalk internal constructor(
         return CoachAnswer(question, Topic.TrainNow, listOf("${day.title}. ${day.body}".trim(), day.reasons.joinToString("\n") { "• $it" }, t[T.Say_TrainNow]).filter { it.isNotEmpty() }, step = step, next = listOf(Topic.Recovery, Topic.WhatTrain, Topic.Motivation))
     }
 
+    /** The whole day in a few lines: the training, the challenges, the food and how rested somebody is. */
+    private fun today(question: String): CoachAnswer {
+        val plan = plan(now.today())
+        val day = day()
+        val open = plan.trainings.filter { it.planned.state == PlannedState.Open }
+        val train = day?.let {
+            if (it.call == DayCall.Go || it.call == DayCall.Lighter) t.with(T.Say_Today_Training, open.joinToString(" + ") { one -> one.planned.routine.name }, t.duration(plan.minutesLeft)) + if (it.call == DayCall.Lighter) " " + it.body else ""
+            else "${it.title}. ${it.body}".trim()
+        }
+        val lines = listOfNotNull(
+            train,
+            plan.challenges.filter { it.state == PlannedState.Open }.takeIf { it.isNotEmpty() }?.let { all -> t.with(T.Say_Today_Challenges, all.joinToString { t.title(it.challenge) }) },
+            if (may(CoachPermission.Nutrition)) nutrition.left(now.today(), plan.target)?.takeIf { it >= 80 }?.let { leftToEat(it, plan.target) } else null,
+            lastNight()?.let { t.with(T.Say_Today_Slept, t.duration(it)) },
+            if (recovery() != null) reasons().first() else null,
+        )
+        if (lines.isEmpty()) return CoachAnswer(question, Topic.Today, listOf(t.with(T.Say_NoAccess, t.of(CoachPermission.Training))), step = CoachStep.Permissions)
+        val step = when (day?.call) {
+            DayCall.Busy -> CoachStep.Continue
+            DayCall.Go, DayCall.Lighter, DayCall.Free -> CoachStep.Start
+            DayCall.Setup -> CoachStep.Training
+            else -> CoachStep.Food.takeIf { may(CoachPermission.Nutrition) }
+        }
+        return CoachAnswer(question, Topic.Today, lines, step = step, next = listOf(Topic.WhatTrain, Topic.Eat, Topic.Goals))
+    }
+
+    private fun leftToEat(left: Double, target: NutritionTarget): String {
+        val protein = target.proteinG?.let { it - nutrition.summary(now.today())[Nutrient.Protein] } ?: 0.0
+        return if (protein >= 1) t.with(T.Say_Eat_Left, t.kcal(left), protein.roundToInt()) else t.with(T.Say_Eat_LeftOnly, t.kcal(left))
+    }
+
     private fun whatTrain(): List<String> {
         val next = training.nextRoutine()
         return listOfNotNull(
+            // Otherwise it sounds as if the next training is for today.
+            day()?.takeIf { (it.call == DayCall.Rest || it.call == DayCall.Done) && next != null }?.let { "${it.title}. ${nextLine() ?: ""}".trim() },
             next?.let { r -> t.with(T.Say_WhatTrain_Next, r.name, r.exercises.joinToString { it.name }) } ?: t[T.Say_WhatTrain_None],
             behind()?.let { t.with(T.Say_WhatTrain_Behind, t.of(it.first)) },
         )
@@ -595,9 +655,15 @@ class CoachTalk internal constructor(
     }
 
     private companion object {
+        const val ENDS = ".!?:"
+        val SENTENCES = Regex("(?<=[.!?]) +")
+
         /** Under five hours nobody trains hard with pleasure. */
         const val SHORT_NIGHT = 300
-        const val SUGGESTIONS = 7
+        const val SUGGESTIONS = 8
+
+        /** About half a minute of talking. */
+        const val ALOUD = 420
         const val IDEAS = 3
 
         /** What a question about a product can look like to the general rules. */

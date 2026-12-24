@@ -1,7 +1,9 @@
 package app.cadans.android
 
 import android.app.NotificationManager
+import android.app.SearchManager
 import android.content.Context
+import android.content.Intent
 import android.widget.FrameLayout
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -22,6 +24,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.core.content.getSystemService
+import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.glance.GlanceId
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.compose
@@ -213,6 +216,33 @@ class PlanAndCoachTest : AppTest() {
         reach(hasText(t[T.AskClear]))
         tap(t[T.AskClear])
         assertTrue(app.core.talk.answers.isEmpty())
+    }
+
+    @Test
+    fun aQuestionFromOutsideTheAppOpensCoachWithTheAnswer() {
+        val app = Harness("nl").apply { fill() }
+        val t = app.core.texts()
+        News.take(News.ask(app.context, Topic.Today))
+        app.show()
+        ui.waitUntil(5_000) { app.core.talk.answers.isNotEmpty() }
+        assertEquals(Topic.Today, app.core.talk.answers.single().topic)
+        reach(hasText(t.of(Topic.Today)))
+        shoot("coach-asked")
+        assertNull(News.question.value, "It is answered once")
+
+        // Holding the icon of the app shows the questions in the language of the app.
+        val shortcuts = ShortcutManagerCompat.getDynamicShortcuts(app.context)
+        assertEquals(listOf(Topic.Today, Topic.TrainNow, Topic.WhatTrain, Topic.Eat).map { t.of(it) }.toSet(), shortcuts.map { "${it.shortLabel}" }.toSet())
+
+        // "Search for … in Cadans", said to the assistant of the phone.
+        News.take(Intent("com.google.android.gms.actions.SEARCH_ACTION").putExtra(SearchManager.QUERY, "moet ik vandaag trainen"))
+        ui.waitUntil(5_000) { app.core.talk.answers.size == 2 }
+        assertEquals(Topic.TrainNow, app.core.talk.answers.first().topic)
+        News.take(Intent("com.google.android.gms.actions.SEARCH_ACTION"))
+        // Also so that the next test does not open here.
+        ui.waitUntil(5_000) { News.asked.value == null }
+        ui.waitForIdle()
+        assertEquals(2, app.core.talk.answers.size, "Without words there is nothing to answer")
     }
 
     @Test

@@ -16,6 +16,8 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -26,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -35,7 +38,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.cadans.android.R
+import app.cadans.android.platform.News
 import app.cadans.android.ui.LocalCore
 import app.cadans.android.ui.LocalGround
 import app.cadans.android.ui.LocalTexts
@@ -66,6 +71,7 @@ import app.cadans.android.ui.parts.SoftButton
 import app.cadans.android.ui.parts.Trash
 import app.cadans.android.ui.parts.grows
 import app.cadans.android.ui.parts.rows
+import app.cadans.android.workout.Voice
 import app.cadans.app.AppCore
 import app.cadans.app.CoachAnswer
 import app.cadans.app.CoachPart
@@ -210,6 +216,10 @@ internal fun Ask(suggestions: List<Topic>, go: Navigator, product: Product? = nu
         put(if (product == null) core.talk.ask(typed) else core.talk.product.ask(typed, product))
         typed = ""
     }
+    if (product == null) Aloud { question ->
+        val topic = Topic.entries.firstOrNull { it.name == question }
+        (if (topic != null) core.talk.ask(topic) else core.talk.ask(question)).also(::put)
+    }
     Section(t[if (product == null) T.AskTitle else T.ProductAskTitle]) {
         Field(
             typed, { typed = it.take(300) }, Modifier.fillMaxWidth(), placeholder = { Text(t[if (product == null) T.AskHint else T.ProductAskHint]) }, keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences, imeAction = ImeAction.Send),
@@ -233,6 +243,23 @@ internal fun Ask(suggestions: List<Topic>, go: Navigator, product: Product? = nu
         scanning = false
         go.open(Route.Product(code))
     }
+}
+
+/** A question that somebody asked outside the app, by holding its icon or through the assistant of the phone, gets a spoken answer. */
+@Composable
+private fun Aloud(onQuestion: (String) -> CoachAnswer) {
+    val core = LocalCore.current
+    val t = LocalTexts.current
+    val context = LocalContext.current
+    val question by News.question.collectAsStateWithLifecycle()
+    var voice by remember { mutableStateOf<Voice?>(null) }
+    LaunchedEffect(question) {
+        val asked = question?.what ?: return@LaunchedEffect
+        News.question.value = null
+        val speaker = voice ?: Voice(context, t.language).also { voice = it }
+        speaker.tell(core.talk.spoken(onQuestion(asked)))
+    }
+    DisposableEffect(Unit) { onDispose { voice?.close() } }
 }
 
 @Composable

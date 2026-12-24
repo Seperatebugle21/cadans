@@ -1,0 +1,64 @@
+/* What somebody says to Siri. The key is the sentence in SiriQuestions.swift. */
+
+/* What does my day look like? */
+"${applicationName} what does my day look like" = "${applicationName} wie sieht mein Tag aus";
+"What does my day look like ${applicationName}" = "Wie sieht mein Tag aus ${applicationName}";
+"Ask ${applicationName} what my day looks like" = "Frag ${applicationName} wie mein Tag aussieht";
+"${applicationName} what should I do today" = "${applicationName} was muss ich heute machen";
+"${applicationName} what is planned today" = "${applicationName} was steht heute an";
+
+/* Should I train today? */
+"${applicationName} should I train today" = "${applicationName} soll ich heute trainieren";
+"Should I train today ${applicationName}" = "Soll ich heute trainieren ${applicationName}";
+"Ask ${applicationName} if I should train today" = "Frag ${applicationName} ob ich heute trainieren soll";
+"${applicationName} should I work out today" = "${applicationName} kann ich heute trainieren";
+"${applicationName} can I train today" = "${applicationName} darf ich heute trainieren";
+
+/* Which workout? */
+"${applicationName} which workout should I do today" = "${applicationName} welches Training soll ich heute machen";
+"Which workout should I do today ${applicationName}" = "Welches Training soll ich heute machen ${applicationName}";
+"Ask ${applicationName} which workout I do today" = "Frag ${applicationName} welches Training ich heute mache";
+"${applicationName} what should I train today" = "${applicationName} was soll ich heute trainieren";
+"${applicationName} which workout is next" = "${applicationName} welches Training kommt als Nächstes";
+
+/* What can I still eat? */
+"${applicationName} what can I still eat" = "${applicationName} was kann ich noch essen";
+"What can I still eat ${applicationName}" = "Was kann ich noch essen ${applicationName}";
+"Ask ${applicationName} what I can still eat" = "Frag ${applicationName} was ich noch essen kann";
+"${applicationName} how many calories do I have left" = "${applicationName} wie viele Kalorien habe ich noch übrig";
+"${applicationName} what should I eat tonight" = "${applicationName} was esse ich heute Abend";
+
+/* What is still open today? */
+"${applicationName} what is still open today" = "${applicationName} was ist heute noch offen";
+"What is still open today ${applicationName}" = "Was ist heute noch offen ${applicationName}";
+"Ask ${applicationName} what is still open today" = "Frag ${applicationName} was heute noch offen ist";
+"${applicationName} did I reach my goals" = "${applicationName} habe ich meine Ziele erreicht";
+"${applicationName} what is left to do" = "${applicationName} was muss ich noch machen";
+
+/* How did I sleep? */
+"${applicationName} how did I sleep" = "${applicationName} wie habe ich geschlafen";
+"How did I sleep ${applicationName}" = "Wie habe ich geschlafen ${applicationName}";
+"Ask ${applicationName} how I slept" = "Frag ${applicationName} wie ich geschlafen habe";
+"${applicationName} how long did I sleep" = "${applicationName} wie lange habe ich geschlafen";
+"${applicationName} how was my sleep" = "${applicationName} wie war mein Schlaf";
+
+/* How is my recovery? */
+"${applicationName} how is my recovery" = "${applicationName} wie ist meine Erholung";
+"How is my recovery ${applicationName}" = "Wie ist meine Erholung ${applicationName}";
+"Ask ${applicationName} how my recovery is" = "Frag ${applicationName} wie meine Erholung ist";
+"${applicationName} am I recovered" = "${applicationName} bin ich erholt";
+"${applicationName} what does my recovery say" = "${applicationName} was sagt meine Erholung";
+
+/* How is my week going? */
+"${applicationName} how is my week going" = "${applicationName} wie läuft meine Woche";
+"How is my week going ${applicationName}" = "Wie läuft meine Woche ${applicationName}";
+"Ask ${applicationName} how my week is going" = "Frag ${applicationName} wie meine Woche läuft";
+"${applicationName} how am I doing" = "${applicationName} gib mir einen Überblick";
+"${applicationName} how was this week" = "${applicationName} wie war diese Woche";
+
+/* Ask Coach */
+"Ask ${applicationName}" = "Frag ${applicationName}";
+"Ask ${applicationName} something" = "Frag ${applicationName} etwas";
+"${applicationName} I have a question" = "${applicationName} ich habe eine Frage";
+"I have a question for ${applicationName}" = "Ich habe eine Frage an ${applicationName}";
+"Talk to ${applicationName}" = "Sprich mit ${applicationName}";

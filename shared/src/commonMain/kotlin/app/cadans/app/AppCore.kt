@@ -79,7 +79,7 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
     val sessions = SessionBook(store, profiles, training, health) { texts() }
     val recipeLinks = RecipeLinks(catalog, platform.httpEngine, platform::language)
     val menus = MenuBook(store, profiles, nutrition, products)
-    val talk = CoachTalk(store, profiles, training, nutrition, health, products, patterns, menus) { texts() }
+    val talk = CoachTalk(store, profiles, training, nutrition, health, products, patterns, menus, ::dayPlan) { texts() }
     val reports = ReportBook(store, training, nutrition, health, profiles, milestones, { day -> social?.on(day).orEmpty() }) { texts() }
 
     /** The texts for the current language. */

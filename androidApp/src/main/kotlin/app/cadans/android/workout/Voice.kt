@@ -34,6 +34,12 @@ class Voice(private val context: Context, language: String) : AutoCloseable {
         if (ready) speak(text) else waiting = text
     }
 
+    /** Reads something that somebody asked for. Only a phone that is silent keeps it to itself. */
+    fun tell(text: String) {
+        if (!Sounds.of(context).audible()) return
+        if (ready) speak(text) else waiting = text
+    }
+
     /** Stops in the middle of a sentence. */
     fun hush() {
         waiting = null

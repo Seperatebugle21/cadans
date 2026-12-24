@@ -205,7 +205,10 @@ struct AskCoach: View {
             Quiet(t[product == nil ? .askRules : .productAskRules]).padding(.vertical, 4)
             if product == nil { scan(t) }
             if answers.isEmpty && asked == nil {
-                if let product { Asks(asks: app.core.talk.product.asks(product: product)) { ask($0, product) } } else { Topics(topics: suggestions, pick: ask) }
+                if let product { Asks(asks: app.core.talk.product.asks(product: product)) { ask($0, product) } } else {
+                    Topics(topics: suggestions, pick: ask)
+                    Quiet(t[.siriHint]).padding(.top, 6)
+                }
             }
             VStack(spacing: 10) {
                 if let asked { waiting(asked) }

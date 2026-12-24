@@ -124,6 +124,15 @@ final class AppModel {
         _ = try? await readHealth(all: false)
     }
 
+    /// For somebody who waits for an answer, such as through Siri. What came in by then counts.
+    func refreshHealth(within seconds: Double) async {
+        let before = healthReadAt
+        guard healthConnected, HealthReader.available, Date.now.timeIntervalSince(before) > 15 * 60 else { return }
+        Task { await refreshHealth() }
+        let end = Date.now.addingTimeInterval(seconds)
+        while healthReadAt == before, Date.now < end { try? await Task.sleep(for: .milliseconds(100)) }
+    }
+
     nonisolated static func currentLanguage() -> String {
         defaults.string(forKey: languageKey)?.nonEmpty ?? Bundle.main.preferredLocalizations.first.map { String($0.prefix(2)) } ?? "en"
     }

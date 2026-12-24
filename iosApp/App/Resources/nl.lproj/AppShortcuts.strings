@@ -1,0 +1,64 @@
+/* What somebody says to Siri. The key is the sentence in SiriQuestions.swift. */
+
+/* What does my day look like? */
+"${applicationName} what does my day look like" = "${applicationName} hoe ziet mijn dag eruit";
+"What does my day look like ${applicationName}" = "Hoe ziet mijn dag eruit ${applicationName}";
+"Ask ${applicationName} what my day looks like" = "Vraag aan ${applicationName} hoe mijn dag eruit ziet";
+"${applicationName} what should I do today" = "${applicationName} wat moet ik vandaag doen";
+"${applicationName} what is planned today" = "${applicationName} wat staat er vandaag op het programma";
+
+/* Should I train today? */
+"${applicationName} should I train today" = "${applicationName} moet ik vandaag trainen";
+"Should I train today ${applicationName}" = "Moet ik vandaag trainen ${applicationName}";
+"Ask ${applicationName} if I should train today" = "Vraag aan ${applicationName} of ik vandaag moet trainen";
+"${applicationName} should I work out today" = "${applicationName} moet ik vandaag sporten";
+"${applicationName} can I train today" = "${applicationName} mag ik vandaag trainen";
+
+/* Which workout? */
+"${applicationName} which workout should I do today" = "${applicationName} welke training moet ik vandaag doen";
+"Which workout should I do today ${applicationName}" = "Welke training moet ik vandaag doen ${applicationName}";
+"Ask ${applicationName} which workout I do today" = "Vraag aan ${applicationName} welke training ik vandaag doe";
+"${applicationName} what should I train today" = "${applicationName} wat moet ik vandaag trainen";
+"${applicationName} which workout is next" = "${applicationName} welke training is de volgende";
+
+/* What can I still eat? */
+"${applicationName} what can I still eat" = "${applicationName} wat kan ik nog eten";
+"What can I still eat ${applicationName}" = "Wat kan ik nog eten ${applicationName}";
+"Ask ${applicationName} what I can still eat" = "Vraag aan ${applicationName} wat ik nog kan eten";
+"${applicationName} how many calories do I have left" = "${applicationName} hoeveel calorieën heb ik nog over";
+"${applicationName} what should I eat tonight" = "${applicationName} wat eet ik vanavond";
+
+/* What is still open today? */
+"${applicationName} what is still open today" = "${applicationName} wat moet ik vandaag nog halen";
+"What is still open today ${applicationName}" = "Wat moet ik vandaag nog halen ${applicationName}";
+"Ask ${applicationName} what is still open today" = "Vraag aan ${applicationName} wat ik vandaag nog moet halen";
+"${applicationName} did I reach my goals" = "${applicationName} heb ik mijn doelen gehaald";
+"${applicationName} what is left to do" = "${applicationName} wat moet ik nog doen";
+
+/* How did I sleep? */
+"${applicationName} how did I sleep" = "${applicationName} hoe heb ik geslapen";
+"How did I sleep ${applicationName}" = "Hoe heb ik geslapen ${applicationName}";
+"Ask ${applicationName} how I slept" = "Vraag aan ${applicationName} hoe ik geslapen heb";
+"${applicationName} how long did I sleep" = "${applicationName} hoelang heb ik geslapen";
+"${applicationName} how was my sleep" = "${applicationName} hoe was mijn slaap";
+
+/* How is my recovery? */
+"${applicationName} how is my recovery" = "${applicationName} hoe is mijn herstel";
+"How is my recovery ${applicationName}" = "Hoe is mijn herstel ${applicationName}";
+"Ask ${applicationName} how my recovery is" = "Vraag aan ${applicationName} hoe mijn herstel is";
+"${applicationName} am I recovered" = "${applicationName} ben ik hersteld";
+"${applicationName} what does my recovery say" = "${applicationName} wat zegt mijn herstel";
+
+/* How is my week going? */
+"${applicationName} how is my week going" = "${applicationName} hoe gaat mijn week";
+"How is my week going ${applicationName}" = "Hoe gaat mijn week ${applicationName}";
+"Ask ${applicationName} how my week is going" = "Vraag aan ${applicationName} hoe mijn week gaat";
+"${applicationName} how am I doing" = "${applicationName} hoe ben ik bezig";
+"${applicationName} how was this week" = "${applicationName} hoe was deze week";
+
+/* Ask Coach */
+"Ask ${applicationName}" = "Vraag het aan ${applicationName}";
+"Ask ${applicationName} something" = "Vraag iets aan ${applicationName}";
+"${applicationName} I have a question" = "${applicationName} ik heb een vraag";
+"I have a question for ${applicationName}" = "Ik heb een vraag voor ${applicationName}";
+"Talk to ${applicationName}" = "Praat met ${applicationName}";

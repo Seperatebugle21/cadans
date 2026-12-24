@@ -2,6 +2,7 @@ package app.cadans.android.platform
 
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.app.SearchManager
 import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationChannelCompat
@@ -18,6 +19,7 @@ import app.cadans.android.MainActivity
 import app.cadans.android.R
 import app.cadans.android.cadans
 import app.cadans.app.AppCore
+import app.cadans.coach.Topic
 import app.cadans.social.FriendCode
 import app.cadans.text.T
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,34 +31,56 @@ import java.util.concurrent.TimeUnit
  */
 object News {
     /** What a notification was about, or what a widget opens. */
-    enum class Goal { Friends, Desk, Week, Scan, Code }
+    enum class Goal { Friends, Desk, Week, Scan, Code, Ask }
+
+    /** Two of these are never the same, so that asking for the same thing twice in a row counts twice. */
+    class Asked<T : Any>(val what: T)
 
     private const val CHANNEL = "news"
     private const val DESK_CHANNEL = "desk"
     private const val WORK = "news"
     private const val OPEN = "news"
+    private const val QUESTION = "question"
+
+    /** "Search for … in Cadans", said to the assistant of the phone. */
+    private const val SEARCH = "com.google.android.gms.actions.SEARCH_ACTION"
     private const val FIRST = 300
 
     /** Somebody touched a notification or a widget and wants to see what it is about. It waits until the app is unlocked. */
-    val asked = MutableStateFlow<Goal?>(null)
+    val asked = MutableStateFlow<Asked<Goal>?>(null)
 
     /** What came with [Goal.Code]: the code of a friend, from the camera of the phone or from a link. */
     var code: String? = null
         private set
 
+    /** What came with [Goal.Ask]: the name of a topic, or a question in words. Coach takes it away when it answers. */
+    val question = MutableStateFlow<Asked<String>?>(null)
+
     /** Opens the app at [goal]. */
     fun open(context: Context, goal: Goal): Intent = Intent(context, MainActivity::class.java).putExtra(OPEN, goal.name)
 
+    /** Opens Coach with an answer that is also read aloud. */
+    fun ask(context: Context, topic: Topic): Intent = open(context, Goal.Ask).putExtra(QUESTION, topic.name)
+
     fun take(intent: Intent) {
+        // Android gives the same intent again when somebody comes back to the app from the list of recent ones.
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
         val link = intent.data?.takeIf { it.scheme == "cadans" && it.host == "friend" }?.toString()
-        // Android gives the same link again when somebody comes back to the app from the list of recent ones.
-        if (link != null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) {
+        if (link != null) {
             code = FriendCode.find(link)
-            asked.value = Goal.Code
+            asked.value = Asked(Goal.Code)
             intent.data = null
             return
         }
-        asked.value = Goal.entries.firstOrNull { it.name == intent.getStringExtra(OPEN) } ?: return
+        if (intent.action == SEARCH) {
+            question.value = intent.getStringExtra(SearchManager.QUERY)?.trim()?.take(300)?.ifEmpty { null }?.let(::Asked)
+            asked.value = Asked(Goal.Ask)
+            intent.action = Intent.ACTION_MAIN
+            return
+        }
+        val goal = Goal.entries.firstOrNull { it.name == intent.getStringExtra(OPEN) } ?: return
+        if (goal == Goal.Ask) question.value = intent.getStringExtra(QUESTION)?.let(::Asked)
+        asked.value = Asked(goal)
         intent.removeExtra(OPEN)
     }
 

@@ -229,4 +229,21 @@ final class CoreTests: XCTestCase {
         keychain.write(name: "test", value: nil)
         XCTAssertNil(keychain.read(name: "test"))
     }
+
+    func testCoachAnswersSiri() async throws {
+        let app = await AppModel.opened.value
+        let answer = Aloud.answer(app) { $0.say(topic: .today) }
+        XCTAssertFalse(answer.isEmpty)
+        XCTAssertFalse(answer.contains("\n"))
+        XCTAssertLessThanOrEqual(CoachShortcuts.appShortcuts.count, 10)
+        // Every sentence reached the app in every language. The build copies the files, and only the app shows whether they are read.
+        for language in ["en", "nl", "fr", "de"] {
+            let url = try XCTUnwrap(Bundle.main.url(forResource: "AppShortcuts", withExtension: "strings", subdirectory: nil, localization: language))
+            let sentences = try XCTUnwrap(NSDictionary(contentsOf: url) as? [String: String])
+            XCTAssertEqual(sentences.count, 45, language)
+            XCTAssertTrue(sentences.values.allSatisfy { $0.contains("${applicationName}") }, language)
+        }
+        let names = Bundle.main.object(forInfoDictionaryKey: "INAlternativeAppNames") as? [[String: String]]
+        XCTAssertEqual(names?.first?["INAlternativeAppName"], "Coach")
+    }
 }

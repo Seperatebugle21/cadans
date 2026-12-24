@@ -73,6 +73,11 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="cadans" android:host="login" />
             </intent-filter>
+            <!-- "Search for … in Cadans", said to the assistant of the phone, is a question for Coach. -->
+            <intent-filter>
+                <action android:name="com.google.android.gms.actions.SEARCH_ACTION" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
             <!-- The QR code of a friend, read with the camera of the phone itself. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
