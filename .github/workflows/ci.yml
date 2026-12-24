@@ -87,22 +87,17 @@ jobs:
         run: ./gradlew :androidApp:testDebugUnitTest -Proborazzi.test.record=true
       - name: Build
         run: |
-          if [ -n "$KEYSTORE" ]; then
-            echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.keystore"
-            export CADANS_KEYSTORE="$RUNNER_TEMP/release.keystore"
-          fi
+          source tools/android_key.sh
           ./gradlew :androidApp:assembleRelease
           mkdir -p out && cp androidApp/build/outputs/apk/release/*.apk out/cadans-android.apk
+          tools/android_key.sh whose out/cadans-android.apk
           ./gradlew :androidApp:assembleDebug :androidApp:assembleDebugAndroidTest
           mkdir -p device && cp androidApp/build/outputs/apk/debug/*.apk device/app.apk && cp androidApp/build/outputs/apk/androidTest/debug/*.apk device/tests.apk
         env:
           CADANS_BUILD: ${{ github.run_number }}
           CADANS_CLOUD_URL: ${{ vars.CADANS_CLOUD_URL }}
           CADANS_CLOUD_KEY: ${{ vars.CADANS_CLOUD_KEY }}
-          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          CADANS_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          CADANS_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          CADANS_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_SIGNING_KEY: ${{ secrets.ANDROID_SIGNING_KEY }}
       - uses: actions/upload-artifact@v6
         with:
           name: cadans-android-apk

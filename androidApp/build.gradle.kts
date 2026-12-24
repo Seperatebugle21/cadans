@@ -35,8 +35,8 @@ android {
             if (file.isNotEmpty()) {
                 storeFile = file(file)
                 storePassword = setting("CADANS_KEYSTORE_PASSWORD")
-                keyAlias = setting("CADANS_KEY_ALIAS")
-                keyPassword = setting("CADANS_KEY_PASSWORD")
+                keyAlias = "cadans"
+                keyPassword = setting("CADANS_KEYSTORE_PASSWORD")
             }
         }
     }
@@ -46,7 +46,8 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Without a private key the build is signed with this machine's debug key: installable, not for a store.
+            // Without a private key the build is signed with this machine's debug key. It installs, but not over a build of another
+            // machine. See tools/android_key.sh.
             signingConfig = signingConfigs.getByName(if (setting("CADANS_KEYSTORE").isNotEmpty()) "release" else "debug")
         }
     }

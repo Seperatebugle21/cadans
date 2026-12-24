@@ -15,6 +15,7 @@ out/
 DerivedData/
 *.keystore
 *.jks
+*android-key*.txt
 .env
 .env.*
 !.env.example

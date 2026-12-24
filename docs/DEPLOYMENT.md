@@ -47,19 +47,19 @@ Open the APK on the phone and allow installing from that source. Without your ow
 - a store does not accept it;
 - every build machine has its own debug key, so an update is refused until the old version is removed. **Make a backup in the app first**, because removing the app removes its data.
 
-A key of your own solves both. Make it once and keep it safe, because a lost key cannot be replaced:
+A key of your own solves both. Make it once:
 
 ```sh
-keytool -genkeypair -v -keystore cadans.jks -alias cadans -keyalg RSA -keysize 4096 -validity 10000
-base64 -w0 cadans.jks                 # on a Mac: base64 -i cadans.jks
+tools/android_key.sh new cadans-android-key.txt
 ```
 
-Then add these under *Settings, Secrets and variables, Actions, Secrets*:
+The file holds one long line: the password and the key. Then:
 
-| Secret | Value |
-| --- | --- |
-| `ANDROID_KEYSTORE_BASE64` | The output of `base64` |
-| `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | What you chose |
+1. On GitHub, open the repository, then *Settings, Secrets and variables, Actions, New repository secret*.
+2. Name: `ANDROID_SIGNING_KEY`. Value: the whole line from the file.
+3. Keep the file somewhere safe and private, such as a password manager. **Whoever has it can make an update of the app, and a lost key cannot be replaced.** Never put it in the repository.
+
+From the next build on, every APK installs over the one before it. Who has an APK from before the key removes the app one last time, after a backup. Without the secret the build still works, with a debug key and a warning on the page of the build. The build also says with which key the APK is signed, so that you can compare two builds.
 
 Google is introducing checks on who made an app, also outside the Play Store: worldwide in 2027. See `RESEARCH.md`.
 
