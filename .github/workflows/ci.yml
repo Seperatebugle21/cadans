@@ -10,6 +10,8 @@ on:
       times:
         description: How often to repeat that test
         default: "5"
+      ios:
+        description: An older iOS to do it on, such as 18. Without it, the newest one that the Mac has.
 
 permissions:
   contents: read
@@ -17,7 +19,7 @@ permissions:
 # While somebody works on one app only, [iphone] or [android] in the message of a commit leaves out the tests of the
 # other. Those runs do not cancel each other, because a Mac can keep a build waiting for a long time.
 concurrency:
-  group: ci-${{ github.ref }}-${{ github.event.inputs.only == 'package' && 'package' || github.event.inputs.only || contains(github.event.head_commit.message, '[iphone]') && 'iphone' || contains(github.event.head_commit.message, '[android]') && 'android' || 'all' }}
+  group: ci-${{ github.ref }}-${{ github.event.inputs.only == 'package' && 'package' || github.event.inputs.only || contains(github.event.head_commit.message, '[iphone]') && 'iphone' || contains(github.event.head_commit.message, '[android]') && 'android' || 'all' }}${{ github.event.inputs.ios }}
   cancel-in-progress: true
 
 jobs:
@@ -193,7 +195,8 @@ jobs:
       fail-fast: false
       matrix:
         # GitHub often has too few Macs. While somebody waits for the iPhone app, two kinds are asked at once.
-        mac: ${{ fromJSON((github.event.inputs.only || contains(github.event.head_commit.message, '[iphone]')) && '["macos-26", "macos-15"]' || '["macos-26"]') }}
+        # The older versions of iOS are only on macos-15.
+        mac: ${{ fromJSON(github.event.inputs.ios && '["macos-15"]' || (github.event.inputs.only || contains(github.event.head_commit.message, '[iphone]')) && '["macos-26", "macos-15"]' || '["macos-26"]') }}
         # A slow Mac needs more than an hour for all screens, so two do half of them each. One test alone needs one.
         part: ${{ fromJSON(github.event.inputs.only && github.event.inputs.only != 'screens' && '["one"]' || '["training", "friends"]') }}
     steps:
@@ -233,7 +236,9 @@ jobs:
         run: tools/xcode.sh build-for-testing -destination "generic/platform=iOS Simulator" ARCHS=arm64
       - name: Start a virtual iPhone
         id: phone
-        run: tools/virtual_iphone.sh "iPhone 17 Pro"
+        run: if [ -n "$OLDER" ]; then tools/virtual_iphone.sh "iPhone 16 Pro" "$OLDER"; else tools/virtual_iphone.sh "iPhone 17 Pro"; fi
+        env:
+          OLDER: ${{ github.event.inputs.ios }}
       - name: Unit tests
         # Both halves, because a virtual iPhone that did nothing yet is too slow for the first test on its screen.
         if: ${{ matrix.part != 'one' }}
