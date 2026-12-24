@@ -84,11 +84,10 @@ On an iPhone with iOS 26.2 the muscle map stopped answering when somebody chose 
 
 ## Next steps
 
-1. Add the signing key of Android as a secret ([DEPLOYMENT](docs/DEPLOYMENT.md)).
-2. Try what is new on a phone: Siri, a photo of a label, a guided session, a routine for a friend and a QR code.
-3. Check the trademarks for the name ([BRAND](docs/BRAND.md)), and choose a licence for the code.
-4. See whether a code by e-mail arrives from the real server. Then try a new phone, sync, friends and photos with two phones.
-5. An Apple Developer account, if the iPhone app has to go in the App Store or needs push notifications.
+1. Try what is new on a phone: Siri, a photo of a label, a guided session, a routine for a friend and a QR code.
+2. Check the trademarks for the name ([BRAND](docs/BRAND.md)), and choose a licence for the code.
+3. See whether a code by e-mail arrives from the real server. Then try a new phone, sync, friends and photos with two phones.
+4. An Apple Developer account, if the iPhone app has to go in the App Store or needs push notifications.
 
 ## Decisions
 
