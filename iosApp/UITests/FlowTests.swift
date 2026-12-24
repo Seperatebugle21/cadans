@@ -463,9 +463,11 @@ final class FlowTests: AppTestCase {
     }
 
     /// It stands under the numbers, so without going down. Saving takes a few seconds, and longer when Health does not answer.
+    /// Then everything on a virtual iPhone is slow, and whoever asks every second what is on the screen gets no answer at all.
     private func seeKept(or other: String = "Also kept in Apple Health", file: StaticString = #filePath, line: UInt = #line) {
-        let kept = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Also kept in Apple Health' OR label CONTAINS %@", other)).firstMatch
-        XCTAssertTrue(kept.waitForExistence(timeout: 120), "The workout did not get into Health", file: file, line: line)
+        let kept = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Also kept in Apple Health' OR label CONTAINS %@", other)).firstMatch
+        for _ in 0..<24 where !kept.exists { sleep(5) }
+        XCTAssertTrue(kept.exists, "The workout did not get into Health", file: file, line: line)
     }
 
     /// The page on which the system asks what the app may see. Its place and its names differ between versions of iOS. It
