@@ -105,7 +105,7 @@ struct RestoreButton: View {
                 let open = url.startAccessingSecurityScopedResource()
                 defer { if open { url.stopAccessingSecurityScopedResource() } }
                 file = try? String(contentsOf: url, encoding: .utf8)
-                if file == nil { message = t[.notABackup] } else { asking = true }
+                if file == nil { message = t[.notABackup] } else { afterPicker { asking = true } }
             }
             .sheet(isPresented: $asking) { PasswordSheet(title: t[.restoreBackup], action: t[.restore], minimum: 1, new: false, onDone: restore) }
         if let message { Quiet(message) }
@@ -121,6 +121,15 @@ struct RestoreButton: View {
         } catch {
             return t[error.fromKotlin is WrongSecretException ? .wrongPassword : .notABackup]
         }
+    }
+}
+
+/// iOS can forget a sheet that is asked for while the file picker still closes, and the picker does not say when it has gone.
+@MainActor
+private func afterPicker(_ open: @escaping () -> Void) {
+    Task {
+        try? await Task.sleep(for: .milliseconds(700))
+        open()
     }
 }
 
@@ -163,7 +172,7 @@ private struct AutomaticBackup: View {
                 let folder = PickedFolder(url: url)
                 if state == nil {
                     picked = folder
-                    asking = true
+                    afterPicker { asking = true }
                 } else if let token = folder.token() { run { app.core.autoBackup.move(folder: token, folderName: url.lastPathComponent) } }
             }
             .sheet(isPresented: $asking) {
@@ -195,6 +204,8 @@ struct BackupScreen: View {
     @State private var name = ""
     @State private var type = UTType.cadansBackup
     @State private var saving = false
+    /// A backup that still needs a place.
+    @State private var made: String?
     @State private var message: String?
     @State private var erasing = false
 
@@ -215,15 +226,14 @@ struct BackupScreen: View {
             } footer: { Quiet(t[.exportBody]) }
             Section { Button(t[.eraseDevice], role: .destructive) { erasing = true } }
         }
-        .sheet(isPresented: $asking) {
+        // The file picker can only open once this sheet has gone.
+        .sheet(isPresented: $asking, onDismiss: place) {
             PasswordSheet(title: t[.makeBackup], action: t[.continue_], minimum: Int(Backup.companion.MIN_PASSWORD), new: true) { password in
                 do {
                     let text = try await app.core.backup.create(password: password)
-                    // The file picker can only open once this sheet has gone.
-                    Task {
-                        try? await Task.sleep(for: .milliseconds(500))
-                        save(text, "cadans-\(app.core.today.iso).cadans", .cadansBackup)
-                    }
+                    made = text
+                    // Somebody can close the sheet while the app is still busy.
+                    if !asking { place() }
                     return nil
                 } catch { return t[.saveFailed] }
             }
@@ -233,6 +243,12 @@ struct BackupScreen: View {
             file = nil
         }
         .confirm(t[.eraseDevice], t[.eraseDeviceBody], action: t[.erase], shown: $erasing) { app.core.eraseThisDevice() }
+    }
+
+    private func place() {
+        guard let text = made else { return }
+        made = nil
+        save(text, "cadans-\(app.core.today.iso).cadans", .cadansBackup)
     }
 
     private func save(_ text: String, _ name: String, _ type: UTType) {

@@ -73,6 +73,12 @@ struct FoodSearch<Extra: View>: View {
         var id: String { food.code }
     }
 
+    /// What opens after the sheet that is there now.
+    private struct Next {
+        let id = UUID()
+        let open: () -> Void
+    }
+
     private enum Way: Identifiable {
         case scan, result(String), create(String?, Food?)
         var id: String {
@@ -98,6 +104,7 @@ struct FoodSearch<Extra: View>: View {
     @State private var found: [Food]?
     @State private var chosen: Chosen?
     @State private var way: Way?
+    @State private var next: Next?
 
     var body: some View {
         let t = app.t
@@ -136,13 +143,16 @@ struct FoodSearch<Extra: View>: View {
                 dismiss()
             }
         }
-        .sheet(item: $way) { way in
+        .sheet(item: $way, onDismiss: goOn) { way in
             switch way {
             case .scan: ScannerSheet(onCode: scanned)
             case let .result(code):
                 ScanResult(code: code, onFood: { food in openNext { chosen = Chosen(food: food) } }, onCreate: { start in openNext { self.way = .create(code, start) } })
             case let .create(code, start):
-                FoodForm(title: t[.createFood], barcode: code, full: true, start: start) { chosen = Chosen(food: app.create($0)) }
+                FoodForm(title: t[.createFood], barcode: code, full: true, start: start) { made in
+                    let food = app.create(made)
+                    openNext { chosen = Chosen(food: food) }
+                }
             }
         }
     }
@@ -157,13 +167,22 @@ struct FoodSearch<Extra: View>: View {
         openNext { if let food { chosen = Chosen(food: food) } else { way = .result(code) } }
     }
 
-    /// The next sheet can only open once this one has gone.
+    /// The next sheet waits until this one has gone. iOS can forget a sheet that is asked for while another one still closes.
     private func openNext(_ open: @escaping () -> Void) {
+        let waiting = Next(open: open)
+        next = waiting
         way = nil
         Task {
-            try? await Task.sleep(for: .milliseconds(450))
-            open()
+            // In case iOS never says that it has gone.
+            try? await Task.sleep(for: .seconds(2))
+            if next?.id == waiting.id { goOn() }
         }
+    }
+
+    private func goOn() {
+        let waiting = next
+        next = nil
+        waiting?.open()
     }
 }
 
