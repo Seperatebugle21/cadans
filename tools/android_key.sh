@@ -23,7 +23,7 @@ android_key_whose() {
   set -euo pipefail
   local signer
   signer=$(find "${ANDROID_HOME:?}/build-tools" -name apksigner | sort -V | tail -1)
-  "$signer" verify --min-sdk-version 26 --print-certs "$1" | grep -E "certificate (DN|SHA-256 digest)" | sed 's/^Signer[^:]*certificate /Signed by /'
+  "$signer" verify --min-sdk-version 26 --print-certs "$1" | grep -E "certificate (DN|SHA-256 digest)" | sed -E 's/^.*certificate (DN|SHA)/Signed by \1/'
 }
 
 android_key_use() {
