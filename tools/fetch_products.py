@@ -14,6 +14,8 @@ import sys
 import urllib.request
 from pathlib import Path
 
+from check_server import base
+
 OUT = Path(__file__).resolve().parent.parent / "build/catalog/shared.json"
 FIELDS = ("code", "name", "brand", "per100", "serving", "rev")
 
@@ -22,7 +24,7 @@ def fetch(url, key):
     found, after = {}, 0
     while True:
         request = urllib.request.Request(
-            f"{url.rstrip('/')}/rest/v1/rpc/products_since", json.dumps({"after": after}).encode(),
+            f"{base(url)}/rest/v1/rpc/products_since", json.dumps({"after": after}).encode(),
             {"apikey": key, "content-type": "application/json", "user-agent": "Cadans build"},
         )
         with urllib.request.urlopen(request, timeout=30) as answer:
