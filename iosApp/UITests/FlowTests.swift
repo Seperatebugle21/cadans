@@ -255,6 +255,8 @@ final class FlowTests: AppTestCase {
         sleep(1)
         shoot("food-portion")
         tap("Add")
+        // The page with what was found has a button with that name too.
+        XCTAssertTrue(search.waitForNonExistence(timeout: 10))
         let logged = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'spaghetti'")).firstMatch
         XCTAssertTrue(logged.waitForExistence(timeout: 10) || scroll(to: logged))
         tap(logged)
