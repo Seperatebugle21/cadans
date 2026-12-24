@@ -1,5 +1,6 @@
 package app.cadans.text
 
+import app.cadans.app.AdminBook
 import app.cadans.app.CoachStep
 import app.cadans.app.DayChallenge
 import app.cadans.app.DayPlan
@@ -797,7 +798,7 @@ class Texts(language: String, private val now: Now) {
     fun of(value: DataSource) = named("Source", value)
     fun of(value: CoachPermission) = named("Permission", value)
     fun of(value: CloudProblem) = named("Cloud", value)
-    fun of(value: ServerProblem) = named("ServerProblem", value)
+    fun of(value: ServerProblem) = if (value == ServerProblem.Old) with(T.ServerProblem_Old, AdminBook.NEWEST_FILE) else named("ServerProblem", value)
     fun of(value: Nudge) = named("Nudge", value)
     fun of(value: ReportReason) = named("ReportReason", value)
     fun of(value: FeedbackKind) = named("Feedback", value)

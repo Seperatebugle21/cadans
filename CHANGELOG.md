@@ -16,6 +16,9 @@ The first version, for Android 8 and newer and iOS 17 and newer.
 - Seconds instead of repetitions for planks, stretches, carries and what you choose yourself, with a timer that fills in the set
 - Repetitions for a challenge in the history of that day
 - A page for each day of the week with everything that is planned and done
+- Tap an exercise on that page, or anywhere else, to see how it is done
+- Guided sessions of 5 to 45 minutes: yoga, Pilates, core, warming up, stretching and winding down, with a drawing, a timer and a voice
+- Send a routine to a friend, who looks at it first and takes it over with one tap
 - Records of push-ups, plank, squats and pull-ups in one go
 - Counting repetitions with the camera, which follows the whole body in push-ups and squats and says when one was not deep enough. Still being tried out.
 - Short sounds when a rest ends or a timer starts, with an icon to turn them off
@@ -25,6 +28,9 @@ The first version, for Android 8 and newer and iOS 17 and newer.
 - 107,590 products and basic foods to search in without internet, and a scanner that knows 1.5 million barcodes
 - A product that nobody knows can be added for everybody, after an admin looked at it
 - Recipes, saved meals, your own foods, planning up to two weeks ahead, and a shopping list
+- A photo of the label fills in the values of a product that nobody knows, read on the phone itself
+- A recipe from a link, or from ingredients that you paste, with the kcal of each one
+- A menu for the week from the coach, made from what you eat, with the shopping list
 - Vitamins and minerals, with unknown values shown as unknown
 - Meals that fit what is left of the day, chosen from what you already eat
 - Targets that stay within safe limits, and none under 18. An own goal below the advice is possible after reading why not, down to a limit that never moves.
@@ -37,19 +43,22 @@ The first version, for Android 8 and newer and iOS 17 and newer.
 - A page about each night: the phases over time, the heart rate, breathing, oxygen, temperature and variability, next to what is usual for you
 - Reports from a month up to all years, as text or spreadsheet
 - Your week on one page, with a choice of what friends see when you share it
+- A muscle map: which muscles are tired, which are ready, and when
 - What goes together in sleep, training, food and energy, only when there are enough days to say so
 
 ### Coach
 
 - Its own page in the middle of the bar: what to do today, a full analysis, and answers to questions about training, food, sleep and recovery
 - Advice from fixed rules, with permission for each subject, and proposals that wait for approval
+- "What does my day look like?": the training, the challenges, the food and the night in a few lines
+- Through Siri on an iPhone: "Coach, should I train today?", in four languages. On Android: hold the icon of the app for the same questions, and the answer is read aloud.
 - Scanning a product: everything on the label, scores, allergens and additives, with answers to questions about that product, and a warning for what you do not eat
 - A widget for the lock screen that opens the scanner right away, and on Android also a button in the quick settings
 - On an iPhone with Apple Intelligence, the language model of the phone for questions that the rules do not know, clearly marked
 
 ### Friends
 
-- Friends through a one-time code, groups, and posts with photos, videos, reactions and comments
+- Friends through a one-time code or a QR code that works for five minutes, groups, and posts with photos, videos, reactions and comments
 - Challenges by the day, week or month, alone or with others, with rest days, breaks, proof, confirmation, teams and rounds
 - A goal that goes up, for example one push-up more every day for a year
 - Seconds as a goal, for example a plank of five seconds more every day

@@ -5,8 +5,8 @@
 | Situation | Protection |
 | --- | --- |
 | Someone gets a copy of the tables | Synced data is only there as ciphertext (AES-256-GCM). Even the kind of item is hidden: keys are an HMAC. Visible are the e-mail address, device names, times and sizes. Whoever controls the whole server gets further, see *Keys*. |
-| A user tries to read someone else's data | Row level security in the database, tested with 334 checks |
-| A stranger looks for people | There is no search. A friendship needs a one-time code (10 characters, valid for 7 days, stored as a hash) and a yes from both sides. Tries are limited. |
+| A user tries to read someone else's data | Row level security in the database, tested with 374 checks |
+| A stranger looks for people | There is no search. A friendship needs a one-time code (10 characters, valid for 5 minutes, stored as a hash) and a yes from both sides. Tries are limited. |
 | Somebody writes code into a name or a report | Names cannot contain control characters, and the moderation page only ever shows text as text. A test tries this. |
 | A photo tells where somebody lives | The place, the time and the kind of phone are taken out before sending. Tests with a photo and a video that hold a place check this. |
 | Somebody guesses the address of a photo | Files are private, with a random name. The server checks who is asking each time; the address of a video works for one hour. |
@@ -16,6 +16,9 @@
 | Ciphertext is moved or swapped | Every ciphertext is bound to its own key, so it cannot be opened in another place |
 | Somebody with an open phone or a stolen password deletes an account | Deleting needs a code from an e-mail. Without the mailbox it takes three days. |
 | Somebody sends nonsense as a product | An admin looks at each one first. Numbers that cannot be true are refused, and there is a limit for each day. |
+| A friend sends a routine with nonsense or something harmful in it | The server checks the size and that the two are friends. The app reads only names, exercises, sets and rest, with a limit on each, and saves nothing before somebody says yes. |
+| Somebody without the owner makes an update of the app | Android only installs an APK that is signed with the same key. That key is in a secret on GitHub and with the owner, never in the repository. |
+| Somebody asks Siri on a locked phone | iOS first asks for the owner. With the lock of the app on, Siri does not say the answer. |
 | A secret ends up in the repository | gitleaks scans the whole history on every push |
 | A library has a known leak | `tools/check_dependencies.py` checks every shipped library on every push |
 

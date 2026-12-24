@@ -7,6 +7,10 @@
 | Basic foods | [USDA FoodData Central](https://fdc.nal.usda.gov), SR Legacy, April 2018 | Public domain | Generic foods, with own translations of common names |
 | Products that people add | People who use the app, approved by an admin | Theirs to share: only facts from the label | In the list of the next build, and on every phone in between |
 | Moving drawings of the exercises | Own work, made by `tools/drawings` | This project | One for each of the 2569 exercises. Some that look the same share one. |
+| Explanations of the exercises | Own texts in `data/guides`, in four languages | This project | One for each exercise. Exercises that are done in the same way share one. |
+| Weights of ingredients | Own table `data/kitchen.tsv` | This project | How much a spoon, a cup, an onion or a clove of garlic usually weighs, for recipes from a link |
+| QR codes | [ZXing](https://github.com/zxing/zxing) and [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp) on Android, Core Image and Vision on an iPhone | Apache 2.0; part of iOS | Drawing and reading the code of a friend |
+| Reading a label | [ML Kit text recognition](https://developers.google.com/ml-kit/vision/text-recognition/v2) on Android, Vision on an iPhone | Free, but not open source; part of iOS | Works on the phone. See `AI_MODELS.md`. |
 | Sounds during a training | Own work, made by `tools/make_sounds.py` | This project | Three short tones |
 | Exercises | [free-exercise-db](https://github.com/yuhonas/free-exercise-db) and own additions | Unlicense | 2569 exercises: names, muscles, equipment, level. 1650 of them are own work in `tools/drawings/own_*.py`. |
 

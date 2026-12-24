@@ -223,7 +223,7 @@ class AdminBook internal constructor(private val store: RecordStore, private val
         /** The last file in backend/migrations. With an older one some of the app does nothing yet. */
         const val NEWEST = 8
 
-        /** The first file that the server of [level] still misses, for the name on the page. */
+        /** Its name, for who has to run it. */
         const val NEWEST_FILE = "0008_routines.sql"
 
         /** After how long nobody looked, the notification comes back. */

@@ -1,6 +1,6 @@
 # AI and models
 
-**Advice comes from fixed rules**, and the app says so. There are two models, and both run on the phone: one finds joints in the camera picture, to count repetitions. The other is the language model of the iPhone itself, for questions that the rules do not know.
+**Advice comes from fixed rules**, and the app says so. There are three models, and all of them run on the phone: one finds joints in the camera picture, to count repetitions. One reads the letters on a photo of a label. The third is the language model of the iPhone itself, for questions that the rules do not know.
 
 ## The coach
 
@@ -35,12 +35,24 @@ The page of the coach starts with one call for the day.
 
 ### Questions
 
-`Questions.kt` recognises about 45 subjects by their words, in all four languages at once. `CoachTalk.kt` answers with a fixed text and, where permission was given, with the person's own numbers. About 185 example questions in the four languages are checked by `CoachTalkTest`.
+`Questions.kt` recognises about 50 subjects by their words, in all four languages at once. `CoachTalk.kt` answers with a fixed text and, where permission was given, with the person's own numbers. 197 example questions in the four languages are checked by `CoachTalkTest`, and the sentences for Siri by `VoiceTest`.
 
 - **Safety comes first.** Chest pain, fainting, eating disorders, pregnancy, illness, medicines and injuries are looked at before anything else and always get the same careful text.
 - **Food by name.** "Can I still have a banana?" looks the food up and compares it with what is left of the day. The meals it suggests are your own first, then simple combinations of basic foods that fit.
 - **It says when it does not know.** The rules never guess.
 - **Nothing is kept.** The conversation is only in memory.
+
+### Read aloud, and through Siri
+
+`CoachTalk.say` makes an answer short enough to listen to: what is about this person, without the general explanation, and at most about half a minute. What is about safety is always read to the end.
+
+On an iPhone `SiriQuestions.swift` holds nine questions with five sentences each, in the four languages of the app (`AppShortcuts.strings`). The rules answer, not Siri and not a language model. `VoiceTest` checks that every sentence exists in each language and that the coach itself understands it as the same question. Siri knows the app as *Cadans* and, with [`INAlternativeAppNames`](https://developer.apple.com/documentation/sirikit/specifying-synonyms-for-your-app-name), as *Coach*.
+
+Android allows own sentences for the assistant of Google only in [apps from the Play Store](https://developer.android.com/develop/devices/assistant/get-started). So the app offers its questions behind its icon instead, and reads the answer aloud with the voice of the phone. It also accepts "search for … in Cadans" from an assistant that supports it, which was never tried on a phone.
+
+### The menu for a week
+
+`WeekMenu.kt` puts together seven days from what somebody ate and cooked before, and from simple combinations of basic foods. It fits the amounts to the goal of the day, leaves out what somebody does not eat, and sees to it that the days differ. Without a goal, such as under 18, the portions are normal ones.
 
 The fixed texts rest on these sources:
 
@@ -172,6 +184,27 @@ A push-up or squat that was clearly not deep enough is not counted, and the app 
 | Bench press | 99 | 34 | not measured | not measured |
 
 These are short clips from the internet: often filmed from a bad angle, with people cut off by the edge or a camera that moves. Somebody who puts the phone down as the app asks should do better, but only a few such videos were tried. The clips are not in this repository.
+
+## Reading a label
+
+| Step | Android | iPhone |
+| --- | --- | --- |
+| Find the letters | [ML Kit text recognition](https://developers.google.com/ml-kit/vision/text-recognition/v2), part of the app, so it works offline | Text recognition of iOS (Vision) |
+| Understand them | The same shared code, `FoodLabel.kt` | The same |
+
+The shared code knows tables with one or more columns, running text, values before or below their name, any order, kJ next to kcal, sodium instead of salt, and the words in the languages that stand on labels in Europe. A value that does not fit the others is marked, and the app always asks to compare with the pack.
+
+- **Measured** with the text that Google's cloud service had read from 947 photos of labels, which Open Food Facts keeps. Of 4,268 values 90% were right, 6% wrong and 4% missing. Some of the wrong ones are the fault of what volunteers had filled in. The two readers on the phones themselves were only tried with a few pictures.
+- **Privacy.** The photo is read on the phone and then forgotten. ML Kit would send usage data to Google; the parts that do this are taken out of the app (`AndroidManifest.xml`).
+- **Licence.** ML Kit is free but not open source.
+
+## Muscle map
+
+`Fatigue.kt` adds up what each muscle did in the last four days, in hard sets, also as a helper in other exercises and in sports. After a few sets a muscle needs a day to a day and a half, after many up to three days and a half. That follows what studies find on average. Nothing is measured, and the page says so.
+
+## Guided sessions
+
+`SessionMaker.kt` chooses the exercises by rules: what belongs in this kind of session, in a fixed order, what fits the level and the time, and both sides of the body. No teacher has looked at the result.
 
 ## What could be added
 

@@ -1737,7 +1737,7 @@ AdminCount_AppealsOne | 1 objection | 1 bezwaar | 1 contestation | 1 Einspruch
 AdminCount_FeedbackOne | 1 feedback | 1 feedback | 1 avis | 1 Feedback
 AdminCount_ProductsOne | 1 product | 1 product | 1 produit | 1 Produkt
 ServerProblem_Down | The server keeps answering with an error. | De server geeft telkens een fout terug. | Le serveur répond sans cesse par une erreur. | Der Server antwortet immer wieder mit einem Fehler.
-ServerProblem_Old | The server still needs a file. Run 0007_products.sql in Supabase. | De server mist nog een bestand. Voer 0007_products.sql uit in Supabase. | Il manque un fichier au serveur. Exécute 0007_products.sql dans Supabase. | Dem Server fehlt noch eine Datei. Führe 0007_products.sql in Supabase aus.
+ServerProblem_Old | The server is behind the app. In Supabase, run what is missing up to {0}. | De server loopt achter op de app. Voer in Supabase uit wat nog ontbreekt, tot en met {0}. | Le serveur est en retard sur l’app. Exécute dans Supabase ce qui manque, jusqu’à {0} inclus. | Der Server ist älter als die App. Führe in Supabase aus, was noch fehlt, bis einschließlich {0}.
 ServerProblem_DataFull | The database is almost full. | De databank zit bijna vol. | La base de données est presque pleine. | Die Datenbank ist fast voll.
 ServerProblem_FilesFull | The space for photos and videos is almost full. | De ruimte voor foto’s en video’s is bijna op. | L’espace pour les photos et vidéos est presque plein. | Der Platz für Fotos und Videos ist fast voll.
 AdminPeople | Everybody with an account | Alle gebruikers | Tous les comptes | Alle Konten

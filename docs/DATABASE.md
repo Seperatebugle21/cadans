@@ -53,14 +53,15 @@ Users can only read their own rows, and writing items goes through `push_items`.
 
 Phones ask for everything that is new since the last time, 500 at once, and keep it in `user.db` as a food like any other. `tools/fetch_products.py` puts the same list into the next build, so a new phone knows them without internet.
 
-### Friends, groups and challenges (`0002_social.sql` to `0007_products.sql`)
+### Friends, groups and challenges (`0002_social.sql` to `0008_routines.sql`)
 
 This data is **not** end-to-end encrypted, because other people see it and moderators have to be able to act. What the app sends by itself is kept small: names, minutes and totals for each day, never food, sleep or health values. Posts, photos and videos hold what somebody chose to share.
 
 | Table in `app` | Content |
 | --- | --- |
 | `member` | Display name, under 18 or not, sharing on or off, suspended until |
-| `invite` | One-time friend codes, only as a hash |
+| `invite` | One-time friend codes, only as a hash, for five minutes |
+| `routine` | A routine that somebody sent to a friend: its name, exercises, sets and rest, without weights. Gone as soon as the friend took it or said no, and after 60 days at most. |
 | `link`, `block`, `mute` | Who is friends with, blocks or hides whom |
 | `moment`, `cheer` | Kind, minutes and day of recent activities, and who said "Well done" |
 | `circle`, `circle_member` | Groups, who is in them or invited, and who organises them |
@@ -84,4 +85,4 @@ Row level security is on for every table, also as a second lock on the tables th
 
 - Speed with four years of data (measured on a build server, not on a phone): one day 4 to 7 ms, a year's trend 131 to 165 ms, the whole history 30 to 65 ms.
 - `StoreTest` and `SyncTest` cover conflicts, trash, order of changes and interrupted sync.
-- `backend/tests/security.sql`, `social.sql`, `together.sql` and `products.sql` have 254 checks together, including attempts to read or change another person's rows, to add somebody without a code, and to go over the limits.
+- The files in `backend/tests` have 374 checks together, including attempts to read or change another person's rows, to add somebody without a code, and to go over the limits.

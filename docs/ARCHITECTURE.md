@@ -49,6 +49,9 @@ flowchart TD
 | `milestones` | Goals with a number and a day, and how far along they are |
 | `profiles` | Profile, targets, permissions, arrangement of the first screen |
 | `coach` | Insights, proposals, notes |
+| `talk`, `menus` | Questions with their answers, also as a text to read aloud, and the menu for a week |
+| `sessions` | Guided sessions |
+| `recipeLinks` | A recipe from a page on the internet or from pasted text |
 | `reports` | Figures over a month, quarter or year, and the spreadsheet |
 | `social` | Friends, groups, posts, news, challenges, reports and feedback. Keeps the last known state for when there is no connection. |
 | `reminders`, `trash`, `backup`, `account` | What their names say; `account` and `social` only exist when a server is configured |

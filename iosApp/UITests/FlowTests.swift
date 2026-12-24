@@ -345,6 +345,26 @@ final class FlowTests: AppTestCase {
         shoot("exercise-own")
     }
 
+    func testASessionLeadsSomebodyThroughIt() {
+        launch("-sample")
+        open("training")
+        let yoga = button("Yoga")
+        XCTAssertTrue(yoga.waitForExistence(timeout: 5) || scroll(to: yoga))
+        tap(yoga)
+        see("Put your phone down")
+        shoot("session")
+        tap("Start")
+        tap("Pause")
+        XCTAssertTrue(button("Go on").waitForExistence(timeout: 5))
+        shoot("session-running")
+        tap("Next exercise")
+        tap("Go on")
+        tap("Close")
+        see("What you did so far stays")
+        tap("Stop")
+        see("Put your phone down")
+    }
+
     func testAnExerciseShowsHowItIsDone() {
         launch("-sample")
         open("training")

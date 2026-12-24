@@ -4,14 +4,14 @@ Every push runs everything below on GitHub. With `[iphone]` or `[android]` in th
 
 | What | Command | Covers |
 | --- | --- | --- |
-| Core rules | `./gradlew :shared:jvmTest` | Calculations, texts in four languages, storage, sync, food database |
+| Core rules | `./gradlew :shared:jvmTest` | Calculations, texts in four languages, storage, sync, food database, labels and recipes in many shapes, and whether the coach understands every sentence for Siri |
 | The same on iOS | `./gradlew :shared:iosSimulatorArm64Test` (Mac) | Rules that do not need files |
-| Database access | `backend/local.sh up && backend/local.sh test` | 334 checks, including attempts to reach another person's data, guess friend codes and go over limits |
+| Database access | `backend/local.sh up && backend/local.sh test` | 374 checks, including attempts to reach another person's data, guess friend codes and go over limits |
 | Moderation page | `node backend/tests/admin.cjs` | A report, a suspension, an objection and feedback in a real browser, and code in a name that must not run |
 | Core against a real server | `CADANS_TEST_SERVER=http://localhost:54321 ./gradlew :shared:jvmTest` | Account, codes by e-mail, sync between two devices, conflicts, full storage, speed, friends, groups, posts with files, challenges, blocking, and what an admin can and cannot do |
 | Android | `./gradlew :androidApp:testDebugUnitTest :androidApp:lintDebug` | Screens and whole flows, run with Robolectric |
 | iOS | `xcodebuild test`, see `ci.yml` | Core inside the app, storage, reminders, flows in a simulator, and a real workout in the Health app of that simulator |
-| Android on an emulator | `python3 tools/try_android.py app.apk pictures/` | The released app on Android 8 and 17: introduction, a workout that is interrupted, notifications, camera, food and the app lock. Before that `:androidApp:connectedDebugAndroidTest`: a photo and a video lose their place, and a body is found in a photo. |
+| Android on an emulator | `python3 tools/try_android.py app.apk pictures/` | The released app on Android 8 and 17: introduction, a workout that is interrupted, notifications, camera, food and the app lock. Before that `:androidApp:connectedDebugAndroidTest`: a photo and a video lose their place, a body is found in a photo, and a label is read from a picture. |
 | The real server | `python3 tools/check_server.py` | From outside, without an account: is the database complete and closed to strangers, does signing in work, and does the browser return to the app |
 | Code style | `./gradlew ktlint` | |
 | Security | `python3 tools/check_dependencies.py` | Known leaks in shipped libraries |
@@ -39,7 +39,8 @@ Under *Actions, CI, Run workflow* one test of the iPhone screens can be repeated
 
 ## Not tested
 
-- Real phones. The owner has the iPhone app on a phone, but no test runs there.
+- Real phones. The owner has both apps on a phone, but no test runs there.
+- Siri itself. The simulator checks that the sentences are in the app and that the answer is right, not that Siri hears them.
 - Health data from a real watch, scanning with a real camera, and reminders over several days. Counting was tried on videos of real people (`AI_MODELS.md`), not with the camera of a phone.
 - Accounts, friends and files on the hosted Supabase project. Only its settings are checked from outside.
 - Load on a hosted Supabase project. The numbers above come from a small local server.

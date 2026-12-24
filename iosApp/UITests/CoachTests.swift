@@ -212,6 +212,43 @@ final class CoachTests: AppTestCase {
         XCTAssertTrue(button("Look up products").exists)
         XCTAssertTrue(button("Create food").exists)
         shoot("product-unknown")
+        tap("Create food")
+        tap("Photo of the label")
+        // Without a camera somebody can still choose a photo.
+        see("Choose a photo")
+        shoot("label-photo")
+    }
+
+    func testTheDayAndAMenuForTheWeek() {
+        launch("-sample")
+        open("coach")
+        see("You can also ask Siri")
+        tap("What does my day look like?")
+        see("kcal left today")
+        shoot("coach-day")
+        clear()
+        tap("Make a menu for my week")
+        see("A week of food from tomorrow on")
+        shoot("coach-menu")
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Something else: '")).firstMatch)
+        tap("Put it in my plan")
+        find("It is in your plan")
+        shoot("coach-menu-planned")
+        tap("Take it out again")
+        XCTAssertTrue(button("Put it in my plan").waitForExistence(timeout: 10))
+    }
+
+    func testTheMuscleMapShowsWhatIsTired() {
+        launch("-sample")
+        open("health")
+        tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Muscle map'")).firstMatch)
+        see("Tap a muscle to see how it is doing.")
+        shoot("body")
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Chest'")).firstMatch)
+        toTheTop()
+        XCTAssertFalse(app.staticTexts["Tap a muscle to see how it is doing."].exists)
+        shoot("body-chosen")
+        find("How you feel counts more")
     }
 
     private func clear() {

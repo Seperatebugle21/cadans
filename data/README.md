@@ -11,6 +11,7 @@ turns them into `build/catalog/generic.db` and `build/catalog/off.db`.
 | `generic_names.tsv` | Own translations of common food names | This project |
 | `exercises.tsv` | [free-exercise-db](https://github.com/yuhonas/free-exercise-db): names, muscles, equipment and level only | Published under the Unlicense |
 | `exercises_own.tsv`, `exercise_names.tsv`, `exercises_timed.tsv` | Own additions, translations and which exercises are held instead of repeated. Most own exercises stand in `tools/drawings/own_*.py`, together with their drawing. | This project |
+| `kitchen.tsv` | What spoons, cups and pieces of an ingredient usually weigh, and the words for them in four languages. The column `also` holds other names for the same thing. | This project |
 | `guides/*.txt` | How to do every exercise and what to watch out for, in four languages. `rules.txt` says which text goes with which name, and `tools/guides.py` shows the result. | This project |
 
 **© Open Food Facts contributors.** Both files are adapted extracts. `barcodes_off.tsv.xz` holds products from all of Europe, or only a name when the values cannot be trusted. `foods_off.tsv.gz` holds products sold in

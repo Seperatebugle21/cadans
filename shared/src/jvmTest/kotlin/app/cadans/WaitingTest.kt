@@ -17,6 +17,7 @@ import io.ktor.client.engine.mock.toByteArray
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlinx.coroutines.runBlocking
+import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -171,6 +172,10 @@ class WaitingTest {
         assertNull(told())
         level = AdminBook.NEWEST - 1
         assertEquals(listOf(ServerProblem.Old, ServerProblem.DataFull), (told() to admin.waiting()!!.problems).second)
+        // It names the file that somebody has to run, which is the last one there is.
+        val files = File("../backend/migrations").list()!!.sorted()
+        assertEquals(files.size to files.last(), AdminBook.NEWEST to AdminBook.NEWEST_FILE)
+        assertTrue(files.last() in core.texts().of(ServerProblem.Old))
         level = AdminBook.NEWEST
         desk = """{"mark": "0"}"""
         assertNull(told())

@@ -24,6 +24,10 @@ This describes what the app does. It is the basis for a privacy statement, not a
 | Reports, decisions and feedback, with your e-mail address when you ask for an answer | No | Readable for admins |
 | E-mail address, name in friends, dates, number of devices, how often reported, size of the encrypted data | Yes | Readable for admins. They cannot open the encrypted data. |
 | Camera image while scanning or counting | Not stored | No |
+| A photo of a label | Read on the phone, then gone | No |
+| The page of a recipe that you paste | The ingredients, when you save it | No. The app opens that page like a browser does, so that site sees the internet address of the phone. |
+| A routine that you send to a friend | Yes | Readable, until your friend took it or said no, and 60 days at most. Name, exercises, sets and rest, never your weights. |
+| A question through Siri | The answer is made on the phone and not kept | No. Apple handles what you say to Siri, see its own privacy statement. |
 | Photos in your library | The app only gets the one you pick | No |
 | Food searches | On the phone only | No |
 | A scanned product, after you allow looking it up | The last 20 products | No. The barcode and the language of the app go to Open Food Facts, an outside database, which also sees the internet address of the phone like any website. Nothing about you goes with it. |

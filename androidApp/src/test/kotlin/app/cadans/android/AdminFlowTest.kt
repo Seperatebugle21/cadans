@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import app.cadans.android.ui.Route
+import app.cadans.app.AdminBook
 import app.cadans.social.DecisionKind
 import app.cadans.social.ServerProblem
 import app.cadans.text.T
@@ -34,7 +35,7 @@ import kotlin.test.assertTrue
 class AdminFlowTest : AppTest() {
     private val asked = CopyOnWriteArrayList<Pair<String, JsonObject>>()
     private val answers = Json.parseToJsonElement(checkNotNull(TestApp::class.java.getResource("/admin.json")).readText()).jsonObject
-    private var level = 7
+    private var level = AdminBook.NEWEST
     private val state get() = checkNotNull(TestApp::class.java.getResource("/social.json")).readText().asAdmin(level)
     private val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
         createContext("/rest/v1/rpc/") { call ->
@@ -184,7 +185,7 @@ class AdminFlowTest : AppTest() {
 
     @Test
     fun anOldServerIsNamed() {
-        level = 6
+        level = AdminBook.NEWEST - 1
         val app = app()
         val t = app.core.texts()
         runBlocking { app.core.social!!.refresh() }

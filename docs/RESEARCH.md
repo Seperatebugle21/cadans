@@ -94,6 +94,15 @@ The bundled Open Food Facts extract has 107,590 products. For 107,242 of them (9
 
 This is not legal advice. Have a lawyer check the privacy texts before a public release.
 
+## Asking by voice
+
+| Phone | What is possible | Source |
+| --- | --- | --- |
+| iPhone | Own sentences for Siri with App Shortcuts, at most ten questions, with the name of the app in every sentence. A second name for the app is allowed. Free, and it works without the App Store. | [Apple](https://developer.apple.com/documentation/appintents/app-shortcuts), [names](https://developer.apple.com/documentation/sirikit/specifying-synonyms-for-your-app-name) |
+| Android | Own questions for the assistant of Google only for apps on Google Play. Questions behind the icon of the app are always possible. | [Google](https://developer.android.com/develop/devices/assistant/get-started) |
+
+Developers [report](https://developer.apple.com/forums/thread/850345) that Siri in Dutch sometimes chooses another app. That can only be seen on a phone.
+
 ## Costs
 
 | Item | Cost |

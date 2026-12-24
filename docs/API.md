@@ -42,8 +42,9 @@ Tables that can be read directly: `key_envelope`, `item` and `device`, each limi
 | --- | --- |
 | `social_state` | Everything the person may see, in one answer |
 | `social_join`, `social_update`, `social_leave` | Taking part, the name and what friends see |
-| `friend_code`, `friend_ask`, `friend_answer` | A one-time code, asking with it, and accepting, declining or ending a friendship |
+| `friend_code`, `friend_ask`, `friend_answer` | A code that works once, for five minutes (the QR code holds the same as `cadans://friend?code=â€¦`), asking with it, and accepting, declining or ending a friendship |
 | `friend_attempt` | Counts a try with a code, so that guessing codes has a limit |
+| `routine_send`, `routine_close` | Sends a routine to friends, and takes it away when somebody took it over or said no. The app checks everything in it again before it shows it. |
 | `person_block`, `person_mute`, `person_report` | Blocking, hiding and reporting somebody |
 | `share_moments`, `cheer` | Recent activities for friends, and "Well done" |
 | `group_create`, `group_invite`, `group_answer`, `group_rename`, `group_person` | Groups, and who organises or leaves them |
@@ -87,7 +88,7 @@ Photos and videos go through `/storage/v1`, bucket `media`: `POST object/media/â
 | One item | 256 KB |
 | One account | 20 MB (error `CDN01`) |
 | Devices | The 20 most recently used |
-| One day | 40 products, 100 encouragements, 30 posts, 200 comments, 5 groups, 10 challenges, 20 breaks, 10 reports, 30 files, and the same text at most twice |
+| One day | 100 friend codes, 50 routines, 40 products, 100 encouragements, 30 posts, 200 comments, 5 groups, 10 challenges, 20 breaks, 10 reports, 30 files, and the same text at most twice |
 | Text | 1000 characters in a post, 500 in a comment |
 | Files | JPEG or MP4 up to 25 MB, 500 for each person |
 | One challenge | 50 people, 4 teams |

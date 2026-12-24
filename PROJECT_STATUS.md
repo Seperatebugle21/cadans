@@ -1,8 +1,8 @@
 # Project status
 
-Last updated on 23 December 2026, version 0.1.0.
+Last updated on 24 December 2026, version 0.1.0.
 
-**Phase:** a first version of both apps. Everything below under *Works* is built, connected to storage and covered by automatic tests. The owner has the iPhone app on a phone; the Android app has not been on a real one yet. Using both for a week is the most important next step.
+**Phase:** a first version of both apps. Everything below under *Works* is built, connected to storage and covered by automatic tests. The owner uses both apps on phones. What came with the last round was not on a phone yet.
 
 ## Works
 
@@ -13,7 +13,9 @@ Last updated on 23 December 2026, version 0.1.0.
 | Introduction with questions that depend on age and goals | Tested | Tested |
 | Home screen that arranges itself, or as you like it | Tested | Tested |
 | Training: exercises, a plan by muscles, intensity, length and days, routines, fixed days and skipping, workout, rest timer, records, progress | Tested | Tested |
-| A moving drawing for each of the 2569 exercises, and one that fits for own exercises | Tested | Tested |
+| A moving drawing and a short explanation for each of the 2569 exercises | Tested | Tested |
+| Guided sessions with a drawing, a timer and a voice | Tested, the voice never heard on a real phone | Tested, the voice never heard on a real phone |
+| Sending a routine to a friend | Tested against a local server. The real one still needs `0008_routines.sql` | Same core, own screens tested with a stand-in server |
 | Small sounds in a workout, with an icon to turn them off | Tested, never heard on a real phone | Tested, never heard on a real phone |
 | Records of push-ups, plank, squats and pull-ups, by camera or by hand | Tested | Tested |
 | A page for each day of this week with everything to do | Tested | Tested |
@@ -21,10 +23,15 @@ Last updated on 23 December 2026, version 0.1.0.
 | Own repetitions for a challenge in the training of that day | Tested | Tested |
 | Trainings in Apple Health and Fitness, with time and energy | Not built for Health Connect | Tested in the simulator, never with a heart rate sensor |
 | Food: search, barcode, recipes, saved meals, meals that fit the day, planning, shopping list, nutrients | Tested | Tested |
+| Values from a photo of a label | Tested with labels in many shapes and with text from 947 real photos. Never with the camera of a phone | The same |
+| A recipe from a link or from pasted ingredients | Tested with saved pages, not with sites that change | The same core, own screen tested |
+| A menu for the week, with the shopping list | Tested | Tested |
 | Sleep, measurements, check-in, recovery, activities, reports | Tested | Tested |
+| A map of tired and ready muscles | Tested | Tested |
 | A page about each night: phases, heart rate, breathing, oxygen, temperature | Tested with made-up nights, never with a real watch | Tested with made-up nights, never with a real watch |
 | Milestones: a weight, a lift or a distance to reach, with or without a day | Tested | Tested |
 | Coach with fixed rules: advice for today, analysis, answers to questions, permissions, memory and proposals | Tested | Tested |
+| Asking the coach without opening the app | Questions behind the icon, read aloud. Tested, never heard on a real phone. The assistant of Google does not take own questions from apps outside the Play Store. | Through Siri in four languages. The sentences and answers are tested, **Siri itself was never heard with it** |
 | Scanning a product in the coach: everything on the label, warnings, questions about it | Tested, never with a real camera | Tested, never with a real camera |
 | What goes together, such as sleep and energy, and a page about the week that can be shared with friends | Tested | Tested |
 | A product that nobody knows goes to the admins, who approve it for everybody | Tested against a local server. The real one has `0007_products.sql` since 23 December 2026 | Same core, own screens tested with a stand-in server |
@@ -36,7 +43,7 @@ Last updated on 23 December 2026, version 0.1.0.
 | Encrypted backup, automatic backup, export, erase | Tested | Tested |
 | Account, encrypted sync, devices | Tested against a local server, not yet with people on the real one | Same core and own screens, not yet with people on the real one |
 | A code by e-mail on a new phone | Tested against a local server with real e-mails. The real one has the file for it since 23 December 2026, but no e-mail from it has been seen yet | Same core, own screen tested with a stand-in server |
-| Friends, groups, posts with photos and videos, comments, news | Tested against a local server, not yet with people on the real one | Same core and own screens, not yet with people on the real one |
+| Friends with a code or a QR code of five minutes, groups, posts with photos and videos, comments, news | Tested against a local server, not yet with people on the real one | Same core and own screens, not yet with people on the real one |
 | Challenges by the day, week or month, up to a year and with a goal that goes up, also in seconds, with proof, confirmation, breaks, teams, rounds, reminders and encouragement | Tested against a local server, not yet with people on the real one | Same core and own screens, not yet with people on the real one |
 | Blocking, reporting, objections, moderation, feedback | Tested against a local server, not yet with people on the real one | Same core and own screens, not yet with people on the real one |
 | Developer pages for admins: reports, feedback, people, letting somebody in, new products, numbers, and one notification for everything that waits | Tested against a local server, not yet on the real one | Same core and own screens, not yet on the real one |
@@ -45,7 +52,7 @@ Last updated on 23 December 2026, version 0.1.0.
 
 Accounts, sync and friends need a server. The owner made a Supabase project on 22 December 2026, and the builds use it since then. Every build checks from outside that the database is complete, closed to strangers and that signing in is on. The owner signed in on it with Google the same day. Sync between two phones, friends and photos **have not been tried on it yet**. Without the address of a server the apps hide these screens: [DEPLOYMENT](docs/DEPLOYMENT.md).
 
-**Last round, 23 December 2026.** Passed: 319 tests of the core (one more is skipped), 334 checks of the database, 122 tests of the Android app, and the released Android app on virtual phones with Android 8 and 17. The iPhone app was built from the same day's code. **Its tests on a virtual iPhone have not run on that version yet**, because GitHub had no Mac free. The round before it, without what was added on that day, passed on a virtual iPhone too: 33 tests of the app and 31 that go through the screens. One more iPhone test needs a real camera and is skipped there.
+**Last round, 24 December 2026.** Passed: 392 tests of the core (one is skipped), 374 checks of the database, and 145 tests of the Android app. The build on GitHub of the same code also runs the released Android app on virtual phones with Android 8 and 17, and the tests on a virtual iPhone. Its result stands under *Actions*. One iPhone test needs a real camera and is skipped there.
 
 ## Not built
 
@@ -71,18 +78,17 @@ These were in the original plan and are missing. The apps show no buttons for th
 
 ## Known faults
 
-The widgets stayed empty on the iPhone of the owner, after signing the app with an own certificate. The app now has a second way to reach them, and the widget says it when the signature leaves out both. This still has to be seen on that phone.
-
 The coach page of the iPhone app stopped answering in a test while it scrolled back to the top. The cause was not seen. The page is now built all at once instead of piece by piece, and the test passed in the full rounds after that.
 
 [KNOWN_LIMITATIONS](docs/KNOWN_LIMITATIONS.md) lists what the apps cannot do or what was not measured.
 
 ## Next steps
 
-1. Install the Android app on a phone and use it for a week: a workout, food, a night of sleep, reminders.
-2. Check the trademarks for the name ([BRAND](docs/BRAND.md)), and choose a licence for the code.
-3. See whether a code by e-mail arrives from the real server. Then try a new phone, sync, friends and photos with two phones.
-4. An Apple Developer account, if the iPhone app has to go in the App Store or needs push notifications.
+1. Run `0008_routines.sql` on the server and add the signing key of Android as a secret ([DEPLOYMENT](docs/DEPLOYMENT.md)).
+2. Try what is new on a phone: Siri, a photo of a label, a guided session, a routine for a friend and a QR code.
+3. Check the trademarks for the name ([BRAND](docs/BRAND.md)), and choose a licence for the code.
+4. See whether a code by e-mail arrives from the real server. Then try a new phone, sync, friends and photos with two phones.
+5. An Apple Developer account, if the iPhone app has to go in the App Store or needs push notifications.
 
 ## Decisions
 

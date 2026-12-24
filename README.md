@@ -4,22 +4,22 @@ An app for training, food, sleep and recovery, for Android and iPhone.
 
 It works without an account and without internet. There are no ads, no trackers and no subscription. Your data stays on your phone; if you turn on sync, it is encrypted before it leaves.
 
-> **Status: first version, hardly used on real phones yet.** `PROJECT_STATUS.md` says exactly what works, what was tested and what is missing.
+> **Status: first version, only used by a few people yet.** `PROJECT_STATUS.md` says exactly what works, what was tested and what is missing.
 
 ## What it does
 
-- **Training**: 2569 exercises with a moving drawing and a short explanation each, a plan based on your answers, sets with supersets, warm-ups, drop sets and effort, a rest timer on the lock screen, records and progress
-- **Food**: 107,000 products to search in, a scanner that knows 1.5 million barcodes, recipes, meal planning with a shopping list, and vitamins and minerals. Unknown values are shown as unknown.
-- **Health**: sleep, heart rate, weight and activities from Apple Health or Health Connect, and a recovery estimate that shows how it was made
-- **Coach**: what to do today, a full analysis, what goes together in your sleep, training and food, and answers to your questions, from fixed rules with your own numbers. It asks before it changes anything.
-- **Friends**: only through a code, with challenges that forgive an ill week. Off until the owner sets up a server, and nobody sees more than you choose.
+- **Training**: 2569 exercises with a moving drawing and a short explanation each, a plan based on your answers, sets with supersets, warm-ups, drop sets and effort, a rest timer on the lock screen, records and progress, and guided yoga, stretching and core with a voice
+- **Food**: 107,000 products to search in, a scanner that knows 1.5 million barcodes, a photo of the label for what is not in the list, recipes from a link, a menu for the week with a shopping list, and vitamins and minerals. Unknown values are shown as unknown.
+- **Health**: sleep, heart rate, weight and activities from Apple Health or Health Connect, a recovery estimate that shows how it was made, and a map of which muscles are tired
+- **Coach**: what to do today, a full analysis, what goes together in your sleep, training and food, and answers to your questions, from fixed rules with your own numbers. It asks before it changes anything. On an iPhone you can ask it through Siri.
+- **Friends**: only through a code, with challenges that forgive an ill week and routines that you send each other. Off until the owner sets up a server, and nobody sees more than you choose.
 - **Everything else**: widgets, reminders, reports, automatic encrypted backups, encrypted sync, and Dutch, English, French and German
 
 Under 18 there are no calorie or weight targets. The app gives no medical advice.
 
 ## Try it
 
-Open the [latest build](../../actions), choose a run and download `cadans-android-apk` at the bottom. The iPhone package is not signed yet. `docs/DEPLOYMENT.md` explains both.
+Open the [latest build](../../actions), choose a run and download `cadans-android-apk` at the bottom. The iPhone package is not signed yet. `docs/DEPLOYMENT.md` explains both, and how every new APK installs over the one before it.
 
 ## Work on it
 

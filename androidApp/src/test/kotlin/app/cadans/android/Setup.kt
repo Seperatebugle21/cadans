@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import app.cadans.android.platform.AndroidPlatform
 import app.cadans.android.platform.DevicePreferences
 import app.cadans.android.platform.DeviceState
+import app.cadans.app.AdminBook
 import app.cadans.app.AppCore
 import app.cadans.app.HealthImport
 import app.cadans.app.Platform
@@ -47,7 +48,7 @@ class TestNow(var time: Long = 1_796_836_800_000) : Now {
 }
 
 /** What the server sends to somebody who runs the app. */
-fun String.asAdmin(level: Int = 7) = replace("\"level\": 7", "\"level\": $level")
+fun String.asAdmin(level: Int = AdminBook.NEWEST) = replace(Regex("\"level\": \\d+"), "\"level\": $level")
     .replace("\"moderator\": false", """"moderator": true, "desk": {"reports":2,"appeals":1,"feedback":2,"products":2,"mark":"9.3.21.6","data_bytes":38500000,"file_bytes":214000000}""")
 
 /**
