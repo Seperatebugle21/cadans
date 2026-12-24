@@ -116,6 +116,7 @@ object FoodLabel {
     private val hundred = Regex("""100 ?(?:g|ml|gr|gram|9)\b""")
     private val units = Regex("""\b(?:kj|kcal|g)\b""")
     private val both = Regex("""(kj ?/ ?kcal|kcal ?/ ?kj)[^\da-z]*([\d.,]+ ?/ ?)?$""")
+    private val otherUnit = Regex("""\d ?(kj|kcal) ?/ ?$""")
     private val thousand = Regex("""(?<!\d)([1-8]) (\d{3})(?= ?(?:kj|kcal))""")
     private val loneNine = Regex("""^9 (?=\d)""")
     private val acids = setOf("vetzuren", "vetzuur", "fettsauren", "fettsaeuren", "acids", "grassi", "gras")
@@ -156,6 +157,8 @@ object FoodLabel {
             val (first, second) = it.groupValues[1].split('/').map(String::trim)
             return if (it.groupValues[2].isEmpty()) first else second
         }
+        // "1550 kJ / 368", where "kcal" was read as part of what stands next to it
+        otherUnit.find(before)?.let { return if (it.groupValues[1] == "kj") "kcal" else "kj" }
         return units.findAll(before).lastOrNull()?.takeIf { unit -> before.substring(unit.range.last + 1).none(Char::isLetterOrDigit) }?.value.orEmpty()
     }
 

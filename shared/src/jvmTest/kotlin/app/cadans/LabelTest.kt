@@ -49,6 +49,14 @@ class LabelTest {
     @Test
     fun theColumnFor100GramsIsTaken() = assertMuesli(read(*muesli))
 
+    /** What ML Kit made of a photo on Android 17: "kcal" came loose from its number and took the 1 of 166. */
+    @Test
+    fun kcalThatIsReadWithTheNextColumnStillBelongsToItsNumber() {
+        for ((hundred, portion) in listOf("1550 kJ/ 368" to "kcall 66 kcal", "1550 kJ / 368" to "kcal 166 kcal", "368 kcal/ 1550" to "kJ 166 kcal")) {
+            assertMuesli(read(*muesli.map { if (it.startsWith("Energie")) "Energie|$hundred|$portion" else it }.toTypedArray()))
+        }
+    }
+
     @Test
     fun theColumnFor100GramsCanBeTheLastOne() = assertMuesli(
         read(
