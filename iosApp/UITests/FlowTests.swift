@@ -82,6 +82,8 @@ class AppTestCase: XCTestCase {
     private func isFree(_ element: XCUIElement) -> Bool {
         guard element.isHittable else { return false }
         if element.elementType == .textField && element.frame.midY < app.frame.minY + 125 { return false }
+        // The strip around the line at the very bottom belongs to iOS, which keeps the tap for itself.
+        if element.frame.midY > app.frame.maxY - 34 { return false }
         let bar = part("today")
         return !bar.exists || !bar.isHittable || element.frame.midY < bar.frame.minY - 4
     }
