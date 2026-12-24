@@ -27,6 +27,7 @@ import app.cadans.store.Now
 import app.cadans.store.RecordStore
 import app.cadans.sync.CloudConfig
 import app.cadans.sync.SecretStore
+import io.ktor.client.engine.HttpClientEngine
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -53,7 +54,8 @@ fun String.asAdmin(level: Int = 7) = replace("\"level\": 7", "\"level\": $level"
  * The key store of Android only exists on a phone, so secrets stay in memory here.
  * With [admin] this person runs the app. With [social] somebody is signed in with friends and a challenge, as the app last saw them. The address leads nowhere, so every request fails.
  */
-private class TestPlatform(platform: AndroidPlatform, social: Boolean, server: String?, admin: Boolean) : Platform by platform {
+private class TestPlatform(platform: AndroidPlatform, social: Boolean, server: String?, admin: Boolean, engine: HttpClientEngine?) : Platform by platform {
+    override val httpEngine = engine ?: platform.httpEngine
     override val cloud = CloudConfig.orNull(server ?: "http://127.0.0.1:9".takeIf { social }, "test") ?: platform.cloud
     override val secrets = object : SecretStore {
         private val values = mutableMapOf<String, String?>()
@@ -71,10 +73,10 @@ private class TestPlatform(platform: AndroidPlatform, social: Boolean, server: S
 }
 
 /** The real Android platform with the food and exercise data that ships in the app. */
-class Harness(language: String = "en", theme: String = "light", val now: TestNow = TestNow(), social: Boolean = false, server: String? = null, admin: Boolean = false) {
+class Harness(language: String = "en", theme: String = "light", val now: TestNow = TestNow(), social: Boolean = false, server: String? = null, admin: Boolean = false, engine: HttpClientEngine? = null) {
     val context: Application = ApplicationProvider.getApplicationContext()
     val device = DeviceState(DevicePreferences(context)).also { it.language = language; it.theme = theme }
-    private val platform = TestPlatform(AndroidPlatform(context), social, server, admin)
+    private val platform = TestPlatform(AndroidPlatform(context), social, server, admin, engine)
     val secrets: SecretStore get() = platform.secrets
     val core = AppCore(platform, now)
 }
@@ -156,7 +158,7 @@ fun Harness.fill() {
         val day = today.minus(back, DateTimeUnit.DAY)
         foods.forEachIndexed { i, (food, grams) -> if (back > 0 || i < 5) core.nutrition.log(food, grams * (1 + (back % 4) * 0.1), if (i < 3) Meal.Breakfast else if (i < 5) Meal.Lunch else Meal.Dinner, day) }
     }
-    core.nutrition.saveRecipe(null, "Chicken with rice", foods.takeLast(2).map { (food, _) -> Ingredient(food, 400.0) }, 2.0, null)
+    core.nutrition.saveRecipe(null, "Chicken with rice", foods.takeLast(2).map { (food, _) -> Ingredient(food, 700.0) }, 2.0, null)
     core.milestones.addDistance(ActivityType.Running, 10_000.0, today.plus(60, DateTimeUnit.DAY))
     core.milestones.addWeight(79.0, today.plus(90, DateTimeUnit.DAY))
     core.nutrition.addWater(500, today)

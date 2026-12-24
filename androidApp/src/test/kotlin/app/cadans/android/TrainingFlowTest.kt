@@ -18,6 +18,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
@@ -42,6 +43,7 @@ import app.cadans.android.ui.training.See
 import app.cadans.android.workout.Sounds
 import app.cadans.coach.Coach
 import app.cadans.model.Muscle
+import app.cadans.model.Schedule
 import app.cadans.session.SessionKind
 import app.cadans.session.Side
 import app.cadans.social.Move
@@ -49,6 +51,15 @@ import app.cadans.text.T
 import app.cadans.training.BodyPoint
 import app.cadans.training.BodySide
 import app.cadans.training.CountedMove
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.isoDayNumber
+import kotlinx.datetime.minus
+import org.junit.Test
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows
+import org.robolectric.annotation.Config
+import org.robolectric.shadows.AudioDeviceInfoBuilder
+import org.robolectric.shadows.ShadowSystemClock
 import java.time.Duration
 import kotlin.math.PI
 import kotlin.math.cos
@@ -58,14 +69,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.minus
-import org.junit.Test
-import org.robolectric.RuntimeEnvironment
-import org.robolectric.Shadows
-import org.robolectric.annotation.Config
-import org.robolectric.shadows.AudioDeviceInfoBuilder
-import org.robolectric.shadows.ShadowSystemClock
 
 /** Training and the coach, used like a person would: tap, type, look at the result and at what was stored. */
 class TrainingFlowTest : AppTest() {
@@ -312,6 +315,32 @@ class TrainingFlowTest : AppTest() {
         ui.onNodeWithContentDescription(t.with(T.ExerciseDrawing, bench.name)).assertIsDisplayed()
         shoot("exercise")
         reach(hasText(t[T.Technique]))
+    }
+
+    @Test
+    fun anExerciseOfADayOpensHowItIsDone() {
+        val app = Harness().apply { fill() }
+        val t = app.core.texts()
+        val book = app.core.training
+        val day = app.now.today()
+        val own = book.createExercise("Bear hold", null, listOf(Muscle.Abs), emptyList(), compound = false, timed = true)
+        val gone = book.createExercise("Old trick", null, listOf(Muscle.Abs), emptyList(), compound = false, timed = false)
+        val bench = book.exercise("barbell-bench-press-medium-grip")!!
+        book.saveRoutine(book.newRoutine("Morning").copy(exercises = listOf(bench, own, gone).map(book::planned), schedule = Schedule(day, setOf(day.dayOfWeek.isoDayNumber))))
+        book.deleteExercise(gone.id)
+        app.show(Route.Day(day.toString()))
+        // An own exercise that was deleted still belongs to the routine, but there is nothing left to show.
+        reach(hasText(gone.name))
+        ui.onAllNodes(hasText(gone.name) and hasClickAction()).assertCountEquals(0)
+        reach(hasText(bench.name))
+        shoot("day-exercises")
+        tap(bench.name)
+        ui.onNodeWithContentDescription(t.with(T.ExerciseDrawing, bench.name)).assertIsDisplayed()
+        reach(hasText(t[T.Technique]))
+        tapIcon(t[T.Back])
+        reach(hasText(own.name))
+        tap(own.name)
+        see(t[T.Technique])
     }
 
     @Test

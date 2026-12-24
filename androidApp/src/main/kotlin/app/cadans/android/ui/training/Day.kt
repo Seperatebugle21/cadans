@@ -8,6 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -77,7 +78,9 @@ private fun TrainingOfDay(training: DayTraining, today: Boolean, go: Navigator) 
         Quiet(t.about(training), Modifier.padding(bottom = 4.dp))
         routine.exercises.forEachIndexed { index, exercise ->
             if (index > 0) Rule()
-            Line(exercise.name, t.plan(exercise))
+            // An own exercise can be gone from the library while the routine still has it. Then there is nothing to open.
+            val known = remember(exercise.exerciseId) { core.training.exercise(exercise.exerciseId) != null }
+            if (known) Entry(exercise.name, t.plan(exercise)) { go.open(Route.ExerciseDetail(exercise.exerciseId)) } else Line(exercise.name, t.plan(exercise))
         }
         Column(Modifier.padding(top = 10.dp), Arrangement.spacedBy(8.dp)) {
             if (done != null) SoftButton({ go.open(Route.WorkoutDetail(done.id)) }) { Text(t[T.DayWorkout]) }

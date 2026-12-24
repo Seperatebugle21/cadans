@@ -46,6 +46,7 @@ data class Session(val kind: SessionKind, val minutes: Int, val turn: Int, val s
         val step = steps[index]
         val passed = ms.coerceAtLeast(0) - starts[index] * 1000L
         val held = passed - step.lead * 1000L
+
         // The first moment of a second still shows the whole number.
         fun up(left: Long) = ((left + 999) / 1000).toInt()
         return if (held < 0) SessionMoment(index, up(-held), step.hold, false)

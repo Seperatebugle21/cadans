@@ -232,7 +232,10 @@ object Questions {
     }
 
     /** Lower case, without accents and signs. */
-    internal fun plain(typed: String): String = typed.lowercase().map { ACCENTS[it] ?: if (it.isLetterOrDigit()) it.toString() else " " }.joinToString("").split(' ').filter { it.isNotEmpty() }.joinToString(" ")
+    internal fun plain(typed: String): String = bare(typed).map { if (it.isLetterOrDigit()) it else ' ' }.joinToString("").split(' ').filter { it.isNotEmpty() }.joinToString(" ")
+
+    /** Lower case and without accents, with the signs still there. */
+    internal fun bare(typed: String): String = buildString { typed.lowercase().forEach { append(ACCENTS[it] ?: it) } }
 
     /** What is left after the words that every question has. */
     private fun rest(text: String): String = text.trim().split(' ').filter { it.length > 1 && it !in FILLER && !it.all(Char::isDigit) }.joinToString(" ")

@@ -116,9 +116,9 @@ class NutritionBook internal constructor(private val store: RecordStore, private
 
     fun recipes(): List<Recipe> = store.all(shelves.recipes).sortedBy { it.name.lowercase() }
 
-    fun saveRecipe(id: String?, name: String, ingredients: List<Ingredient>, servings: Double, cookedGrams: Double?): Recipe {
+    fun saveRecipe(id: String?, name: String, ingredients: List<Ingredient>, servings: Double, cookedGrams: Double?, link: String? = null): Recipe {
         require(name.isNotBlank() && ingredients.isNotEmpty() && servings > 0) { "A recipe needs a name, ingredients and servings" }
-        return Recipe(id ?: store.newId(), name.trim(), ingredients, servings, cookedGrams).also { store.save(shelves.recipes, it) }
+        return Recipe(id ?: store.newId(), name.trim(), ingredients, servings, cookedGrams, link).also { store.save(shelves.recipes, it) }
     }
 
     fun deleteRecipe(id: String) = store.delete(shelves.recipes, id)

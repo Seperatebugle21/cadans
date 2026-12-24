@@ -121,7 +121,7 @@ class TrainingBook internal constructor(
         val name = fold(exercise.name)
         val also = texts().let { t ->
             val stretching = t[T.Preset_Stretching].takeIf { exercise.movement == MovementPattern.Stretch }
-            fold(listOfNotNull(catalog.englishName(exercise.id), exercise.category, exercise.equipment?.let(t::of), exercise.primary.joinToString(" ") { t.of(it) }, stretching).joinToString(" "))
+            fold(listOfNotNull(catalog.englishName(exercise.id), catalog.otherName(exercise.id), exercise.category, exercise.equipment?.let(t::of), exercise.primary.joinToString(" ") { t.of(it) }, stretching).joinToString(" "))
         }
     }
 
@@ -142,25 +142,27 @@ class TrainingBook internal constructor(
         val own = store.all(shelves.exercises).sortedBy { it.name.lowercase() }.map { Found(it, true) }
         return (own + library()).filter { (muscle == null || muscle in it.exercise.primary) && (equipment == null || it.exercise.equipment == equipment) }
             .mapNotNull { found ->
-                val inName = words.all(found.name::contains)
-                if (inName || words.all { it in found.name || it in found.also }) found.exercise to (if (inName) 0 else 2) + (if (found.known) 0 else 1) else null
+                val inName = words.all { found.name.has(it) }
+                if (inName || words.all { found.name.has(it) || found.also.has(it) }) found.exercise to (if (inName) 0 else 2) + (if (found.known) 0 else 1) else null
             }.sortedBy { it.second }.map { it.first }
     }
 
     /** The exercise that somebody most likely means with these words, or null when no name has them. */
     fun named(text: String): Exercise? {
         val words = words(text)
-        val fits = { found: Found -> words.all(found.name::contains) }
+        val fits = { found: Found -> words.all { found.name.has(it) } }
         return store.all(shelves.exercises).sortedBy { it.name.lowercase() }.map { Found(it, true) }.firstOrNull(fits)?.exercise
             ?: library().filter(fits).let { fitting -> fitting.firstOrNull { it.known } ?: fitting.firstOrNull() }?.exercise
     }
 
+    /** Whether a [word] stands in a name, also when somebody types "crunches" and it is called a crunch. */
+    private fun String.has(word: String): Boolean =
+        word in this || (word.length > 3 && word.endsWith('s') && word.dropLast(1) in this) || (word.length > 5 && word.endsWith("es") && word.dropLast(2) in this)
+
     private fun words(text: String) = fold(text).split(' ').filter { it.isNotEmpty() }
 
     /** How the camera can count something that somebody typed, such as "Push-ups" or "Pompes", or null when it cannot. */
-    fun moveFor(typed: String): CountedMove? {
-        return CountedMove.of(meant(typed))
-    }
+    fun moveFor(typed: String): CountedMove? = CountedMove.of(meant(typed))
 
     /** Other exercises with the same movement and main muscle, that fit the user's equipment. */
     fun alternatives(id: String): List<Exercise> {

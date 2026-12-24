@@ -201,7 +201,7 @@ private fun FoodRow(food: Food, amount: String?, onClick: () -> Unit) {
 
 /** The amount, with what it adds up to while typing. */
 @Composable
-fun PortionSheet(food: Food, initial: Double, action: String, onDismiss: () -> Unit, onDelete: (() -> Unit)? = null, asks: Boolean = false, onDone: (Double) -> Unit) {
+fun PortionSheet(food: Food, initial: Double, action: String, onDismiss: () -> Unit, onDelete: (() -> Unit)? = null, asks: Boolean = false, onOther: (() -> Unit)? = null, onDone: (Double) -> Unit) {
     val t = LocalTexts.current
     var asking by remember { mutableStateOf(false) }
     var text by remember { mutableStateOf(t.number(initial, 1)) }
@@ -227,6 +227,7 @@ fun PortionSheet(food: Food, initial: Double, action: String, onDismiss: () -> U
             }
             if (Nutrient.macros.any { food.per100g[it] == null }) Quiet(t[T.UnknownExplained])
             Go(action, { grams?.let(onDone) }, enabled = grams != null, icon = R.drawable.ic_check)
+            if (onOther != null) SoftButton(onOther, Modifier.fillMaxWidth()) { Text(t[T.RecipeLink_Other]) }
             if (onDelete != null) TextButton({ if (asks) asking = true else onDelete() }, Modifier.fillMaxWidth()) { Text(t[T.Delete], color = MaterialTheme.colorScheme.error) }
         }
     }

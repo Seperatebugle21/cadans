@@ -504,6 +504,8 @@ struct RecipesScreen: View {
         Page(title: t[.recipes]) {
             if let own {
                 if own.recipes.isEmpty { EmptyNote(text: t[.recipesEmpty], action: t[.theNewRecipe]) { router.open(.recipe(nil)) } }
+                Leads(.recipeLink, t[.recipeLinkTitle], note: t[.recipeLinkHint], symbol: "link")
+                if !own.recipes.isEmpty { RuleLine() }
                 Rows(own.recipes, id: \.id) { recipe in
                     Leads(.recipe(recipe.id), recipe.name, note: recipe.ingredients.map(\.food.name).joined(separator: ", "))
                 }
@@ -523,47 +525,62 @@ struct RecipesScreen: View {
     }
 }
 
+/// A recipe as somebody makes or changes it. From a link it starts with a page on the internet, or with ingredients from somewhere else.
 struct RecipeEditor: View {
+    private enum Extra: Identifiable {
+        case add, choose(String), replace(Int), portion(Int)
+        var id: String {
+            switch self {
+            case .add: "add"
+            case let .choose(line): "choose\(line)"
+            case let .replace(index): "replace\(index)"
+            case let .portion(index): "portion\(index)"
+            }
+        }
+    }
+
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
     let id: String?
+    var fromLink = false
     @State private var name = ""
-    @State private var ingredients: [Ingredient] = []
+    @State private var parts: [RecipePart] = []
     @State private var servings = "1"
     @State private var cooked = ""
+    @State private var link: String?
+    /// What the app made of the page, and the lines of it that still need a food.
+    @State private var draft: RecipeDraft?
+    @State private var missing: [String] = []
     @State private var loaded = false
-    @State private var adding = false
-    @State private var editing: Int?
+    @State private var extra: Extra?
     @State private var deleting = false
 
     private var count: Double? { app.t.parse(text: servings)?.doubleValue.inside(0.01...100) }
     private var cookedGrams: Double? { app.t.parse(text: cooked)?.doubleValue.inside(0.01...100_000) }
+    private var ingredients: [Ingredient] { parts.map(\.ingredient) }
 
     var body: some View {
+        if fromLink && draft == nil { RecipeFromLink(onRead: fill) } else { editor }
+    }
+
+    private var editor: some View {
         let t = app.t
-        Board(title: t[id == nil ? .theNewRecipe : .edit]) {
+        return Board(title: t[fromLink ? .recipeLinkTitle : id == nil ? .theNewRecipe : .edit]) {
+            if draft != nil { Text(t[.recipeLinkDone]).look(.name).fixedSize(horizontal: false, vertical: true).plainRow() }
             Words(t[.nameLabel], text: $name)
             Section {
                 NumberField(label: t[.servings], text: $servings, problem: count == nil ? t[.checkNumber] : nil)
                 NumberField(label: t[.cookedWeight], text: $cooked, unit: "g")
-            }
-            Part(t[.ingredients]) {
-                ForEach(Array(ingredients.enumerated()), id: \.offset) { index, item in
-                    Button { editing = index } label: { Line(label: item.food.name, value: "\(t.number(value: item.grams, decimals: 0)) g", note: item.food.brand) }.pressable()
-                }
-                Button(t[.addIngredient], systemImage: "plus") { adding = true }
-            }
-            if !ingredients.isEmpty, let count { portion(count) }
+            } footer: { if let draft, draft.servings == nil { Quiet(t[.recipeLinkNoServings]) } }
+            if !missing.isEmpty { unknown }
+            contents
+            if !parts.isEmpty, let count { portion(count) }
+            if let link, let address = URL(string: link) { Button(t[.recipeLinkOpen], systemImage: "link") { openURL(address) } }
             if id != nil { Button(t[.delete_], role: .destructive) { deleting = true } }
         }
-        .toolbar { ToolbarItem(placement: .confirmationAction) { Button(t[.save], action: save).disabled(name.trimmed.isEmpty || ingredients.isEmpty || count == nil) } }
-        .sheet(isPresented: $adding) { FoodSearch(title: t[.addIngredient], action: t[.add]) { ingredients.append(Ingredient(food: $0, grams: $1)) } }
-        .sheet(isPresented: Binding { editing != nil } set: { if !$0 { editing = nil } }) {
-            if let index = editing, ingredients.indices.contains(index) {
-                let item = ingredients[index]
-                PortionSheet(food: item.food, initial: item.grams, action: t[.save], onDelete: { ingredients.remove(at: index) }) { ingredients[index] = Ingredient(food: item.food, grams: $0) }
-            }
-        }
+        .toolbar { ToolbarItem(placement: .confirmationAction) { Button(t[.save], action: save).disabled(name.trimmed.isEmpty || parts.isEmpty || count == nil) } }
+        .sheet(item: $extra) { extraSheet($0) }
         .confirm(t[.delete_], t[.discardWorkoutBody], action: t[.delete_], shown: $deleting) {
             if let id { app.core.nutrition.deleteRecipe(id: id) }
             dismiss()
@@ -573,26 +590,133 @@ struct RecipeEditor: View {
             loaded = true
             guard let old = app.core.nutrition.recipes().first(where: { $0.id == id }) else { return }
             name = old.name
-            ingredients = old.ingredients
+            parts = old.ingredients.map { RecipePart(ingredient: $0, text: nil, check: false) }
             servings = t.number(value: old.servings, decimals: 1)
             cooked = old.cookedGrams.map { t.number(value: $0.doubleValue, decimals: 0) } ?? ""
+            link = old.link
         }
+    }
+
+    /// The lines of which the app does not know the food.
+    private var unknown: some View {
+        let t = app.t
+        return Part(title: t[.recipeLinkMissing]) {
+            ForEach(Array(missing.enumerated()), id: \.offset) { _, line in
+                Button { extra = .choose(line) } label: { Entry(title: line) }.pressable()
+            }
+        } foot: { Text(t[.recipeLinkMissingNote]) }
+    }
+
+    private var contents: some View {
+        let t = app.t
+        return Part(title: t[.ingredients]) {
+            ForEach(Array(parts.enumerated()), id: \.offset) { index, part in
+                Button { extra = .portion(index) } label: { Line(label: part.ingredient.food.name, value: "\(t.number(value: part.ingredient.grams, decimals: part.ingredient.grams < 10 ? 1 : 0)) g", note: note(part)) }.pressable()
+            }
+            Button(t[.addIngredient], systemImage: "plus") { extra = .add }
+        } foot: { if let left = draft?.left, !left.isEmpty { Text(t.with(key: .recipeLinkLeft, first: left.joined(separator: ", "))) } }
+    }
+
+    private func note(_ part: RecipePart) -> String? {
+        guard let text = part.text else { return part.ingredient.food.brand }
+        return part.check ? app.t.with(key: .recipeLinkCheck, first: text) : text
+    }
+
+    @ViewBuilder
+    private func extraSheet(_ kind: Extra) -> some View {
+        let t = app.t
+        switch kind {
+        case .add:
+            FoodSearch(title: t[.addIngredient], action: t[.add]) { parts.append(RecipePart(ingredient: Ingredient(food: $0, grams: $1), text: nil, check: false)) }
+        case let .choose(line):
+            FoodSearch(title: line, action: t[.add]) { food, grams in
+                parts.append(RecipePart(ingredient: Ingredient(food: food, grams: grams), text: line, check: false))
+                missing.removeAll { $0 == line }
+            }
+        case let .replace(index):
+            if parts.indices.contains(index) {
+                let text = parts[index].text
+                FoodSearch(title: text ?? t[.addIngredient], action: t[.add]) { food, grams in
+                    parts[index] = RecipePart(ingredient: Ingredient(food: food, grams: grams), text: text, check: false)
+                }
+            }
+        case let .portion(index):
+            if parts.indices.contains(index) {
+                let part = parts[index]
+                PortionSheet(food: part.ingredient.food, initial: part.ingredient.grams, action: t[.save], onDelete: { parts.remove(at: index) }, onOther: part.text == nil ? nil : { extra = .replace(index) }) {
+                    parts[index] = RecipePart(ingredient: Ingredient(food: part.ingredient.food, grams: $0), text: part.text, check: false)
+                }
+            }
+        }
+    }
+
+    private func fill(_ found: RecipeDraft) {
+        name = found.name ?? ""
+        parts = found.parts
+        missing = found.missing
+        link = found.link
+        if let count = found.servings { servings = app.t.number(value: count.doubleValue, decimals: 1) }
+        withAnimation(.settle) { draft = found }
     }
 
     private func save() {
         guard let count else { return }
-        _ = app.core.nutrition.saveRecipe(id: id, name: name.trimmed, ingredients: ingredients, servings: count, cookedGrams: cookedGrams?.boxed)
+        _ = app.core.nutrition.saveRecipe(id: id, name: name.trimmed, ingredients: ingredients, servings: count, cookedGrams: cookedGrams?.boxed, link: link)
         dismiss()
     }
 
     private func portion(_ count: Double) -> some View {
         let t = app.t
-        let food = NutritionMath.shared.asFood(recipe: Recipe(id: "", name: name, ingredients: ingredients, servings: count, cookedGrams: cookedGrams?.boxed))
+        let food = NutritionMath.shared.asFood(recipe: Recipe(id: "", name: name, ingredients: ingredients, servings: count, cookedGrams: cookedGrams?.boxed, link: nil))
         let grams = food.servingGrams?.doubleValue ?? 100
-        return Part(t[.portion]) {
+        return Part(title: t[.portion]) {
             ForEach(Nutrient.companion.macros, id: \.self) { nutrient in
                 LabeledContent(t.name(value: nutrient), value: food.per100g[nutrient].map { t.amount(nutrient: nutrient, value: $0 * grams / 100) } ?? t[.unknownValue])
             }
+        } foot: { if let kcal = draft?.kcal { Text(t.with(key: .recipeLinkKcal, first: t.kcal(value: kcal.doubleValue))) } }
+    }
+}
+
+/// The place for a link, or for ingredients when a site does not let the app read along.
+private struct RecipeFromLink: View {
+    @Environment(AppModel.self) private var app
+    let onRead: (RecipeDraft) -> Void
+    @State private var typed = ""
+    @State private var reading = false
+    @State private var trouble: String?
+    @FocusState private var typing: Bool
+
+    var body: some View {
+        let t = app.t
+        Page(title: t[.recipeLinkTitle]) {
+            VStack(alignment: .leading, spacing: 12) {
+                Words(t[.recipeLinkField], text: $typed, axis: .vertical).lineLimit(3...12).focused($typing).framed()
+                    .autocorrectionDisabled()
+                    .accessibilityIdentifier("recipe-link")
+                    .disabled(reading)
+                if let said = reading ? t[.recipeLinkReading] : trouble { Text(said).look(.name).fixedSize(horizontal: false, vertical: true).transition(.opacity) }
+                Go(t[.recipeLinkRead]) { Task { await read() } }.disabled(typed.trimmed.isEmpty || reading)
+                Quiet(t[.recipeLinkPrivacy])
+            }
+        }
+    }
+
+    private func read() async {
+        typing = false
+        withAnimation(.settle) {
+            reading = true
+            trouble = nil
+        }
+        let found = try? await app.core.recipeLinks.read(typed: typed)
+        withAnimation(.settle) { reading = false }
+        guard let found else { return }
+        if let draft = found.draft {
+            Feel.done()
+            onRead(draft)
+        } else {
+            let said = found.trouble.map { app.t.name(value: $0) }
+            withAnimation(.settle) { trouble = said }
+            if let said { AccessibilityNotification.Announcement(said).post() }
         }
     }
 }

@@ -5,7 +5,7 @@ import SwiftUI
 enum Route: Hashable {
     case settings, profile, permissions, reminders, healthData, account, backup, trash, about, arrange
     case plan, proposal(PlanWish), routine(String?), workout(String, justFinished: Bool), exercises, exercise(String), best(Move), day(Day), muscles, session(SessionKind)
-    case report, week(Int), recipes, shopping, recipe(String?), targets, nutrients(Day), product(String), avoid
+    case report, week(Int), recipes, shopping, recipe(String?), recipeLink, targets, nutrients(Day), product(String), avoid
     case recovery, body, sleep, night(Day), metric(Metric), activities, links, checkIn(Day), milestones
     case friends, addFriend, socialSettings, news, feedback
     case developer, adminReports, adminFeedback, adminProducts, adminPeople, adminPerson(String), adminLetIn, adminServer
@@ -17,7 +17,7 @@ enum Route: Hashable {
         switch self {
         case .settings, .profile, .permissions, .reminders, .healthData, .account, .backup, .trash, .about, .arrange, .feedback, .developer, .adminReports, .adminFeedback, .adminProducts, .adminPeople, .adminPerson, .adminLetIn, .adminServer: .home
         case .plan, .proposal, .routine, .workout, .exercises, .exercise, .best, .day: .training
-        case .recipes, .shopping, .recipe, .targets, .nutrients, .product, .avoid: .food
+        case .recipes, .shopping, .recipe, .recipeLink, .targets, .nutrients, .product, .avoid: .food
         case .recovery, .body, .metric, .links, .report, .week: .health
         case .muscles, .checkIn: .blush
         case let .session(kind): kind.place.hue
@@ -336,6 +336,7 @@ struct Destination: View {
         case .recipes: RecipesScreen()
         case .shopping: ShoppingScreen()
         case let .recipe(id): RecipeEditor(id: id)
+        case .recipeLink: RecipeEditor(id: nil, fromLink: true)
         case .targets: TargetsScreen()
         case let .product(code): ProductScreen(code: code)
         case .avoid: AvoidScreen()

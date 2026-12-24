@@ -168,7 +168,7 @@ enum Sample {
                 _ = core.nutrition.log(food: item.food, grams: item.grams * (1 + Double(back % 4) * 0.1), meal: index < 3 ? .breakfast : index < 5 ? .lunch : .dinner, day: today.shifted(-back))
             }
         }
-        _ = core.nutrition.saveRecipe(id: nil, name: "Chicken with rice", ingredients: foods.suffix(2).map { Ingredient(food: $0.food, grams: 400) }, servings: 2, cookedGrams: nil)
+        _ = core.nutrition.saveRecipe(id: nil, name: "Chicken with rice", ingredients: foods.suffix(2).map { Ingredient(food: $0.food, grams: 700) }, servings: 2, cookedGrams: nil, link: nil)
         core.nutrition.addWater(millilitres: 750, day: today)
     }
 }

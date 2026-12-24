@@ -72,6 +72,8 @@ data class Recipe(
     val servings: Double = 1.0,
     /** Weight after cooking, when it was weighed. Otherwise the raw weights are added up. */
     val cookedGrams: Double? = null,
+    /** The page that it came from, to read again how it is made. */
+    val link: String? = null,
 )
 
 /** A set of foods that is logged together, such as a usual breakfast. */

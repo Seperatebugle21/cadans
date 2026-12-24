@@ -40,6 +40,9 @@ class EverydayTest {
         assertTrue("downward-facing-dog" in ids("yoga") && "pilates-hundred" in ids("pilates"))
         assertTrue(training.findExercises("borst", null, null).any { it.primary == listOf(Muscle.Chest) }, "The muscle in the language of the app")
         assertTrue(training.findExercises("rekken borst", Muscle.Chest, null).all { Muscle.Chest in it.primary })
+        // Everybody says "bicycle crunches", and the list that we started from calls it an air bike.
+        listOf("bicycle crunches", "bicycle crunch", "Bicycle-crunches", "air bike").forEach { assertEquals("air-bike", ids(it).first(), it) }
+        assertEquals("air-bike", training.named("bicycle crunches")?.id)
         val rows = training.findExercises("push up", null, null)
         val last = rows.indexOfLast { "push up" in it.name.lowercase().replace('-', ' ') }
         assertTrue(rows.take(last + 1).all { "push" in it.name.lowercase() }, "Names with the words come before the rest")

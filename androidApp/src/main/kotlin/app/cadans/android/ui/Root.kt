@@ -195,10 +195,10 @@ import app.cadans.social.Post
 import app.cadans.sync.Backup
 import app.cadans.text.T
 import app.cadans.training.PlanWish
-import kotlin.math.floor
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
+import kotlin.math.floor
 
 class Navigator(private val nav: NavHostController) {
     /** The card that was touched, from which the next screen grows. */
@@ -475,7 +475,7 @@ private fun NavGraphBuilder.screens(go: Navigator, touched: Offset?) {
     at<Route.Avoid>(Place.Food, go) { AvoidScreen(go) }
     at<Route.Recipes>(Place.Food, go) { RecipesScreen(go) }
     at<Route.Shopping>(Place.Food, go) { ShoppingScreen(go) }
-    at<Route.RecipeEditor>(Place.Food, go) { RecipeEditorScreen(go, it.id) }
+    at<Route.RecipeEditor>(Place.Food, go) { RecipeEditorScreen(go, it.id, it.link) }
 
     at<Route.Recovery>(Place.Health, go) { RecoveryScreen(go) }
     at<Route.Body>(Place.Health, go) { BodyScreen(go) }

@@ -273,9 +273,10 @@ fun RecipesScreen(go: Navigator) {
     Screen(t[T.Recipes], go::back, actions = { Action(R.drawable.ic_add, t[T.NewRecipe]) { go.open(Route.RecipeEditor()) } }) {
         val (recipes, meals) = data ?: return@Screen
         if (recipes.isEmpty()) item { app.cadans.android.ui.parts.Empty(null, t[T.RecipesEmpty], t[T.NewRecipe]) { go.open(Route.RecipeEditor()) } }
+        item { Entry(t[T.RecipeLink_Title], t[T.RecipeLink_Hint], R.drawable.ic_link) { go.open(Route.RecipeEditor(link = true)) } }
         items(recipes.size) { index ->
             val recipe = recipes[index]
-            if (index > 0) Rule()
+            Rule()
             Entry(recipe.name, recipe.ingredients.joinToString { it.food.name }) { go.open(Route.RecipeEditor(recipe.id)) }
         }
         if (meals.isNotEmpty()) item {

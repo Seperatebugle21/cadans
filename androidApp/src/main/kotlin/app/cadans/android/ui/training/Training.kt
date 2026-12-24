@@ -234,7 +234,6 @@ fun PlannedWeek(days: List<PlannedDay>, today: LocalDate, chosen: LocalDate? = n
     }
 }
 
-/** A routine as a card that springs open. The next one is the bright one. */
 /** Cards next to each other that run off both edges of the screen, so it is clear that there are more. */
 @Composable
 fun Shelf(content: @Composable RowScope.() -> Unit) = Row(
@@ -247,6 +246,7 @@ fun Shelf(content: @Composable RowScope.() -> Unit) = Row(
     content = content,
 )
 
+/** A routine as a card that springs open. The next one is the bright one. */
 @Composable
 private fun RoutineCard(routine: Routine, index: Int, next: Boolean, go: Navigator, canStart: Boolean, onStart: () -> Unit) {
     val core = LocalCore.current

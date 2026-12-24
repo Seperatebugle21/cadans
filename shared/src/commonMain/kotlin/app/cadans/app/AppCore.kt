@@ -77,6 +77,7 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
     val trash = TrashBook(store, shelves) { texts() }
     val products = ProductBook(store, shelves, nutrition, catalog, sharedFoods, cloud, platform.httpEngine, platform::language)
     val sessions = SessionBook(store, profiles, training, health) { texts() }
+    val recipeLinks = RecipeLinks(catalog, platform.httpEngine, platform::language)
     val menus = MenuBook(store, profiles, nutrition, products)
     val talk = CoachTalk(store, profiles, training, nutrition, health, products, patterns, menus) { texts() }
     val reports = ReportBook(store, training, nutrition, health, profiles, milestones, { day -> social?.on(day).orEmpty() }) { texts() }

@@ -34,7 +34,7 @@ sealed interface Route {
     @Serializable data object Report : Route
     @Serializable data class Week(val back: Int = 0) : Route
     @Serializable data object Shopping : Route
-    @Serializable data class RecipeEditor(val id: String? = null) : Route
+    @Serializable data class RecipeEditor(val id: String? = null, val link: Boolean = false) : Route
 
     @Serializable data object Recovery : Route
     @Serializable data object Body : Route

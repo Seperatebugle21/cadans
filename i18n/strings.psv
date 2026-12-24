@@ -527,6 +527,25 @@ Ingredients | Ingredients | Ingrediënten | Ingrédients | Zutaten
 AddIngredient | Add ingredient | Ingrediënt toevoegen | Ajouter un ingrédient | Zutat hinzufügen
 Servings | Servings | Porties | Portions | Portionen
 CookedWeight | Weight after cooking | Gewicht na het koken | Poids après cuisson | Gewicht nach dem Kochen
+RecipeLink_Title | Recipe from a link | Recept via een link | Recette depuis un lien | Rezept über einen Link
+RecipeLink_Hint | Paste a link and the app works out the kcal. | Plak een link en de app rekent de kcal uit. | Colle un lien et l’app calcule les kcal. | Füge einen Link ein und die App berechnet die kcal.
+RecipeLink_Field | Link or ingredients | Link of ingrediënten | Lien ou ingrédients | Link oder Zutaten
+RecipeLink_Privacy | Your phone opens the page itself, as a browser does. | Je gsm opent de pagina zelf, zoals een browser. | Ton téléphone ouvre la page lui-même, comme un navigateur. | Dein Handy öffnet die Seite selbst, wie ein Browser.
+RecipeLink_Read | Get the recipe | Haal het recept op | Récupérer la recette | Rezept holen
+RecipeLink_Reading | Reading the recipe… | Het recept wordt gelezen… | Lecture de la recette… | Rezept wird gelesen…
+RecipeTrouble_Offline | No answer from this page. Check the link and your connection. | Geen antwoord van deze pagina. Kijk de link en je verbinding na. | Pas de réponse de cette page. Vérifie le lien et ta connexion. | Keine Antwort von dieser Seite. Prüfe den Link und deine Verbindung.
+RecipeTrouble_Gone | This page does not exist. Check the link. | Deze pagina bestaat niet. Kijk de link na. | Cette page n’existe pas. Vérifie le lien. | Diese Seite gibt es nicht. Prüfe den Link.
+RecipeTrouble_Refused | This site does not let an app read the page. Copy the ingredients there and paste them here. | Deze site laat een app de pagina niet lezen. Kopieer daar de ingrediënten en plak ze hier. | Ce site ne laisse pas une app lire la page. Copie les ingrédients et colle-les ici. | Diese Website lässt keine App die Seite lesen. Kopiere dort die Zutaten und füge sie hier ein.
+RecipeTrouble_Nothing | No ingredients found. Copy them from the page and paste them here. | Geen ingrediënten gevonden. Kopieer ze op de pagina en plak ze hier. | Aucun ingrédient trouvé. Copie-les sur la page et colle-les ici. | Keine Zutaten gefunden. Kopiere sie von der Seite und füge sie hier ein.
+RecipeLink_Done | Filled in. Go through the amounts before you save. | Ingevuld. Loop de hoeveelheden na voor je bewaart. | C’est rempli. Vérifie les quantités avant d’enregistrer. | Ausgefüllt. Geh die Mengen durch, bevor du speicherst.
+RecipeLink_NoServings | The page does not say how many people it is for. Fill in the portions yourself. | Er staat niet bij voor hoeveel personen het is. Vul de porties zelf in. | La page ne dit pas pour combien de personnes c’est. Indique toi-même les portions. | Auf der Seite steht nicht, für wie viele Personen es ist. Trage die Portionen selbst ein.
+RecipeLink_Check | Check: {0} | Nakijken: {0} | À vérifier : {0} | Prüfen: {0}
+RecipeLink_Missing | Still to choose | Nog te kiezen | Encore à choisir | Noch auszuwählen
+RecipeLink_MissingNote | These do not count yet. Tap one to choose the food. | Deze tellen nog niet mee. Tik er een aan om de voeding te kiezen. | Ceux-ci ne comptent pas encore. Touche-en un pour choisir l’aliment. | Diese zählen noch nicht. Tippe eine an, um das Lebensmittel auszuwählen.
+RecipeLink_Left | Not counted: {0} | Niet meegeteld: {0} | Pas compté : {0} | Nicht mitgezählt: {0}
+RecipeLink_Kcal | The page itself says {0}. | De pagina zelf zegt {0}. | La page elle-même indique {0}. | Die Seite selbst nennt {0}.
+RecipeLink_Open | Open the recipe page | Open de pagina van het recept | Ouvrir la page de la recette | Rezeptseite öffnen
+RecipeLink_Other | Choose another food | Kies een andere voeding | Choisir un autre aliment | Anderes Lebensmittel wählen
 RecipesEmpty | Save a dish once and log it by the portion. | Bewaar een gerecht één keer en noteer het per portie. | Enregistre un plat une fois et note-le par portion. | Speichere ein Gericht einmal und trage es portionsweise ein.
 SavedMeals | Saved meals | Bewaarde maaltijden | Repas enregistrés | Gespeicherte Mahlzeiten
 MealIdeas | Fits today | Past bij vandaag | Convient aujourd’hui | Passt zu heute

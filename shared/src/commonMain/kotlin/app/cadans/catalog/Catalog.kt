@@ -49,6 +49,11 @@ class Catalog(generic: SqlDriver, openFoodFacts: SqlDriver, private val language
     /** What an exercise is called in most books and gyms, whatever the language of the app. */
     internal fun englishName(id: String): String = english[id].orEmpty()
 
+    private val others by lazy { rows.mapNotNull { row -> row.also?.let { row.id to it } }.toMap() }
+
+    /** What else it is called in English, such as "Air Bike" for a bicycle crunch. */
+    internal fun otherName(id: String): String? = others[id]
+
     /** Null when there is none, or when it cannot be read. */
     fun drawing(exercise: Exercise): Drawing? =
         Drawing.read(runCatching { drawingData(exercise.id) }.getOrNull(), exercise.primary)
@@ -87,12 +92,15 @@ class Catalog(generic: SqlDriver, openFoodFacts: SqlDriver, private val language
     /** The products that people added themselves until this build, as the server gives them. */
     internal fun shared(): String? = extra(genericQueries, "shared")?.decodeToString()
 
+    /** What recipes call the foods, as text for the class Kitchen. */
+    internal fun kitchen(): String = extra(genericQueries, "kitchen")?.decodeToString().orEmpty()
+
     private fun extra(queries: CatalogQueries, name: String): ByteArray? = queries.extraOf(name).executeAsOneOrNull()
 
     /** One of the common foods from USDA. */
     fun common(code: String): Food? = genericQueries.foodByCode(code).executeAsOneOrNull()?.let { food(it, FoodSource.Generic) }
 
-    /** The foods with a name in every language. */
+    /** What people eat most, with a name in every language. What is mostly for recipes, such as soy sauce, does not come along. */
     fun common(): List<Food> = genericQueries.commonFood().executeAsList().map { food(it, FoodSource.Generic) }
 
     fun search(text: String, max: Int = 40): List<Food> {

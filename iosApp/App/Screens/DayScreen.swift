@@ -69,7 +69,12 @@ private struct TrainingOfDay: View {
         let routine = training.planned.routine
         Block(title: routine.name) {
             Quiet(t.about(training: training)).padding(.bottom, 4)
-            Rows(routine.exercises, id: \.id) { Line(label: $0.name, value: t.plan(exercise: $0)) }
+            // An own exercise can be gone from the library while the routine still has it. Then there is nothing to open.
+            Rows(routine.exercises, id: \.id) { exercise in
+                if app.core.training.exercise(id: exercise.exerciseId) != nil {
+                    Leads(.exercise(exercise.exerciseId), exercise.name, note: t.plan(exercise: exercise))
+                } else { Line(label: exercise.name, value: t.plan(exercise: exercise)) }
+            }
             VStack(alignment: .leading, spacing: 8) {
                 if let done = training.workout { Button(t[.dayWorkout]) { router.open(.workout(done.id, justFinished: false)) }.soft() } else if today && training.planned.state != .done { start(routine) }
                 Button(t[.chooseDays]) { router.open(.routine(routine.id)) }.flush()

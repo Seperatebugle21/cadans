@@ -100,10 +100,10 @@ def add_exercises(db):
         key, name, category, level, compound, equipment, pattern, primary, secondary = row
         rank, en, nl, fr, de = names.pop(key, ("0", name, "", "", ""))
         db.execute(
-            "INSERT INTO exercise VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO exercise VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (key, en, translations(nl, fr, de), category, level, int(compound), equipment or None, pattern,
              primary, secondary, int(rank), timed.pop(key, SECONDS.get(pattern, 0)), drawings.pop(name, None),
-             guides.of(name, category)),
+             guides.of(name, category), name if name != en else None),
         )
     assert not names, f"Names without an exercise: {sorted(names)}"
     assert not timed, f"Seconds without an exercise: {sorted(timed)}"
@@ -147,6 +147,26 @@ def add_shared(db):
     return len(products)
 
 
+def add_kitchen(db):
+    """What recipes call the foods, so that Kitchen.kt can read a line such as "2 el olijfolie"."""
+    rows = [(row + [""] * 6)[:6] for row in read("kitchen.tsv")]
+    named = {code for code, in db.execute("SELECT code FROM food WHERE translations IS NOT NULL")}
+    seen = set()
+    for code, measures, *words in rows:
+        assert code[0] == "?" or f"usda{code}" in named, f"No name in every language for {code}"
+        for measure in measures.split():
+            other = re.fullmatch(r"z|[a-z]+(?:@(\d+))?=[\d.]+", measure)
+            assert other and (not other[1] or f"usda{other[1]}" in named), f"{code}: {measure}"
+        for number, cell in enumerate(words):
+            for phrase in filter(None, dict.fromkeys(cell.split(", "))):
+                assert re.fullmatch(r"=?[a-z0-9]+( [a-z0-9]+)*", phrase), f"{code}: {phrase}"
+                key = (number, phrase.lstrip("="))
+                assert key not in seen, f"Two foods have the name {phrase}"
+                seen.add(key)
+    text = "\n".join("\t".join(row) for row in rows)
+    db.execute("INSERT INTO extra VALUES ('kitchen', ?)", (text.encode(),))
+
+
 def finish(db):
     db.execute("INSERT INTO food_text(food_text) VALUES ('optimize')")
     db.commit()
@@ -164,6 +184,7 @@ def main():
     generic = create("generic.db")
     add_exercises(generic)
     add_foods(generic, read("foods_generic.tsv.gz"))
+    add_kitchen(generic)
     shared = add_shared(generic)
     finish(generic)
     off = create("off.db")

@@ -9,6 +9,7 @@ import app.cadans.app.MilestoneBook
 import app.cadans.app.MilestonePace
 import app.cadans.app.MilestoneProgress
 import app.cadans.app.PlannedDay
+import app.cadans.app.RecipeTrouble
 import app.cadans.app.Reminder
 import app.cadans.app.Report
 import app.cadans.app.ReportBook
@@ -126,15 +127,15 @@ import app.cadans.training.Readiness
 import app.cadans.training.RecordKind
 import app.cadans.training.Split
 import app.cadans.training.VolumeVerdict
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
+import kotlinx.datetime.isoDayNumber
+import kotlinx.datetime.number
 import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 import kotlin.time.Instant
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.daysUntil
-import kotlinx.datetime.isoDayNumber
-import kotlinx.datetime.number
 
 /** Every visible word and number in one language. Both apps use this, so they always say the same. */
 class Texts(language: String, private val now: Now) {
@@ -864,6 +865,7 @@ class Texts(language: String, private val now: Now) {
     fun of(value: BreakReason) = named("BreakReason", value)
     fun of(value: BreakState) = named("BreakState", value)
     fun of(value: ScoreState) = named("ScoreState", value)
+    fun of(value: RecipeTrouble) = named("RecipeTrouble", value)
     fun of(value: ReactionKind) = named("Reaction", value)
     fun of(value: Reminder) = named("Reminder", value)
     fun message(value: Reminder) = named("ReminderText", value)

@@ -1,0 +1,390 @@
+# What recipes call the foods in the app, and how much one of them weighs. tools/build_catalog.py puts this in generic.db.
+# The code is a fdcId of USDA that also stands in generic_names.tsv, or ? and words to look for among the packaged products.
+# Measures in grams: ml = one millilitre, piece, slice, stalk, bunch, can, pack, clove, bulb, handful and so on.
+# can@172421=240 means: counted in cans it is that other food. shell = the part of the weight that can be eaten.
+# z = next to nothing: without an amount it is left out. Words are written small and without accents. = in front means exactly so.
+# code	measures	en	nl	fr	de
+# code
+# Flour, grains and pasta
+169761	ml=.55	flour, all purpose flour, plain flour, white flour, self raising flour, self rising flour, cake flour, bread flour, pastry flour, wheat flour	bloem, tarwebloem, patisseriebloem, bakbloem, zelfrijzend bakmeel, zelfrijzende bloem, bakmeel, tarwemeel, meel	farine, farine de ble, farine blanche	mehl, weizenmehl, dinkelmehl
+168944	ml=.55	whole wheat flour, wholewheat flour, wholemeal flour, whole grain flour, spelt flour	volkorenmeel, volkorenbloem, volkoren tarwemeel, speltmeel, speltbloem	farine complete, farine integrale, farine d epeautre	vollkornmehl, weizenvollkornmehl, dinkelvollkornmehl
+168887	ml=.5	rye flour	roggemeel, roggebloem	farine de seigle	roggenmehl
+168898	ml=.65	rice flour	rijstmeel, rijstbloem	farine de riz	reismehl
+170568	ml=.45	almond flour, ground almonds, almond meal, blanched almonds	amandelmeel, amandelpoeder, gemalen amandelen, amandelbloem	poudre d amandes, amandes en poudre, amandes moulues, farine d amande	gemahlene mandeln, mandelmehl, mandelgriess
+169698	ml=.54 pack=37	cornstarch, corn starch, cornflour, custard powder	maizena, maiszetmeel, zetmeel, puddingpoeder, custardpoeder, vanillepuddingpoeder	maizena, fecule de mais, fecule, amidon de mais	speisestarke, maisstarke, starke, puddingpulver, vanillepuddingpulver
+168446	ml=.65	potato starch, potato flour	aardappelzetmeel	fecule de pomme de terre	kartoffelstarke, kartoffelmehl
+169697	ml=.7	cornmeal, polenta	polenta, maismeel, maisgries	polenta, semoule de mais, farine de mais	polenta, maisgriess, maismehl
+168933	ml=.7	semolina	griesmeel, gries	semoule fine, semoule de ble dur	griess, weizengriess, hartweizengriess
+173904	ml=.38	oats, rolled oats, oatmeal, porridge oats, oat flakes	havermout, havervlokken, havermoutvlokken	flocons d avoine, avoine	haferflocken
+174928	ml=.45	breadcrumbs, bread crumbs, panko	paneermeel, broodkruim, panko, broodkruimels, beschuitkruim	chapelure, panko	semmelbrosel, paniermehl, panko, brosel
+168877	ml=.82	rice, white rice, basmati, basmati rice, long grain rice, jasmine rice, risotto rice, arborio rice, arborio	rijst, basmatirijst, basmati, witte rijst, risottorijst, pandanrijst, jasmijnrijst, arborio	riz, riz basmati, riz blanc, riz arborio, riz a risotto	reis, basmatireis, risottoreis, milchreis, langkornreis, jasminreis
+168878	ml=.7	cooked rice, cooked white rice	gekookte rijst	riz cuit	gekochter reis
+169703	ml=.8	brown rice	volle rijst, bruine rijst, zilvervliesrijst, volkorenrijst	riz complet	vollkornreis, naturreis
+168874	ml=.72	quinoa	quinoa	quinoa	quinoa
+170688	ml=.75	bulgur, bulgur wheat	bulgur	boulgour	bulgur
+169699	ml=.73	couscous	couscous, parelcouscous	semoule, couscous, graines de couscous	couscous
+169736	ml=.4	pasta, spaghetti, penne, macaroni, fusilli, farfalle, tagliatelle, linguine, rigatoni, orzo, fettuccine, vermicelli	pasta, spaghetti, penne, macaroni, fusilli, farfalle, tagliatelle, linguine, rigatoni, orzo, deegwaren, vermicelli, volkorenpasta	=pates, spaghettis, penne, macaronis, fusilli, farfalles, tagliatelles, linguines, rigatoni, coquillettes, vermicelles	pasta, nudeln, spaghetti, penne, makkaroni, fusilli, farfalle, tagliatelle, linguine, rigatoni, bandnudeln, spirelli
+169736	piece=18 slice=18	lasagna, lasagne, lasagne sheet, lasagna noodle	lasagne, lasagneblad, lasagnebladen, lasagnevel, lasagnevellen	lasagnes, feuilles de lasagne, plaques de lasagne	lasagne, lasagneplatte, lasagneblatt, lasagneblatter
+169737		cooked pasta	gekookte pasta	pates cuites	gekochte nudeln
+169731	piece=60	egg noodles, noodles, ramen, udon	noedels, noodles, eiernoedels, mie, mienoedels, bami, ramen, udon	nouilles, nouilles chinoises, nouilles aux oeufs	eiernudeln, mie nudeln, mienudeln, asia nudeln, ramen, udon
+169742		rice noodles, rice vermicelli, glass noodles	rijstnoedels, mihoen, rijstvermicelli, glasnoedels	nouilles de riz, vermicelles de riz	reisnudeln, glasnudeln
+# Beans and lentils
+172420	ml=.8 can@172421=240	lentils, green lentils, brown lentils, puy lentils, dried lentils	linzen, groene linzen, gedroogde linzen	lentilles, lentilles vertes, lentilles blondes	linsen, tellerlinsen, belugalinsen, berglinsen
+174284	ml=.8	red lentils, split red lentils	rode linzen	lentilles corail, lentilles rouges	rote linsen
+173757	ml=.7 can=240	chickpeas, chick peas, garbanzo beans	kikkererwten	pois chiches	kichererbsen
+173756	ml=.8	dried chickpeas	gedroogde kikkererwten	pois chiches secs	getrocknete kichererbsen
+175194	ml=.7 can=240	kidney beans, red beans, red kidney beans	kidneybonen, rode bonen, kidney bonen, bruine bonen, chilibonen	haricots rouges	kidneybohnen, rote bohnen, kidney bohnen
+173735	ml=.7 can=240	black beans	zwarte bonen	haricots noirs	schwarze bohnen
+175204	ml=.7 can=240	white beans, cannellini beans, navy beans, butter beans, haricot beans, pinto beans, borlotti beans, cannellini	witte bonen, cannellinibonen, limabonen, boterbonen, borlottibonen	haricots blancs, flageolets, cocos	weisse bohnen, cannellini bohnen, riesenbohnen
+168411	ml=.65	edamame, soybeans	edamame, sojabonen	edamame, feves de soja	edamame, sojabohnen
+172428	ml=.85	split peas	spliterwten	pois casses	schalerbsen, spalterbsen
+# Milk, cream and cheese
+171265	ml=1.03	milk, whole milk, full fat milk	volle melk	lait entier	milch, vollmilch
+171267	ml=1.03	semi skimmed milk, low fat milk, reduced fat milk	melk, halfvolle melk	lait, lait demi ecreme	fettarme milch
+171269	ml=1.03	skimmed milk, skim milk, nonfat milk	magere melk	lait ecreme	magermilch
+170874	ml=1.03	buttermilk	karnemelk, botermelk	lait ribot, babeurre, lait fermente	buttermilch
+170859	pack=200 ml=1	cream, heavy cream, whipping cream, heavy whipping cream, double cream, whipped cream	room, slagroom, volle room	creme liquide, creme fleurette, creme, creme entiere, creme liquide entiere, chantilly	sahne, schlagsahne, rahm, schlagrahm, schlagobers, obers
+170857	pack=200 ml=1	single cream, light cream, cooking cream, coffee cream	kookroom, lichte room, culinaire room, koffieroom, room culinair	creme legere, creme liquide legere, creme allegee, creme de cuisson	kochsahne, kaffeesahne, sahne zum kochen
+171257	pack=200 ml=1	sour cream, soured cream	zure room	creme aigre	saure sahne, sauerrahm, schmand
+?creme fraiche	pack=200 ml=1	creme fraiche	creme fraiche	creme fraiche, creme fraiche epaisse, creme epaisse	creme fraiche
+171284	piece=125 pack=125 ml=1.03 lean@170886=1	yogurt, yoghurt, plain yogurt, natural yogurt, natural yoghurt	yoghurt, volle yoghurt, natuuryoghurt	yaourt, yaourt nature, yogourt	joghurt, naturjoghurt
+171304	piece=150 pack=150 ml=1.05 lean@170894=1	greek yogurt, greek yoghurt	griekse yoghurt	yaourt grec, yaourt a la grecque	griechischer joghurt, griechischem joghurt
+?quark	pack=250 ml=1.05	quark, fromage blanc	platte kaas, kwark, plattekaas, magere kwark	fromage blanc	quark, magerquark, speisequark, topfen
+?skyr	pack=150 ml=1.05	skyr	skyr	skyr	skyr
+172182	pack=200 ml=1	cottage cheese	cottage cheese, huttenkase	cottage cheese	huttenkase, korniger frischkase
+170845	piece=125 slice=25 ml=.45 pack=125	mozzarella, mozzarella cheese	mozzarella, buffelmozzarella	mozzarella, mozzarella di bufala	mozzarella, buffelmozzarella
+173420	pack=200 ml=.6	feta, feta cheese	feta, fetakaas	feta	feta, fetakase, schafskase, hirtenkase
+170848	ml=.42	parmesan, parmesan cheese, parmigiano, parmigiano reggiano, pecorino, pecorino cheese, grana padano	parmezaan, parmezaanse kaas, parmigiano, pecorino, grana padano	parmesan, pecorino, grana padano	parmesan, parmesankase, pecorino, grana padano
+173414	slice=25 ml=.45	cheddar, cheddar cheese, cheese, shredded cheese, grated cheese, mexican cheese	cheddar, cheddarkaas	cheddar	cheddar, cheddarkase
+171241	slice=30 ml=.45	gouda, gouda cheese	kaas, gouda, geraspte kaas, gemalen kaas, jonge kaas, oude kaas, belegen kaas	gouda	kase, gouda, geriebener kase, reibekase, streukase
+171251	slice=25 ml=.45	swiss cheese, emmental, emmenthal	emmentaler, emmental, emmentalkaas	emmental, emmenthal, fromage rape, fromage	emmentaler, emmentaler kase
+171242	slice=25 ml=.45	gruyere, gruyere cheese, comte	gruyere, comte	gruyere, comte, beaufort	gruyere, greyerzer, bergkase, comte
+170851	pack=250 ml=1.03	ricotta, ricotta cheese	ricotta	ricotta	ricotta
+?mascarpone	pack=250 ml=1	mascarpone, mascarpone cheese	mascarpone	mascarpone	mascarpone
+173418	pack=200 ml=1	cream cheese, philadelphia, soft cheese	roomkaas, smeerkaas, verse kaas, philadelphia, kruidenkaas	fromage frais, fromage a tartiner, philadelphia, st moret	frischkase, doppelrahmfrischkase, philadelphia
+172175	slice=30 ml=.55	blue cheese, gorgonzola, stilton, roquefort	blauwe kaas, blauwschimmelkaas, gorgonzola, roquefort	fromage bleu, bleu d auvergne, gorgonzola, roquefort	blauschimmelkase, gorgonzola, roquefort
+173435	slice=25 pack=150 ml=.6	goat cheese, goats cheese, goat s cheese	geitenkaas, geitekaas	fromage de chevre, chevre, buche de chevre, crottin de chevre	ziegenkase, ziegenfrischkase
+172177	slice=30	brie	brie	brie	brie
+172178	piece=250 slice=30	camembert	camembert	camembert	camembert
+?halloumi	pack=225 slice=30	halloumi	halloumi	halloumi	halloumi, grillkase
+?raclette	slice=30	raclette cheese	raclettekaas, raclette	fromage a raclette, raclette, reblochon	raclettekase, raclette
+171275	can=397 ml=1.3	condensed milk, sweetened condensed milk	gecondenseerde melk, gesuikerde gecondenseerde melk	lait concentre sucre, lait concentre	gezuckerte kondensmilch, milchmadchen
+172194	can=340 ml=1.06	evaporated milk	geevaporeerde melk, koffiemelk	lait evapore, lait concentre non sucre	kondensmilch
+170173	can=400 pack=250 ml=.98	coconut milk	kokosmelk	lait de coco	kokosmilch, kokosnussmilch
+170580	can=400 pack=200 ml=1	coconut cream	kokosroom, kokoscreme, santen	creme de coco	kokoscreme, kokossahne
+172446	ml=1.03	soy milk, soya milk	sojamelk, sojadrink	lait de soja, boisson au soja	sojamilch, sojadrink
+174832	ml=1.02	almond milk	amandelmelk, amandeldrink	lait d amande, boisson aux amandes	mandelmilch, mandeldrink
+?oat drink	ml=1.03	oat milk	havermelk, haverdrink	lait d avoine, boisson d avoine	hafermilch, haferdrink
+167575	ml=.55 scoop=60	ice cream, vanilla ice cream	vanille ijs, vanilleijs, roomijs, ijs	glace, glace vanille, glace a la vanille	eis, vanilleeis
+# Fats
+173430	knob=10 stick=113 ml=.95	butter, unsalted butter	boter, ongezouten boter, roomboter, hoeveboter, bakboter	beurre, beurre doux	butter
+173410	knob=10 stick=113 ml=.95	salted butter	gezouten boter	beurre sale, beurre demi sel	gesalzene butter
+171018	ml=.95	margarine	margarine, bakmargarine	margarine	margarine
+171413	ml=.92 some=10	olive oil, extra virgin olive oil	olijfolie	huile d olive	olivenol
+171025	ml=.92 some=10	oil, sunflower oil, vegetable oil, canola oil, rapeseed oil, neutral oil, peanut oil, cooking oil, avocado oil	olie, zonnebloemolie, arachideolie, plantaardige olie, koolzaadolie, bakolie, maisolie, wokolie, frituurolie	huile, huile de tournesol, huile vegetale, huile d arachide, huile de colza, huile neutre, huile de friture	ol, sonnenblumenol, pflanzenol, rapsol, speiseol, bratol, erdnussol, walnussol
+171412	ml=.92	coconut oil	kokosolie, kokosvet	huile de coco	kokosol, kokosfett
+171016	ml=.92 some=5	sesame oil, toasted sesame oil	sesamolie	huile de sesame	sesamol
+171401	ml=.9	lard	reuzel	saindoux	schmalz, schweineschmalz, butterschmalz
+171314	ml=.93	ghee, clarified butter	ghee, geklaarde boter	ghee, beurre clarifie	ghee
+173572	ml=.9	duck fat, goose fat	eendenvet, ganzenvet	graisse de canard, graisse d oie	ganseschmalz, entenschmalz
+# Eggs
+171287	piece=50	egg	ei, eieren, eitje, eitjes, eiren	oeuf	ei, eier
+172184	piece=18	egg yolk, yolk	eigeel, eierdooier, eidooier, dooier, eigelen	jaune d oeuf, jaune	eigelb, eidotter
+172183	piece=33 ml=1.03	egg white	eiwit, eiwitten	blanc d oeuf	eiweiss, eiklar
+# Sugar and sweet
+169655	ml=.85 lump=5	sugar, granulated sugar, caster sugar, white sugar, superfine sugar	suiker, kristalsuiker, fijne suiker, witte suiker, griessuiker, s2 suiker	sucre, sucre en poudre, sucre semoule, sucre blanc, sucre cristal	zucker, kristallzucker, feiner zucker, weisser zucker
+169655	ml=.85 pack=8 piece=8	vanilla sugar	vanillesuiker	sucre vanille	vanillezucker
+168833	ml=.9	brown sugar, light brown sugar, dark brown sugar, muscovado, muscovado sugar, demerara sugar, cane sugar	bruine suiker, basterdsuiker, rietsuiker, kandijsuiker, cassonade, donkere suiker	sucre roux, cassonade, vergeoise, sucre de canne, sucre brun, sucre complet	brauner zucker, brauner rohrzucker, rohrzucker, rohrohrzucker
+169656	ml=.5	powdered sugar, icing sugar, confectioners sugar, confectioner s sugar	poedersuiker, bloemsuiker, glazuursuiker	sucre glace	puderzucker, staubzucker
+169640	ml=1.42	honey	honing	miel	honig
+169661	ml=1.32	maple syrup	ahornsiroop, esdoornsiroop	sirop d erable	ahornsirup
+168837	ml=1.38	golden syrup, corn syrup, agave syrup, agave nectar, glucose syrup, agave, syrup	agavesiroop, glucosestroop, glucosesiroop, suikerstroop, stroop, siroop, kandijsiroop	sirop d agave, sirop de glucose, sirop de sucre	agavendicksaft, agavensirup, glukosesirup, zuckerrubensirup, sirup
+169641	ml=1.3	jam, strawberry jam, apricot jam, raspberry jam, marmalade	confituur, jam, abrikozenjam, marmelade, gelei	confiture	marmelade, konfiture, gelee
+# Baking
+172803	ml=.9 pack=16	baking powder	bakpoeder	levure chimique, levure, poudre a lever	backpulver
+175040	ml=.9 pack=5	baking soda, bicarbonate of soda, bicarb	baksoda, natriumbicarbonaat, zuiveringszout, bicarbonaat, baking soda	bicarbonate de soude, bicarbonate, bicarbonate alimentaire	natron
+175043	ml=.65 pack=7	yeast, dry yeast, instant yeast, active dry yeast	gist, droge gist, instantgist, gedroogde gist, korrelgist	levure boulangere, levure de boulanger, levure seche	trockenhefe
+175042	piece=42 cube=42	fresh yeast	verse gist, bakkersgist, gistblokje	levure fraiche, levure de boulanger fraiche	hefe, frische hefe, frischhefe, hefewurfel
+173471	ml=.88 z	vanilla extract, vanilla essence, vanilla, vanilla bean paste, almond extract, coconut extract, lemon extract, orange extract, peppermint extract, rum extract, orange blossom water, rose water	vanille extract, vanille essence, vanille aroma, vanille, amandelextract, amandel extract, amandelessence, amandelaroma, citroenextract, rumaroma, rozenwater, oranjebloesemwater	extrait de vanille, arome vanille, vanille liquide, vanille, arome amande amere, extrait d amande amere, amande amere, arome citron, eau de rose, eau de fleur d oranger, fleur d oranger	vanilleextrakt, vanillearoma, vanille, vanillepaste, bittermandelaroma, bittermandel, rumaroma, zitronenaroma, backaroma, rosenwasser
+173471	piece=2 z	vanilla bean, vanilla pod, tonka bean	vanillestokje, vanillepeul, vanilleboon, tonkaboon	gousse de vanille, feve tonka	vanilleschote, tonkabohne
+169593	ml=.42	cocoa powder, cocoa, cacao powder, cacao	cacaopoeder, cacao	cacao, cacao en poudre, poudre de cacao	kakao, kakaopulver, backkakao
+170273	ml=.7 square=10	chocolate, dark chocolate, semisweet chocolate, bittersweet chocolate, chocolate chip, cooking chocolate	chocolade, pure chocolade, fondant chocolade, fondantchocolade, donkere chocolade, zwarte chocolade, chocoladedruppels, chocoladestukjes	chocolat, chocolat noir, chocolat patissier, pepites de chocolat	schokolade, zartbitterschokolade, kuverture, schokotropfen, schokoladentropfchen, dunkle schokolade, blockschokolade
+167587	ml=.7 square=10	milk chocolate	melkchocolade	chocolat au lait	milchschokolade, vollmilchschokolade
+167571	ml=.7 square=10	white chocolate	witte chocolade	chocolat blanc	weisse schokolade
+168000	ml=1.2	nutella, chocolate spread, hazelnut spread	nutella, choco, chocopasta, hazelnootpasta	nutella, pate a tartiner	nutella, nuss nougat creme
+169599	piece=2 slice=2 ml=.6	gelatin, gelatine, gelatin leaves	gelatine, gelatineblaadjes, gelatineblad	gelatine, feuilles de gelatine	gelatine, blattgelatine
+172821	piece=8 pack=200	ladyfingers, lady fingers, savoiardi, sponge fingers	lange vingers, boudoirs, savoiardi	boudoirs, biscuits a la cuillere	loffelbiskuits, loffelbiskuit
+?speculoos	piece=8	speculoos, biscoff	speculoos, speculaas, speculooskoekjes	speculoos	spekulatius
+?digestive	piece=14 ml=.4	digestive biscuit, digestives, graham cracker	digestive koekjes, digestives, maria koekjes	biscuits digestive, petits beurre, sables	butterkekse, vollkornkekse, kekse
+170170	ml=.35	desiccated coconut, shredded coconut, coconut flakes, unsweetened shredded coconut	gemalen kokos, kokosrasp, geraspte kokos, kokosschilfers, kokos	noix de coco rapee, coco rapee	kokosraspeln, kokosflocken
+168586	ml=.35	sweetened shredded coconut, sweetened coconut, sweetened coconut flakes			
+170160		marzipan, almond paste	marsepein, amandelspijs, amandelpersipaan	pate d amandes, massepain	marzipan, marzipanrohmasse
+167974	piece=8 ml=1.2	caramel, caramels, toffee	karamel, caramel, toffee	caramel, caramels	karamell, karamellbonbons
+167995	piece=7	marshmallow	marshmallows	marshmallows, guimauves	marshmallows
+# Dough and bread
+?pate feuilletee	piece=230 sheet=230 roll=230 pack=230 slice=45	puff pastry, puff pastry sheet	bladerdeeg	=pate feuilletee	blatterteig
+?pate brisee	piece=230 sheet=230 roll=230 pack=230	shortcrust pastry, pie crust, pie dough	kruimeldeeg, zanddeeg, brisedeeg, taartdeeg, quichedeeg	=pate brisee, =pate sablee	murbeteig
+?pate a pizza	piece=250 roll=400 pack=400	pizza dough, pizza base	pizzadeeg, pizzabodem	=pate a pizza	pizzateig
+172791	piece=19 slice=19	phyllo dough, filo pastry, phyllo, filo	filodeeg	=pate filo, feuilles de brick, feuilles de filo	filoteig, yufkateig
+?gnocchi	pack=500	gnocchi	gnocchi	gnocchi	gnocchi
+174924	slice=35 piece=60 ml=.2	bread, white bread, sandwich bread, ciabatta, toast	brood, wit brood, witbrood, boterham, sneetjes brood, ciabatta, toastbrood, toast	pain, pain de mie, pain blanc, pain de campagne, ciabatta	brot, weissbrot, toastbrot, toast, ciabatta
+174924	piece=250 slice=20	baguette, french bread	stokbrood, baguette	baguette	baguette
+172688	slice=35	whole wheat bread, wholemeal bread, whole grain bread	volkorenbrood, bruin brood, volkoren brood	pain complet	vollkornbrot, vollkorntoast
+172684	slice=35	rye bread	roggebrood	pain de seigle	roggenbrot
+172796	piece=55	bun, burger bun, hamburger bun, bread roll	broodje, hamburgerbroodje, pistolet, sandwich, sandwiches, burgerbroodje	pain a burger, pains a burger, petit pain, buns	brotchen, burgerbrotchen, burger brotchen, burger buns, semmel
+175037	piece=60	tortilla, flour tortilla, wrap, tortilla wrap	tortilla, wrap, tortillawrap	tortilla, wrap, galette de ble	tortilla, wrap, weizentortilla, tortillafladen
+175036	piece=26	corn tortilla	maistortilla	tortilla de mais	maistortilla
+173143	pack=150	tortilla chips, nachos	tortillachips, nachos, tortilla chips	chips tortilla, tortilla chips, nachos	tortillachips, nachos, tortilla chips
+172800	piece=13	taco shell	tacoschelp, tacoschelpen, taco	coquille a tacos, tacos	tacoschale, taco shells
+174915	piece=60	pita, pita bread, naan, naan bread, flatbread	pitabroodje, pita, pitabrood, naan, naanbrood, platbrood, turks brood	pain pita, pita, naan	pitabrot, pita, fladenbrot, naan, naanbrot
+172751	ml=.13	croutons	croutons, broodkorstjes	croutons	croutons
+169677		crisps, potato chips	aardappelchips, chips	=chips	kartoffelchips, chips
+170698		fries, french fries	frieten, friet, frietjes, frites	frites	pommes frites, pommes
+# Vegetables
+170000	piece=110 ml=.6	onion, white onion, yellow onion, brown onion, red onion, sweet onion	ajuin, ui, uien, uitje, uitjes, rode ui, rode uien, rode ajuin, zoete ui, sikkelui	oignon, oignon rouge, oignon jaune, oignon blanc	zwiebel, gemusezwiebel, rote zwiebel
+170499	piece=25	shallot	sjalot, sjalotten, sjalotje	echalote	schalotte
+170005	piece=15 stalk=15 bunch=100 ml=.4	spring onion, scallion, green onion	lente ui, lente uien, lente uitje, lente uitjes, lenteui, lenteuien, lenteuitje, bosui, bosuien, bosuitje, pijpajuin, jonge ajuin	oignon nouveau, oignons nouveaux, cebette, oignon vert, oignons verts, cive	fruhlingszwiebel, lauchzwiebel
+169230	piece=4 clove=4 bulb=45 ml=.6	garlic, garlic clove	look, knoflook, lookteen, knoflookteen, lookteentje, knoflookteentje, lookteentjes, knoflooktenen, looktenen	ail, gousse d ail	knoblauch, knoblauchzehe
+169246	piece=150 stalk=150	leek	prei, preien, preistengel, preiwit	poireau, blanc de poireau	lauch, porree, lauchstange, porreestange
+170393	piece=70 bunch=400 ml=.5	carrot	wortel, worteltje, wortelen	carotte	karotte, mohre, mohrrube, gelbe rube
+169988	piece=40 stalk=40 bunch=400 ml=.45	celery, celery stalk, celery stick, celery rib	selder, selderij, bleekselder, bleekselderij, groene selder, witte selder, selderstengel	celeri, celeri branche, branche de celeri	staudensellerie, stangensellerie, sellerie
+170400	piece=600	celeriac, celery root	knolselder, knolselderij	celeri rave	knollensellerie, sellerieknolle
+170457	piece=120 can@170051=400 ml=.7	tomato, beef tomato, roma tomato, plum tomato, vine tomato	tomaat, tomaten, trostomaat, trostomaten, vleestomaat, vleestomaten, roma tomaat	tomate, tomate grappe	tomate, tomaten, strauchtomate, rispentomate, fleischtomate
+170457	piece=15 can@170051=400 ml=.65	cherry tomato, grape tomato, baby tomato	kerstomaat, kerstomaten, kerstomaatje, cherrytomaat, cherrytomaten, cherrytomaatje, cherry tomaten, snoeptomaat, snoeptomaten, snoeptomaatje	tomate cerise	kirschtomate, cherrytomate, cocktailtomate, datteltomate
+170051	can=400 pack=400 ml=1.03	canned tomatoes, chopped tomatoes, diced tomatoes, crushed tomatoes, tinned tomatoes, peeled tomatoes, san marzano tomatoes, whole tomatoes	tomatenblokjes, gepelde tomaten, tomatenstukjes, tomatenpulp, pelati, tomaten in blokjes, tomaten uit blik	tomates concassees, tomates pelees, pulpe de tomate, chair de tomate, tomates en conserve, tomates en des, tomates en boite	gehackte tomaten, stuckige tomaten, geschalte tomaten, dosentomaten, schaltomaten, pizzatomaten, passierte dosentomaten
+170460	can=400 pack=500 ml=1.03	passata, tomato sauce, strained tomatoes, tomato passata, marinara sauce, marinara, tomato puree	passata, gezeefde tomaten, tomatensaus, tomatencoulis, tomatenpassata, pastasaus	coulis de tomate, passata, puree de tomate, sauce tomate	passierte tomaten, passata, tomatensauce, tomatensosse
+170459	can=70 ml=1.1	tomato paste, tomato concentrate	tomatenpuree, tomatenconcentraat	concentre de tomate, concentre de tomates	tomatenmark, tomatenkonzentrat
+168567	piece=5 ml=.25	sun dried tomato, sundried tomato	zongedroogde tomaat, zongedroogde tomaten, gedroogde tomaten, zongedroogde tomaatjes	tomate sechee, tomates sechees, tomates confites	getrocknete tomate
+170108	piece=160 spoon@171329=.5 ml=.6	bell pepper, red bell pepper, red pepper, sweet pepper, yellow pepper, yellow bell pepper, orange pepper, orange bell pepper	paprika, rode paprika, gele paprika, oranje paprika, puntpaprika	poivron, poivron rouge, poivron jaune	paprika, paprikaschote, rote paprika, gelbe paprika, spitzpaprika
+170427	piece=160	green pepper, green bell pepper	groene paprika	poivron vert	grune paprika
+170106	piece=15 ml=.5	chili pepper, chile pepper, chilli, chili, red chili, red chilli, green chili, green chilli, red chile, bird s eye chili, thai chili, habanero	chilipeper, rode peper, spaanse peper, chili peper, chili, rode chilipeper, groene peper, pepertje, pepertjes, rode pepers	piment, piment rouge, piment oiseau, piment vert	chilischote, chili, peperoni, rote chilischote, rote chili
+168576	piece=14	jalapeno, jalapeno pepper	jalapeno, jalapenopeper	jalapeno	jalapeno
+168409	piece=300 slice=7	cucumber	komkommer	concombre	gurke, salatgurke, schlangengurke, minigurke
+169379	piece=30	pickle, gherkin, dill pickle, cornichon	augurk, zure augurk, augurkje	cornichon	gewurzgurke, essiggurke, cornichon, saure gurke
+169291	piece=250	zucchini, courgette	courgette	courgette	zucchini, zucchino
+169228	piece=300	eggplant, aubergine	aubergine	aubergine	aubergine, melanzani
+168448	piece=1000 ml=.9	pumpkin, pumpkin puree	pompoen, pompoenpuree	potiron, citrouille, courge, chair de potiron	kurbis, kurbispuree, muskatkurbis
+169295	piece=1000	butternut squash, butternut, squash, kabocha	flespompoen, butternut, butternutpompoen	courge butternut, butternut, potimarron	butternut kurbis, butternutkurbis, hokkaido kurbis, hokkaidokurbis, hokkaido
+170379	piece=400 ml=.35	broccoli, broccoli floret	broccoli, broccoliroosjes	brocoli, bouquets de brocoli	brokkoli, broccoli, brokkoliroschen
+169986	piece=700 ml=.4	cauliflower, cauliflower floret	bloemkool, bloemkoolroosjes	chou fleur	blumenkohl, blumenkohlroschen
+168462	pack=300 bunch=250 ml=.13 handful=30	spinach, baby spinach, spinach leaves	spinazie, jonge spinazie, babyspinazie, bladspinazie, spinazieblaadjes	epinards, pousses d epinard, epinard	spinat, blattspinat, babyspinat
+169249	piece=250 pack=150 ml=.2 slice=10 handful=30	lettuce, romaine lettuce, romaine, iceberg lettuce, salad, salad leaves, mixed greens, salad greens, butter lettuce	sla, kropsla, ijsbergsla, botersla, romeinse sla, slamix, gemengde sla, slablaadjes, slablad, salade	laitue, salade, salade verte, romaine, mesclun, feuilles de salade, feuilles de laitue	salat, kopfsalat, eisbergsalat, romersalat, blattsalat, romanasalat, pflucksalat
+169387	pack=75 bunch=50 ml=.1 handful=20	arugula, rocket	rucola, raketsla	roquette	rucola, rauke
+169219	pack=100 handful=20	lamb s lettuce, lambs lettuce, corn salad	veldsla	mache	feldsalat
+168421	bunch=200 ml=.1	kale, curly kale	boerenkool	kale, chou kale, chou frise	grunkohl
+169991	bunch=300	swiss chard, chard	snijbiet, warmoes	blette	mangold
+169975	piece=900 ml=.35	cabbage, white cabbage, green cabbage, pointed cabbage, coleslaw mix	witte kool, spitskool, kool	chou, chou blanc, chou pointu	weisskohl, kohl, spitzkohl, weisskraut
+169977	piece=900 ml=.35	red cabbage	rode kool	chou rouge	rotkohl, rotkraut
+170388	piece=900	savoy cabbage	savooikool, savooi, groene kool	chou vert, chou de savoie, chou frise vert	wirsing
+170390	piece=300	pak choi, bok choy, napa cabbage, chinese cabbage	paksoi, chinese kool	pak choi, bok choy, chou chinois	pak choi, chinakohl
+170383	piece=19	brussels sprout, brussel sprout	spruiten, spruitjes, spruitje	choux de bruxelles	rosenkohl
+170404	piece=130	endive, belgian endive, chicory	witloof, witlof, witloofstronk, witloofstronken	chicon, endive	chicoree
+169251	piece=15 pack=250 ml=.35	mushroom, button mushroom, white mushroom, cremini mushroom, chestnut mushroom, portobello mushroom, shiitake	champignon, kastanjechampignon, paddenstoel, paddestoel, oesterzwam, oesterzwammen, shiitake, portobello	champignon, champignon de paris, pleurote, girolle, shiitake	champignon, pilz, pilze, krauterseitling, steinpilz, steinpilze, pfifferling, shiitake
+169961	piece=6 pack=400 can=220 ml=.55	green beans, french beans, string beans, runner beans, haricots verts	boontjes, groene boontjes, sperziebonen, sperzieboontjes, prinsessenboontjes, prinsessenbonen, snijbonen, groene bonen	haricots verts	grune bohnen, buschbohnen, prinzessbohnen, bohnen
+170419	can=280 ml=.6	peas, green peas, frozen peas, garden peas	erwten, erwtjes, doperwten, doperwtjes, diepvrieserwten	petits pois, petit pois	erbsen, tk erbsen
+170010	handful=40 ml=.4	snow peas, sugar snap peas, sugar snaps, mangetout	peultjes, sugarsnaps, suikererwten, sluimererwten	pois gourmands, pois mange tout	zuckerschoten
+168389	piece=20 bunch=450	asparagus, asparagus spear	asperge, groene asperges	asperge	spargel, spargelstange
+169145	piece=120	beetroot, beet	rode biet, rode bieten, biet, bieten, bietjes, rode bietjes	betterave	rote bete, rote beete, rande, rote rube
+169998	piece=150 can=285 ml=.65	corn, sweetcorn, sweet corn, corn kernels, corn cob, corn on the cob	mais, maiskorrels, maiskolf, maiskolven, suikermais	mais, mais doux, epi de mais, grains de mais	mais, zuckermais, maiskolben, gemusemais
+170026	piece=130 ml=.6	potato, russet potato, yukon gold potato, baby potato, new potato	aardappel, aardappelen, aardappels, patat, patatten, krieltjes, krieltje, krielaardappel, krielaardappelen, aardappelblokjes	pomme de terre, pommes de terre, patate, grenaille	kartoffel, erdapfel, drillinge
+170440		boiled potatoes, cooked potatoes	gekookte aardappelen	pommes de terre cuites	gekochte kartoffeln, pellkartoffeln
+168482	piece=250	sweet potato	zoete aardappel, zoete aardappelen, zoete patat, bataat, zoete patatten	patate douce	susskartoffel, batate
+170417	piece=120	parsnip	pastinaak, pastinaken	panais	pastinake, pastinaken
+170465	piece=120	turnip, rutabaga, swede	raap, rapen, meiraap, meiraapjes, koolraap	navet, rutabaga	steckrube, mairube, kohlrube
+169276	piece=8 bunch=150 ml=.5	radish	radijs, radijzen, radijsjes	radis	radieschen, rettich
+169385	piece=230	fennel, fennel bulb	venkel, venkelknol, venkelknollen	fenouil, bulbe de fenouil	fenchel, fenchelknolle
+169205	piece=60 can=240	artichoke, artichoke heart	artisjok, artisjokhart, artisjokharten, artisjokken	artichaut, coeurs d artichaut, fonds d artichaut	artischocke, artischockenherz, artischockenherzen
+168424	piece=250	kohlrabi	koolrabi	chou rave	kohlrabi
+169279	can=500 pack=500	sauerkraut	zuurkool	choucroute	sauerkraut
+169957	pack=200 handful=40 ml=.4	bean sprouts, beansprouts	sojascheuten, tauge, sojascheutjes	pousses de soja, germes de soja, pousses de haricots mungo	sojasprossen, mungobohnensprossen
+170471		mixed vegetables, stir fry vegetables, frozen mixed vegetables	wokgroenten, groentemix, soepgroenten, gemengde groenten, groenten	melange de legumes, legumes surgeles, legumes	gemusemischung, suppengemuse, suppengrun, gemuse, wokgemuse
+169231	piece=15 slice=3 thumb=15 ml=.45	ginger, fresh ginger, ginger root	gember, verse gember, gemberwortel	gingembre, gingembre frais, racine de gingembre	ingwer, frischer ingwer, ingwerwurzel
+169094	piece=4 ml=.6 can=150	black olives, olives, kalamata olives	olijven, zwarte olijven, kalamata olijven	olives, olives noires	oliven, schwarze oliven, kalamata oliven
+169096	piece=4 ml=.6 can=150	green olives	groene olijven	olives vertes	grune oliven
+172238	ml=.6 can=60	capers	kappertjes, kappers	capres	kapern
+# Herbs and spices
+170416	bunch=40 stalk=2 ml=.25 handful=15 z	parsley, flat leaf parsley, flat leaf parsley leaves	peterselie, platte peterselie, bladpeterselie, krulpeterselie	persil, persil plat	petersilie, glatte petersilie
+172232	bunch=25 stalk=2 piece=.5 slice=.5 ml=.2 handful=10 z	basil, fresh basil, basil leaves	basilicum, basilicumblaadjes, basilicumblad, verse basilicum	basilic, feuilles de basilic	basilikum, basilikumblatter
+169997	bunch=40 stalk=2 ml=.2 handful=10 z	cilantro, coriander, fresh coriander, cilantro leaves, coriander leaves	koriander, verse koriander, korianderblaadjes	coriandre, coriandre fraiche	koriander, frischer koriander, koriandergrun
+169994	bunch=25 stalk=.5 ml=.2 z	chives	bieslook	ciboulette, ciboule	schnittlauch
+172233	bunch=25 stalk=1 ml=.2 z	dill, fresh dill, dill weed	dille	aneth	dill
+173470	bunch=20 stalk=1 ml=.2 z	thyme, fresh thyme, dried thyme, thyme leaves	tijm	thym	thymian
+173473	bunch=20 stalk=2 ml=.2 z	rosemary, fresh rosemary, dried rosemary	rozemarijn	romarin	rosmarin
+173474	bunch=25 stalk=1 ml=.2 handful=10 z	mint, fresh mint, mint leaves, peppermint	munt, verse munt, muntblaadjes	menthe, feuilles de menthe	minze, minzblatter, pfefferminze
+170937	bunch=20 stalk=1 ml=.15 z	tarragon	dragon	estragon	estragon
+170935	stalk=1 piece=.5 slice=.5 ml=.15 z	sage, sage leaves	salie, salieblaadjes	sauge, feuilles de sauge	salbei, salbeiblatter
+173468	ml=1.2 pinch=.4 z	salt, sea salt, kosher salt, table salt, coarse salt, salt and pepper, salt pepper, salt and black pepper	zout, zeezout, grof zout, keukenzout, peper en zout, zout en peper, pezo	sel, sel fin, gros sel, fleur de sel, sel et poivre, sel poivre	salz, meersalz, salz und pfeffer, salz pfeffer
+170931	ml=.45 pinch=.3 piece=.05 z	pepper, black pepper, white pepper, ground pepper, peppercorn, ground black pepper	peper, zwarte peper, witte peper, peperbol, peperbollen, peperkorrels	poivre, poivre noir, poivre blanc, grains de poivre	pfeffer, schwarzer pfeffer, weisser pfeffer, pfefferkorner
+171329	ml=.46 z	paprika, smoked paprika, sweet paprika, paprika powder	paprikapoeder, gerookte paprika, gerookt paprikapoeder	paprika, paprika fume, paprika doux	paprikapulver, rauchpaprika, paprika edelsuss, paprika rosenscharf
+170924	ml=.42 z	curry powder, curry, garam masala, seasoning, spice mix, taco seasoning, cajun seasoning	kerriepoeder, currypoeder, kerrie, curry, garam masala, kruidenmix, specerijen, ras el hanout, tacokruiden, kipkruiden, speculaaskruiden	curry, curry en poudre, poudre de curry, garam masala, ras el hanout, epices, quatre epices, melange d epices	currypulver, curry, garam masala, gewurz, gewurzmischung, gewurze, ras el hanout, lebkuchengewurz
+170923	ml=.42 z	cumin, ground cumin, cumin seeds	komijn, komijnpoeder, gemalen komijn, komijnzaad, komijnzaadjes	cumin, cumin en poudre, graines de cumin	kreuzkummel, kumin, cumin, kummel
+170922	ml=.35 z	ground coriander, coriander seeds, coriander powder	korianderpoeder, gemalen koriander, korianderzaad, ketoembar	coriandre en poudre, coriandre moulue, graines de coriandre	gemahlener koriander, koriandersamen, korianderpulver
+171320	ml=.53 piece=3 stalk=3 z	cinnamon, ground cinnamon, cinnamon stick	kaneel, kaneelpoeder, kaneelstokje, kaneelstok	cannelle, cannelle en poudre, baton de cannelle	zimt, zimtstange, zimtpulver
+171319	ml=.5 z	chili powder, chilli powder, cayenne pepper, cayenne, chili flakes, chilli flakes, red pepper flakes, crushed red pepper, red chili flakes	chilipoeder, cayennepeper, cayenne, chilivlokken	piment en poudre, piment de cayenne, piment d espelette, flocons de piment, poudre de chili	chilipulver, cayennepfeffer, chiliflocken
+171325	ml=.6 z	garlic powder	lookpoeder, knoflookpoeder	ail en poudre, poudre d ail, ail semoule	knoblauchpulver, knoblauchgranulat
+171327	ml=.47 z	onion powder	uienpoeder, uipoeder, ajuinpoeder	oignon en poudre, poudre d oignon	zwiebelpulver
+171328	ml=.2 bunch=4 piece=4 z	oregano, dried oregano, italian seasoning, mixed herbs, herbs, herbes de provence, dried herbs, bouquet garni, garni	oregano, italiaanse kruiden, provencaalse kruiden, kruiden, tuinkruiden, kruidentuiltje, marjolein	origan, herbes de provence, herbes, herbes aromatiques, bouquet garni, garni, marjolaine	oregano, italienische krauter, krauter der provence, krauter, majoran
+172231	ml=.6 z	turmeric, ground turmeric	kurkuma, geelwortel	curcuma	kurkuma
+171326	ml=.47 z	nutmeg, ground nutmeg	nootmuskaat, muskaatnoot, muskaat	noix de muscade, muscade	muskat, muskatnuss
+170926	ml=.35 z	ground ginger, ginger powder	gemberpoeder, gemalen gember, djahe	gingembre en poudre, gingembre moulu	ingwerpulver, gemahlener ingwer
+171321	ml=.44 piece=.1 z	clove, ground cloves, whole cloves	kruidnagel, kruidnagels	clou de girofle, clous de girofle, girofle	nelke, nelken, gewurznelke
+170919	ml=.4 piece=.2 z	cardamom, ground cardamom, cardamom pod	kardemom, kardemompeul	cardamome	kardamom, kardamomkapsel
+170917	piece=.2 slice=.2 z	bay leaf, bay leaves	laurierblad, laurierblaadje, laurier, laurierbladen, laurierblaadjes	feuille de laurier, laurier	lorbeerblatt, lorbeerblatter, lorbeer
+170934	ml=.15 pinch=.1 z	saffron	saffraan, saffraandraadjes	safran	safran, safranfaden
+171316	ml=.4 piece=1 z	star anise, anise, aniseed	steranijs, anijs	badiane, anis etoile, anis	sternanis, anis
+171323	ml=.4 z	fennel seeds, fennel seed	venkelzaad	graines de fenouil	fenchelsamen
+170929	ml=.4 z	mustard seeds, mustard powder	mosterdzaad, mosterdpoeder	graines de moutarde, moutarde en poudre	senfkorner, senfsaat, senfpulver
+# Stock
+174536	ml=1 piece@171563=10 cube@171563=10 pack@171563=10	broth, stock, chicken broth, chicken stock, vegetable broth, vegetable stock, beef broth, beef stock, bone broth, fish stock	bouillon, kippenbouillon, groentebouillon, runderbouillon, visbouillon, vleesbouillon, visfond, kalfsfond, wildfond, gevogeltefond, fond	bouillon, bouillon de volaille, bouillon de legumes, bouillon de boeuf, bouillon de poule, fumet de poisson, fond de volaille, fond de veau	bruhe, gemusebruhe, huhnerbruhe, rinderbruhe, fleischbruhe, gemusefond, fond, bouillon
+171563	piece=10 cube=10 pack=10 ml=.8	stock cube, bouillon cube, chicken stock cube, vegetable stock cube, beef stock cube, bouillon powder, stock powder, chicken bouillon, vegetable bouillon	bouillonblokje, kippenbouillonblokje, groentebouillonblokje, runderbouillonblokje, visbouillonblokje, blokje bouillon, blokje kippenbouillon, blokje groentebouillon, blokje runderbouillon, bouillonpoeder, groentebouillonpoeder	cube de bouillon, bouillon cube, bouillon en poudre, bouillon en cube, cube de bouillon de volaille, cube de bouillon de legumes, cube de bouillon de boeuf	bruhwurfel, gemusebruhwurfel, bruhpulver, gekornte bruhe, gekornte gemusebruhe, instantbruhe
+# Meat
+171077	piece=150	chicken breast, chicken, chicken fillet, chicken breast fillet, chicken tenders	kipfilet, kippenborst, kip, kippenborstfilet, kippenfilet, kipblokjes, kipreepjes, kippenblokjes, kippenreepjes, kipfiletblokjes, kipfiletreepjes, kippenvlees	blanc de poulet, poulet, filet de poulet, escalope de poulet, emince de poulet, aiguillettes de poulet	hahnchenbrust, hahnchenbrustfilet, hahnchen, hahnchenfilet, huhnerbrust, hahnchenfleisch, huhn, huhnchen
+171447	piece=900	whole chicken	hele kip, braadkip, soepkip	poulet entier, poulet fermier	ganzes hahnchen, brathahnchen, suppenhuhn
+171447	piece=45	chicken wing	kippenvleugel, kippenvleugels, kippenvleugeltjes, kipvleugels	aile de poulet, ailes de poulet	hahnchenflugel, chicken wings
+173627	piece=90	chicken thigh, chicken leg, chicken drumstick	kippendij, kippendijen, kipdijfilet, kippendijfilet, kippenbout, kippenbil, kippenbillen, kippenboutje, drumstick	cuisse de poulet, haut de cuisse de poulet, pilon de poulet	hahnchenschenkel, hahnchenkeule, hahnchenoberkeule, hahnchenunterkeule
+174515	piece=150	turkey, turkey breast	kalkoen, kalkoenfilet, kalkoenborst, kalkoenlapje	dinde, blanc de dinde, escalope de dinde, filet de dinde	pute, putenbrust, putenschnitzel, putenfleisch, truthahn
+171505		ground turkey, ground chicken, turkey mince, chicken mince, minced chicken, minced turkey	kippengehakt, kalkoengehakt, kipgehakt	poulet hache, dinde hachee, hache de volaille	putenhackfleisch, geflugelhackfleisch, hahnchenhackfleisch, putenhack
+174030	piece=125	lean ground beef, lean minced beef, lean beef mince	mager rundergehakt, rundergehakt, runderhamburger, filet americain, rundsgehakt	boeuf hache maigre, steak hache	mageres rinderhackfleisch, rinderhackfleisch, rinderhack, tatar
+174036	piece=125	ground beef, beef mince, minced beef, mince, minced meat, ground meat, hamburger, burger patty	gehakt, gemengd gehakt, hamburger, varkens en rundsgehakt, half om half gehakt, gehakt half om half	boeuf hache, viande hachee, viande de boeuf hachee, hache de boeuf, hache	hackfleisch, gemischtes hackfleisch, hack, faschiertes, gehacktes
+167902		ground pork, pork mince, minced pork	varkensgehakt	porc hache, hache de porc	schweinehackfleisch, schweinehack, schweinemett, mett
+174370		ground lamb, lamb mince, minced lamb	lamsgehakt	agneau hache, hache d agneau	lammhackfleisch, lammhack
+175290		ground veal, veal mince, minced veal	kalfsgehakt	veau hache, hache de veau	kalbshackfleisch
+174763	piece=180	steak, beef, sirloin steak, beef steak, rump steak, flank steak, skirt steak, ribeye steak, beef tenderloin, beef fillet, sirloin	biefstuk, steak, rundvlees, entrecote, ossenhaas, runderreepjes, biefstukreepjes, rosbief, rundsfilet	steak, boeuf, filet de boeuf, rumsteck, entrecote, bavette, faux filet, onglet	rindersteak, steak, rindfleisch, rinderfilet, huftsteak, rumpsteak, roastbeef, rinderstreifen
+171206		stewing beef, beef stew meat, stew meat, beef chuck, chuck roast, braising steak, stewing steak, beef shin, beef brisket	stoofvlees, runderstoofvlees, rundstoofvlees, runderlappen, riblappen, stooflapjes, stoofkarbonade, stoofkarbonades, stoverij, soepvlees, runderstoofkarbonade	boeuf bourguignon, boeuf a bourguignon, boeuf a braiser, paleron, joue de boeuf, joues de boeuf, macreuse, gite de boeuf	rindergulasch, gulasch, gulaschfleisch, rinderbraten, suppenfleisch, schmorfleisch, rouladen, rinderrouladen
+168249	piece=450	pork tenderloin, pork fillet	varkenshaasje, varkenshaas	filet mignon de porc, filet mignon	schweinefilet, schweinelende
+168230	piece=150	pork chop, pork loin, pork, pork cutlet, pork steak	varkenskotelet, kotelet, varkensvlees, varkensgebraad, varkenslapje, varkenslapjes, varkensfilet, varkensreepjes, schnitzel	cote de porc, porc, roti de porc, escalope de porc, saute de porc	schweinekotelett, schweinefleisch, schweineschnitzel, schnitzel, schweinelachs, schweinerucken, schweinegulasch
+167843		pork shoulder, pulled pork, pork butt, pork neck	varkensschouder, procureur, varkensnek, spiering, varkensspiering	epaule de porc, echine de porc, palette de porc, echine	schweineschulter, schweinenacken, schweinebraten
+167812	slice=80	pork belly	buikspek, varkensbuik	poitrine de porc, poitrine fraiche	schweinebauch, bauchfleisch
+168277	slice=15 piece=15 pack=150 ml=.5	bacon, streaky bacon, bacon strip, bacon rasher, pancetta, lardons	spek, spekblokjes, gerookt spek, ontbijtspek, bacon, pancetta, spekreepjes, spekdobbelsteentjes, spekjes, mager spek, baconblokjes	lardons, lard, lard fume, poitrine fumee, bacon, pancetta, allumettes, lardons fumes	speck, speckwurfel, bacon, fruhstucksspeck, pancetta, schinkenspeck, baconscheiben
+173864	slice=30 piece=30 pack=150	ham, cooked ham	ham, hesp, gekookte ham, beenham, hamblokjes, hamreepjes, kookham	jambon, jambon blanc, jambon cuit, des de jambon	schinken, kochschinken, gekochter schinken, schinkenwurfel
+?prosciutto	slice=12 piece=12	prosciutto, parma ham, serrano ham	rauwe ham, parmaham, serranoham, prosciutto, gedroogde ham, ganda ham	jambon cru, jambon de parme, jambon sec, jambon serrano, jambon de bayonne, jambon fume, prosciutto	rohschinken, parmaschinken, serranoschinken, prosciutto
+173859	piece=60 slice=4	chorizo, chorizo sausage	chorizo, chorizoworst	chorizo	chorizo
+174603	slice=6	salami, pepperoni	salami, pepperoni	salami, saucisson, saucisson sec, pepperoni	salami, peperoniwurst
+171631	piece=100	sausage, pork sausage, italian sausage, breakfast sausage	worst, braadworst, varkensworst, worstje, worstjes, verse worst, worstenvlees, chipolata, boerenworst, witte worst	saucisse, chair a saucisse, saucisse de toulouse, chipolata	bratwurst, wurst, wurstchen, bratwurste
+174584	piece=275 slice=10	smoked sausage, kielbasa	rookworst, gerookte worst	saucisse fumee, saucisse de morteau, saucisse de montbeliard	rauchwurst, mettenden, mettwurst, kabanossi, cabanossi
+172964	piece=50	hot dog, frankfurter	knakworst, frankfurter, knakworstjes	saucisse de strasbourg, knack, saucisse de francfort	wiener wurstchen, wiener, bockwurst
+?merguez	piece=60	merguez	merguez, merguezworst	merguez	merguez
+174317	piece=150	lamb, leg of lamb, lamb shank, lamb chop, lamb shoulder, diced lamb	lamsvlees, lamsbout, lam, lamskotelet, lamskoteletten, lamsfilet, lamsschouder	agneau, gigot d agneau, gigot, epaule d agneau, cotelette d agneau, souris d agneau	lamm, lammkeule, lammfleisch, lammfilet, lammkotelett, lammschulter
+175268	piece=130	veal, veal escalope, veal cutlet	kalfsvlees, kalfslapje, kalfslapjes, kalfsoester, kalfsstoofvlees	veau, escalope de veau, blanquette de veau, roti de veau	kalbfleisch, kalbsschnitzel, kalbsbraten
+172408	piece=350	duck, duck breast, duck leg	eend, eendenborst, eendenborstfilet, eendenbout	canard, magret de canard, cuisse de canard, magret	ente, entenbrust, entenkeule
+172521	piece=1200	rabbit	konijn, konijnenbout, konijnenbillen	lapin, rable de lapin, cuisse de lapin	kaninchen
+# Fish
+175167	piece=150	salmon, salmon fillet, salmon steak	zalm, zalmfilet, zalmmoot, zalmhaasje	saumon, pave de saumon, filet de saumon, dos de saumon	lachs, lachsfilet
+173687	slice=20 pack=100	smoked salmon	gerookte zalm	saumon fume	raucherlachs, geraucherter lachs
+171955	piece=150	cod, white fish, haddock, pollock, fish fillet, cod fillet, hake, tilapia, halibut, sea bass, fish	kabeljauw, witvis, koolvis, schelvis, visfilet, vis, heek, pangasius, tilapia, tong, kabeljauwhaasje, zeebaars, schol, stoofvis, visblokjes	cabillaud, poisson blanc, colin, lieu noir, lieu jaune, eglefin, merlu, poisson, dos de cabillaud, bar, sole, dorade	kabeljau, seelachs, weissfisch, fischfilet, dorsch, schellfisch, fisch, rotbarsch, scholle, zander
+173709	can=112	tuna, canned tuna, tuna in water	tonijn, tonijn in water, tonijn naturel, tonijn in eigen nat	thon, thon au naturel, thon en boite, miettes de thon	thunfisch, thunfisch im eigenen saft, thunfisch in wasser
+173708	can=112	tuna in oil, tuna in olive oil	tonijn in olie, tonijn in olijfolie	thon a l huile, thon a l huile d olive	thunfisch in ol, thunfisch in olivenol
+175159	piece=150	tuna steak, fresh tuna, ahi tuna	tonijnsteak, verse tonijn	thon frais, steak de thon, pave de thon	thunfischsteak, frischer thunfisch
+175179	piece=12 pack=200	shrimp, prawn, king prawn, tiger prawn	garnaal, garnalen, scampi, scampi s, gamba, gamba s, grijze garnalen, gamba s	crevette, gambas, scampi, crevettes roses	garnele, shrimps, scampi, krabben, riesengarnele
+174216	shell=.3	mussels	mosselen	moules	miesmuscheln, muscheln
+174220	piece=25	scallop	sint jakobsvrucht, sint jakobsvruchten, st jakobsvrucht, sint jakobsnoot, sint jakobsnoten, st jacobsvruchten, coquilles	noix de saint jacques, saint jacques, coquille saint jacques	jakobsmuschel
+174223		squid, calamari	inktvis, calamares, calamaris, pijlinktvis	calamar, encornet, seiche, calmar	tintenfisch, calamari, kalmar
+174183	piece=4 can=30	anchovy, anchovy fillet	ansjovis, ansjovisfilet, ansjovisfilets	anchois, filet d anchois	sardelle, sardellenfilet, anchovis
+175139	can=90 piece=12	sardines	sardientjes, sardines	sardines	sardinen, olsardinen
+175119	piece=120	mackerel	makreel	maquereau, maquereaux	makrele
+175116	piece=100	herring	haring, maatje	hareng	hering, matjes
+175153	piece=150	trout, trout fillet	forel, forelfilet	truite, filet de truite	forelle, forellenfilet
+171966	can=120	crab, crab meat, crabmeat	krab, krabvlees	crabe, chair de crabe	krebsfleisch, krabbenfleisch
+173702	piece=15	surimi, crab stick, imitation crab	surimi, surimisticks, krabsticks	surimi, batonnets de crabe	surimi
+# Plant proteins
+172475	piece=200 pack=200	tofu, firm tofu, silken tofu, extra firm tofu	tofu, stevige tofu, tofoe	tofu, tofu ferme	tofu, naturtofu, rauchertofu
+174272	pack=200	tempeh	tempeh, tempe	tempeh	tempeh
+?seitan	pack=200	seitan	seitan	seitan	seitan
+?falafel	piece=20	falafel	falafel	falafel	falafel
+174289	ml=1	hummus	hummus, humus	houmous	hummus
+173180	scoop=30 ml=.4	protein powder, whey, whey protein, vanilla protein powder	eiwitpoeder, proteinepoeder, whey	proteine en poudre, whey, poudre de proteines	proteinpulver, eiweisspulver, whey
+# Sauces and seasoning
+174277	ml=1.15	soy sauce, light soy sauce, dark soy sauce, tamari, soya sauce	sojasaus, soja saus, tamari	sauce soja, sauce soja salee, tamari	sojasauce, sojasosse, tamari
+?ketjap manis	ml=1.25	kecap manis, sweet soy sauce	ketjap manis, ketjap, zoete sojasaus	sauce soja sucree, ketjap manis	ketjap manis, susse sojasauce
+174531	ml=1.15	fish sauce	vissaus	sauce poisson, nuoc mam, sauce de poisson	fischsauce, fischsosse
+174529	ml=1.15	oyster sauce	oestersaus	sauce huitre, sauce d huitre, sauce aux huitres	austernsauce, austernsosse
+172886	ml=1.15	hoisin sauce, hoisin	hoisinsaus	sauce hoisin	hoisinsauce, hoisin sauce
+171167	ml=1.15	teriyaki sauce, teriyaki	teriyakisaus, teriyaki	sauce teriyaki	teriyakisauce, teriyaki sauce
+171610	ml=1.1	worcestershire sauce, worcester sauce	worcestersaus, worcestershiresaus, worcester saus, worcestershire saus, engelse saus	sauce worcestershire, sauce worcester	worcestersauce, worcestershiresauce, worcestersosse
+173469	ml=1	vinegar, cider vinegar, apple cider vinegar, white vinegar, rice vinegar, wine vinegar, red wine vinegar, white wine vinegar, rice wine vinegar, sherry vinegar	azijn, appelazijn, witte wijnazijn, rode wijnazijn, rijstazijn, natuurazijn, wijnazijn, wittewijnazijn, rodewijnazijn	vinaigre, vinaigre de vin, vinaigre de cidre, vinaigre blanc, vinaigre de riz	essig, apfelessig, weissweinessig, rotweinessig, reisessig, weinessig
+172241	ml=1.06	balsamic vinegar, balsamic, balsamic glaze	balsamicoazijn, balsamico, balsamicocreme, balsamico azijn	vinaigre balsamique, balsamique, creme balsamique, creme de balsamique	balsamico, balsamicoessig, balsamessig, balsamicocreme
+172234	ml=1.05	mustard, dijon mustard, wholegrain mustard, whole grain mustard, yellow mustard	mosterd, dijonmosterd, graanmosterd	moutarde, moutarde de dijon, moutarde a l ancienne	senf, dijon senf, dijonsenf
+168556	ml=1.15	ketchup, tomato ketchup	ketchup, tomatenketchup	ketchup	ketchup, tomatenketchup
+171009	ml=.93	mayonnaise, mayo	mayonaise, mayonnaise, mayo	mayonnaise	mayonnaise, mayo
+173592	ml=.95	ranch dressing, ranch, caesar dressing, salad dressing	slasaus, saladedressing, caesardressing, dressing	sauce salade, sauce cesar, vinaigrette	salatdressing, salatsauce, dressing
+171186	ml=1.1	sriracha, hot sauce, tabasco, chili sauce, chilli sauce, sambal oelek, harissa, taco sauce	sriracha, tabasco, chilisaus, sambal, sambal oelek, hete saus, harissa	sriracha, tabasco, sauce piquante, sambal, sambal oelek, harissa, sauce chili	sriracha, tabasco, chilisauce, sambal oelek, sambal, scharfe sauce, harissa
+?sweet chili	ml=1.2	sweet chili sauce, sweet chilli sauce	zoete chilisaus, sweet chilisaus, sweet chili saus	sauce chili douce, sauce sweet chili	susse chilisauce, sweet chili sauce
+?curry paste	ml=1.1	curry paste, red curry paste, green curry paste, thai curry paste, red curry, green curry	currypasta, rode currypasta, groene currypasta, gele currypasta, rode curry, groene curry, gele curry	=pate de curry, =pate de curry rouge, =pate de curry vert	currypaste, rote currypaste, grune currypaste
+171580	ml=1 can=190	pesto, basil pesto	pesto, groene pesto, rode pesto	pesto	pesto, basilikumpesto
+172470	ml=1.08	peanut butter	pindakaas	beurre de cacahuete, beurre de cacahuetes	erdnussbutter, erdnussmus
+168604	ml=1	tahini, sesame paste	tahin, tahini, sesampasta	tahini, tahin, puree de sesame	tahini, tahin, sesammus
+172442	ml=1.15	miso, miso paste, white miso	miso, misopasta	miso	miso, misopaste
+174523	ml=1.15	barbecue sauce, bbq sauce	barbecuesaus, bbq saus, bbqsaus	sauce barbecue, sauce bbq	barbecuesauce, bbq sauce, grillsauce
+174524	ml=1.05	salsa, salsa sauce, pico de gallo	salsa, salsasaus, tomatensalsa	salsa	salsa, salsasauce
+173472	ml=1	horseradish	mierikswortel, mierikswortelpasta	raifort	meerrettich, sahnemeerrettich
+# Fruit
+167746	piece=60 slice=8	lemon	citroen, citroenen	citron, citron jaune	zitrone, biozitrone, bio zitrone
+167747	ml=1.03 piece=35	lemon juice, juice of lemon, juice and zest of lemon, zest and juice of lemon, zest and juice lemon	citroensap, sap van citroen, citroen het sap, sap en zeste van citroen, zeste en sap van citroen, sap en rasp van citroen, rasp en sap van citroen	jus de citron, jus de citron jaune, jus et zeste de citron, zeste et jus de citron	zitronensaft, saft von zitrone, saft einer zitrone, saft zitrone, saft und schale von zitrone, saft und abrieb von zitrone
+167749	piece=6 ml=.4 z	lemon zest, lemon peel, lemon rind, zest of lemon, orange zest, lime zest	citroenzeste, citroenrasp, zeste van citroen, rasp van citroen, citroenschil, citroenzest, limoenzeste, sinaasappelzeste, zeste van limoen	zeste de citron, zeste d orange, ecorce de citron, zeste de citron vert	zitronenschale, zitronenabrieb, abrieb einer zitrone, schale von zitrone, schale einer zitrone, schale zitrone, abrieb zitrone, orangenschale, orangenabrieb, limettenabrieb
+168155	piece=60 slice=6	lime	limoen, limoenen	citron vert, lime, limette	limette, limone, bio limette
+168156	ml=1.03 piece=25	lime juice, juice of lime	limoensap, sap van limoen	jus de citron vert, jus de lime	limettensaft, saft von limette, saft einer limette, saft limette
+169097	piece=140 slice=15	orange	sinaasappel, appelsien, bloedappelsien	orange	orange, bio orange
+169098	ml=1.04 piece=80	orange juice, juice of orange	sinaasappelsap, appelsiensap, sap van sinaasappel, sap van appelsien	jus d orange	orangensaft, saft von orange, saft einer orange, saft orange
+169105	piece=75	mandarin, clementine, tangerine	mandarijn, mandarijnen, clementine	mandarine, clementine	mandarine, clementine
+171688	piece=170	apple, granny smith apple, granny smith	appel, appels, appelen, jonagold, appeltje	pomme, granny smith	apfel
+173933	ml=1.05	apple juice, apple cider, cider	appelsap, cider, appelcider	jus de pomme, cidre	apfelsaft, cidre, apfelwein
+167772	ml=1.05	applesauce, apple sauce	appelmoes, appelcompote, appelpuree	compote de pommes, compote, compote de pomme	apfelmus, apfelkompott
+169118	piece=170	pear	peer, peren	poire	birne
+173944	piece=118	banana	banaan, bananen	banane	banane
+167762	piece=15 ml=.65	strawberry, strawberries	aardbei, aardbeien	fraise	erdbeere
+171711	ml=.62 pack=125	blueberry, blueberries	blauwe bessen, blauwe bes, bosbessen	myrtille	heidelbeere, blaubeere
+167755	ml=.52 pack=125 piece=4	raspberry, raspberries, mixed berries, berries, frozen berries	framboos, frambozen, rode vruchten, bosvruchten, rood fruit	framboise, fruits rouges	himbeere, beeren, beerenmischung, waldbeeren
+173946	ml=.6 piece=5	blackberry, blackberries	braambes, braambessen, bramen	mures, mure	brombeere
+173964	ml=.5	red currants, redcurrants	rode bessen, aalbessen, rode bes	groseilles, groseille	johannisbeere
+174683	piece=5 ml=.65	grapes	druif, druiven	raisin, raisins blancs, grains de raisin	weintraube, traube
+168153	piece=75	kiwi, kiwi fruit	kiwi, kiwi s	kiwi	kiwi
+169124	piece=900 slice=80 can=340 ml=.7	pineapple, pineapple chunks	ananas, ananasblokjes	ananas	ananas, ananasstucke
+169910	piece=200 ml=.7	mango, mangoes, mangos	mango, mango s	mangue	mango, mangos
+169928	piece=150 can=240	peach, peaches	perzik, perziken	peche	pfirsich
+171697	piece=35	apricot, apricots	abrikoos, abrikozen	abricot	aprikose, marille
+173941	piece=7 ml=.6	dried apricots, dried apricot	gedroogde abrikozen, gedroogde abrikoos	abricots secs	getrocknete aprikosen
+173021	piece=50	fig, figs	vijg, vijgen	figue	feige
+169949	piece=66	plum, plums	pruim, pruimen	prune	pflaume, zwetschge, zwetschke
+168162	piece=8 ml=.7	prune, prunes	gedroogde pruim, gedroogde pruimen, pruimedanten	pruneau, pruneaux	dorrpflaume, trockenpflaume, backpflaume
+171726	piece=8 ml=.6	date, dates	dadel, dadels	datte	dattel
+168191	piece=24	medjool date, medjool dates	medjool dadel, medjool dadels	datte medjool	medjool dattel
+168165	ml=.65 handful=30	raisin, raisins, sultanas, currants, golden raisins	rozijn, rozijnen, krenten, sultana s	raisins secs, raisins de corinthe	rosine, rosinen, sultaninen, korinthen
+171723	ml=.5 handful=30	dried cranberries, dried cranberry	gedroogde cranberry s, gedroogde veenbessen, gedroogde cranberries	cranberries sechees, cranberries, canneberges sechees	getrocknete cranberries, cranberries
+171722	ml=.42	cranberry, cranberries, fresh cranberries	cranberry s, veenbessen, cranberries	canneberges, airelles	frische cranberries, preiselbeeren, preiselbeere
+171719	piece=8 can=350 ml=.65	cherry, cherries	kers, kersen, krieken	cerise	kirsche, sauerkirsche
+171705	piece=150	avocado, avocados	avocado, avocado s	avocat	avocado, avocados
+169134	piece=150 ml=.7	pomegranate, pomegranate seeds, pomegranate arils	granaatappel, granaatappelpitjes, granaatappelpitten	grenade, graines de grenade	granatapfel, granatapfelkerne
+167765	piece=3000 slice=280	watermelon	watermeloen	pasteque	wassermelone
+169092	piece=800 slice=160	melon, cantaloupe, honeydew melon	meloen, cavaillon meloen	melon	melone, honigmelone
+167758	stalk=50 piece=50	rhubarb	rabarber, rabarberstengel	rhubarbe	rhabarber
+169914	piece=140	nectarine	nectarine	nectarine	nektarine
+174673	piece=240	grapefruit	pompelmoes, grapefruit, pompelmoezen	pamplemousse	grapefruit, pampelmuse
+# Nuts and seeds
+170567	ml=.6 piece=1.2 handful=30	almond, flaked almonds, sliced almonds, slivered almonds	amandel, amandelen, amandelschilfers, amandelsnippers	amande, amandes effilees	mandel, mandeln, mandelblattchen, gehobelte mandeln, mandelstifte
+170187	ml=.45 piece=4 handful=30	walnut, walnuts	walnoot, walnoten, okkernoten, walnotenhelften	noix, cerneaux de noix	walnuss, walnusse, walnusskerne
+170162	ml=.55 piece=1.5 handful=30	cashew, cashews, cashew nuts	cashewnoot, cashewnoten, cashew noten, cashews	noix de cajou, cajou	cashewkerne, cashewnusse, cashews
+170581	ml=.55 piece=1.2 handful=30	hazelnut, hazelnuts, ground hazelnuts	hazelnoot, hazelnoten, gemalen hazelnoten, hazelnootpoeder	noisette, noisettes en poudre, poudre de noisettes	haselnuss, haselnusse, gemahlene haselnusse, haselnusskerne
+172430	ml=.6 handful=30	peanuts, peanut	pindanoten, pinda s, apenootjes, pinda	cacahuetes, cacahuete	erdnuss, erdnusse, erdnusskerne
+170591	ml=.57 handful=25	pine nuts	pijnboompitten, pijnboompitjes	pignons de pin, pignons	pinienkerne
+170184	ml=.52 handful=30	pistachios, pistachio, pistachio nuts	pistache, pistachenoten, pistachenootjes, pistaches	pistaches, pistache	pistazien, pistazienkerne, pistazie
+170182	ml=.45 piece=2 handful=30	pecans, pecan, pecan nuts	pecannoten, pecannoot	noix de pecan	pekannusse, pecannusse, pekannuss
+168599	ml=.55 handful=30	nuts, mixed nuts	noten, gemengde noten, notenmix, notenmengeling	fruits a coque, melange de noix	nusse, gemischte nusse, nussmischung, nussmix
+170575	piece=8	chestnuts, chestnut	kastanjes, tamme kastanjes	marrons, chataignes, marron, chataigne	maronen, esskastanien
+170150	ml=.6	sesame seeds, sesame	sesamzaad, sesamzaadjes, sesamzaden, sesam	graines de sesame, sesame	sesam, sesamsamen, sesamkorner
+169414	ml=.65	flaxseed, linseed, flax seeds, ground flaxseed	lijnzaad, gebroken lijnzaad	graines de lin	leinsamen, leinsaat
+170554	ml=.7	chia seeds, chia	chiazaad, chiazaden, chia zaad	graines de chia, chia	chiasamen, chia samen
+170556	ml=.55 handful=30	pumpkin seeds, pepitas	pompoenpitten, pompoenpitjes	graines de courge, graines de potiron	kurbiskerne
+170562	ml=.55 handful=30	sunflower seeds	zonnebloempitten, zonnebloempitjes	graines de tournesol	sonnenblumenkerne
+171330	ml=.55	poppy seeds, poppy seed	maanzaad, blauwe maanzaad	graines de pavot, pavot	mohn, mohnsamen
+170148	ml=.6	hemp seeds, hemp hearts	hennepzaad	graines de chanvre	hanfsamen
+# Drinks
+173647	ml=1 piece=0 z	water, cold water, warm water, boiling water, hot water, ice, ice cubes, ice water, lukewarm water, sparkling water	water, lauw water, kokend water, warm water, ijsblokjes, koud water, bruiswater	eau, eau tiede, eau chaude, glacons, eau bouillante, eau gazeuse	wasser, warmes wasser, lauwarmes wasser, eiswurfel, mineralwasser
+173190	ml=1	red wine, dry red wine	rode wijn	vin rouge	rotwein, trockener rotwein
+174837	ml=1	white wine, dry white wine, wine, prosecco, champagne	witte wijn, droge witte wijn, wijn, cava, prosecco	vin blanc, vin blanc sec, vin, champagne, prosecco	weisswein, trockener weisswein, wein, sekt, prosecco
+168746	ml=1 can=330 piece=330	beer, ginger beer, lager, stout	bier, bruin bier, blond bier, donker bier, abdijbier, pils	biere, biere brune, biere blonde	bier, dunkles bier, helles bier
+171919	ml=.95	rum, vodka, gin, whisky, whiskey, brandy, cognac, tequila, bourbon, irish whiskey, amaretto, cointreau, triple sec, orange liqueur, coffee liqueur, limoncello, baileys, grand marnier	rum, wodka, vodka, gin, whisky, cognac, jenever, brandy, tequila, amaretto, cointreau, likeur, limoncello, baileys, grand marnier, koffielikeur	rhum, vodka, gin, whisky, cognac, armagnac, calvados, kirsch, tequila, amaretto, cointreau, liqueur, limoncello, baileys, grand marnier, triple sec	rum, wodka, gin, whisky, weinbrand, kirschwasser, cognac, tequila, amaretto, cointreau, likor, limoncello, baileys, orangenlikor, eierlikor
+173176	ml=1.04	port, sherry, marsala, madeira, vermouth, mirin, dry sherry	porto, sherry, marsala, madeira, vermouth, mirin	porto, sherry, marsala, madere, vermouth, mirin, xeres	portwein, sherry, marsala, madeira, wermut, mirin
+171890	ml=1	coffee, black coffee, espresso, strong coffee	koffie, espresso, sterke koffie, zwarte koffie	cafe, espresso, cafe fort, cafe noir	kaffee, espresso, starker kaffee
+174852	can=330 ml=1.04	cola, coke	cola	cola, coca	cola
+174831	ml=1	coconut water	kokoswater	eau de coco	kokoswasser
+171025	ml=.92 piece=1 z	cooking spray, nonstick spray, baking spray, oil spray	bakspray, kookspray, oliespray	spray de cuisson, huile en spray	backtrennspray, olspray

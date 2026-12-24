@@ -49,11 +49,12 @@ def main():
             values[key] = item["amount"]
         if not {"kcal", "protein", "carbs", "fat"} <= values.keys():
             continue
-        en, nl, fr, de, grams, portion = curated or (
+        en, nl, fr, de, grams, portion, *cooking = curated or (
             re.sub(r"\s*\(Includes foods for USDA's.*?\)", "", food["description"]), "", "", "", "", "")
+        # Who types "rice" ate it cooked, so the dry one comes after it. What is mostly for recipes comes after both.
+        popularity = 0 if not curated else 40000 if cooking else 50000 if en.endswith(", dry") else 100000
         rows.append((
-            # Who types "rice" ate it cooked, so the dry one comes after it.
-            f"usda{food['fdcId']}", en, "", grams, portion, "0" if not curated else "50000" if en.endswith(", dry") else "100000",
+            f"usda{food['fdcId']}", en, "", grams, portion, str(popularity),
             ";".join(f"{k}:{compact(values[k])}" for k in IDS.values() if k in values), nl, fr, de,
         ))
     assert not names, f"Not found in the USDA file: {names}"

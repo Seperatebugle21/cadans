@@ -265,6 +265,36 @@ final class FlowTests: AppTestCase {
         XCTAssertTrue(logged.waitForExistence(timeout: 5) || scroll(to: logged))
     }
 
+    func testPastedIngredientsBecomeARecipe() {
+        launch("-sample")
+        open("food")
+        tap("More")
+        tap("Recipes")
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Recipe from a link'")).firstMatch)
+        shoot("recipe-link")
+        let field = app.textViews["recipe-link"].firstMatch.exists ? app.textViews["recipe-link"].firstMatch : app.textFields["recipe-link"].firstMatch
+        type("2 cups flour\n3 eggs\n2 floating blorks\nsalt to taste", into: field)
+        tap("Get the recipe")
+        see("Filled in. Go through the amounts")
+        shoot("recipe-link-read")
+        find("2 floating blorks")
+        find("Not counted: salt to taste")
+        // The app took a food, and somebody can choose another one.
+        let eggs = app.buttons.matching(NSPredicate(format: "label CONTAINS '3 eggs'")).firstMatch
+        XCTAssertTrue(eggs.waitForExistence(timeout: 5) || scroll(to: eggs))
+        tap(eggs)
+        tap("Choose another food")
+        XCTAssertTrue(app.textFields["search"].firstMatch.waitForExistence(timeout: 10))
+        shoot("recipe-link-other")
+        tap("Cancel")
+        toTheTop()
+        let name = app.textFields["Name"].firstMatch
+        type("Pancakes", into: name)
+        tap("Save")
+        let saved = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Pancakes'")).firstMatch
+        XCTAssertTrue(saved.waitForExistence(timeout: 10))
+    }
+
     func testAPlankCountsInSeconds() {
         launch("-sample")
         open("training")

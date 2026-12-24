@@ -4,6 +4,7 @@ import app.cadans.app.AppCore
 import app.cadans.app.CoachStep
 import app.cadans.app.HealthBook
 import app.cadans.app.MilestoneBook
+import app.cadans.app.RecipeTrouble
 import app.cadans.app.Reminder
 import app.cadans.app.ReportGroup
 import app.cadans.app.ReportKind
@@ -137,6 +138,7 @@ fun Texts.name(value: Any): String = when (value) {
     is BreakReason -> of(value)
     is BreakState -> of(value)
     is ScoreState -> of(value)
+    is RecipeTrouble -> of(value)
     is ReactionKind -> of(value)
     is Reminder -> of(value)
     is ReportGroup -> of(value)

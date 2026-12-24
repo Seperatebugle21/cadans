@@ -389,6 +389,7 @@ object FoodLabel {
         }
         val (k, f, c, p, b) = best
         val taken = best.mapNotNull { it?.from }.toMutableList()
+
         /** The best one that is not more than the whole that it is a part of, and that does not stand for something else already. */
         fun rest(word: Word, most: Double): Option? = top(options.getValue(word).map { if (taken.any { used -> used === it.from }) it.copy(cost = it.cost + 4) else it }, most).firstOrNull()?.also { taken += it.from }
         val saturated = rest(Word.SaturatedFat, f?.value ?: 100.0)

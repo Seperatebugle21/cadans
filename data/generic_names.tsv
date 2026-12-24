@@ -1,4 +1,4 @@
-# fdcId	en	nl	fr	de	portion g	portion key
+# fdcId	en	nl	fr	de	portion g	portion key	cooking: for recipes, so it comes after the others in a search
 173944	Banana	Banaan	Banane	Banane	118	piece
 171688	Apple, with skin	Appel, met schil	Pomme, avec peau	Apfel, mit Schale	182	piece
 169118	Pear	Peer	Poire	Birne	178	piece
@@ -154,3 +154,208 @@
 169677	Crisps	Aardappelchips	Chips	Kartoffelchips	30	portion
 173864	Cooked ham	Gekookte ham	Jambon cuit	Kochschinken	30	slice
 168322	Bacon, fried	Gebakken spek	Lard grillé	Gebratener Speck	20	portion
+168887	Rye flour	Roggemeel	Farine de seigle	Roggenmehl	8	tablespoon	cooking
+168898	Rice flour	Rijstmeel	Farine de riz	Reismehl	10	tablespoon	cooking
+170568	Almonds, blanched	Amandelen, gepeld	Amandes mondées	Mandeln, blanchiert	7	tablespoon	cooking
+169698	Cornstarch	Maïszetmeel	Fécule de maïs	Speisestärke	8	tablespoon	cooking
+168446	Potato starch	Aardappelzetmeel	Fécule de pomme de terre	Kartoffelstärke	10	tablespoon	cooking
+169697	Polenta	Polenta	Polenta	Polenta	10	tablespoon	cooking
+168933	Semolina	Griesmeel	Semoule de blé dur	Weizengrieß	10	tablespoon	cooking
+174928	Breadcrumbs	Paneermeel	Chapelure	Paniermehl	7	tablespoon	cooking
+169731	Egg noodles, dry	Eiernoedels, droog	Nouilles aux œufs, sèches	Eiernudeln, trocken	60	piece	cooking
+169742	Rice noodles, dry	Rijstnoedels, droog	Nouilles de riz, sèches	Reisnudeln, trocken	100	portion	cooking
+174284	Red lentils, dry	Rode linzen, droog	Lentilles corail, sèches	Rote Linsen, trocken	12	tablespoon	cooking
+173756	Chickpeas, dry	Kikkererwten, droog	Pois chiches, secs	Kichererbsen, trocken	12	tablespoon	cooking
+175204	White beans, canned	Witte bonen, uit blik	Haricots blancs, en boîte	Weiße Bohnen, aus der Dose	10	tablespoon	cooking
+168411	Edamame	Edamame	Edamame	Edamame	10	tablespoon	cooking
+172428	Split peas, dry	Spliterwten, droog	Pois cassés, secs	Schälerbsen, trocken	13	tablespoon	cooking
+170874	Buttermilk	Karnemelk	Lait battu	Buttermilch	15	tablespoon	cooking
+170857	Light cream, 20% fat	Kookroom, 20% vet	Crème légère, 20% MG	Kochsahne, 20% Fett	15	tablespoon	cooking
+171257	Sour cream	Zure room	Crème aigre	Saure Sahne	15	tablespoon	cooking
+171304	Greek yoghurt, whole milk	Griekse yoghurt, vol	Yaourt grec, entier	Griechischer Joghurt, vollfett	150	piece	cooking
+171251	Emmental	Emmentaler	Emmental	Emmentaler	25	slice	cooking
+171242	Gruyère	Gruyère	Gruyère	Greyerzer	25	slice	cooking
+170851	Ricotta	Ricotta	Ricotta	Ricotta	15	tablespoon	cooking
+173418	Cream cheese	Roomkaas	Fromage frais à tartiner	Frischkäse	15	tablespoon	cooking
+172175	Blue cheese	Blauwschimmelkaas	Fromage bleu	Blauschimmelkäse	30	slice	cooking
+173435	Goat cheese, soft	Geitenkaas, zacht	Fromage de chèvre frais	Ziegenkäse, weich	25	slice	cooking
+172178	Camembert	Camembert	Camembert	Camembert	250	piece	cooking
+171275	Condensed milk, sweetened	Gecondenseerde melk, gesuikerd	Lait concentré sucré	Kondensmilch, gezuckert	20	tablespoon	cooking
+172194	Evaporated milk	Koffiemelk	Lait évaporé	Kondensmilch	16	tablespoon	cooking
+170173	Coconut milk	Kokosmelk	Lait de coco	Kokosmilch	15	tablespoon	cooking
+170580	Coconut cream	Kokosroom	Crème de coco	Kokoscreme	15	tablespoon	cooking
+174832	Almond drink	Amandeldrink	Boisson aux amandes	Mandeldrink	15	tablespoon	cooking
+167575	Vanilla ice cream	Vanille-ijs	Glace à la vanille	Vanilleeis	8	tablespoon	cooking
+171018	Margarine	Margarine	Margarine	Margarine	14	tablespoon	cooking
+171412	Coconut oil	Kokosolie	Huile de coco	Kokosöl	14	tablespoon	cooking
+171016	Sesame oil	Sesamolie	Huile de sésame	Sesamöl	14	tablespoon	cooking
+171401	Lard	Reuzel	Saindoux	Schweineschmalz	14	tablespoon	cooking
+171314	Ghee	Ghee	Ghee	Ghee	14	tablespoon	cooking
+173572	Goose fat	Ganzenvet	Graisse d'oie	Gänseschmalz	14	tablespoon	cooking
+172184	Egg yolk	Eigeel	Jaune d'œuf	Eigelb	18	piece	cooking
+168833	Brown sugar	Bruine suiker	Cassonade	Brauner Zucker	14	tablespoon	cooking
+169656	Icing sugar	Bloemsuiker	Sucre glace	Puderzucker	8	tablespoon	cooking
+169661	Maple syrup	Ahornsiroop	Sirop d'érable	Ahornsirup	20	tablespoon	cooking
+168837	Sugar syrup	Suikerstroop	Sirop de sucre	Zuckersirup	21	tablespoon	cooking
+172803	Baking powder	Bakpoeder	Levure chimique	Backpulver	14	tablespoon	cooking
+175040	Baking soda	Natriumbicarbonaat	Bicarbonate de soude	Natron	14	tablespoon	cooking
+175043	Yeast, dry	Droge gist	Levure de boulanger sèche	Trockenhefe	10	tablespoon	cooking
+175042	Yeast, fresh	Verse gist	Levure de boulanger fraîche	Frische Hefe	42	piece	cooking
+173471	Vanilla extract	Vanille-extract	Extrait de vanille	Vanilleextrakt	4.4	teaspoon	cooking
+169593	Cocoa powder	Cacaopoeder	Cacao en poudre	Kakaopulver	6	tablespoon	cooking
+167571	White chocolate	Witte chocolade	Chocolat blanc	Weiße Schokolade	10	tablespoon	cooking
+168000	Hazelnut spread	Chocopasta	Pâte à tartiner	Nuss-Nougat-Creme	18	tablespoon	cooking
+169599	Gelatine	Gelatine	Gélatine	Gelatine	2	slice	cooking
+172821	Ladyfingers	Lange vingers	Biscuits à la cuillère	Löffelbiskuits	8	piece	cooking
+170170	Coconut, dried	Kokos, gedroogd	Noix de coco râpée	Kokosraspeln	5	tablespoon	cooking
+168586	Coconut, dried, sweetened	Kokos, gedroogd, gesuikerd	Noix de coco râpée, sucrée	Kokosraspeln, gesüßt	5	tablespoon	cooking
+170160	Marzipan	Marsepein	Pâte d'amandes	Marzipan	100	portion	cooking
+167974	Caramel	Karamel	Caramel	Karamell	8	piece	cooking
+167995	Marshmallows	Marshmallows	Guimauves	Marshmallows	7	piece	cooking
+172791	Filo pastry	Filodeeg	Pâte filo	Filoteig	19	piece	cooking
+172796	Bread roll, white	Broodje, wit	Petit pain blanc	Brötchen	55	piece	cooking
+175037	Wrap, wheat	Wrap, tarwe	Wrap, blé	Wrap, Weizen	60	piece	cooking
+175036	Tortilla, corn	Maïstortilla	Tortilla de maïs	Maistortilla	26	piece	cooking
+173143	Tortilla chips	Tortillachips	Chips tortilla	Tortillachips	100	portion	cooking
+172800	Taco shells	Tacoschelpen	Coquilles à tacos	Tacoschalen	13	piece	cooking
+174915	Pita bread	Pitabroodje	Pain pita	Pitabrot	60	piece	cooking
+172751	Croutons	Croutons	Croûtons	Croûtons	2	tablespoon	cooking
+170499	Shallot	Sjalot	Échalote	Schalotte	25	piece	cooking
+170005	Spring onion	Lente-ui	Oignon nouveau	Frühlingszwiebel	15	piece	cooking
+170400	Celeriac	Knolselder	Céleri-rave	Knollensellerie	600	piece	cooking
+170051	Tomatoes, canned	Tomaten uit blik	Tomates en boîte	Tomaten aus der Dose	15	tablespoon	cooking
+170460	Passata	Gezeefde tomaten	Coulis de tomate	Passierte Tomaten	15	tablespoon	cooking
+168567	Tomatoes, sun-dried	Zongedroogde tomaten	Tomates séchées	Getrocknete Tomaten	5	piece	cooking
+170106	Chilli, fresh	Chilipeper	Piment frais	Chilischote	15	piece	cooking
+168576	Jalapeño	Jalapeño	Jalapeño	Jalapeño	14	piece	cooking
+169379	Gherkin	Augurk	Cornichon	Gewürzgurke	30	piece	cooking
+168448	Pumpkin	Pompoen	Potiron	Kürbis	1000	piece	cooking
+169295	Butternut squash	Butternutpompoen	Courge butternut	Butternut-Kürbis	1000	piece	cooking
+169387	Rocket	Rucola	Roquette	Rucola	2	tablespoon	cooking
+169219	Lamb's lettuce	Veldsla	Mâche	Feldsalat	100	portion	cooking
+168421	Kale	Boerenkool	Chou kale	Grünkohl	2	tablespoon	cooking
+169991	Swiss chard	Snijbiet	Blette	Mangold	100	portion	cooking
+170388	Savoy cabbage	Savooikool	Chou vert	Wirsing	900	piece	cooking
+170390	Pak choi	Paksoi	Pak-choï	Pak Choi	300	piece	cooking
+170010	Snow peas	Peultjes	Pois gourmands	Zuckerschoten	6	tablespoon	cooking
+170417	Parsnip	Pastinaak	Panais	Pastinake	120	piece	cooking
+170465	Turnip	Raap	Navet	Weiße Rübe	120	piece	cooking
+169276	Radish	Radijs	Radis	Radieschen	8	piece	cooking
+169385	Fennel	Venkel	Fenouil	Fenchel	230	piece	cooking
+169205	Artichoke	Artisjok	Artichaut	Artischocke	60	piece	cooking
+168424	Kohlrabi	Koolrabi	Chou-rave	Kohlrabi	250	piece	cooking
+169279	Sauerkraut	Zuurkool	Choucroute	Sauerkraut	100	portion	cooking
+169957	Bean sprouts	Sojascheuten	Pousses de soja	Sojasprossen	6	tablespoon	cooking
+170471	Mixed vegetables, frozen	Gemengde groenten, diepvries	Mélange de légumes, surgelé	Gemüsemischung, tiefgekühlt	100	portion	cooking
+169231	Ginger, fresh	Gember	Gingembre	Ingwer	15	piece	cooking
+169096	Green olives	Groene olijven	Olives vertes	Grüne Oliven	4	piece	cooking
+172238	Capers	Kappertjes	Câpres	Kapern	9	tablespoon	cooking
+170416	Parsley	Peterselie	Persil	Petersilie	1.2	teaspoon	cooking
+172232	Basil	Basilicum	Basilic	Basilikum	1	teaspoon	cooking
+169997	Coriander, fresh	Koriander, vers	Coriandre fraîche	Koriander, frisch	1	teaspoon	cooking
+169994	Chives	Bieslook	Ciboulette	Schnittlauch	1	teaspoon	cooking
+172233	Dill	Dille	Aneth	Dill	1	teaspoon	cooking
+173470	Thyme	Tijm	Thym	Thymian	1	teaspoon	cooking
+173473	Rosemary	Rozemarijn	Romarin	Rosmarin	1	teaspoon	cooking
+173474	Mint	Munt	Menthe	Minze	1	teaspoon	cooking
+170937	Tarragon	Dragon	Estragon	Estragon	0.8	teaspoon	cooking
+170935	Sage	Salie	Sauge	Salbei	0.8	teaspoon	cooking
+173468	Salt	Zout	Sel	Salz	6	teaspoon	cooking
+170931	Pepper	Peper	Poivre	Pfeffer	2.2	teaspoon	cooking
+171329	Paprika powder	Paprikapoeder	Paprika en poudre	Paprikapulver	2.3	teaspoon	cooking
+170924	Curry powder	Kerriepoeder	Curry en poudre	Currypulver	2.1	teaspoon	cooking
+170923	Cumin	Komijn	Cumin	Kreuzkümmel	2.1	teaspoon	cooking
+170922	Coriander seed	Korianderzaad	Graines de coriandre	Koriandersamen	1.8	teaspoon	cooking
+171320	Cinnamon	Kaneel	Cannelle	Zimt	2.7	teaspoon	cooking
+171319	Chilli powder	Chilipoeder	Piment en poudre	Chilipulver	2.5	teaspoon	cooking
+171325	Garlic powder	Lookpoeder	Ail en poudre	Knoblauchpulver	3	teaspoon	cooking
+171327	Onion powder	Uienpoeder	Oignon en poudre	Zwiebelpulver	2.3	teaspoon	cooking
+171328	Oregano, dried	Oregano, gedroogd	Origan séché	Oregano, getrocknet	1	teaspoon	cooking
+172231	Turmeric	Kurkuma	Curcuma	Kurkuma	3	teaspoon	cooking
+171326	Nutmeg	Nootmuskaat	Noix de muscade	Muskatnuss	2.3	teaspoon	cooking
+170926	Ginger, ground	Gemberpoeder	Gingembre en poudre	Ingwerpulver	1.8	teaspoon	cooking
+171321	Cloves	Kruidnagel	Clous de girofle	Gewürznelken	2.2	teaspoon	cooking
+170919	Cardamom	Kardemom	Cardamome	Kardamom	2	teaspoon	cooking
+170917	Bay leaf	Laurierblad	Feuille de laurier	Lorbeerblatt	2.5	teaspoon	cooking
+170934	Saffron	Saffraan	Safran	Safran	0.8	teaspoon	cooking
+171316	Anise	Anijs	Anis	Anis	2	teaspoon	cooking
+171323	Fennel seed	Venkelzaad	Graines de fenouil	Fenchelsamen	2	teaspoon	cooking
+170929	Mustard seed	Mosterdzaad	Graines de moutarde	Senfkörner	2	teaspoon	cooking
+174536	Stock, ready to use	Bouillon, klaar	Bouillon, prêt	Brühe, fertig	15	tablespoon	cooking
+171563	Stock cube	Bouillonblokje	Bouillon cube	Brühwürfel	10	piece	cooking
+171447	Chicken with skin, raw	Kip met vel, rauw	Poulet avec peau, cru	Hähnchen mit Haut, roh	900	piece	cooking
+173627	Chicken thigh, raw	Kippendij, rauw	Cuisse de poulet, crue	Hähnchenschenkel, roh	90	piece	cooking
+174515	Turkey breast, raw	Kalkoenborst, rauw	Blanc de dinde, cru	Putenbrust, roh	150	piece	cooking
+171505	Minced turkey, raw	Kalkoengehakt, rauw	Haché de dinde, cru	Putenhackfleisch, roh	100	portion	cooking
+174370	Minced lamb, raw	Lamsgehakt, rauw	Haché d'agneau, cru	Lammhackfleisch, roh	100	portion	cooking
+175290	Minced veal, raw	Kalfsgehakt, rauw	Haché de veau, cru	Kalbshackfleisch, roh	100	portion	cooking
+171206	Stewing beef, raw	Stoofvlees, rauw	Bœuf à braiser, cru	Rindergulasch, roh	100	portion	cooking
+168230	Pork loin, raw	Varkenskotelet, rauw	Côte de porc, crue	Schweinekotelett, roh	150	piece	cooking
+167843	Pork shoulder, raw	Varkensschouder, rauw	Épaule de porc, crue	Schweineschulter, roh	100	portion	cooking
+167812	Pork belly, raw	Buikspek, rauw	Poitrine de porc, crue	Schweinebauch, roh	80	slice	cooking
+168277	Bacon, raw	Spek, rauw	Lardons, crus	Speck, roh	15	piece	cooking
+173859	Chorizo	Chorizo	Chorizo	Chorizo	60	piece	cooking
+174603	Salami	Salami	Salami	Salami	6	slice	cooking
+171631	Pork sausage, raw	Varkensworst, rauw	Saucisse de porc, crue	Schweinswurst, roh	100	piece	cooking
+174584	Smoked sausage	Rookworst	Saucisse fumée	Mettenden	275	piece	cooking
+172964	Frankfurter	Frankfurterworst	Saucisse de Francfort	Wiener Würstchen	50	piece	cooking
+174317	Lamb, raw	Lamsvlees, rauw	Agneau, cru	Lammfleisch, roh	150	piece	cooking
+175268	Veal, raw	Kalfsvlees, rauw	Veau, cru	Kalbfleisch, roh	130	piece	cooking
+172408	Duck with skin, raw	Eend met vel, rauw	Canard avec peau, cru	Ente mit Haut, roh	350	piece	cooking
+172521	Rabbit, raw	Konijn, rauw	Lapin, cru	Kaninchen, roh	1200	piece	cooking
+173687	Smoked salmon	Gerookte zalm	Saumon fumé	Räucherlachs	20	slice	cooking
+175159	Tuna, fresh, raw	Verse tonijn, rauw	Thon frais, cru	Frischer Thunfisch, roh	150	piece	cooking
+175179	Prawns, raw	Garnalen, rauw	Crevettes, crues	Garnelen, roh	12	piece	cooking
+174216	Mussels, raw	Mosselen, rauw	Moules, crues	Miesmuscheln, roh	100	portion	cooking
+174220	Scallops, raw	Sint-jakobsvruchten, rauw	Noix de Saint-Jacques, crues	Jakobsmuscheln, roh	25	piece	cooking
+174223	Squid, raw	Inktvis, rauw	Calamar, cru	Tintenfisch, roh	100	portion	cooking
+174183	Anchovies in oil	Ansjovis in olie	Anchois à l'huile	Sardellen in Öl	4	piece	cooking
+175153	Trout, raw	Forel, rauw	Truite, crue	Forelle, roh	150	piece	cooking
+171966	Crab, canned	Krab, uit blik	Crabe, en boîte	Krebsfleisch, aus der Dose	100	portion	cooking
+173702	Surimi	Surimi	Surimi	Surimi	15	piece	cooking
+174277	Soy sauce	Sojasaus	Sauce soja	Sojasauce	17	tablespoon	cooking
+174531	Fish sauce	Vissaus	Sauce poisson	Fischsauce	17	tablespoon	cooking
+174529	Oyster sauce	Oestersaus	Sauce d'huîtres	Austernsauce	17	tablespoon	cooking
+172886	Hoisin sauce	Hoisinsaus	Sauce hoisin	Hoisinsauce	17	tablespoon	cooking
+171167	Teriyaki sauce	Teriyakisaus	Sauce teriyaki	Teriyakisauce	17	tablespoon	cooking
+171610	Worcestershire sauce	Worcestersaus	Sauce Worcestershire	Worcestersauce	16	tablespoon	cooking
+173469	Vinegar	Azijn	Vinaigre	Essig	15	tablespoon	cooking
+172241	Balsamic vinegar	Balsamicoazijn	Vinaigre balsamique	Balsamicoessig	16	tablespoon	cooking
+173592	Salad dressing, creamy	Slasaus, romig	Sauce salade crémeuse	Salatdressing, cremig	14	tablespoon	cooking
+171186	Hot chilli sauce	Chilisaus	Sauce piquante	Chilisauce	16	tablespoon	cooking
+171580	Pesto	Pesto	Pesto	Pesto	15	tablespoon	cooking
+168604	Tahini	Tahin	Tahini	Tahini	15	tablespoon	cooking
+172442	Miso	Miso	Miso	Miso	17	tablespoon	cooking
+174523	Barbecue sauce	Barbecuesaus	Sauce barbecue	Barbecuesauce	17	tablespoon	cooking
+174524	Salsa	Salsa	Salsa	Salsa	16	tablespoon	cooking
+173472	Horseradish	Mierikswortel	Raifort	Meerrettich	15	tablespoon	cooking
+167747	Lemon juice	Citroensap	Jus de citron	Zitronensaft	35	piece	cooking
+167749	Lemon zest	Citroenzeste	Zeste de citron	Zitronenabrieb	2	teaspoon	cooking
+168155	Lime	Limoen	Citron vert	Limette	60	piece	cooking
+168156	Lime juice	Limoensap	Jus de citron vert	Limettensaft	25	piece	cooking
+167772	Apple sauce, unsweetened	Appelmoes, ongesuikerd	Compote de pommes, sans sucre	Apfelmus, ungesüßt	16	tablespoon	cooking
+173946	Blackberries	Braambessen	Mûres	Brombeeren	5	piece	cooking
+173964	Red currants	Rode bessen	Groseilles	Johannisbeeren	8	tablespoon	cooking
+171697	Apricot	Abrikoos	Abricot	Aprikose	35	piece	cooking
+173941	Apricots, dried	Gedroogde abrikozen	Abricots secs	Getrocknete Aprikosen	7	piece	cooking
+173021	Fig	Vijg	Figue	Feige	50	piece	cooking
+168162	Prunes	Gedroogde pruimen	Pruneaux	Trockenpflaumen	8	piece	cooking
+171726	Dates	Dadels	Dattes	Datteln	8	piece	cooking
+171723	Cranberries, dried	Gedroogde cranberry's	Canneberges séchées	Getrocknete Cranberrys	8	tablespoon	cooking
+171722	Cranberries, fresh	Veenbessen	Canneberges	Cranberrys	6	tablespoon	cooking
+169134	Pomegranate	Granaatappel	Grenade	Granatapfel	150	piece	cooking
+167758	Rhubarb	Rabarber	Rhubarbe	Rhabarber	50	piece	cooking
+169914	Nectarine	Nectarine	Nectarine	Nektarine	140	piece	cooking
+174673	Grapefruit	Pompelmoes	Pamplemousse	Grapefruit	240	piece	cooking
+170591	Pine nuts	Pijnboompitten	Pignons de pin	Pinienkerne	9	tablespoon	cooking
+170184	Pistachios	Pistachenoten	Pistaches	Pistazien	8	tablespoon	cooking
+170182	Pecans	Pecannoten	Noix de pécan	Pekannüsse	7	tablespoon	cooking
+168599	Mixed nuts	Gemengde noten	Mélange de noix	Nussmischung	8	tablespoon	cooking
+170575	Chestnuts	Kastanjes	Châtaignes	Maronen	8	piece	cooking
+170150	Sesame seeds	Sesamzaad	Graines de sésame	Sesam	9	tablespoon	cooking
+171330	Poppy seeds	Maanzaad	Graines de pavot	Mohn	8	tablespoon	cooking
+170148	Hemp seeds	Hennepzaad	Graines de chanvre	Hanfsamen	9	tablespoon	cooking
+173647	Water	Water	Eau	Wasser	200	glass	cooking
+171919	Spirits, 40%	Sterkedrank, 40%	Alcool fort, 40%	Spirituose, 40%	14	tablespoon	cooking
+173176	Fortified wine	Versterkte wijn	Vin muté	Likörwein	16	tablespoon	cooking
+174831	Coconut water	Kokoswater	Eau de coco	Kokoswasser	15	tablespoon	cooking

@@ -248,6 +248,8 @@ struct PortionSheet: View {
     /// Whether deleting needs a second tap.
     var asks = false
     var onDelete: (() -> Void)?
+    /// Whoever shows this sheet puts another one in its place.
+    var onOther: (() -> Void)?
     let onDone: (Double) -> Void
     @State private var asking = false
     @State private var text = ""
@@ -288,6 +290,7 @@ struct PortionSheet: View {
                 onDone(grams)
             }
             .disabled(grams == nil)
+            if let onOther { Button(action: onOther) { Text(t[.recipeLinkOther]).frame(maxWidth: .infinity) }.soft() }
             if let onDelete {
                 let gone = {
                     dismiss()

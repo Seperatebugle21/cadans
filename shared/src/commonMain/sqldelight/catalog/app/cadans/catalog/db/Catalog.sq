@@ -18,7 +18,9 @@ CREATE TABLE exercise (
     seconds INTEGER NOT NULL DEFAULT 0,
     drawing INTEGER REFERENCES drawing(number),
     -- The keys of its explanation in guide, with spaces between them: one text and the sentences that come after it.
-    guide TEXT NOT NULL
+    guide TEXT NOT NULL,
+    -- Another English name that people search for, or NULL.
+    also TEXT
 );
 
 -- How an exercise is done, in every language. tools/guides.py says which exercise gets what.
@@ -72,7 +74,7 @@ guideOf:
 SELECT texts FROM guide WHERE key = ?;
 
 commonFood:
-SELECT * FROM food WHERE popularity > 0 ORDER BY popularity DESC;
+SELECT * FROM food WHERE popularity > 40000 ORDER BY popularity DESC;
 
 foodByCode:
 SELECT * FROM food WHERE code = ?;
