@@ -21,6 +21,8 @@ class AppTestCase: XCTestCase {
         app = XCUIApplication()
         app.launchArguments = [start, "-language", "en"] + extra
         app.launch()
+        // On a slow Mac it can take a while before the first page is there. Whoever scrolls before that ends up anywhere.
+        if start == "-sample", !extra.contains("-locked") { _ = app.scrollViews.firstMatch.waitForExistence(timeout: 60) }
     }
 
     func button(_ name: String) -> XCUIElement { app.buttons[name].firstMatch }
@@ -404,7 +406,7 @@ final class FlowTests: AppTestCase {
             guard silent.exists, attempt < 6 else { break }
             sleep(10)
         }
-        allowHealth()
+        let asked = allowHealth()
         // Then it reads everything there is, and the button gets another name.
         XCTAssertTrue(button("Read new data").waitForExistence(timeout: 60))
         XCTAssertEqual(app.switches["My workouts in Fitness too"].firstMatch.value as? String, "1")
@@ -430,7 +432,7 @@ final class FlowTests: AppTestCase {
         // so. Then the app has to say that it did not work. Less than a minute is not kept.
         launch("-sample", "-keepsHealth")
         tap("Start workout")
-        understand()
+        understand(first: asked)
         let weight = app.textFields["kg, Set 1"].firstMatch
         XCTAssertTrue(weight.waitForExistence(timeout: 10))
         type("60", into: weight)
@@ -445,11 +447,14 @@ final class FlowTests: AppTestCase {
         shoot("workout-along")
     }
 
-    /// The first time that an app starts a workout, iOS itself says what that means. It stays until somebody answers.
-    private func understand() {
+    /// The first time that an app starts a workout, iOS itself says what that means. It stays until somebody answers. When the
+    /// test gets a second go on the same phone, somebody may have answered already.
+    private func understand(first: Bool) {
         guard #available(iOS 26.0, *) else { return }
         let understood = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["OK"].firstMatch
-        XCTAssertTrue(understood.waitForExistence(timeout: 20), "The workout did not start in Health")
+        let shown = understood.waitForExistence(timeout: 20)
+        if !shown, !first { return }
+        XCTAssertTrue(shown, "The workout did not start in Health")
         shoot("workout-first")
         understood.tap()
         sleep(2)
@@ -461,11 +466,12 @@ final class FlowTests: AppTestCase {
         XCTAssertTrue(kept.waitForExistence(timeout: 120), "The workout did not get into Health", file: file, line: line)
     }
 
-    /// The page on which the system asks what the app may see. Its place and its names differ between versions of iOS.
-    private func allowHealth() {
+    /// The page on which the system asks what the app may see. Its place and its names differ between versions of iOS. It
+    /// only comes once on a phone, so not when the test gets a second go: then the app reads right away. Says whether it came.
+    private func allowHealth() -> Bool {
         let places = [app!, XCUIApplication(bundleIdentifier: "com.apple.HealthPrivacyService")]
         func found(_ id: String, _ label: String) -> XCUIElement? {
-            for _ in 0..<15 {
+            for _ in 0..<15 where !button("Read new data").exists {
                 for place in places {
                     let one = place.descendants(matching: .any).matching(NSPredicate(format: "identifier == %@ OR label == %@", id, label)).firstMatch
                     if one.exists { return one }
@@ -474,12 +480,19 @@ final class FlowTests: AppTestCase {
             }
             return nil
         }
-        guard let all = found("UIA.Health.AllCategoryButton", "Turn On All") else { return XCTFail("The page of Health did not come") }
+        guard let all = found("UIA.Health.AllCategoryButton", "Turn On All") else {
+            XCTAssertTrue(button("Read new data").exists, "The page of Health did not come")
+            return false
+        }
         all.tap()
         sleep(1)
         shoot("health-asks")
-        guard let allow = found("UIA.Health.Allow.Button", "Allow") else { return XCTFail("Nothing to allow with") }
+        guard let allow = found("UIA.Health.Allow.Button", "Allow") else {
+            XCTFail("Nothing to allow with")
+            return false
+        }
         allow.tap()
+        return true
     }
 
     func testTheScannerWorksWithoutACamera() {
