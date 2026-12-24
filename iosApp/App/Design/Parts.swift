@@ -16,7 +16,6 @@ struct Page<Lead: View, Main: View, Side: View>: View {
     @Environment(\.ground) private var ground
     @Environment(\.barRoom) private var barRoom
     @Environment(\.rootArrival) private var root
-    @Environment(\.whole) private var whole
     @State private var own = Arrival()
     @State private var away = false
     let title: String
@@ -52,9 +51,11 @@ struct Page<Lead: View, Main: View, Side: View>: View {
                     Headline(title).padding(.top, 4).padding(.bottom, 16).arrive()
                         .onGeometryChange(for: Bool.self) { $0.frame(in: .global).maxY < top + 12 } action: { away = $0 }
                 }
-                if whole { VStack(alignment: .leading, spacing: 0) { InTurn { content() } } } else {
-                    LazyVStack(alignment: .leading, spacing: 0) { InTurn { content() } }
-                }
+                // Not a LazyVStack: when parts of very different heights come back one by one on the way to the top, iOS can keep on
+                // moving them, and the app no longer answers. A long list shows a handful of its rows, so this stays quick.
+                VStack(alignment: .leading, spacing: 0) { InTurn { content() } }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .environment(\.handful, 100)
             }
             .frame(maxWidth: pageWidth, alignment: .leading)
             .padding(.horizontal, pageEdge)
@@ -118,6 +119,7 @@ struct SearchPage<Content: View, Beside: View>: View {
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) { content }
+                .environment(\.handful, nil)
                 .frame(maxWidth: pageWidth, alignment: .leading)
                 .padding(.horizontal, pageEdge)
                 .padding(.bottom, barRoom)
@@ -575,6 +577,8 @@ struct Leads: View {
 
 /// A list with thin lines between the rows.
 struct Rows<Item, ID: Hashable, Row: View>: View {
+    @Environment(\.handful) private var handful
+    @State private var further = 0
     let items: [Item]
     let id: KeyPath<Item, ID>
     @ViewBuilder let row: (Item) -> Row
@@ -586,14 +590,23 @@ struct Rows<Item, ID: Hashable, Row: View>: View {
     }
 
     var body: some View {
-        ForEach(Array(items.enumerated()), id: (\EnumeratedSequence<[Item]>.Element.element).appending(path: id)) { index, item in
+        let most = handful.map { $0 * (further + 1) } ?? items.count
+        ForEach(Array(items.prefix(most).enumerated()), id: (\EnumeratedSequence<ArraySlice<Item>>.Element.element).appending(path: id)) { index, item in
             VStack(spacing: 0) {
                 if index > 0 { RuleLine() }
                 row(item)
             }
             .transition(.opacity)
         }
+        if items.count > most { More { further += 1 } }
     }
+}
+
+private struct More: View {
+    @Environment(AppModel.self) private var app
+    let action: () -> Void
+
+    var body: some View { Button(app.t[.more], action: action).soft().padding(.vertical, 12) }
 }
 
 /// Tells what will be here and offers the way to get there.

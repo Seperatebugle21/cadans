@@ -78,8 +78,6 @@ struct CoachScreen: View {
                 }
             }
         }
-        // The app stopped answering here in a test, on the way back to the top. Then cards of very different heights come back one by one.
-        .environment(\.whole, true)
         .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(t[.coachPermissions], systemImage: "slider.horizontal.3") { router.open(.permissions) } } }
         .reads($data) { Shown($0) }
         .alert(t[.coachNotes], isPresented: $writing) {

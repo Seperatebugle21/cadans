@@ -8,9 +8,11 @@ final class Requests {
     private(set) var busy = false
     private(set) var problem: CloudProblem?
 
-    func run(_ action: @escaping () async throws -> Void) { Task { await wait(for: action) } }
+    func run(_ action: @escaping @MainActor () async throws -> Void) { Task { await wait(for: action) } }
 
-    func wait(for action: () async throws -> Void) async {
+    /// The action stays on the main thread, so that what it found and the end of the waiting come on the screen together.
+    /// Otherwise a button that came with it can stay grey.
+    func wait(for action: @MainActor () async throws -> Void) async {
         guard !busy else { return }
         busy = true
         problem = nil

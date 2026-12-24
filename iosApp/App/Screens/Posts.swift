@@ -241,7 +241,8 @@ struct PostScreen: View {
             Problem(requests: requests)
             if gone { Quiet(t[.postGone]) } else if let book = app.core.social, let post {
                 PostView(post: post, book: book, requests: requests) { self.post = $0 }.padding(.bottom, 10)
-                Rows(talk, id: \.id) { comment in row(comment, book) }
+                // All of them, so that what somebody just wrote is always there. The server sends at most 200.
+                Rows(talk, id: \.id) { comment in row(comment, book) }.environment(\.handful, nil)
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { if let book = app.core.social, post != nil, !gone { writing(book) } }

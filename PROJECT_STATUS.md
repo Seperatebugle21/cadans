@@ -78,7 +78,7 @@ These were in the original plan and are missing. The apps show no buttons for th
 
 ## Known faults
 
-The coach page of the iPhone app stopped answering in a test while it scrolled back to the top. The cause was not seen. The page is now built all at once instead of piece by piece, and the test passed in the full rounds after that.
+On an iPhone with iOS 26.2 the muscle map stopped answering when somebody chose a muscle and then quickly scrolled back to the top. The coach page did the same once, earlier. The log shows iOS placing the parts of a page over and over again. Every page of the iPhone app is now built all at once instead of piece by piece, and a long list shows a hundred rows with a button for more.
 
 [KNOWN_LIMITATIONS](docs/KNOWN_LIMITATIONS.md) lists what the apps cannot do or what was not measured.
 

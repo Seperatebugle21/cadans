@@ -33,7 +33,12 @@ final class ScreenTests: AppTestCase {
         func keep(_ name: String) throws {
             sleep(1)
             shoot("\(look)-\(name)")
-            guard audit else { return }
+            guard audit else {
+                // Down and quickly back to the top. An app that no longer answers after that fails here.
+                app.swipeUp(velocity: .fast)
+                app.swipeUp(velocity: .fast)
+                return toTheTop()
+            }
             // On a slow Mac the check sometimes runs out of time. That says nothing about the screen.
             for attempt in 1...3 {
                 do {

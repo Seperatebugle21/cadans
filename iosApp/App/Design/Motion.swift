@@ -24,8 +24,8 @@ extension EnvironmentValues {
     @Entry var evening = false
     /// Lets what stands on a screen come up one after the other. Nil where things are simply there.
     @Entry var arrival: Arrival?
-    /// Builds all of a page at once. Only for a page that never gets long.
-    @Entry var whole = false
+    /// How many rows of a long list are shown at once, with a button for more. Nil where rows are only made when they come on the screen.
+    @Entry var handful: Int?
     /// True inside something that comes up as a whole.
     @Entry var carried = false
     /// The one of a part of the app, which starts again when somebody comes back to it.
