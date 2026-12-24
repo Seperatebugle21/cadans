@@ -52,7 +52,7 @@ Last updated on 24 December 2026, version 0.1.0.
 
 Accounts, sync and friends need a server. The owner made a Supabase project on 22 December 2026, and the builds use it since then. Every build checks from outside that the database is complete, closed to strangers and that signing in is on. The owner signed in on it with Google the same day. Sync between two phones, friends and photos **have not been tried on it yet**. Without the address of a server the apps hide these screens: [DEPLOYMENT](docs/DEPLOYMENT.md).
 
-**Last round, 24 December 2026.** Passed: 392 tests of the core (one is skipped), 374 checks of the database, and 145 tests of the Android app. The build on GitHub of the same code also runs the released Android app on virtual phones with Android 8 and 17, and the tests on a virtual iPhone. Its result stands under *Actions*. One iPhone test needs a real camera and is skipped there.
+**Last round, 24 December 2026.** Passed: 392 tests of the core (one is skipped), 374 checks of the database, and 145 tests of the Android app. The released Android app also passed on virtual phones with Android 8 and 17. The iPhone app passed on virtual iPhones: 58 tests of training, food and health on iOS 26.2, and 66 of friends and the coach on iOS 26.5. One iPhone test needs a real camera and is skipped there. The real server has every file up to `0008_routines.sql`.
 
 ## Not built
 
@@ -84,7 +84,7 @@ On an iPhone with iOS 26.2 the muscle map stopped answering when somebody chose 
 
 ## Next steps
 
-1. Run `0008_routines.sql` on the server and add the signing key of Android as a secret ([DEPLOYMENT](docs/DEPLOYMENT.md)).
+1. Add the signing key of Android as a secret ([DEPLOYMENT](docs/DEPLOYMENT.md)).
 2. Try what is new on a phone: Siri, a photo of a label, a guided session, a routine for a friend and a QR code.
 3. Check the trademarks for the name ([BRAND](docs/BRAND.md)), and choose a licence for the code.
 4. See whether a code by e-mail arrives from the real server. Then try a new phone, sync, friends and photos with two phones.
