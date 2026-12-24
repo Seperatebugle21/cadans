@@ -231,6 +231,18 @@ final class PlatformTests: XCTestCase {
         XCTAssertEqual(sideways.per100g[.energy], 368)
     }
 
+    /// A label that is written as a text, in two languages, with the lines in another order.
+    func testALabelThatIsWrittenAsATextIsRead() throws {
+        let read = try LabelReader.read(XCTUnwrap(label([
+            "Gemiddelde voedingswaarde per 100 g - Valeur nutritive par 100 g:", "Eiwitten / Protéines: 11 g - Koolhydraten / Glucides: 62 g -",
+            "waarvan suikers / dont sucres: 15 g - Vezels / Fibres: 9,4 g -", "Zout / Sel: 0,05 g - Vetten / Lipides: 6,2 g - waarvan", "verzadigd / dont saturés: 1,1 g - Energie: 1550 kJ / 368 kcal.",
+        ]).jpegData(compressionQuality: 0.95)))
+        XCTAssertTrue(read.sure)
+        for (nutrient, amount) in [(Nutrient.energy, 368.0), (.fat, 6.2), (.saturatedfat, 1.1), (.carbs, 62), (.sugar, 15), (.fiber, 9.4), (.protein, 11), (.sodium, 20)] {
+            XCTAssertEqual(try XCTUnwrap(read.per100g[nutrient], nutrient.name), amount, accuracy: 0.01, nutrient.name)
+        }
+    }
+
     func testAPhotoWithoutALabelGivesNothing() throws {
         XCTAssertFalse(try LabelReader.read(XCTUnwrap(label(["Bakkerij De Molen"]).jpegData(compressionQuality: 0.9))).found)
         XCTAssertThrowsError(try LabelReader.read(Data("no picture".utf8)))

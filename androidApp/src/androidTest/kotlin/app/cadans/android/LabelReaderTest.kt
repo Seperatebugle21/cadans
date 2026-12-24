@@ -49,6 +49,19 @@ class LabelReaderTest {
         for (turned in listOf(90, 270)) check(LabelReader(app).read(Bitmap.createBitmap(upright, 0, 0, upright.width, upright.height, Matrix().apply { postRotate(-turned.toFloat()) }, true), turned))
     }
 
+    /** A label that is written as a text, in two languages, with the lines in another order. */
+    @Test
+    fun itReadsALabelThatIsWrittenAsAText() = runBlocking {
+        check(
+            LabelReader(app).read(
+                draw(
+                    "Gemiddelde voedingswaarde per 100 g - Valeur nutritive par 100 g:", "Eiwitten / Protéines: 11 g - Koolhydraten / Glucides: 62 g -",
+                    "waarvan suikers / dont sucres: 15 g - Vezels / Fibres: 9,4 g -", "Zout / Sel: 0,05 g - Vetten / Lipides: 6,2 g - waarvan", "verzadigd / dont saturés: 1,1 g - Energie: 1550 kJ / 368 kcal.",
+                ),
+            ),
+        )
+    }
+
     @Test
     fun aPictureWithoutALabelGivesNothing() = runBlocking { assertFalse(LabelReader(app).read(draw("Bakkerij De Molen")).found) }
 

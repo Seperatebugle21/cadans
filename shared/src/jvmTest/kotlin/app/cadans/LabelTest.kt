@@ -6,6 +6,7 @@ import app.cadans.nutrition.LabelPiece
 import app.cadans.nutrition.LabelReading
 import kotlin.math.cos
 import kotlin.math.sin
+import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -108,6 +109,69 @@ class LabelTest {
         val read = read("Voedingswaarde|per portie", "Energie|698 kJ / 166 kcal", "Vetten|2,8 g", "Koolhydraten|28 g", "Vezels|4,2 g", "Eiwitten|5,0 g")
         assertTrue(read.found)
         assertFalse(read.sure)
+    }
+
+    /** Text that goes on over several lines, one piece per line. */
+    private fun running(text: String, width: Int): LabelReading {
+        val lines = mutableListOf("")
+        for (word in text.split(' ')) if (lines.last().length + word.length > width) lines += word else lines[lines.lastIndex] = "${lines.last()} $word".trim()
+        return FoodLabel.read(lines.mapIndexed { row, line -> LabelPiece(line, 20.0, 60.0 + 32 * row, 20.0 + 11 * line.length, 62.0 + 32 * row, 24.0) })
+    }
+
+    @Test
+    fun theLinesCanStandInAnyOrder() {
+        val (head, energy) = muesli
+        repeat(30) { seed -> assertMuesli(read(head, *(muesli.drop(2) + energy).shuffled(Random(seed)).toTypedArray())) }
+    }
+
+    @Test
+    fun aLabelCanBeWrittenAsAText() {
+        val parts = listOf("Energie / Énergie: 1550 kJ / 368 kcal", "Vetten / Lipides: 6,2 g - waarvan verzadigd / dont saturés: 1,1 g", "Koolhydraten / Glucides: 62 g - waarvan suikers / dont sucres: 15 g", "Vezels / Fibres: 9,4 g", "Eiwitten / Protéines: 11 g", "Zout / Sel: 0,05 g")
+        for (width in 40..110) assertMuesli(running("Gemiddelde voedingswaarde per 100 g • Valeur nutritive moyenne par 100 g: " + parts.shuffled(Random(width)).joinToString(" - ") + ".", width))
+    }
+
+    @Test
+    fun theWordsCanStandBehindTheNumbers() {
+        val parts = listOf("1550 kJ / 368 kcal Energie", "6,2 g Vetten; 1,1 g waarvan verzadigd", "62 g Koolhydraten; 15 g waarvan suikers", "9,4 g Vezels", "11 g Eiwitten", "0,05 g Zout")
+        for (width in 40..110) assertMuesli(running("Voedingswaarde per 100 g: " + parts.shuffled(Random(width)).joinToString("; ") + ".", width))
+    }
+
+    @Test
+    fun theNumbersCanStandBelowTheWords() = assertMuesli(
+        read(
+            "Voedingswaarde per 100 g", "Energie|Vetten|waarvan verzadigd|Koolhydraten", "1550 kJ / 368 kcal|6,2 g|1,1 g|62 g", "", "waarvan suikers|Vezels|Eiwitten|Zout", "15 g|9,4 g|11 g|0,05 g",
+            columns = listOf(20.0, 260.0, 380.0, 620.0),
+        ),
+    )
+
+    @Test
+    fun smallLettersCanLoseTheSpacesBetweenThem() =
+        assertMuesli(read("Gemiddeldevoedingswaardeper100g:Energie:1550kJ/368kcal-Vetten:6,2g", "waarvanverzadigd/dontsaturés:1,1g-Koolhydraten62g-waarvansuikers15g", "Vezels9,4g-Eiwitten11g-Zout0,05g."))
+
+    @Test
+    fun theLetterGCanBeReadAsAn8() {
+        val read = read("Voedingswaarde|per 100 g", "Energie|775 kJ / 186 kcal", "Vetten|13 g", "waarvan verzadigd|1,28", "Koolhydraten|158", "waarvan suikers|9,48", "Eiwitten|0,7 g", "Zout|178")
+        assertEquals(listOf(186.0, 13.0, 1.2, 15.0, 9.4, 0.7, 1.7 * 400), listOf(Nutrient.Energy, Nutrient.Fat, Nutrient.SaturatedFat, Nutrient.Carbs, Nutrient.Sugar, Nutrient.Protein, Nutrient.Sodium).map { read.of(it) })
+    }
+
+    /** On a round jar the numbers at the side stand almost a line higher than their words. */
+    @Test
+    fun onAJarTheNumbersCanStandHigher() {
+        for (up in listOf(0.0, 14.0, 26.0, -14.0, -26.0)) {
+            val pieces = muesli.flatMapIndexed { row, text ->
+                val (word, number) = text.split('|')
+                val y = 100.0 + 40 * row
+                listOf(LabelPiece(word, 20.0, y, 20.0 + 11 * word.length, y + 3, 24.0), LabelPiece(number, 420.0, y - up * row / 8, 420.0 + 11 * number.length, y - up * row / 8 - 3, 24.0))
+            }
+            assertMuesli(FoodLabel.read(pieces))
+        }
+    }
+
+    /** Next to the table stand the ingredients, and below it what a portion gives. */
+    @Test
+    fun otherNumbersOnThePackAreLeftAlone() {
+        val left = listOf("Krokante muesli", "350 g", "9 porties (45 g)", "71% volkoren haver", "6,5% olie, zout", "suiker 4%, 3% pitten", "aroma, zout (E306)", "Doe 40 gram in een kom", "vet 3 g")
+        assertMuesli(read(*muesli.mapIndexed { row, text -> "${left[row]}|$text" }.toTypedArray(), "|Per 15 g: 55 kcal|vet 2,0 g|suikers 1,4 g", columns = listOf(20.0, 320.0, 720.0, 960.0)))
     }
 
     @Test
