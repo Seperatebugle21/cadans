@@ -21,7 +21,10 @@ import kotlin.math.hypot
  */
 class LabelReader(private val context: Context) {
     /** [turned] is how far the picture has to turn clockwise to stand upright: 0, 90, 180 or 270 degrees. */
-    suspend fun read(picture: Bitmap, turned: Int = 0): LabelReading {
+    suspend fun read(picture: Bitmap, turned: Int = 0): LabelReading = FoodLabel.read(pieces(picture, turned))
+
+    /** The lines of text and where they stand. */
+    internal suspend fun pieces(picture: Bitmap, turned: Int = 0): List<LabelPiece> {
         if (!started) MlKit.initialize(context.applicationContext)
         started = true
         val text = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).use { reader ->
@@ -29,7 +32,7 @@ class LabelReader(private val context: Context) {
                 reader.process(InputImage.fromBitmap(picture, turned)).addOnSuccessListener(waiting::resume).addOnFailureListener(waiting::resumeWithException)
             }
         }
-        return FoodLabel.read(text.textBlocks.flatMap { it.lines }.mapNotNull(::piece))
+        return text.textBlocks.flatMap { it.lines }.mapNotNull(::piece)
     }
 
     /** The corners go around the line, from where its text begins. */

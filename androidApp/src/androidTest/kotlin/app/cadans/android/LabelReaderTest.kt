@@ -10,7 +10,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.cadans.android.camera.LabelReader
 import app.cadans.model.Nutrient
-import app.cadans.nutrition.LabelReading
+import app.cadans.nutrition.FoodLabel
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -34,30 +34,31 @@ class LabelReaderTest {
         "Koolhydraten|62 g|28 g", "waarvan suikers|15 g|6,8 g", "Vezels|9,4 g|4,2 g", "Eiwitten|11 g|5,0 g", "Zout|0,05 g|0,02 g",
     )
 
-    private fun check(read: LabelReading) {
+    private suspend fun check(picture: Bitmap, turned: Int = 0) {
+        val pieces = LabelReader(app).pieces(picture, turned)
+        val seen = "turned $turned: " + pieces.joinToString(" / ") { "${it.text} (${it.leftX.toInt()}, ${it.leftY.toInt()})" }
+        val read = FoodLabel.read(pieces)
         val values = listOf(Nutrient.Energy, Nutrient.Fat, Nutrient.SaturatedFat, Nutrient.Carbs, Nutrient.Sugar, Nutrient.Fiber, Nutrient.Protein, Nutrient.Sodium).map { read.per100g[it] }
-        assertEquals(listOf(368.0, 6.2, 1.1, 62.0, 15.0, 9.4, 11.0, 20.0), values)
-        assertTrue(read.sure)
+        assertEquals(seen, listOf(368.0, 6.2, 1.1, 62.0, 15.0, 9.4, 11.0, 20.0), values)
+        assertTrue(seen, read.sure)
     }
 
     @Test
-    fun itReadsALabel() = runBlocking { check(LabelReader(app).read(draw(*muesli))) }
+    fun itReadsALabel() = runBlocking { check(draw(*muesli)) }
 
     @Test
     fun aPhoneThatIsHeldSidewaysMakesNoDifference() = runBlocking {
         val upright = draw(*muesli)
-        for (turned in listOf(90, 270)) check(LabelReader(app).read(Bitmap.createBitmap(upright, 0, 0, upright.width, upright.height, Matrix().apply { postRotate(-turned.toFloat()) }, true), turned))
+        for (turned in listOf(90, 270)) check(Bitmap.createBitmap(upright, 0, 0, upright.width, upright.height, Matrix().apply { postRotate(-turned.toFloat()) }, true), turned)
     }
 
     /** A label that is written as a text, in two languages, with the lines in another order. */
     @Test
     fun itReadsALabelThatIsWrittenAsAText() = runBlocking {
         check(
-            LabelReader(app).read(
-                draw(
-                    "Gemiddelde voedingswaarde per 100 g - Valeur nutritive par 100 g:", "Eiwitten / Protéines: 11 g - Koolhydraten / Glucides: 62 g -",
-                    "waarvan suikers / dont sucres: 15 g - Vezels / Fibres: 9,4 g -", "Zout / Sel: 0,05 g - Vetten / Lipides: 6,2 g - waarvan", "verzadigd / dont saturés: 1,1 g - Energie: 1550 kJ / 368 kcal.",
-                ),
+            draw(
+                "Gemiddelde voedingswaarde per 100 g - Valeur nutritive par 100 g:", "Eiwitten / Protéines: 11 g - Koolhydraten / Glucides: 62 g -",
+                "waarvan suikers / dont sucres: 15 g - Vezels / Fibres: 9,4 g -", "Zout / Sel: 0,05 g - Vetten / Lipides: 6,2 g - waarvan", "verzadigd / dont saturés: 1,1 g - Energie: 1550 kJ / 368 kcal.",
             ),
         )
     }
