@@ -122,7 +122,7 @@ extension RoutineExercise {
     func with(sets: Int? = nil, reps: RepRange? = nil, restSeconds: Int? = nil) -> RoutineExercise {
         doCopy(
             id: id, exerciseId: exerciseId, name: name, sets: sets.map(Int32.init) ?? self.sets, reps: reps ?? self.reps,
-            restSeconds: restSeconds.map(Int32.init) ?? self.restSeconds, group: group, timed: timed
+            restSeconds: restSeconds.map(Int32.init) ?? self.restSeconds, group: group, timed: timed, kg: kg
         )
     }
 }

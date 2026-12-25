@@ -32,7 +32,7 @@ data class Lap(val number: Int, val metres: Double, val seconds: Int, val beats:
 data class WayPoint(val metres: Double, val seconds: Int, val altitudeM: Double?, val metresPerSecond: Double?)
 
 /** Time with the heart in one of five zones. [to] is null for the highest. */
-data class ZoneTime(val zone: Int, val from: Int, val to: Int?, val seconds: Int, val share: Double)
+data class ZoneTime(val number: Int, val from: Int, val to: Int?, val seconds: Int, val share: Double)
 
 /** The names of the zones, from the lowest to the highest. */
 enum class ZoneName { Rest, Easy, Steady, Hard, Top }
@@ -60,8 +60,8 @@ data class ActivityReport(
     val steps: Int?,
     val usual: ActivityUsual?,
 ) {
-    val hardShare: Double get() = zones.filter { it.zone >= 4 }.sumOf { it.share }
-    val easyShare: Double get() = zones.filter { it.zone <= 2 }.sumOf { it.share }
+    val hardShare: Double get() = zones.filter { it.number >= 4 }.sumOf { it.share }
+    val easyShare: Double get() = zones.filter { it.number <= 2 }.sumOf { it.share }
 }
 
 object Tracks {

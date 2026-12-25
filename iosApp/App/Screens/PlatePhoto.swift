@@ -145,7 +145,7 @@ private struct PlateCamera: View {
             switch allowed {
             case true?:
                 PhotoPreview(camera: camera).accessibilityLabel(t[.plateTitle])
-                Ring(shot: shot)
+                PlateRing(shot: shot)
             case false?:
                 EmptyNote(text: t[.labelDenied], action: t[.openSettings]) {
                     if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
@@ -217,7 +217,7 @@ private struct FitPhoto: View {
                     .accessibilityHidden(true)
                 Color.clear.contentShape(Rectangle()).gesture(hands(side))
             }
-            Ring(shot: shot)
+            PlateRing(shot: shot)
         } buttons: {
             Quiet(t[.plateAngle])
             Choices(items: Angle.allCases, isOn: { $0 == angle }, name: { t[$0.text] }) { angle = $0 }
@@ -248,7 +248,7 @@ private struct FitPhoto: View {
 }
 
 /// Darkens what is not on the plate and draws where its edge has to be.
-private struct Ring: View {
+private struct PlateRing: View {
     let shot: PlateShot
 
     var body: some View {

@@ -56,7 +56,7 @@ class ActivityNoteTest {
         assertEquals(0, report.ascentM)
         assertEquals(61, report.along.size)
         assertEquals(187, Tracks.highestFor(30))
-        assertEquals(4, report.zones.single { it.share == 1.0 }.zone)
+        assertEquals(4, report.zones.single { it.share == 1.0 }.number)
     }
 
     @Test

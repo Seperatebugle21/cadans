@@ -198,9 +198,13 @@ private struct FillIn: View {
 
 /// Everything about the heaviest weight of one exercise: how it grew, and a new one.
 struct LiftScreen: View {
+    private struct Known {
+        let lift: LiftBest?
+    }
+
     @Environment(AppModel.self) private var app
     let id: String
-    @State private var lift: LiftBest?
+    @State private var known: Known?
     @State private var filling = false
     @State private var broken = false
     @State private var deleting: LiftMark?
@@ -208,6 +212,7 @@ struct LiftScreen: View {
     var body: some View {
         let t = app.t
         let exercise = app.core.training.exercise(id: id)
+        let lift = known?.lift
         Page(title: lift?.name ?? exercise?.name ?? "") {
             if let exercise, let drawing = app.core.training.drawing(exercise: exercise) {
                 ExerciseFigure(drawing: drawing).frame(height: drawing.width > drawing.height ? 120 : 200).padding(.vertical, 12).accessibilityHidden(true)
@@ -249,7 +254,7 @@ struct LiftScreen: View {
                 }
             }
         }
-        .reads($lift) { $0.training.lift(exerciseId: id) }
+        .reads($known) { Known(lift: $0.training.lift(exerciseId: id)) }
         .sheet(isPresented: $filling) {
             if let exercise {
                 FillLift(exercise: exercise) {

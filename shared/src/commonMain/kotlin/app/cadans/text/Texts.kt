@@ -412,11 +412,11 @@ class Texts(language: String, private val now: Now) {
     fun name(lap: Lap, report: ActivityReport): String =
         if (lap.whole) "${number(lap.number * lap.metres / 1000)} km" else distance(report.laps.sumOf { it.metres })
 
-    fun name(zone: ZoneTime): String = named("Zone", ZoneName.entries[zone.zone - 1])
+    fun name(zone: ZoneTime): String = named("Zone", ZoneName.entries[zone.number - 1])
 
     /** "120 – 139 bpm · 12 min" */
     fun about(zone: ZoneTime): String =
-        "${if (zone.to == null) "> ${zone.from}" else if (zone.zone == 1) "< ${zone.to}" else "${zone.from} – ${zone.to - 1}"} bpm · ${if (zone.seconds < 60) held(zone.seconds) else duration((zone.seconds / 60.0).roundToInt())}"
+        "${if (zone.to == null) "> ${zone.from}" else if (zone.number == 1) "< ${zone.to}" else "${zone.from} – ${zone.to - 1}"} bpm · ${if (zone.seconds < 60) held(zone.seconds) else duration((zone.seconds / 60.0).roundToInt())}"
 
     private fun onFoot(type: ActivityType) = type in setOf(ActivityType.Running, ActivityType.Walking, ActivityType.Hiking)
 

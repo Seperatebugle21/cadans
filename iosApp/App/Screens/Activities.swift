@@ -146,7 +146,7 @@ struct ActivityScreen: View {
     @ViewBuilder
     private func zones(_ report: ActivityReport) -> some View {
         let t = app.t
-        ForEach(report.zones.reversed(), id: \.zone) { zone in
+        ForEach(report.zones.reversed(), id: \.number) { zone in
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
                     Text(t.name(zone: zone))
