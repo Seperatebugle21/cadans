@@ -316,7 +316,7 @@ private struct PhaseColumn: View {
     var body: some View {
         let span = spans[min(picked.index, spans.count - 1)]
         GeometryReader { room in
-            let each = room.size.width / end
+            let each: Double = room.size.width / end
             ground.panel
                 .frame(width: max(Double(span.endMs - span.startMs) / 60_000 * each, 2), height: room.size.height)
                 .offset(x: Double(span.startMs - start) / 60_000 * each)
@@ -335,13 +335,13 @@ private struct PhaseMark: View {
     var body: some View {
         let span = spans[min(picked.index, spans.count - 1)]
         GeometryReader { room in
-            let each = room.size.width / end
+            let each: Double = room.size.width / end
             let row = room.size.height / 4
             RoundedRectangle(cornerRadius: 5).fill(ground.pop)
                 .frame(width: max(Double(span.endMs - span.startMs) / 60_000, end / 160) * each, height: row * 0.6)
                 .offset(x: Double(span.startMs - start) / 60_000 * each, y: (Double(span.phase.ordinal) + 0.2) * row)
             if let finger = picked.finger { Capsule().fill(ground.ink).frame(width: 2, height: room.size.height).offset(x: finger * each - 1) }
-            SideDrag { x in pick(x.map { min(max($0 / each, 0), end) }) }
+            SideDrag { x in pick(x.map { min(max(Double($0) / each, 0), end) }) }
         }
     }
 

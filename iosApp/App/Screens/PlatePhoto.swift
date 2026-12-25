@@ -100,6 +100,7 @@ private struct Picture: View {
 }
 
 /// How far the phone is from lying flat, in radians, and the direction on the screen in which it leans.
+@MainActor
 @Observable
 final class Lean {
     private(set) var tilt = 0.0
@@ -110,13 +111,17 @@ final class Lean {
         guard motion.isDeviceMotionAvailable, !motion.isDeviceMotionActive else { return }
         motion.deviceMotionUpdateInterval = 1 / 15
         motion.startDeviceMotionUpdates(to: .main) { [weak self] now, _ in
-            guard let self, let pull = now?.gravity else { return }
-            let screens = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-            let sideways = screens.first?.interfaceOrientation.isLandscape == true
-            // Whether the screen looks up or, above a bed, down makes no difference.
-            tilt = acos(min(1, abs(pull.z)))
-            way = sideways ? atan2(pull.x, pull.y) : atan2(-pull.y, pull.x)
+            guard let pull = now?.gravity else { return }
+            MainActor.assumeIsolated { self?.follow(pull) }
         }
+    }
+
+    private func follow(_ pull: CMAcceleration) {
+        let screens = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let sideways = screens.first?.interfaceOrientation.isLandscape == true
+        // Whether the screen looks up or, above a bed, down makes no difference.
+        tilt = acos(min(1, abs(pull.z)))
+        way = sideways ? atan2(pull.x, pull.y) : atan2(-pull.y, pull.x)
     }
 
     func stop() { motion.stopDeviceMotionUpdates() }

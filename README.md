@@ -9,7 +9,7 @@ It works without an account and without internet. There are no ads, no trackers 
 ## What it does
 
 - **Training**: 2569 exercises with a moving drawing and a short explanation each, a plan based on your answers, sets with supersets, warm-ups, drop sets and effort, a rest timer on the lock screen, records and progress, and guided yoga, stretching and core with a voice
-- **Food**: 107,000 products to search in, a scanner that knows 1.5 million barcodes, a photo of the label for what is not in the list, recipes from a link, a menu for the week with a shopping list, and vitamins and minerals. Unknown values are shown as unknown.
+- **Food**: 107,000 products to search in, a scanner that knows 1.5 million barcodes, a photo of the label for what is not in the list, a photo of your plate that estimates what lies on it, recipes from a link, a menu for the week with a shopping list, and vitamins and minerals. Unknown values are shown as unknown.
 - **Health**: sleep, heart rate, weight and activities from Apple Health or Health Connect, a recovery estimate that shows how it was made, and a map of which muscles are tired
 - **Coach**: what to do today, a full analysis, what goes together in your sleep, training and food, and answers to your questions, from fixed rules with your own numbers. It asks before it changes anything. On an iPhone you can ask it through Siri.
 - **Friends**: only through a code, with challenges that forgive an ill week and routines that you send each other. Off until the owner sets up a server, and nobody sees more than you choose.
