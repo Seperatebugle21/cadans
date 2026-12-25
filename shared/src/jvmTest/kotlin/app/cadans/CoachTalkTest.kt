@@ -124,7 +124,10 @@ class CoachTalkTest {
 
         val meatless = core.talk.ask("What can I eat for dinner without meat?")
         assertTrue(meatless.ideas.isNotEmpty() && meatless.ideas.none { "Chicken" in it.name || "Turkey" in it.name || "Salmon" in it.name }, meatless.ideas.toString())
-        assertTrue(core.talk.ask("What can I eat for dinner with chicken?").ideas.all { "Chicken" in it.name })
+        val asked = core.talk.ask("What can I eat for dinner with chicken?")
+        assertEquals(Topic.Eat, asked.topic)
+        val withChicken = asked.ideas
+        assertTrue(withChicken.isNotEmpty() && withChicken.all { "Chicken" in it.name }, withChicken.joinToString { it.name })
 
         core.nutrition.log(chicken, 2000.0, Meal.Dinner, today)
         val used = core.talk.ask(Topic.Eat)
@@ -149,9 +152,10 @@ class CoachTalkTest {
     fun theRightFoodIsFoundInEveryLanguage() {
         val core = coached()
         val expected = listOf(
-            "nl|mag ik nog een frietje eten" to "Frieten", "nl|is een ei gezond" to "Ei", "nl|hoeveel eiwit zit er in kip" to "Kippenborst", "nl|is melk goed voor mij" to "Volle melk",
+            "nl|mag ik nog een frietje eten" to "Frieten", "nl|is een ei gezond" to "Ei", "nl|hoeveel eiwit zit er in kip" to "Kippenborst", "nl|is melk goed voor mij" to "Halfvolle melk",
+            "nl|mag ik nog biefstuk eten" to "Biefstuk, gebakken", "en|can I eat chicken" to "Chicken breast, cooked", "fr|puis-je manger du poulet" to "Blanc de poulet, cuit",
             "en|is milk healthy" to "Whole milk", "en|can I eat an apple" to "Apple", "fr|est-ce que le lait est bon" to "Lait", "fr|puis-je manger des frites" to "Frites",
-            "de|darf ich Pommes essen" to "Pommes", "de|ist Milch gesund" to "Fettarme Milch",
+            "de|darf ich Pommes essen" to "Pommes", "de|ist Milch gesund" to "Vollmilch",
         )
         for ((asked, name) in expected) {
             platform.lang = asked.substringBefore('|')

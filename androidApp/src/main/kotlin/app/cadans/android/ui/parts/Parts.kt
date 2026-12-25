@@ -166,8 +166,8 @@ fun Headline(text: String, modifier: Modifier = Modifier, style: TextStyle = Mat
 
 /** Text that becomes smaller rather than break a word. */
 @Composable
-fun Fitted(text: String, modifier: Modifier = Modifier, style: TextStyle = LocalTextStyle.current, color: Color = LocalContentColor.current) =
-    Text(text, modifier, color = color, style = style, autoSize = WholeWords(style.fontSize))
+fun Fitted(text: String, modifier: Modifier = Modifier, style: TextStyle = LocalTextStyle.current, color: Color = LocalContentColor.current, lines: Int = Int.MAX_VALUE) =
+    Text(text, modifier, color = color, style = style, autoSize = WholeWords(style.fontSize), maxLines = lines)
 
 /** Lets everything in a list come up one after the other when the screen opens. */
 private class Arriving(private val inner: LazyListScope) : LazyListScope by inner {

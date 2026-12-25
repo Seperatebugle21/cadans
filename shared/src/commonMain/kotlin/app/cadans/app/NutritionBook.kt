@@ -20,10 +20,10 @@ import app.cadans.nutrition.MealIdea
 import app.cadans.nutrition.MealIdeas
 import app.cadans.nutrition.MealRoom
 import app.cadans.nutrition.NutritionMath
+import app.cadans.nutrition.OnPlate
 import app.cadans.nutrition.PlateFood
 import app.cadans.nutrition.PlateItem
 import app.cadans.nutrition.PlateSize
-import app.cadans.nutrition.Plates
 import app.cadans.store.Days
 import app.cadans.store.RecordStore
 import app.cadans.store.Shelves
@@ -149,7 +149,7 @@ class NutritionBook internal constructor(private val store: RecordStore, private
     fun plateFoods(): List<PlateFood> = catalog.plate()
 
     /** What was found on a photo of a plate, one line in the diary for each food. */
-    fun logPlate(items: List<PlateItem>, meal: Meal, day: LocalDate) = logMeal(SavedMeal("", "", Plates.meal(items)), meal, day)
+    fun logPlate(items: List<PlateItem>, meal: Meal, day: LocalDate) = logMeal(SavedMeal("", "", OnPlate.meal(items)), meal, day)
 
     fun deleteMeal(id: String) = store.delete(shelves.savedMeals, id)
 
@@ -220,13 +220,19 @@ class NutritionBook internal constructor(private val store: RecordStore, private
             val name = Questions.plain(food.name).split(' ')
             // The last word before the comma says what it is: "Whole milk" is milk and "Milk chocolate" is not. The same
             // goes for compounds, such as "Vollmilch" and "Milchschokolade". In French the first word does that.
-            val head = Questions.plain(food.name.substringBefore(',')).split(' ').let { if (headFirst) it.first() else it.last() }
-            return wanted.minOf { w -> if (stem(head) == stem(w)) 4 else name.maxOf { n -> if (stem(n) == stem(w)) 3 else if (w.length > 3 && n.endsWith(w)) 2 else if (n.startsWith(w) && n.length - w.length > 3) 1 else 0 } }
+            val before = food.name.substringBefore(',')
+            val head = Questions.plain(before).split(' ').let { if (headFirst) it.first() else it.last() }
+            // "Süßkartoffel-Pommes" is one word, so it is not simply "Pommes".
+            val joined = !headFirst && '-' in before.substringAfterLast(' ')
+            return wanted.minOf { w -> if (!joined && stem(head) == stem(w)) 4 else name.maxOf { n -> if (stem(n) == stem(w)) 3 else if (w.length > 3 && n.endsWith(w)) 2 else if (n.startsWith(w) && n.length - w.length > 3) 1 else 0 } }
         }
         fun best(foods: List<Food>, least: Int) = foods.filter { it.per100g[Nutrient.Energy] != null }.map { it to closeness(it) }.filter { it.second >= least }
-            .sortedWith(compareByDescending<Pair<Food, Int>> { it.second }.thenBy { it.first.name.count { c -> c == ' ' } }).firstOrNull()?.first
-        val known = best(store.all(shelves.foods) + recipes().map(NutritionMath::asFood) + catalog.common(), 2)
-        return known ?: best(catalog.search(words), 3) ?: best(catalog.common(), 1)
+            .sortedWith(compareByDescending<Pair<Food, Int>> { it.second }.thenBy { Questions.plain(it.first.name).count { c -> c == ' ' } }).firstOrNull()?.first
+        val own = store.all(shelves.foods) + recipes().map(NutritionMath::asFood)
+
+        // Who asks about chicken does not mean raw chicken.
+        fun ready(food: Food) = (FRIED[food.code] ?: RAW.entries.firstOrNull { it.value.first == food.code }?.key)?.let(::common) ?: food
+        return best(own, 4) ?: catalog.meant(words)?.let(::ready) ?: best(own + catalog.common(), 2) ?: best(catalog.search(words), 3) ?: best(catalog.common(), 1)
     }
 
     /** Enough to see that "frietje" and "frieten", or "egg" and "eggs", are the same thing. */
@@ -308,6 +314,14 @@ class NutritionBook internal constructor(private val store: RecordStore, private
             "usda169700" to ("usda169699" to 0.3), "usda170287" to ("usda170688" to 0.25), "usda168917" to ("usda168874" to 0.33), "usda172421" to ("usda172420" to 0.33),
             "usda170440" to ("usda170026" to 1.1), "usda168483" to ("usda168482" to 1.2), "usda169967" to ("usda170379" to 1.0),
             "usda171477" to ("usda171077" to 1.35), "usda175168" to ("usda175167" to 1.25), "usda173424" to ("usda171287" to 1.0), "usda172187" to ("usda171287" to 0.9),
+        )
+
+        /** What people buy raw but would not eat like that: steak, minced meat, cod, bacon, sausages and so on. */
+        private val FRIED = mapOf(
+            "usda174763" to "fndds21101000", "usda174036" to "fndds21500100", "usda174030" to "fndds21500100", "usda167902" to "fndds22002000", "usda171955" to "fndds26109120",
+            "usda168249" to "fndds22210300", "usda168277" to "usda168322", "usda171631" to "fndds25221405", "usda174515" to "usda171496", "usda173627" to "usda172388",
+            "usda171505" to "fndds24207000", "usda174370" to "fndds23132000", "usda175290" to "fndds23220010", "usda174317" to "fndds23101000", "usda175159" to "usda173709", "usda168482" to "usda168483",
+            "usda167812" to "fndds22708020", "usda168230" to "fndds22101020",
         )
         private val ENDINGS = listOf("tjes", "tje", "jes", "je", "en", "s", "n", "e", "x")
     }

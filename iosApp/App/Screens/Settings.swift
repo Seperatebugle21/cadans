@@ -330,6 +330,9 @@ struct AboutScreen: View {
         ("USDA FoodData Central", "CC0 1.0", "https://fdc.nal.usda.gov/"),
         ("Free Exercise DB", "Unlicense", "https://github.com/yuhonas/free-exercise-db"),
         ("Funnel Display", "SIL OFL 1.1", "https://github.com/Dicotype/Funnel"),
+        ("SigLIP 2", "Apache 2.0", "https://github.com/google-research/big_vision"),
+        ("Nutrition5k", "CC BY 4.0", "https://github.com/google-research-datasets/Nutrition5k"),
+        ("Open Images", "CC BY 4.0, CC BY 2.0", "https://storage.googleapis.com/openimages/web/index.html"),
         ("Kotlin, Ktor, SQLDelight", "Apache 2.0", "https://github.com/Seperatebugle21/Cadans"),
     ]
 

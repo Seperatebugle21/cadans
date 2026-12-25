@@ -19,7 +19,9 @@ Last updated on 24 December 2026, version 0.1.0.
 | Small sounds in a workout, with an icon to turn them off | Tested, never heard on a real phone | Tested, never heard on a real phone |
 | Records of push-ups, plank, squats and pull-ups, by camera or by hand | Tested | Tested |
 | A page for each day of this week with everything to do | Tested | Tested |
-| Seconds instead of repetitions, with a timer | Tested | Tested |
+| Seconds instead of repetitions. The timer starts by itself after the rest, and the rest starts by itself after the timer | Tested | Tested |
+| A programme of some weeks towards one goal, such as a first pull-up or three minutes of plank | Tested | Tested |
+| Own records in kilograms for any exercise | Tested | Tested |
 | Own repetitions for a challenge in the training of that day | Tested | Tested |
 | Trainings in Apple Health and Fitness, with time and energy | Not built for Health Connect | Tested in the simulator, never with a heart rate sensor |
 | Food: search, barcode, recipes, saved meals, meals that fit the day, planning, shopping list, nutrients | Tested | Tested |
@@ -28,10 +30,11 @@ Last updated on 24 December 2026, version 0.1.0.
 | A menu for the week, with the shopping list | Tested | Tested |
 | Sleep, measurements, check-in, recovery, activities, reports | Tested | Tested |
 | A map of tired and ready muscles | Tested | Tested |
-| A page about each night: phases, heart rate, breathing, oxygen, temperature | Tested with made-up nights, never with a real watch | Tested with made-up nights, never with a real watch |
+| A page about each activity: map of the route, laps, heart rate, zones, and what the coach thinks of it | Tested with made-up routes, never with a real watch. The map behind the route was never loaded in a test. | Tested with made-up routes, never with a real watch |
+| A page about each night: phases, heart rate, breathing, oxygen, temperature, and a few words from the coach | Tested with made-up nights, never with a real watch | Tested with made-up nights, never with a real watch |
 | Milestones: a weight, a lift or a distance to reach, with or without a day | Tested | Tested |
 | Coach with fixed rules: advice for today, analysis, answers to questions, permissions, memory and proposals | Tested | Tested |
-| Asking the coach without opening the app | Questions behind the icon, read aloud. Tested, never heard on a real phone. The assistant of Google does not take own questions from apps outside the Play Store. | Through Siri in four languages. The sentences and answers are tested, **Siri itself was never heard with it** |
+| Asking the coach without opening the app | Questions behind the icon, read aloud. Tested, never heard on a real phone. The assistant of Google does not take own questions from apps outside the Play Store. | Through Siri in four languages, also with the app lock on unless somebody turns that off. The sentences and answers are tested, **Siri itself was never heard with it** |
 | Scanning a product in the coach: everything on the label, warnings, questions about it | Tested, never with a real camera | Tested, never with a real camera |
 | What goes together, such as sleep and energy, and a page about the week that can be shared with friends | Tested | Tested |
 | A product that nobody knows goes to the admins, who approve it for everybody | Tested against a local server. The real one has `0007_products.sql` since 23 December 2026 | Same core, own screens tested with a stand-in server |
@@ -60,7 +63,7 @@ These were in the original plan and are missing. The apps show no buttons for th
 
 **Coach and camera**
 - A free conversation with the coach. It answers questions one by one from fixed rules, see [AI_MODELS](docs/AI_MODELS.md).
-- Recognising exercises, judging technique, and recognising food with the camera
+- Recognising exercises and judging technique
 - Choosing and downloading models
 
 **Friends**

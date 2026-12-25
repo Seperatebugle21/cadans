@@ -4,6 +4,8 @@ import XCTest
 @MainActor
 class AppTestCase: XCTestCase {
     var app: XCUIApplication!
+    /// What the app gets to know on top of its arguments, such as where a photo is.
+    var environment: [String: String] = [:]
 
     override func setUp() async throws { continueAfterFailure = false }
 
@@ -20,6 +22,7 @@ class AppTestCase: XCTestCase {
         if left < 240 { sleep(UInt32(left) + 2) }
         app = XCUIApplication()
         app.launchArguments = [start, "-language", "en"] + extra
+        app.launchEnvironment = environment
         app.launch()
         // On a slow Mac it can take a while before the first page is there. Whoever scrolls before that ends up anywhere.
         if start == "-sample", !extra.contains("-locked") { _ = app.scrollViews.firstMatch.waitForExistence(timeout: 60) }
@@ -633,6 +636,28 @@ final class FlowTests: AppTestCase {
         }
         XCTAssertEqual(Set(seen).count, 4, "Every place has its own phase: \(seen)")
         shoot("night-finger")
+    }
+
+    /// A real photo, and the real models that look at it.
+    func testAPhotoOfThePlateFillsInAMeal() throws {
+        environment["PLATE"] = try XCTUnwrap(Bundle(for: FlowTests.self).path(forResource: "plate", ofType: "jpg"))
+        launch("-sample")
+        open("food")
+        tap("Add food: Dinner")
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Take a photo of your plate'")).firstMatch)
+        tap("From above")
+        shoot("plate-fit")
+        tap("What is on it?")
+        XCTAssertTrue(app.staticTexts["On your plate"].waitForExistence(timeout: 120))
+        sleep(1)
+        shoot("plate-result")
+        let more = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'More: '")).firstMatch
+        XCTAssertTrue(more.waitForExistence(timeout: 5))
+        let food = String(more.label.dropFirst("More: ".count))
+        tap(more)
+        tap("Add to Dinner")
+        find(food)
+        shoot("plate-added")
     }
 
     func testAMilestoneIsCheckedAndAppears() {

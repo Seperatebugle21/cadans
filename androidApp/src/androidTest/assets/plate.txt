@@ -1,0 +1,288 @@
+What the models say about plate.jpg, where they were measured: how likely each food is, and what is on the plate in grams.
+chance|Banana|0.001
+chance|Apple, with skin|0.000
+chance|Pear|0.000
+chance|Orange|0.001
+chance|Mandarin|0.000
+chance|Strawberries|0.001
+chance|Blueberries|0.000
+chance|Raspberries|0.000
+chance|Blackberries|0.000
+chance|Grapes|0.000
+chance|Kiwi|0.000
+chance|Pineapple|0.000
+chance|Mango|0.000
+chance|Peach|0.000
+chance|Nectarine|0.000
+chance|Apricot|0.000
+chance|Watermelon|0.000
+chance|Melon|0.000
+chance|Lemon|0.001
+chance|Lime|0.000
+chance|Avocado|0.000
+chance|Cherries|0.000
+chance|Plum|0.000
+chance|Fig|0.000
+chance|Pomegranate|0.000
+chance|Grapefruit|0.000
+chance|Medjool date|0.000
+chance|Fruit salad|0.000
+chance|Tomato|0.001
+chance|Cherry tomatoes|0.001
+chance|Cucumber|0.000
+chance|Lettuce|0.001
+chance|Mixed salad leaves|0.002
+chance|Spinach, raw|0.000
+chance|Spinach, cooked|0.001
+chance|Rocket|0.001
+chance|Broccoli, boiled|0.001
+chance|Cauliflower, cooked|0.000
+chance|Carrots, cooked|0.001
+chance|Carrot|0.000
+chance|Onions, fried|0.004
+chance|Onion|0.000
+chance|Spring onion|0.000
+chance|Leek|0.000
+chance|Red pepper, cooked|0.000
+chance|Red pepper|0.000
+chance|Courgette, cooked|0.001
+chance|Aubergine, cooked|0.001
+chance|Mushrooms, fried|0.003
+chance|Green beans, cooked|0.001
+chance|Peas|0.000
+chance|Peas and carrots|0.000
+chance|Mixed vegetables, cooked|0.000
+chance|Brussels sprouts, cooked|0.000
+chance|Belgian endive (witloof)|0.000
+chance|Celery|0.000
+chance|Asparagus, cooked|0.000
+chance|Beetroot, cooked|0.000
+chance|Red cabbage, cooked|0.001
+chance|White cabbage, cooked|0.001
+chance|Sauerkraut|0.002
+chance|Kale|0.001
+chance|Pak choi|0.000
+chance|Sweetcorn|0.000
+chance|Corn on the cob, cooked|0.001
+chance|Radish|0.000
+chance|Artichoke|0.000
+chance|Pumpkin|0.000
+chance|Snow peas|0.000
+chance|Bean sprouts|0.000
+chance|Edamame|0.000
+chance|Gherkin|0.000
+chance|Black olives|0.003
+chance|Green olives|0.000
+chance|Ratatouille|0.000
+chance|Stir-fried vegetables|0.001
+chance|Potatoes, boiled|0.002
+chance|Roast potatoes|0.010
+chance|Baked potato|0.001
+chance|Mashed potato|0.002
+chance|Chips (fries)|0.005
+chance|Potato croquettes|0.004
+chance|Rösti|0.038
+chance|Sweet potato, baked|0.002
+chance|Sweet potato fries|0.000
+chance|Gratin dauphinois|0.002
+chance|Carrot mash (stoemp)|0.000
+chance|Potato salad with mayonnaise|0.001
+chance|White rice, cooked|0.002
+chance|Brown rice, cooked|0.001
+chance|Fried rice|0.018
+chance|Couscous, cooked|0.001
+chance|Bulgur, cooked|0.002
+chance|Quinoa, cooked|0.001
+chance|Risotto|0.001
+chance|Paella|0.002
+chance|Pasta, cooked|0.001
+chance|Spaghetti bolognese|0.002
+chance|Pasta with tomato sauce|0.000
+chance|Spaghetti carbonara|0.004
+chance|Pasta with cream sauce|0.000
+chance|Pasta with pesto|0.000
+chance|Macaroni cheese|0.001
+chance|Lasagne|0.002
+chance|Ravioli in cream sauce|0.000
+chance|Gnocchi|0.000
+chance|Pasta salad|0.000
+chance|Noodles, cooked|0.001
+chance|Stir-fried noodles|0.002
+chance|Pad thai|0.000
+chance|Ramen|0.000
+chance|Pizza margherita|0.004
+chance|Pizza with salami|0.005
+chance|Pizza with vegetables|0.001
+chance|Cheeseburger|0.015
+chance|Hot dog in a bun|0.018
+chance|Chicken burger|0.001
+chance|Burrito|0.002
+chance|Taco|0.006
+chance|Chicken quesadilla|0.003
+chance|Nachos with cheese|0.001
+chance|Tortilla chips|0.000
+chance|Wrap, wheat|0.008
+chance|Chicken fajita|0.001
+chance|Falafel|0.001
+chance|Döner kebab in bread|0.005
+chance|Döner or kebab meat|0.005
+chance|Club sandwich|0.002
+chance|Ham and cheese sandwich|0.002
+chance|Baguette with ham and cheese|0.004
+chance|Toasted cheese sandwich (croque)|0.002
+chance|Bruschetta|0.002
+chance|White bread|0.014
+chance|Wholemeal bread|0.004
+chance|Bread roll, white|0.006
+chance|Pita bread|0.083
+chance|Garlic bread|0.004
+chance|Croutons|0.001
+chance|Croissant|0.001
+chance|Pain au chocolat|0.001
+chance|Bagel|0.005
+chance|Soft pretzel|0.001
+chance|Steak, fried|0.066
+chance|Roast beef|0.013
+chance|Minced beef, fried|0.106
+chance|Meatballs in cream sauce|0.005
+chance|Meatballs in tomato sauce|0.055
+chance|Meatloaf|0.062
+chance|Beef in gravy|0.024
+chance|Flemish beef stew|0.005
+chance|Beef stew with vegetables|0.003
+chance|Vol-au-vent (chicken in cream sauce)|0.000
+chance|Chilli con carne|0.003
+chance|Pork chop, fried|0.007
+chance|Breaded schnitzel|0.004
+chance|Spare ribs|0.008
+chance|Roast pork|0.002
+chance|Pork sausage, fried|0.873
+chance|Black pudding|0.683
+chance|Bacon, fried|0.038
+chance|Cooked ham|0.015
+chance|Prosciutto|0.004
+chance|Salami|0.098
+chance|Steak tartare|0.041
+chance|Lamb chop, fried|0.010
+chance|Duck breast, fried|0.006
+chance|Chicken breast, cooked|0.003
+chance|Chicken thigh, cooked|0.002
+chance|Chicken drumstick, grilled|0.002
+chance|Chicken wings|0.002
+chance|Chicken nuggets|0.001
+chance|Crispy chicken strips|0.004
+chance|Chicken curry|0.002
+chance|Sweet and sour chicken|0.000
+chance|Chicken teriyaki|0.001
+chance|Chicken skewer|0.005
+chance|Beef with broccoli|0.000
+chance|Salmon, cooked|0.002
+chance|Smoked salmon|0.001
+chance|Cod, baked|0.001
+chance|Battered cod|0.001
+chance|Fish fingers|0.001
+chance|Tuna steak, fried|0.000
+chance|Tuna in water|0.000
+chance|Prawns, cooked|0.001
+chance|Fried prawns|0.001
+chance|Fried squid rings|0.000
+chance|Mussels, steamed|0.000
+chance|Oysters|0.000
+chance|Lobster, cooked|0.000
+chance|Scallops, grilled|0.001
+chance|Sushi roll with salmon|0.000
+chance|Salmon nigiri|0.000
+chance|Salmon sashimi|0.000
+chance|Egg, boiled|0.063
+chance|Fried egg|0.836
+chance|Scrambled egg|0.191
+chance|Omelette|0.153
+chance|Poached egg|0.160
+chance|Quiche lorraine|0.003
+chance|Shepherd's pie|0.004
+chance|Chicory with ham and cheese sauce|0.000
+chance|Moussaka|0.007
+chance|Stuffed pepper|0.001
+chance|Tofu, firm|0.000
+chance|Tempeh|0.000
+chance|Chickpeas, cooked|0.000
+chance|Lentils, cooked|0.001
+chance|Kidney beans, cooked|0.000
+chance|Black beans, cooked|0.001
+chance|Beans in tomato sauce|0.003
+chance|Hummus|0.002
+chance|Guacamole|0.000
+chance|Tzatziki|0.001
+chance|Feta|0.000
+chance|Mozzarella|0.002
+chance|Goat cheese, soft|0.001
+chance|Gouda|0.000
+chance|Brie|0.000
+chance|Blue cheese|0.000
+chance|Parmesan|0.000
+chance|Cottage cheese|0.001
+chance|Tomato and mozzarella salad|0.000
+chance|Caesar salad with chicken|0.001
+chance|Greek salad|0.000
+chance|Mixed salad|0.000
+chance|Coleslaw|0.000
+chance|Tuna salad|0.000
+chance|Niçoise salad|0.001
+chance|Poké bowl with salmon|0.000
+chance|Tomato soup|0.000
+chance|Vegetable soup|0.000
+chance|Pumpkin soup|0.000
+chance|Pea soup|0.000
+chance|Chicken noodle soup|0.000
+chance|French onion soup|0.000
+chance|Cream of vegetable soup|0.000
+chance|Miso soup|0.000
+chance|Pho|0.000
+chance|Dumplings (gyoza), fried|0.001
+chance|Dumplings (dim sum), steamed|0.000
+chance|Fried spring roll|0.003
+chance|Fresh spring roll (rice paper)|0.000
+chance|Samosa|0.001
+chance|Onion rings|0.002
+chance|Gravy|0.011
+chance|Hollandaise or béarnaise|0.010
+chance|Mayonnaise|0.002
+chance|Ketchup|0.003
+chance|Pesto|0.000
+chance|Salsa|0.000
+chance|Butter, salted|0.001
+chance|Jam|0.000
+chance|Greek yoghurt, whole milk|0.001
+chance|Oat porridge|0.003
+chance|Granola|0.001
+chance|Almonds|0.000
+chance|Walnuts|0.000
+chance|Mixed nuts|0.000
+chance|Crisps|0.001
+chance|Popcorn, plain|0.000
+chance|Pancakes (American)|0.006
+chance|Pancake|0.002
+chance|Waffle|0.001
+chance|French toast|0.029
+chance|Doughnut|0.001
+chance|Fruit muffin|0.001
+chance|Chocolate cake|0.001
+chance|Cheesecake|0.000
+chance|Apple pie|0.000
+chance|Fruit tart|0.000
+chance|Tiramisu|0.000
+chance|Brownie|0.002
+chance|Chocolate chip cookie|0.002
+chance|Vanilla ice cream, full fat|0.000
+chance|Chocolate mousse|0.000
+chance|Rice pudding|0.001
+chance|Custard|0.001
+chance|Éclair|0.000
+chance|Danish pastry|0.001
+chance|Meringue|0.000
+chance|Milk chocolate|0.001
+chance|Gummy sweets|0.000
+chance|Olive oil|0.003
+chance|Vinaigrette|0.000
+plate|Pork sausage, fried|271
+plate|Fried egg|184

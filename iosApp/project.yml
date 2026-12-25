@@ -34,6 +34,11 @@ targets:
       - path: ../build/catalog/off.db
         buildPhase: resources
         group: Catalog
+      # The two models that see what is on a plate, made for Core ML out of the same numbers as the ones for Android.
+      - path: Models/PlateEyes.mlpackage
+        buildPhase: sources
+      - path: Models/PlateFood.mlpackage
+        buildPhase: sources
       - path: ../sounds/raw
         buildPhase: resources
         group: Sounds
@@ -158,6 +163,12 @@ targets:
       - path: ../androidApp/src/androidTest/assets/portrait.jpg
         buildPhase: resources
         group: Tests
+      - path: ../androidApp/src/androidTest/assets/plate.jpg
+        buildPhase: resources
+        group: Tests
+      - path: ../androidApp/src/androidTest/assets/plate.txt
+        buildPhase: resources
+        group: Tests
       - path: ../androidApp/src/androidTest/assets/located.jpg
         buildPhase: resources
         group: Tests
@@ -177,7 +188,11 @@ targets:
   CadansUITests:
     type: bundle.ui-testing
     platform: iOS
-    sources: [UITests]
+    sources:
+      - path: UITests
+      - path: ../androidApp/src/androidTest/assets/plate.jpg
+        buildPhase: resources
+        group: Tests
     dependencies:
       - target: Cadans
     settings:

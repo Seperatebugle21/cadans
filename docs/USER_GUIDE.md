@@ -20,7 +20,7 @@ The strokes show how long you moved each day of this week.
 - **Skip today** leaves out what is planned for today, and *Do it today after all* takes that back. A routine that comes every so many days moves along.
 - **A reminder** comes along with the days: only on a day with a training that is still open, and it names that training. A routine that comes every so many days is brought up on three days at most when nothing happens. The time is an hour after you usually start, and can be changed under *Settings, Reminders*.
 - **Fill in** weight and repetitions and tick the set. The rest timer starts by itself and also shows on your lock screen.
-- **Seconds instead of repetitions**: planks, stretches, carries and other things that you hold are counted in seconds. *Start the timer* gives you five seconds to get ready, counts, and fills in the set when you stop. With *Count in reps* or *Count in seconds* in the menu of an exercise you choose the other way, as long as no set is done. In a routine and for an exercise of your own you choose it too.
+- **Seconds instead of repetitions**: planks, stretches, carries and other things that you hold are counted in seconds. *Start the timer* gives you five seconds to get ready, counts, and fills in the set by itself. After that the rest starts, and when the rest is over the next set starts counting by itself, so you only press a button for the first one. Your phone gives a tone each time. With *Count in reps* or *Count in seconds* in the menu of an exercise you choose the other way, as long as no set is done. In a routine and for an exercise of your own you choose it too.
 - **Tap the set number** to make it a warm-up, drop set or set to failure, or to note how many repetitions you had left.
 - **The menu of an exercise** lets you swap it, add warm-up sets or remove it.
 - **Find an exercise** by its name, its English name, a muscle, the equipment, or a kind such as *yoga* or *pilates*.
@@ -29,6 +29,8 @@ The strokes show how long you moved each day of this week.
 - **Send a routine to a friend**: open the menu of a routine and choose *Send to a friend*. Your friend sees it under *Friends*, looks at the exercises, and takes it over or not. What your friend changes after that is not changed in yours. Weights are not sent.
 - **Sound**: a short tone when a rest is over or a timer starts. The speaker at the top turns it off.
 - **Your records**, at the bottom of Training: push-ups, plank, squats and pull-ups in one go. Let the camera count, use the timer, or fill it in yourself.
+- **A record in kilos**, such as your bench press: *Add a record*, choose the exercise and fill in the weight and how many times. The heaviest weight of your trainings counts too. Tap a record to see how it grew.
+- **Towards one goal**: *Training, Towards one goal*. Choose your first pull-up, a number of push-ups or squats in a row, a plank, or a weight. Say what you can do now and on which days. The app shows week by week how it builds up, and puts the trainings on those days. Does it go too fast, then a week comes back; does it go well, then a part is skipped.
 - **Count with the camera** (same menu, still being tried out): put your phone at your side, about two metres away, with your whole body in the picture, and hold the starting position. When a push-up or squat was clearly not deep enough, the app says so. The number is only filled in when you tap *Use*, and you can correct it first.
 - **Supersets**: link two exercises in the routine. The timer waits until you have done both.
 - When you finish, you see your records. The history is on the Training screen.
@@ -41,6 +43,8 @@ The strokes show how long you moved each day of this week.
 - Tap a logged food to change the amount or remove it.
 - *All nutrients* shows vitamins and minerals. "Known for 3 of 5" means that two foods do not state the value, so the real amount may be higher.
 - **A photo of the label**: when you create a food, *Photo of the label* reads the values for you. Hold the phone straight, with the whole table or text in the picture and without shine. Look at the numbers next to the package before you save.
+- **A photo of your plate**: add food to a meal and choose *Take a photo of your plate*. Hold the phone above the plate, with the edge of the plate on the ring, and say once how big your plate is: from that the app knows how big everything on it is. You get a list with what lies on it, how much, how many pieces, and the kcal. **Go through that list.** Tap a food to change the grams or to choose something else, take away what is wrong and add what is missing. Oil, butter, sugar and what lies underneath cannot be seen. When the app doubts between foods, it shows what else it could be.
+- **A plate photo that goes well**: straight from above, with enough light, one plate, and the food next to each other instead of on a heap. A photo that you already have works too: move and pinch it until the plate is on the ring.
 - **A recipe from a link**: *Recipes, Recipe from a link*. Paste the address of a page with a recipe, or the ingredients themselves. The app looks up each ingredient and shows what it chose. Tap one to choose another food, because "a spoon" or "an onion" is an average.
 - **A menu for the week**: ask the coach *Make a menu for my week*. Change a meal that you do not want, and put it in your plan. Then the shopping list is ready too.
 - **Not in the list?** The app can look a barcode up on the internet, when you allow that. If nobody knows it, create the food from the label, with a photo if you like. With *Share this product with everyone* it goes to an admin, and after that everybody can scan it.
@@ -57,6 +61,8 @@ The strokes show how long you moved each day of this week.
 - **Check-in** takes ten seconds and also works without a watch.
 - **Muscle map**: *Health, Muscle map* shows from the front and the back which muscles still have to recover. Tap one to see when it is ready. It is an estimate from your trainings, so how you feel counts more.
 - **Milestones**: a body weight, a lift or a distance you want to reach, by a certain day if you like. Progress comes from what you log. A weight that is too low for your height, or too fast, is refused.
+- **What the coach thinks of your night** stands with it in a few sentences: what was good, what was not, and what may help tonight.
+- **Your activities**: tap one to see everything about it: time, distance, pace, each kilometre, heart rate and zones, and what the coach thinks of it. With GPS you also see your route. The map under it is only loaded after you choose *Show the map*, because then the maker of the map sees which area you look at. *Settings* turns it off again.
 - **Connecting your watch**: *Settings, Health data*. The app reads from Apple Health or Health Connect, so your watch has to send its data there first. The first time it reads everything there is, which can take a while with years of data. After that it looks by itself when you open the app.
 - **Only the last 30 days on Android?** Health Connect asks a separate permission for older data. Tap *Also read older data* on the same screen. Old versions of Health Connect cannot give it.
 - On an iPhone *Read new data* on that screen reads everything again, for instance after you allowed something extra.
@@ -131,7 +137,7 @@ The coach has its own place in the middle of the bar, between Training and Food.
 - "Coach, how did I sleep?", "Coach, how is my recovery?" and "Coach, how is my week going?"
 - "Ask Coach", and then any other question when Siri asks for it
 
-Open the app once after installing it, so that Siri learns the sentences. Siri listens in the language of Siri itself, and the answer is in the language of the app. The questions also stand in the *Shortcuts* app, where you can give each of them words of your own or put it on the Action button. When Siri does not find the app by the name *Coach*, say *Cadans*. When the app is locked, Siri says so and does not give the answer.
+Open the app once after installing it, so that Siri learns the sentences. Siri listens in the language of Siri itself, and the answer is in the language of the app. The questions also stand in the *Shortcuts* app, where you can give each of them words of your own or put it on the Action button. When Siri does not find the app by the name *Coach*, say *Cadans*. Siri also answers when the app itself is locked, after your iPhone has seen that it is you. Do you not want that? Turn off *Let Siri answer* below the lock in the settings.
 
 **Android.** Hold the icon of the app and choose a question. The coach opens and reads the answer aloud, unless your phone is silent. You can drag a question to your home screen. Asking the assistant of Google in the same way is only possible for apps from the Play Store.
 

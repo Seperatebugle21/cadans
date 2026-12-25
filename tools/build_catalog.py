@@ -169,11 +169,14 @@ def add_kitchen(db):
 
 def add_plate(db):
     """What a photo of a plate can show. The order is that of the numbers that the model gives, see tools/plate."""
+    test = ROOT / "androidApp/src/androidTest/assets/plate.txt"
+    known = [line.split("|")[1] for line in test.read_text().splitlines() if line.startswith("chance|")]
+    assert known == [row[0] for row in read("plate.tsv")], "plate.tsv has other foods than the model was trained with"
     codes = dict(db.execute("SELECT name, code FROM food WHERE translations IS NOT NULL ORDER BY popularity"))
     rows = []
-    for name, portion, piece, density, *_ in read("plate.tsv"):
+    for name, portion, piece, density, _, _, kin, mix in read("plate.tsv"):
         assert name in codes, f"No food with a name in every language: {name}"
-        rows.append((codes[name], portion, piece, density))
+        rows.append((codes[name], portion, piece, density, kin, mix))
     assert len({row[0] for row in rows}) == len(rows), "A food is twice in plate.tsv"
     db.execute("INSERT INTO extra VALUES ('plate', ?)", ("\n".join("\t".join(row) for row in rows).encode(),))
 

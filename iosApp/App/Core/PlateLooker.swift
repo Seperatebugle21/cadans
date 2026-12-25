@@ -16,7 +16,10 @@ enum PlateLooker {
     static func numbers(_ square: CGImage) throws -> PlateNumbers {
         let seen = try run("PlateEyes", ["image": MLFeatureValue(shapedArray: try pixels(square))])
         let found = try run("PlateFood", ["tokens": try value(seen, "tokens"), "pool": try value(seen, "pool")])
-        return SwiftNamesKt.plateNumbers(present: try data(found, "present"), here: try data(found, "here"), weight: try data(found, "weight"), middle: try data(found, "middle"))
+        return SwiftNamesKt.plateNumbers(
+            present: try data(found, "present"), here: try data(found, "here"), weight: try data(found, "weight"), middle: try data(found, "middle"),
+            food: try data(found, "food"), mass: try data(found, "mass"), rich: try data(found, "rich")
+        )
     }
 
     private static func run(_ name: String, _ inputs: [String: MLFeatureValue]) throws -> MLFeatureProvider {

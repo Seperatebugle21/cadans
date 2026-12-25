@@ -193,6 +193,28 @@ final class CoreTests: XCTestCase {
         }
     }
 
+    /// The same photo and numbers as in the test on Android. What the models say has to be what they said where they were measured.
+    func testThePhoneSeesOnAPlateWhatWasMeasured() throws {
+        let bundle = Bundle(for: CoreTests.self)
+        let photo = try XCTUnwrap(UIImage(contentsOfFile: try XCTUnwrap(bundle.path(forResource: "plate", ofType: "jpg")))?.cgImage)
+        let lines = try String(contentsOf: XCTUnwrap(bundle.url(forResource: "plate", withExtension: "txt")), encoding: .utf8).split(separator: "\n").map { $0.split(separator: "|").map(String.init) }
+        let foods = Self.core().nutrition.plateFoods()
+        let start = Date.now
+        let numbers = try PlateLooker.numbers(photo)
+        print("PLATE \(Date.now.timeIntervalSince(start)) s for a photo")
+        let expected = lines.filter { $0[0] == "chance" }.compactMap { Double($0[2]) }
+        XCTAssertEqual(expected.count, foods.count)
+        XCTAssertEqual(Int(numbers.present.size), foods.count)
+        for (index, chance) in expected.enumerated() {
+            let found = 1 / (1 + exp(-Double(numbers.present.get(index: Int32(index)))))
+            XCTAssertEqual(found, chance, accuracy: 0.15, foods[index].food.name)
+        }
+        let plate = Dictionary(uniqueKeysWithValues: lines.filter { $0[0] == "plate" }.map { ($0[1], Double($0[2]) ?? 0) })
+        let items = PlateReader.shared.read(numbers: numbers, foods: foods, shot: PlateShot(size: .normal, tilt: 0, way: .pi / 2, edges: PlateEdges.companion.whole))
+        XCTAssertEqual(Set(items.map(\.food.name)), Set(plate.keys))
+        for item in items { XCTAssertEqual(item.grams, plate[item.food.name] ?? 0, accuracy: (plate[item.food.name] ?? 0) * 0.2, item.food.name) }
+    }
+
     func testDaysGoToSwiftAndBack() {
         for iso in ["2026-01-01", "2026-03-29", "2026-10-25", "2028-02-29", "2026-12-31"] {
             let day = Days.shared.parse(iso: iso)

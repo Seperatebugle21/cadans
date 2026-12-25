@@ -6,17 +6,39 @@ import app.cadans.model.Nutrient
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.hypot
+import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /** What fills the circle on the photo. From that the app knows how big everything on it is. */
 enum class PlateSize(val centimetres: Double) { Small(21.0), Normal(27.0), Large(31.0), Bowl(17.0) }
 
+/** The part of the square that the photo fills, from 0 to 1. Around it there is nothing to see. */
+data class PlateEdges(val left: Double, val top: Double, val right: Double, val bottom: Double) {
+    /** How much of a place, counted from the corner at the top left, is on the photo. */
+    fun inside(place: Int): Double {
+        fun part(at: Int, from: Double, to: Double) = (min(to * PlateShot.SIDE, at + 1.0) - max(from * PlateShot.SIDE, at.toDouble())).coerceIn(0.0, 1.0)
+        return part(place % PlateShot.SIDE, left, right) * part(place / PlateShot.SIDE, top, bottom)
+    }
+
+    companion object {
+        val whole = PlateEdges(0.0, 0.0, 1.0, 1.0)
+
+        /** For a square with sides of [side] pixels around a point of a photo. [x] and [y] of that point go from 0 to 1. */
+        fun around(x: Double, y: Double, side: Double, width: Double, height: Double): PlateEdges {
+            val left = (side / 2 - x * width) / side
+            val top = (side / 2 - y * height) / side
+            return PlateEdges(max(0.0, left), max(0.0, top), min(1.0, left + width / side), min(1.0, top + height / side))
+        }
+    }
+}
+
 /**
  * How a photo was made: the edge of the plate lies on a ring in the middle of a square. [tilt] is how far the phone was from flat
  * above the plate, in radians, and [way] is the direction on the photo in which the plate looks flatter because of that.
  */
-data class PlateShot(val size: PlateSize, val tilt: Double = 0.0, val way: Double = PI / 2) {
+data class PlateShot(val size: PlateSize, val tilt: Double = 0.0, val way: Double = PI / 2, val edges: PlateEdges = PlateEdges.whole) {
     /** How high the ring is when it is one wide. */
     val flatness: Double get() = cos(tilt.coerceIn(0.0, STEEPEST))
 
@@ -55,7 +77,13 @@ class PlateFood(
     val piece: Double,
     /** How many grams usually lie on a square centimetre of the plate. */
     val density: Double,
-)
+    /** Groups of foods that look like each other. */
+    val kin: Set<String>,
+    /** Whether it is made of several foods, such as lasagne. */
+    val mixed: Boolean,
+) {
+    fun looksLike(other: PlateFood): Boolean = kin.any(other.kin::contains)
+}
 
 /**
  * Something that was found on a plate. [x] and [y] say where it lies on the photo, from 0 to 1, or are null for what somebody added.
@@ -96,7 +124,7 @@ data class PlateItem(
 /** What it could also be, and how much there would be of it then. */
 data class PlateGuess(val food: Food, val grams: Double, val pieces: Int = 0)
 
-object Plates {
+object OnPlate {
     /** The plate turned out to be bigger or smaller, so what lies on it is too. What somebody filled in stays. */
     fun resized(items: List<PlateItem>, from: PlateSize, to: PlateSize): List<PlateItem> {
         val factor = (to.centimetres / from.centimetres).let { it * it }

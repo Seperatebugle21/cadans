@@ -4,11 +4,12 @@ import app.cadans.model.Food
 import app.cadans.model.FoodSource
 import app.cadans.model.Nutrient
 import app.cadans.model.Nutrients
+import app.cadans.nutrition.OnPlate
+import app.cadans.nutrition.PlateEdges
 import app.cadans.nutrition.PlateGuess
 import app.cadans.nutrition.PlateItem
 import app.cadans.nutrition.PlateShot
 import app.cadans.nutrition.PlateSize
-import app.cadans.nutrition.Plates
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.test.Test
@@ -48,20 +49,29 @@ class PlateTest {
 
     @Test
     fun aBiggerPlateHasMoreOnItExceptWhatSomebodyWeighed() {
-        val large = Plates.resized(listOf(potatoes, rice.weighing(100.0)), PlateSize.Normal, PlateSize.Large)
+        val large = OnPlate.resized(listOf(potatoes, rice.weighing(100.0)), PlateSize.Normal, PlateSize.Large)
         assertEquals(210 * (31.0 / 27) * (31.0 / 27), large[0].grams, 0.01)
         assertEquals(100.0, large[1].grams)
-        assertEquals(210.0, Plates.resized(large, PlateSize.Large, PlateSize.Normal)[0].grams, 0.01)
+        assertEquals(210.0, OnPlate.resized(large, PlateSize.Large, PlateSize.Normal)[0].grams, 0.01)
     }
 
     @Test
     fun somethingElseAndSomethingMore() {
         val soup = food("soup", 40.0)
-        val more = Plates.added(Plates.added(listOf(potatoes, rice), soup, 250.0), soup, 100.0)
+        val more = OnPlate.added(OnPlate.added(listOf(potatoes, rice), soup, 250.0), soup, 100.0)
         assertEquals(4, more.map { it.id }.toSet().size)
-        assertEquals(0.86 * 210 + 1.3 * 180 + 0.4 * 350, Plates.kcal(more), 0.01)
-        assertEquals("soup" to 0, Plates.replaced(more, 0, soup, 30.0)[0].let { it.food.name to it.pieces })
-        assertEquals(listOf(210.0, 180.0, 250.0, 100.0), Plates.meal(more).map { it.grams })
+        assertEquals(0.86 * 210 + 1.3 * 180 + 0.4 * 350, OnPlate.kcal(more), 0.01)
+        assertEquals("soup" to 0, OnPlate.replaced(more, 0, soup, 30.0)[0].let { it.food.name to it.pieces })
+        assertEquals(listOf(210.0, 180.0, 250.0, 100.0), OnPlate.meal(more).map { it.grams })
+    }
+
+    @Test
+    fun theSquareCanBeLargerThanThePhoto() {
+        // A photo of 400 by 300 in a square of 600: a band of 100 is empty on the left and on the right, and of 150 above and below.
+        val edges = PlateEdges.around(0.5, 0.5, 600.0, 400.0, 300.0)
+        for ((expected, found) in listOf(1 / 6.0 to edges.left, 0.25 to edges.top, 5 / 6.0 to edges.right, 0.75 to edges.bottom)) assertEquals(expected, found, 1e-9)
+        assertEquals(256 * 400 * 300 / 360_000.0, (0 until 256).sumOf(edges::inside), 0.01)
+        assertEquals(PlateEdges.whole, PlateEdges.around(0.4, 0.5, 200.0, 400.0, 300.0))
     }
 
     @Test

@@ -182,8 +182,11 @@ class Texts(language: String, private val now: Now) {
     fun with(key: T, first: Any, second: Any, third: Any): String = fill(key, listOf(first, second, third))
     internal fun with(key: T, first: Any, second: Any, third: Any, fourth: Any): String = fill(key, listOf(first, second, third, fourth))
 
-    private fun fill(key: T, values: List<Any>): String =
-        values.foldIndexed(this[key]) { i, text, value -> text.replace("{$i}", if (value is Int) number(value.toDouble()) else value.toString()) }
+    private fun fill(key: T, values: List<Any>): String = values.foldIndexed(this[key]) { i, text, value ->
+        val word = if (value is Int) number(value.toDouble()) else value.toString()
+        // A German sentence that ends with "8 Std." has one full stop, not two.
+        (if (word.endsWith('.')) text.replace("{$i}.", word) else text).replace("{$i}", word)
+    }
 
     private fun named(prefix: String, value: Enum<*>, suffix: String = ""): String = this[T.valueOf("${prefix}_${value.name}$suffix")]
 

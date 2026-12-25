@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
@@ -329,11 +330,15 @@ fun TrashScreen(go: Navigator) {
     val core = LocalCore.current
     val t = LocalTexts.current
     val items = live { it.trash.items() }
+    // With large letters there is no room left for the name next to the button.
+    val large = LocalDensity.current.fontScale > 1.3f
     Screen(t[T.Trash], go::back) {
         if (items == null) return@Screen
         item { Quiet(t[if (items.isEmpty()) T.TrashEmpty else T.TrashBody], Modifier.padding(bottom = 8.dp)) }
         rows(items, { "${it.collection}/${it.id}" }) { entry ->
-            Entry(entry.title, "${entry.kind} · ${t.relative(core.store.now.dayOf(entry.deletedAtMs))}", trailing = { TextButton({ core.trash.restore(entry) }) { Text(t[T.Restore]) } }) { core.trash.restore(entry) }
+            val back = @Composable { TextButton({ core.trash.restore(entry) }) { Text(t[T.Restore]) } }
+            Entry(entry.title, "${entry.kind} · ${t.relative(core.store.now.dayOf(entry.deletedAtMs))}", trailing = { if (!large) back() }) { core.trash.restore(entry) }
+            if (large) back()
         }
     }
 }
@@ -348,6 +353,10 @@ private val sources = listOf(
     Source("Material Symbols", "Apache 2.0", "https://github.com/google/material-design-icons"),
     Source("ZXing, ZXing-C++", "Apache 2.0", "https://github.com/zxing-cpp/zxing-cpp"),
     Source("BlazePose, LiteRT", "Apache 2.0", "https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker"),
+    Source("SigLIP 2", "Apache 2.0", "https://github.com/google-research/big_vision"),
+    Source("Nutrition5k", "CC BY 4.0", "https://github.com/google-research-datasets/Nutrition5k"),
+    Source("Open Images", "CC BY 4.0, CC BY 2.0", "https://storage.googleapis.com/openimages/web/index.html"),
+    Source("OpenStreetMap", "ODbL 1.0", "https://www.openstreetmap.org/copyright"),
     Source("Jetpack, Kotlin, Ktor, SQLDelight", "Apache 2.0", "https://github.com/Seperatebugle21/Cadans"),
 )
 

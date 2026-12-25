@@ -99,8 +99,9 @@ class Catalog(generic: SqlDriver, openFoodFacts: SqlDriver, private val language
 
     /** What a photo of a plate can show, in the order of the numbers that the model gives. */
     fun plate(): List<PlateFood> = extra(genericQueries, "plate")?.decodeToString().orEmpty().lineSequence().filter(String::isNotEmpty).map { line ->
-        val (code, portion, piece, density) = line.split('\t')
-        PlateFood(common(code) ?: error("No food for $code"), portion.toDouble(), piece.toDouble(), density.toDouble())
+        val cells = line.split('\t')
+        val (portion, piece, density) = cells.subList(1, 4).map(String::toDouble)
+        PlateFood(common(cells[0]) ?: error("No food for ${cells[0]}"), portion, piece, density, cells[4].split(',').filter(String::isNotEmpty).toSet(), cells[5] == "1")
     }.toList()
 
     private fun extra(queries: CatalogQueries, name: String): ByteArray? = queries.extraOf(name).executeAsOneOrNull()
@@ -119,6 +120,9 @@ class Catalog(generic: SqlDriver, openFoodFacts: SqlDriver, private val language
 
         /** What is mostly for recipes comes last, unless people call it that and it is ready to eat: who types "fromage" means Emmental. */
         fun weight(typed: String): Long = if (weight < DISH && !raw && typed in also && typed != head) DISH + 1 else weight
+
+        /** Whether people call it that: 0 when it is the name itself, 1 when it is another word for it and 2 when it is a kind of it. */
+        fun called(typed: String, wanted: List<String>): Int? = if (head == typed) 0 else if (typed in also) 1 else if (words.containsAll(wanted)) 2 else null
 
         /** How well it fits, 0 is best and null is not at all. [typed] is [wanted] with spaces between. */
         fun distance(typed: String, wanted: List<String>): Int? {
@@ -153,6 +157,14 @@ class Catalog(generic: SqlDriver, openFoodFacts: SqlDriver, private val language
         }
         // The everyday foods come first in the file with products, so that not all of it has to be read.
         return (read(genericQueries, Long.MAX_VALUE, false) + read(offQueries, 1000, true)).also { knownFoods = lang to it }
+    }
+
+    /** The food that somebody means with a few words, or null when none of the everyday foods is called that. */
+    fun meant(text: String): Food? {
+        val typed = Questions.plain(text)
+        val wanted = typed.split(' ')
+        return knownFoods().filterNot { it.packaged }.mapNotNull { food -> food.called(typed, wanted)?.let { food to it } }
+            .minWithOrNull(compareBy({ it.second }, { (food, _) -> -food.weight(typed) }, { it.first.name.length }))?.let { common(it.first.code) }
     }
 
     /** Foods with a translated name come first, then products, then the long American tail. */

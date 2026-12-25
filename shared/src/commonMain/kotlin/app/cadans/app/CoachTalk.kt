@@ -370,7 +370,10 @@ class CoachTalk internal constructor(
         aboutLast(question, meant)?.let { return it }
         // Something that needs a name, such as a food, passes the question on when that name is missing.
         // "A breakfast with a lot of protein" asks for a meal, not for an explanation about protein.
-        val topics = if (meant.meal != null && Topic.Eat in meant.topics && meant.topics.first() in setOf(Topic.Protein, Topic.Fiber)) listOf(Topic.Eat) + meant.topics else meant.topics
+        // And so does "what can I eat for dinner with chicken", which is not about chicken by itself.
+        val open = Questions.plain(question).substringBefore(' ') in WHAT
+        val asksMeal = meant.topics.firstOrNull().let { it == Topic.Protein || it == Topic.Fiber || (it == Topic.Food && open) }
+        val topics = if (meant.meal != null && Topic.Eat in meant.topics && asksMeal) listOf(Topic.Eat) + meant.topics else meant.topics
         return topics.firstNotNullOfOrNull { answer(it, meant, question, strict = it != topics.last()) }
             ?: meant.muscle?.let { exercises(meant, question) } ?: nameOnly(meant, question) ?: unknown(question)
     }
@@ -690,6 +693,8 @@ class CoachTalk internal constructor(
         /** About half a minute of talking. */
         const val ALOUD = 420
         const val IDEAS = 3
+
+        private val WHAT = setOf("what", "wat", "que", "quoi", "qu", "was")
 
         /** What a question about a product can look like to the general rules. */
         val OF_PRODUCTS = setOf(

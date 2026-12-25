@@ -97,10 +97,11 @@ import app.cadans.android.ui.parts.Screen
 import app.cadans.android.ui.parts.Section
 import app.cadans.android.ui.parts.SoftButton
 import app.cadans.model.Meal
+import app.cadans.nutrition.OnPlate
+import app.cadans.nutrition.PlateEdges
 import app.cadans.nutrition.PlateItem
 import app.cadans.nutrition.PlateShot
 import app.cadans.nutrition.PlateSize
-import app.cadans.nutrition.Plates
 import app.cadans.text.T
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -262,7 +263,8 @@ private fun FitPhoto(photo: Bitmap, failed: Boolean, onDismiss: () -> Unit, onAg
         val y = short / photo.height / zoom / 2
         return Offset(if (x >= 0.5f) 0.5f else place.x.coerceIn(x, 1 - x), if (y >= 0.5f) 0.5f else place.y.coerceIn(y, 1 - y))
     }
-    val shot = PlateShot(core.nutrition.plateSize, angle.tilt)
+    val edges = PlateEdges.around(middle.x.toDouble(), middle.y.toDouble(), short.toDouble() / zoom, photo.width.toDouble(), photo.height.toDouble())
+    val shot = PlateShot(core.nutrition.plateSize, angle.tilt, edges = edges)
     PlatePage(t[T.Plate_Title], onDismiss, {
         BoxWithConstraints(
             Modifier.fillMaxSize().pointerInput(photo) {
@@ -325,7 +327,7 @@ private fun PlateResult(square: Bitmap, start: List<PlateItem>, meal: Meal, onDi
     var editing by remember { mutableStateOf<Int?>(null) }
     var replacing by remember { mutableStateOf<Int?>(null) }
     var adding by remember { mutableStateOf(false) }
-    val kcal by remember { derivedStateOf { Plates.kcal(items) } }
+    val kcal by remember { derivedStateOf { OnPlate.kcal(items) } }
 
     fun change(id: Int, by: (PlateItem) -> PlateItem) { items = items.map { if (it.id == id) by(it) else it } }
     Screen(t[T.Plate_Found], onDismiss, lead = {
@@ -378,7 +380,7 @@ private fun PlateResult(square: Bitmap, start: List<PlateItem>, meal: Meal, onDi
         item {
             Section(t[T.Plate_Size]) {
                 Choices(PlateSize.entries, { it == size }, { t.of(it) }) { chosen ->
-                    items = Plates.resized(items, size, chosen)
+                    items = OnPlate.resized(items, size, chosen)
                     size = chosen
                     core.nutrition.plateSize = chosen
                 }
@@ -407,7 +409,7 @@ private fun PlateResult(square: Bitmap, start: List<PlateItem>, meal: Meal, onDi
         Dialog(::close, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
             Surface {
                 FoodSearch(old?.food?.name ?: t[T.Plate_More], t[T.Add], ::close) { food, grams ->
-                    items = if (old != null) Plates.replaced(items, old.id, food, grams) else Plates.added(items, food, grams)
+                    items = if (old != null) OnPlate.replaced(items, old.id, food, grams) else OnPlate.added(items, food, grams)
                     close()
                 }
             }

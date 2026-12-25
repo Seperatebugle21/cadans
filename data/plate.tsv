@@ -3,289 +3,291 @@
 # portion and piece in grams (piece 0 = nothing to count), dens = how many grams usually lie on one square centimetre of the plate.
 # look = how the model gets to hear about it, the first one is the main name. like = the same thing in the pictures that it learned from
 # (n: = an ingredient of Nutrition5k, o: = a class of Open Images).
-# name	portion	piece	dens	look	like
-Banana	118	118	1.6	banana;banana slices	n:banana,o:Banana
-Apple, with skin	182	182	2.2	apple;apple slices	n:apple,o:Apple
-Pear	178	178	2.2	pear;pear slices	n:pears,o:Pear
-Orange	131	131	2.2	orange;orange slices;orange segments	n:orange,o:Orange (fruit)
-Mandarin	88	88	1.9	mandarin;tangerine segments	n:mandarin oranges
-Strawberries	125	14	1.4	strawberries	n:strawberries,o:Strawberry
-Blueberries	75	0	0.9	blueberries	n:blueberries
-Raspberries	75	4	1.0	raspberries	n:raspberries
-Blackberries	75	5	1.1	blackberries	n:blackberries
-Grapes	125	5	1.4	grapes;bunch of grapes	n:grapes,o:Grape
-Kiwi	75	75	1.7	kiwi;kiwi slices	n:kiwi
-Pineapple	150	0	1.7	pineapple;pineapple chunks	n:pineapple,o:Pineapple
-Mango	150	200	1.6	mango;mango cubes	n:mangos,o:Mango
-Peach	150	150	2.0	peach;peach slices	o:Peach
-Nectarine	140	140	2.0	nectarine	
-Apricot	70	35	1.7	apricots	
-Watermelon	250	0	2.0	watermelon;slice of watermelon	n:watermelon,o:Watermelon
-Melon	160	0	1.8	cantaloupe melon;melon slices	n:cantaloupe,o:Cantaloupe,n:honeydew melons
-Lemon	15	60	1.2	lemon wedge;lemon slice	n:lemon,o:Lemon (plant)
-Lime	10	60	1.2	lime wedge;lime	n:lime
-Avocado	75	150	1.5	avocado;sliced avocado;half an avocado	n:avocado
-Cherries	125	8	1.4	cherries	
-Plum	66	66	2.0	plums	
-Fig	50	50	1.8	figs	n:figs,o:Common fig
-Pomegranate	75	0	1.2	pomegranate seeds;pomegranate	o:Pomegranate
-Grapefruit	150	240	2.0	grapefruit	o:Grapefruit
-Medjool date	24	24	1.3	dates	n:dates
-Fruit salad	150	0	1.5	fruit salad;bowl of mixed fresh fruit	
-Tomato	100	123	1.4	tomato;sliced tomatoes;tomato slices	n:tomatoes,o:Tomato
-Cherry tomatoes	75	15	1.5	cherry tomatoes	n:cherry tomatoes
-Cucumber	75	0	0.8	cucumber slices;cucumber	n:cucumbers,o:Cucumber
-Lettuce	40	0	0.25	lettuce leaves;green salad;lettuce	n:lettuce
-Mixed salad leaves	50	0	0.25	mixed green salad leaves;mesclun	n:mixed greens,n:tatsoi
-Spinach, raw	30	0	0.2	fresh raw spinach leaves	n:spinach (raw)
-Spinach, cooked	150	0	1.1	cooked spinach;creamed spinach	n:spinach (cooked),n:chard
-Rocket	20	0	0.2	arugula;rocket salad	n:arugula
-Broccoli, boiled	150	0	1.0	broccoli;cooked broccoli florets	n:broccoli,o:Broccoli
-Cauliflower, cooked	150	0	1.2	cauliflower;cauliflower florets	n:cauliflower
-Carrots, cooked	120	0	1.1	cooked carrots;sliced carrots	n:carrot
-Carrot	61	61	0.6	grated carrot;raw carrot sticks;carrot	n:baby carrots,o:Carrot
-Onions, fried	50	0	0.7	fried onions;caramelized onions	n:onions,n:shallots
-Onion	25	0	0.4	raw onion rings;red onion slices	
-Spring onion	10	0	0.4	chopped green onions;spring onions	n:green onions
-Leek	150	0	1.1	cooked leeks	n:leeks
-Red pepper, cooked	75	0	0.8	grilled bell peppers;cooked bell peppers	n:bell peppers
-Red pepper	50	0	0.6	raw bell pepper strips;red bell pepper	o:Bell pepper
-Courgette, cooked	150	0	1.0	grilled zucchini;cooked zucchini slices	n:zucchini,o:Zucchini
-Aubergine, cooked	150	0	1.0	grilled eggplant;cooked eggplant	n:eggplant
-Mushrooms, fried	100	0	0.9	fried mushrooms;sauteed mushrooms	n:mushroom,o:Mushroom
-Green beans, cooked	150	0	0.9	green beans	n:green beans
-Peas	120	0	1.1	green peas	
-Peas and carrots	150	0	1.1	peas and carrots	
-Mixed vegetables, cooked	150	0	1.0	mixed cooked vegetables;steamed vegetables	
-Brussels sprouts, cooked	150	15	1.1	brussels sprouts	n:brussels sprouts
-Belgian endive (witloof)	100	100	0.8	belgian endive;chicory leaves	n:endive
-Celery	40	40	0.6	celery sticks	n:celery
-Asparagus, cooked	120	15	0.9	asparagus spears;green asparagus	n:asparagus,o:Garden Asparagus
-Beetroot, cooked	100	0	1.1	beetroot;sliced beets	n:beets
-Red cabbage, cooked	150	0	1.0	braised red cabbage	
-White cabbage, cooked	150	0	0.9	cooked cabbage;braised cabbage	n:cabbage,o:Cabbage
-Sauerkraut	100	0	1.0	sauerkraut	
-Kale	100	0	0.6	cooked kale;kale	n:kale,n:mustard greens
-Pak choi	120	0	0.8	bok choy	n:bok choy
-Sweetcorn	100	0	1.0	sweet corn kernels	n:corn
-Corn on the cob, cooked	100	200	2.0	corn on the cob	n:corn on the cob
-Radish	30	8	0.6	radishes;sliced radish	n:radishes,o:Radish
-Artichoke	60	60	1.2	artichoke;artichoke hearts	n:artichokes,o:Artichoke
-Pumpkin	150	0	1.3	roasted pumpkin cubes;butternut squash	n:squash,o:Squash (Plant)
-Snow peas	60	0	0.6	snow peas	n:snow peas
-Bean sprouts	50	0	0.4	bean sprouts	
-Edamame	75	0	0.9	edamame beans	
-Gherkin	30	30	1.0	pickles;gherkins	n:pickles
-Black olives	25	4	1.0	black olives	n:olives
-Green olives	25	4	1.0	green olives	
-Ratatouille	150	0	1.2	ratatouille	
-Stir-fried vegetables	150	0	0.9	stir fried vegetables	
-Potatoes, boiled	200	70	1.6	boiled potatoes;boiled potato	n:potatoes,o:Potato
-Roast potatoes	200	35	1.3	roasted potatoes;pan fried potatoes;potato wedges	n:roasted potatoes
-Baked potato	200	200	2.8	baked potato in its skin;jacket potato	
-Mashed potato	200	0	1.9	mashed potatoes	n:mashed potatoes
-Chips (fries)	150	0	0.8	french fries;belgian fries;potato fries	o:French fries
-Potato croquettes	100	8	1.1	potato croquettes;tater tots	
-Rösti	100	60	0.9	hash browns;rosti potatoes	n:hash browns
-Sweet potato, baked	150	0	1.4	baked sweet potato;sweet potato wedges	n:sweet potato,n:yam
-Sweet potato fries	130	0	0.8	sweet potato fries	
-Gratin dauphinois	200	0	2.2	potato gratin;scalloped potatoes	
-Carrot mash (stoemp)	300	0	1.9	mashed potatoes with carrots	
-Potato salad with mayonnaise	150	0	1.5	potato salad	
-White rice, cooked	180	0	1.3	white rice;cooked white rice	n:white rice
-Brown rice, cooked	180	0	1.3	brown rice	n:brown rice,n:country rice
-Fried rice	200	0	1.3	fried rice;nasi goreng	n:fried rice
-Couscous, cooked	160	0	1.1	couscous	n:couscous
-Bulgur, cooked	180	0	1.1	bulgur;tabbouleh	n:bulgur,n:wheat berry,n:millet
-Quinoa, cooked	185	0	1.1	quinoa	n:quinoa
-Risotto	300	0	1.6	risotto	
-Paella	300	0	1.4	paella	
-Pasta, cooked	220	0	1.2	plain pasta;cooked pasta;penne pasta	n:pasta,o:Pasta
-Spaghetti bolognese	350	0	1.6	spaghetti bolognese;spaghetti with meat sauce	
-Pasta with tomato sauce	300	0	1.5	pasta with tomato sauce;spaghetti with tomato sauce	
-Spaghetti carbonara	320	0	1.5	spaghetti carbonara	
-Pasta with cream sauce	300	0	1.5	pasta with cream sauce;fettuccine alfredo	
-Pasta with pesto	265	0	1.4	pasta with green pesto	
-Macaroni cheese	250	0	1.5	macaroni and cheese	
-Lasagne	300	0	2.8	lasagna;slice of lasagna	
-Ravioli in cream sauce	250	12	1.4	ravioli;tortellini	
-Gnocchi	200	6	1.4	gnocchi	
-Pasta salad	200	0	1.4	pasta salad	
-Noodles, cooked	200	0	1.2	noodles;rice noodles	n:noodles,n:rice noodles
-Stir-fried noodles	300	0	1.4	stir fried noodles;chow mein;bami goreng	
-Pad thai	300	0	1.4	pad thai	
-Ramen	500	0	3.6	bowl of ramen noodle soup	
-Pizza margherita	300	100	0.65	cheese pizza;pizza margherita;slice of cheese pizza	n:cheese pizza,o:Pizza
-Pizza with salami	300	110	0.7	pepperoni pizza;salami pizza	n:pepperoni pizza
-Pizza with vegetables	320	115	0.75	vegetable pizza;pizza with mushrooms and peppers	n:pizza
-Cheeseburger	200	200	2.4	cheeseburger in a bun;hamburger	o:Hamburger
-Hot dog in a bun	100	150	1.6	hot dog in a bun	o:Hot dog
-Chicken burger	200	200	2.2	fried chicken burger;chicken sandwich	
-Burrito	250	250	2.6	burrito	o:Burrito
-Taco	100	100	1.3	tacos	o:Taco
-Chicken quesadilla	180	90	1.0	quesadilla	
-Nachos with cheese	200	0	0.9	nachos with cheese	
-Tortilla chips	50	0	0.35	tortilla chips	n:tortilla chips
-Wrap, wheat	60	60	0.4	flour tortilla;flatbread wrap	n:tortilla
-Chicken fajita	220	220	2.0	chicken wrap;fajita wrap	
-Falafel	100	20	1.5	falafel balls	
-Döner kebab in bread	300	300	2.4	doner kebab in pita bread;gyros pita	
-Döner or kebab meat	130	0	1.2	sliced doner kebab meat;gyros meat	
-Club sandwich	220	110	1.6	club sandwich	o:Sandwich
-Ham and cheese sandwich	150	150	1.5	ham and cheese sandwich	n:sandwiches
-Baguette with ham and cheese	220	220	1.8	baguette sandwich;submarine sandwich	o:Submarine sandwich
-Toasted cheese sandwich (croque)	130	130	1.2	grilled cheese sandwich;croque monsieur	
-Bruschetta	100	50	1.1	bruschetta	
-White bread	35	35	0.45	slice of white bread;baguette slices;bread	n:bread,o:Bread
-Wholemeal bread	35	35	0.5	slice of brown bread;whole wheat bread	n:multigrain bread
-Bread roll, white	55	55	1.3	bread roll;small bread bun	
-Pita bread	60	60	0.5	pita bread;naan bread	n:flatbread
-Garlic bread	60	30	0.8	garlic bread	
-Croutons	10	0	0.4	croutons	n:croutons
-Croissant	57	57	0.7	croissant	o:Croissant
-Pain au chocolat	65	65	0.7	pain au chocolat	
-Bagel	95	95	1.2	bagel	n:bagels,o:Bagel
-Soft pretzel	100	100	1.0	soft pretzel	o:Pretzel
-Steak, fried	180	180	2.2	grilled beef steak;sliced steak	n:steak
-Roast beef	120	40	1.4	roast beef slices	n:brisket
-Minced beef, fried	120	120	1.8	beef burger patty;ground beef patty	n:ground turkey
-Meatballs in cream sauce	150	30	2.0	meatballs in sauce	
-Meatballs in tomato sauce	150	30	2.0	meatballs in tomato sauce;meatballs	
-Meatloaf	120	100	2.0	meatloaf slice	
-Beef in gravy	200	0	1.7	beef in gravy;sliced beef with brown sauce	n:beef
-Flemish beef stew	280	0	1.9	beef stew in dark brown sauce;carbonade flamande	
-Beef stew with vegetables	300	0	2.0	beef stew with potatoes and carrots;goulash	
-Vol-au-vent (chicken in cream sauce)	250	0	2.0	chicken in creamy white sauce with mushrooms;chicken fricassee	
-Chilli con carne	250	0	1.9	chili con carne	n:chili
-Pork chop, fried	150	150	1.9	pork chop;grilled pork chop	n:pork
-Breaded schnitzel	160	160	1.5	breaded schnitzel;wiener schnitzel	
-Spare ribs	250	50	1.8	barbecue spare ribs	
-Roast pork	120	0	1.3	roast pork slices;pulled pork	
-Pork sausage, fried	100	100	1.8	fried pork sausage;bratwurst	n:sausage,n:chicken apple sausage
-Black pudding	100	100	1.8	black pudding blood sausage	
-Bacon, fried	20	8	0.45	fried bacon strips	n:bacon,n:turkey bacon
-Cooked ham	30	30	0.35	slices of cooked ham	n:ham
-Prosciutto	30	15	0.25	prosciutto;cured ham slices	
-Salami	30	6	0.35	salami slices	
-Steak tartare	150	0	1.9	steak tartare;raw minced beef	
-Lamb chop, fried	100	60	1.8	lamb chops	
-Duck breast, fried	150	150	1.6	sliced duck breast	
-Chicken breast, cooked	150	150	1.8	grilled chicken breast;sliced chicken breast;chicken pieces	n:chicken,n:chicken breast,n:grilled chicken
-Chicken thigh, cooked	120	90	1.8	roasted chicken thigh;chicken leg	n:chicken thighs,n:roast chicken
-Chicken drumstick, grilled	100	55	1.7	chicken drumsticks	
-Chicken wings	150	35	1.4	chicken wings;buffalo wings	
-Chicken nuggets	100	17	1.3	chicken nuggets	
-Crispy chicken strips	130	35	1.2	breaded chicken strips;fried chicken	
-Chicken curry	250	0	1.9	chicken curry;chicken tikka masala	
-Sweet and sour chicken	250	0	1.8	sweet and sour chicken	
-Chicken teriyaki	200	0	1.7	teriyaki chicken	
-Chicken skewer	150	75	1.6	chicken skewers;shish kebab;satay	
-Beef with broccoli	250	0	1.7	beef and broccoli stir fry	
-Salmon, cooked	150	150	1.9	grilled salmon fillet;baked salmon	n:salmon
-Smoked salmon	50	20	0.35	smoked salmon slices	
-Cod, baked	150	150	1.7	baked white fish fillet;cod fillet	n:fish
-Battered cod	150	150	1.4	battered fried fish;fish and chips fish	
-Fish fingers	90	28	1.2	fish fingers;fish sticks	
-Tuna steak, fried	130	130	1.7	seared tuna steak	n:tuna
-Tuna in water	75	0	1.2	canned tuna	
-Prawns, cooked	80	10	1.0	cooked shrimp;prawns	n:shrimp,o:Shrimp
-Fried prawns	100	15	1.1	breaded fried shrimp;tempura shrimp	
-Fried squid rings	120	8	0.9	fried calamari rings	
-Mussels, steamed	150	10	1.0	mussels in shells	
-Oysters	85	14	1.4	raw oysters on the half shell	o:Oyster
-Lobster, cooked	150	150	1.6	lobster	
-Scallops, grilled	85	15	1.4	seared scallops	
-Sushi roll with salmon	180	30	1.6	sushi rolls;maki sushi	o:Sushi
-Salmon nigiri	180	35	1.6	nigiri sushi with salmon	
-Salmon sashimi	100	15	1.2	sashimi	
-Egg, boiled	50	50	1.7	boiled egg;hard boiled eggs;halved boiled egg	n:eggs,o:Egg
-Fried egg	50	50	0.7	fried egg sunny side up	
-Scrambled egg	120	0	1.4	scrambled eggs	n:scrambled eggs
-Omelette	150	150	1.2	omelette	n:omelets
-Poached egg	50	50	1.2	poached egg	
-Quiche lorraine	150	150	2.2	quiche;slice of quiche	
-Shepherd's pie	250	0	2.6	shepherds pie;hachis parmentier	
-Chicory with ham and cheese sauce	400	200	2.3	baked endive wrapped in ham with cheese sauce	
-Moussaka	330	0	2.6	moussaka	
-Stuffed pepper	200	200	2.4	stuffed bell peppers	
-Tofu, firm	100	0	1.4	tofu cubes;fried tofu	n:tofu
-Tempeh	100	0	1.3	tempeh	n:tempeh
-Chickpeas, cooked	100	0	1.2	chickpeas	n:chickpeas
-Lentils, cooked	150	0	1.4	cooked lentils	n:lentils
-Kidney beans, cooked	100	0	1.3	red kidney beans	
-Black beans, cooked	100	0	1.3	black beans	n:black beans
-Beans in tomato sauce	150	0	1.5	baked beans in tomato sauce	n:white beans
-Hummus	50	0	1.1	hummus	n:hummus
-Guacamole	60	0	1.1	guacamole	o:Guacamole
-Tzatziki	40	0	1.0	tzatziki;yogurt dip	
-Feta	40	0	1.0	feta cheese cubes;crumbled feta	n:feta cheese
-Mozzarella	60	20	1.0	mozzarella slices;fresh mozzarella	n:mozzarella cheese
-Goat cheese, soft	40	20	1.0	goat cheese	n:goat cheese
-Gouda	30	10	0.7	cheese cubes;slices of yellow cheese	n:cheese,o:Cheese
-Brie	40	20	1.2	brie cheese;camembert cheese	
-Blue cheese	30	0	1.1	blue cheese	n:blue cheese
-Parmesan	8	0	0.25	grated parmesan;parmesan shavings	n:parmesan cheese
-Cottage cheese	100	0	1.4	cottage cheese	n:cottage cheese
-Tomato and mozzarella salad	210	0	1.1	caprese salad tomato mozzarella basil	
-Caesar salad with chicken	200	0	0.6	caesar salad	n:caesar salad,o:Salad
-Greek salad	240	0	0.9	greek salad with feta and olives	n:greek salad
-Mixed salad	150	0	0.4	mixed salad with tomato and cucumber	n:garden salad
-Coleslaw	100	0	0.9	coleslaw	n:coleslaw
-Tuna salad	100	0	1.4	tuna salad with mayonnaise	n:tuna salad
-Niçoise salad	350	0	0.9	nicoise salad	
-Poké bowl with salmon	400	0	1.8	poke bowl with raw fish and rice	
-Tomato soup	300	0	2.8	bowl of tomato soup	
-Vegetable soup	300	0	2.8	bowl of vegetable soup	
-Pumpkin soup	300	0	2.8	bowl of pumpkin soup;orange cream soup	
-Pea soup	300	0	2.9	bowl of green pea soup	
-Chicken noodle soup	300	0	2.8	chicken noodle soup	
-French onion soup	300	0	2.8	french onion soup	
-Cream of vegetable soup	300	0	2.8	white cream soup;mushroom cream soup	
-Miso soup	250	0	2.8	miso soup	
-Pho	500	0	3.5	pho vietnamese noodle soup	
-Dumplings (gyoza), fried	120	20	1.3	fried dumplings;gyoza	n:dumplings
-Dumplings (dim sum), steamed	120	25	1.4	steamed dumplings;dim sum	
-Fried spring roll	120	60	1.4	fried spring rolls;egg rolls	
-Fresh spring roll (rice paper)	120	60	1.4	fresh rice paper spring rolls	
-Samosa	100	50	1.6	samosas	
-Onion rings	80	10	0.7	fried onion rings	
-Gravy	50	0	0.7	brown gravy	
-Hollandaise or béarnaise	30	0	0.7	hollandaise sauce;bearnaise sauce	
-Mayonnaise	20	0	0.8	mayonnaise;white dip sauce	n:mayonnaise
-Ketchup	20	0	0.8	ketchup	n:ketchup
-Pesto	15	0	0.7	green pesto sauce	n:pesto
-Salsa	30	0	0.9	tomato salsa	n:salsa
-Butter, salted	10	0	0.9	butter	n:butter
-Jam	20	0	0.9	jam	
-Greek yoghurt, whole milk	150	0	1.8	yogurt;bowl of yogurt	n:greek yogurt,n:yogurt
-Oat porridge	250	0	2.4	oatmeal porridge	n:oatmeal
-Granola	50	0	0.7	granola;muesli	n:granola
-Almonds	25	1.2	0.8	almonds	n:almonds
-Walnuts	25	4	0.7	walnuts	n:walnuts,n:pecans
-Mixed nuts	25	0	0.8	mixed nuts	n:nuts
-Crisps	30	0	0.25	potato chips;crisps	n:potato chips
-Popcorn, plain	20	0	0.12	popcorn	o:Popcorn
-Pancakes (American)	100	40	0.7	stack of american pancakes	o:Pancake
-Pancake	120	60	0.35	thin crepes pancakes	
-Waffle	75	75	0.7	belgian waffle;waffles	n:waffles,o:Waffle
-French toast	120	65	0.9	french toast	
-Doughnut	60	60	1.0	doughnut	o:Doughnut
-Fruit muffin	110	110	2.0	muffin;cupcake	o:Muffin
-Chocolate cake	90	90	1.7	slice of chocolate cake	o:Cake
-Cheesecake	125	125	2.4	cheesecake	
-Apple pie	150	150	1.9	apple pie slice;apple tart	
-Fruit tart	120	120	1.7	fruit tart;strawberry tart	o:Tart
-Tiramisu	150	150	2.4	tiramisu	
-Brownie	50	50	1.4	brownie	n:brownies
-Chocolate chip cookie	30	15	0.7	chocolate chip cookies;cookies	n:cookies,o:Cookie
-Vanilla ice cream, full fat	100	60	2.0	scoop of ice cream	n:frozen yogurt,o:Ice cream
-Chocolate mousse	100	0	2.0	chocolate mousse	
-Rice pudding	150	0	2.1	rice pudding	
-Custard	120	0	2.2	custard;creme brulee;flan	
-Éclair	65	65	1.0	chocolate eclair	
-Danish pastry	70	70	0.8	danish pastry	o:Pastry
-Meringue	10	10	0.5	meringue	
-Milk chocolate	20	5	1.1	chocolate pieces	
-Gummy sweets	30	0	0.9	candy;gummy candy	o:Candy
-Olive oil	8	0	0.03	olive oil;shiny food cooked in oil	n:olive oil
-Vinaigrette	15	0	0.1	salad dressing;vinaigrette	n:vinaigrette,n:caesar dressing
+# kin = groups of foods that look like each other: what somebody can choose instead, and of which only one is counted at a place.
+# mix = 1 when it is made of several foods, so that those are not counted once more.
+# name	portion	piece	dens	look	like	kin	mix
+Banana	118	118	1.6	banana;banana slices	n:banana,o:Banana	fruit	
+Apple, with skin	182	182	2.2	apple;apple slices	n:apple,o:Apple	apple,fruit	
+Pear	178	178	2.2	pear;pear slices	n:pears,o:Pear	apple	
+Orange	131	131	2.2	orange;orange slices;orange segments	n:orange,o:Orange (fruit)	citrus,fruit	
+Mandarin	88	88	1.9	mandarin;tangerine segments	n:mandarin oranges	citrus,fruit	
+Strawberries	125	14	1.4	strawberries	n:strawberries,o:Strawberry	berry,fruit	
+Blueberries	75	0	0.9	blueberries	n:blueberries	round,fruit	
+Raspberries	75	4	1.0	raspberries	n:raspberries	berry,fruit	
+Blackberries	75	5	1.1	blackberries	n:blackberries	berry	
+Grapes	125	5	1.4	grapes;bunch of grapes	n:grapes,o:Grape	round,fruit	
+Kiwi	75	75	1.7	kiwi;kiwi slices	n:kiwi	fruit	
+Pineapple	150	0	1.7	pineapple;pineapple chunks	n:pineapple,o:Pineapple	melon,fruit	
+Mango	150	200	1.6	mango;mango cubes	n:mangos,o:Mango	stone,melon,fruit	
+Peach	150	150	2.0	peach;peach slices	o:Peach	citrus,apple,stone	
+Nectarine	140	140	2.0	nectarine		citrus,apple,stone	
+Apricot	70	35	1.7	apricots		stone	
+Watermelon	250	0	2.0	watermelon;slice of watermelon	n:watermelon,o:Watermelon	melon,fruit,tomato	
+Melon	160	0	1.8	cantaloupe melon;melon slices	n:cantaloupe,o:Cantaloupe,n:honeydew melons	melon,fruit	
+Lemon	15	60	1.2	lemon wedge;lemon slice	n:lemon,o:Lemon (plant)	citrus,lime	
+Lime	10	60	1.2	lime wedge;lime	n:lime	lime	
+Avocado	75	150	1.5	avocado;sliced avocado;half an avocado	n:avocado		
+Cherries	125	8	1.4	cherries		round	
+Plum	66	66	2.0	plums		round,stone	
+Fig	50	50	1.8	figs	n:figs,o:Common fig	round	
+Pomegranate	75	0	1.2	pomegranate seeds;pomegranate	o:Pomegranate		
+Grapefruit	150	240	2.0	grapefruit	o:Grapefruit	citrus	
+Medjool date	24	24	1.3	dates	n:dates	round	
+Fruit salad	150	0	1.5	fruit salad;bowl of mixed fresh fruit		fruit	1
+Tomato	100	123	1.4	tomato;sliced tomatoes;tomato slices	n:tomatoes,o:Tomato	tomato,pepper,veg	
+Cherry tomatoes	75	15	1.5	cherry tomatoes	n:cherry tomatoes	tomato	
+Cucumber	75	0	0.8	cucumber slices;cucumber	n:cucumbers,o:Cucumber	squash	
+Lettuce	40	0	0.25	lettuce leaves;green salad;lettuce	n:lettuce	leaf	
+Mixed salad leaves	50	0	0.25	mixed green salad leaves;mesclun	n:mixed greens,n:tatsoi	leaf	
+Spinach, raw	30	0	0.2	fresh raw spinach leaves	n:spinach (raw)	leaf	
+Spinach, cooked	150	0	1.1	cooked spinach;creamed spinach	n:spinach (cooked),n:chard	greens	
+Rocket	20	0	0.2	arugula;rocket salad	n:arugula	leaf	
+Broccoli, boiled	150	0	1.0	broccoli;cooked broccoli florets	n:broccoli,o:Broccoli	greens,white,sprouts,veg	
+Cauliflower, cooked	150	0	1.2	cauliflower;cauliflower florets	n:cauliflower	white,veg	
+Carrots, cooked	120	0	1.1	cooked carrots;sliced carrots	n:carrot	orange,veg	
+Carrot	61	61	0.6	grated carrot;raw carrot sticks;carrot	n:baby carrots,o:Carrot	orange	
+Onions, fried	50	0	0.7	fried onions;caramelized onions	n:onions,n:shallots	cabbage,onion,veg	
+Onion	25	0	0.4	raw onion rings;red onion slices		onion	
+Spring onion	10	0	0.4	chopped green onions;spring onions	n:green onions	onion,sticks	
+Leek	150	0	1.1	cooked leeks	n:leeks	white,onion	
+Red pepper, cooked	75	0	0.8	grilled bell peppers;cooked bell peppers	n:bell peppers	pepper,veg	
+Red pepper	50	0	0.6	raw bell pepper strips;red bell pepper	o:Bell pepper	pepper	
+Courgette, cooked	150	0	1.0	grilled zucchini;cooked zucchini slices	n:zucchini,o:Zucchini	squash,veg	
+Aubergine, cooked	150	0	1.0	grilled eggplant;cooked eggplant	n:eggplant	squash,veg	
+Mushrooms, fried	100	0	0.9	fried mushrooms;sauteed mushrooms	n:mushroom,o:Mushroom	veg	
+Green beans, cooked	150	0	0.9	green beans	n:green beans	sticks,veg	
+Peas	120	0	1.1	green peas		peas,veg	
+Peas and carrots	150	0	1.1	peas and carrots		orange,peas	1
+Mixed vegetables, cooked	150	0	1.0	mixed cooked vegetables;steamed vegetables		peas,veg	1
+Brussels sprouts, cooked	150	15	1.1	brussels sprouts	n:brussels sprouts	sprouts	
+Belgian endive (witloof)	100	100	0.8	belgian endive;chicory leaves	n:endive	cabbage,white	
+Celery	40	40	0.6	celery sticks	n:celery	white	
+Asparagus, cooked	120	15	0.9	asparagus spears;green asparagus	n:asparagus,o:Garden Asparagus	sticks	
+Beetroot, cooked	100	0	1.1	beetroot;sliced beets	n:beets	cabbage,root	
+Red cabbage, cooked	150	0	1.0	braised red cabbage		cabbage	
+White cabbage, cooked	150	0	0.9	cooked cabbage;braised cabbage	n:cabbage,o:Cabbage	greens,cabbage	
+Sauerkraut	100	0	1.0	sauerkraut		cabbage,onion	
+Kale	100	0	0.6	cooked kale;kale	n:kale,n:mustard greens	leaf,greens	
+Pak choi	120	0	0.8	bok choy	n:bok choy	greens	
+Sweetcorn	100	0	1.0	sweet corn kernels	n:corn	peas,corn,veg	
+Corn on the cob, cooked	100	200	2.0	corn on the cob	n:corn on the cob	corn	
+Radish	30	8	0.6	radishes;sliced radish	n:radishes,o:Radish	root	
+Artichoke	60	60	1.2	artichoke;artichoke hearts	n:artichokes,o:Artichoke	root	
+Pumpkin	150	0	1.3	roasted pumpkin cubes;butternut squash	n:squash,o:Squash (Plant)	orange,sweet	
+Snow peas	60	0	0.6	snow peas	n:snow peas	sticks,peas,veg	
+Bean sprouts	50	0	0.4	bean sprouts		onion	
+Edamame	75	0	0.9	edamame beans		peas	
+Gherkin	30	30	1.0	pickles;gherkins	n:pickles	squash	
+Black olives	25	4	1.0	black olives	n:olives	round	
+Green olives	25	4	1.0	green olives		round	
+Ratatouille	150	0	1.2	ratatouille		veg,stew	1
+Stir-fried vegetables	150	0	0.9	stir fried vegetables		veg	1
+Potatoes, boiled	200	70	1.6	boiled potatoes;boiled potato	n:potatoes,o:Potato	potato	
+Roast potatoes	200	35	1.3	roasted potatoes;pan fried potatoes;potato wedges	n:roasted potatoes	potato,fried,sweet	
+Baked potato	200	200	2.8	baked potato in its skin;jacket potato		potato	
+Mashed potato	200	0	1.9	mashed potatoes	n:mashed potatoes	mash	
+Chips (fries)	150	0	0.8	french fries;belgian fries;potato fries	o:French fries	fried	
+Potato croquettes	100	8	1.1	potato croquettes;tater tots		potato,fried	
+Rösti	100	60	0.9	hash browns;rosti potatoes	n:hash browns	fried	
+Sweet potato, baked	150	0	1.4	baked sweet potato;sweet potato wedges	n:sweet potato,n:yam	orange,sweet	
+Sweet potato fries	130	0	0.8	sweet potato fries		fried,sweet	
+Gratin dauphinois	200	0	2.2	potato gratin;scalloped potatoes		mash,oven	1
+Carrot mash (stoemp)	300	0	1.9	mashed potatoes with carrots		orange,mash	1
+Potato salad with mayonnaise	150	0	1.5	potato salad		mash	1
+White rice, cooked	180	0	1.3	white rice;cooked white rice	n:white rice	grain	
+Brown rice, cooked	180	0	1.3	brown rice	n:brown rice,n:country rice	grain	
+Fried rice	200	0	1.3	fried rice;nasi goreng	n:fried rice	grain	1
+Couscous, cooked	160	0	1.1	couscous	n:couscous	grain	
+Bulgur, cooked	180	0	1.1	bulgur;tabbouleh	n:bulgur,n:wheat berry,n:millet	grain	
+Quinoa, cooked	185	0	1.1	quinoa	n:quinoa	grain	
+Risotto	300	0	1.6	risotto		grain	1
+Paella	300	0	1.4	paella		grain	1
+Pasta, cooked	220	0	1.2	plain pasta;cooked pasta;penne pasta	n:pasta,o:Pasta	pasta	
+Spaghetti bolognese	350	0	1.6	spaghetti bolognese;spaghetti with meat sauce		pasta	1
+Pasta with tomato sauce	300	0	1.5	pasta with tomato sauce;spaghetti with tomato sauce		pasta	1
+Spaghetti carbonara	320	0	1.5	spaghetti carbonara		pasta	1
+Pasta with cream sauce	300	0	1.5	pasta with cream sauce;fettuccine alfredo		pasta	1
+Pasta with pesto	265	0	1.4	pasta with green pesto		pasta	1
+Macaroni cheese	250	0	1.5	macaroni and cheese		pasta,oven	1
+Lasagne	300	0	2.8	lasagna;slice of lasagna		oven	1
+Ravioli in cream sauce	250	12	1.4	ravioli;tortellini		pasta,dumpling	1
+Gnocchi	200	6	1.4	gnocchi		potato,pasta	
+Pasta salad	200	0	1.4	pasta salad		pasta	1
+Noodles, cooked	200	0	1.2	noodles;rice noodles	n:noodles,n:rice noodles	pasta,noodle	
+Stir-fried noodles	300	0	1.4	stir fried noodles;chow mein;bami goreng		pasta,noodle	1
+Pad thai	300	0	1.4	pad thai		pasta,noodle	1
+Ramen	500	0	3.6	bowl of ramen noodle soup		noodle,soup	1
+Pizza margherita	300	100	0.65	cheese pizza;pizza margherita;slice of cheese pizza	n:cheese pizza,o:Pizza	pizza	1
+Pizza with salami	300	110	0.7	pepperoni pizza;salami pizza	n:pepperoni pizza	pizza	1
+Pizza with vegetables	320	115	0.75	vegetable pizza;pizza with mushrooms and peppers	n:pizza	pizza	1
+Cheeseburger	200	200	2.4	cheeseburger in a bun;hamburger	o:Hamburger	burger	1
+Hot dog in a bun	100	150	1.6	hot dog in a bun	o:Hot dog	burger,sausage	1
+Chicken burger	200	200	2.2	fried chicken burger;chicken sandwich		burger	1
+Burrito	250	250	2.6	burrito	o:Burrito	wrap	1
+Taco	100	100	1.3	tacos	o:Taco	wrap	1
+Chicken quesadilla	180	90	1.0	quesadilla		wrap	1
+Nachos with cheese	200	0	0.9	nachos with cheese		chips	1
+Tortilla chips	50	0	0.35	tortilla chips	n:tortilla chips	chips	
+Wrap, wheat	60	60	0.4	flour tortilla;flatbread wrap	n:tortilla	wrap,bread	
+Chicken fajita	220	220	2.0	chicken wrap;fajita wrap		wrap	1
+Falafel	100	20	1.5	falafel balls		wrap,mince	
+Döner kebab in bread	300	300	2.4	doner kebab in pita bread;gyros pita		wrap,kebab	1
+Döner or kebab meat	130	0	1.2	sliced doner kebab meat;gyros meat		kebab	
+Club sandwich	220	110	1.6	club sandwich	o:Sandwich	burger,sandwich	1
+Ham and cheese sandwich	150	150	1.5	ham and cheese sandwich	n:sandwiches	sandwich	1
+Baguette with ham and cheese	220	220	1.8	baguette sandwich;submarine sandwich	o:Submarine sandwich	burger,sandwich	1
+Toasted cheese sandwich (croque)	130	130	1.2	grilled cheese sandwich;croque monsieur		sandwich	1
+Bruschetta	100	50	1.1	bruschetta		sandwich,bread	1
+White bread	35	35	0.45	slice of white bread;baguette slices;bread	n:bread,o:Bread	bread	
+Wholemeal bread	35	35	0.5	slice of brown bread;whole wheat bread	n:multigrain bread	bread	
+Bread roll, white	55	55	1.3	bread roll;small bread bun		bread,pastry	
+Pita bread	60	60	0.5	pita bread;naan bread	n:flatbread	wrap,bread	
+Garlic bread	60	30	0.8	garlic bread		bread	1
+Croutons	10	0	0.4	croutons	n:croutons	bread	
+Croissant	57	57	0.7	croissant	o:Croissant	pastry	
+Pain au chocolat	65	65	0.7	pain au chocolat		pastry	
+Bagel	95	95	1.2	bagel	n:bagels,o:Bagel	bread,pastry	
+Soft pretzel	100	100	1.0	soft pretzel	o:Pretzel	pastry	
+Steak, fried	180	180	2.2	grilled beef steak;sliced steak	n:steak	beef	
+Roast beef	120	40	1.4	roast beef slices	n:brisket	beef,cured	
+Minced beef, fried	120	120	1.8	beef burger patty;ground beef patty	n:ground turkey	mince	
+Meatballs in cream sauce	150	30	2.0	meatballs in sauce		mince,stew	1
+Meatballs in tomato sauce	150	30	2.0	meatballs in tomato sauce;meatballs		mince,stew	1
+Meatloaf	120	100	2.0	meatloaf slice		mince	
+Beef in gravy	200	0	1.7	beef in gravy;sliced beef with brown sauce	n:beef	kebab,beef,stew	1
+Flemish beef stew	280	0	1.9	beef stew in dark brown sauce;carbonade flamande		stew	1
+Beef stew with vegetables	300	0	2.0	beef stew with potatoes and carrots;goulash		stew	1
+Vol-au-vent (chicken in cream sauce)	250	0	2.0	chicken in creamy white sauce with mushrooms;chicken fricassee		stew	1
+Chilli con carne	250	0	1.9	chili con carne	n:chili	mince,stew,pulse	1
+Pork chop, fried	150	150	1.9	pork chop;grilled pork chop	n:pork	beef,chicken	
+Breaded schnitzel	160	160	1.5	breaded schnitzel;wiener schnitzel		breaded	
+Spare ribs	250	50	1.8	barbecue spare ribs		beef	
+Roast pork	120	0	1.3	roast pork slices;pulled pork		kebab,beef,chicken	
+Pork sausage, fried	100	100	1.8	fried pork sausage;bratwurst	n:sausage,n:chicken apple sausage	sausage	
+Black pudding	100	100	1.8	black pudding blood sausage		mince,sausage	
+Bacon, fried	20	8	0.45	fried bacon strips	n:bacon,n:turkey bacon	sausage,cured	
+Cooked ham	30	30	0.35	slices of cooked ham	n:ham	cured	
+Prosciutto	30	15	0.25	prosciutto;cured ham slices		cured	
+Salami	30	6	0.35	salami slices		cured	
+Steak tartare	150	0	1.9	steak tartare;raw minced beef		cured	1
+Lamb chop, fried	100	60	1.8	lamb chops		beef	
+Duck breast, fried	150	150	1.6	sliced duck breast		beef	
+Chicken breast, cooked	150	150	1.8	grilled chicken breast;sliced chicken breast;chicken pieces	n:chicken,n:chicken breast,n:grilled chicken	chicken,fish,tuna	
+Chicken thigh, cooked	120	90	1.8	roasted chicken thigh;chicken leg	n:chicken thighs,n:roast chicken	chicken	
+Chicken drumstick, grilled	100	55	1.7	chicken drumsticks		chicken	
+Chicken wings	150	35	1.4	chicken wings;buffalo wings		breaded,chicken	
+Chicken nuggets	100	17	1.3	chicken nuggets		fried,breaded	
+Crispy chicken strips	130	35	1.2	breaded chicken strips;fried chicken		breaded,chicken	
+Chicken curry	250	0	1.9	chicken curry;chicken tikka masala		stew	1
+Sweet and sour chicken	250	0	1.8	sweet and sour chicken		stew	1
+Chicken teriyaki	200	0	1.7	teriyaki chicken		stew,chicken	1
+Chicken skewer	150	75	1.6	chicken skewers;shish kebab;satay		chicken	
+Beef with broccoli	250	0	1.7	beef and broccoli stir fry		stew	1
+Salmon, cooked	150	150	1.9	grilled salmon fillet;baked salmon	n:salmon	fish	
+Smoked salmon	50	20	0.35	smoked salmon slices		cured,fish,sushi	
+Cod, baked	150	150	1.7	baked white fish fillet;cod fillet	n:fish	fish	
+Battered cod	150	150	1.4	battered fried fish;fish and chips fish		breaded,fish	
+Fish fingers	90	28	1.2	fish fingers;fish sticks		fried,breaded	
+Tuna steak, fried	130	130	1.7	seared tuna steak	n:tuna	beef,fish	
+Tuna in water	75	0	1.2	canned tuna		tuna	
+Prawns, cooked	80	10	1.0	cooked shrimp;prawns	n:shrimp,o:Shrimp	shell	
+Fried prawns	100	15	1.1	breaded fried shrimp;tempura shrimp		breaded,shell	
+Fried squid rings	120	8	0.9	fried calamari rings		breaded,shell	
+Mussels, steamed	150	10	1.0	mussels in shells		mussel	
+Oysters	85	14	1.4	raw oysters on the half shell	o:Oyster	mussel	
+Lobster, cooked	150	150	1.6	lobster		shell	
+Scallops, grilled	85	15	1.4	seared scallops		shell	
+Sushi roll with salmon	180	30	1.6	sushi rolls;maki sushi	o:Sushi	sushi	1
+Salmon nigiri	180	35	1.6	nigiri sushi with salmon		sushi	1
+Salmon sashimi	100	15	1.2	sashimi		sushi	
+Egg, boiled	50	50	1.7	boiled egg;hard boiled eggs;halved boiled egg	n:eggs,o:Egg	egg	
+Fried egg	50	50	0.7	fried egg sunny side up		egg	
+Scrambled egg	120	0	1.4	scrambled eggs	n:scrambled eggs	egg	
+Omelette	150	150	1.2	omelette	n:omelets	egg,pancake	
+Poached egg	50	50	1.2	poached egg		egg	
+Quiche lorraine	150	150	2.2	quiche;slice of quiche		oven,pizza,cake	1
+Shepherd's pie	250	0	2.6	shepherds pie;hachis parmentier		oven	1
+Chicory with ham and cheese sauce	400	200	2.3	baked endive wrapped in ham with cheese sauce		oven	1
+Moussaka	330	0	2.6	moussaka		oven	1
+Stuffed pepper	200	200	2.4	stuffed bell peppers			1
+Tofu, firm	100	0	1.4	tofu cubes;fried tofu	n:tofu	chicken,soy	
+Tempeh	100	0	1.3	tempeh	n:tempeh	soy	
+Chickpeas, cooked	100	0	1.2	chickpeas	n:chickpeas	pulse	
+Lentils, cooked	150	0	1.4	cooked lentils	n:lentils	pulse	
+Kidney beans, cooked	100	0	1.3	red kidney beans		pulse	
+Black beans, cooked	100	0	1.3	black beans	n:black beans	pulse	
+Beans in tomato sauce	150	0	1.5	baked beans in tomato sauce	n:white beans	stew,pulse	1
+Hummus	50	0	1.1	hummus	n:hummus	mash,dip	
+Guacamole	60	0	1.1	guacamole	o:Guacamole	dip	
+Tzatziki	40	0	1.0	tzatziki;yogurt dip		mash,dip,yoghurt	
+Feta	40	0	1.0	feta cheese cubes;crumbled feta	n:feta cheese	soy,cheese	
+Mozzarella	60	20	1.0	mozzarella slices;fresh mozzarella	n:mozzarella cheese	egg,soy,cheese	
+Goat cheese, soft	40	20	1.0	goat cheese	n:goat cheese	soy,cheese	
+Gouda	30	10	0.7	cheese cubes;slices of yellow cheese	n:cheese,o:Cheese	cheese	
+Brie	40	20	1.2	brie cheese;camembert cheese		cheese	
+Blue cheese	30	0	1.1	blue cheese	n:blue cheese	cheese	
+Parmesan	8	0	0.25	grated parmesan;parmesan shavings	n:parmesan cheese	cheese	
+Cottage cheese	100	0	1.4	cottage cheese	n:cottage cheese	cheese,yoghurt	
+Tomato and mozzarella salad	210	0	1.1	caprese salad tomato mozzarella basil		caprese	1
+Caesar salad with chicken	200	0	0.6	caesar salad	n:caesar salad,o:Salad	leaf	1
+Greek salad	240	0	0.9	greek salad with feta and olives	n:greek salad	leaf	1
+Mixed salad	150	0	0.4	mixed salad with tomato and cucumber	n:garden salad	leaf	1
+Coleslaw	100	0	0.9	coleslaw	n:coleslaw	cabbage	1
+Tuna salad	100	0	1.4	tuna salad with mayonnaise	n:tuna salad	tuna	1
+Niçoise salad	350	0	0.9	nicoise salad		leaf	1
+Poké bowl with salmon	400	0	1.8	poke bowl with raw fish and rice		sushi	1
+Tomato soup	300	0	2.8	bowl of tomato soup		soup	1
+Vegetable soup	300	0	2.8	bowl of vegetable soup		soup	1
+Pumpkin soup	300	0	2.8	bowl of pumpkin soup;orange cream soup		soup	1
+Pea soup	300	0	2.9	bowl of green pea soup		soup	1
+Chicken noodle soup	300	0	2.8	chicken noodle soup		noodle,soup	1
+French onion soup	300	0	2.8	french onion soup		soup	1
+Cream of vegetable soup	300	0	2.8	white cream soup;mushroom cream soup		soup	1
+Miso soup	250	0	2.8	miso soup		soup	1
+Pho	500	0	3.5	pho vietnamese noodle soup		noodle,soup	1
+Dumplings (gyoza), fried	120	20	1.3	fried dumplings;gyoza	n:dumplings	dumpling	1
+Dumplings (dim sum), steamed	120	25	1.4	steamed dumplings;dim sum		dumpling	1
+Fried spring roll	120	60	1.4	fried spring rolls;egg rolls		dumpling	1
+Fresh spring roll (rice paper)	120	60	1.4	fresh rice paper spring rolls		dumpling	1
+Samosa	100	50	1.6	samosas		dumpling	1
+Onion rings	80	10	0.7	fried onion rings		breaded	1
+Gravy	50	0	0.7	brown gravy		dip	
+Hollandaise or béarnaise	30	0	0.7	hollandaise sauce;bearnaise sauce		dip	
+Mayonnaise	20	0	0.8	mayonnaise;white dip sauce	n:mayonnaise	dip	
+Ketchup	20	0	0.8	ketchup	n:ketchup	dip	
+Pesto	15	0	0.7	green pesto sauce	n:pesto	dip	
+Salsa	30	0	0.9	tomato salsa	n:salsa	tomato,dip	
+Butter, salted	10	0	0.9	butter	n:butter	cheese	
+Jam	20	0	0.9	jam		dip	
+Greek yoghurt, whole milk	150	0	1.8	yogurt;bowl of yogurt	n:greek yogurt,n:yogurt	yoghurt	
+Oat porridge	250	0	2.4	oatmeal porridge	n:oatmeal	mash,cereal	1
+Granola	50	0	0.7	granola;muesli	n:granola	cereal,nuts	1
+Almonds	25	1.2	0.8	almonds	n:almonds	nuts	
+Walnuts	25	4	0.7	walnuts	n:walnuts,n:pecans	nuts	
+Mixed nuts	25	0	0.8	mixed nuts	n:nuts	nuts	1
+Crisps	30	0	0.25	potato chips;crisps	n:potato chips	chips	
+Popcorn, plain	20	0	0.12	popcorn	o:Popcorn	sweets	
+Pancakes (American)	100	40	0.7	stack of american pancakes	o:Pancake	pancake	1
+Pancake	120	60	0.35	thin crepes pancakes		pancake	1
+Waffle	75	75	0.7	belgian waffle;waffles	n:waffles,o:Waffle	pancake	1
+French toast	120	65	0.9	french toast		sandwich,bread,pancake	1
+Doughnut	60	60	1.0	doughnut	o:Doughnut	pastry	
+Fruit muffin	110	110	2.0	muffin;cupcake	o:Muffin	cake,cookie	
+Chocolate cake	90	90	1.7	slice of chocolate cake	o:Cake	cake,choc	1
+Cheesecake	125	125	2.4	cheesecake		cake,dessert	1
+Apple pie	150	150	1.9	apple pie slice;apple tart		cake	1
+Fruit tart	120	120	1.7	fruit tart;strawberry tart	o:Tart	cake	1
+Tiramisu	150	150	2.4	tiramisu		cake,dessert	1
+Brownie	50	50	1.4	brownie	n:brownies	cake,cookie,choc	
+Chocolate chip cookie	30	15	0.7	chocolate chip cookies;cookies	n:cookies,o:Cookie	cookie	
+Vanilla ice cream, full fat	100	60	2.0	scoop of ice cream	n:frozen yogurt,o:Ice cream	yoghurt,dessert	
+Chocolate mousse	100	0	2.0	chocolate mousse		dessert,choc	
+Rice pudding	150	0	2.1	rice pudding		mash,grain,yoghurt,dessert	1
+Custard	120	0	2.2	custard;creme brulee;flan		yoghurt,dessert	
+Éclair	65	65	1.0	chocolate eclair		pastry	
+Danish pastry	70	70	0.8	danish pastry	o:Pastry	pastry	1
+Meringue	10	10	0.5	meringue		dessert	
+Milk chocolate	20	5	1.1	chocolate pieces		choc,sweets	
+Gummy sweets	30	0	0.9	candy;gummy candy	o:Candy	sweets	
+Olive oil	8	0	0.03	olive oil;shiny food cooked in oil	n:olive oil		
+Vinaigrette	15	0	0.1	salad dressing;vinaigrette	n:vinaigrette,n:caesar dressing	dip	

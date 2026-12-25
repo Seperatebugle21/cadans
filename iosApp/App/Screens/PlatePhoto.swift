@@ -135,7 +135,7 @@ private struct PlateCamera: View {
 
     var body: some View {
         let t = app.t
-        let shot = PlateShot(size: app.core.nutrition.plateSize, tilt: lean.tilt, way: lean.way)
+        let shot = PlateShot(size: app.core.nutrition.plateSize, tilt: lean.tilt, way: lean.way, edges: PlateEdges.companion.whole)
         PlatePage(said: failed ? .plateNone : allowed != true ? .plateOpenNote : lean.tilt > PlateShot.companion.TILTED ? .plateTilted : .plateHint) {
             switch allowed {
             case true?:
@@ -200,7 +200,8 @@ private struct FitPhoto: View {
 
     var body: some View {
         let t = app.t
-        let shot = PlateShot(size: app.core.nutrition.plateSize, tilt: angle.tilt, way: .pi / 2)
+        let edges = PlateEdges.companion.around(x: middle.x, y: middle.y, side: short / zoom, width: photo.size.width, height: photo.size.height)
+        let shot = PlateShot(size: app.core.nutrition.plateSize, tilt: angle.tilt, way: .pi / 2, edges: edges)
         PlatePage(said: failed ? .plateNone : .plateFit) {
             GeometryReader { room in
                 let side = room.size.width
@@ -313,7 +314,7 @@ private struct PlateResult: View {
                 .clipShape(RoundedRectangle(cornerRadius: 38, style: .continuous))
                 .overlay { GeometryReader { room in marks(room.size) } }
             VStack(alignment: .leading, spacing: 4) {
-                Rolling(t.kcal(value: Plates.shared.kcal(items: items)), .large)
+                Rolling(t.kcal(value: OnPlate.shared.kcal(items: items)), .large)
                 Quiet(t[.plateCheck])
             }
             .padding(.vertical, 16)
@@ -326,7 +327,7 @@ private struct PlateResult: View {
             Button { way = .add } label: { Label(t[.plateMore], systemImage: "plus") }.soft().padding(.top, 12)
             Heading(title: t[.plateSize])
             Choices(items: PlateSize.entries, isOn: { $0 == size }, name: { t.name(value: $0) }) { chosen in
-                withAnimation(.settle) { items = Plates.shared.resized(items: items, from: size, to: chosen) }
+                withAnimation(.settle) { items = OnPlate.shared.resized(items: items, from: size, to: chosen) }
                 size = chosen
                 app.core.nutrition.plateSize = chosen
             }
@@ -345,9 +346,9 @@ private struct PlateResult: View {
                     self.way = nil
                 }) { grams in change(item.id) { $0.weighing(grams: grams) } }
             case let .other(item):
-                FoodSearch(title: item.food.name, action: t[.add], ideas: nil, onPick: { food, grams in items = Plates.shared.replaced(items: items, id: item.id, food: food, grams: grams) }) { _ in EmptyView() }
+                FoodSearch(title: item.food.name, action: t[.add], ideas: nil, onPick: { food, grams in items = OnPlate.shared.replaced(items: items, id: item.id, food: food, grams: grams) }) { _ in EmptyView() }
             case .add:
-                FoodSearch(title: t[.plateMore], action: t[.add], ideas: nil, onPick: { food, grams in items = Plates.shared.added(items: items, food: food, grams: grams) }) { _ in EmptyView() }
+                FoodSearch(title: t[.plateMore], action: t[.add], ideas: nil, onPick: { food, grams in items = OnPlate.shared.added(items: items, food: food, grams: grams) }) { _ in EmptyView() }
             }
         }
     }

@@ -194,7 +194,8 @@ fun mediaFile(data: NSData, video: Boolean, width: Int, height: Int): MediaFile 
 }
 
 /** The numbers from Core ML, copied in one go. */
-fun plateNumbers(present: NSData, here: NSData, weight: NSData, middle: NSData): PlateNumbers = PlateNumbers(present.floats(), here.floats(), weight.floats(), middle.floats())
+fun plateNumbers(present: NSData, here: NSData, weight: NSData, middle: NSData, food: NSData, mass: NSData, rich: NSData): PlateNumbers =
+    PlateNumbers(present.floats(), here.floats(), weight.floats(), middle.floats(), food.floats(), mass.floats(), rich.floats())
 
 @OptIn(ExperimentalForeignApi::class)
 private fun NSData.floats(): FloatArray {

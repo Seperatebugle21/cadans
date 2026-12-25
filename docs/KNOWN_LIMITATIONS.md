@@ -78,4 +78,4 @@
 
 ## Not built
 
-Recognising exercises or a plate of food with the camera, watch apps, and direct connections with watch brands. The apps do not show buttons for them. See `ROADMAP.md`.
+Recognising exercises with the camera, watch apps, and direct connections with watch brands. The apps do not show buttons for them. See `ROADMAP.md`.

@@ -14,6 +14,11 @@
 | Weights of ingredients | Own table `data/kitchen.tsv` | This project | How much a spoon, a cup, an onion or a clove of garlic usually weighs, for recipes from a link |
 | QR codes | [ZXing](https://github.com/zxing/zxing) and [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp) on Android, Core Image and Vision on an iPhone | Apache 2.0; part of iOS | Drawing and reading the code of a friend |
 | Reading a label | [ML Kit text recognition](https://developers.google.com/ml-kit/vision/text-recognition/v2) on Android, Vision on an iPhone | Free, but not open source; part of iOS | Works on the phone. See `AI_MODELS.md`. |
+| Recognising a plate: what a picture shows | [SigLIP 2](https://github.com/google-research/big_vision) by Google, ViT-B/16 for pictures of 256 by 256 | Apache 2.0 | The first of the two models for a photo of a plate, made smaller for a phone. See `AI_MODELS.md`. |
+| Recognising a plate: grams | [Nutrition5k](https://github.com/google-research-datasets/Nutrition5k) by Google: about 5,000 plates of which every ingredient was weighed | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Trained the second model. The pictures themselves are not in the app. |
+| Recognising a plate: more foods and places | [Open Images](https://storage.googleapis.com/openimages/web/index.html), pictures with boxes and labels around food | Labels by Google CC BY 4.0, pictures listed as CC BY 2.0 | Trained the second model, and tested both. The pictures themselves are not in the app. |
+| What a photo of a plate can show | Own list `data/plate.tsv` | This project | 285 foods, with a usual portion, the weight of one piece, how heavy it lies on a plate, and what it looks like |
+| Map behind a route on Android | [OpenStreetMap](https://www.openstreetmap.org/copyright), only after somebody turns it on | ODbL 1.0 | The iPhone uses the maps of Apple |
 | Sounds during a training | Own work, made by `tools/make_sounds.py` | This project | Three short tones |
 | Exercises | [free-exercise-db](https://github.com/yuhonas/free-exercise-db) and own additions | Unlicense | 2569 exercises: names, muscles, equipment, level. 1650 of them are own work in `tools/drawings/own_*.py`. |
 

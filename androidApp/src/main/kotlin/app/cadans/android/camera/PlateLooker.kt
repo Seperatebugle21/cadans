@@ -26,12 +26,13 @@ class PlateLooker(private val context: Context, private val foods: () -> List<Pl
         val whole = floats(WHOLE)
         run("plate/eyes.tflite", mapOf("image" to pixels(square)), mapOf("tokens" to places, "pool" to whole))
         val count = foods().size
-        val present = floats(count)
-        val here = floats(PLACES * count)
-        val weight = floats(PLACES * count)
-        val middle = floats(PLACES * count)
-        run("plate/food.tflite", mapOf("tokens" to places, "pool" to whole), mapOf("present" to present, "here" to here, "weight" to weight, "middle" to middle))
-        return PlateNumbers(present.all(), here.all(), weight.all(), middle.all())
+        val out = mapOf(
+            "present" to count, "here" to PLACES * count, "weight" to PLACES * count, "middle" to PLACES * count, "food" to PLACES, "mass" to PLACES, "rich" to PLACES,
+        ).mapValues { floats(it.value) }
+        run("plate/food.tflite", mapOf("tokens" to places, "pool" to whole), out)
+
+        fun all(name: String) = out.getValue(name).all()
+        return PlateNumbers(all("present"), all("here"), all("weight"), all("middle"), all("food"), all("mass"), all("rich"))
     }
 
     private fun run(name: String, inputs: Map<String, FloatBuffer>, outputs: Map<String, FloatBuffer>) {

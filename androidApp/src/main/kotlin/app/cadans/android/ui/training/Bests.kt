@@ -125,7 +125,7 @@ private fun BestCard(name: String, score: String?, note: String, drawing: Drawin
         if (drawing != null) ExerciseFigure(drawing, Modifier.fillMaxWidth().height(84.dp))
         Spacer(Modifier.heightIn(min = 14.dp).weight(1f))
         Fitted(name, style = MaterialTheme.typography.titleMedium)
-        Fitted(score ?: "–", style = Figure.large)
+        Fitted(score ?: "–", style = Figure.large, lines = 1)
         Quiet(note)
     }
 }

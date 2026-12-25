@@ -23,8 +23,11 @@ This describes what the app does. It is the basis for a privacy statement, not a
 | The reason for a break in a challenge | Yes | Readable. Only the person who may approve it sees it, which is the one who made the challenge. |
 | Reports, decisions and feedback, with your e-mail address when you ask for an answer | No | Readable for admins |
 | E-mail address, name in friends, dates, number of devices, how often reported, size of the encrypted data | Yes | Readable for admins. They cannot open the encrypted data. |
+| The route and heart rate of an activity | Read from Apple Health or Health Connect when you open that activity, and not kept | No |
+| The map under a route | Android: the squares of the map stay on the phone for a month | Only after you chose *Show the map*: Apple (iPhone) or OpenStreetMap (Android) then sees your internet address and which area you look at, not the route |
 | Camera image while scanning or counting | Not stored | No |
 | A photo of a label | Read on the phone, then gone | No |
+| A photo of a plate | Looked at on the phone, then gone. Only the foods and grams that you keep go into your diary. | No |
 | The page of a recipe that you paste | The ingredients, when you save it | No. The app opens that page like a browser does, so that site sees the internet address of the phone. |
 | A routine that you send to a friend | Yes | Readable, until your friend took it or said no, and 60 days at most. Name, exercises, sets and rest, never your weights. |
 | A question through Siri | The answer is made on the phone and not kept | No. Apple handles what you say to Siri, see its own privacy statement. |

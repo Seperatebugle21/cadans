@@ -100,6 +100,12 @@ class TextsTest {
     }
 
     @Test
+    fun aSentenceEndsWithOneFullStop() {
+        val t = lang("de")
+        assertEquals("Du hast 7 Std. 18 Min. geschlafen, knapp unter deinem Ziel von 8 Std.", t.with(T.NightSay_Almost, t.duration(438), t.duration(480)))
+    }
+
+    @Test
     fun aChallengeSaysWhatItIs() {
         fun challenge(measure: Measure, target: Int?, period: Period, mode: ChallengeMode = ChallengeMode.Each, what: String? = null) =
             Challenge("c", kind = measure, what = what, mode = mode, target = target, starts = clock.today(), period = period, periods = 2, joined = true)
