@@ -167,6 +167,17 @@ def add_kitchen(db):
     db.execute("INSERT INTO extra VALUES ('kitchen', ?)", (text.encode(),))
 
 
+def add_plate(db):
+    """What a photo of a plate can show. The order is that of the numbers that the model gives, see tools/plate."""
+    codes = dict(db.execute("SELECT name, code FROM food WHERE translations IS NOT NULL ORDER BY popularity"))
+    rows = []
+    for name, portion, piece, density, *_ in read("plate.tsv"):
+        assert name in codes, f"No food with a name in every language: {name}"
+        rows.append((codes[name], portion, piece, density))
+    assert len({row[0] for row in rows}) == len(rows), "A food is twice in plate.tsv"
+    db.execute("INSERT INTO extra VALUES ('plate', ?)", ("\n".join("\t".join(row) for row in rows).encode(),))
+
+
 def finish(db):
     db.execute("INSERT INTO food_text(food_text) VALUES ('optimize')")
     db.commit()
@@ -183,12 +194,13 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     generic = create("generic.db")
     add_exercises(generic)
-    add_foods(generic, read("foods_generic.tsv.gz"))
+    add_foods(generic, [*read("foods_generic.tsv.gz"), *read("foods_dishes.tsv.gz")])
     add_kitchen(generic)
+    add_plate(generic)
     shared = add_shared(generic)
     finish(generic)
     off = create("off.db")
-    add_foods(off, read("foods_off.tsv.gz"))
+    add_foods(off, [*read("foods_staples.tsv"), *read("foods_off.tsv.gz")])
     add_barcodes(off)
     finish(off)
     for path in sorted(OUT.glob("*.db")):

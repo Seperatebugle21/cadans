@@ -56,7 +56,7 @@ CREATE TABLE pack (
     data BLOB NOT NULL
 );
 
--- 'words' and 'barcodes' belong to pack, and 'shared' holds the products that people added until this build.
+-- 'words' and 'barcodes' belong to pack, 'shared' holds the products that people added until this build, and 'plate' what a photo of a plate can show.
 CREATE TABLE extra (
     name TEXT NOT NULL PRIMARY KEY,
     data BLOB NOT NULL
@@ -75,6 +75,9 @@ SELECT texts FROM guide WHERE key = ?;
 
 commonFood:
 SELECT * FROM food WHERE popularity > 40000 ORDER BY popularity DESC;
+
+foodNames:
+SELECT code, name, translations, popularity FROM food WHERE number <= :until AND translations IS NOT NULL;
 
 foodByCode:
 SELECT * FROM food WHERE code = ?;

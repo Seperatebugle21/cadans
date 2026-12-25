@@ -24,6 +24,39 @@ class CatalogTest {
     }
 
     @Test
+    fun whatSomebodyMeansComesFirst() {
+        val expected = mapOf(
+            "nl" to "kaas=Gouda, kip=Kippenborst, rauw, brood=Wit brood, ham=Gekookte ham, hesp=Gekookte ham, puree=Puree (aardappelpuree), aardappelpuree=Puree (aardappelpuree), appel=Appel, met schil, ei=Ei, rauw, " +
+                "stoofvlees=Stoofvlees (stoverij), speculoos=Speculoos, frikandel=Frikandel, tomatensoep=Tomatensoep, soep=Pikant-zure soep, wafel=Wafel, kaaskroket=Kaaskroket",
+            "fr" to "pomme=Pomme, avec peau, fromage=Emmental, carbonade=Carbonade flamande, moules=Moules, cuites, tarte aux pommes=Tarte aux pommes",
+            "de" to "apfel=Apfel, mit Schale, kartoffelsalat=Kartoffelsalat (mit Brühe), brot=Weißbrot, schnitzel=Paniertes Schnitzel",
+            "en" to "chips=Chips (fries), chicken=Chicken breast, raw, apple pie=Apple pie, bread=White bread",
+        )
+        val wrong = expected.flatMap { (language, pairs) ->
+            lang = language
+            Regex("([^=,]+)=(.+?)(?=, [^=,]+=|$)").findAll(pairs).mapNotNull { match ->
+                val (typed, name) = match.destructured
+                val found = catalog.search(typed.trim()).take(4).map { it.name }
+                if (found.firstOrNull() == name) null else "$typed: $found"
+            }
+        }
+        assertEquals(emptyList(), wrong)
+    }
+
+    @Test
+    fun everyDishIsFoundByItsNameInEveryLanguage() {
+        for (language in listOf("nl", "fr", "de", "en")) {
+            lang = language
+            val dishes = catalog.common().filter { it.code.startsWith("fndds") || it.code.startsWith("dish") }
+            assertTrue(dishes.size > 600)
+            for (dish in dishes.filterIndexed { at, _ -> at % 9 == 0 }) {
+                assertTrue(catalog.search(dish.name).take(3).any { it.code == dish.code }, "$language: ${dish.name}")
+                assertTrue(dish.servingGrams != null && dish.servingLabel != null, dish.name)
+            }
+        }
+    }
+
+    @Test
     fun accentsAndOperatorsInTheSearchDoNotMatter() {
         assertTrue(catalog.search("cote d'or").isNotEmpty())
         assertTrue(catalog.search("CÔTE D'OR").isNotEmpty())

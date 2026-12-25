@@ -20,6 +20,8 @@ import app.cadans.nutrition.MealIdea
 import app.cadans.nutrition.MealIdeas
 import app.cadans.nutrition.MealRoom
 import app.cadans.nutrition.NutritionMath
+import app.cadans.nutrition.PlateItem
+import app.cadans.nutrition.asMeal
 import app.cadans.store.Days
 import app.cadans.store.RecordStore
 import app.cadans.store.Shelves
@@ -135,6 +137,9 @@ class NutritionBook internal constructor(private val store: RecordStore, private
         val time = now.ms()
         store.saveAll(shelves.foodLogs, saved.items.map { FoodLog(store.newId(), day, meal, it.food, it.grams, time, day > now.today()) })
     }
+
+    /** What was found on a photo of a plate, one line in the diary for each food. */
+    fun logPlate(items: List<PlateItem>, meal: Meal, day: LocalDate) = logMeal(SavedMeal("", "", items.asMeal()), meal, day)
 
     fun deleteMeal(id: String) = store.delete(shelves.savedMeals, id)
 

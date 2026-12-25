@@ -1,0 +1,109 @@
+# What people eat in Belgium and around it, and what the American tables do not have. The values are the middle of all products
+# in Open Food Facts whose name matches, so this list belongs to off.db (ODbL). tools/import_staples.py works them out.
+# words = all of these have to be in the name (a|b = one of them), not = none of these.
+# key	en	nl	fr	de	grams	portion	words	not
+skyr	Skyr	Skyr	Skyr	Skyr	150	portion	skyr natur(e|el)?|skyr plain|naturel skyr|skyr	vanill|fruit|fraise|aardbei|myrtille|bosbes|framboos|framboise|mangue|mango|peche|perzik|drink|boire|coco|kokos|citron|citroen|cerise|kers|caramel|erdbeer|himbeer|heidelbeer|pfirsich|cafe|muesli|granola|chocola
+quark	Quark, low fat	Plattekaas, mager	Fromage blanc, maigre	Magerquark	125	portion	magere (platte)?kwark|magere plattekaas|magerquark|fromage blanc (maigre|0)	vanill|fruit|fraise|aardbei
+quark-full	Quark, full fat	Plattekaas, vol	Fromage blanc, entier	Sahnequark	125	portion	volle (kwark|plattekaas)|sahnequark|fromage blanc entier	vanill|fruit|fraise|aardbei
+petit-suisse	Petit-suisse	Petit-suisse	Petit-suisse	Petit-suisse	60	piece	petits?.suisses?	fruit|fraise|vanill|arom
+mascarpone	Mascarpone	Mascarpone	Mascarpone	Mascarpone	30	tablespoon	^mascarpone	gorgonzola|sauce|citron|chocola|creme|tomat|raviol|speculoos
+creme-fraiche	Crème fraîche	Crème fraîche	Crème fraîche	Crème fraîche	30	tablespoon	^creme fraiche( epaisse| d.isigny| entiere| fluide| bio| aop| 30%?| \(?30.*)*$	
+halloumi	Halloumi	Halloumi	Halloumi	Halloumi	60	portion	halloumi	burger|salad|chilli|fries|frites|tomat|light
+raclette	Raclette cheese	Raclettekaas	Fromage à raclette	Raclettekäse	30	slice	raclette	sauce|chips|pizza|saucisse|jambon|assort|pomme|tart|burger|vegetal|vegan
+fol-epi	Maasdam cheese	Maasdammer	Maasdam	Maasdamer	25	slice	maasdam(mer|er)?	light|30|leger
+passendale	Passendale cheese	Passendale	Passendale	Passendale	30	slice	passendale	prelude|light|leger
+halfvolle-kaas	Cheese 30+	Kaas 30+ (light)	Fromage allégé (30+)	Käse, fettarm (30 %)	25	slice	(kaas|gouda).*30\+|30\+.*(kaas|gouda)|gouda light	
+mimolette	Mimolette	Mimolette	Mimolette	Mimolette	30	slice	mimolette	chips|cracker|crepe
+comte	Comté	Comté	Comté	Comté	30	slice	^comte	sauce|ravioli|jambon|noix|crackers|crepe|gougere
+roquefort	Roquefort	Roquefort	Roquefort	Roquefort	30	slice	^roquefort	sauce|salade|noix|dressing
+gorgonzola	Gorgonzola	Gorgonzola	Gorgonzola	Gorgonzola	30	slice	^gorgonzola	sauce|pizza|mascarpone|noix|ravioli|gnocchi|spinaz
+burrata	Burrata	Burrata	Burrata	Burrata	125	piece	^burrata	truf|ravioli|pizza|pesto|tomat
+boursin	Garlic and herb cheese	Kruidenkaas met look	Fromage ail et fines herbes	Kräuterfrischkäse mit Knoblauch	20	tablespoon	boursin.*ail|fromage ail et fines herbes|kruidenkaas.*(look|knoflook)|(look|knoflook).*kruidenkaas|krauterfrischkase.*knoblauch	light|leger|cuisine|figue|apero|poivre|panier|crackers|chips
+witte-pens	White pudding	Witte pens	Boudin blanc	Weißwurst (Boudin blanc)	100	piece	boudins? blancs?|witte pens(en)?	truff|pomme|noir
+frikandel	Frikandel	Frikandel	Fricadelle	Frikandel	85	piece	frikandel(len)?|fricadelles?	brood|pain|mini
+bitterballen	Bitterballen	Bitterballen	Bitterballen (croquettes)	Bitterballen	20	piece	bitterballen|bitterbal	kaas|groent|vega|garna
+meat-croquette	Meat croquette	Vleeskroket	Croquette de viande	Fleischkrokette	70	piece	(rund|kalfs|goulash|bami|vlees).?.?(vlees)?.?kroket(ten)?	vega
+cheese-croquette	Cheese croquette	Kaaskroket	Croquette au fromage	Käsekrokette	65	piece	kaaskroket(ten|je|jes)?|croquettes? (au|de) fromage	garna|mini|vega
+shrimp-croquette	Shrimp croquette	Garnaalkroket	Croquette aux crevettes	Garnelenkrokette	65	piece	garnaalkroket(ten|je|jes)?|croquettes? (aux|de) crevettes	mini
+saucisson	Dry sausage	Droge worst (salami, saucisson)	Saucisson sec	Dauerwurst (Saucisson)	20	portion	^saucisson sec	noisette|volaille|canard|fromage|figue
+hesp	Smoked ham	Gerookte ham	Jambon fumé	Geräucherter Schinken	30	slice	^(gerookte (ham|hesp)|jambon fume|.*rauchschinken)	pizza|quiche|chips|croque|bouchee|des |allumette|noix|tartin
+kipfilet-beleg	Chicken slices	Kipfilet (beleg)	Filet de poulet (tranches)	Hähnchenbrust (Aufschnitt)	20	slice	filet de poulet (roti|en tranches|tranches)|blanc de poulet|kipfilet (gebraden|gerookt|beleg)|gebraden kipfilet	pane|curry|salade|sauce
+filet-dagneau	Smoked turkey slices	Kalkoenfilet (beleg)	Filet de dinde (tranches)	Putenbrust (Aufschnitt)	20	slice	filet de dinde|blanc de dinde|kalkoenfilet	pane|curry|salade|sauce
+filet-americain	Filet américain spread	Filet américain (bereid)	Filet américain (préparé)	Tatar-Aufstrich (Filet américain)	50	portion	(filet|preparee?|prepare) americain|filet americain|martino	sauce|wrap|sandwich|broodje
+kip-curry	Chicken curry salad	Kip curry (beleg)	Salade poulet curry	Curry-Geflügelsalat	50	portion	kip.?curry.?salade|salade (de )?(poulet curry|poulet.*curry)|(kip|poulet).curry (sandwich|salade|beleg)|broodbeleg.*kip.?curry|curry.?gefl\w*salat|geflugelsalat.*curry	riz|rijst|soep|wrap|plat|noodle|nouille|sauce|pasta|pates|quinoa|legum|cesar|taboule|boulg
+tonijnsalade	Tuna spread	Tonijnsalade (beleg)	Salade de thon (à tartiner)	Thunfischsalat (Aufstrich)	50	portion	^(ah |delio |jumbo )?tonijnsalade|^thunfischsalat|^salade (de |au )?thon( mayo\w*| cocktail| piquante?)?$	pates|pasta|riz|quinoa|legum|mexic|nicoise|oriental|ital|mais|cous
+garnaalsalade	Shrimp salad spread	Garnaalsalade (beleg)	Salade de crevettes (à tartiner)	Garnelensalat (Aufstrich)	50	portion	^(\w+ )?(garnaalsalade|garnalensalade)|^salade (de|aux) crevettes( grises| roses| cocktail)?$|^krabbensalat|^garnelensalat	pates|pasta|riz|quinoa|thai|asia
+paling-groen	Eel in green sauce	Paling in 't groen	Anguilles au vert	Aal in Kräutersoße	250	portion	paling in.{0,4}groen|anguilles? au vert	
+grijze-garnaal	Grey shrimps, peeled	Grijze garnalen, gepeld	Crevettes grises, décortiquées	Nordseekrabben, geschält	50	portion	grijze garnalen|crevettes grises	croquette|kroket|salade|soup|soep|bisque
+pladijs	Plaice fillet	Pladijsfilet, rauw	Filet de plie, cru	Schollenfilet, roh	130	piece	(filets? de )plie( sans aretes| surgeles?| nature)?$|pladijsfilets?|schollenfilets?( naturbelassen| ohne haut)?$	pane|gepaneerd|croustil|farci|sauce|meuniere|citron|krokant
+koolvis	Pollock fillet	Koolvisfilet, rauw	Filet de colin, cru	Seelachsfilet, roh	130	piece	^(koolvisfilets?|(dos |coeurs? |paves? |filets? )+de (filets? de )?colin( d.alaska)?( msc| nature| sans aretes| surgeles?)*|alaska.?seelachs.?filets?|seelachsfilets?)$	pane|gepaneerd|croustil|sauce|meuniere|citron|surimi
+zalm-gerookt-warm	Hot smoked salmon	Zalm, warm gerookt	Saumon fumé à chaud	Lachs, heiß geräuchert	80	portion	warmgerookte zalm|zalm warm gerookt|saumon fume a chaud|stremellachs	salade|sauce
+speculoos	Speculoos biscuit	Speculoos	Spéculoos	Spekulatius	8	piece	^(speculoos|speculaas)	pasta|pate|spread|tartiner|glace|ijs|creme|choco|amand|dessert|tiramisu|gevuld
+speculoospasta	Speculoos spread	Speculoospasta	Pâte à tartiner au spéculoos	Spekulatiuscreme	18	tablespoon	speculoos.?pasta|pate (a tartiner )?.*speculoos|speculoos spread|biscoff spread	
+peperkoek	Gingerbread (peperkoek)	Peperkoek	Pain d'épices	Honigkuchen (Frühstückskuchen)	25	slice	^(peperkoek|ontbijtkoek|pains? d.epices?)	choco|sirop|gevuld|crackers|glace
+luikse-wafel	Liège waffle	Luikse wafel	Gaufre de Liège	Lütticher Waffel	90	piece	gaufres? (de|a la) lieg\w*|luikse (suiker)?wafels?|gaufres? liegeoises?	choco|vanill|mini
+brusselse-wafel	Brussels waffle	Brusselse wafel	Gaufre de Bruxelles	Brüsseler Waffel	80	piece	brusselse wafels?|gaufres? de bruxelles	choco|sucre
+vanillewafel	Soft butter waffle	Zachte wafel (vanille)	Gaufre moelleuse (vanille)	Weiche Waffel	50	piece	(gaufres?.*vanille|vanille.?wafels?|galettes? .*lait|melk.?galet\w*|zachte wafels?|gaufres? moelleuses?)	choco|fourr|gevuld
+stroopwafel	Stroopwafel	Stroopwafel	Gaufre au sirop (stroopwafel)	Karamellwaffel (Stroopwafel)	35	piece	stroopwafels?	mini|choco|ijs
+frangipane	Frangipane tart	Frangipane (taartje)	Frangipane	Frangipane-Törtchen	50	piece	^(frangipanes?|carres? confiture|frangipanetaart\w*)	galette|kit|creme
+rijsttaart	Rice tart	Rijsttaart	Tarte au riz	Reisfladen	130	slice	rijsttaart(je)?|tartes? au riz|reisfladen|rijstevlaai	
+mattentaart	Curd tart (mattentaart)	Mattentaart	Tarte au maton	Quarktörtchen (Mattentaart)	90	piece	mattentaart(en|je|jes)?|tartes? au maton	
+cuberdon	Cuberdon	Cuberdon (neuzeke)	Cuberdon	Cuberdon	13	piece	cuberdons?	jenever|limon|cho|bier|biere|glace
+eclair-choc	Fudge bar with nuts	Reep met karamel en noten	Barre caramel et cacahuètes	Riegel mit Karamell und Nüssen	50	piece	snickers	glace|ijs|ice|protein|hiprotein|creme
+melocake	Chocolate-coated marshmallow (melo-cake)	Melocake	Melo-cake	Schokokuss	25	piece	melo.?cakes?|schokokuss|schokokuesse|zoenen	
+macaron	Macaron	Macaron	Macaron	Macaron	15	piece	^macarons?	coco|kokos|amaretti|nancy
+madeleine	Madeleine	Madeleine	Madeleine	Madeleine	25	piece	^madeleines?	choco|fourr|coeur|citron|fraise
+crepe	Pancake, ready-made	Pannenkoek (uit de winkel)	Crêpe (du commerce)	Pfannkuchen (Fertigprodukt)	60	piece	^(crepes? (nature|sucree?s?|bretonnes?|froment.*)|pannenkoek(en|jes)?( naturel)?$)	choco|jambon|fromage|farine|mix|dentelle|spek|appel|preparation|craqu|gavotte
+siroop-luik	Liège syrup	Luikse siroop	Sirop de Liège	Lütticher Sirup (Apfelkraut)	20	tablespoon	sirop de liege|luikse siroop|(appel|peren)stroop	light|fromage|kaas|sauce|abricot
+choco-spread	Dark chocolate spread	Fondantchoco (broodbeleg)	Pâte à tartiner au chocolat noir	Zartbitter-Aufstrich	18	tablespoon	pate a tartiner.*(chocolat noir|noir|cacao intense)|choco (fondant|puur|noir)|(pure|fondant) ?choco(pasta)?|chocopasta (puur|fondant)|chocoladepasta (puur|fondant)	sucre|suiker|maltit|blanc
+hagelslag	Chocolate sprinkles	Hagelslag, melk	Vermicelles au chocolat	Schokostreusel	15	portion	(hagelslag|chocoladehagel|vermicelles? .*chocolat).*(melk|lait)?	puur|noir|wit|fondant|vruchten
+corn-flakes	Cornflakes	Cornflakes	Corn flakes	Cornflakes	30	portion	^corn ?flakes	miel|honey|honing|choco|noi?sette|nut|sucr|frost
+muesli	Muesli with fruit	Muesli met fruit	Muesli aux fruits	Früchtemüsli	45	portion	^(muesli|musli).*(fruits?|vruchten|fruchte)	choco|croust|crunch|barre|reep
+cruesli	Crunchy muesli	Krokante muesli	Muesli croustillant	Knuspermüsli	45	portion	(cruesli|krokante muesli|muesli croustillant|crunchy muesli|knuspermusli)	choco|protein
+special-k	Rice and wheat flakes	Rijst- en tarwevlokken	Pétales de riz et blé	Reis-Weizen-Flakes	30	portion	special k( classic| original| nature)?$|special flakes( nature| classic)?$|fitness (nature|original|complete)$|petales? de riz et (de )?ble( complet)?s?( nature)?$	choco|fruit|bar|protein|yaourt|yoghurt|nut|honey|miel
+weetabix	Wheat biscuits	Tarweontbijt (weetabix)	Biscuits de blé complet	Weizenkekse (Frühstück)	19	piece	weetabix|biscuits? de ble complet	choco|protein|minis|banan|crispy
+rice-crispies	Puffed rice	Gepofte rijst	Riz soufflé	Puffreis	30	portion	rice krispies|riz souffle|gepofte rijst|puffreis	choco|caramel|miel|galette|bar|cookies
+choco-pops	Chocolate cereal	Chocolade-ontbijtgranen	Céréales au chocolat	Schoko-Cerealien	30	portion	coco pops|chocapic|choco pops|nesquik.*(cereal|ontbijt)|chocolade ?rijst	bar|snack|glace|poudre|bio.*sans
+seitan	Seitan	Seitan	Seitan	Seitan	100	portion	seitan	burger|saucisse|worst|pane|farine|sauce|prepar
+vega-gehakt	Plant-based mince	Vegetarisch gehakt	Haché végétal	Vegetarisches Hack	100	portion	(vega\w*|plantaardig).*gehakt|hache (vegetal|vegetarien|vegan)|veggie (hack|mince)|vega\w* hack\w*	burger|bal|boul
+quorn	Mycoprotein pieces (Quorn)	Quorn-stukjes	Émincés Quorn	Quorn-Stücke	100	portion	quorn.*(stuk|pieces|emince|morceaux|filet|naturel)	pane|nugget|burger|gehakt|sauce
+soja-dessert	Soy dessert	Sojadessert	Dessert au soja	Sojadessert	125	piece	(soja|soya).*dessert|dessert.*(soja|soya)	
+rijstepap	Rice pudding, ready-made	Rijstpap (uit de winkel)	Riz au lait (du commerce)	Milchreis (Fertigprodukt)	175	portion	^(rijstpap|rijstepap|riz au lait|milchreis)	choco|caramel|fraise|zimt|canel|prepar|kit|erdbeer|kirsch|vanill
+flan-caramel	Caramel flan, ready-made	Karamelflan (uit de winkel)	Flan nappé de caramel	Karamellpudding (Fertigprodukt)	100	piece	^(flans?.*caramel|caramelflan|creme caramel|karamelflan)	prepar|poudre
+choc-dessert	Chocolate dessert with cream	Chocoladedessert met slagroom	Liégeois au chocolat	Schokodessert mit Sahne	100	piece	liegeois.*chocolat|chocolat.*liegeois|viennois.*chocolat|dame blanche dessert	
+pindasnack	Coated peanuts	Borrelnootjes	Cacahuètes enrobées	Erdnüsse im Teigmantel	30	portion	borrelnoot(jes)?|cacahuetes? enrobees?|cocktailnoot(jes|en)?	choco
+chips-paprika	Crisps, paprika	Chips paprika	Chips au paprika	Paprikachips	30	portion	chips.*paprika|paprika.*chips	lent|pois|linzen|mais|tortilla|light|oven|four|bio lent
+chips-zout	Crisps, salted	Chips zout	Chips au sel	Chips, gesalzen	30	portion	(chips.*(zout|sel|salted|nature|naturel)|gesalzen.*chips)	vinai|azijn|poivre|peper|lent|mais|tortilla|light|legum|groent|oven|four|sans sel
+ice-tea	Iced tea	Ice tea	Thé glacé	Eistee	250	glass	^(ice ?tea|the glace|ijsthee|eistee)	zero|light|sans sucre|zonder|poudre|sugar free|zuckerfrei
+ice-tea-zero	Iced tea, zero sugar	Ice tea zero	Thé glacé zéro	Eistee, zuckerfrei	250	glass	(ice ?tea|the glace|ijsthee).*(zero|sans sucres?|zonder suiker)	
+cola-zero	Cola zero	Cola zero	Cola zéro	Cola Zero	330	can	(cola|coke|pepsi).*(zero|max|light|sans sucres?)	bonbon|cherry gum
+fruitbier	Fruit beer (kriek)	Fruitbier (kriek)	Bière aux fruits (kriek)	Fruchtbier (Kriek)	250	glass	kriek|biere .*(cerise|framboise|fruits)	alcoholvrij|sans alcool|0[.,]0|confiture|confituur
+mayo-light	Light mayonnaise	Mayonaise light	Mayonnaise allégée	Mayonnaise, leicht	14	tablespoon	mayon\w*.*(light|legere|allegee|leger)|(light|legere).*mayon\w*	thon|tonijn|salade
+andalouse	Andalouse sauce	Andalousesaus	Sauce andalouse	Andalouse-Soße	20	tablespoon	^(3l )?(sauce |saus )?andalouse( sauce| saus)?$|^andalouse ?saus|^sauce andalouse	light|chips|legere
+samurai	Samurai sauce	Samoeraisaus	Sauce samouraï	Samurai-Soße	20	tablespoon	^(sauce |saus )?(samurai|samourai|samoerai)( sauce| saus)?$|^samurai ?saus|^samoerai ?saus|^sauce sam(o)?urai	chips|light
+cocktailsaus	Cocktail sauce (Belgian)	Cocktailsaus (whisky)	Sauce cocktail	Cocktailsoße (belgisch)	20	tablespoon	^(sauce cocktail|cocktailsaus)	light|crevet
+curryketchup	Curry ketchup	Curryketchup	Ketchup au curry	Curryketchup	20	tablespoon	curry.?ketchup|ketchup.*curry	light|zero|sans
+pickles-saus	Pickles sauce	Picklessaus	Sauce pickles	Pickles-Soße (Senfgemüse)	20	tablespoon	sauces? pickles|picklessaus|pickles saus|^piccalilli|^sauce piccalilli	
+looksaus	Garlic sauce, ready-made	Looksaus (uit de winkel)	Sauce à l'ail (du commerce)	Knoblauchsoße (Fertigprodukt)	20	tablespoon	^(looksaus|sauce (a l.|al)?ail|knoflooksaus|knoblauchsauce|knoblauchsosse|sauce blanche ail)	tomat|persil|light|piment
+sambal	Sambal	Sambal	Sambal	Sambal	10	teaspoon	^sambal	badjak|mayo|chips|noix
+appelmoes	Apple sauce, sweetened	Appelmoes, gezoet	Compote de pommes, sucrée	Apfelmus, gesüßt	100	portion	^(appelmoes|apfelmus)	zonder|sans|ohne|ongezoet|fraise|bio 100
+compote	Fruit purée without added sugar	Fruitmoes zonder toegevoegde suiker	Compote sans sucres ajoutés	Fruchtmus ohne Zuckerzusatz	100	piece	compotes?.*sans sucres?|purees? .*(pomme|fruit).*sans sucres?	
+hummus-shop	Hummus, ready-made	Hummus (uit de winkel)	Houmous (du commerce)	Hummus (Fertigprodukt)	30	tablespoon	^(hummus|houmous|houmos)( natur\w*| classi\w*| traditi\w*)?$	
+ayran	Ayran	Ayran	Ayran	Ayran	250	glass	^ayran	
+protein-pudding	High-protein pudding	Eiwitpudding	Dessert protéiné	Proteinpudding	200	piece	(protein|proteine).*pudding|pudding.*protein|high protein pudding|dessert proteine	poudre|powder|prepar
+protein-yoghurt	High-protein yoghurt	Eiwityoghurt	Yaourt protéiné	Proteinjoghurt	200	piece	(protein|proteine).*(yog\w*|yaourt|joghurt|quark|kwark)|(yog\w*|yaourt|joghurt|quark|kwark).*protein	granola|bar|poudre
+protein-bar	Protein bar	Eiwitreep	Barre protéinée	Proteinriegel	55	piece	protein bar|barres? proteine\w*|proteine?.?reep|proteinriegel|eiwitreep	low|mix
+protein-milk	High-protein milk drink	Eiwitdrank	Boisson protéinée	Proteindrink	330	piece	protein (drink|shake|milk)|boisson proteine\w*|proteine?.?(drink|shake)|eiwit(drank|shake)	poudre|powder|soja|soy
+gnocchi-vers	Fresh gnocchi	Verse gnocchi	Gnocchis frais	Frische Gnocchi	200	portion	^gnocchis?( di patate| de pomme\w* de terre| a poeler| frais)?$	
+tortellini	Tortellini with ham or cheese	Tortellini	Tortellinis	Tortellini	200	portion	^tortellinis?	sauce|creme|soup|pane
+verse-pasta	Fresh egg pasta	Verse eierpasta	Pâtes fraîches aux œufs	Frische Eiernudeln	125	portion	(tagliatelle|linguine|fettuccine).*(frais|fraiches?|vers|fresche|fresh|frische)|(frais|fraiches?|verse).*(tagliatelle|linguine|fettuccine)	sauce|saumon|jambon
+kroketten	Potato croquettes, frozen	Aardappelkroketten, diepvries	Croquettes de pommes de terre, surgelées	Kartoffelkroketten, tiefgekühlt	25	piece	croquettes? de pommes? de terre|aardappelkroket(ten|jes)?|kartoffelkroketten|pommes? (duchesse|dauphines?|noisettes?)	
+frieten-diepvries	Fries, frozen	Frieten, diepvries	Frites surgelées	Pommes frites, tiefgekühlt	150	portion	^(frites?|frieten|friet|pommes frites)( .*)?(surgel\w*|diepvries|au four|classiques?|allumettes?|steakhouse)	patate|zoete|sauce
+kippenworst	Raw chicken sausage	Kippenworst, rauw	Saucisse de poulet, crue	Hähnchenwurst, roh	100	piece	(kippen|kip).?(braad)?worst(en|jes)?|saucisses? de poulet|chipolatas? .*(volaille|poulet)	fume|gerookt|cocktail|pane
+chipolata	Chipolata sausage, raw	Chipolata, rauw	Chipolata, crue	Chipolata, roh	60	piece	^chipolatas?	volaille|poulet|dinde|herbes light|vegeta|kip
+merguez	Merguez sausage, raw	Merguez, rauw	Merguez, crue	Merguez, roh	60	piece	^merguez	veg|volaille|poulet
+cervela	Cervela sausage	Cervela	Cervelas	Cervelat (Brühwurst)	100	piece	cervelas?	obernois|salade|alsac|vinaig
+hamburger-kip	Chicken burger patty, raw	Kippenburger, rauw	Burger de poulet, cru	Hähnchenburger, roh	100	piece	kip(pen)?.?burger(s)?|burger de poulet	pane|crispy|krokant|broodje|sauce
+gehakt-gemengd	Mixed mince, raw	Gemengd gehakt (varken-rund), rauw	Haché porc-bœuf, cru	Gemischtes Hackfleisch, roh	100	portion	gemengd gehakt|(hache|haché) (mixte|porc.{0,3}b\w*uf)|hackfleisch gemischt|gemischtes hackfleisch|varken.{0,3}rund.?gehakt|half.om.half.?gehakt	
+gehakt-kip	Chicken mince, raw	Kippengehakt, rauw	Haché de poulet, cru	Hähnchenhackfleisch, roh	100	portion	kip(pen)?.?gehakt|hache de poulet|hahnchenhackfleisch	bal|boul|pane
+paardenvlees	Horse steak, raw	Paardenbiefstuk, rauw	Steak de cheval, cru	Pferdesteak, roh	150	portion	paard(en)?.?(biefstuk|steak|vlees)|(steak|viande) de cheval	gerookt|fume|worst|saucis

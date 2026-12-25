@@ -576,6 +576,33 @@ Label_Unsure | Not everything was clear on the photo. Check each number with the
 Label_Salt | Salt stands here as sodium: 1 g of salt is 400 mg. | Zout staat hier als natrium: 1 g zout is 400 mg. | Le sel figure ici en sodium : 1 g de sel fait 400 mg. | Salz steht hier als Natrium: 1 g Salz sind 400 mg.
 Label_Privacy | The photo is read on your phone and is not kept. | De foto wordt op je gsm gelezen en niet bewaard. | La photo est lue sur ton téléphone et n’est pas conservée. | Das Foto wird auf deinem Handy gelesen und nicht gespeichert.
 Label_Denied | Cadans needs the camera for the photo. You can allow it in the settings of your device, or choose a photo. | Cadans heeft de camera nodig voor de foto. Je kunt dat toestaan in de instellingen van je toestel, of een foto kiezen. | Cadans a besoin de la caméra pour la photo. Tu peux l’autoriser dans les réglages de ton appareil, ou choisir une photo. | Cadans braucht die Kamera für das Foto. Du kannst das in den Einstellungen deines Geräts erlauben oder ein Foto auswählen.
+Plate_Open | Take a photo of your plate | Trek een foto van je bord | Prends ton assiette en photo | Mach ein Foto von deinem Teller
+Plate_OpenNote | Cadans sees what is on it and how much. | Cadans ziet wat erop ligt en hoeveel. | Cadans voit ce qu’il y a dessus, et combien. | Cadans sieht, was darauf liegt und wie viel.
+Plate_Title | Photo of your plate | Foto van je bord | Photo de ton assiette | Foto von deinem Teller
+Plate_Hint | Hold your phone flat above your plate, with the edge of the plate on the circle. | Hou je gsm plat boven je bord, met de rand van het bord op de cirkel. | Tiens ton téléphone à plat au-dessus de ton assiette, le bord de l’assiette sur le cercle. | Halte dein Handy flach über den Teller, mit dem Tellerrand auf dem Kreis.
+Plate_Tilted | Hold your phone a bit flatter. | Hou je gsm wat platter. | Tiens ton téléphone un peu plus à plat. | Halte dein Handy etwas flacher.
+Plate_Flat | Good, hold it like this. | Goed, hou het zo. | Parfait, reste comme ça. | Gut, halte es so.
+Plate_Fit | Move and pinch the photo until the edge of the plate is on the circle. | Schuif en knijp de foto tot de rand van het bord op de cirkel ligt. | Déplace et pince la photo jusqu’à ce que le bord de l’assiette soit sur le cercle. | Verschiebe und zoome das Foto, bis der Tellerrand auf dem Kreis liegt.
+Plate_Look | What is on it? | Wat ligt erop? | Qu’y a-t-il dessus ? | Was liegt darauf?
+Plate_Looking | Looking at your plate… | Je bord wordt bekeken… | Analyse de ton assiette… | Dein Teller wird angeschaut…
+Plate_None | No food found on this photo. Look for more light and fill the circle with the plate. | Geen eten gevonden op deze foto. Zoek meer licht en vul de cirkel met het bord. | Aucun aliment trouvé sur cette photo. Cherche plus de lumière et remplis le cercle avec l’assiette. | Kein Essen auf diesem Foto gefunden. Such mehr Licht und fülle den Kreis mit dem Teller.
+Plate_Size | How big is the plate? | Hoe groot is het bord? | Quelle est la taille de l’assiette ? | Wie groß ist der Teller?
+Plate_Small | Small plate | Klein bord | Petite assiette | Kleiner Teller
+Plate_Normal | Dinner plate | Gewoon bord | Assiette plate | Essteller
+Plate_Large | Large plate | Groot bord | Grande assiette | Großer Teller
+Plate_Bowl | Bowl | Kom | Bol | Schüssel
+Plate_Found | On your plate | Op je bord | Dans ton assiette | Auf deinem Teller
+Plate_Check | An estimate from a photo. Go through it: what lies underneath and the oil or butter in it can’t be seen. | Een schatting op basis van een foto. Loop het na: wat eronder ligt en de olie of boter erin zijn niet te zien. | Une estimation d’après une photo. Vérifie : on ne voit ni ce qu’il y a dessous, ni l’huile ou le beurre. | Eine Schätzung anhand eines Fotos. Geh sie durch: Was darunter liegt und das Öl oder die Butter darin sieht man nicht.
+Plate_Unsure | Not sure | Niet zeker | Pas sûr | Nicht sicher
+Plate_Maybe | Or is it… | Of is het… | Ou est-ce… | Oder ist es…
+Plate_More | Add something | Iets toevoegen | Ajouter quelque chose | Etwas hinzufügen
+Plate_Again | New photo | Nieuwe foto | Nouvelle photo | Neues Foto
+Plate_Less | Less: {0} | Minder: {0} | Moins : {0} | Weniger: {0}
+Plate_Plus | More: {0} | Meer: {0} | Plus : {0} | Mehr: {0}
+Plate_Pieces | {0} pieces | {0} stuks | {0} pièces | {0} Stück
+Plate_Piece | 1 piece | 1 stuk | 1 pièce | 1 Stück
+Plate_Add | Add to {0} | Toevoegen aan {0} | Ajouter : {0} | Hinzufügen: {0}
+Plate_Privacy | The photo is looked at on your phone and is not kept. | De foto wordt op je gsm bekeken en niet bewaard. | La photo est analysée sur ton téléphone et n’est pas conservée. | Das Foto wird auf deinem Handy angeschaut und nicht gespeichert.
 OpenSettings | Open settings | Instellingen openen | Ouvrir les réglages | Einstellungen öffnen
 ProductUnknown | This product is not in the database yet | Dit product staat nog niet in de databank | Ce produit n’est pas encore dans la base | Dieses Produkt ist noch nicht in der Datenbank
 ProductUnknownBody | Copy the values from the label once, and the next scan finds it. | Neem de waarden één keer over van het etiket, dan vindt de volgende scan het wel. | Recopie une fois les valeurs de l’étiquette, et le prochain scan le trouvera. | Schreib die Werte einmal vom Etikett ab, dann findet es der nächste Scan.

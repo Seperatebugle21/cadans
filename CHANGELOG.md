@@ -25,7 +25,8 @@ The first version, for Android 8 and newer and iOS 17 and newer.
 
 ### Food
 
-- 107,590 products and basic foods to search in without internet, and a scanner that knows 1.5 million barcodes
+- 107,590 products to search in without internet, more than 1100 basic foods and dishes with a name in four languages, and a scanner that knows 1.5 million barcodes
+- Searching gives what you most likely mean first: the food itself, then dishes with it, then brands
 - A product that nobody knows can be added for everybody, after an admin looked at it
 - Recipes, saved meals, your own foods, planning up to two weeks ahead, and a shopping list
 - A photo of the label fills in the values of a product that nobody knows, read on the phone itself

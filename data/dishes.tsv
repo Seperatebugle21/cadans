@@ -1,0 +1,667 @@
+# Dishes and more ingredients for the search, with a name in every language. tools/import_fndds.py works out the values.
+# source: a number is a food code of FNDDS (USDA, public domain). mix: is our own recipe: grams of foods of generic_names.tsv or of this
+# list (@ = a food code of FNDDS), and after > what it weighs when it is ready.
+# source	en	nl	fr	de	grams	portion
+11115400	Kefir	Kefir	Kéfir	Kefir	200	glass
+11116000	Goat milk	Geitenmelk	Lait de chèvre	Ziegenmilch	200	glass
+11320000	Soy drink, sweetened	Sojadrink, gezoet	Boisson au soja, sucrée	Sojadrink, gesüßt	200	glass
+11321000	Soy drink, chocolate	Sojadrink, chocolade	Boisson au soja, chocolat	Sojadrink, Schokolade	200	glass
+11360000	Rice drink	Rijstdrink	Boisson au riz	Reisdrink	200	glass
+11360200	Oat drink	Haverdrink	Boisson à l'avoine	Haferdrink	200	glass
+11431000	Fruit yoghurt, whole milk	Fruityoghurt, vol	Yaourt aux fruits, entier	Fruchtjoghurt, Vollmilch	125	portion
+11434000	Greek yoghurt with fruit	Griekse yoghurt met fruit	Yaourt grec aux fruits	Griechischer Joghurt mit Früchten	150	portion
+11434100	Yoghurt, vanilla	Vanilleyoghurt	Yaourt à la vanille	Vanillejoghurt	125	portion
+11436000	Drinking yoghurt	Drinkyoghurt	Yaourt à boire	Trinkjoghurt	200	glass
+11440060	Tzatziki	Tzatziki	Tzatziki	Tzatziki	40	portion
+11511100	Chocolate milk, whole	Chocomelk, vol	Lait chocolaté entier	Kakao (Vollmilch)	200	glass
+11512005	Hot chocolate	Warme chocomelk	Chocolat chaud	Heiße Schokolade	250	cup
+11519050	Strawberry milk	Aardbeienmelk	Lait à la fraise	Erdbeermilch	200	glass
+11541110	Milkshake	Milkshake	Milk-shake	Milchshake	300	glass
+11553130	Fruit smoothie with yoghurt	Fruitsmoothie met yoghurt	Smoothie aux fruits et yaourt	Frucht-Smoothie mit Joghurt	250	glass
+12140000	Whipped cream	Slagroom, geklopt	Crème fouettée	Schlagsahne, geschlagen	15	portion
+13110100	Vanilla ice cream, full fat	Roomijs, vanille	Crème glacée, vanille	Eiscreme, Vanille	60	scoop
+13110110	Chocolate ice cream	Chocolade-ijs	Glace au chocolat	Schokoladeneis	60	scoop
+13120500	Ice cream sandwich	IJssandwich	Sandwich glacé	Eis-Sandwich	60	piece
+13210110	Bread pudding	Broodpudding	Pudding au pain	Brotpudding	120	slice
+13210300	Custard	Vanillepudding (vla)	Crème anglaise	Vanillepudding	120	portion
+13210350	Crème caramel (flan)	Karamelflan	Crème caramel	Karamellpudding (Flan)	120	piece
+13210370	Crème brûlée	Crème brûlée	Crème brûlée	Crème brûlée	120	piece
+13210410	Rice pudding	Rijstpap	Riz au lait	Milchreis	150	portion
+13230130	Chocolate pudding	Chocoladepudding	Crème dessert au chocolat	Schokoladenpudding	120	portion
+13230140	Chocolate pudding, sugar free	Chocoladepudding, suikervrij	Crème dessert au chocolat, sans sucre	Schokoladenpudding, zuckerfrei	120	portion
+13250000	Chocolate mousse	Chocolademousse	Mousse au chocolat	Schokoladenmousse	100	portion
+13252200	Dulce de leche	Dulce de leche	Confiture de lait	Dulce de leche	20	tablespoon
+13252600	Tiramisu	Tiramisu	Tiramisu	Tiramisu	150	portion
+13411000	White sauce (béchamel)	Witte saus (bechamel)	Sauce béchamel	Béchamelsoße	60	portion
+14104600	Fontina	Fontina	Fontina	Fontina	30	slice
+14106010	Herve cheese (Limburger)	Hervekaas (Limburger)	Fromage de Herve (Limbourg)	Limburger	30	slice
+14107200	Munster cheese	Munsterkaas	Munster	Münsterkäse	30	slice
+14108200	Abbey cheese (Port-Salut)	Abdijkaas (Port-Salut)	Fromage d'abbaye (Port-Salut)	Port-Salut	30	slice
+14108400	Provolone	Provolone	Provolone	Provolone	30	slice
+14110050	Paneer	Paneer	Paneer	Paneer	50	portion
+14420160	Cheese spread	Smeerkaas	Fromage à tartiner	Schmelzkäse	20	tablespoon
+14502000	Vegan cheese	Vegan kaas	Fromage végétal	Veganer Käse	25	slice
+14630100	Cheese fondue	Kaasfondue	Fondue au fromage	Käsefondue	200	portion
+14630200	Cheese soufflé	Kaassoufflé	Soufflé au fromage	Käsesoufflé	120	portion
+14640100	Toasted cheese sandwich (croque)	Croque-monsieur	Croque-monsieur	Käsetoast (Croque-Monsieur)	130	piece
+14650100	Cheese sauce	Kaassaus	Sauce au fromage	Käsesoße	60	portion
+14650160	Alfredo sauce	Alfredosaus	Sauce Alfredo	Alfredosoße	60	portion
+14660200	Mozzarella sticks	Mozzarellasticks	Bâtonnets de mozzarella	Mozzarella-Sticks	25	piece
+21101000	Steak, fried	Biefstuk, gebakken	Steak poêlé	Steak, gebraten	180	portion
+21101160	Flank steak, fried	Bavette, gebakken	Bavette, poêlée	Flanksteak, gebraten	180	portion
+21101190	Ribeye, fried	Ribeye (entrecote), gebakken	Entrecôte, grillée	Ribeye-Steak, gebraten	220	portion
+21102170	Sirloin steak, fried	Rumsteak, gebakken	Rumsteck, poêlé	Hüftsteak, gebraten	180	portion
+21103140	Striploin, fried	Dunne lende, gebakken	Faux-filet, poêlé	Roastbeef-Steak, gebraten	200	portion
+21103170	T-bone steak, fried	T-bonesteak, gebakken	T-bone steak, grillé	T-Bone-Steak, gebraten	250	portion
+21103180	Beef tenderloin, fried	Ossenhaas (filet pur), gebakken	Filet pur de bœuf, poêlé	Rinderfilet, gebraten	180	portion
+21301000	Oxtail, cooked	Ossenstaart, gestoofd	Queue de bœuf, cuite	Ochsenschwanz, geschmort	100	portion
+21304200	Short ribs, cooked	Short ribs, gegaard	Plat de côtes, cuit	Rinderrippen, gegart	120	portion
+21401000	Roast beef	Rosbief	Rosbif	Roastbeef	120	portion
+21407000	Braised beef	Gestoofd rundvlees	Bœuf braisé	Schmorbraten	120	portion
+21410000	Stewing beef, cooked	Stoofvlees (enkel het vlees), gaar	Bœuf à ragoût, cuit	Rindergulasch (nur Fleisch), gegart	120	portion
+21416000	Corned beef	Corned beef	Corned-beef	Corned Beef	30	slice
+21417100	Beef brisket, cooked	Brisket (runderborst), gegaard	Poitrine de bœuf, cuite	Rinderbrust, gegart	120	portion
+21500100	Minced beef, fried	Rundergehakt, gebakken	Haché de bœuf, cuit	Rinderhackfleisch, gebraten	100	portion
+21500310	Beef burger, fried	Hamburger (vlees), gebakken	Steak haché, cuit	Hamburger-Patty, gebraten	100	piece
+21602100	Beef jerky	Gedroogd rundvlees (jerky)	Bœuf séché (jerky)	Beef Jerky	30	portion
+22002000	Minced pork, fried	Varkensgehakt, gebakken	Haché de porc, cuit	Schweinehackfleisch, gebraten	100	portion
+22002050	Pulled pork (carnitas)	Pulled pork (carnitas)	Effiloché de porc (carnitas)	Pulled Pork (Carnitas)	120	portion
+22101020	Pork chop, fried	Varkenskotelet, gebakken	Côte de porc, poêlée	Schweinekotelett, gebraten	150	piece
+22101310	Breaded schnitzel	Gepaneerde schnitzel	Escalope panée	Paniertes Schnitzel	160	piece
+22210300	Pork tenderloin, fried	Varkenshaasje, gebakken	Filet mignon de porc, poêlé	Schweinefilet, gebraten	150	portion
+22311450	Prosciutto	Rauwe ham (prosciutto)	Jambon cru (prosciutto)	Rohschinken (Prosciutto)	15	slice
+22400100	Roast pork	Varkensgebraad	Rôti de porc	Schweinebraten	120	portion
+22701000	Spare ribs	Ribbetjes (spare ribs)	Travers de porc (spare ribs)	Spareribs	250	portion
+22708020	Pork belly, cooked	Buikspek, gegaard	Poitrine de porc, cuite	Schweinebauch, gegart	80	slice
+23101000	Lamb chop, fried	Lamskotelet, gebakken	Côtelette d'agneau, poêlée	Lammkotelett, gebraten	60	piece
+23132000	Minced lamb, fried	Lamsgehakt, gebakken	Haché d'agneau, cuit	Lammhackfleisch, gebraten	100	portion
+23150100	Goat, cooked	Geitenvlees, gegaard	Chèvre, cuite	Ziegenfleisch, gegart	120	portion
+23201010	Veal chop, fried	Kalfskotelet, gebakken	Côte de veau, poêlée	Kalbskotelett, gebraten	150	piece
+23220010	Minced veal, fried	Kalfsgehakt, gebakken	Haché de veau, cuit	Kalbshackfleisch, gebraten	100	portion
+23310000	Rabbit, cooked	Konijn, gestoofd	Lapin, cuit	Kaninchen, gegart	150	portion
+23321200	Venison steak, fried	Hertenbiefstuk, gebakken	Steak de cerf, poêlé	Hirschsteak, gebraten	150	portion
+23345100	Wild boar, cooked	Everzwijn, gegaard	Sanglier, cuit	Wildschwein, gegart	150	portion
+23350100	Ostrich steak	Struisvogelbiefstuk	Steak d'autruche	Straußensteak	150	portion
+24142510	Chicken drumstick, grilled	Kippendrumstick, gegrild	Pilon de poulet, grillé	Hähnchenunterkeule, gegrillt	55	piece
+24164010	Chicken wings	Kippenvleugels	Ailes de poulet	Hähnchenflügel	35	piece
+24198677	Chicken fillet, breaded	Kipfilet, gepaneerd	Escalope de poulet panée	Hähnchenschnitzel, paniert	130	piece
+24198683	Chicken fillet, grilled	Kipfilet, gegrild	Filet de poulet, grillé	Hähnchenfilet, gegrillt	150	portion
+24198729	Chicken nuggets	Kipnuggets	Nuggets de poulet	Chicken Nuggets	17	piece
+24198742	Crispy chicken strips	Krokante kipreepjes	Lamelles de poulet croustillantes	Knusprige Hähnchenstreifen	35	piece
+24207000	Minced turkey, fried	Kalkoengehakt, gebakken	Haché de dinde, cuit	Putenhackfleisch, gebraten	100	portion
+24208500	Turkey bacon, fried	Kalkoenspek, gebakken	Bacon de dinde, cuit	Putenspeck, gebraten	10	slice
+24301020	Duck breast, fried	Eendenborst, gebakken	Magret de canard, poêlé	Entenbrust, gebraten	150	portion
+24302010	Peking duck	Pekingeend	Canard laqué	Pekingente	150	portion
+24403100	Quail, cooked	Kwartel, gebraden	Caille, rôtie	Wachtel, gebraten	100	piece
+24404100	Pheasant, cooked	Fazant, gebraden	Faisan, rôti	Fasan, gebraten	150	portion
+25110140	Beef liver, fried	Runderlever, gebakken	Foie de bœuf, poêlé	Rinderleber, gebraten	120	portion
+25110450	Chicken liver, fried	Kippenlever, gebakken	Foie de volaille, poêlé	Hühnerleber, gebraten	100	portion
+25112200	Pâté	Paté	Pâté	Leberpastete	30	slice
+25130000	Kidneys, cooked	Niertjes, gebakken	Rognons, cuits	Nieren, gebraten	120	portion
+25140110	Sweetbreads, cooked	Zwezerik, gebakken	Ris de veau, cuit	Kalbsbries, gebraten	120	portion
+25160000	Beef tongue, cooked	Rundstong, gekookt	Langue de bœuf, cuite	Rinderzunge, gekocht	100	portion
+25170110	Tripe, cooked	Pens (runderpens), gekookt	Tripes, cuites	Kutteln, gekocht	100	portion
+25210210	Beef hot dog sausage	Hotdogworst van rund	Saucisse de hot-dog, bœuf	Hotdog-Würstchen, Rind	50	piece
+25220105	Beef sausage, fried	Runderworst, gebakken	Saucisse de bœuf, cuite	Rindswurst, gebraten	80	piece
+25220210	Black pudding	Zwarte pens (bloedworst)	Boudin noir	Blutwurst	100	piece
+25220350	Bratwurst	Braadworst	Bratwurst (saucisse à rôtir)	Bratwurst	100	piece
+25220410	Bologna sausage	Boterhamworst	Saucisson cuit (type boulogne)	Fleischwurst	20	slice
+25220910	Head cheese	Kop (hoofdvlees)	Fromage de tête	Presskopf (Sülze)	30	slice
+25221210	Mortadella	Mortadella	Mortadelle	Mortadella	15	slice
+25221350	Italian sausage	Italiaanse worst	Saucisse italienne	Italienische Wurst	80	piece
+25221405	Pork sausage, fried	Varkensworst, gebakken	Saucisse de porc, cuite	Schweinswurst, gebraten	100	piece
+25221830	Chicken sausage	Kippenworst	Saucisse de volaille	Geflügelwurst	80	piece
+25230560	Liver sausage	Leverworst	Saucisse de foie	Leberwurst	25	portion
+25240110	Chicken salad spread	Kipsalade (beleg)	Salade de poulet (à tartiner)	Geflügelsalat (Aufstrich)	30	portion
+26100190	Smoked fish	Gerookte vis	Poisson fumé	Räucherfisch	80	portion
+26100270	Fish fingers	Fishsticks	Bâtonnets de poisson	Fischstäbchen	28	piece
+26105110	Carp, cooked	Karper, gebakken	Carpe, cuite	Karpfen, gebraten	150	portion
+26107123	Catfish, grilled	Meerval, gegrild	Poisson-chat, grillé	Wels, gegrillt	150	portion
+26107140	Catfish, fried	Meerval, gefrituurd	Poisson-chat, frit	Wels, frittiert	150	portion
+26109120	Cod, baked	Kabeljauw, gebakken	Cabillaud, cuit au four	Kabeljau, gebacken	150	portion
+26109140	Battered cod	Gefrituurde kabeljauw	Cabillaud frit	Backfisch (Kabeljau)	150	portion
+26113110	Eel, cooked	Paling, gegaard	Anguille, cuite	Aal, gegart	120	portion
+26115123	Sole or plaice, grilled	Tong of pladijs, gegrild	Sole ou plie, grillée	Seezunge oder Scholle, gegrillt	150	portion
+26115140	Sole or plaice, fried	Tong of pladijs, gebakken	Sole ou plie, frite	Seezunge oder Scholle, gebraten	150	portion
+26117121	Haddock, grilled	Schelvis, gegrild	Églefin, grillé	Schellfisch, gegrillt	150	portion
+26118010	Halibut, cooked	Heilbot, gegaard	Flétan, cuit	Heilbutt, gegart	150	portion
+26119110	Herring, cooked	Haring, gebakken	Hareng, cuit	Hering, gebraten	100	portion
+26119180	Pickled herring (rollmops)	Rolmops (haring in het zuur)	Rollmops	Rollmops	80	piece
+26121121	Mackerel, grilled	Makreel, gegrild	Maquereau, grillé	Makrele, gegrillt	150	portion
+26127123	Perch, grilled	Baars, gegrild	Perche, grillée	Barsch, gegrillt	150	portion
+26129110	Pike, cooked	Snoek, gegaard	Brochet, cuit	Hecht, gegart	150	portion
+26133110	Red snapper, cooked	Rode snapper, gegaard	Vivaneau, cuit	Roter Schnapper, gegart	150	portion
+26137123	Salmon, grilled	Zalm, gegrild	Saumon, grillé	Lachs, gegrillt	150	portion
+26141121	Sea bass, grilled	Zeebaars, gegrild	Bar, grillé	Wolfsbarsch, gegrillt	150	portion
+26149110	Swordfish, cooked	Zwaardvis, gegaard	Espadon, cuit	Schwertfisch, gegart	150	portion
+26151123	Trout, grilled	Forel, gegrild	Truite, grillée	Forelle, gegrillt	150	portion
+26153120	Tuna steak, fried	Tonijnsteak, gebakken	Steak de thon, poêlé	Thunfischsteak, gebraten	130	portion
+26157123	Whiting, grilled	Wijting, gegrild	Merlan, grillé	Wittling, gegrillt	150	portion
+26158013	Tilapia, grilled	Tilapia, gegrild	Tilapia, grillé	Tilapia, gegrillt	120	portion
+26203110	Frog legs	Kikkerbillen	Cuisses de grenouille	Froschschenkel	100	portion
+26205110	Octopus, cooked	Octopus, gekookt	Poulpe, cuit	Oktopus, gekocht	100	portion
+26211100	Caviar	Kaviaar	Caviar	Kaviar	10	portion
+26213120	Squid, cooked	Inktvis, gebakken	Calamar, cuit	Tintenfisch, gebraten	100	portion
+26213140	Fried squid rings	Calamares (gefrituurde inktvisringen)	Calamars frits	Calamari, frittiert	120	portion
+26303100	Clams, raw	Venusschelpen, rauw	Palourdes, crues	Venusmuscheln, roh	100	portion
+26305160	Crab, cooked	Krab, gekookt	Crabe, cuit	Krabbe, gekocht	100	portion
+26309160	Crayfish, cooked	Rivierkreeftjes, gekookt	Écrevisses, cuites	Flusskrebse, gekocht	80	portion
+26311110	Lobster, cooked	Kreeft, gekookt	Homard, cuit	Hummer, gekocht	150	portion
+26313110	Mussels, steamed	Mosselen, gestoomd (zonder schelp)	Moules, cuites (sans coquille)	Miesmuscheln, gedämpft (ohne Schale)	150	portion
+26315100	Oysters	Oesters	Huîtres	Austern	14	piece
+26317121	Scallops, grilled	Sint-jakobsvruchten, gebakken	Noix de Saint-Jacques, poêlées	Jakobsmuscheln, gebraten	15	piece
+26319123	Prawns, grilled	Scampi's, gegrild	Scampis, grillés	Garnelen, gegrillt	15	piece
+26319140	Fried prawns	Scampi's, gefrituurd	Scampis, frits	Garnelen, frittiert	15	piece
+26321110	Snails	Slakken (escargots)	Escargots	Schnecken	8	piece
+27111200	Beef bourguignon	Boeuf bourguignon	Bœuf bourguignon	Bœuf Bourguignon	300	portion
+27111420	Chilli con carne	Chili con carne	Chili con carne	Chili con carne	300	portion
+27112000	Beef in gravy	Rundvlees in saus	Bœuf en sauce	Rindfleisch in Soße	200	portion
+27113100	Beef stroganoff	Boeuf stroganoff	Bœuf Stroganoff	Bœuf Stroganoff	250	portion
+27113300	Meatballs in cream sauce	Balletjes in roomsaus	Boulettes sauce à la crème	Fleischbällchen in Rahmsoße	200	portion
+27115100	Beef teriyaki	Rundvlees teriyaki	Bœuf teriyaki	Rindfleisch Teriyaki	200	portion
+27116100	Beef curry	Rundvleescurry	Curry de bœuf	Rindfleischcurry	250	portion
+27116400	Steak tartare	Filet américain (steak tartaar)	Steak tartare (américain)	Tatar	150	portion
+27120060	Sweet and sour pork	Varkensvlees zoetzuur	Porc aigre-doux	Schweinefleisch süßsauer	250	portion
+27135020	Veal escalope	Kalfslapje (escalope)	Escalope de veau	Kalbsschnitzel (natur)	150	portion
+27135150	Veal cordon bleu	Cordon bleu	Cordon bleu	Cordon bleu	150	piece
+27141000	Chicken cacciatore	Kip cacciatore	Poulet chasseur (cacciatore)	Hähnchen Cacciatore	250	portion
+27142100	Chicken fricassee	Kipfricassee	Fricassée de poulet	Hühnerfrikassee	250	portion
+27143000	Chicken in cream sauce	Kip in roomsaus	Poulet sauce crème	Hähnchen in Rahmsoße	200	portion
+27144000	Chicken in mushroom sauce	Kip in champignonsaus	Poulet sauce champignons	Hähnchen in Pilzsoße	200	portion
+27145000	Chicken teriyaki	Kip teriyaki	Poulet teriyaki	Hähnchen Teriyaki	200	portion
+27146011	Barbecue chicken	Barbecuekip	Poulet barbecue	Barbecue-Hähnchen	150	portion
+27146100	Sweet and sour chicken	Kip zoetzuur	Poulet aigre-doux	Hähnchen süßsauer	250	portion
+27146150	Chicken curry	Kip curry	Curry de poulet	Hähnchencurry	250	portion
+27146250	Chicken cordon bleu	Cordon bleu van kip	Cordon bleu de poulet	Hähnchen Cordon bleu	150	piece
+27146300	Chicken parmigiana	Kip parmigiana	Poulet parmigiana	Hähnchen Parmigiana	200	portion
+27146350	Orange chicken	Kip met sinaasappel	Poulet à l'orange	Orangenhähnchen	250	portion
+27146360	Sesame chicken	Kip met sesam	Poulet au sésame	Sesamhähnchen	250	portion
+27146400	Chicken Kiev	Kip kiev	Poulet à la Kiev	Hähnchen Kiew	150	piece
+27150230	Scampi in garlic butter	Scampi in lookboter	Scampis au beurre d'ail	Garnelen in Knoblauchbutter	200	portion
+27150320	Fish curry	Viscurry	Curry de poisson	Fischcurry	250	portion
+27151030	Ceviche	Ceviche	Ceviche	Ceviche	150	portion
+27151070	Fish stew	Visstoofpotje	Ragoût de poisson	Fischeintopf	300	portion
+27160100	Meatballs in tomato sauce	Balletjes in tomatensaus	Boulettes sauce tomate	Fleischbällchen in Tomatensoße	250	portion
+27162040	Bolognese sauce	Bolognaisesaus	Sauce bolognaise	Bolognesesoße	150	portion
+27213010	Biryani with meat	Biryani met vlees	Biryani à la viande	Biryani mit Fleisch	300	portion
+27214100	Meatloaf	Vleesbrood	Pain de viande	Hackbraten	120	slice
+27214300	Beef Wellington	Beef Wellington	Bœuf Wellington	Filet Wellington	200	portion
+27221150	Pork stew	Stoofpot met varkensvlees	Ragoût de porc	Schweinegulasch	300	portion
+27243100	Biryani with chicken	Biryani met kip	Biryani au poulet	Biryani mit Hähnchen	300	portion
+27250040	Crab cake	Krabkoekje	Croquette de crabe	Krabbenküchlein	60	piece
+27250050	Fish cake	Viskoekje	Croquette de poisson	Fischfrikadelle	80	piece
+27311410	Beef stew with vegetables	Stoofpot met rundvlees en groenten	Ragoût de bœuf aux légumes	Rindereintopf mit Gemüse	300	portion
+27311510	Shepherd's pie	Hachis parmentier	Hachis parmentier	Hackfleischauflauf mit Püree	300	portion
+27315250	Cabbage rolls	Koolrolletjes met gehakt	Chou farci (paupiettes)	Kohlrouladen	200	portion
+27330210	Lamb stew	Stoofpot met lamsvlees (navarin)	Ragoût d'agneau (navarin)	Lammeintopf	300	portion
+27347100	Chicken pie	Kippastei (hartige taart)	Tourte au poulet	Hähnchenpastete	250	portion
+27350020	Paella with seafood	Paella met zeevruchten	Paella aux fruits de mer	Paella mit Meeresfrüchten	350	portion
+27350110	Bouillabaisse	Bouillabaisse	Bouillabaisse	Bouillabaisse	350	portion
+27360090	Paella	Paella	Paella	Paella	350	portion
+27415110	Beef with broccoli	Rundvlees met broccoli	Bœuf au brocoli	Rindfleisch mit Brokkoli	250	portion
+27415130	Szechuan beef	Rundvlees Szechuan	Bœuf du Sichuan	Szechuan-Rindfleisch	250	portion
+27416400	Beef stir-fry with vegetables	Wok van rundvlees en groenten	Sauté de bœuf aux légumes	Rindfleisch-Gemüse-Wok	300	portion
+27420040	Sausage with sauerkraut	Zuurkool met worst	Choucroute garnie (saucisse)	Sauerkraut mit Wurst	300	portion
+27443110	Vol-au-vent (chicken in cream sauce)	Vol-au-vent (kip in roomsaus)	Vol-au-vent (poulet à la crème)	Hühnerfrikassee im Blätterteig (Füllung)	250	portion
+27445220	Kung pao chicken	Kip kung pao	Poulet kung pao	Hähnchen Kung Pao	250	portion
+27446200	Chicken salad	Kipsalade	Salade de poulet	Geflügelsalat	60	portion
+27450010	Crab salad	Krabsalade	Salade de crabe	Krabbensalat	60	portion
+27450060	Tuna salad	Tonijnsalade	Salade de thon	Thunfischsalat	100	portion
+27450070	Prawn salad	Garnaalsalade	Salade de crevettes	Garnelensalat	60	portion
+27510155	Cheeseburger	Cheeseburger	Cheeseburger	Cheeseburger	200	piece
+27510521	Hamburger	Hamburger	Hamburger	Hamburger	180	piece
+27516010	Döner kebab in bread	Pitta met döner	Pita au döner	Döner im Brot	300	piece
+27520220	Ham and cheese sandwich	Boterham met ham en kaas	Sandwich jambon-fromage	Schinken-Käse-Sandwich	150	piece
+27520260	Baguette with ham and cheese	Broodje ham-kaas (smos)	Baguette jambon-fromage	Baguette mit Schinken und Käse	250	piece
+27540123	Club sandwich	Club sandwich	Club sandwich	Club-Sandwich	250	piece
+27540175	Chicken burger	Kipburger	Burger au poulet	Chickenburger	200	piece
+27540300	Chicken wrap	Wrap met kip	Wrap au poulet	Hähnchen-Wrap	220	piece
+27550720	Tuna salad sandwich	Broodje tonijnsalade	Sandwich au thon	Thunfisch-Sandwich	200	piece
+27564000	Hot dog in a bun	Hotdog	Hot-dog	Hotdog	100	piece
+28310230	Soup with meatballs	Soep met balletjes	Soupe aux boulettes	Suppe mit Fleischbällchen	300	portion
+28310330	Pho	Pho	Pho	Pho	500	portion
+28340660	Chicken soup	Kippensoep	Soupe de poulet	Hühnersuppe	300	portion
+28340750	Hot and sour soup	Pikant-zure soep	Soupe pékinoise	Sauer-scharfe Suppe	300	portion
+28345110	Cream of chicken soup	Kippenroomsoep	Velouté de volaille	Hühnercremesuppe	300	portion
+28355250	Bisque	Bisque (kreeft of garnaal)	Bisque	Bisque	300	portion
+28355480	Fish soup	Vissoep	Soupe de poisson	Fischsuppe	300	portion
+28500000	Chicken gravy	Kippenjus	Jus de volaille	Geflügelsoße	50	portion
+28500040	Gravy	Bruine saus (jus)	Sauce brune (jus)	Bratensoße	50	portion
+31103010	Poached egg	Gepocheerd ei	Œuf poché	Pochiertes Ei	50	piece
+31105005	Fried egg	Spiegelei	Œuf au plat	Spiegelei	50	piece
+31201000	Duck egg	Eendenei	Œuf de cane	Entenei	70	piece
+32101500	Eggs Benedict	Eggs Benedict	Œufs Bénédicte	Eier Benedict	150	piece
+32102000	Devilled eggs	Gevulde eieren	Œufs mimosa	Gefüllte Eier	30	piece
+32103000	Egg salad	Eiersalade	Salade aux œufs	Eiersalat	50	portion
+32129990	Omelette	Omelet	Omelette	Omelett	120	portion
+32203010	Egg salad sandwich	Broodje eiersalade	Sandwich aux œufs	Eiersalat-Sandwich	180	piece
+32401000	Meringue	Meringue	Meringue	Baiser	10	piece
+41102210	Broad beans, cooked	Tuinbonen (labbonen), gekookt	Fèves, cuites	Dicke Bohnen, gekocht	120	portion
+41201010	Beans in tomato sauce	Witte bonen in tomatensaus	Haricots blancs à la tomate	Bohnen in Tomatensoße	150	portion
+41221020	Vegetarian chilli	Vegetarische chili	Chili végétarien	Vegetarisches Chili	250	portion
+41305050	Dal	Dal (linzen)	Dal de lentilles	Dal (Linsen)	200	portion
+41311030	Lentil curry	Linzencurry	Curry de lentilles	Linsencurry	250	portion
+41420200	Natto	Natto	Natto	Natto	50	portion
+41420380	Soy yoghurt	Sojayoghurt	Yaourt au soja	Sojajoghurt	125	portion
+41421010	Fried tofu	Tofu, gebakken	Tofu frit	Tofu, frittiert	100	portion
+41601070	Miso soup	Misosoep	Soupe miso	Misosuppe	250	portion
+41602050	Pea soup	Erwtensoep	Soupe aux pois cassés	Erbsensuppe	300	portion
+41603010	Lentil soup	Linzensoep	Soupe aux lentilles	Linsensuppe	300	portion
+41810610	Veggie nuggets	Vegetarische nuggets	Nuggets végétariens	Vegetarische Nuggets	20	piece
+41811400	Vegetarian sausage	Vegetarische worst	Saucisse végétarienne	Vegetarische Wurst	75	piece
+41811800	Veggie balls	Vegetarische balletjes	Boulettes végétariennes	Vegetarische Bällchen	20	piece
+41811890	Veggie burger	Vegetarische burger	Burger végétarien	Veggie-Burger	90	piece
+41901030	Falafel in pita bread	Pitta met falafel	Pita aux falafels	Falafel im Fladenbrot	250	piece
+42102000	Brazil nuts	Paranoten	Noix du Brésil	Paranüsse	5	piece
+42104100	Cashews, salted	Cashewnoten, gezouten	Noix de cajou salées	Cashewkerne, gesalzen	30	portion
+42109100	Macadamia nuts	Macadamianoten	Noix de macadamia	Macadamianüsse	25	portion
+42111100	Peanuts, salted	Pindanoten, gezouten	Cacahuètes salées	Erdnüsse, gesalzen	30	portion
+42200500	Almond butter	Amandelpasta	Purée d'amande	Mandelmus	16	tablespoon
+42201000	Cashew butter	Cashewpasta	Purée de cajou	Cashewmus	16	tablespoon
+42204050	Peanut sauce (satay)	Pindasaus (satésaus)	Sauce satay	Erdnusssoße (Satay)	40	portion
+42401100	Coconut yoghurt	Kokosyoghurt	Yaourt à la noix de coco	Kokosjoghurt	125	portion
+42500100	Trail mix	Studentenhaver	Mélange étudiant	Studentenfutter	30	portion
+51107010	Baguette	Stokbrood (baguette)	Baguette	Baguette	60	portion
+51108010	Focaccia	Focaccia	Focaccia	Focaccia	60	slice
+51108100	Naan bread	Naanbrood	Pain naan	Naan-Brot	90	piece
+51109010	Ciabatta	Ciabatta	Ciabatta	Ciabatta	60	portion
+51119010	Challah (egg bread)	Challah (eierbrood)	Challah (pain aux œufs)	Challa (Eierbrot)	40	slice
+51121015	Garlic bread	Lookbrood	Pain à l'ail	Knoblauchbrot	30	slice
+51129010	Raisin bread	Rozijnenbrood	Pain aux raisins (cramique)	Rosinenbrot	35	slice
+51133010	Sourdough bread	Zuurdesembrood	Pain au levain	Sauerteigbrot	45	slice
+51136000	Bruschetta	Bruschetta	Bruschetta	Bruschetta	50	piece
+51153000	Hard roll (pistolet)	Pistolet	Pistolet	Brötchen (hell)	55	piece
+51154010	Hot dog bun	Hotdogbroodje	Pain à hot-dog	Hotdog-Brötchen	50	piece
+51154100	Hamburger bun	Hamburgerbroodje	Pain à hamburger	Hamburgerbrötchen	55	piece
+51160110	Cinnamon roll	Kaneelbroodje	Roulé à la cannelle	Zimtschnecke	80	piece
+51165000	Sugar bread	Suikerbrood	Pain au sucre (craquelin)	Zuckerbrot	50	slice
+51166200	Pain au chocolat	Chocoladekoek	Pain au chocolat	Schokocroissant	65	piece
+51167000	Brioche	Brioche	Brioche	Brioche	50	piece
+51180010	Bagel	Bagel	Bagel	Bagel	95	piece
+51187000	Melba toast	Melbatoast	Toast Melba	Melba-Toast	4	piece
+51188500	Rusk (biscotte)	Beschuit (biscotte)	Biscotte	Zwieback	10	piece
+51300110	Wholemeal bread, light	Bruin brood	Pain gris	Mischbrot	35	slice
+51300175	Chapati	Chapati (roti)	Chapati	Chapati	45	piece
+51320010	Brown roll	Bruin broodje (pistolet)	Petit pain gris	Mehrkornbrötchen	55	piece
+51404010	Pumpernickel	Pompernikkel (roggebrood, donker)	Pumpernickel	Pumpernickel	40	slice
+51601020	Multigrain bread	Meergranenbrood	Pain multicéréales	Mehrkornbrot	35	slice
+51808000	Gluten-free bread	Glutenvrij brood	Pain sans gluten	Glutenfreies Brot	35	slice
+52105100	Scone	Scone	Scone	Scone	60	piece
+52201000	Cornbread	Maïsbrood	Pain de maïs	Maisbrot	60	piece
+52302010	Fruit muffin	Muffin met fruit	Muffin aux fruits	Früchtemuffin	110	piece
+52302600	Chocolate muffin	Chocolademuffin	Muffin au chocolat	Schokoladenmuffin	110	piece
+53102200	Apple cake	Appelcake	Cake aux pommes	Apfelkuchen (Rührteig)	80	slice
+53102700	Banana bread	Bananenbrood	Cake à la banane	Bananenbrot	80	slice
+53102800	Black Forest cake	Zwarte Woud-taart	Forêt-noire	Schwarzwälder Kirschtorte	120	slice
+53104260	Carrot cake	Worteltaart	Gâteau aux carottes	Karottenkuchen	100	slice
+53104500	Cheesecake	Cheesecake	Cheesecake	Käsekuchen	125	slice
+53105275	Chocolate cake	Chocoladetaart	Gâteau au chocolat	Schokoladenkuchen	90	slice
+53105396	Chocolate fondant, flourless	Chocoladefondant, zonder bloem	Fondant au chocolat, sans farine	Schokoladenkuchen, ohne Mehl	80	slice
+53106500	Cream cake	Slagroomtaart	Gâteau à la crème	Sahnetorte	120	slice
+53110000	Fruit cake	Fruitcake	Cake aux fruits confits	Früchtekuchen	60	slice
+53111000	Gingerbread cake	Peperkoek (cake)	Pain d'épices	Lebkuchen (Kuchen)	50	slice
+53112100	Ice cream cake	IJstaart	Gâteau glacé	Eistorte	100	slice
+53113000	Swiss roll	Biscuitrol met confituur	Biscuit roulé à la confiture	Biskuitrolle	70	slice
+53114100	Lemon cake	Citroencake	Cake au citron	Zitronenkuchen	80	slice
+53115200	Marble cake	Marmercake	Cake marbré	Marmorkuchen	70	slice
+53116000	Pound cake	Cake (vierkwart)	Quatre-quarts	Rührkuchen	60	slice
+53116520	Red velvet cake	Red velvet-taart	Gâteau red velvet	Red Velvet Cake	100	slice
+53118100	Sponge cake	Biscuitgebak	Génoise	Biskuitkuchen	60	slice
+53202000	Almond biscuit	Amandelkoekje	Biscuit aux amandes	Mandelkeks	10	piece
+53204010	Brownie	Brownie	Brownie	Brownie	50	piece
+53206000	Chocolate chip cookie	Chocoladekoekje (cookie)	Cookie aux pépites de chocolat	Schokoladenkeks	15	piece
+53233000	Oat biscuit	Havermoutkoekje	Biscuit à l'avoine	Haferkeks	15	piece
+53237000	Raisin biscuit	Rozijnenkoekje	Biscuit aux raisins	Rosinenkeks	12	piece
+53300200	Fruit tart	Fruittaart	Tarte aux fruits	Obsttorte	120	slice
+53301000	Apple pie	Appeltaart	Tarte aux pommes	Gedeckter Apfelkuchen	150	slice
+53304000	Blueberry pie	Bosbessentaart	Tarte aux myrtilles	Heidelbeerkuchen	130	slice
+53305000	Cherry pie	Krieken- of kersentaart	Tarte aux cerises	Kirschkuchen	130	slice
+53305700	Lemon tart	Citroentaart	Tarte au citron	Zitronentarte	120	slice
+53312000	Strawberry tart	Aardbeientaart	Tarte aux fraises	Erdbeerkuchen	130	slice
+53347000	Pumpkin pie	Pompoentaart	Tarte à la citrouille	Kürbiskuchen	130	slice
+53381000	Lemon meringue pie	Citroentaart met meringue	Tarte au citron meringuée	Zitronen-Baiser-Torte	130	slice
+53385000	Pecan pie	Pecantaart	Tarte aux noix de pécan	Pekannusskuchen	120	slice
+53415100	Apple crumble	Appelcrumble	Crumble aux pommes	Apfel-Crumble	150	portion
+53420000	Cream puff (profiterole)	Roomsoes (profiterole)	Chou à la crème (profiterole)	Windbeutel mit Creme	35	piece
+53420200	Éclair	Eclair	Éclair	Eclair	65	piece
+53420250	Choux bun, plain	Soes, leeg	Chou, nature	Windbeutel, leer	20	piece
+53430100	Pancake with chocolate	Pannenkoek met chocolade	Crêpe au chocolat	Pfannkuchen mit Schokolade	90	piece
+53440000	Apple strudel	Appelstrudel	Strudel aux pommes	Apfelstrudel	130	slice
+53441110	Baklava	Baklava	Baklava	Baklava	50	piece
+53450000	Apple turnover	Appelflap (chausson)	Chausson aux pommes	Apfeltasche	90	piece
+53452400	Puff pastry, baked	Bladerdeeg, gebakken	Pâte feuilletée, cuite	Blätterteig, gebacken	40	piece
+53452450	Cheese puffs (pastry)	Kaassoesjes	Gougères au fromage	Käsewindbeutel	15	piece
+53510000	Danish pastry	Koffiekoek	Viennoiserie	Plundergebäck	70	piece
+53510100	Danish pastry with fruit	Koffiekoek met fruit	Viennoiserie aux fruits	Plundergebäck mit Früchten	80	piece
+53520100	Doughnut	Donut	Donut	Donut	60	piece
+53520200	Churros	Churros	Churros	Churros	30	piece
+53520510	Beignet (smoutebol)	Smoutebol (oliebol)	Beignet (croustillon)	Schmalzgebäck (Beignet)	30	piece
+53521140	Jam doughnut (berliner)	Berlijnse bol met confituur	Boule de Berlin à la confiture	Berliner mit Konfitüre	75	piece
+53521210	Custard doughnut	Boule de Berlin met crème	Boule de Berlin à la crème	Berliner mit Vanillecreme	80	piece
+54304000	Cheese crackers	Kaaskoekjes (crackers)	Crackers au fromage	Käsecracker	30	portion
+54305010	Crispbread	Knäckebröd	Pain croustillant	Knäckebrot	10	slice
+54318500	Rice cake	Rijstwafel	Galette de riz	Reiswaffel	8	piece
+54336000	Water crackers	Watercrackers (toastjes)	Crackers à l'eau	Wassercracker	4	piece
+54403010	Popcorn, plain	Popcorn, naturel	Pop-corn nature	Popcorn, natur	20	portion
+54403045	Popcorn, popped in oil	Popcorn, in olie gepoft	Pop-corn à l'huile	Popcorn, in Öl gepoppt	30	portion
+54403089	Popcorn, sweet	Popcorn, zoet	Pop-corn sucré	Popcorn, süß	30	portion
+54406200	Prawn crackers	Kroepoek	Chips de crevettes	Krabbenchips	25	portion
+54408016	Pretzels, hard	Zoute pretzels (sticks)	Bretzels salés	Salzbrezeln	30	portion
+54408400	Soft pretzel	Zachte pretzel (bretzel)	Bretzel moelleux	Laugenbrezel	100	piece
+55101000	Pancakes (American)	Pancakes (Amerikaans)	Pancakes (américains)	Pancakes (amerikanisch)	40	piece
+55301000	French toast	Verloren brood	Pain perdu	Arme Ritter	65	slice
+55401000	Pancake	Pannenkoek	Crêpe	Pfannkuchen	60	piece
+56112000	Noodles, cooked	Noedels, gekookt	Nouilles, cuites	Nudeln (asiatisch), gekocht	200	portion
+56117090	Rice noodles, cooked	Rijstnoedels, gekookt	Nouilles de riz, cuites	Reisnudeln, gekocht	180	portion
+56132990	Wholemeal pasta, cooked	Volkorenpasta, gekookt	Pâtes complètes, cuites	Vollkornnudeln, gekocht	220	portion
+56200410	Barley, cooked	Gerst (parelgort), gekookt	Orge, cuite	Gerste, gekocht	160	portion
+56200510	Buckwheat, cooked	Boekweit, gekookt	Sarrasin, cuit	Buchweizen, gekocht	170	portion
+56202000	Millet, cooked	Gierst, gekookt	Millet, cuit	Hirse, gekocht	170	portion
+56202960	Oat porridge	Havermoutpap	Porridge	Haferbrei	250	portion
+56205190	Sticky rice	Kleefrijst	Riz gluant	Klebreis	170	portion
+57151000	Rice crispies	Gepofte rijst (ontbijt)	Riz soufflé (petit-déjeuner)	Puffreis (Frühstück)	30	portion
+57227000	Granola	Granola	Granola	Granola	50	portion
+57412000	Wheat germ	Tarwekiemen	Germes de blé	Weizenkeime	8	tablespoon
+57602100	Oats, whole	Haver, volkoren	Avoine, grains	Hafer, ganz	40	portion
+58102000	Taco	Taco	Taco	Taco	100	piece
+58102310	Burrito	Burrito	Burrito	Burrito	250	piece
+58102830	Chicken enchilada	Enchilada met kip	Enchilada au poulet	Enchilada mit Hähnchen	180	piece
+58104105	Nachos with cheese	Nacho's met kaas	Nachos au fromage	Nachos mit Käse	200	portion
+58104740	Chicken quesadilla	Quesadilla met kip	Quesadilla au poulet	Quesadilla mit Hähnchen	180	piece
+58105000	Chicken fajita	Fajita met kip	Fajita au poulet	Fajita mit Hähnchen	200	piece
+58106225	Pizza margherita	Pizza margherita	Pizza margherita	Pizza Margherita	300	piece
+58106347	Pizza with vegetables	Pizza met groenten	Pizza aux légumes	Pizza mit Gemüse	340	piece
+58106555	Pizza with salami	Pizza met salami	Pizza au salami	Pizza mit Salami	320	piece
+58106625	Pizza with ham	Pizza met ham (prosciutto)	Pizza au jambon	Pizza mit Schinken	330	piece
+58107212	White pizza with vegetables	Witte pizza met groenten	Pizza blanche aux légumes	Weiße Pizza mit Gemüse	320	piece
+58110130	Fried spring roll	Loempia, gefrituurd	Nem (rouleau frit)	Frühlingsrolle, frittiert	65	piece
+58110200	Fresh spring roll (rice paper)	Verse loempia (rijstvel)	Rouleau de printemps	Sommerrolle (Reispapier)	60	piece
+58111110	Dumplings (gyoza), fried	Dumplings (gyoza), gebakken	Gyozas, poêlés	Teigtaschen (Gyoza), gebraten	20	piece
+58112510	Dumplings (dim sum), steamed	Dumplings (dimsum), gestoomd	Raviolis vapeur (dim sum)	Teigtaschen (Dim Sum), gedämpft	25	piece
+58116117	Beef empanada	Empanada met rundvlees	Empanada au bœuf	Empanada mit Rindfleisch	90	piece
+58121610	Pierogi	Pierogi	Pierogis	Piroggen	30	piece
+58122220	Gnocchi	Gnocchi	Gnocchis	Gnocchi	200	portion
+58123110	Bao bun	Bao bun	Bao bun	Bao Bun	80	piece
+58124230	Sausage or meat pastry	Worstenbroodje (bladerdeeg)	Friand à la viande	Fleischgebäck (Blätterteig)	100	piece
+58124250	Spanakopita (spinach and feta pie)	Spanakopita (spinazie-fetataart)	Spanakopita (feuilleté épinards-feta)	Spanakopita (Spinat-Feta-Gebäck)	120	portion
+58124500	Samosa	Samosa	Samosa	Samosa	50	piece
+58125110	Quiche lorraine	Quiche lorraine	Quiche lorraine	Quiche Lorraine	150	slice
+58125120	Quiche with spinach	Quiche met spinazie	Quiche aux épinards	Quiche mit Spinat	150	slice
+58130011	Lasagne	Lasagne	Lasagnes	Lasagne	300	portion
+58130320	Vegetable lasagne	Groentelasagne	Lasagnes aux légumes	Gemüselasagne	300	portion
+58131520	Ravioli in tomato sauce	Ravioli in tomatensaus	Raviolis à la sauce tomate	Ravioli in Tomatensoße	250	portion
+58131535	Ravioli in cream sauce	Ravioli in roomsaus	Raviolis à la crème	Ravioli in Sahnesoße	250	portion
+58133120	Cannelloni	Cannelloni	Cannellonis	Cannelloni	250	portion
+58136110	Stir-fried noodles	Gebakken noedels (bami)	Nouilles sautées	Gebratene Nudeln	300	portion
+58136160	Stir-fried noodles with chicken	Gebakken noedels met kip	Nouilles sautées au poulet	Gebratene Nudeln mit Hähnchen	300	portion
+58137210	Pad thai	Pad thai	Pad thaï	Pad Thai	300	portion
+58145110	Macaroni cheese	Macaroni met kaassaus	Macaronis au fromage	Käsemakkaroni	250	portion
+58145135	Macaroni with ham and cheese	Macaroni met kaas en ham	Macaronis au jambon et fromage	Makkaroni mit Schinken und Käse	300	portion
+58146222	Pasta with tomato sauce	Pasta met tomatensaus	Pâtes à la sauce tomate	Nudeln mit Tomatensoße	300	portion
+58146322	Spaghetti bolognese	Spaghetti bolognaise	Spaghetti bolognaise	Spaghetti Bolognese	350	portion
+58146382	Pasta with cream sauce	Pasta met roomsaus	Pâtes à la crème	Nudeln mit Sahnesoße	300	portion
+58148110	Pasta salad	Pastasalade	Salade de pâtes	Nudelsalat	200	portion
+58148130	Pasta salad with tuna	Pastasalade met tonijn	Salade de pâtes au thon	Nudelsalat mit Thunfisch	200	portion
+58148170	Pasta salad with chicken	Pastasalade met kip	Salade de pâtes au poulet	Nudelsalat mit Hähnchen	200	portion
+58150100	Bibimbap	Bibimbap	Bibimbap	Bibimbap	400	portion
+58150310	Fried rice	Gebakken rijst (nasi)	Riz sauté	Gebratener Reis	250	portion
+58150320	Fried rice with chicken	Nasi goreng met kip	Riz sauté au poulet	Gebratener Reis mit Hähnchen	300	portion
+58151170	Sushi roll with avocado	Sushirol met avocado	Maki à l'avocat	Sushi-Rolle mit Avocado	30	piece
+58151180	California roll	California roll	California roll	California Roll	30	piece
+58151200	Sushi roll with salmon	Sushirol met zalm (maki)	Maki au saumon	Sushi-Rolle mit Lachs (Maki)	30	piece
+58151230	Sushi roll with vegetables	Sushirol met groenten	Maki aux légumes	Sushi-Rolle mit Gemüse	30	piece
+58151420	Salmon nigiri	Nigiri met zalm	Nigiri au saumon	Nigiri mit Lachs	35	piece
+58151440	Tuna nigiri	Nigiri met tonijn	Nigiri au thon	Nigiri mit Thunfisch	35	piece
+58161200	Coconut rice	Kokosrijst	Riz au lait de coco	Kokosreis	180	portion
+58162110	Stuffed pepper	Gevulde paprika	Poivron farci	Gefüllte Paprika	200	piece
+58162130	Stuffed tomato	Gevulde tomaat met gehakt en rijst	Tomate farcie	Gefüllte Tomate	180	piece
+58162310	Pilaf rice	Pilafrijst	Riz pilaf	Pilaw-Reis	180	portion
+58175110	Tabbouleh	Taboulé	Taboulé	Taboulé	150	portion
+58403040	Chicken noodle soup	Kippensoep met vermicelli	Soupe de poulet aux vermicelles	Hühnersuppe mit Nudeln	300	portion
+58407034	Ramen	Ramen	Ramen	Ramen	500	portion
+58408010	Wonton soup	Wontonsoep	Soupe wonton	Wan-Tan-Suppe	350	portion
+61100600	Clementine	Clementine	Clémentine	Clementine	74	piece
+61110010	Kumquat	Kumquat	Kumquat	Kumquat	19	piece
+61201010	Grapefruit juice	Pompelmoessap	Jus de pamplemousse	Grapefruitsaft	200	glass
+62101100	Apple, dried	Appel, gedroogd	Pomme séchée	Apfel, getrocknet	30	portion
+62107200	Banana chips	Bananenchips	Chips de banane	Bananenchips	30	portion
+62113100	Fig, dried	Vijg, gedroogd	Figue séchée	Feige, getrocknet	10	piece
+62114050	Mango, dried	Mango, gedroogd	Mangue séchée	Mango, getrocknet	30	portion
+62120100	Pineapple, dried	Ananas, gedroogd	Ananas séché	Ananas, getrocknet	30	portion
+63109700	Star fruit	Carambola (stervrucht)	Carambole	Sternfrucht	90	piece
+63116010	Dragon fruit	Drakenfruit (pitaya)	Fruit du dragon (pitaya)	Drachenfrucht	150	portion
+63125010	Guava	Guave	Goyave	Guave	55	piece
+63126510	Lychee	Lychee	Litchi	Litschi	10	piece
+63127010	Honeydew melon	Suikermeloen (honingmeloen)	Melon miel	Honigmelone	160	portion
+63133010	Papaya	Papaja	Papaye	Papaya	150	portion
+63134010	Passion fruit	Passievrucht	Fruit de la passion	Passionsfrucht	18	piece
+63137050	Nashi pear	Nashipeer	Poire nashi	Nashi-Birne	120	piece
+63139010	Persimmon (kaki)	Kaki (sharonfruit)	Kaki	Kaki	170	piece
+63311000	Fruit salad	Fruitsalade	Salade de fruits	Obstsalat	150	portion
+63409010	Guacamole	Guacamole	Guacamole	Guacamole	60	portion
+63430150	Sorbet	Sorbet	Sorbet	Sorbet	60	scoop
+64100110	Multifruit juice	Multifruitsap	Jus multifruits	Multivitaminsaft	200	glass
+64105400	Cranberry juice	Cranberrysap	Jus de canneberge	Cranberrysaft	200	glass
+64116020	Grape juice	Druivensap	Jus de raisin	Traubensaft	200	glass
+64124020	Pineapple juice	Ananassap	Jus d'ananas	Ananassaft	200	glass
+64126000	Pomegranate juice	Granaatappelsap	Jus de grenade	Granatapfelsaft	200	glass
+64134030	Fruit smoothie	Fruitsmoothie	Smoothie aux fruits	Frucht-Smoothie	250	glass
+71104030	Roast potatoes	Gebakken aardappelen	Pommes de terre rissolées	Bratkartoffeln	200	portion
+71220000	Vegetable crisps	Groentechips	Chips de légumes	Gemüsechips	30	portion
+71305030	Scalloped potatoes	Aardappelgratin (met roomsaus)	Gratin de pommes de terre	Kartoffelgratin	200	portion
+71401010	Fries, home-made	Frieten, zelfgemaakt	Frites maison	Pommes frites, hausgemacht	200	portion
+71401015	Oven fries	Ovenfrieten	Frites au four	Ofenpommes	200	portion
+71405010	Rösti	Rösti	Rösti	Rösti	100	portion
+71501013	Mashed potato	Puree (aardappelpuree)	Purée de pommes de terre	Kartoffelpüree	200	portion
+71505030	Potato croquettes	Aardappelkroketten	Croquettes de pommes de terre	Kartoffelkroketten	25	piece
+71602010	German potato salad	Duitse aardappelsalade	Salade de pommes de terre à l'allemande	Kartoffelsalat (mit Brühe)	150	portion
+71603010	Potato salad with mayonnaise	Aardappelsalade met mayonaise	Salade de pommes de terre à la mayonnaise	Kartoffelsalat mit Mayonnaise	150	portion
+71701000	Potato pancake	Aardappelpannenkoekje	Galette de pommes de terre	Kartoffelpuffer	60	piece
+71801000	Potato soup	Aardappelsoep	Soupe de pommes de terre	Kartoffelsuppe	300	portion
+71905000	Plantain, raw	Bakbanaan, rauw	Banane plantain, crue	Kochbanane, roh	180	piece
+71930120	Cassava, cooked	Maniok (cassave), gekookt	Manioc, cuit	Maniok, gekocht	150	portion
+72104220	Swiss chard, cooked	Snijbiet (warmoes), gestoofd	Blettes, cuites	Mangold, gekocht	150	portion
+72107100	Collard greens, raw	Bladkool, rauw	Chou cavalier, cru	Blattkohl, roh	50	portion
+72110100	Garden cress	Tuinkers	Cresson alénois	Gartenkresse	10	portion
+72113100	Dandelion leaves	Paardenbloemblad (molsla)	Pissenlit, feuilles	Löwenzahnblätter	40	portion
+72116220	Endive (escarole), cooked	Andijvie, gestoofd	Scarole, cuite	Endivie, gekocht	150	portion
+72119221	Kale, cooked	Boerenkool, gestoofd	Chou frisé, cuit	Grünkohl, gekocht	150	portion
+72125211	Spinach, cooked	Spinazie, gestoofd	Épinards, cuits	Spinat, gekocht	150	portion
+72125230	Creamed spinach	Spinazie à la crème	Épinards à la crème	Rahmspinat	150	portion
+72125310	Palak paneer	Palak paneer	Palak paneer	Palak Paneer	250	portion
+72130100	Watercress	Waterkers	Cresson de fontaine	Brunnenkresse	30	portion
+72302100	Broccoli cheese soup	Broccolisoep met kaas	Soupe brocoli-fromage	Brokkoli-Käse-Suppe	300	portion
+73101110	Grated carrot salad	Geraspte wortelen (slaatje)	Carottes râpées	Karottensalat	80	portion
+73102211	Carrots, cooked	Wortelen, gekookt	Carottes, cuites	Karotten, gekocht	120	portion
+73102241	Glazed carrots	Geglaceerde wortelen	Carottes glacées	Glasierte Karotten	120	portion
+73105010	Carrot juice	Wortelsap	Jus de carotte	Karottensaft	200	glass
+73111211	Peas and carrots	Erwten en wortelen	Petits pois et carottes	Erbsen und Möhren	150	portion
+73303010	Butternut or pumpkin, cooked	Pompoen, gekookt	Courge, cuite	Kürbis, gekocht	150	portion
+73409000	Mashed sweet potato	Zoeteaardappelpuree	Purée de patate douce	Süßkartoffelpüree	200	portion
+73410340	Sweet potato fries	Zoeteaardappelfrieten	Frites de patate douce	Süßkartoffel-Pommes	130	portion
+73502000	Pumpkin soup	Pompoensoep	Soupe au potiron	Kürbissuppe	300	portion
+74101000	Cherry tomatoes	Kerstomaatjes	Tomates cerises	Kirschtomaten	15	piece
+74201001	Tomatoes, cooked	Tomaten, gestoofd	Tomates, cuites	Tomaten, gekocht	100	portion
+74301100	Tomato juice	Tomatensap	Jus de tomate	Tomatensaft	200	glass
+74402110	Pico de gallo	Pico de gallo	Pico de gallo	Pico de Gallo	30	portion
+74404010	Tomato sauce for pasta	Tomatensaus voor pasta	Sauce tomate pour pâtes	Tomatensoße für Nudeln	100	portion
+74404090	Tomato cream sauce (vodka sauce)	Tomatenroomsaus (vodkasaus)	Sauce tomate à la crème (vodka)	Tomaten-Sahne-Soße (Wodka)	100	portion
+74601000	Tomato soup	Tomatensoep	Soupe à la tomate	Tomatensuppe	300	portion
+74601010	Cream of tomato soup	Tomatenroomsoep	Velouté de tomates	Tomatencremesuppe	300	portion
+75114000	Mixed salad leaves	Gemengde sla	Mesclun	Gemischter Blattsalat	50	portion
+75141000	Coleslaw	Koolsla	Coleslaw	Krautsalat (Coleslaw)	100	portion
+75142500	Cucumber salad with cream	Komkommersalade met room	Salade de concombre à la crème	Gurkensalat mit Sahne	100	portion
+75143000	Mixed salad	Gemengde salade	Salade composée	Gemischter Salat	150	portion
+75147000	Spinach salad	Spinaziesalade	Salade d'épinards	Spinatsalat	120	portion
+75202011	Asparagus, cooked	Asperges, gekookt	Asperges, cuites	Spargel, gekocht	150	portion
+75203028	Bamboo shoots	Bamboescheuten	Pousses de bambou	Bambussprossen	50	portion
+75205021	Green beans, cooked	Boontjes, gekookt	Haricots verts, cuits	Grüne Bohnen, gekocht	150	portion
+75206020	Yellow beans, cooked	Boterboontjes, gekookt	Haricots beurre, cuits	Wachsbohnen, gekocht	150	portion
+75208011	Beetroot, cooked	Rode biet, gekookt	Betterave, cuite	Rote Bete, gekocht	100	portion
+75209011	Brussels sprouts, cooked	Spruiten, gekookt	Choux de Bruxelles, cuits	Rosenkohl, gekocht	150	portion
+75210010	Pak choi, cooked	Paksoi, gebakken	Pak-choï, cuit	Pak Choi, gekocht	150	portion
+75211020	White cabbage, cooked	Witte kool, gestoofd	Chou blanc, cuit	Weißkohl, gekocht	150	portion
+75212020	Red cabbage, cooked	Rode kool, gestoofd	Chou rouge, cuit	Rotkohl, gekocht	150	portion
+75213020	Savoy cabbage, cooked	Savooikool, gestoofd	Chou de Savoie, cuit	Wirsing, gekocht	150	portion
+75214011	Cauliflower, cooked	Bloemkool, gekookt	Chou-fleur, cuit	Blumenkohl, gekocht	150	portion
+75215020	Celery, cooked	Selder, gestoofd	Céleri, cuit	Staudensellerie, gekocht	100	portion
+75215120	Fennel, cooked	Venkel, gestoofd	Fenouil, cuit	Fenchel, gekocht	150	portion
+75215990	Corn on the cob, cooked	Maïskolf, gekookt	Épi de maïs, cuit	Maiskolben, gekocht	100	piece
+75217020	Aubergine, cooked	Aubergine, gebakken	Aubergine, cuite	Aubergine, gebraten	150	portion
+75218400	Leek, cooked	Prei, gestoofd	Poireau, cuit	Lauch, gekocht	150	portion
+75218501	Lotus root, cooked	Lotuswortel, gekookt	Racine de lotus, cuite	Lotuswurzel, gekocht	80	portion
+75219020	Mushrooms, fried	Champignons, gebakken	Champignons, poêlés	Champignons, gebraten	100	portion
+75219100	Shiitake, cooked	Shiitake, gebakken	Shiitaké, cuit	Shiitake, gebraten	60	portion
+75221021	Onions, fried	Ajuin, gebakken	Oignons, poêlés	Zwiebeln, gebraten	50	portion
+75221160	Palm hearts	Palmharten	Cœurs de palmier	Palmherzen	60	portion
+75222020	Parsnip, cooked	Pastinaak, gekookt	Panais, cuit	Pastinake, gekocht	120	portion
+75226060	Red pepper, cooked	Rode paprika, gebakken	Poivron rouge, cuit	Rote Paprika, gebraten	100	portion
+75229011	Salsify, cooked	Schorseneren, gekookt	Salsifis, cuits	Schwarzwurzeln, gekocht	150	portion
+75232000	Nori (dried seaweed)	Nori (gedroogd zeewier)	Nori (algue séchée)	Nori (getrocknete Alge)	3	piece
+75233020	Courgette, cooked	Courgette, gebakken	Courgette, cuite	Zucchini, gebraten	150	portion
+75234021	Turnip, cooked	Raapjes, gekookt	Navet, cuit	Speiserübe, gekocht	120	portion
+75302080	Green bean salad	Boontjessalade	Salade de haricots verts	Bohnensalat	100	portion
+75311020	Mixed vegetables, cooked	Gemengde groenten, gekookt	Légumes mélangés, cuits	Mischgemüse, gekocht	150	portion
+75316050	Ratatouille	Ratatouille	Ratatouille	Ratatouille	200	portion
+75340020	Stir-fried vegetables	Roerbakgroenten	Légumes sautés	Wokgemüse	150	portion
+75412030	Aubergine dip (baba ganoush)	Auberginedip (baba ganoush)	Caviar d'aubergine	Auberginenpüree (Baba Ghanoush)	50	portion
+75412060	Aubergine parmigiana	Parmigiana van aubergine	Aubergines à la parmigiana	Auberginen Parmigiana	250	portion
+75414030	Fried mushrooms, breaded	Gepaneerde champignons	Champignons panés	Champignons, paniert	100	portion
+75415022	Onion rings	Uienringen	Rondelles d'oignon frites	Zwiebelringe	10	piece
+75439010	Vegetable stew	Groentestoofpot	Ragoût de légumes	Gemüseeintopf	250	portion
+75440200	Vegetable tempura	Groentetempura	Tempura de légumes	Gemüsetempura	120	portion
+75440400	Pakora	Pakora	Pakora	Pakora	60	portion
+75440600	Vegetable curry	Groentecurry	Curry de légumes	Gemüsecurry	250	portion
+75502520	Kimchi	Kimchi	Kimchi	Kimchi	50	portion
+75505000	Pickled mushrooms	Champignons in het zuur	Champignons marinés	Eingelegte Champignons	40	portion
+75510030	Stuffed olives	Gevulde olijven	Olives farcies	Gefüllte Oliven	4	piece
+75510050	Olive tapenade	Tapenade van olijven	Tapenade d'olives	Oliventapenade	15	tablespoon
+75513010	Seaweed salad	Zeewiersalade	Salade d'algues	Algensalat	60	portion
+75534550	Wasabi	Wasabi	Wasabi	Wasabi	5	teaspoon
+75601100	Borscht	Borsjt	Bortsch	Borschtsch	300	portion
+75604600	Gazpacho	Gazpacho	Gaspacho	Gazpacho	300	portion
+75607060	Cream of mushroom soup	Champignonroomsoep	Velouté de champignons	Champignoncremesuppe	300	portion
+75608100	French onion soup	Uiensoep	Soupe à l'oignon	Zwiebelsuppe	300	portion
+75611010	Cream of vegetable soup	Groenteroomsoep	Velouté de légumes	Gemüsecremesuppe	300	portion
+75649110	Vegetable soup	Groentesoep	Soupe de légumes	Gemüsesuppe	300	portion
+75651000	Minestrone	Minestrone	Minestrone	Minestrone	300	portion
+77316600	Aubergine casserole with meat	Ovenschotel met aubergine en gehakt	Gratin d'aubergine à la viande	Auberginenauflauf mit Fleisch	300	portion
+78101125	Green smoothie	Groene smoothie	Smoothie vert	Grüner Smoothie	250	glass
+81301000	Garlic sauce	Looksaus	Sauce à l'ail	Knoblauchsoße	30	portion
+81302010	Hollandaise or béarnaise	Hollandaise of bearnaise	Hollandaise ou béarnaise	Hollandaise oder Béarnaise	30	portion
+81302050	Tartar sauce	Tartaarsaus	Sauce tartare	Remoulade	20	tablespoon
+81312100	Curry sauce	Currysaus	Sauce curry	Currysoße	60	portion
+82102000	Corn oil	Maïsolie	Huile de maïs	Maisöl	14	tablespoon
+82103500	Linseed oil	Lijnzaadolie	Huile de lin	Leinöl	14	tablespoon
+82105000	Peanut oil	Arachideolie	Huile d'arachide	Erdnussöl	14	tablespoon
+82105500	Rapeseed oil	Koolzaadolie	Huile de colza	Rapsöl	14	tablespoon
+82108700	Walnut oil	Walnootolie	Huile de noix	Walnussöl	14	tablespoon
+83102000	Caesar dressing	Caesardressing	Sauce César	Caesar-Dressing	20	tablespoon
+83105500	Honey mustard dressing	Honing-mosterddressing	Sauce miel-moutarde	Honig-Senf-Dressing	20	tablespoon
+83106000	Vinaigrette	Vinaigrette	Vinaigrette	Vinaigrette	15	tablespoon
+83108000	Vegan mayonnaise	Vegan mayonaise	Mayonnaise végétale	Vegane Mayonnaise	14	tablespoon
+91301080	Chocolate syrup	Chocoladesaus	Sauce au chocolat	Schokoladensoße	20	tablespoon
+91302020	Agave syrup	Agavesiroop	Sirop d'agave	Agavendicksaft	20	tablespoon
+91402000	Jam, sweetened	Confituur, klassiek	Confiture, classique	Konfitüre, klassisch	20	tablespoon
+91404000	Marmalade	Marmelade (citrus)	Marmelade d'agrumes	Orangenmarmelade	20	tablespoon
+91405500	Jam, less sugar	Confituur, minder suiker	Confiture, allégée en sucre	Konfitüre, weniger Zucker	20	tablespoon
+91611000	Ice lolly	Waterijsje	Glace à l'eau	Wassereis	60	piece
+91701010	Chocolate almonds	Chocoladeamandelen	Amandes enrobées de chocolat	Schokomandeln	30	portion
+91705010	Chocolate, praline	Praline	Praline	Praline	12	piece
+91705450	Chocolate with caramel	Chocolade met karamel	Chocolat au caramel	Schokolade mit Karamell	20	portion
+91721000	Liquorice	Drop (zoethoutsnoep)	Réglisse	Lakritz	25	portion
+91728000	Nougat with nuts	Nougat met noten	Nougat aux noix	Nougat mit Nüssen	25	portion
+91745010	Gummy sweets	Gomsnoepjes	Bonbons gélifiés	Fruchtgummi	25	portion
+91745025	Hard sweets	Harde snoepjes (zuurtjes)	Bonbons durs	Bonbons	5	piece
+91745030	Lollipop	Lolly	Sucette	Lutscher	12	piece
+92101900	Caffè latte	Koffie verkeerd (latte)	Café au lait (latte)	Milchkaffee (Latte)	250	cup
+92161000	Cappuccino	Cappuccino	Cappuccino	Cappuccino	180	cup
+92303010	Green tea	Groene thee	Thé vert	Grüner Tee	200	cup
+92306000	Herbal tea	Kruidenthee	Tisane	Kräutertee	200	cup
+92410110	Tonic water	Tonic	Tonic	Tonic Water	200	glass
+92410210	Sparkling water	Bruiswater	Eau pétillante	Sprudelwasser	200	glass
+92410310	Cola, regular	Cola, gewoon	Cola, classique	Cola, klassisch	330	can
+92410510	Fruit soft drink (orangeade)	Limonade met fruitsmaak (fruitfrisdrank)	Soda aux fruits (orangeade)	Fruchtlimonade	330	can
+92410610	Ginger ale	Ginger ale	Ginger ale	Ginger Ale	200	glass
+92510955	Lemonade	Citroenlimonade	Citronnade	Zitronenlimonade	250	glass
+92803000	Alcohol-free beer	Alcoholvrij bier	Bière sans alcool	Alkoholfreies Bier	330	glass
+93102000	Light beer	Licht bier	Bière légère	Leichtbier	330	glass
+93102300	Strong beer	Bier, zwaar (tripel, 8%)	Bière forte (triple)	Starkbier	330	glass
+93106500	Cider	Cider	Cidre	Cidre	250	glass
+93201000	Liqueur	Likeur	Liqueur	Likör	40	glass
+93301060	Gin and tonic	Gin-tonic	Gin tonic	Gin Tonic	250	glass
+93301125	Mojito	Mojito	Mojito	Mojito	250	glass
+93401005	Sparkling wine (cava, champagne)	Schuimwijn (cava, champagne)	Vin mousseux (cava, champagne)	Sekt (Cava, Champagner)	125	glass
+93401030	Rosé wine	Roséwijn	Vin rosé	Roséwein	125	glass
+93404550	Sangria	Sangria	Sangria	Sangria	200	glass
+93502000	Whisky	Whisky	Whisky	Whisky	40	glass
+93503000	Gin	Gin	Gin	Gin	40	glass
+93505000	Vodka	Wodka	Vodka	Wodka	40	glass
+95311000	Energy drink	Energiedrank	Boisson énergisante	Energydrink	250	can
+95313200	Energy drink, sugar free	Energiedrank, suikervrij	Boisson énergisante, sans sucre	Energydrink, zuckerfrei	250	can
+95321000	Sports drink	Sportdrank	Boisson pour sportifs	Sportgetränk	500	portion
+mix:Stewing beef, raw=250;Onion=80;Beer=100;Butter, salted=12;White bread=20;Mustard=5;Brown sugar=5>300	Flemish beef stew	Stoofvlees (stoverij)	Carbonade flamande	Flämische Karbonade	300	portion
+mix:Potatoes, boiled=200;Carrot=80;Onion=20;Butter, salted=12;Whole milk=20>320	Carrot mash (stoemp)	Wortelstoemp	Stoemp aux carottes	Karotten-Stampf (Stoemp)	300	portion
+mix:Potatoes, boiled=200;Leek=80;Butter, salted=12;Whole milk=20>300	Leek mash (stoemp)	Preistoemp	Stoemp aux poireaux	Lauch-Stampf (Stoemp)	300	portion
+mix:Potatoes, boiled=200;Kale=80;Butter, salted=12;Whole milk=20>300	Kale mash	Boerenkoolstoemp	Stoemp au chou frisé	Grünkohl-Stampf	300	portion
+mix:Potatoes, boiled=200;Brussels sprouts=100;Butter, salted=12;Whole milk=20>320	Sprout mash (stoemp)	Spruitenstoemp	Stoemp aux choux de Bruxelles	Rosenkohl-Stampf (Stoemp)	300	portion
+mix:Belgian endive (witloof)=220;Cooked ham=60;Whole milk=120;Butter, salted=12;White flour=10;Gruyère=30>400	Chicory with ham and cheese sauce	Witloof met ham en kaassaus	Chicons au gratin	Chicorée mit Schinken und Käsesoße	400	portion
+mix:Belgian endive (witloof)=220;Butter, salted=8;Sugar=3>180	Chicory, braised	Witloof, gestoofd	Chicons braisés	Chicorée, geschmort	180	portion
+mix:Rabbit, raw=300;Onion=60;Beer=100;Prunes=40;Butter, salted=12;Brown sugar=4>350	Rabbit with prunes	Konijn met pruimen	Lapin aux pruneaux	Kaninchen mit Pflaumen	300	portion
+mix:Minced beef, 20% fat, raw=100;Minced pork, raw=100;Onion=40;White bread=20;Whole milk=20;Tomato paste=5;Vinegar=5;Sugar syrup=12;Stock, ready to use=60>270	Liège meatballs	Luikse balletjes (boulets à la liégeoise)	Boulets à la liégeoise	Lütticher Fleischbällchen	270	portion
+mix:Minced beef, 20% fat, raw=75;Minced pork, raw=75;Onion=15;Egg, raw=8;Breadcrumbs=10;Butter, salted=5>150	Meatball, fried	Gehaktbal, gebakken	Boulette de viande, poêlée	Frikadelle, gebraten	120	piece
+mix:Chicken with skin, raw=180;Carrot=40;Leek=40;Celery=30;Potatoes, boiled=120;Cream, 36% fat=30;Egg yolk=8;Butter, salted=5;Stock, ready to use=250>600	Waterzooi with chicken	Waterzooi met kip	Waterzooi de poulet	Waterzooi mit Hähnchen	450	portion
+mix:Mussels, cooked=150;Celery=30;Onion=30;Butter, salted=8;White wine=30>220	Mussels in white wine	Mosselen natuur (met groenten)	Moules marinières	Muscheln in Weißwein	220	portion
+mix:Tomato=120;Prawns, cooked=60;Mayonnaise=20>200	Tomato with grey shrimps	Tomaat-garnaal	Tomate aux crevettes grises	Tomate mit Nordseekrabben	200	portion
+mix:White rice, dry=75;Parmesan=15;Butter, salted=12;Onion=15;Mushrooms=60;Olive oil=5;Stock, ready to use=230>320	Risotto with mushrooms	Risotto met champignons	Risotto aux champignons	Risotto mit Champignons	320	portion
+mix:White rice, dry=75;Parmesan=20;Butter, salted=15;Onion=15;Olive oil=5;Stock, ready to use=230>300	Risotto	Risotto	Risotto	Risotto	300	portion
+mix:Pasta, cooked=220;Egg, raw=40;Bacon, fried=30;Parmesan=20;Cream, 36% fat=15>315	Spaghetti carbonara	Spaghetti carbonara	Spaghetti à la carbonara	Spaghetti Carbonara	320	portion
+mix:Pasta, cooked=220;Pesto=40;Parmesan=5>265	Pasta with pesto	Pasta met pesto	Pâtes au pesto	Nudeln mit Pesto	265	portion
+mix:Pasta, cooked=220;Olive oil=15;Garlic=5;Chilli, fresh=3>243	Spaghetti aglio e olio	Spaghetti aglio e olio	Spaghetti aglio e olio	Spaghetti aglio e olio	245	portion
+mix:Pasta, cooked=220;Prawns, cooked=100;Olive oil=10;Garlic=4;Tomato=60;Cream, 36% fat=20>400	Pasta with scampi	Pasta met scampi	Pâtes aux scampis	Nudeln mit Scampi	400	portion
+mix:Pasta, cooked=220;Salmon, cooked=80;Cream, 36% fat=40;Spinach, raw=60;Parmesan=8>390	Pasta with salmon and spinach	Pasta met zalm en spinazie	Pâtes au saumon et épinards	Nudeln mit Lachs und Spinat	390	portion
+mix:Aubergine=150;Minced lamb, raw=80;Tomatoes, canned=60;Onion=30;Olive oil=10;Whole milk=60;White flour=6;Butter, salted=6;Parmesan=8>330	Moussaka	Moussaka	Moussaka	Moussaka	330	portion
+mix:Lamb, raw=40;Chicken thigh, raw=110;Olive oil=6>110	Döner or kebab meat	Kebabvlees (döner)	Viande de kebab (döner)	Dönerfleisch	130	portion
+mix:Lamb, raw=30;Chicken thigh, raw=90;Olive oil=6;Chips (fries)=150;Lettuce=30;Tomato=30;Mayonnaise=20>330	Kapsalon (fries with kebab)	Kapsalon	Kapsalon (frites, kebab, fromage)	Kapsalon (Pommes mit Döner)	450	portion
+mix:Chicken breast, raw=170;Olive oil=5;Onion=10;Red pepper=20>140	Chicken skewer	Kipbrochette (kipsaté)	Brochette de poulet	Hähnchenspieß	90	piece
+mix:Tomato=120;Mozzarella=80;Olive oil=8;Basil=2>210	Tomato and mozzarella salad	Tomaat-mozzarella (caprese)	Salade caprese (tomate-mozzarella)	Tomate-Mozzarella (Caprese)	210	portion
+mix:Lettuce=90;Chicken breast, cooked=60;Croutons=15;Parmesan=12;Salad dressing, creamy=25>202	Caesar salad with chicken	Caesarsalade met kip	Salade César au poulet	Caesar Salad mit Hähnchen	250	portion
+mix:Tomato=80;Cucumber=60;Feta=45;Black olives=15;Red pepper=20;Onion=10;Olive oil=10>240	Greek salad	Griekse salade	Salade grecque	Griechischer Salat	240	portion
+mix:Lettuce=60;Tuna in oil=60;Egg, boiled=50;Green beans=40;Potatoes, boiled=60;Tomato=60;Black olives=12;Olive oil=12>354	Niçoise salad	Salade niçoise	Salade niçoise	Nizza-Salat	350	portion
+mix:Lettuce=60;Goat cheese, soft=50;White bread=20;Walnuts=10;Honey=8;Apple, with skin=40;Olive oil=8;Vinegar=4>200	Salad with warm goat cheese	Salade met warme geitenkaas	Salade de chèvre chaud	Salat mit warmem Ziegenkäse	250	portion
+mix:Green beans=120;Potatoes, boiled=150;Bacon, fried=30;Onion=15;Vinegar=8;Butter, salted=5>325	Liège salad	Luikse salade (salade liégeoise)	Salade liégeoise	Lütticher Salat	325	portion
+mix:White rice, cooked=170;Salmon, raw=80;Avocado=40;Cucumber=40;Edamame=30;Carrot=20;Soy sauce=12;Sesame oil=4;Sesame seeds=3>399	Poké bowl with salmon	Pokébowl met zalm	Poke bowl au saumon	Poke Bowl mit Lachs	400	portion
+mix:Salmon, raw=100>100	Salmon sashimi	Sashimi van zalm	Sashimi de saumon	Lachs-Sashimi	100	portion
+mix:Potatoes, boiled=150;Gruyère=100;Cooked ham=50;Gherkin=20>320	Raclette with potatoes	Raclette met aardappelen	Raclette avec pommes de terre	Raclette mit Kartoffeln	350	portion
+mix:Potatoes, boiled=180;Bacon, fried=30;Onion=40;Camembert=60;Cream, 36% fat=20>310	Tartiflette	Tartiflette	Tartiflette	Tartiflette	300	portion
+mix:Potatoes, boiled=150;Cream, 36% fat=25;Whole milk=30;Gruyère=20;Butter, salted=3>200	Gratin dauphinois	Gratin dauphinois	Gratin dauphinois	Gratin dauphinois	200	portion
+mix:White beans, canned=150;Smoked sausage=60;Duck with skin, raw=60;Tomato paste=10;Carrot=20;Onion=20;Goose fat=8>330	Cassoulet	Cassoulet	Cassoulet	Cassoulet	350	portion
+mix:Couscous, cooked=150;Chicken thigh, cooked=90;Carrot=50;Courgette=50;Chickpeas, cooked=40;Onion=20;Olive oil=8;Stock, ready to use=80>470	Couscous with chicken and vegetables	Couscous met kip en groenten	Couscous au poulet et légumes	Couscous mit Hähnchen und Gemüse	450	portion
+mix:Chicken thigh, raw=150;Onion=40;Green olives=20;Lemon=15;Olive oil=8;Potatoes, boiled=80>280	Chicken tagine	Tajine met kip	Tajine de poulet	Hähnchen-Tajine	300	portion
+mix:Egg, raw=100;Tomatoes, canned=150;Red pepper=40;Onion=30;Olive oil=8>300	Shakshuka	Shakshuka	Chakchouka	Schakschuka	300	portion
+mix:Lentils, cooked=150;Coconut milk=50;Tomatoes, canned=50;Onion=20;Curry powder=2;Coconut oil=5>270	Lentil coconut dal	Linzendal met kokos	Dal de lentilles au coco	Linsen-Kokos-Dal	270	portion
+mix:Chicken thigh, raw=150;Coconut milk=80;Green beans=40;Red pepper=30;Curry powder=3;Coconut oil=5>270	Thai chicken curry	Thaise kipcurry met kokos	Curry thaï au poulet et coco	Thai-Curry mit Hähnchen und Kokos	300	portion
+mix:Chicken thigh, raw=150;Butter, unsalted=15;Cream, 36% fat=25;Tomato paste=20;Onion=30;Yoghurt, whole milk=30>230	Butter chicken	Butter chicken	Butter chicken (poulet au beurre)	Butter Chicken	250	portion
+mix:Chicken thigh, raw=150;Yoghurt, whole milk=40;Cream, 36% fat=20;Tomatoes, canned=60;Onion=30;Sunflower oil=8>260	Chicken tikka masala	Kip tikka masala	Poulet tikka masala	Hähnchen Tikka Masala	250	portion
+mix:Chips (fries)=200;Cheddar=60;@28500040=60>320	Poutine	Poutine	Poutine	Poutine	320	portion
+mix:Egg, raw=120;Potatoes, boiled=120;Onion=30;Olive oil=15>270	Spanish omelette (tortilla)	Spaanse tortilla (aardappelomelet)	Tortilla espagnole	Spanische Tortilla	150	slice
+mix:Oat flakes=40;Whole milk=120;Banana=60;Blueberries=30;Chia seeds=5>255	Overnight oats with fruit	Overnight oats met fruit	Overnight oats aux fruits	Overnight Oats mit Früchten	255	portion
+mix:Yoghurt, whole milk=150;Granola=40;Strawberries=50;Honey=5>245	Yoghurt with granola and fruit	Yoghurt met granola en fruit	Yaourt, granola et fruits	Joghurt mit Granola und Obst	245	portion
+mix:Wholemeal bread=35;Avocado=50;Lemon juice=2;Egg, boiled=50>137	Toast with avocado and egg	Toast met avocado en ei	Toast avocat et œuf	Toast mit Avocado und Ei	137	piece
+mix:Bread roll, white=55;Chicken salad spread=60>115	Roll with chicken salad	Pistolet met kipsalade	Pistolet au poulet-mayonnaise	Brötchen mit Geflügelsalat	115	piece
+mix:Baguette=100;Steak tartare=80;Gherkin=10;Onion=5>195	Roll with filet américain (martino)	Broodje martino (américain)	Sandwich martino (américain)	Baguette mit Tatar (Martino)	195	piece
+mix:Baguette=100;@21500100=70;Onion=5;Tomato=20;Lettuce=10;Mayonnaise=15>220	Roll with meatloaf (boulet)	Broodje gehakt	Sandwich boulette	Baguette mit Frikadelle	220	piece
+mix:Baguette=100;Chicken salad spread=80;Lettuce=10;Tomato=20>210	Roll with chicken curry	Broodje kip curry	Sandwich poulet curry	Baguette mit Curry-Hähnchen	210	piece
+mix:Tomato=300;Onion=30;Minced beef, 10% fat, raw=40;Stock, ready to use=130;Butter, salted=5>480	Tomato soup with meatballs	Tomatensoep met balletjes	Soupe à la tomate aux boulettes	Tomatensuppe mit Fleischbällchen	300	portion
+mix:Broccoli, boiled=150;Potatoes, boiled=50;Onion=20;Stock, ready to use=250;Cream, 36% fat=10;Butter, salted=4>460	Broccoli soup	Broccolisoep	Soupe au brocoli	Brokkolisuppe	300	portion
+mix:Courgette=200;Potatoes, boiled=50;Onion=20;Stock, ready to use=250;Cream, 36% fat=10;Butter, salted=4>480	Courgette soup	Courgettesoep	Soupe aux courgettes	Zucchinisuppe	300	portion
+mix:Leek=150;Potatoes, boiled=80;Onion=20;Stock, ready to use=250;Cream, 36% fat=10;Butter, salted=5>470	Leek soup	Preisoep	Soupe aux poireaux	Lauchsuppe	300	portion
+mix:Carrot=180;Potatoes, boiled=50;Onion=20;Stock, ready to use=250;Butter, salted=5>470	Carrot soup	Wortelsoep	Soupe aux carottes	Karottensuppe	300	portion
+mix:Asparagus=180;Potatoes, boiled=30;Stock, ready to use=250;Cream, 36% fat=20;Butter, salted=5>440	Asparagus soup	Aspergesoep	Velouté d'asperges	Spargelsuppe	300	portion
+mix:@72130100=80;Potatoes, boiled=80;Onion=20;Stock, ready to use=250;Cream, 36% fat=10;Butter, salted=4>420	Watercress soup	Waterkerssoep	Soupe au cresson	Kressesuppe	300	portion
+mix:Parsley=30;Potatoes, boiled=80;Onion=30;Stock, ready to use=270;Butter, salted=5>400	Chervil soup	Kervelsoep	Soupe au cerfeuil	Kerbelsuppe	300	portion
+mix:Asparagus=200;Egg, boiled=50;Butter, salted=25;Parsley=3>270	Asparagus the Flemish way	Asperges op Vlaamse wijze	Asperges à la flamande	Spargel auf flämische Art	270	portion
+mix:Salmon, cooked=120;Potatoes, boiled=150;Cream, 36% fat=30;Whole milk=60;Leek=50;White flour=5;Butter, salted=8;Gruyère=15>420	Fish gratin with mash	Vispannetje (ovenschotel met puree)	Gratin de poisson (hachis de poisson)	Fischauflauf mit Püree	400	portion
+mix:Cauliflower=250;Whole milk=120;White flour=8;Butter, salted=10;Gruyère=30>390	Cauliflower in cheese sauce	Bloemkool met kaassaus	Gratin de chou-fleur	Blumenkohl mit Käsesoße	250	portion
+mix:Peas=120;Lettuce=30;Onion=20;Butter, salted=8;Bacon, fried=10>180	Peas the French way	Erwtjes op Franse wijze	Petits pois à la française	Erbsen auf französische Art	180	portion
+mix:Red cabbage=200;Apple, with skin=50;Onion=20;Butter, salted=8;Brown sugar=6;Vinegar=6>230	Red cabbage with apple	Rode kool met appeltjes	Chou rouge aux pommes	Apfelrotkohl	200	portion

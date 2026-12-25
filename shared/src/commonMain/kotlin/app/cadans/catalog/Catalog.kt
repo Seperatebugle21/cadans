@@ -2,6 +2,7 @@ package app.cadans.catalog
 
 import app.cadans.catalog.db.CatalogDatabase
 import app.cadans.catalog.db.CatalogQueries
+import app.cadans.coach.Questions
 import app.cadans.model.Equipment
 import app.cadans.model.Exercise
 import app.cadans.model.Experience
@@ -11,6 +12,7 @@ import app.cadans.model.Guide
 import app.cadans.model.Muscle
 import app.cadans.model.Nutrient
 import app.cadans.model.Nutrients
+import app.cadans.nutrition.PlateFood
 import app.cadans.training.Drawing
 import app.cash.sqldelight.db.SqlDriver
 import kotlinx.serialization.json.Json
@@ -95,6 +97,12 @@ class Catalog(generic: SqlDriver, openFoodFacts: SqlDriver, private val language
     /** What recipes call the foods, as text for the class Kitchen. */
     internal fun kitchen(): String = extra(genericQueries, "kitchen")?.decodeToString().orEmpty()
 
+    /** What a photo of a plate can show, in the order of the numbers that the model gives. */
+    fun plate(): List<PlateFood> = extra(genericQueries, "plate")?.decodeToString().orEmpty().lineSequence().filter(String::isNotEmpty).map { line ->
+        val (code, portion, piece, density) = line.split('\t')
+        PlateFood(common(code) ?: error("No food for $code"), portion.toDouble(), piece.toDouble(), density.toDouble())
+    }.toList()
+
     private fun extra(queries: CatalogQueries, name: String): ByteArray? = queries.extraOf(name).executeAsOneOrNull()
 
     /** One of the common foods from USDA. */
@@ -103,13 +111,64 @@ class Catalog(generic: SqlDriver, openFoodFacts: SqlDriver, private val language
     /** What people eat most, with a name in every language. What is mostly for recipes, such as soy sauce, does not come along. */
     fun common(): List<Food> = genericQueries.commonFood().executeAsList().map { food(it, FoodSource.Generic) }
 
+    /** A food with a name in every language, the way somebody could type it. */
+    private class Known(val code: String, val packaged: Boolean, private val weight: Long, private val raw: Boolean, name: String, private val also: List<String>, private val elsewhere: List<String>) {
+        private val head = Questions.plain(name.substringBefore(',').substringBefore('('))
+        private val words = Questions.plain(name.replace(Regex("\\(.*?\\)"), " ")).split(' ')
+        val name = Questions.plain(name)
+
+        /** What is mostly for recipes comes last, unless people call it that and it is ready to eat: who types "fromage" means Emmental. */
+        fun weight(typed: String): Long = if (weight < DISH && !raw && typed in also && typed != head) DISH + 1 else weight
+
+        /** How well it fits, 0 is best and null is not at all. [typed] is [wanted] with spaces between. */
+        fun distance(typed: String, wanted: List<String>): Int? {
+            val names = listOf(words) + also.map { it.split(' ') }
+            return when {
+                head == typed || typed in also -> 0
+                names.any { it.containsAll(wanted) } -> 1
+                name.startsWith(typed) || also.any { it.startsWith(typed) } -> 2
+                names.any { own -> wanted.all { w -> own.any { it.startsWith(w) } } } -> 3
+                // "Saus" is also in "tomatensaus", but "ei" is in half of all words.
+                wanted.all { w -> " $name".contains(" $w") } -> INSIDE
+                wanted.all { w -> w.length > 3 && w in name } -> INSIDE + 1
+                wanted.all { w -> elsewhere.any { it.startsWith(w) } } -> ELSEWHERE
+                else -> null
+            }
+        }
+    }
+
+    /** Names depend on the language, so this list is rebuilt too when that changes. */
+    private var knownFoods: Pair<String, List<Known>>? = null
+
+    private fun knownFoods(): List<Known> {
+        val lang = language()
+        knownFoods?.let { if (it.first == lang) return it.second }
+        val column = 2 + LANGUAGES.indexOf(lang).coerceAtLeast(0)
+        val also = kitchen().lineSequence().map { it.split('\t') }.filter { it.size > column }
+            .groupBy({ "usda${it[0]}" }) { it[column].split(", ").map { word -> word.removePrefix("=") }.filter(String::isNotEmpty) }
+        fun read(queries: CatalogQueries, until: Long, packaged: Boolean) = queries.foodNames(until).executeAsList().map { row ->
+            val names = Json.parseToJsonElement(row.translations.orEmpty()).jsonObject.mapValues { it.value.jsonPrimitive.content } + ("en" to row.name)
+            val own = names[lang] ?: row.name
+            Known(row.code, packaged, row.popularity, row.name.endsWith(", raw"), own, also[row.code].orEmpty().flatten(), names.values.flatMap { Questions.plain(it).split(' ') }.distinct())
+        }
+        // The everyday foods come first in the file with products, so that not all of it has to be read.
+        return (read(genericQueries, Long.MAX_VALUE, false) + read(offQueries, 1000, true)).also { knownFoods = lang to it }
+    }
+
+    /** Foods with a translated name come first, then products, then the long American tail. */
     fun search(text: String, max: Int = 40): List<Food> {
         val query = matchQuery(text) ?: return emptyList()
-        val generic = genericQueries.searchFood(query, max.toLong()).executeAsList()
-        val branded = offQueries.searchFood(query, max.toLong()).executeAsList().map { food(it, FoodSource.OpenFoodFacts) }
-        // Common foods with a translated name come first, then products, then the long USDA tail.
-        val (common, tail) = generic.partition { it.popularity > 0 }
-        return (common.map { food(it, FoodSource.Generic) } + branded + tail.map { food(it, FoodSource.Generic) }).take(max)
+        val typed = Questions.plain(text)
+        val wanted = typed.split(' ')
+        val found = knownFoods().mapNotNull { food -> food.distance(typed, wanted)?.let { food to it } }
+            .sortedWith(compareBy({ (_, distance) -> maxOf(distance, INSIDE - 1) }, { (food, _) -> -food.weight(typed) }, { it.second }, { it.first.name.length }))
+            .take(max)
+            .mapNotNull { (food, _) -> (if (food.packaged) offQueries else genericQueries).foodByCode(food.code).executeAsOneOrNull()?.let { food(it, if (food.packaged) FoodSource.OpenFoodFacts else FoodSource.Generic) } }
+        val branded = offQueries.searchFood(query, max.toLong()).executeAsList().filter { it.translations == null }.map { food(it, FoodSource.OpenFoodFacts) }
+        val tail = genericQueries.searchFood(query, 3L * max).executeAsList().filter { it.translations == null }.map { food(it, FoodSource.Generic) }
+        // A short word fits so many of them that there would be no room left for products.
+        val room = max * 2 / 3
+        return (found.take(room) + branded + tail + found.drop(room)).take(max)
     }
 
     /** Everything that a scan or a search can find. */
@@ -142,6 +201,14 @@ class Catalog(generic: SqlDriver, openFoodFacts: SqlDriver, private val language
 
     companion object {
         val schema get() = CatalogDatabase.Schema
+
+        /** In the order of data/kitchen.tsv. */
+        private val LANGUAGES = listOf("en", "nl", "fr", "de")
+
+        /** What tools/import_fndds.py gives the dishes. */
+        private const val DISH = 45_000L
+        private const val INSIDE = 4
+        private const val ELSEWHERE = 6
 
         /** Quotes every word, so that search operators in user input have no effect. */
         internal fun matchQuery(text: String): String? =

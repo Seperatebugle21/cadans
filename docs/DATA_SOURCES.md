@@ -5,6 +5,9 @@
 | Branded products | [Open Food Facts](https://world.openfoodfacts.org), export of 21 December 2026 | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | 107,590 products from Belgium and neighbouring countries to search in, and 1,391,138 more that the scanner knows. Together 1,498,728 barcodes. Of 45,784 only the name is known. |
 | Everything about a scanned product | [Open Food Facts](https://openfoodfacts.github.io/openfoodfacts-server/api), looked up live and only when allowed | ODbL 1.0 | Ingredients, allergens, traces, additives, Nutri-Score, NOVA group, environmental score, labels, origin and up to 28 more values |
 | Basic foods | [USDA FoodData Central](https://fdc.nal.usda.gov), SR Legacy, April 2018 | Public domain | Generic foods, with own translations of common names |
+| Dishes | [USDA FNDDS](https://fdc.nal.usda.gov) 2021-2023, October 2024 | Public domain | 598 dishes with a name in four languages and 2217 more in English |
+| Belgian and other European dishes | Own recipes in `data/dishes.tsv`, worked out from the USDA foods | This project | 65 dishes, such as stoemp, stoofvlees and waterzooi. An average way to make them. |
+| Everyday European foods | The middle value of all matching products in [Open Food Facts](https://world.openfoodfacts.org) | ODbL 1.0 | 104 foods without a brand, such as speculoos and américain |
 | Products that people add | People who use the app, approved by an admin | Theirs to share: only facts from the label | In the list of the next build, and on every phone in between |
 | Moving drawings of the exercises | Own work, made by `tools/drawings` | This project | One for each of the 2569 exercises. Some that look the same share one. |
 | Explanations of the exercises | Own texts in `data/guides`, in four languages | This project | One for each exercise. Exercises that are done in the same way share one. |
@@ -14,7 +17,7 @@
 | Sounds during a training | Own work, made by `tools/make_sounds.py` | This project | Three short tones |
 | Exercises | [free-exercise-db](https://github.com/yuhonas/free-exercise-db) and own additions | Unlicense | 2569 exercises: names, muscles, equipment, level. 1650 of them are own work in `tools/drawings/own_*.py`. |
 
-© Open Food Facts contributors. The adapted extracts are in `data/foods_off.tsv.gz` and `data/barcodes_off.tsv.xz` and are available under the ODbL.
+© Open Food Facts contributors. The adapted extracts are in `data/foods_off.tsv.gz`, `data/foods_staples.tsv` and `data/barcodes_off.tsv.xz` and are available under the ODbL.
 
 ## Quality
 
@@ -22,7 +25,7 @@
 - Estimated vitamins and minerals are removed. The app shows "unknown" instead of a guess.
 - A product that was entered per portion instead of per 100 g, with all values scaled alike, cannot be detected. Compare with the package when something looks odd.
 - Volunteers fill in Open Food Facts. The page of a product says so, shows when it was last changed, and points to the label for allergies.
-- USDA foods are American; composition differs a little from European food.
+- USDA foods and dishes are American; composition differs a little from European food. A dish is an average: how much butter or oil went into yours can change the kcal a lot.
 
 `data/README.md` explains the files and how to refresh them.
 
