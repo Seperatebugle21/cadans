@@ -1,6 +1,7 @@
 #if DEBUG
 import CadansCore
 import Foundation
+import UIKit
 
 /// Data for UI tests and screenshots, entered through the same functions the screens call.
 /// Only exists in debug builds, and only when the app is started with `-sample` or `-fresh`.
@@ -37,6 +38,9 @@ enum Sample {
         }
         return core
     }
+
+    /// The photo that a test gives, because a simulator has no camera.
+    static var plate: UIImage? { ProcessInfo.processInfo.environment["PLATE"].flatMap(UIImage.init(contentsOfFile:)) }
 
     /// What waits for somebody who runs the app.
     private static let desk = #""moderator": true, "desk": {"reports": 2, "appeals": 1, "feedback": 2, "products": 2, "mark": "9.3.21.6", "data_bytes": 38500000, "file_bytes": 214000000}"#

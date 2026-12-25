@@ -42,6 +42,7 @@ import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.Navigator
 import app.cadans.android.ui.live
 import app.cadans.android.ui.onboarding.Toggle
+import app.cadans.android.ui.parts.Arrow
 import app.cadans.android.ui.parts.Confirm
 import app.cadans.android.ui.parts.Empty
 import app.cadans.android.ui.parts.Entry
@@ -50,6 +51,7 @@ import app.cadans.android.ui.parts.Flush
 import app.cadans.android.ui.parts.Glyph
 import app.cadans.android.ui.parts.Go
 import app.cadans.android.ui.parts.NumberField
+import app.cadans.android.ui.parts.Panel
 import app.cadans.android.ui.parts.Quiet
 import app.cadans.android.ui.parts.Screen
 import app.cadans.android.ui.parts.Section
@@ -76,12 +78,14 @@ fun AddFoodScreen(go: Navigator, day: LocalDate, meal: Meal) {
     val t = LocalTexts.current
     val haptics = LocalHapticFeedback.current
     var quick by remember { mutableStateOf(false) }
+    var plate by remember { mutableStateOf(false) }
 
     fun done() {
         haptics.performHapticFeedback(HapticFeedbackType.Confirm)
         go.back()
     }
     FoodSearch(t.of(meal), t[T.Add], go::back, first = {
+        PlateButton { plate = true }
         val ideas = live(day, meal) { it.mealIdeas(day, meal) }.orEmpty()
         if (ideas.isNotEmpty()) Section(t[if (day > core.store.now.today()) T.MealIdeasPlan else T.MealIdeas]) {
             Quiet(t[T.MealIdeasNote], Modifier.padding(bottom = 8.dp))
@@ -100,10 +104,30 @@ fun AddFoodScreen(go: Navigator, day: LocalDate, meal: Meal) {
         core.nutrition.log(food, grams, meal, day)
         done()
     }
+    if (plate) PlateDialog(meal, { plate = false }) { items ->
+        core.nutrition.logPlate(items, meal, day)
+        plate = false
+        done()
+    }
     if (quick) FoodForm(t[T.QuickAdd], barcode = null, full = false, { quick = false }) { typed ->
         core.nutrition.quickAdd(typed.name.ifBlank { t[T.QuickAdd] }, typed.nutrients, meal, day)
         quick = false
         done()
+    }
+}
+
+@Composable
+private fun PlateButton(onClick: () -> Unit) {
+    val t = LocalTexts.current
+    Panel(Modifier.padding(top = 16.dp), onClick) {
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Glyph(R.drawable.ic_photo_camera, modifier = Modifier.size(28.dp))
+            Column(Modifier.weight(1f)) {
+                Text(t[T.Plate_Open], style = MaterialTheme.typography.titleMedium)
+                Quiet(t[T.Plate_OpenNote])
+            }
+            Arrow()
+        }
     }
 }
 

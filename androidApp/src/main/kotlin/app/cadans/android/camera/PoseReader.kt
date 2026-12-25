@@ -194,9 +194,10 @@ class PoseReader(context: Context) : Closeable {
         fun likely(value: Float): Double = 1 / (1 + exp(-value.toDouble()))
         fun floats(count: Int): FloatBuffer = ByteBuffer.allocateDirect(count * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
         fun FloatBuffer.start(): FloatBuffer = apply { rewind() }
-
-        fun Context.model(name: String): ByteBuffer = assets.openFd(name).use { file ->
-            FileInputStream(file.fileDescriptor).use { it.channel.map(FileChannel.MapMode.READ_ONLY, file.startOffset, file.declaredLength) }
-        }
     }
+}
+
+/** A model from the assets, which stays on the disk and is only read where it is needed. */
+internal fun Context.model(name: String): ByteBuffer = assets.openFd(name).use { file ->
+    FileInputStream(file.fileDescriptor).use { it.channel.map(FileChannel.MapMode.READ_ONLY, file.startOffset, file.declaredLength) }
 }

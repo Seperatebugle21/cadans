@@ -3,10 +3,48 @@ package app.cadans.nutrition
 import app.cadans.model.Food
 import app.cadans.model.Ingredient
 import app.cadans.model.Nutrient
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.hypot
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 /** What fills the circle on the photo. From that the app knows how big everything on it is. */
 enum class PlateSize(val centimetres: Double) { Small(21.0), Normal(27.0), Large(31.0), Bowl(17.0) }
+
+/**
+ * How a photo was made: the edge of the plate lies on a ring in the middle of a square. [tilt] is how far the phone was from flat
+ * above the plate, in radians, and [way] is the direction on the photo in which the plate looks flatter because of that.
+ */
+data class PlateShot(val size: PlateSize, val tilt: Double = 0.0, val way: Double = PI / 2) {
+    /** How high the ring is when it is one wide. */
+    val flatness: Double get() = cos(tilt.coerceIn(0.0, STEEPEST))
+
+    /** The table that is behind one of the [SIDE] by [SIDE] places of the photo, in square centimetres. */
+    val area: Double get() = (size.centimetres / RING / SIDE).let { it * it } / flatness
+
+    /** Whether a place, counted from the corner at the top left, is on the plate or on its edge. */
+    fun covers(place: Int): Boolean {
+        val x = (place % SIDE + 0.5) / SIDE - 0.5
+        val y = (place / SIDE + 0.5) / SIDE - 0.5
+        val along = (x * cos(way) + y * sin(way)) / flatness
+        val across = y * cos(way) - x * sin(way)
+        return hypot(along, across) <= RING / 2 * EDGE
+    }
+
+    companion object {
+        /** The part of the square that the ring takes up. */
+        const val RING = 0.88
+        const val SIDE = 16
+
+        /** From here on the phone is so far from flat that food hides other food. */
+        const val TILTED = 0.7
+        const val STEEPEST = 1.15
+
+        /** What just hangs over the edge counts too. */
+        private const val EDGE = 1.06
+    }
+}
 
 /** A food that a photo can show, from data/plate.tsv. */
 class PlateFood(
@@ -20,17 +58,18 @@ class PlateFood(
 )
 
 /**
- * Something that was found on a plate. [x] and [y] say where it lies, from 0 to 1. [pieces] is 0 for what nobody counts.
- * [others] are what else it could be.
+ * Something that was found on a plate. [x] and [y] say where it lies on the photo, from 0 to 1, or are null for what somebody added.
+ * [pieces] is 0 for what nobody counts. [others] are what else it could be. [own] is true once a person set the amount.
  */
 data class PlateItem(
     val id: Int,
     val food: Food,
     val grams: Double,
     val pieces: Int = 0,
-    val x: Double,
-    val y: Double,
+    val x: Double? = null,
+    val y: Double? = null,
     val sure: Boolean = true,
+    val own: Boolean = false,
     val others: List<PlateGuess> = emptyList(),
 ) {
     val kcal: Double? get() = food.per100g[Nutrient.Energy]?.let { it * grams / 100 }
@@ -40,14 +79,14 @@ data class PlateItem(
         val sign = if (up) 1 else -1
         if (pieces > 0) {
             val count = (pieces + sign).coerceIn(1, 99)
-            return copy(pieces = count, grams = grams / pieces * count, sure = true)
+            return copy(pieces = count, grams = grams / pieces * count, sure = true, own = true)
         }
         val by = if (grams < 40) 5 else if (grams < 100) 10 else 25
-        return copy(grams = (((grams / by).roundToInt() + sign) * by).coerceIn(by, 5000).toDouble(), sure = true)
+        return copy(grams = (((grams / by).roundToInt() + sign) * by).coerceIn(by, 5000).toDouble(), sure = true, own = true)
     }
 
     /** The number of pieces changes along when somebody types the weight. */
-    fun weighing(grams: Double): PlateItem = copy(grams = grams, pieces = if (pieces == 0) 0 else (pieces * grams / this.grams).roundToInt().coerceAtLeast(1), sure = true)
+    fun weighing(grams: Double): PlateItem = copy(grams = grams, pieces = if (pieces == 0) 0 else (pieces * grams / this.grams).roundToInt().coerceAtLeast(1), sure = true, own = true)
 
     /** It was something else. What was there stays possible, so that nobody has to look for it after a wrong tap. */
     fun swap(guess: PlateGuess): PlateItem =
@@ -57,4 +96,21 @@ data class PlateItem(
 /** What it could also be, and how much there would be of it then. */
 data class PlateGuess(val food: Food, val grams: Double, val pieces: Int = 0)
 
-fun List<PlateItem>.asMeal(): List<Ingredient> = map { Ingredient(it.food, it.grams) }
+object Plates {
+    /** The plate turned out to be bigger or smaller, so what lies on it is too. What somebody filled in stays. */
+    fun resized(items: List<PlateItem>, from: PlateSize, to: PlateSize): List<PlateItem> {
+        val factor = (to.centimetres / from.centimetres).let { it * it }
+        return items.map { item -> if (item.own) item else item.copy(grams = item.grams * factor, others = item.others.map { it.copy(grams = it.grams * factor) }) }
+    }
+
+    fun kcal(items: List<PlateItem>): Double = items.sumOf { it.kcal ?: 0.0 }
+
+    /** Something that is not on the photo, or that the model did not see. */
+    fun added(items: List<PlateItem>, food: Food, grams: Double): List<PlateItem> = items + PlateItem((items.maxOfOrNull { it.id } ?: 0).coerceAtLeast(999) + 1, food, grams, own = true)
+
+    /** Something else from the search in the place of what was there. */
+    fun replaced(items: List<PlateItem>, id: Int, food: Food, grams: Double): List<PlateItem> =
+        items.map { if (it.id == id) it.copy(food = food, grams = grams, pieces = 0, sure = true, own = true, others = emptyList()) else it }
+
+    fun meal(items: List<PlateItem>): List<Ingredient> = items.map { Ingredient(it.food, it.grams) }
+}

@@ -38,6 +38,8 @@ import app.cadans.model.Muscle
 import app.cadans.model.Nutrient
 import app.cadans.model.Repeat
 import app.cadans.model.SetKind
+import app.cadans.nutrition.PlateNumbers
+import app.cadans.nutrition.PlateSize
 import app.cadans.nutrition.TargetNote
 import app.cadans.nutrition.Targets
 import app.cadans.onboarding.OnboardingAnswers
@@ -112,6 +114,7 @@ fun Texts.name(value: Any): String = when (value) {
     is ProgressStep -> of(value)
     is Meal -> of(value)
     is FoodSource -> of(value)
+    is PlateSize -> of(value)
     is Nutrient -> of(value)
     is EnergyAim -> of(value)
     is TargetNote -> of(value)
@@ -188,6 +191,16 @@ fun mediaFile(data: NSData, video: Boolean, width: Int, height: Int): MediaFile 
     val bytes = ByteArray(data.length.toInt())
     if (bytes.isNotEmpty()) bytes.usePinned { memcpy(it.addressOf(0), data.bytes, data.length) }
     return MediaFile(bytes, video, width, height)
+}
+
+/** The numbers from Core ML, copied in one go. */
+fun plateNumbers(present: NSData, here: NSData, weight: NSData, middle: NSData): PlateNumbers = PlateNumbers(present.floats(), here.floats(), weight.floats(), middle.floats())
+
+@OptIn(ExperimentalForeignApi::class)
+private fun NSData.floats(): FloatArray {
+    val numbers = FloatArray(length.toInt() / Float.SIZE_BYTES)
+    if (numbers.isNotEmpty()) numbers.usePinned { memcpy(it.addressOf(0), bytes, length) }
+    return numbers
 }
 
 fun MediaFile.asData(): NSData = bytes.toData()

@@ -65,25 +65,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Used to scan barcodes, read labels and count repetitions. Nothing is kept."
+            "value": "Used to scan barcodes, read labels, see what is on your plate and count repetitions. Nothing is kept."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Om streepjescodes te scannen, etiketten te lezen en herhalingen te tellen. Er wordt niets bewaard."
+            "value": "Om streepjescodes te scannen, etiketten te lezen, te zien wat er op je bord ligt en herhalingen te tellen. Er wordt niets bewaard."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pour scanner les codes-barres, lire les étiquettes et compter les répétitions. Rien n’est conservé."
+            "value": "Pour scanner les codes-barres, lire les étiquettes, voir ce qu’il y a dans ton assiette et compter les répétitions. Rien n’est conservé."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zum Scannen von Barcodes, zum Lesen von Etiketten und zum Zählen von Wiederholungen. Nichts wird gespeichert."
+            "value": "Zum Scannen von Barcodes, zum Lesen von Etiketten, um zu sehen, was auf deinem Teller liegt, und zum Zählen von Wiederholungen. Nichts wird gespeichert."
           }
         }
       }

@@ -216,6 +216,48 @@ final class FlowTests: AppTestCase {
         shoot("record")
     }
 
+    func testAnOwnRecordInKilograms() {
+        launch("-sample")
+        open("training")
+        tap("Add a record")
+        let search = app.textFields["search"].firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 10))
+        type("dumbbell bench press", into: search)
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Dumbbell Bench Press'")).firstMatch)
+        type("32.5", into: app.textFields["kg"].firstMatch)
+        shoot("record-kg-fill")
+        tap("Save")
+        see("Dumbbell Bench Press")
+        find("32.5 kg")
+        shoot("record-kg")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        find("32.5 kg")
+        shoot("record-kg-card")
+    }
+
+    func testAProgrammeTowardsOneGoal() {
+        launch("-sample")
+        open("training")
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Towards one goal'")).firstMatch)
+        see("What do you want to reach?")
+        // How long somebody holds a plank now, and how long that has to become.
+        tap("Plank")
+        let able = app.textFields.element(boundBy: 0)
+        XCTAssertTrue(able.waitForExistence(timeout: 10))
+        if Int(able.value as? String ?? "") == nil { type("45", into: able) }
+        type("120", into: app.textFields["Your goal"].firstMatch)
+        app.swipeUp()
+        find("Week by week")
+        shoot("programme-offer")
+        tap("Start this programme")
+        see("Your next training")
+        toTheTop()
+        shoot("programme")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Plank for'")).firstMatch.waitForExistence(timeout: 10))
+        shoot("programme-card")
+    }
+
     func testAWorkoutFromStartToSummary() {
         launch("-sample")
         tap("Start workout")

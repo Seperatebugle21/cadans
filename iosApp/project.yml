@@ -109,7 +109,7 @@ targets:
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
-        NSCameraUsageDescription: Used to scan barcodes, read labels and count repetitions. Nothing is kept.
+        NSCameraUsageDescription: Used to scan barcodes, read labels, see what is on your plate and count repetitions. Nothing is kept.
         NSFaceIDUsageDescription: Used to unlock the app if you turn on the app lock.
         NSHealthShareUsageDescription: Used to show your sleep, heart rate, breathing, blood oxygen, temperature, steps, weight and workouts. The data stays on your device.
         NSHealthUpdateUsageDescription: Used to keep your workouts in Apple Health too, with their time and energy.

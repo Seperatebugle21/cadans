@@ -20,8 +20,10 @@ import app.cadans.nutrition.MealIdea
 import app.cadans.nutrition.MealIdeas
 import app.cadans.nutrition.MealRoom
 import app.cadans.nutrition.NutritionMath
+import app.cadans.nutrition.PlateFood
 import app.cadans.nutrition.PlateItem
-import app.cadans.nutrition.asMeal
+import app.cadans.nutrition.PlateSize
+import app.cadans.nutrition.Plates
 import app.cadans.store.Days
 import app.cadans.store.RecordStore
 import app.cadans.store.Shelves
@@ -138,8 +140,16 @@ class NutritionBook internal constructor(private val store: RecordStore, private
         store.saveAll(shelves.foodLogs, saved.items.map { FoodLog(store.newId(), day, meal, it.food, it.grams, time, day > now.today()) })
     }
 
+    /** Most people have one kind of plate at home, so the last choice stays. */
+    var plateSize: PlateSize
+        get() = PlateSize.entries.firstOrNull { it.name == store.setting(PLATE) } ?: PlateSize.Normal
+        set(value) = store.putSetting(PLATE, value.name)
+
+    /** What a photo of a plate can show. */
+    fun plateFoods(): List<PlateFood> = catalog.plate()
+
     /** What was found on a photo of a plate, one line in the diary for each food. */
-    fun logPlate(items: List<PlateItem>, meal: Meal, day: LocalDate) = logMeal(SavedMeal("", "", items.asMeal()), meal, day)
+    fun logPlate(items: List<PlateItem>, meal: Meal, day: LocalDate) = logMeal(SavedMeal("", "", Plates.meal(items)), meal, day)
 
     fun deleteMeal(id: String) = store.delete(shelves.savedMeals, id)
 
@@ -290,6 +300,7 @@ class NutritionBook internal constructor(private val store: RecordStore, private
 
     companion object {
         const val PLAN_DAYS = 14
+        private const val PLATE = "plate_size"
 
         /** What to buy for a food from the list that is given cooked, and how much of it for a gram on the plate. */
         private val RAW = mapOf(

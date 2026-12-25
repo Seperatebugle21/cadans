@@ -60,8 +60,10 @@ final class PhotoCamera: NSObject, AVCapturePhotoCaptureDelegate {
     private let output = AVCapturePhotoOutput()
     private var upright: AVCaptureDevice.RotationCoordinator?
     private var waiting: CheckedContinuation<Data?, Never>?
+    private weak var preview: AVCaptureVideoPreviewLayer?
 
     func start(preview: AVCaptureVideoPreviewLayer) {
+        self.preview = preview
         // The newer cameras go over to the lens for close by when the pack is near.
         guard let camera = AVCaptureDevice.default(.builtInTripleCamera, for: .video, position: .back) ?? .default(.builtInDualWideCamera, for: .video, position: .back) ?? .default(for: .video) else { return }
         let upright = AVCaptureDevice.RotationCoordinator(device: camera, previewLayer: preview)
@@ -84,12 +86,14 @@ final class PhotoCamera: NSObject, AVCapturePhotoCaptureDelegate {
 
     func stop() { queue.async { [self] in session.stopRunning() } }
 
-    /// The photo as a file, or nil when the camera could not take one.
-    func take() async -> Data? {
-        await withCheckedContinuation { next in
+    /// The photo as a file, or nil when the camera could not take one. A phone that lies flat cannot tell which way is up, and then
+    /// `asShown` turns the photo the way the screen shows it.
+    @MainActor func take(asShown: Bool = false) async -> Data? {
+        let shown = asShown ? preview?.connection?.videoRotationAngle : nil
+        return await withCheckedContinuation { next in
             queue.async { [self] in
                 guard waiting == nil, session.isRunning, let connection = output.connection(with: .video), connection.isActive else { return next.resume(returning: nil) }
-                if let angle = upright?.videoRotationAngleForHorizonLevelCapture, connection.isVideoRotationAngleSupported(angle) { connection.videoRotationAngle = angle }
+                if let angle = shown ?? upright?.videoRotationAngleForHorizonLevelCapture, connection.isVideoRotationAngleSupported(angle) { connection.videoRotationAngle = angle }
                 waiting = next
                 output.capturePhoto(with: AVCapturePhotoSettings(), delegate: self)
             }

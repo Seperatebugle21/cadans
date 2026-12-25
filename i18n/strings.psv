@@ -579,13 +579,17 @@ Label_Denied | Cadans needs the camera for the photo. You can allow it in the se
 Plate_Open | Take a photo of your plate | Trek een foto van je bord | Prends ton assiette en photo | Mach ein Foto von deinem Teller
 Plate_OpenNote | Cadans sees what is on it and how much. | Cadans ziet wat erop ligt en hoeveel. | Cadans voit ce qu’il y a dessus, et combien. | Cadans sieht, was darauf liegt und wie viel.
 Plate_Title | Photo of your plate | Foto van je bord | Photo de ton assiette | Foto von deinem Teller
-Plate_Hint | Hold your phone flat above your plate, with the edge of the plate on the circle. | Hou je gsm plat boven je bord, met de rand van het bord op de cirkel. | Tiens ton téléphone à plat au-dessus de ton assiette, le bord de l’assiette sur le cercle. | Halte dein Handy flach über den Teller, mit dem Tellerrand auf dem Kreis.
-Plate_Tilted | Hold your phone a bit flatter. | Hou je gsm wat platter. | Tiens ton téléphone un peu plus à plat. | Halte dein Handy etwas flacher.
+Plate_Hint | Hold your phone above your plate, with the edge of the plate on the ring. | Hou je gsm boven je bord, met de rand van het bord op de ring. | Tiens ton téléphone au-dessus de ton assiette, le bord de l’assiette sur l’anneau. | Halte dein Handy über den Teller, mit dem Tellerrand auf dem Ring.
+Plate_Tilted | Hold your phone flatter, so that nothing hides behind something else. | Hou je gsm platter, zodat er niets achter iets anders verstopt zit. | Tiens ton téléphone plus à plat, pour que rien ne soit caché. | Halte dein Handy flacher, damit sich nichts hinter etwas anderem versteckt.
 Plate_Flat | Good, hold it like this. | Goed, hou het zo. | Parfait, reste comme ça. | Gut, halte es so.
-Plate_Fit | Move and pinch the photo until the edge of the plate is on the circle. | Schuif en knijp de foto tot de rand van het bord op de cirkel ligt. | Déplace et pince la photo jusqu’à ce que le bord de l’assiette soit sur le cercle. | Verschiebe und zoome das Foto, bis der Tellerrand auf dem Kreis liegt.
+Plate_Fit | Move and pinch the photo until the edge of the plate is on the ring. | Schuif en knijp de foto tot de rand van het bord op de ring ligt. | Déplace et pince la photo jusqu’à ce que le bord de l’assiette soit sur l’anneau. | Verschiebe und zoome das Foto, bis der Tellerrand auf dem Ring liegt.
+Plate_Angle | How was it taken? | Hoe is ze genomen? | Comment a-t-elle été prise ? | Wie wurde es aufgenommen?
+Plate_Above | From above | Van boven | D’en haut | Von oben
+Plate_Slanted | Slanted | Schuin | En biais | Schräg
+Plate_Aside | From the side | Van opzij | De côté | Von der Seite
 Plate_Look | What is on it? | Wat ligt erop? | Qu’y a-t-il dessus ? | Was liegt darauf?
 Plate_Looking | Looking at your plate… | Je bord wordt bekeken… | Analyse de ton assiette… | Dein Teller wird angeschaut…
-Plate_None | No food found on this photo. Look for more light and fill the circle with the plate. | Geen eten gevonden op deze foto. Zoek meer licht en vul de cirkel met het bord. | Aucun aliment trouvé sur cette photo. Cherche plus de lumière et remplis le cercle avec l’assiette. | Kein Essen auf diesem Foto gefunden. Such mehr Licht und fülle den Kreis mit dem Teller.
+Plate_None | No food found on this photo. Look for more light and put the edge of the plate on the ring. | Geen eten gevonden op deze foto. Zoek meer licht en leg de rand van het bord op de ring. | Aucun aliment trouvé sur cette photo. Cherche plus de lumière et place le bord de l’assiette sur l’anneau. | Kein Essen auf diesem Foto gefunden. Such mehr Licht und leg den Tellerrand auf den Ring.
 Plate_Size | How big is the plate? | Hoe groot is het bord? | Quelle est la taille de l’assiette ? | Wie groß ist der Teller?
 Plate_Small | Small plate | Klein bord | Petite assiette | Kleiner Teller
 Plate_Normal | Dinner plate | Gewoon bord | Assiette plate | Essteller

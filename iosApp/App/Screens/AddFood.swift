@@ -8,11 +8,12 @@ struct AddFood: View {
     let day: Day
     let meal: Meal
     @State private var quick = false
+    @State private var plate = false
     @State private var ideas: [MealIdea]?
 
     var body: some View {
         let t = app.t
-        FoodSearch(title: t.name(value: meal), action: t[.add], ideas: fitting) { food, grams in
+        FoodSearch(title: t.name(value: meal), action: t[.add], ideas: fitting, onPhoto: { plate = true }) { food, grams in
             _ = app.core.nutrition.log(food: food, grams: grams, meal: meal, day: day)
             done()
         } extra: { choose in
@@ -36,6 +37,12 @@ struct AddFood: View {
             Button(t[.quickAdd]) { quick = true }.flush().padding(.top, 8)
         }
         .reads($ideas) { $0.mealIdeas(day: day, meal: meal) }
+        .sheet(isPresented: $plate) {
+            PlateSheet(meal: meal) { items in
+                app.core.nutrition.logPlate(items: items, meal: meal, day: day)
+                done()
+            }
+        }
         .sheet(isPresented: $quick) {
             FoodForm(title: t[.quickAdd], barcode: nil, full: false) { made in
                 _ = app.core.nutrition.quickAdd(name: made.name.nonEmpty ?? t[.quickAdd], amounts: made.amounts, meal: meal, day: day)
@@ -55,6 +62,33 @@ struct AddFood: View {
     private func done() {
         Feel.done()
         dismiss()
+    }
+}
+
+private struct PlateButton: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.ground) private var ground
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 16) {
+                Image(systemName: "camera.fill").font(.system(size: 24, weight: .bold)).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(app.t[.plateOpen]).look(.name)
+                    Quiet(app.t[.plateOpenNote])
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Image(systemName: "arrow.forward").font(.system(size: 14, weight: .bold)).accessibilityHidden(true)
+            }
+            .foregroundStyle(ground.ink)
+            .padding(20)
+            .background(ground.panel, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+            .accessibilityElement(children: .combine)
+        }
+        .pressable()
+        .padding(.top, 16)
     }
 }
 
@@ -96,6 +130,8 @@ struct FoodSearch<Extra: View>: View {
     let title: String
     let action: String
     var ideas: Fitting?
+    /// Where a photo of the plate can fill in the whole meal.
+    var onPhoto: (() -> Void)?
     let onPick: (Food, Double) -> Void
     @ViewBuilder let extra: (@escaping (Food) -> Void) -> Extra
 
@@ -113,6 +149,7 @@ struct FoodSearch<Extra: View>: View {
                 IconButton(symbol: "barcode.viewfinder", label: t[.scanBarcode], strong: true) { way = .scan }
             } content: {
                 if text.trimmed.isEmpty {
+                    if let onPhoto { PlateButton(action: onPhoto) }
                     if let ideas {
                         Heading(title: ideas.title)
                         Quiet(t[.mealIdeasNote]).padding(.bottom, 8)

@@ -21,7 +21,7 @@ Peach	150	150	2.0	peach;peach slices	o:Peach
 Nectarine	140	140	2.0	nectarine	
 Apricot	70	35	1.7	apricots	
 Watermelon	250	0	2.0	watermelon;slice of watermelon	n:watermelon,o:Watermelon
-Melon	160	0	1.8	cantaloupe melon;melon slices	n:cantaloupe,o:Cantaloupe
+Melon	160	0	1.8	cantaloupe melon;melon slices	n:cantaloupe,o:Cantaloupe,n:honeydew melons
 Lemon	15	60	1.2	lemon wedge;lemon slice	n:lemon,o:Lemon (plant)
 Lime	10	60	1.2	lime wedge;lime	n:lime
 Avocado	75	150	1.5	avocado;sliced avocado;half an avocado	n:avocado
@@ -36,15 +36,15 @@ Tomato	100	123	1.4	tomato;sliced tomatoes;tomato slices	n:tomatoes,o:Tomato
 Cherry tomatoes	75	15	1.5	cherry tomatoes	n:cherry tomatoes
 Cucumber	75	0	0.8	cucumber slices;cucumber	n:cucumbers,o:Cucumber
 Lettuce	40	0	0.25	lettuce leaves;green salad;lettuce	n:lettuce
-Mixed salad leaves	50	0	0.25	mixed green salad leaves;mesclun	n:mixed greens
+Mixed salad leaves	50	0	0.25	mixed green salad leaves;mesclun	n:mixed greens,n:tatsoi
 Spinach, raw	30	0	0.2	fresh raw spinach leaves	n:spinach (raw)
-Spinach, cooked	150	0	1.1	cooked spinach;creamed spinach	n:spinach (cooked)
+Spinach, cooked	150	0	1.1	cooked spinach;creamed spinach	n:spinach (cooked),n:chard
 Rocket	20	0	0.2	arugula;rocket salad	n:arugula
 Broccoli, boiled	150	0	1.0	broccoli;cooked broccoli florets	n:broccoli,o:Broccoli
 Cauliflower, cooked	150	0	1.2	cauliflower;cauliflower florets	n:cauliflower
 Carrots, cooked	120	0	1.1	cooked carrots;sliced carrots	n:carrot
 Carrot	61	61	0.6	grated carrot;raw carrot sticks;carrot	n:baby carrots,o:Carrot
-Onions, fried	50	0	0.7	fried onions;caramelized onions	n:onions
+Onions, fried	50	0	0.7	fried onions;caramelized onions	n:onions,n:shallots
 Onion	25	0	0.4	raw onion rings;red onion slices	
 Spring onion	10	0	0.4	chopped green onions;spring onions	n:green onions
 Leek	150	0	1.1	cooked leeks	n:leeks
@@ -65,7 +65,7 @@ Beetroot, cooked	100	0	1.1	beetroot;sliced beets	n:beets
 Red cabbage, cooked	150	0	1.0	braised red cabbage	
 White cabbage, cooked	150	0	0.9	cooked cabbage;braised cabbage	n:cabbage,o:Cabbage
 Sauerkraut	100	0	1.0	sauerkraut	
-Kale	100	0	0.6	cooked kale;kale	n:kale
+Kale	100	0	0.6	cooked kale;kale	n:kale,n:mustard greens
 Pak choi	120	0	0.8	bok choy	n:bok choy
 Sweetcorn	100	0	1.0	sweet corn kernels	n:corn
 Corn on the cob, cooked	100	200	2.0	corn on the cob	n:corn on the cob
@@ -93,10 +93,10 @@ Gratin dauphinois	200	0	2.2	potato gratin;scalloped potatoes
 Carrot mash (stoemp)	300	0	1.9	mashed potatoes with carrots	
 Potato salad with mayonnaise	150	0	1.5	potato salad	
 White rice, cooked	180	0	1.3	white rice;cooked white rice	n:white rice
-Brown rice, cooked	180	0	1.3	brown rice	n:brown rice
+Brown rice, cooked	180	0	1.3	brown rice	n:brown rice,n:country rice
 Fried rice	200	0	1.3	fried rice;nasi goreng	n:fried rice
 Couscous, cooked	160	0	1.1	couscous	n:couscous
-Bulgur, cooked	180	0	1.1	bulgur;tabbouleh	n:bulgur
+Bulgur, cooked	180	0	1.1	bulgur;tabbouleh	n:bulgur,n:wheat berry,n:millet
 Quinoa, cooked	185	0	1.1	quinoa	n:quinoa
 Risotto	300	0	1.6	risotto	
 Paella	300	0	1.4	paella	
@@ -148,7 +148,7 @@ Bagel	95	95	1.2	bagel	n:bagels,o:Bagel
 Soft pretzel	100	100	1.0	soft pretzel	o:Pretzel
 Steak, fried	180	180	2.2	grilled beef steak;sliced steak	n:steak
 Roast beef	120	40	1.4	roast beef slices	n:brisket
-Minced beef, fried	120	120	1.8	beef burger patty;ground beef patty	
+Minced beef, fried	120	120	1.8	beef burger patty;ground beef patty	n:ground turkey
 Meatballs in cream sauce	150	30	2.0	meatballs in sauce	
 Meatballs in tomato sauce	150	30	2.0	meatballs in tomato sauce;meatballs	
 Meatloaf	120	100	2.0	meatloaf slice	
@@ -261,7 +261,7 @@ Greek yoghurt, whole milk	150	0	1.8	yogurt;bowl of yogurt	n:greek yogurt,n:yogur
 Oat porridge	250	0	2.4	oatmeal porridge	n:oatmeal
 Granola	50	0	0.7	granola;muesli	n:granola
 Almonds	25	1.2	0.8	almonds	n:almonds
-Walnuts	25	4	0.7	walnuts	n:walnuts
+Walnuts	25	4	0.7	walnuts	n:walnuts,n:pecans
 Mixed nuts	25	0	0.8	mixed nuts	n:nuts
 Crisps	30	0	0.25	potato chips;crisps	n:potato chips
 Popcorn, plain	20	0	0.12	popcorn	o:Popcorn
@@ -287,3 +287,5 @@ Danish pastry	70	70	0.8	danish pastry	o:Pastry
 Meringue	10	10	0.5	meringue	
 Milk chocolate	20	5	1.1	chocolate pieces	
 Gummy sweets	30	0	0.9	candy;gummy candy	o:Candy
+Olive oil	8	0	0.03	olive oil;shiny food cooked in oil	n:olive oil
+Vinaigrette	15	0	0.1	salad dressing;vinaigrette	n:vinaigrette,n:caesar dressing

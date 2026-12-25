@@ -87,6 +87,8 @@ import app.cadans.model.Schedule
 import app.cadans.model.SetEntry
 import app.cadans.model.SetKind
 import app.cadans.nutrition.MealIdea
+import app.cadans.nutrition.PlateItem
+import app.cadans.nutrition.PlateSize
 import app.cadans.nutrition.TargetNote
 import app.cadans.nutrition.TargetProposal
 import app.cadans.nutrition.Targets
@@ -868,6 +870,13 @@ class Texts(language: String, private val now: Now) {
     fun serving(label: String?): String = this[T.entries.firstOrNull { it.name == "Serving_$label" } ?: T.Serving_portion]
 
     fun of(value: FoodSource) = named("FoodSource", value)
+    fun of(value: PlateSize) = named("Plate", value)
+
+    /** Such as "3 pieces · 180 g · 140 kcal". */
+    fun about(item: PlateItem): String {
+        val pieces = when (item.pieces) { 0 -> null; 1 -> this[T.Plate_Piece]; else -> with(T.Plate_Pieces, item.pieces) }
+        return listOfNotNull(pieces, "${number(item.grams)} g", item.kcal?.let(::kcal)).joinToString(" · ")
+    }
     fun of(value: Allergen) = named("Allergen", value)
     fun of(value: Extra) = named("Extra", value)
     fun of(value: Level) = named("Level", value)
