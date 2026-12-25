@@ -69,9 +69,6 @@ class StepsTest {
         )
         assertEquals(0, WorkoutSteps.restAfter(workout, 0))
         assertEquals(100, WorkoutSteps.restAfter(workout, 1))
-        assertEquals("Row", WorkoutSteps.nextUp(workout, 0, "a1"))
-        assertEquals("Row", WorkoutSteps.nextUp(workout, 1, "b1"))
-        assertNull(WorkoutSteps.nextUp(workout, 2, "c1"))
         assertEquals(3, WorkoutSteps.openSets(workout))
     }
 

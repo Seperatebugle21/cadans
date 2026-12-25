@@ -7,6 +7,8 @@ import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.BodyFatRecord
 import androidx.health.connect.client.records.DistanceRecord
+import androidx.health.connect.client.records.ExerciseRoute
+import androidx.health.connect.client.records.ExerciseRouteResult
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
@@ -26,11 +28,14 @@ import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import app.cadans.app.AppCore
 import app.cadans.app.HealthImport
+import app.cadans.health.ActivityTrack
+import app.cadans.health.Beat
 import app.cadans.health.Nights
 import app.cadans.health.Phase
 import app.cadans.health.PhaseSpan
 import app.cadans.health.Signal
 import app.cadans.health.SignalReading
+import app.cadans.health.TrackPoint
 import app.cadans.model.Activity
 import app.cadans.model.ActivityType
 import app.cadans.model.DataSource
@@ -132,6 +137,30 @@ class HealthReader(private val context: Context, private val now: Now = SystemNo
         return HealthImport(measurements.filter { it.value > 0 }, nights, activities, signals)
     }
 
+    /** What Health Connect has about one activity. With [asks] there is a way too, for which it wants to ask the person first. */
+    class Found(val track: ActivityTrack, val asks: Boolean)
+
+    /** The way, the heart and the steps of one activity. Read when somebody opens it, and kept nowhere. Null when it does not come from here. */
+    suspend fun track(activity: Activity): Found? {
+        val id = activity.externalId
+        if (activity.source != DataSource.HealthConnect || id == null) return null
+        val allowed = granted()
+        fun may(type: KClass<out Record>) = HealthPermission.getReadPermission(type) in allowed
+        if (!may(ExerciseSessionRecord::class)) return null
+        val session = client.readRecord(ExerciseSessionRecord::class, id).record
+        val during = TimeRangeFilter.between(session.startTime, session.endTime)
+        val beats = mutableListOf<Beat>()
+        if (may(HeartRateRecord::class)) {
+            val slot = maxOf(Duration.ofSeconds(15), Duration.between(session.startTime, session.endTime).dividedBy(400))
+            client.aggregateGroupByDuration(AggregateGroupByDurationRequest(setOf(HeartRateRecord.BPM_AVG), during, slot))
+                .mapNotNullTo(beats) { part -> part.result[HeartRateRecord.BPM_AVG]?.let { Beat(part.startTime.toEpochMilli(), it.toInt()) } }
+        }
+        val walks = activity.type in setOf(ActivityType.Running, ActivityType.Walking, ActivityType.Hiking)
+        val steps = if (walks && may(StepsRecord::class)) client.aggregate(AggregateRequest(setOf(StepsRecord.COUNT_TOTAL), during))[StepsRecord.COUNT_TOTAL]?.toInt() else null
+        val way = session.exerciseRouteResult
+        return Found(ActivityTrack((way as? ExerciseRouteResult.Data)?.exerciseRoute?.let(::points).orEmpty(), beats, steps), way is ExerciseRouteResult.ConsentRequired)
+    }
+
     /** Watches measure this many times a night. What is older than three months becomes one average a day. */
     private fun variability(records: List<HeartRateVariabilityRmssdRecord>, to: Instant): List<Measurement> {
         val (old, recent) = records.partition { it.time < to.minus(Duration.ofDays(90)) }
@@ -213,6 +242,10 @@ class HealthReader(private val context: Context, private val now: Now = SystemNo
             WeightRecord::class, BodyFatRecord::class, ExerciseSessionRecord::class, DistanceRecord::class,
             ActiveCaloriesBurnedRecord::class, Vo2MaxRecord::class, HeartRateRecord::class, RespiratoryRateRecord::class, OxygenSaturationRecord::class,
         ).map { HealthPermission.getReadPermission(it) }.toSet()
+
+        /** A place that can be wrong by more than sixty metres only makes the line jump. */
+        fun points(route: ExerciseRoute): List<TrackPoint> = route.route.filter { (it.horizontalAccuracy?.inMeters ?: 0.0) < 60 }
+            .map { TrackPoint(it.time.toEpochMilli(), it.latitude, it.longitude, it.altitude?.inMeters) }
 
         /** What the page about a night shows. */
         private val nightly = setOf(

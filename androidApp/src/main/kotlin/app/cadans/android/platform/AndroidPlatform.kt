@@ -34,6 +34,11 @@ class DevicePreferences(context: Context) {
         get() = prefs.getBoolean("health", false)
         set(value) = prefs.edit { putBoolean("health", value) }
 
+    /** Whether an activity may show its way on a map. Somebody else gives that map, so a person chooses it first. */
+    var showsMaps: Boolean
+        get() = prefs.getBoolean("maps", false)
+        set(value) = prefs.edit { putBoolean("maps", value) }
+
     var locks: Boolean
         get() = prefs.getBoolean("locks", false)
         set(value) = prefs.edit { putBoolean("locks", value) }

@@ -19,11 +19,12 @@ enum Aloud {
         return IntentDialog(stringLiteral: answer(app, ask))
     }
 
-    /// Nobody hears through Siri what the lock of the app hides.
+    /// Every intent asks for the owner of the phone first (`requiresAuthentication`), and that is whom the lock of the app asks for too.
+    /// So the lock keeps Siri silent only for whoever chose that.
     @MainActor
     static func answer(_ app: AppModel, _ ask: (CoachTalk) -> String) -> String {
         if !app.hasProfile { return app.t[.aloudSetup] }
-        return app.lock.on && app.lock.available ? app.t[.aloudLocked] : ask(app.core.talk)
+        return app.lock.silencesSiri ? app.t[.aloudLocked] : ask(app.core.talk)
     }
 }
 

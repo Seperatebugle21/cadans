@@ -89,7 +89,7 @@ fun PlanScreen(go: Navigator) {
 fun ProposalScreen(go: Navigator, wish: PlanWish) {
     val core = LocalCore.current
     val t = LocalTexts.current
-    val existing = remember { core.training.routines().isNotEmpty() }
+    val existing = remember { core.training.ownRoutines().isNotEmpty() }
     // Days that somebody picked instead of the suggested ones.
     var chosen by rememberSaveable { mutableStateOf<List<Int>?>(null) }
     var fixedDays by rememberSaveable { mutableStateOf(true) }

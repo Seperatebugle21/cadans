@@ -67,9 +67,11 @@ import app.cadans.sync.CloudDevice
 import app.cadans.sync.CloudProblem
 import app.cadans.text.Texts
 import app.cadans.text.of
+import app.cadans.training.Aim
 import app.cadans.training.MuscleFocus
 import app.cadans.training.PlanIntensity
 import app.cadans.training.PlannedState
+import app.cadans.training.ProgrammeTurn
 import app.cadans.training.ProgressStep
 import app.cadans.training.Readiness
 import app.cadans.training.RecordKind
@@ -158,6 +160,8 @@ fun Texts.name(value: Any): String = when (value) {
     is Phase -> of(value)
     is Vital -> of(value)
     is Move -> of(value)
+    is Aim -> of(value)
+    is ProgrammeTurn -> of(value)
     else -> error("No text for $value")
 }
 

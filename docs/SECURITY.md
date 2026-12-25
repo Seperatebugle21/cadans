@@ -18,7 +18,7 @@
 | Somebody sends nonsense as a product | An admin looks at each one first. Numbers that cannot be true are refused, and there is a limit for each day. |
 | A friend sends a routine with nonsense or something harmful in it | The server checks the size and that the two are friends. The app reads only names, exercises, sets and rest, with a limit on each, and saves nothing before somebody says yes. |
 | Somebody without the owner makes an update of the app | Android only installs an APK that is signed with the same key. That key is in a secret on GitHub and with the owner, never in the repository. |
-| Somebody asks Siri on a locked phone | iOS first asks for the owner. With the lock of the app on, Siri does not say the answer. |
+| Somebody asks Siri on a locked phone | iOS first asks for the owner, for every question to Coach. Whoever turned on the lock of the app can also keep Siri silent. |
 | A secret ends up in the repository | gitleaks scans the whole history on every push |
 | A library has a known leak | `tools/check_dependencies.py` checks every shipped library on every push |
 

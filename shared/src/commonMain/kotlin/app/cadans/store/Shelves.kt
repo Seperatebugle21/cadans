@@ -24,6 +24,8 @@ import app.cadans.model.SleepNight
 import app.cadans.model.WaterLog
 import app.cadans.model.Workout
 import app.cadans.training.Attempt
+import app.cadans.training.Lift
+import app.cadans.training.Programme
 import kotlinx.serialization.KSerializer
 
 /** Every kind of user data in one place. The names are part of the sync format: never rename them. */
@@ -38,6 +40,8 @@ class Shelves(now: Now) {
     val exercises = Shelf("exercise", Exercise.serializer(), { it.id })
     val workouts = Shelf("workout", Workout.serializer(), { it.id }, { now.dayOf(it.startedAtMs) })
     val challengeWork = Shelf("challenge_work", ChallengeWork.serializer(), { it.id }, { it.day })
+    val programmes = Shelf("programme", Programme.serializer(), { it.id })
+    val lifts = Shelf("lift", Lift.serializer(), { it.id }, { it.day })
     val attempts = Shelf("attempt", Attempt.serializer(), { it.id }, { it.day })
 
     val foodLogs = Shelf("food_log", FoodLog.serializer(), { it.id }, { it.day })

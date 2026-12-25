@@ -132,6 +132,24 @@ final class CoreTests: XCTestCase {
     }
 
     @MainActor
+    func testSiriAnswersWithTheLockOnUnlessSomebodyChoseOtherwise() async {
+        let defaults = UserDefaults(suiteName: UUID().uuidString)!
+        var hasCode = true
+        let lock = AppLock(defaults: defaults, hasCode: { hasCode }, prove: { _ in true })
+        lock.siriAnswers = false
+        XCTAssertFalse(lock.silencesSiri, "there is no lock yet")
+        lock.siriAnswers = true
+        await lock.turnOn("")
+        XCTAssertTrue(lock.on)
+        XCTAssertFalse(lock.silencesSiri)
+        lock.siriAnswers = false
+        XCTAssertTrue(lock.silencesSiri)
+        XCTAssertTrue(AppLock(defaults: defaults, hasCode: { true }, prove: { _ in true }).silencesSiri, "the choice is kept")
+        hasCode = false
+        XCTAssertFalse(lock.silencesSiri)
+    }
+
+    @MainActor
     func testTheLockAsksOnlyAfterARealAbsence() async {
         let defaults = UserDefaults(suiteName: UUID().uuidString)!
         var hasCode = true

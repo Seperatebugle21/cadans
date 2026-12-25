@@ -316,6 +316,11 @@ fun HealthDataScreen(go: Navigator) {
             if (device.healthConnected) Line("Health Connect", t[T.HealthConnected], onClick = { context.openFirst(Intent(HealthConnectClient.ACTION_HEALTH_CONNECT_SETTINGS)) })
             HealthConnectButton()
         }
+        item {
+            Column(Modifier.padding(top = 20.dp)) {
+                Toggle(t[T.MapSetting], t[T.MapAskOsm], device.showsMaps) { device.showsMaps = !device.showsMaps }
+            }
+        }
     }
 }
 

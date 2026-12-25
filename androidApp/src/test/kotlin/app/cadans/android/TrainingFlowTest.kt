@@ -138,20 +138,58 @@ class TrainingFlowTest : AppTest() {
         assertEquals(0, ui.onAllNodes(hasContentDescription("${t[T.Reps]}, ${t.with(T.SetLabel, 1)}")).fetchSemanticsNodes().size)
         shoot("workout-plank")
 
-        fun pass(ms: Long) {
-            ShadowSystemClock.advanceBy(Duration.ofMillis(ms))
-            ui.mainClock.advanceTimeBy(200)
+        fun sets() = app.core.training.activeWorkout()!!.exercises.single().sets
+
+        fun pass(seconds: Double) {
+            app.now.time += (seconds * 1000).toLong()
+            repeat(3) { ui.mainClock.advanceTimeBy(400) }
         }
-        tap(t[T.HoldTimer])
+        val rest = app.core.training.activeWorkout()!!.exercises.single().restSeconds
+        val goal = sets().first().seconds!!
+        tap(t.with(T.HoldStart, t.held(goal)))
         ui.onNodeWithText(t[T.HoldReady]).assertIsDisplayed()
-        ui.onNodeWithText(t[T.HoldStop]).assertIsNotEnabled()
-        pass(5_000 + 33_400)
-        ui.onNodeWithText("33").assertIsDisplayed()
+        shoot("hold-ready")
+        pass(5.1)
+        ui.onNodeWithText(t.with(T.HoldGoal, t.held(goal))).assertIsDisplayed()
+        pass(9.0)
+        ui.onNodeWithText("${goal - 9}").assertIsDisplayed()
         shoot("hold-timer")
+        assertFalse(sets().first().done)
+
+        // The set is checked off and the pause starts, without a finger on the phone.
+        pass(goal - 9.0)
+        ui.onNodeWithText(t[T.HoldStop]).assertDoesNotExist()
+        assertEquals(listOf(true, false), sets().take(2).map { it.done })
+        assertEquals(goal, sets().first().seconds)
+        ui.onNodeWithText(t[T.SkipRest]).assertIsDisplayed()
+        ui.onNodeWithText(t[T.StartsItself]).assertIsDisplayed()
+        shoot("hold-rest")
+
+        // And after the pause the next one starts at once.
+        pass(rest.toDouble())
+        ui.onNodeWithText(t[T.HoldReady]).assertDoesNotExist()
+        ui.onNodeWithText(t.with(T.HoldGoal, t.held(goal))).assertIsDisplayed()
+        pass(12.0)
+        tap(t[T.HoldStop])
+        assertEquals(listOf(true, true), sets().take(2).map { it.done })
+        assertTrue(sets()[1].seconds!! in 11..14, "It keeps what was held: ${sets()[1].seconds}")
+
+        // Who skips the pause gets a moment to lie down, and can still change their mind.
+        tap(t[T.SkipRest])
+        ui.onNodeWithText(t[T.HoldReady]).assertIsDisplayed()
         tap(t[T.HoldStop])
         ui.onNodeWithText(t[T.HoldStop]).assertDoesNotExist()
-        assertEquals(33, app.core.training.activeWorkout()!!.exercises.single().sets.first().seconds)
+        assertEquals(2, sets().count { it.done })
+        assertNull(app.core.training.clock)
+    }
 
+    @Test
+    fun aPlankCanAlsoCountRepetitions() {
+        val app = Harness().apply { fill() }
+        val t = app.core.texts()
+        val plank = app.core.training.exercise("plank")!!
+        app.core.training.start(app.core.training.newRoutine("Core").copy(exercises = listOf(app.core.training.planned(plank))), "Core")
+        app.show(Route.ActiveWorkout)
         // The same exercise in repetitions, for whoever wants that today.
         tapIcon("${t[T.More]}: ${plank.name}")
         tap(t[T.CountInReps])

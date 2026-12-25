@@ -165,6 +165,7 @@ struct SleepScreen: View {
     private struct Shown {
         let nights: [SleepNight]
         let last: NightReport?
+        let note: CoachNote?
         let average: Int32?
         let goal: Int32
     }
@@ -181,6 +182,7 @@ struct SleepScreen: View {
                     if let last = data.last {
                         Block(title: t.nightOf(day: last.night.day)) {
                             NightHead(report: last)
+                            if let note = data.note { CoachSays(note: note).padding(.vertical, 8) }
                             if !last.spans.isEmpty { PhaseChart(report: last).padding(.top, 14) }
                             Leads(.night(last.night.day), t[.nightOpen])
                         }
@@ -203,7 +205,8 @@ struct SleepScreen: View {
         .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(t[.addNight], systemImage: "plus") { adding = true } } }
         .reads($data) { core in
             let nights = core.health.nights(from: core.today.shifted(-13), to: core.today)
-            return Shown(nights: nights, last: nights.last.flatMap { core.health.nightReport(day: $0.day) }, average: core.health.sleepSummary(days: 7)?.averageMinutes, goal: core.health.sleepGoalMinutes())
+            let last = nights.last.flatMap { core.health.nightReport(day: $0.day) }
+            return Shown(nights: nights, last: last, note: last.flatMap { core.talk.night(report: $0) }, average: core.health.sleepSummary(days: 7)?.averageMinutes, goal: core.health.sleepGoalMinutes())
         }
         .sheet(isPresented: $adding) { NightSheet() }
     }

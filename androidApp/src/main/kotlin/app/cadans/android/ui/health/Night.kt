@@ -43,6 +43,7 @@ import app.cadans.android.ui.LocalDevice
 import app.cadans.android.ui.LocalGround
 import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.Navigator
+import app.cadans.android.ui.coach.CoachSays
 import app.cadans.android.ui.live
 import app.cadans.android.ui.parts.Chart
 import app.cadans.android.ui.parts.Headline
@@ -74,13 +75,14 @@ import kotlinx.datetime.LocalDate
 fun NightScreen(go: Navigator, day: LocalDate) {
     val core = LocalCore.current
     val t = LocalTexts.current
-    val data = live(day) { listOfNotNull(it.health.nightReport(day)) }
+    val data = live(day) { core -> listOfNotNull(core.health.nightReport(day)?.let { it to core.talk.night(it) }) }
     Screen(t.nightOf(day), go::back, actions = {
-        val night = data?.firstOrNull()?.night
+        val night = data?.firstOrNull()?.first?.night
         if (night?.source == DataSource.Manual) Trash(t.duration(night.asleepMinutes)) { core.health.deleteNight(night) }
     }) {
-        val report = (data ?: return@Screen).firstOrNull() ?: return@Screen item { Quiet(t[T.SleepEmpty]) }
+        val (report, note) = (data ?: return@Screen).firstOrNull() ?: return@Screen item { Quiet(t[T.SleepEmpty]) }
         item { Column { NightHead(report) } }
+        if (note != null) item { CoachSays(note, Modifier.padding(vertical = 12.dp)) }
         if (report.spans.isNotEmpty()) item { Section(t[T.NightPhases]) { PhaseChart(report) } }
         else if (report.parts.isEmpty()) item { Quiet(t[T.NightNoPhases], Modifier.padding(top = 16.dp)) }
         if (report.parts.isNotEmpty()) item {
@@ -116,7 +118,7 @@ fun NightScreen(go: Navigator, day: LocalDate) {
                     Line(t.of(sign.vital), t.vital(sign.vital, sign.value), t.about(sign, report))
                 }
                 Quiet(t[if (report.vitals.isEmpty()) T.NightNoVitals else if (report.vitals.any { it.state != null }) T.VitalsNote else T.VitalsLearning], Modifier.padding(top = 6.dp))
-                ReadVitals(report.vitals.isEmpty())
+                ReadMore(T.NightRead, report.vitals.isEmpty())
             }
         }
     }
@@ -136,9 +138,9 @@ fun NightHead(report: NightReport) {
     }
 }
 
-/** Asks for what was not allowed before, and reads the last month again. */
+/** Asks for what was not allowed before, and reads the last month again. With [empty] the button also stands there when everything is allowed. */
 @Composable
-private fun ReadVitals(empty: Boolean) {
+internal fun ReadMore(label: T, empty: Boolean, onRead: suspend () -> Unit = {}) {
     val core = LocalCore.current
     val t = LocalTexts.current
     val device = LocalDevice.current
@@ -162,11 +164,12 @@ private fun ReadVitals(empty: Boolean) {
                 // Health Connect can be busy, updating or without permission. Trying again is always safe.
                 t[T.HealthUnavailable]
             }
+            onRead()
             asks = reader.couldReadNight()
             busy = false
         }
     }
-    if (empty || asks) SoftButton({ ask.launch(reader.wanted()) }, Modifier.padding(top = 10.dp), enabled = !busy) { Text(t[if (busy) T.Loading else T.NightRead]) }
+    if (empty || asks) SoftButton({ ask.launch(reader.wanted()) }, Modifier.padding(top = 10.dp), enabled = !busy) { Text(t[if (busy) T.Loading else label]) }
     message?.let { Text(it, Modifier.padding(top = 8.dp)) }
 }
 

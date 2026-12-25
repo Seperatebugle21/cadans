@@ -28,7 +28,11 @@ struct SettingsScreen: View {
                 }) { Label(t[.appLock], systemImage: "lock").look(.name) }
                     .padding(.vertical, 6)
                     .disabled(!app.lock.available)
-            } footer: { Quiet(t[app.lock.available ? .appLockBody : .appLockNoCode]) }
+                if app.lock.on && app.lock.available {
+                    Toggle(isOn: Bindable(app.lock).siriAnswers) { Label(t[.appLockSiri], systemImage: "waveform").look(.name) }
+                        .padding(.vertical, 6)
+                }
+            } footer: { Quiet([t[app.lock.available ? .appLockBody : .appLockNoCode], app.lock.on && app.lock.available ? t[.appLockSiriBody] : nil].compactMap { $0 }.joined(separator: " ")) }
             Section {
                 link(.account, .account, "icloud")
                 if app.core.social != nil { link(.friends, .friends, "person.2") }
@@ -286,6 +290,11 @@ struct HealthDataScreen: View {
                 }
                 .padding(.top, 28)
             }
+            VStack(alignment: .leading, spacing: 8) {
+                Toggle(isOn: Bindable(app).showsMaps) { Text(t[.mapSetting]).look(.name) }
+                Quiet(t[.mapAskApple])
+            }
+            .padding(.top, 28)
         }
     }
 }

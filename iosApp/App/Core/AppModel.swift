@@ -28,6 +28,8 @@ final class AppModel {
     var language: String { didSet { Self.defaults.set(language, forKey: Self.languageKey); revision += 1 } }
     var theme: String { didSet { Self.defaults.set(theme, forKey: "theme") } }
     var healthConnected: Bool { didSet { Self.defaults.set(healthConnected, forKey: "healthConnected") } }
+    /// Whether an activity may show its way on a map. Apple gives that map, so somebody chooses it first.
+    var showsMaps: Bool { didSet { Self.defaults.set(showsMaps, forKey: "maps") } }
     /// Nil until somebody chooses.
     private var workoutChoice: Bool? { didSet { Self.defaults.set(workoutChoice, forKey: "healthWorkouts") } }
 
@@ -53,6 +55,7 @@ final class AppModel {
         language = Self.defaults.string(forKey: Self.languageKey) ?? ""
         theme = Self.defaults.string(forKey: "theme") ?? ""
         healthConnected = Self.defaults.bool(forKey: "healthConnected")
+        showsMaps = Self.defaults.bool(forKey: "maps")
         workoutChoice = Self.defaults.object(forKey: "healthWorkouts") as? Bool
         subscriptions = [
             core.observe { [weak self] in self?.changed() },
@@ -60,7 +63,7 @@ final class AppModel {
             core.observeSocial { [weak self] state in self?.social = state },
         ]
         Sounds.shared.attach(self)
-        RestTimer.shared.attach(self)
+        TrainingClock.shared.attach(self)
         WorkoutRecorder.shared.attach(self)
         publish()
     }

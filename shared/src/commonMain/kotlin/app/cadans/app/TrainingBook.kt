@@ -33,6 +33,9 @@ import app.cadans.training.Best
 import app.cadans.training.CountedMove
 import app.cadans.training.Drawing
 import app.cadans.training.Holds
+import app.cadans.training.Lift
+import app.cadans.training.LiftBest
+import app.cadans.training.LiftMark
 import app.cadans.training.MuscleFatigue
 import app.cadans.training.MuscleState
 import app.cadans.training.NextTarget
@@ -44,6 +47,7 @@ import app.cadans.training.PlanWish
 import app.cadans.training.PlannedState
 import app.cadans.training.PlannedTraining
 import app.cadans.training.Planner
+import app.cadans.training.ProgressStep
 import app.cadans.training.Progression
 import app.cadans.training.Split
 import app.cadans.training.Strain
@@ -51,13 +55,17 @@ import app.cadans.training.Strength
 import app.cadans.training.TrainingPlan
 import app.cadans.training.VolumeGuide
 import app.cadans.training.VolumeVerdict
+import app.cadans.training.WeekDays
 import app.cadans.training.WeekFacts
+import app.cadans.training.WorkoutClock
+import app.cadans.training.WorkoutClocks
 import app.cadans.training.WorkoutSteps
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.isoDayNumber
+import kotlinx.serialization.json.Json
 
 data class MuscleVolume(val muscle: Muscle, val sets: Double, val verdict: VolumeVerdict)
 
@@ -192,9 +200,16 @@ class TrainingBook internal constructor(
 
     // Routines
 
-    fun routines(): List<Routine> = store.all(shelves.routines).map(::counted).sortedWith(compareBy({ it.plan ?: "" }, { it.order }, { it.name }))
+    /** Those that somebody keeps. The next training of a programme stands in front of them. */
+    fun routines(): List<Routine> = listOfNotNull(goals.routine()) + ownRoutines()
 
-    fun routine(id: String): Routine? = store.get(shelves.routines, id)?.let(::counted)
+    /** The ones that somebody made or accepted, without the programme. */
+    fun ownRoutines(): List<Routine> = store.all(shelves.routines).map(::counted).sortedWith(compareBy({ it.plan ?: "" }, { it.order }, { it.name }))
+
+    fun routine(id: String): Routine? = if (goals.leads(id)) goals.routine() else store.get(shelves.routines, id)?.let(::counted)
+
+    /** The programme towards one goal. */
+    val goals = GoalBook(store, shelves, this, profiles, texts)
 
     /** Gives an exercise that is held seconds when its routine is older than that. */
     private fun counted(routine: Routine): Routine {
@@ -218,14 +233,14 @@ class TrainingBook internal constructor(
         else -> RepRange(10, 15)
     }
 
-    fun newRoutine(name: String): Routine = Routine(store.newId(), name, order = routines().size)
+    fun newRoutine(name: String): Routine = Routine(store.newId(), name, order = ownRoutines().size)
 
     fun saveRoutine(routine: Routine) = store.save(shelves.routines, routine)
 
-    fun deleteRoutine(id: String) = store.delete(shelves.routines, id)
+    fun deleteRoutine(id: String) = if (goals.leads(id)) goals.stop() else store.delete(shelves.routines, id)
 
     fun duplicateRoutine(id: String, name: String): Routine? = routine(id)?.let { original ->
-        original.copy(id = store.newId(), name = name, order = routines().size, exercises = original.exercises.map { it.copy(id = store.newId()) })
+        original.copy(id = store.newId(), name = name, order = ownRoutines().size, exercises = original.exercises.map { it.copy(id = store.newId()) })
             .also(::saveRoutine)
     }
 
@@ -241,7 +256,7 @@ class TrainingBook internal constructor(
     internal fun takeOver(routine: Routine, own: List<Exercise>): Routine {
         val mine = own.associate { it.id to adopt(it) }
         val exercises = routine.exercises.map { e -> (mine[e.exerciseId]?.let { e.copy(exerciseId = it.id, name = it.name) } ?: e).copy(id = store.newId()) }
-        return routine.copy(id = store.newId(), order = routines().size, exercises = exercises).also(::saveRoutine)
+        return routine.copy(id = store.newId(), order = ownRoutines().size, exercises = exercises).also(::saveRoutine)
     }
 
     /** An own exercise with the same name and the same muscles is the same one, also when both people made it. */
@@ -264,7 +279,7 @@ class TrainingBook internal constructor(
     /** A plan for [wish] with the days for it. [chosen] are days that somebody picked instead of the suggested ones. */
     fun propose(wish: PlanWish, chosen: Set<Int>?, replace: Boolean, texts: Texts): PlanProposal? {
         val profile = profiles.profile() ?: return null
-        val week = WeekFacts(now.today(), if (replace) emptyMap() else takenDays(), usualDays())
+        val week = WeekFacts(now.today(), takenDays { !replace || goals.leads(it.id) }, usualDays())
         return PlanMaker(catalog.ranked(), store::newId).make(wish, profile, week, chosen, texts[T.PlanTitle]) { focus, split, letter -> texts.planDay(focus, split, letter) }
     }
 
@@ -276,7 +291,7 @@ class TrainingBook internal constructor(
 
     /** Without [fixedDays] the routines are there for whenever somebody wants to train. */
     fun accept(proposal: PlanProposal, replace: Boolean, fixedDays: Boolean) {
-        val names = if (replace) mutableSetOf() else routines().map { it.name }.toMutableSet()
+        val names = if (replace) mutableSetOf() else ownRoutines().map { it.name }.toMutableSet()
         val routines = proposal.sessions.map { (routine) ->
             // Two routines with one name could not be told apart.
             val name = generateSequence(2) { it + 1 }.map { "${routine.name} $it" }.let { more -> (sequenceOf(routine.name) + more).first(names::add) }
@@ -286,8 +301,11 @@ class TrainingBook internal constructor(
     }
 
     /** Days of the week that already have a training, with the names of it. */
-    private fun takenDays(): Map<Int, List<String>> =
-        (1..7).associateWith { day -> scheduled().filter { day in it.schedule!!.weekdays }.map { it.name } }.filterValues { it.isNotEmpty() }
+    private fun takenDays(counts: (Routine) -> Boolean): Map<Int, List<String>> =
+        (1..7).associateWith { day -> scheduled().filter { counts(it) && day in it.schedule!!.weekdays }.map { it.name } }.filterValues { it.isNotEmpty() }
+
+    /** Days on which a programme fits best next to everything else, spread over the week. */
+    internal fun freeDays(count: Int): Set<Int> = WeekDays.suggest(count, takenDays { !goals.leads(it.id) }.keys, usualDays()).toSet()
 
     /** How large a part of the workouts of the last weeks fell on each day, or nothing while there are too few to know. */
     private fun usualDays(): Map<Int, Double> {
@@ -298,7 +316,7 @@ class TrainingBook internal constructor(
 
     /** With [replace], older routines move to the trash, where they can be restored for 30 days. */
     fun acceptPlan(plan: TrainingPlan, replace: Boolean) {
-        if (replace) routines().forEach { store.delete(shelves.routines, it.id) }
+        if (replace) ownRoutines().forEach { store.delete(shelves.routines, it.id) }
         store.saveAll(shelves.routines, plan.routines)
     }
 
@@ -318,7 +336,12 @@ class TrainingBook internal constructor(
     /** What is planned from one day to another, with what became of it. */
     fun planned(from: LocalDate, to: LocalDate): List<PlannedTraining> {
         val past = pasts()
-        return scheduled().flatMap { Planner.plan(it, past[it.id] ?: Planner.Past(), from, to, now.today()) }.sortedBy { it.day }
+        val today = now.today()
+        return scheduled().flatMap {
+            val done = past[it.id] ?: Planner.Past()
+            // Every training of a programme is another one, so those from today on have to be counted.
+            if (goals.leads(it.id)) goals.each(Planner.plan(it, done, minOf(from, today), to, today)).filter { p -> p.day in from..to } else Planner.plan(it, done, from, to, today)
+        }.sortedBy { it.day }
     }
 
     fun plannedToday(): List<PlannedTraining> = now.today().let { planned(it, it) }
@@ -400,10 +423,12 @@ class TrainingBook internal constructor(
             startedAtMs = now.ms(),
             routineId = routine?.id,
             exercises = routine?.exercises.orEmpty().map { plan ->
-                val next = target(plan, past)
+                // A programme says itself how much it has to be.
+                val next = if (goals.leads(routine?.id)) NextTarget(ProgressStep.Start, plan.kg, plan.reps.low, emptyList()) else target(plan, past)
+                val ramp = if (plan.kg != null && plan.reps.high == 1) Strength.warmup(plan.kg).map { (kg, reps) -> newSet(null).copy(kind = SetKind.Warmup, weightKg = kg, reps = reps) } else emptyList()
                 WorkoutExercise(
                     store.newId(), plan.exerciseId, plan.name, plan.group, plan.restSeconds,
-                    sets = List(plan.sets) { SetEntry(store.newId(), weightKg = next.weightKg, reps = next.count.takeIf { plan.timed != true }, seconds = next.count.takeIf { plan.timed == true }) },
+                    sets = ramp + List(plan.sets) { SetEntry(store.newId(), weightKg = next.weightKg, reps = next.count.takeIf { plan.timed != true }, seconds = next.count.takeIf { plan.timed == true }) },
                     timed = plan.timed,
                 )
             },
@@ -424,6 +449,14 @@ class TrainingBook internal constructor(
     }
 
     fun saveWorkout(workout: Workout) = store.save(shelves.workouts, workout)
+
+    /** The rules of the clock that runs in a training. */
+    val clocks = WorkoutClocks { entry -> WorkoutSteps.counting(exercise(entry.exerciseId), entry, lastSets(entry.exerciseId)) }
+
+    /** The clock of the training that runs. It belongs to this phone, and is still there after the app was closed. */
+    var clock: WorkoutClock?
+        get() = store.setting(CLOCK)?.let { try { Json.decodeFromString(WorkoutClock.serializer(), it) } catch (_: IllegalArgumentException) { null } }
+        set(value) = store.putSetting(CLOCK, value?.let { Json.encodeToString(WorkoutClock.serializer(), it) })
 
     fun added(exercise: Exercise): WorkoutExercise {
         val last = lastTime(exercise.id)
@@ -451,7 +484,7 @@ class TrainingBook internal constructor(
         val ended = workout.copy(exercises = kept, endedAtMs = now.ms(), effort = effort)
         // Somebody who forgot to stop did not train all evening.
         val done = ended.copy(energyKcal = profiles.energyOf(ActivityType.Gym, ended.minutes.coerceAtMost(LONGEST)), energyEstimated = true)
-        val records = Strength.records(done, history())
+        val records = Strength.records(done, history(), store.all(shelves.lifts))
         store.save(shelves.workouts, done)
         return FinishedWorkout(done, records)
     }
@@ -491,7 +524,7 @@ class TrainingBook internal constructor(
 
     fun discard(id: String) = store.delete(shelves.workouts, id)
 
-    fun records(workout: Workout): List<PersonalRecord> = Strength.records(workout, history())
+    fun records(workout: Workout): List<PersonalRecord> = Strength.records(workout, history(), store.all(shelves.lifts))
 
     fun withWarmup(entry: WorkoutExercise): WorkoutExercise {
         val target = WorkoutSteps.warmupTarget(entry) ?: return entry
@@ -542,6 +575,43 @@ class TrainingBook internal constructor(
     }
 
     fun deleteAttempt(id: String) = store.delete(shelves.attempts, id)
+
+    // Weights that somebody writes down
+
+    /** The exercises of which somebody wrote a weight down, the newest record first. What was lifted in a training counts as well. */
+    fun lifts(): List<LiftBest> {
+        val written = store.all(shelves.lifts).groupBy { it.exerciseId }
+        val past = if (written.isEmpty()) emptyList() else history()
+        return written.map { (exercise, lifts) -> lift(exercise, lifts, past) }.sortedByDescending { it.best?.atMs }
+    }
+
+    /** Everything that is known about the weights of one exercise, or null when it was never lifted. */
+    fun lift(exerciseId: String): LiftBest? = lift(exerciseId, store.all(shelves.lifts).filter { it.exerciseId == exerciseId }, history()).takeIf { it.marks.isNotEmpty() }
+
+    private fun lift(exerciseId: String, written: List<Lift>, past: List<Workout>): LiftBest {
+        val trained = past.mapNotNull { w ->
+            val sets = w.exercises.filter { it.exerciseId == exerciseId }.flatMap { it.sets }.filter { it.countsAsWork && (it.weightKg ?: 0.0) > 0 && (it.reps ?: 0) > 0 }
+            val top = sets.maxWithOrNull(compareBy<SetEntry> { it.weightKg }.thenBy { it.reps }) ?: return@mapNotNull null
+            LiftMark(null, top.weightKg ?: 0.0, top.reps ?: 1, now.dayOf(w.startedAtMs), w.startedAtMs)
+        }
+        val marks = written.map { LiftMark(it.id, it.kg, it.reps, it.day, it.atMs) } + trained
+        return LiftBest(exerciseId, exercise(exerciseId)?.name ?: written.lastOrNull()?.name.orEmpty(), marks.sortedByDescending { it.atMs })
+    }
+
+    /** Whether somebody can have lifted this. The heaviest lift ever was a little over 500 kg, and a leg press goes higher. */
+    fun canLift(kg: Double?, reps: Int?): Boolean = kg != null && kg > 0 && kg <= 1000 && reps in 1..100
+
+    /** Keeps it, and tells whether it is a new record. */
+    fun addLift(exercise: Exercise, kg: Double, reps: Int, day: LocalDate): Boolean {
+        if (!canLift(kg, reps) || day > now.today()) return false
+        val before = lift(exercise.id)?.best
+        // A lift from another day stands in the middle of that day, so that the order stays right.
+        val at = if (day == now.today()) now.ms() else now.at(day, 12 * 60)
+        store.save(shelves.lifts, Lift(store.newId(), exercise.id, exercise.name, kg, reps, day, at))
+        return before == null || kg > before.kg || (kg == before.kg && reps > before.reps)
+    }
+
+    fun deleteLift(id: String) = store.delete(shelves.lifts, id)
 
     // Analysis
 
@@ -648,9 +718,10 @@ class TrainingBook internal constructor(
 
     private fun fold(text: String): String = text.lowercase().map { ACCENTS[it] ?: it }.joinToString("").replace('-', ' ')
 
-    private companion object {
-        const val LONGEST = 180
-        const val SOUNDS = "sounds"
+    internal companion object {
+        private const val LONGEST = 180
+        private const val SOUNDS = "sounds"
+        private const val CLOCK = "workout.clock"
         val LOWER = setOf(Muscle.Quads, Muscle.Hamstrings, Muscle.Glutes, Muscle.Adductors)
         val ACCENTS = mapOf('é' to 'e', 'è' to 'e', 'ê' to 'e', 'ë' to 'e', 'à' to 'a', 'â' to 'a', 'ä' to 'a', 'ö' to 'o', 'ô' to 'o', 'ü' to 'u', 'û' to 'u', 'ï' to 'i', 'î' to 'i', 'ç' to 'c')
     }

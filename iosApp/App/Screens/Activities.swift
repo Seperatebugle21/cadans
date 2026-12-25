@@ -24,28 +24,20 @@ struct ActivitiesScreen: View {
     @Environment(AppModel.self) private var app
     @State private var list: [CadansCore.Activity]?
     @State private var adding = false
-    @State private var deleting: CadansCore.Activity?
 
     var body: some View {
         let t = app.t
-        let name = deleting.map { t.name(value: $0.type) } ?? ""
         Page(title: t[.activities]) {
             if let list {
                 if list.isEmpty { EmptyNote(text: t[.activitiesEmpty], action: t[.addActivity]) { adding = true } }
                 Rows(list, id: \.id) { activity in
-                    HStack(spacing: 12) {
-                        Entry(title: t.name(value: activity.type), note: facts(activity), symbol: activity.type.symbol, leads: false)
-                        IconButton(symbol: "trash", label: "\(t[.delete_]): \(t.name(value: activity.type))") { deleting = activity }
-                    }
+                    Leads(.activity(activity.id), t.name(value: activity.type), note: facts(activity), symbol: activity.type.symbol)
                 }
             }
         }
         .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(t[.addActivity], systemImage: "plus") { adding = true } } }
         .reads($list) { $0.health.activities(from: $0.today.shifted(-365), to: $0.today) }
         .sheet(isPresented: $adding) { ActivitySheet() }
-        .confirm("\(t[.delete_]): \(name)", t[.discardWorkoutBody], action: t[.delete_], shown: Binding { deleting != nil } set: { if !$0 { deleting = nil } }) {
-            if let id = deleting?.id { app.core.health.deleteActivity(id: id) }
-        }
     }
 
     private func facts(_ activity: CadansCore.Activity) -> String {
@@ -56,6 +48,155 @@ struct ActivitiesScreen: View {
             t.relative(day: activity.day), t.duration(minutes: activity.minutes), metres.map { t.distance(metres: $0) },
             metres.flatMap { t.pace(type: activity.type, metres: $0, minutes: activity.minutes) }, energy,
         ].compactMap { $0 }.joined(separator: " · ")
+    }
+}
+
+/// Everything about one activity: the way, what the coach thinks of it, the figures, and how speed, height and heart went.
+struct ActivityScreen: View {
+    private struct Shown {
+        let report: ActivityReport?
+        let note: CoachNote?
+    }
+
+    @Environment(AppModel.self) private var app
+    @Environment(Router.self) private var router
+    let id: String
+    @State private var data: Shown?
+    /// Only as long as this page is open. A way tells where somebody lives, so the app keeps it nowhere.
+    @State private var track: ActivityTrack?
+    @State private var turn = 0
+
+    var body: some View {
+        let t = app.t
+        Page(title: data?.report.map { t.name(value: $0.activity.type) } ?? t[.activities]) {
+            if let data { if let report = data.report { page(report, data.note) } else { Quiet(t[.activitiesEmpty]) } }
+        }
+        .toolbar {
+            if let activity = data?.report?.activity {
+                ToolbarItem(placement: .topBarTrailing) { TrashButton(t.name(value: activity.type)) {
+                    router.back()
+                    app.core.health.deleteActivity(id: activity.id)
+                } }
+            }
+        }
+        .reads($data, key: turn) { [track] core in
+            let report = core.health.activity(id: id).map { core.health.activityReport(activity: $0, track: track) }
+            return Shown(report: report, note: report.flatMap { core.talk.activity(report: $0) })
+        }
+        .task { await look() }
+    }
+
+    private func look() async {
+        guard HealthReader.available, let activity = app.core.health.activity(id: id), let found = await HealthReader().track(activity) else { return }
+        track = found
+        turn += 1
+    }
+
+    @ViewBuilder
+    private func page(_ report: ActivityReport, _ note: CoachNote?) -> some View {
+        let t = app.t
+        let activity = report.activity
+        VStack(alignment: .leading, spacing: 4) {
+            Headline(t.headline(report: report))
+            Quiet("\(t.relative(day: activity.day)) · \(t.time(epochMs: activity.startMs)) · \(t.name(value: activity.source))")
+        }
+        .padding(.bottom, 8)
+        if report.route.count > 1 { RouteMap(route: report.route, label: "\(t[.mapOfWay]). \(t.name(value: activity.type))").padding(.vertical, 8) }
+        if let note { CoachSays(note: note).padding(.vertical, 8) }
+        VStack(spacing: 0) { Rows(Array(t.measures(report: report).enumerated()), id: \.offset) { _, fact in Line(label: (fact.first as String?) ?? "", value: (fact.second as String?) ?? "") } }
+        if !activity.note.isEmpty { Block(title: t[.noteLabel]) { Text(activity.note).fixedSize(horizontal: false, vertical: true) } }
+        if report.laps.count > 1 { Block(title: t[.lapsTitle]) { Laps(report: report) } }
+        charts(report)
+        if !report.zones.isEmpty { Block(title: t[.zonesTitle]) { zones(report) } }
+        if activity.source == .healthkit, HealthReader.available { ReadMore(label: .trackRead, empty: track == nil, onRead: look) }
+        if track == nil { Quiet(t[activity.source == .manual ? .trackManual : .trackNone]).padding(.vertical, 12) }
+    }
+
+    @ViewBuilder
+    private func charts(_ report: ActivityReport) -> some View {
+        let t = app.t
+        let type = report.activity.type
+        let way = report.along
+        if way.contains(where: { $0.metresPerSecond != nil }) {
+            Block(title: t[.speedTitle]) {
+                SeriesChart(
+                    title: t[.speedTitle], points: way.map { Point(x: $0.metres, label: t.distance(metres: $0.metres), value: $0.metresPerSecond?.doubleValue) },
+                    format: { t.pace(type: type, metresPerSecond: $0) }, fromZero: false
+                )
+            }
+        }
+        if way.contains(where: { $0.altitudeM != nil }), (report.ascentM?.intValue ?? 0) >= 10 {
+            Block(title: t[.heightTitle]) {
+                SeriesChart(
+                    title: t[.heightTitle], points: way.map { Point(x: $0.metres, label: t.distance(metres: $0.metres), value: $0.altitudeM?.doubleValue) },
+                    format: { "\(t.number(value: $0, decimals: 0)) m" }, fromZero: false
+                )
+            }
+        }
+        if report.beats.count > 2 {
+            Block(title: t[.averageHeart]) {
+                SeriesChart(
+                    title: t[.averageHeart], points: report.beats.map { Point(x: Double($0.atMs) / 60_000, label: t.time(epochMs: $0.atMs), value: $0.beats?.doubleValue) },
+                    format: { t.vital(vital: .heartaverage, value: $0) }, fromZero: false
+                )
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func zones(_ report: ActivityReport) -> some View {
+        let t = app.t
+        ForEach(report.zones.reversed(), id: \.zone) { zone in
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text(t.name(zone: zone))
+                    Spacer(minLength: 12)
+                    Text(t.percent(value: zone.share * 100)).monospacedDigit()
+                }
+                .look(.name)
+                Meter(value: zone.share, goal: 1, label: "")
+                Quiet(t.about(zone: zone))
+            }
+            .padding(.vertical, 8)
+            .accessibilityElement(children: .combine)
+        }
+        Quiet(t[.zonesNote])
+    }
+}
+
+/// Every kilometre as a bar: the longer, the faster. The fastest one stands out.
+private struct Laps: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.ground) private var ground
+    let report: ActivityReport
+
+    var body: some View {
+        let t = app.t
+        let type = report.activity.type
+        let fastest = report.laps.map(\.metresPerSecond).max() ?? 1
+        // A short piece at the end is often a sprint, so it does not count as the fastest.
+        let best = report.laps.filter(\.whole).max { $0.metresPerSecond < $1.metresPerSecond }?.number
+        VStack(spacing: 6) {
+            ForEach(report.laps, id: \.number) { lap in
+                let on = lap.number == best
+                HStack(spacing: 12) {
+                    Text(t.name(lap: lap, report: report)).look(.note).frame(width: 64, alignment: .leading).lineLimit(1).minimumScaleFactor(0.6)
+                    Alive(share: lap.metresPerSecond / fastest) { context, size, grown, share, _ in
+                        let color = on ? ground.pop : ground.mark
+                        context.fill(Path(roundedRect: CGRect(x: 0, y: 0, width: max(size.width * share * grown, size.height), height: size.height), cornerRadius: size.height / 2), with: .color(color))
+                    }
+                    .frame(height: 26)
+                    VStack(alignment: .trailing, spacing: 0) {
+                        Text(t.pace(type: type, metresPerSecond: lap.metresPerSecond)).look(.name).monospacedDigit()
+                        let more = t.about(lap: lap)
+                        if !more.isEmpty { Quiet(more) }
+                    }
+                    .frame(width: 128, alignment: .trailing)
+                }
+                .frame(minHeight: 44)
+                .accessibilityElement(children: .combine)
+            }
+        }
     }
 }
 

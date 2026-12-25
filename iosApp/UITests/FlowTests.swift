@@ -326,16 +326,36 @@ final class FlowTests: AppTestCase {
         XCTAssertTrue(seconds.waitForExistence(timeout: 10))
         XCTAssertFalse(app.textFields["Reps, Set 1"].exists)
         shoot("workout-plank")
-        tap("Start the timer")
+        // A short one, so that everything can run by itself while somebody watches.
+        type("6", into: seconds)
+        tap(button("Start 6 s"))
         see("Get ready")
-        let stop = button("Stop")
-        XCTAssertTrue(stop.waitForExistence(timeout: 5))
-        sleep(9)
+        shoot("hold-ready")
+        see("Goal: 6 s")
         shoot("hold-timer")
-        tap(stop)
-        XCTAssertTrue(seconds.waitForExistence(timeout: 5))
-        XCTAssertTrue((2...60).contains(Int(seconds.value as? String ?? "") ?? 0), "The timer fills in the set: \(seconds.value ?? "nothing")")
+        // Nobody touches the phone: the set is checked off and the pause starts.
+        see("Starts by itself")
+        see("Next: Plank ·")
+        shoot("hold-rest")
+        tap("Skip rest")
+        see("Goal: ")
+        sleep(4)
+        tap("Stop")
+        XCTAssertTrue(button("Skip rest").waitForExistence(timeout: 5))
         shoot("workout-plank-held")
+    }
+
+    func testAPlankCanAlsoCountRepetitions() {
+        launch("-sample")
+        open("training")
+        tap("Empty workout")
+        allowNotifications()
+        tap("Add exercise")
+        let search = app.textFields["search"].firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 10))
+        type("plank", into: search)
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Plank'")).firstMatch)
+        XCTAssertTrue(app.textFields["Seconds, Set 1"].firstMatch.waitForExistence(timeout: 10))
         // The same exercise in repetitions, for whoever wants that today.
         tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "More: ")).firstMatch)
         tap("Count in reps")
@@ -524,6 +544,53 @@ final class FlowTests: AppTestCase {
         shoot("health-check-in")
         tap("Save")
         see("Measurements")
+    }
+
+    func testAnActivityOpensWithItsMapAndWhatTheCoachThinks() {
+        launch("-sample", "-track")
+        open("health")
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Activities'")).firstMatch)
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Running'")).firstMatch)
+        see("Map of your route")
+        shoot("activity-route")
+        // The map is asked from Apple, so somebody chooses that first.
+        tap("Show the map")
+        sleep(6)
+        toTheTop()
+        shoot("activity-map")
+        XCTAssertTrue(app.descendants(matching: .any)["coachSays"].firstMatch.waitForExistence(timeout: 10))
+        find("Average pace")
+        find("Every kilometre")
+        shoot("activity-laps")
+        find("Heart rate zones")
+        app.swipeUp()
+        shoot("activity-zones")
+        toTheTop()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Map of your route'")).firstMatch.tap()
+        sleep(5)
+        shoot("activity-map-whole")
+        tap("Close")
+        see("Map of your route")
+    }
+
+    func testThePhasesOfTheNightFollowTheFinger() {
+        launch("-sample")
+        open("health")
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Sleep'")).firstMatch)
+        XCTAssertTrue(app.descendants(matching: .any)["coachSays"].firstMatch.waitForExistence(timeout: 10))
+        let night = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Phases'")).firstMatch
+        XCTAssertTrue(night.waitForExistence(timeout: 10) && scroll(to: night))
+        var seen: [String] = []
+        for part in [0.3, 0.5, 0.7, 0.95] {
+            let from = night.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.7))
+            from.press(forDuration: 0.05, thenDragTo: night.coordinate(withNormalizedOffset: CGVector(dx: part, dy: 0.7)), withVelocity: .slow, thenHoldForDuration: 0.3)
+            let value = night.value as? String ?? ""
+            sleep(1)
+            XCTAssertEqual(night.value as? String, value, "It has to stay where the finger let go")
+            seen.append(value)
+        }
+        XCTAssertEqual(Set(seen).count, 4, "Every place has its own phase: \(seen)")
+        shoot("night-finger")
     }
 
     func testAMilestoneIsCheckedAndAppears() {

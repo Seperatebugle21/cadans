@@ -92,7 +92,6 @@ import app.cadans.android.ui.parts.rows
 import app.cadans.android.ui.settings.rememberReminderSwitch
 import app.cadans.android.ui.training.CountDialog
 import app.cadans.android.ui.training.HoldDialog
-import app.cadans.android.workout.Rest
 import app.cadans.app.Reminder
 import app.cadans.app.SocialBook
 import app.cadans.social.BreakReason

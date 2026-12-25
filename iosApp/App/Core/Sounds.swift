@@ -37,7 +37,7 @@ final class Sounds {
         book?.hasSounds = on
         play(.tick)
         // The sound of a rest that ends later is already planned.
-        RestTimer.shared.plan()
+        TrainingClock.shared.plan()
     }
 
     func play(_ cue: Cue) { if on { speaker.play(cue) } }

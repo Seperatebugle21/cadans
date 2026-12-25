@@ -1,4 +1,5 @@
 import CadansCore
+import CoreLocation
 import HealthKit
 
 /// Reads from Apple Health. `WorkoutRecorder` is the only part of the app that writes to it.
@@ -31,7 +32,7 @@ struct HealthReader {
         (.appleSleepingWristTemperature, .temperature, .degreeCelsius(), 1),
     ]
 
-    static var types: Set<HKObjectType> { basics.union(nightly.map { HKQuantityType($0.0) }) }
+    static var types: Set<HKObjectType> { basics.union(nightly.map { HKQuantityType($0.0) }).union([HKSeriesType.workoutRoute()]) }
 
     /// What the app asked for from its first version on. Apple Health refuses a question about something it never asked permission for.
     private static var basics: Set<HKObjectType> {
@@ -117,6 +118,53 @@ struct HealthReader {
             if let beats = part.averageQuantity()?.doubleValue(for: .beats) { readings.append(SignalReading(signal: .heart, atMs: part.startDate.ms, value: beats)) }
         }
         return readings
+    }
+
+    /// The way, the heart and the steps of one activity. Read when somebody opens it, and kept nowhere.
+    /// Nil when it does not come from Apple Health, or came from another phone.
+    func track(_ activity: CadansCore.Activity) async -> ActivityTrack? {
+        #if DEBUG
+        if let track = Sample.track(activity) { return track }
+        #endif
+        guard activity.source == .healthkit, let id = activity.externalId.flatMap(UUID.init(uuidString:)) else { return nil }
+        let query = HKSampleQueryDescriptor(predicates: [.workout(HKQuery.predicateForObject(with: id))], sortDescriptors: [], limit: 1)
+        guard let workout = try? await query.result(for: store).first else { return nil }
+        let period = HKQuery.predicateForSamples(withStart: workout.startDate, end: workout.endDate)
+        async let way = way(of: workout)
+        async let beats = beats(during: period, from: workout.startDate)
+        async let steps = steps(during: period, activity.type)
+        let climbed = (workout.metadata?[HKMetadataKeyElevationAscended] as? HKQuantity)?.doubleValue(for: .meter())
+        let track = await ActivityTrack(route: way, beats: beats, steps: steps.map { $0.boxed }, ascentM: climbed?.boxed)
+        return track.isEmpty ? nil : track
+    }
+
+    private func way(of workout: HKWorkout) async -> [TrackPoint] {
+        let query = HKSampleQueryDescriptor(predicates: [.workoutRoute(HKQuery.predicateForObjects(from: workout))], sortDescriptors: [SortDescriptor(\.startDate)])
+        var points: [TrackPoint] = []
+        for route in (try? await query.result(for: store)) ?? [] {
+            do {
+                for try await place in HKWorkoutRouteQueryDescriptor(route).results(for: store) where (0..<60).contains(place.horizontalAccuracy) {
+                    let height = place.verticalAccuracy > 0 ? place.altitude.boxed : nil
+                    points.append(TrackPoint(atMs: place.timestamp.ms, latitude: place.coordinate.latitude, longitude: place.coordinate.longitude, altitudeM: height))
+                }
+            } catch { continue }
+        }
+        return points
+    }
+
+    private func beats(during period: NSPredicate, from start: Date) async -> [Beat] {
+        let query = HKStatisticsCollectionQueryDescriptor(
+            predicate: .quantitySample(type: HKQuantityType(.heartRate), predicate: period), options: .discreteAverage, anchorDate: start, intervalComponents: DateComponents(second: 15)
+        )
+        return ((try? await query.result(for: store))?.statistics() ?? []).compactMap { part in
+            part.averageQuantity().map { Beat(atMs: part.startDate.ms, beats: Int32($0.doubleValue(for: .beats).rounded())) }
+        }
+    }
+
+    private func steps(during period: NSPredicate, _ type: ActivityType) async -> Int? {
+        guard [.running, .walking, .hiking].contains(type) else { return nil }
+        let query = HKStatisticsQueryDescriptor(predicate: .quantitySample(type: HKQuantityType(.stepCount), predicate: period), options: .cumulativeSum)
+        return (try? await query.result(for: store))?.sumQuantity().map { Int($0.doubleValue(for: .count())) }
     }
 
     static func isOurs(_ metadata: [String: Any]?) -> Bool { metadata?[WorkoutRecorder.mark] != nil }

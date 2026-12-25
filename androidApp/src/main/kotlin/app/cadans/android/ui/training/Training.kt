@@ -75,6 +75,7 @@ import app.cadans.android.ui.parts.SoftButton
 import app.cadans.android.ui.parts.arrive
 import app.cadans.android.ui.parts.grows
 import app.cadans.android.ui.parts.rows
+import app.cadans.app.GoalProgress
 import app.cadans.app.Logged
 import app.cadans.app.PlanState
 import app.cadans.app.PlanToday
@@ -87,19 +88,20 @@ import app.cadans.model.Routine
 import app.cadans.model.Workout
 import app.cadans.text.T
 import app.cadans.training.Best
+import app.cadans.training.LiftBest
 import app.cadans.training.PlannedState
 import app.cadans.training.TrainingPlan
 import app.cadans.training.VolumeGuide
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.isoDayNumber
 
-private data class TrainingData(val active: Workout?, val routines: List<Routine>, val next: Routine?, val weeks: List<WeekTotal>, val diary: List<Logged>, val plan: PlanToday, val week: List<PlannedDay>, val bests: List<Best>)
+private data class TrainingData(val active: Workout?, val routines: List<Routine>, val next: Routine?, val weeks: List<WeekTotal>, val diary: List<Logged>, val plan: PlanToday, val week: List<PlannedDay>, val bests: List<Best>, val lifts: List<LiftBest>, val goal: GoalProgress?)
 
 @Composable
 fun TrainingScreen(go: Navigator) {
     val core = LocalCore.current
     val t = LocalTexts.current
-    val data = live { TrainingData(it.training.activeWorkout(), it.training.routines(), it.training.nextRoutine(), it.training.weeks(12), it.training.diary(), it.training.planToday(), it.training.plannedWeek(), it.training.bests()) }
+    val data = live { TrainingData(it.training.activeWorkout(), it.training.ownRoutines(), it.training.nextRoutine(), it.training.weeks(12), it.training.diary(), it.training.planToday(), it.training.plannedWeek(), it.training.bests(), it.training.lifts(), it.training.goals.progress()) }
     var all by remember { mutableStateOf(false) }
 
     fun begin(routine: Routine?) {
@@ -114,7 +116,7 @@ fun TrainingScreen(go: Navigator) {
                 Chart(data.weeks.mapIndexed { i, w -> Point(i.toDouble(), t.date(w.weekStart), w.workouts.toDouble()) }, { t.number(it) }, t[T.WorkoutsPerWeek], bars = true)
             }
             Entry(t[T.MuscleVolumeTitle]) { go.open(Route.Muscles) }
-            Section(t[T.Bests]) { Bests(data.bests, go) }
+            Section(t[T.Bests]) { Bests(data.bests, data.lifts, go) }
         }
     }) {
         if (data == null) return@Screen
@@ -144,6 +146,7 @@ fun TrainingScreen(go: Navigator) {
             }
         }
         if (data.routines.isNotEmpty()) item { Flush({ go.open(Route.Plan) }, Modifier.padding(top = 8.dp)) { Text(t[T.MakePlan]) } }
+        item { GoalCard(data.goal, go) }
         item { SessionCards(go) }
         item { Section(t[T.History]) { if (data.diary.isEmpty()) Quiet(t[T.NoHistoryBody]) } }
         rows(if (all) data.diary else data.diary.take(8), { it.id }) { HistoryRow(it, go) }

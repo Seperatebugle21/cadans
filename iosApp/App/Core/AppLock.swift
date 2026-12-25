@@ -15,6 +15,13 @@ final class AppLock {
         didSet { defaults.set(on, forKey: Self.key) }
     }
 
+    /// Whether Siri also answers while the lock is on. The phone itself has to be unlocked for that in any case.
+    var siriAnswers: Bool {
+        didSet { defaults.set(!siriAnswers, forKey: Self.silent) }
+    }
+
+    var silencesSiri: Bool { on && available && !siriAnswers }
+
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let hasCode: () -> Bool
     @ObservationIgnored private let prove: (String) async -> Bool
@@ -22,6 +29,7 @@ final class AppLock {
     @ObservationIgnored private var cover: UIWindow?
 
     private static let key = "locks"
+    private static let silent = "locksSiri"
 
     init(defaults: UserDefaults = .standard, hasCode: @escaping () -> Bool = AppLock.phoneHasCode, prove: @escaping (String) async -> Bool = AppLock.askPhone) {
         self.defaults = defaults
@@ -29,6 +37,7 @@ final class AppLock {
         self.prove = prove
         let stored = defaults.bool(forKey: Self.key)
         on = stored
+        siriAnswers = !defaults.bool(forKey: Self.silent)
         locked = stored && hasCode()
     }
 

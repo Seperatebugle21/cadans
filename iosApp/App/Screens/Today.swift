@@ -408,7 +408,7 @@ private struct CardContents: View {
                 Quiet(t.within(noun: t.name(value: Metric.steps)))
             } else if data.activity == nil { Quiet(t[.activitiesEmpty]) }
         } picture: { Bars(values: data.steps.map(\.value)) }
-        if let activity = data.activity { Line(label: t.name(value: activity.type), value: t.duration(minutes: activity.minutes), note: t.relative(day: activity.day)) }
+        if let activity = data.activity { Leads(.activity(activity.id), t.name(value: activity.type), note: "\(t.relative(day: activity.day)) · \(t.duration(minutes: activity.minutes))", symbol: activity.type.symbol) }
     }
 
     @ViewBuilder

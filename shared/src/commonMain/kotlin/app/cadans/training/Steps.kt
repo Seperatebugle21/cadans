@@ -42,13 +42,6 @@ object WorkoutSteps {
         return if (exercise.group != null && next?.group == exercise.group) 0 else exercise.restSeconds
     }
 
-    /** The name of the exercise that follows the set [doneId], or null when everything is done. */
-    fun nextUp(workout: Workout, index: Int, doneId: String): String? {
-        val exercise = workout.exercises[index]
-        if (exercise.sets.any { !it.done && it.id != doneId }) return exercise.name
-        return workout.exercises.drop(index + 1).firstOrNull { e -> e.sets.any { !it.done } }?.name
-    }
-
     /** The exercise to show after a set of [index]: the next one of its superset, or another one once this one is done. Null means stay. */
     fun goesTo(workout: Workout, index: Int): Int? {
         fun next(among: List<Int>) = (among.filter { it > index } + among.filter { it < index }).firstOrNull { i -> workout.exercises[i].sets.any { !it.done } }

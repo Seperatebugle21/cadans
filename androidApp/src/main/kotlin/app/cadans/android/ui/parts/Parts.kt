@@ -152,7 +152,7 @@ private data class WholeWords(val most: TextUnit, val least: TextUnit = 11.sp) :
         var size = most
         while (size > least) {
             val layout = performLayout(constraints, text, size)
-            val broken = (0 until layout.lineCount - 1).any { val end = layout.getLineEnd(it); end in 1 until text.length && text[end - 1].isLetterOrDigit() && text[end].isLetterOrDigit() }
+            val broken = (0 until layout.lineCount - 1).any { val end = layout.getLineEnd(it); end in 1 until text.length && !text[end - 1].isWhitespace() && (text[end].isLetterOrDigit() && text[end - 1] !in "-/") }
             if (!broken && !layout.hasVisualOverflow) return size
             size *= 0.93f
         }

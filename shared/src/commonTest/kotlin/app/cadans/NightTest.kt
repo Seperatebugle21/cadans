@@ -1,8 +1,13 @@
 package app.cadans
 
+import app.cadans.health.NightJudge
+import app.cadans.health.NightLine
+import app.cadans.health.NightNote
+import app.cadans.health.NightRemark
 import app.cadans.health.Nights
 import app.cadans.health.Phase
 import app.cadans.health.PhaseSpan
+import app.cadans.health.Rating
 import app.cadans.health.Signal
 import app.cadans.health.SignalReading
 import app.cadans.health.Vital
@@ -114,5 +119,55 @@ class NightTest {
         assertEquals("Huidtemperatuur 35,2 °C Hoger dan gewoonlijk (34,3 tot 34,7)", shown[Vital.Temperature])
         assertEquals(listOf("Lengte van de nacht" to "8 u", "Deel daarvan geslapen" to "92%", "Keer wakker geworden" to "0", "Slaap je gewoonlijk" to "7 u 17 min"), nl.figures(report))
         for (language in listOf("en", "nl", "fr", "de")) Texts(language, clock).let { t -> report.vitals.forEach { assertTrue('{' !in "${t.of(it.vital)}${t.vital(it.vital, it.value)}${t.about(it, report)}") } }
+    }
+
+    /** The clock of this person is UTC. */
+    private fun judge(night: SleepNight, before: List<SleepNight> = past, goal: Int = 480) =
+        NightJudge.judge(Nights.report(night, before, goal), before) { ((it / minute) % 1440).toInt() }
+
+    @Test
+    fun theCoachSaysInAFewLinesHowANightWas() {
+        val usual = NightVitals(listOf(54, 51, 56), 62.0, 14.5, 96.0, 92.0, 34.5)
+        judge(night("L30D45L30R50L30D35L60R50L150", usual, 470)).let {
+            assertEquals(Rating.Good, it.rating)
+            assertEquals(NightRemark.Enough, it.lines.first().kind)
+            assertTrue(it.lines.none { line -> line.kind in setOf(NightRemark.BedAt, NightRemark.Calm, NightRemark.EasyDay) }, "A good night needs no advice")
+        }
+        // Half past one instead of eleven o'clock.
+        assertEquals(
+            NightNote(Rating.Poor, false, listOf(NightLine(NightRemark.Short, 330.0, 150.0), NightLine(NightRemark.LateToBed, 150.0), NightLine(NightRemark.BedAt, 22 * 60 + 45.0))),
+            judge(night(asleep = 330).copy(startMs = start + 150 * minute)),
+        )
+        judge(night("L60A30D60R60L80A35R40L115", usual, 440).copy(awakeMinutes = 65)).let {
+            assertEquals(Rating.Fair to true, it.rating to it.restless)
+            assertEquals(listOf(NightRemark.Almost, NightRemark.Restless, NightRemark.Calm), it.lines.map { line -> line.kind })
+        }
+        judge(night(vitals = NightVitals(listOf(64, 60, 66), 62.0, 14.5, 96.0, 92.0, 34.5), asleep = 470)).let {
+            assertEquals(Rating.Fair, it.rating)
+            assertEquals(listOf(NightRemark.Enough, NightRemark.HeartHigh, NightRemark.EasyDay), it.lines.map { line -> line.kind })
+        }
+    }
+
+    @Test
+    fun aFirstNightIsNotComparedWithAnything() {
+        val first = judge(night(vitals = NightVitals(listOf(90, 88), 20.0, 14.5, 96.0, 92.0, 34.5), asleep = 460).copy(awakeMinutes = 20), emptyList())
+        assertEquals(NightNote(Rating.Good, false, listOf(NightLine(NightRemark.Enough, 460.0))), first)
+        // Somebody who works at night hears that it was short, but not that midnight is the time to go to bed.
+        val byDay = night(asleep = 300).copy(startMs = start + 600 * minute, endMs = start + 960 * minute, awakeMinutes = 20)
+        assertEquals(listOf(NightRemark.Short), judge(byDay, emptyList()).lines.map { it.kind })
+    }
+
+    @Test
+    fun everyWordAboutANightIsThereInFourLanguages() {
+        val clock = object : Now {
+            override fun ms() = end
+            override fun zone() = TimeZone.UTC
+        }
+        for (language in listOf("en", "nl", "fr", "de")) {
+            val t = Texts(language, clock)
+            for (kind in NightRemark.entries) t.about(NightLine(kind, 75.0, 60.0)).let { assertTrue(it.length > 5 && '{' !in it, "$language $kind: $it") }
+            for (rating in Rating.entries) for (restless in listOf(true, false)) assertTrue(t.title(NightNote(rating, restless, emptyList())).length > 3)
+        }
+        assertEquals("Lig vanavond rond 22:45 in bed om je doel te halen.", Texts("nl", clock).about(NightLine(NightRemark.BedAt, 22 * 60 + 45.0)))
     }
 }

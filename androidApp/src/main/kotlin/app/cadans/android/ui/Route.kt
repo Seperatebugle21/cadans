@@ -24,6 +24,8 @@ sealed interface Route {
     @Serializable data class SessionRun(val kind: String, val minutes: Int, val turn: Int) : Route
     @Serializable data class Day(val day: String) : Route
     @Serializable data class Best(val move: String) : Route
+    @Serializable data object Programme : Route
+    @Serializable data class Lift(val exerciseId: String) : Route
 
     @Serializable data class AddFood(val day: String, val meal: String) : Route
     @Serializable data class Nutrients(val day: String) : Route
@@ -42,6 +44,7 @@ sealed interface Route {
     @Serializable data class Night(val day: String) : Route
     @Serializable data class MetricDetail(val metric: String) : Route
     @Serializable data object Activities : Route
+    @Serializable data class Activity(val id: String) : Route
     @Serializable data class CheckIn(val day: String) : Route
     @Serializable data object Links : Route
     @Serializable data object Milestones : Route

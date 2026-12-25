@@ -5,6 +5,10 @@ import app.cadans.app.CoachStep
 import app.cadans.app.DayChallenge
 import app.cadans.app.DayPlan
 import app.cadans.app.DayTraining
+import app.cadans.app.GoalProblem
+import app.cadans.app.GoalProgress
+import app.cadans.app.GoalProposal
+import app.cadans.app.GoalWeek
 import app.cadans.app.Logged
 import app.cadans.app.MilestoneBook
 import app.cadans.app.MilestonePace
@@ -31,22 +35,33 @@ import app.cadans.coach.Insight
 import app.cadans.coach.InsightKind
 import app.cadans.coach.ProposedChange
 import app.cadans.coach.Topic
+import app.cadans.health.ActivityLine
+import app.cadans.health.ActivityNote
+import app.cadans.health.ActivityRemark
+import app.cadans.health.ActivityReport
 import app.cadans.health.Comparison
 import app.cadans.health.Confidence
+import app.cadans.health.Lap
 import app.cadans.health.LinkStrength
 import app.cadans.health.Links
+import app.cadans.health.NightLine
+import app.cadans.health.NightNote
+import app.cadans.health.NightRemark
 import app.cadans.health.NightReport
 import app.cadans.health.Pattern
 import app.cadans.health.PatternKind
 import app.cadans.health.Phase
 import app.cadans.health.PhasePart
 import app.cadans.health.PhaseSpan
+import app.cadans.health.Rating
 import app.cadans.health.RecoveryBand
 import app.cadans.health.RecoveryFactor
 import app.cadans.health.RecoveryPart
 import app.cadans.health.Vital
 import app.cadans.health.VitalSign
 import app.cadans.health.VitalState
+import app.cadans.health.ZoneName
+import app.cadans.health.ZoneTime
 import app.cadans.home.HomeCard
 import app.cadans.model.ActivityLevel
 import app.cadans.model.ActivityType
@@ -119,22 +134,32 @@ import app.cadans.social.ServerProblem
 import app.cadans.social.Waiting
 import app.cadans.store.Now
 import app.cadans.sync.CloudProblem
+import app.cadans.training.Aim
 import app.cadans.training.Attempt
+import app.cadans.training.ClockMoment
+import app.cadans.training.LiftMark
 import app.cadans.training.MuscleState
 import app.cadans.training.PersonalRecord
 import app.cadans.training.PlannedState
 import app.cadans.training.PlannedTraining
+import app.cadans.training.Programme
+import app.cadans.training.ProgrammeStep
+import app.cadans.training.ProgrammeTurn
 import app.cadans.training.ProgressStep
 import app.cadans.training.Readiness
 import app.cadans.training.RecordKind
+import app.cadans.training.Running
 import app.cadans.training.Split
 import app.cadans.training.VolumeVerdict
+import app.cadans.training.WorkoutClock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.number
 import kotlin.math.abs
+import kotlin.math.floor
 import kotlin.math.pow
+import kotlin.math.round
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 import kotlin.time.Instant
@@ -313,15 +338,88 @@ class Texts(language: String, private val now: Now) {
     fun at(span: PhaseSpan, report: NightReport): String =
         listOfNotNull("${time(span.startMs)} – ${time(span.endMs)}", duration(span.minutes), report.heartAt((span.startMs + span.endMs) / 2)?.let { vital(Vital.HeartAverage, it.toDouble()) }).joinToString(" · ")
 
-    /** Pace for runners, walkers and hikers; speed for everyone else. */
-    fun pace(type: ActivityType, metres: Double, minutes: Int): String? {
-        if (metres < 100 || minutes < 1) return null
-        return if (type in setOf(ActivityType.Running, ActivityType.Walking, ActivityType.Hiking)) {
-            "${clock((minutes * 60 / (metres / 1000)).roundToInt())} /km"
-        } else {
-            "${number(metres / 1000 / (minutes / 60.0), 1)} km/${if (language == "nl") "u" else "h"}"
+    fun title(note: NightNote): String = this[
+        when {
+            note.rating == Rating.Good -> T.NightNote_Good
+            note.rating == Rating.Poor -> T.NightNote_Poor
+            note.restless -> T.NightNote_Restless
+            else -> T.NightNote_Fair
+        },
+    ]
+
+    fun about(line: NightLine): String {
+        fun minutes(value: Double) = duration(value.roundToInt())
+        val key = T.valueOf("NightSay_${line.kind.name}")
+        return when (line.kind) {
+            NightRemark.Enough, NightRemark.Restless, NightRemark.LateToBed -> with(key, minutes(line.a))
+            NightRemark.HeartHigh, NightRemark.HeartCalm -> with(key, vital(Vital.HeartLow, line.a))
+            NightRemark.VariabilityLow -> with(key, vital(Vital.Variability, line.a))
+            NightRemark.BedAt -> with(key, "${line.a.toInt() / 60}:${(line.a.toInt() % 60).toString().padStart(2, '0')}")
+            NightRemark.OneGo, NightRemark.Calm, NightRemark.EasyDay -> this[key]
+            else -> with(key, minutes(line.a), minutes(line.b))
         }
     }
+
+    fun title(note: ActivityNote): String = this[if (note.strong) T.ActivityNote_Strong else if (note.rating == Rating.Good) T.ActivityNote_Good else T.ActivityNote_Fair]
+
+    fun about(line: ActivityLine, report: ActivityReport): String {
+        val key = T.valueOf("Did_${line.kind.name}")
+        fun pace(value: Double) = pace(report.activity.type, value)
+        return when (line.kind) {
+            ActivityRemark.Longest, ActivityRemark.Farther -> with(key, distance(line.a), distance(line.b))
+            ActivityRemark.LongestTime, ActivityRemark.WeekDone, ActivityRemark.GoodTime, ActivityRemark.Moved, ActivityRemark.LittleLonger -> with(key, duration(line.a.roundToInt()))
+            ActivityRemark.Fastest -> with(key, pace(line.a))
+            ActivityRemark.Quicker, ActivityRemark.FastStart -> with(key, pace(line.a), pace(line.b))
+            ActivityRemark.StrongFinish, ActivityRemark.EasyBase, ActivityRemark.Faded, ActivityRemark.TooHard, ActivityRemark.BigStep -> with(key, percent(line.a))
+            ActivityRemark.Climbed -> with(key, "${number(line.a)} m")
+            ActivityRemark.Back -> with(key, line.a.roundToInt())
+            ActivityRemark.Tired -> with(key, "${number(line.a)} bpm", "${number(line.b)} bpm")
+            ActivityRemark.First, ActivityRemark.EvenPace -> this[key]
+        }
+    }
+
+    /** What an activity is told by in one figure. */
+    fun headline(report: ActivityReport): String = report.metres?.let(::distance) ?: duration(report.activity.minutes)
+
+    /** The other figures of an activity, the most telling first. */
+    fun measures(report: ActivityReport): List<Pair<String, String>> {
+        val a = report.activity
+        val energy = a.energyKcal?.let { if (a.energyEstimated) with(T.EnergyEstimated, number(it)) else kcal(it) }
+        return listOfNotNull(
+            (this[T.Duration] to duration(a.minutes)).takeIf { report.metres != null },
+            report.metresPerSecond?.let { this[if (onFoot(a.type)) T.AveragePace else T.AverageSpeed] to pace(a.type, it) },
+            energy?.let { of(Metric.ActiveEnergy) to it },
+            report.averageBeats?.let { this[T.AverageHeart] to vital(Vital.HeartAverage, it.toDouble()) },
+            report.highestBeats?.let { this[T.HighestHeart] to vital(Vital.HeartAverage, it.toDouble()) },
+            report.ascentM?.let { this[T.Climbed] to "${number(it.toDouble())} m" },
+            report.movingSeconds?.takeIf { a.minutes * 60 - it > 90 }?.let { this[T.MovingTime] to duration((it / 60.0).roundToInt()) },
+            report.steps?.let { of(Metric.Steps) to number(it.toDouble()) },
+            a.effort?.let { this[T.HowHard] to "$it / 10" },
+        )
+    }
+
+    /** "5:12 /km", and the heart and the climb when they are known. */
+    fun about(lap: Lap): String = listOfNotNull(
+        lap.beats?.let { vital(Vital.HeartAverage, it.toDouble()) }, lap.climbM?.takeIf { it > 0 }?.let { "↑ $it m" },
+    ).joinToString(" · ")
+
+    /** "2 km", or how far the last piece was. */
+    fun name(lap: Lap, report: ActivityReport): String =
+        if (lap.whole) "${number(lap.number * lap.metres / 1000)} km" else distance(report.laps.sumOf { it.metres })
+
+    fun name(zone: ZoneTime): String = named("Zone", ZoneName.entries[zone.zone - 1])
+
+    /** "120 – 139 bpm · 12 min" */
+    fun about(zone: ZoneTime): String =
+        "${if (zone.to == null) "> ${zone.from}" else if (zone.zone == 1) "< ${zone.to}" else "${zone.from} – ${zone.to - 1}"} bpm · ${if (zone.seconds < 60) held(zone.seconds) else duration((zone.seconds / 60.0).roundToInt())}"
+
+    private fun onFoot(type: ActivityType) = type in setOf(ActivityType.Running, ActivityType.Walking, ActivityType.Hiking)
+
+    /** Pace for runners, walkers and hikers; speed for everyone else. */
+    fun pace(type: ActivityType, metres: Double, minutes: Int): String? = if (metres < 100 || minutes < 1) null else pace(type, metres / (minutes * 60.0))
+
+    fun pace(type: ActivityType, metresPerSecond: Double): String =
+        if (onFoot(type)) "${clock((1000 / metresPerSecond.coerceAtLeast(0.1)).roundToInt())} /km" else "${number(metresPerSecond * 3.6, 1)} km/${if (language == "nl") "u" else "h"}"
 
     // Dates
 
@@ -672,6 +770,20 @@ class Texts(language: String, private val now: Now) {
     /** The first training from now on, with its day. */
     fun next(planned: PlannedTraining): String = with(T.Day_Rest_Body, planned.routine.name, soon(planned.day))
 
+    /** What follows a pause: "Plank · 30 s". */
+    fun next(clock: WorkoutClock): String? = clock.next?.let { name -> listOfNotNull(name, clock.seconds?.let(::held)).joinToString(" · ") }
+
+    fun title(moment: ClockMoment): String = when (moment.starts) {
+        Running.Hold, Running.Ready -> with(T.HoldNow, moment.name.orEmpty())
+        Running.Rest -> this[T.HoldOver]
+        null -> this[if (moment.ended == Running.Rest) T.RestOver else T.HoldLast]
+    }
+
+    fun about(moment: ClockMoment): String = when (moment.starts) {
+        Running.Hold, Running.Ready -> moment.seconds?.let(::held).orEmpty()
+        else -> moment.name?.let { with(T.RestNext, listOfNotNull(it, moment.seconds?.let(::held)).joinToString(" · ")) }.orEmpty()
+    }
+
     /** The name of a day as a title: "Today", "Tomorrow", "Friday 25 December". */
     fun title(day: LocalDate): String = if (now.today().daysUntil(day) in -1..1) relative(day) else "${weekday(day)} ${with(T.DateShort, day.day.toString(), list(T.MonthsLong)[day.month.number - 1])}"
 
@@ -913,6 +1025,8 @@ class Texts(language: String, private val now: Now) {
     /** "3 × 8–12", "3 × 20–40 s" or "1 × 5:00–10:00". */
     fun plan(exercise: RoutineExercise): String {
         val (low, high) = exercise.reps
+        val kg = exercise.kg
+        if (low == high) return listOfNotNull("${exercise.sets} × ${if (exercise.timed == true) held(high) else "$high"}", kg?.let(::kg)).joinToString(" · ")
         if (exercise.timed != true) return with(T.SetsTimesReps, exercise.sets, low, high)
         return with(T.SetsTimesReps, exercise.sets, if (high < 120) low else clock(low), held(high))
     }
@@ -922,8 +1036,90 @@ class Texts(language: String, private val now: Now) {
         return if (rest > 0.01) "$list. ${with(T.PlatesRest, number(rest, 2))}" else list
     }
 
+    // The programme towards one goal
+
+    fun of(value: Aim): String = this[
+        when (value) {
+            Aim.PullUps -> T.Move_PullUps
+            Aim.PushUps -> T.Move_PushUps
+            Aim.Plank -> T.Move_Plank
+            Aim.Squats -> T.Move_Squats
+            Aim.Weight -> T.AimWeight
+        },
+    ]
+
+    /** "50 push-ups in a row", "Your first pull-up", "Plank for 3 min" or "Bench press: 100 kg". */
+    fun name(programme: Programme): String = goal(programme.aim, programme.target, programme.name)
+
+    fun goal(aim: Aim, target: Double, exercise: String): String = when (aim) {
+        Aim.PullUps -> if (target < 2) this[T.AimFirstPullUp] else with(T.AimPullUps, target.roundToInt())
+        Aim.PushUps -> with(T.AimPushUps, target.roundToInt())
+        Aim.Squats -> with(T.AimSquats, target.roundToInt())
+        Aim.Plank -> with(T.AimPlank, amount(aim, target))
+        Aim.Weight -> "$exercise: ${kg(target)}"
+    }
+
+    /** "22", "45 s", "3 min" or "82,5 kg". */
+    fun amount(aim: Aim, value: Double): String = when {
+        aim == Aim.Weight -> kg(value)
+        aim.seconds -> value.roundToInt().let { if (it >= 60 && it % 60 == 0) "${it / 60} min" else held(it) }
+        else -> number(floor(value + 0.001))
+    }
+
+    /** What somebody should be able to do at the end of a week. Before the first one there is only the way there. */
+    fun level(aim: Aim, week: GoalWeek): String = if (week.level < 1) this[T.AimGround] else amount(aim, week.level)
+
+    /** "13 weeks, until about 26 March". */
+    fun length(progress: GoalProgress): String = with(T.AimLength, progress.programme.weeks, dateLong(progress.ends))
+
+    /** "Week 3 of 13". */
+    fun week(progress: GoalProgress): String = with(T.AimWeekOf, progress.week, progress.programme.weeks)
+
+    fun of(turn: ProgrammeTurn): String = this[
+        when (turn) {
+            ProgrammeTurn.Onward -> T.AimOnward
+            ProgrammeTurn.Again -> T.AimAgain
+            ProgrammeTurn.Easier -> T.AimEasier
+            ProgrammeTurn.Ahead -> T.AimAhead
+            ProgrammeTurn.Rested -> T.AimRested
+        },
+    ]
+
+    /** What is on the list for one training. A test asks for as many as possible. */
+    fun work(programme: Programme, step: ProgrammeStep): List<String> = step.work.mapIndexed { i, e -> "${e.name}, ${task(programme, step, i)}" }
+
+    /** What one exercise of a training asks. */
+    fun task(programme: Programme, step: ProgrammeStep, index: Int): String {
+        val exercise = step.work[index]
+        return if (!step.test || index > 0) plan(exercise) else if (programme.aim == Aim.Weight) kg(step.expected) else this[if (programme.aim.seconds) T.AimTestHold else T.AimTestMost]
+    }
+
+    /** How to ask what somebody can do now. */
+    fun able(aim: Aim): String = this[if (aim == Aim.Weight) T.AimAbleWeight else if (aim.seconds) T.BestHeld else T.BestReps]
+
+    /** What stands in the way of a goal, or null when nothing was filled in yet. */
+    fun problem(aim: Aim, proposal: GoalProposal): String? = when (proposal.problem) {
+        null, GoalProblem.Missing -> null
+        GoalProblem.AlreadyThere -> this[T.AimAlreadyThere]
+        GoalProblem.TooMuch -> this[T.AimTooMuch]
+        GoalProblem.TooFar -> with(T.AimTooFar, amount(aim, proposal.reach ?: 0.0))
+    }
+
+    /** What somebody needs or should watch out for. */
+    fun hints(programme: Programme): List<String> = buildList {
+        if (programme.aim == Aim.PullUps) add(this@Texts[T.AimNeedsBar])
+        if (programme.aim == Aim.Weight) add(this@Texts[T.AimSpotter])
+        add(this@Texts[T.AimFollows])
+    }
+
     /** "42" or "1:35", large on the page of a record. */
     fun score(move: Move, value: Int): String = if (move.seconds) clock(value) else number(value.toDouble(), 0)
+
+    /** "100 kg", or "80 kg × 5". */
+    fun lift(kg: Double, reps: Int): String = if (reps == 1) kg(kg) else "${kg(kg)} × $reps"
+
+    /** What a lift of a few repetitions says about one. */
+    fun oneRep(mark: LiftMark): String? = mark.estimatedMax?.let { with(T.LiftEstimate, kg(round(it * 2) / 2)) }
 
     fun attempt(attempt: Attempt): String = "${of(attempt.move)} ${if (attempt.move.seconds) held(attempt.value) else with(T.RepsCount, attempt.value)}"
 

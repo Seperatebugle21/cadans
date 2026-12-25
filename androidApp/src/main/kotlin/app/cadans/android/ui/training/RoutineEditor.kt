@@ -54,7 +54,6 @@ import app.cadans.android.ui.parts.TextButton
 import app.cadans.android.ui.parts.clockOf
 import app.cadans.android.ui.parts.settle
 import app.cadans.android.ui.settings.rememberReminderSwitch
-import app.cadans.android.workout.Rest
 import app.cadans.app.Reminder
 import app.cadans.model.RepRange
 import app.cadans.model.Repeat

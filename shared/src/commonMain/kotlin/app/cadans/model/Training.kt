@@ -79,6 +79,8 @@ data class RoutineExercise(
     val group: Int? = null,
     /** True when [reps] are seconds. Null in what was saved before an exercise could be held. */
     val timed: Boolean? = null,
+    /** The weight that a programme asks for. Without one the weight follows from the last time. */
+    val kg: Double? = null,
 )
 
 @Serializable

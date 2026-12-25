@@ -57,7 +57,10 @@ struct WorkoutScreen: View {
             page = workout.exercises.indices.contains(first) ? workout.exercises[first].id : RunningWorkout.more
             UIApplication.shared.isIdleTimerDisabled = true
         }
-        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+        .onDisappear {
+            UIApplication.shared.isIdleTimerDisabled = false
+            if let workout, finished == nil { TrainingClock.shared.aim(workout, viewing: nil) }
+        }
         .task {
             _ = await Reminders.ask()
             await WorkoutRecorder.shared.start()
@@ -67,7 +70,7 @@ struct WorkoutScreen: View {
     private func save(_ new: Workout) {
         workout = new
         app.core.training.saveWorkout(workout: new)
-        RestTimer.shared.refresh()
+        TrainingClock.shared.refresh()
     }
 
     private func add(_ exercise: Exercise) {
@@ -79,9 +82,9 @@ struct WorkoutScreen: View {
 
     private func finish(effort: Int?, note: String) {
         guard let workout else { return }
-        RestTimer.shared.stop()
+        TrainingClock.shared.set(nil)
         let result = app.core.training.finish(workout: workout.with(note: note.trimmed), effort: effort?.boxed)
-        RestTimer.shared.refresh()
+        TrainingClock.shared.refresh()
         guard let result else {
             WorkoutRecorder.shared.discard()
             return dismiss()
@@ -94,9 +97,9 @@ struct WorkoutScreen: View {
 
     private func discard() {
         guard let workout else { return }
-        RestTimer.shared.stop()
+        TrainingClock.shared.set(nil)
         app.core.training.discard(id: workout.id)
-        RestTimer.shared.refresh()
+        TrainingClock.shared.refresh()
         WorkoutRecorder.shared.discard()
         dismiss()
     }
@@ -144,6 +147,8 @@ private struct RunningWorkout: View {
     let onFinish: () -> Void
 
     private var here: Int? { workout.exercises.firstIndex { $0.id == page } }
+    /// The set in seconds that runs, or that is about to start.
+    private var held: WorkoutClock? { TrainingClock.shared.clock.flatMap { $0.running == .rest ? nil : $0 } }
 
     var body: some View {
         let t = app.t
@@ -174,6 +179,11 @@ private struct RunningWorkout: View {
             .scrollIndicators(.hidden)
             NowPanel(workout: workout, here: here, known: here.flatMap { known[workout.exercises[$0].exerciseId] }, onSet: { if let here { check(here, $0) } }, onNext: { show($0) }, onFinish: onFinish)
         }
+        .accessibilityHidden(held != nil)
+        .overlay {
+            if let held { Holding(clock: held, workout: workout).transition(still ? .opacity : .move(edge: .bottom)) }
+        }
+        .animation(still ? nil : .settle, value: held == nil)
         .environment(\.ground, ground.dark ? ground : ground.onSheet)
         .background {
             // The screen fills up with every set that is done.
@@ -190,6 +200,14 @@ private struct RunningWorkout: View {
             for id in ids where known[id] == nil { known[id] = Known(id, app.core.training) }
         }
         .sensoryFeedback(.selection, trigger: page)
+        // A set in seconds is checked off by the clock itself.
+        .onChange(of: TrainingClock.shared.turn?.number) {
+            guard let step = TrainingClock.shared.turn?.step else { return }
+            onChange(step.workout)
+            if let next = step.page, next != page { show(next, after: .milliseconds(750)) }
+        }
+        .onChange(of: page, initial: true) { TrainingClock.shared.aim(workout, viewing: page == Self.more ? "" : page) }
+        .onChange(of: workout) { TrainingClock.shared.aim(workout, viewing: page == Self.more ? "" : page) }
     }
 
     /// One stroke for each exercise, filled as far as its sets are done.
@@ -235,9 +253,8 @@ private struct RunningWorkout: View {
         onChange(now)
         if checked.done { Feel.done() } else { Feel.tap() }
         guard checked.countsAsWork else { return }
-        let steps = WorkoutSteps.shared
-        RestTimer.shared.start(seconds: Int(steps.restAfter(workout: now, index: Int32(index))), next: steps.nextUp(workout: now, index: Int32(index), doneId: set.id))
-        if let next = steps.goesTo(workout: now, index: Int32(index)) { show(now.exercises[next.intValue].id, after: .milliseconds(750)) }
+        TrainingClock.shared.set(app.core.training.clocks.after(workout: now, index: Int32(index), nowMs: Date.now.ms))
+        if let next = WorkoutSteps.shared.goesTo(workout: now, index: Int32(index)) { show(now.exercises[next.intValue].id, after: .milliseconds(750)) }
     }
 
     private func show(_ id: String, after: Duration = .zero) {
@@ -271,11 +288,12 @@ private struct NowPanel: View {
         let night = Hue.night.ground(evening: evening)
         let entry = here.map { workout.exercises[$0] }
         let open = entry?.sets.first { !$0.done }
-        let step: Step = RestTimer.shared.rest != nil ? .rest : open != nil ? .set : .next
+        let rest = TrainingClock.shared.clock.flatMap { $0.running == .rest ? $0 : nil }
+        let step: Step = rest != nil ? .rest : open != nil ? .set : .next
         ZStack(alignment: .bottom) {
             Group {
                 switch step {
-                case .rest: if let rest = RestTimer.shared.rest { Resting(rest: rest) }
+                case .rest: if let rest { Resting(rest: rest) }
                 case .set: if let entry, let open { slide(entry, open).id(open.id) }
                 case .next: next
                 }
@@ -293,12 +311,17 @@ private struct NowPanel: View {
         .animation(still ? nil : .settle, value: open?.id)
     }
 
+    @ViewBuilder
     private func slide(_ entry: WorkoutExercise, _ open: SetEntry) -> some View {
         let t = app.t
         let steps = WorkoutSteps.shared
         let mark = steps.marks(sets: entry.sets)[entry.sets.firstIndex { $0.id == open.id } ?? 0]
-        let ready = steps.canCheck(set: open, counting: steps.counting(exercise: known?.exercise, entry: entry, before: known?.before ?? []))
-        return SlideToFinish(label: t.with(key: ready ? .slideToFinish : .fillInFirst, first: mark), detail: ready ? t.set(entry: open) : nil, enabled: ready) { onSet(open) }
+        let counting = steps.counting(exercise: known?.exercise, entry: entry, before: known?.before ?? [])
+        let ready = steps.canCheck(set: open, counting: counting)
+        if counting.timed {
+            let goal = app.core.training.clocks.planned(workout: workout, entryId: entry.id)
+            Go(goal.map { t.with(key: .holdStart, first: t.held(seconds: $0.int32Value)) } ?? t[.holdTimer], symbol: "timer") { TrainingClock.shared.begin(workout, entry) }
+        } else { SlideToFinish(label: t.with(key: ready ? .slideToFinish : .fillInFirst, first: mark), detail: ready ? t.set(entry: open) : nil, enabled: ready) { onSet(open) } }
     }
 
     @ViewBuilder
@@ -313,30 +336,88 @@ private struct NowPanel: View {
 private struct Resting: View {
     @Environment(AppModel.self) private var app
     @Environment(\.ground) private var ground
-    let rest: RestTimer.Rest
+    let rest: WorkoutClock
 
     var body: some View {
         let t = app.t
+        let started = Date(ms: rest.startedMs)
+        let ends = max(rest.endsMs.map { Date(ms: $0.int64Value) } ?? started, started)
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 16) {
-                Text(timerInterval: rest.started...rest.ends, countsDown: true)
+                Text(timerInterval: started...ends, countsDown: true)
                     .look(.giant).monospacedDigit().foregroundStyle(.white)
                     .lineLimit(1).minimumScaleFactor(0.5)
                     .contentTransition(.numericText(countsDown: true))
                     .fixedSize()
                     .accessibilityLabel(t[.rest])
-                Text(rest.next.map { t.with(key: .restNext, first: $0) } ?? "").look(.label).foregroundStyle(ground.quiet).lineLimit(3).frame(maxWidth: .infinity, alignment: .leading)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(t.next(clock: rest).map { t.with(key: .restNext, first: $0) } ?? "").look(.label).foregroundStyle(ground.quiet).lineLimit(3)
+                    if rest.leadsOn { Text(t[.startsItself]).look(.label).foregroundStyle(ground.pop) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             TimelineView(.periodic(from: .now, by: 0.5)) { time in
-                Meter(value: max(rest.ends.timeIntervalSince(time.date), 0), goal: rest.ends.timeIntervalSince(rest.started), label: "", color: ground.pop)
+                Meter(value: max(ends.timeIntervalSince(time.date), 0), goal: ends.timeIntervalSince(started), label: "", color: ground.pop)
             }
             HStack(spacing: 8) {
-                Button(t[.addThirtySeconds]) { RestTimer.shared.extend(30) }.soft()
-                Button { RestTimer.shared.stop() } label: { Text(t[.skipRest]).frame(maxWidth: .infinity) }.filled()
+                Button(t[.addThirtySeconds]) { TrainingClock.shared.longer(30) }.soft()
+                Button { TrainingClock.shared.stop() } label: { Text(t[.skipRest]).frame(maxWidth: .infinity) }.filled()
             }
         }
         .padding(.horizontal, 8)
+    }
+}
+
+/// A set in seconds takes the whole screen, because the phone lies on the floor next to somebody.
+private struct Holding: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.evening) private var evening
+    @ScaledMetric(relativeTo: .largeTitle) private var figure = 140.0
+    let clock: WorkoutClock
+    let workout: Workout
+
+    var body: some View {
+        let night = Hue.night.ground(evening: evening)
+        TimelineView(.periodic(from: .now, by: 0.1)) { time in
+            content(night, Int(clock.shown(nowMs: time.date.ms)))
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background { UnevenRoundedRectangle(topLeadingRadius: 36, topTrailingRadius: 36, style: .continuous).fill(night.field).ignoresSafeArea(.container, edges: .bottom) }
+        .standing(on: night)
+        // Somebody may still be typing when the pause ends.
+        .onAppear { UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil) }
+    }
+
+    private func content(_ night: Ground, _ second: Int) -> some View {
+        let t = app.t
+        let ready = clock.running == .ready
+        let goal = ready ? nil : clock.total?.intValue
+        let entry = workout.exercises.first { $0.id == clock.entryId }
+        return VStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Headline(clock.next ?? "", .subhead)
+                if let entry, let index = entry.sets.firstIndex(where: { !$0.done }) { Quiet(t.with(key: .setLabel, first: WorkoutSteps.shared.marks(sets: entry.sets)[index])) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Spacer(minLength: 0)
+            Text(ready ? t[.holdReady] : goal.map { t.with(key: .holdGoal, first: t.held(seconds: Int32($0))) } ?? "").look(.title).foregroundStyle(night.quiet)
+            // Has to be readable from the floor.
+            Text(second < 120 ? "\(second)" : t.clock(seconds: Int32(second)))
+                .font(.custom(Look.Weight.heavy.rawValue, fixedSize: min(figure, 190))).monospacedDigit().lineLimit(1).minimumScaleFactor(0.4)
+                .foregroundStyle(ready ? night.pop : .white)
+                .contentTransition(.numericText(value: Double(second)))
+                .animation(.snappy, value: second)
+                .accessibilityAddTraits(.updatesFrequently)
+            if let goal { Meter(value: Double(goal - second), goal: Double(goal), label: t[.seconds], color: night.pop) }
+            Spacer(minLength: 0)
+            HStack(spacing: 8) {
+                if goal != nil { Button(t[.addTenSeconds]) { TrainingClock.shared.longer(10) }.soft() }
+                Button { TrainingClock.shared.stop() } label: { Text(t[.holdStop]).frame(maxWidth: .infinity) }.filled()
+            }
+        }
+        .frame(maxWidth: pageWidth)
     }
 }
 
@@ -408,7 +489,6 @@ private struct ExercisePage: View {
 
     @State private var swapping = false
     @State private var watching = false
-    @State private var holding = false
     @State private var removing = false
     @State private var editing: String?
 
@@ -456,7 +536,6 @@ private struct ExercisePage: View {
                         .id(set.id)
                     }
                     Flow(spacing: 8) {
-                        if counting.timed, open != nil { Button(t[.holdTimer], systemImage: "timer") { holding = true }.soft() }
                         Button(t[.addSet]) { onChange(entry.with(sets: entry.sets + [app.core.training.doNewSet(after: entry.sets.last)])) }.soft()
                         Button(t[.howTo]) { router.open(.exercise(entry.exerciseId)) }.soft()
                     }
@@ -473,14 +552,6 @@ private struct ExercisePage: View {
                 CountSheet(name: entry.name, move: move) { reps in
                     watching = false
                     change(open.with(reps: .some(reps)))
-                }
-            }
-        }
-        .fullScreenCover(isPresented: $holding) {
-            if let open {
-                HoldSheet(name: entry.name, goal: open.seconds?.intValue) { seconds in
-                    holding = false
-                    change(open.with(seconds: .some(seconds)))
                 }
             }
         }

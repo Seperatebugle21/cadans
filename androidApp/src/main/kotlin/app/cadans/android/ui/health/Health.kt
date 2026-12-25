@@ -37,6 +37,7 @@ import app.cadans.android.ui.LocalCore
 import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.Navigator
 import app.cadans.android.ui.Route
+import app.cadans.android.ui.coach.CoachSays
 import app.cadans.android.ui.live
 import app.cadans.android.ui.parts.Action
 import app.cadans.android.ui.parts.Button
@@ -63,6 +64,7 @@ import app.cadans.android.ui.parts.TextButton
 import app.cadans.android.ui.parts.TimeLine
 import app.cadans.android.ui.parts.Trash
 import app.cadans.android.ui.parts.rows
+import app.cadans.app.CoachNote
 import app.cadans.app.DayValue
 import app.cadans.app.Report
 import app.cadans.health.Links
@@ -192,7 +194,7 @@ private fun LoadSection(load: List<LoadState>) {
     }
 }
 
-private data class SleepData(val nights: List<SleepNight>, val last: NightReport?, val summary: SleepSummary?, val goal: Int)
+private data class SleepData(val nights: List<SleepNight>, val last: Pair<NightReport, CoachNote?>?, val summary: SleepSummary?, val goal: Int)
 
 @Composable
 fun SleepScreen(go: Navigator) {
@@ -201,17 +203,19 @@ fun SleepScreen(go: Navigator) {
     val today = core.store.now.today()
     val data = live { c ->
         val nights = c.health.nights(today.minus(13, DateTimeUnit.DAY), today)
-        SleepData(nights, nights.lastOrNull()?.let { c.health.nightReport(it.day) }, c.health.sleepSummary(), c.health.sleepGoalMinutes())
+        SleepData(nights, nights.lastOrNull()?.let { c.health.nightReport(it.day)?.let { report -> report to c.talk.night(report) } }, c.health.sleepSummary(), c.health.sleepGoalMinutes())
     }
     var adding by remember { mutableStateOf(false) }
     Screen(t[T.SleepTitle], go::back, actions = { Action(R.drawable.ic_add, t[T.AddNight]) { adding = true } }) {
         val (nights, last, summary, goal) = data ?: return@Screen
         if (nights.isEmpty()) return@Screen item { Empty(null, t[T.SleepEmpty], t[T.AddNight]) { adding = true } }
         if (last != null) item {
-            Section(t.nightOf(last.night.day)) {
-                NightHead(last)
-                if (last.spans.isNotEmpty()) PhaseChart(last, Modifier.padding(top = 14.dp))
-                Entry(t[T.NightOpen]) { go.open(Route.Night(last.night.day.toString())) }
+            val (report, note) = last
+            Section(t.nightOf(report.night.day)) {
+                NightHead(report)
+                if (note != null) CoachSays(note, Modifier.padding(vertical = 12.dp))
+                if (report.spans.isNotEmpty()) PhaseChart(report, Modifier.padding(top = 14.dp))
+                Entry(t[T.NightOpen]) { go.open(Route.Night(report.night.day.toString())) }
             }
         }
         item { Section(t.length(Period.Day, 14)) { SleepChart(nights, today, goal, summary) } }

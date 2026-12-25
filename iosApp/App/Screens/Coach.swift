@@ -127,6 +127,45 @@ extension AppModel {
     }
 }
 
+/// What the coach thinks of a night or an activity: a sign and a few words to see at a glance, and why in a few lines.
+struct CoachSays: View {
+    @Environment(AppModel.self) private var app
+    let note: CoachNote
+
+    private var symbol: String {
+        switch note.rating {
+        case .good: "hand.thumbsup.fill"
+        case .fair: "arrow.up.right"
+        default: "exclamationmark"
+        }
+    }
+
+    var body: some View {
+        Slab(hue: .night) {
+            HStack(alignment: .top, spacing: 14) {
+                Badge(symbol: symbol)
+                VStack(alignment: .leading, spacing: 2) {
+                    Quiet(app.t[.tabCoach])
+                    Headline(note.title, .subhead)
+                }
+            }
+            ForEach(note.lines, id: \.self) { Text($0).look(.body).fixedSize(horizontal: false, vertical: true) }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("coachSays")
+    }
+
+    private struct Badge: View {
+        @Environment(\.ground) private var ground
+        let symbol: String
+
+        var body: some View {
+            Image(systemName: symbol).font(.system(size: 20, weight: .bold)).foregroundStyle(ground.onPop)
+                .frame(width: 48, height: 48).background(ground.pop, in: Circle()).accessibilityHidden(true)
+        }
+    }
+}
+
 // MARK: Today
 
 /// What today asks for, why, and the button that goes with it.

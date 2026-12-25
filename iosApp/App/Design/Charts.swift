@@ -137,7 +137,8 @@ struct SeriesChart: View {
             picked = near.x
             Feel.tick()
         }
-        .animation(still ? nil : .settle, value: picked)
+        // Under a finger it follows at once. A spring that starts again at every point seems to jump back.
+        .animation(still || touched != nil ? nil : .settle, value: picked)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .frame(height: 220)
     }
@@ -194,5 +195,54 @@ struct RangeBar: View {
         }
         .padding(.vertical, 14)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Tells where a finger is, from the left, and nil when it is gone. Sideways belongs to the drawing, up and down to the page.
+/// UIKit's own gestures, because those of SwiftUI either hold the page or lose the finger halfway.
+struct SideDrag: UIViewRepresentable {
+    let onMove: (CGFloat?) -> Void
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        view.backgroundColor = .clear
+        let drag = UIPanGestureRecognizer(target: context.coordinator, action: #selector(Hand.drag))
+        drag.maximumNumberOfTouches = 1
+        drag.delegate = context.coordinator
+        view.addGestureRecognizer(drag)
+        view.addGestureRecognizer(UITapGestureRecognizer(target: context.coordinator, action: #selector(Hand.tap)))
+        return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) { context.coordinator.onMove = onMove }
+
+    func makeCoordinator() -> Hand { Hand(onMove) }
+
+    @MainActor
+    final class Hand: NSObject, UIGestureRecognizerDelegate {
+        var onMove: (CGFloat?) -> Void
+
+        init(_ onMove: @escaping (CGFloat?) -> Void) { self.onMove = onMove }
+
+        @objc func drag(_ gesture: UIPanGestureRecognizer) {
+            switch gesture.state {
+            case .began, .changed: onMove(gesture.location(in: gesture.view).x)
+            default: onMove(nil)
+            }
+        }
+
+        @objc func tap(_ gesture: UITapGestureRecognizer) {
+            onMove(gesture.location(in: gesture.view).x)
+            onMove(nil)
+        }
+
+        func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
+            guard let drag = gesture as? UIPanGestureRecognizer else { return true }
+            let speed = drag.velocity(in: drag.view)
+            return abs(speed.x) > abs(speed.y)
+        }
+
+        /// The page and the swipe back to the last screen wait until it is clear that the finger does not go along the drawing.
+        func gestureRecognizer(_ gesture: UIGestureRecognizer, shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool { other is UIPanGestureRecognizer }
     }
 }

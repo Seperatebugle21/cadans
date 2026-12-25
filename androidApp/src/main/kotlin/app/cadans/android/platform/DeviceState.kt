@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 class DeviceState(private val stored: DevicePreferences) {
     private var languageState by mutableStateOf(stored.language)
     private var themeState by mutableStateOf(stored.theme)
+    private var mapsState by mutableStateOf(stored.showsMaps)
     private var healthState by mutableStateOf(stored.healthConnected)
 
     var language: String
@@ -16,6 +17,9 @@ class DeviceState(private val stored: DevicePreferences) {
     var theme: String
         get() = themeState
         set(value) { stored.theme = value; themeState = value }
+    var showsMaps: Boolean
+        get() = mapsState
+        set(value) { stored.showsMaps = value; mapsState = value }
     var healthConnected: Boolean
         get() = healthState
         set(value) { stored.healthConnected = value; healthState = value }

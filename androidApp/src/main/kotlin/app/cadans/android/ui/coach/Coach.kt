@@ -4,13 +4,17 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -30,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -74,6 +79,7 @@ import app.cadans.android.ui.parts.rows
 import app.cadans.android.workout.Voice
 import app.cadans.app.AppCore
 import app.cadans.app.CoachAnswer
+import app.cadans.app.CoachNote
 import app.cadans.app.CoachPart
 import app.cadans.app.CoachStep
 import app.cadans.app.DayAdvice
@@ -83,6 +89,7 @@ import app.cadans.coach.Insight
 import app.cadans.coach.Proposal
 import app.cadans.coach.ProposalStatus
 import app.cadans.coach.Topic
+import app.cadans.health.Rating
 import app.cadans.home.HomeCard
 import app.cadans.home.Place
 import app.cadans.model.CoachPermission
@@ -159,6 +166,26 @@ private fun colour(call: DayCall): Place = when (call) {
     DayCall.Busy, DayCall.Go, DayCall.Lighter, DayCall.Free, DayCall.Setup -> Place.Training
     DayCall.Done -> Place.Friends
     DayCall.Easy, DayCall.Rest, DayCall.Skipped -> Place.Sky
+}
+
+/** What the coach thinks of a night or an activity: a sign and a few words to see at a glance, and why in a few lines. */
+@Composable
+internal fun CoachSays(note: CoachNote, modifier: Modifier = Modifier) = Painted(Place.Night) {
+    val ground = LocalGround.current
+    val t = LocalTexts.current
+    Column(modifier.fillMaxWidth().clip(MaterialTheme.shapes.extraLarge).background(ground.field).padding(24.dp).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Box(Modifier.size(48.dp).background(ground.pop, CircleShape), Alignment.Center) {
+                val sign = when (note.rating) { Rating.Good -> R.drawable.ic_thumb_up; Rating.Fair -> R.drawable.ic_trending_up; Rating.Poor -> R.drawable.ic_priority_high }
+                Icon(painterResource(sign), null, Modifier.size(24.dp), ground.onPop)
+            }
+            Column(Modifier.weight(1f)) {
+                Quiet(t[T.TabCoach])
+                Headline(note.title, style = MaterialTheme.typography.headlineSmall)
+            }
+        }
+        note.lines.forEach { Text(it, style = MaterialTheme.typography.bodyLarge) }
+    }
 }
 
 /** What today asks for, why, and the button that goes with it. */

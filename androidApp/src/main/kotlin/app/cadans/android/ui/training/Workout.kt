@@ -2,9 +2,11 @@ package app.cadans.android.ui.training
 
 import android.Manifest
 import android.os.Build
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -39,6 +41,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -61,6 +64,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -86,10 +90,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -107,6 +114,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.edit
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.cadans.android.R
@@ -121,6 +129,7 @@ import app.cadans.android.ui.Night
 import app.cadans.android.ui.Painted
 import app.cadans.android.ui.Route
 import app.cadans.android.ui.StatusBarOn
+import app.cadans.android.ui.groundOf
 import app.cadans.android.ui.parts.Barbell
 import app.cadans.android.ui.parts.Button
 import app.cadans.android.ui.parts.Choices
@@ -147,8 +156,7 @@ import app.cadans.android.ui.parts.animated
 import app.cadans.android.ui.parts.bounce
 import app.cadans.android.ui.parts.rising
 import app.cadans.android.ui.parts.settle
-import app.cadans.android.workout.Rest
-import app.cadans.android.workout.RestTimer
+import app.cadans.android.workout.TrainingClock
 import app.cadans.android.workout.WorkoutService
 import app.cadans.home.Place
 import app.cadans.model.Exercise
@@ -159,7 +167,9 @@ import app.cadans.model.WorkoutExercise
 import app.cadans.text.T
 import app.cadans.training.CountedMove
 import app.cadans.training.Counting
+import app.cadans.training.Running
 import app.cadans.training.Strength
+import app.cadans.training.WorkoutClock
 import app.cadans.training.WorkoutSteps
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -187,6 +197,7 @@ fun WorkoutScreen(go: Navigator) {
         workout = new
         core.training.saveWorkout(new)
     }
+    val clock = TrainingClock.clock.collectAsStateWithLifecycle().value
 
     fun change(index: Int, exercise: WorkoutExercise?) {
         val list = current.exercises.toMutableList()
@@ -209,14 +220,32 @@ fun WorkoutScreen(go: Navigator) {
         change(index, before.copy(sets = before.sets.map { if (it.id == set.id) done else it }))
         if (!done.done || done.kind == SetKind.Warmup) return
         val now = workout ?: return
-        RestTimer.start(WorkoutSteps.restAfter(now, index), WorkoutSteps.nextUp(now, index, set.id))
+        TrainingClock.set(core, core.training.clocks.after(now, index, core.store.now.ms()))
         WorkoutSteps.goesTo(now, index)?.let { show(it, after = 750) }
     }
-    StatusBarOn(ground)
+    val play = rememberSounds()
+    LaunchedEffect(Unit) {
+        TrainingClock.attach(core)
+        launch {
+            // A set in seconds is checked off by the clock itself.
+            TrainingClock.turns.collect { turn ->
+                workout = turn.step.workout
+                val page = turn.step.workout.exercises.indexOfFirst { it.id == turn.step.page }
+                if (page >= 0 && page != pages.currentPage) show(page, after = 750)
+            }
+        }
+        while (true) delay(TrainingClock.tick(core, play).coerceAtMost(200))
+    }
+    val here = current.exercises.getOrNull(pages.settledPage)
+    LaunchedEffect(current, here?.id) { TrainingClock.aim(core, current, here?.id.orEmpty()) }
+    DisposableEffect(Unit) { onDispose { TrainingClock.aim(core, current, null) } }
+    val holding = clock != null && clock.running != Running.Rest
+    StatusBarOn(if (holding) groundOf(Place.Night) else ground)
     // The screen fills up with every set that is done.
     CompositionLocalProvider(LocalGround provides if (ground.dark) ground else ground.onSheet) {
         Column(
-            Modifier.fillMaxSize().background(if (ground.dark) ground.field else ground.sheet).rising(if (all == 0) 0.0 else 1.0 - WorkoutSteps.openSets(current).toDouble() / all, if (ground.dark) Color(0xFF6B2411) else ground.field).imePadding(),
+            Modifier.fillMaxSize().background(if (ground.dark) ground.field else ground.sheet).rising(if (all == 0) 0.0 else 1.0 - WorkoutSteps.openSets(current).toDouble() / all, if (ground.dark) Color(0xFF6B2411) else ground.field).imePadding()
+                .then(if (holding) Modifier.clearAndSetSemantics { } else Modifier),
         ) {
             Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)).heightIn(min = 64.dp).padding(horizontal = Edge - 4.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
                 Round(R.drawable.ic_arrow_back, t[T.Back], go::back)
@@ -240,24 +269,29 @@ fun WorkoutScreen(go: Navigator) {
                     }
                 }
             }
-            val here = current.exercises.getOrNull(pages.currentPage)
             BottomPanel(
-                current, here,
+                current, current.exercises.getOrNull(pages.currentPage), clock,
                 onSet = { check(pages.currentPage, it) },
                 onNext = { show(it) },
                 onFinish = { finishing = true },
             )
         }
+        AnimatedVisibility(holding, enter = if (still) fadeIn() else slideInVertically(settle()) { it }, exit = if (still) fadeOut() else slideOutVertically(settle()) { it }) {
+            // The last one stays while the page slides away.
+            val last = remember { mutableStateOf(clock) }
+            if (holding) last.value = clock
+            last.value?.let { Holding(it, current) }
+        }
     }
     if (adding) ExercisePicker(t[T.AddExercise], { adding = false }) { save(current.copy(exercises = current.exercises + core.training.added(it))); show(current.exercises.size) }
     if (discarding) Confirm(t[T.DiscardWorkout], t[T.DiscardWorkoutBody], t[T.DiscardWorkout], { discarding = false }) {
-        RestTimer.stop()
+        TrainingClock.set(core, null)
         core.training.discard(current.id)
         go.back()
     }
     if (finishing) FinishSheet(current, { finishing = false }) { effort, note ->
         finishing = false
-        RestTimer.stop()
+        TrainingClock.set(core, null)
         val finished = core.training.finish(current.copy(note = note.trim()), effort)
         if (finished == null) go.back() else go.replace(Route.WorkoutDetail(finished.workout.id, justFinished = true))
     }
@@ -291,10 +325,10 @@ private fun Steps(workout: Workout, page: Int) {
 
 /** What to do now, always in the same place: slide to finish the set, rest, go on or stop. */
 @Composable
-private fun BottomPanel(workout: Workout, here: WorkoutExercise?, onSet: (SetEntry) -> Unit, onNext: (Int) -> Unit, onFinish: () -> Unit) {
+private fun BottomPanel(workout: Workout, here: WorkoutExercise?, clock: WorkoutClock?, onSet: (SetEntry) -> Unit, onNext: (Int) -> Unit, onFinish: () -> Unit) {
     val t = LocalTexts.current
     val core = LocalCore.current
-    val rest = RestTimer.rest.collectAsStateWithLifecycle().value
+    val rest = clock?.takeIf { it.running == Running.Rest }
     val open = here?.sets?.firstOrNull { !it.done }
     val index = workout.exercises.indexOf(here)
     val next = if (index >= 0) WorkoutSteps.goesTo(workout, index) else WorkoutSteps.firstOpen(workout).takeIf { WorkoutSteps.openSets(workout) > 0 }
@@ -308,7 +342,10 @@ private fun BottomPanel(workout: Workout, here: WorkoutExercise?, onSet: (SetEnt
                 else if (shown == 1 && open != null) {
                     val mark = WorkoutSteps.marks(here.sets)[here.sets.indexOf(open)]
                     val ready = WorkoutSteps.canCheck(open, counting ?: Counting.Reps)
-                    SlideToFinish(t.with(if (ready) T.SlideToFinish else T.FillInFirst, mark), t.set(open).takeIf { ready }, open.id, ready) { onSet(open) }
+                    if (counting?.timed == true) {
+                        val goal = core.training.clocks.planned(workout, here.id)
+                        Go(goal?.let { t.with(T.HoldStart, t.held(it)) } ?: t[T.HoldTimer], { TrainingClock.set(core, core.training.clocks.begin(workout, here.id, core.store.now.ms())) }, icon = R.drawable.ic_timer)
+                    } else SlideToFinish(t.with(if (ready) T.SlideToFinish else T.FillInFirst, mark), t.set(open).takeIf { ready }, open.id, ready) { onSet(open) }
                 } else if (shown == 2) {
                     if (next != null) Go(t[T.NextExercise], { onNext(next) }) else Go(t[T.FinishWorkout], onFinish, icon = R.drawable.ic_check)
                 }
@@ -318,25 +355,79 @@ private fun BottomPanel(workout: Workout, here: WorkoutExercise?, onSet: (SetEnt
 }
 
 @Composable
-private fun Resting(rest: Rest) {
+private fun Resting(rest: WorkoutClock) {
     val t = LocalTexts.current
+    val core = LocalCore.current
     val ground = LocalGround.current
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(rest) {
-        while (rest.secondsLeft(now) > 0) {
-            now = System.currentTimeMillis()
-            delay(200)
-        }
-    }
+    val left = shown(rest)
     Column(Modifier.padding(horizontal = 8.dp), Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(t.clock(rest.secondsLeft(now)), Modifier.semantics { contentDescription = t[T.Rest] }, color = Color.White, style = Figure.giant, maxLines = 1, softWrap = false)
-            Text(rest.next?.let { t.with(T.RestNext, it) } ?: "", Modifier.weight(1f).padding(start = 16.dp), color = ground.quiet, maxLines = 3, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleSmall)
+            Text(t.clock(left), Modifier.semantics { contentDescription = t[T.Rest] }, color = Color.White, style = Figure.giant, maxLines = 1, softWrap = false)
+            Column(Modifier.weight(1f).padding(start = 16.dp)) {
+                Text(t.next(rest)?.let { t.with(T.RestNext, it) } ?: "", color = ground.quiet, maxLines = 3, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleSmall)
+                if (rest.leadsOn) Text(t[T.StartsItself], color = ground.pop, style = MaterialTheme.typography.titleSmall)
+            }
         }
-        Meter(rest.secondsLeft(now).toDouble(), rest.totalSeconds.toDouble(), t[T.Rest], color = ground.pop)
+        Meter(left.toDouble(), (rest.total ?: 0).toDouble(), t[T.Rest], color = ground.pop)
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
-            SoftButton({ RestTimer.extend(30) }) { Text(t[T.AddThirtySeconds]) }
-            Button({ RestTimer.stop() }, Modifier.weight(1f)) { Text(t[T.SkipRest]) }
+            SoftButton({ TrainingClock.longer(core, 30) }) { Text(t[T.AddThirtySeconds]) }
+            Button({ TrainingClock.stop(core) }, Modifier.weight(1f)) { Text(t[T.SkipRest]) }
+        }
+    }
+}
+
+/** The seconds of a clock, as they go by. */
+@Composable
+private fun shown(clock: WorkoutClock): Int {
+    val now = LocalCore.current.store.now
+    var second by remember(clock) { mutableIntStateOf(clock.shown(now.ms())) }
+    LaunchedEffect(clock) {
+        while (true) {
+            second = clock.shown(now.ms())
+            delay(50)
+        }
+    }
+    return second
+}
+
+/** A set in seconds takes the whole screen, because the phone lies on the floor next to somebody. */
+@Composable
+private fun Holding(clock: WorkoutClock, workout: Workout) = Painted(Place.Night) {
+    val t = LocalTexts.current
+    val core = LocalCore.current
+    val ground = LocalGround.current
+    val view = LocalView.current
+    val second = shown(clock)
+    val goal = clock.total?.takeIf { clock.running == Running.Hold }
+    val entry = workout.exercises.firstOrNull { it.id == clock.entryId }
+    val focus = LocalFocusManager.current
+    DisposableEffect(Unit) {
+        // Somebody may still be typing when the pause ends.
+        focus.clearFocus()
+        view.keepScreenOn = true
+        onDispose { view.keepScreenOn = false }
+    }
+    BackHandler { TrainingClock.stop(core) }
+    Column(
+        Modifier.fillMaxSize().background(ground.field).pointerInput(Unit) { }.safeDrawingPadding().padding(horizontal = 20.dp, vertical = 8.dp),
+        Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally,
+    ) {
+        Row(Modifier.widthIn(max = PageWidth).fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(clock.next.orEmpty(), maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleLarge)
+                entry?.sets?.indexOfFirst { !it.done }?.takeIf { it >= 0 }?.let { n -> Quiet(t.with(T.SetLabel, WorkoutSteps.marks(entry.sets)[n])) }
+            }
+            SoundButton()
+        }
+        Column(Modifier.widthIn(max = PageWidth).weight(1f), Arrangement.Center, Alignment.CenterHorizontally) {
+            Text(if (clock.running == Running.Ready) t[T.HoldReady] else goal?.let { t.with(T.HoldGoal, t.held(it)) }.orEmpty(), color = ground.quiet, style = MaterialTheme.typography.titleLarge)
+            // Has to be readable from the floor.
+            Text(if (second < 120) "$second" else t.clock(second), color = if (clock.running == Running.Ready) ground.pop else Color.White, style = Figure.giant.copy(fontSize = 140.sp), maxLines = 1, softWrap = false)
+            if (goal != null) Meter((goal - second).toDouble(), goal.toDouble(), t[T.Seconds], color = ground.pop)
+        }
+        Row(Modifier.widthIn(max = PageWidth).fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+            if (goal != null) SoftButton({ TrainingClock.longer(core, 10) }) { Text(t[T.AddTenSeconds]) }
+            Button({ TrainingClock.stop(core) }, Modifier.weight(1f)) { Text(t[T.HoldStop]) }
         }
     }
 }
@@ -392,7 +483,6 @@ private fun ExercisePage(entry: WorkoutExercise, index: Int, count: Int, go: Nav
     var menu by remember { mutableStateOf(false) }
     var swapping by remember { mutableStateOf(false) }
     var watching by remember { mutableStateOf(false) }
-    var holding by remember { mutableStateOf(false) }
     val move = if (!counting.timed && hasCamera()) CountedMove.of(exercise) else null
     val open = entry.sets.firstOrNull { !it.done }
     var editing by remember { mutableStateOf<SetEntry?>(null) }
@@ -431,13 +521,11 @@ private fun ExercisePage(entry: WorkoutExercise, index: Int, count: Int, go: Nav
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         entry.sets.forEachIndexed { n, set -> SetRow(set, marks[n], before.getOrNull(n), counting, onChange = ::change, onOpen = { editing = set }) { onCheck(set) } }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (counting.timed && open != null) SoftButton({ holding = true }) { Glyph(R.drawable.ic_timer, modifier = Modifier.padding(end = 8.dp)); Text(t[T.HoldTimer]) }
             SoftButton({ onChange(entry.copy(sets = entry.sets + core.training.newSet(entry.sets.lastOrNull()))) }) { Text(t[T.AddSet]) }
             SoftButton({ go.open(Route.ExerciseDetail(entry.exerciseId)) }) { Text(t[T.HowTo]) }
         }
     }
     if (watching && move != null && open != null) CountDialog(entry.name, move, { watching = false }, { reps -> watching = false; change(open.copy(reps = reps)) })
-    if (holding && open != null) HoldDialog(entry.name, open.seconds, { holding = false }) { seconds -> holding = false; change(open.copy(seconds = seconds)) }
     if (swapping) SwapSheet(entry, { swapping = false }) { new ->
         swapping = false
         onChange(core.training.swapped(entry, new))

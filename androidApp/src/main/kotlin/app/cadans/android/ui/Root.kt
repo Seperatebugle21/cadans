@@ -108,6 +108,7 @@ import app.cadans.android.ui.food.ScannerDialog
 import app.cadans.android.ui.food.ShoppingScreen
 import app.cadans.android.ui.food.TargetsScreen
 import app.cadans.android.ui.health.ActivitiesScreen
+import app.cadans.android.ui.health.ActivityScreen
 import app.cadans.android.ui.health.BodyScreen
 import app.cadans.android.ui.health.CheckInScreen
 import app.cadans.android.ui.health.HealthScreen
@@ -169,8 +170,10 @@ import app.cadans.android.ui.training.BestScreen
 import app.cadans.android.ui.training.DayScreen
 import app.cadans.android.ui.training.ExerciseScreen
 import app.cadans.android.ui.training.ExercisesScreen
+import app.cadans.android.ui.training.LiftScreen
 import app.cadans.android.ui.training.MusclesScreen
 import app.cadans.android.ui.training.PlanScreen
+import app.cadans.android.ui.training.ProgrammeScreen
 import app.cadans.android.ui.training.ProposalScreen
 import app.cadans.android.ui.training.RoutineEditorScreen
 import app.cadans.android.ui.training.SessionRunScreen
@@ -468,13 +471,15 @@ private fun NavGraphBuilder.screens(go: Navigator, touched: Offset?) {
 
     at<Route.ActiveWorkout>(Place.Training, go) { WorkoutScreen(go) }
     at<Route.WorkoutDetail>(Place.Training, go) { WorkoutDetailScreen(go, it.id, it.justFinished) }
-    at<Route.RoutineEditor>(Place.Training, go) { RoutineEditorScreen(go, it.id) }
+    at<Route.RoutineEditor>(Place.Training, go) { if (LocalCore.current.training.goals.leads(it.id)) ProgrammeScreen(go) else RoutineEditorScreen(go, it.id) }
     at<Route.Plan>(Place.Training, go) { PlanScreen(go) }
     at<Route.Proposal>(Place.Training, go) { ProposalScreen(go, PlanWish.of(it.wish)) }
     at<Route.Exercises>(Place.Training, go) { ExercisesScreen(go) }
     at<Route.ExerciseDetail>(Place.Training, go) { ExerciseScreen(go, it.id) }
     at<Route.Day>(Place.Training, go) { DayScreen(go, LocalDate.parse(it.day)) }
     at<Route.Best>(Place.Training, go) { BestScreen(go, Move.valueOf(it.move)) }
+    at<Route.Programme>(Place.Training, go) { ProgrammeScreen(go) }
+    at<Route.Lift>(Place.Training, go) { LiftScreen(go, it.exerciseId) }
     at<Route.Muscles>(Place.Blush, go) { MusclesScreen(go) }
     at<Route.Session>(Place.Training, go) { SessionScreen(go, SessionKind.valueOf(it.kind)) }
     at<Route.SessionRun>(Place.Training, go) { SessionRunScreen(go, SessionKind.valueOf(it.kind), it.minutes, it.turn) }
@@ -494,6 +499,7 @@ private fun NavGraphBuilder.screens(go: Navigator, touched: Offset?) {
     at<Route.Night>(Place.Sky, go) { NightScreen(go, LocalDate.parse(it.day)) }
     at<Route.MetricDetail>(Place.Health, go) { MetricScreen(go, Metric.valueOf(it.metric)) }
     at<Route.Activities>(Place.Friends, go) { ActivitiesScreen(go) }
+    at<Route.Activity>(Place.Friends, go) { ActivityScreen(go, it.id) }
     at<Route.CheckIn>(Place.Blush, go) { CheckInScreen(go, LocalDate.parse(it.day)) }
     at<Route.Links>(Place.Health, go) { LinksScreen(go) }
     at<Route.Milestones>(Place.Sky, go) { MilestonesScreen(go) }

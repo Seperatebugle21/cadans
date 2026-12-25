@@ -18,11 +18,11 @@ import app.cadans.android.R
 import app.cadans.android.ui.LocalCore
 import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.Navigator
+import app.cadans.android.ui.Route
 import app.cadans.android.ui.live
 import app.cadans.android.ui.onboarding.Label
 import app.cadans.android.ui.parts.Action
 import app.cadans.android.ui.parts.Choices
-import app.cadans.android.ui.parts.Confirm
 import app.cadans.android.ui.parts.DayLine
 import app.cadans.android.ui.parts.Effort
 import app.cadans.android.ui.parts.Empty
@@ -33,7 +33,6 @@ import app.cadans.android.ui.parts.Screen
 import app.cadans.android.ui.parts.TextButton
 import app.cadans.android.ui.parts.TimeLine
 import app.cadans.android.ui.parts.rows
-import app.cadans.model.Activity
 import app.cadans.model.ActivityType
 import app.cadans.text.T
 import kotlinx.datetime.DateTimeUnit
@@ -62,18 +61,16 @@ fun ActivitiesScreen(go: Navigator) {
     val today = core.store.now.today()
     val list = live { it.health.activities(today.minus(365, DateTimeUnit.DAY), today) }
     var adding by remember { mutableStateOf(false) }
-    var deleting by remember { mutableStateOf<Activity?>(null) }
     Screen(t[T.Activities], go::back, actions = { Action(R.drawable.ic_add, t[T.AddActivity]) { adding = true } }) {
         if (list == null) return@Screen
         if (list.isEmpty()) item { Empty(null, t[T.ActivitiesEmpty], t[T.AddActivity]) { adding = true } }
         rows(list, { it.id }) { a ->
             val energy = a.energyKcal?.let { if (a.energyEstimated) t.with(T.EnergyEstimated, t.number(it)) else t.kcal(it) }
             val facts = listOfNotNull(t.relative(a.day), t.duration(a.minutes), a.distanceM?.let(t::distance), a.distanceM?.let { t.pace(a.type, it, a.minutes) }, energy)
-            Entry(t.of(a.type), facts.joinToString(" · "), iconOf(a.type), trailing = { Action(R.drawable.ic_delete, "${t[T.Delete]}: ${t.of(a.type)}") { deleting = a } }) { deleting = a }
+            Entry(t.of(a.type), facts.joinToString(" · "), iconOf(a.type)) { go.open(Route.Activity(a.id)) }
         }
     }
     if (adding) AddActivity { adding = false }
-    deleting?.let { a -> Confirm("${t[T.Delete]}: ${t.of(a.type)}", t[T.DiscardWorkoutBody], t[T.Delete], { deleting = null }) { core.health.deleteActivity(a.id) } }
 }
 
 @Composable

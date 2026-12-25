@@ -27,7 +27,7 @@ struct CadansApp: App {
             app.lock.follow(now, app)
             if now == .background { News.schedule(app.core) }
             guard now == .active else { return }
-            RestTimer.shared.refresh()
+            TrainingClock.shared.refresh()
             Task { await app.comeBack() }
         }
         .backgroundTask(.appRefresh(News.task)) {
@@ -61,7 +61,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
 
     /// With the app open the workout already shows that the pause is over, and it makes its own sound.
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
-        notification.request.identifier == RestTimer.alertId ? [] : notification.request.identifier.hasPrefix("reminder-") || notification.request.identifier.hasPrefix(News.prefix) ? [.banner, .list, .sound] : [.sound]
+        notification.request.identifier.hasPrefix(TrainingClock.alerts) ? [] : notification.request.identifier.hasPrefix("reminder-") || notification.request.identifier.hasPrefix(News.prefix) ? [.banner, .list, .sound] : [.sound]
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler done: @escaping () -> Void) {

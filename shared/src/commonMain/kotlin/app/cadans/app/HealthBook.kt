@@ -1,5 +1,11 @@
 package app.cadans.app
 
+import app.cadans.health.ActivityJudge
+import app.cadans.health.ActivityNote
+import app.cadans.health.ActivityReport
+import app.cadans.health.ActivityTrack
+import app.cadans.health.NightJudge
+import app.cadans.health.NightNote
 import app.cadans.health.NightReport
 import app.cadans.health.Nights
 import app.cadans.health.Recovery
@@ -8,6 +14,7 @@ import app.cadans.health.SignalReading
 import app.cadans.health.SleepMath
 import app.cadans.health.SleepSummary
 import app.cadans.health.Statistics
+import app.cadans.health.Tracks
 import app.cadans.model.Activity
 import app.cadans.model.ActivityType
 import app.cadans.model.AgeBand
@@ -97,6 +104,12 @@ class HealthBook internal constructor(private val store: RecordStore, private va
     fun nightReport(day: LocalDate): NightReport? =
         night(day)?.let { Nights.report(it, nights(Days.shift(day, -Nights.BASELINE_DAYS), Days.shift(day, -1)), sleepGoalMinutes()) }
 
+    /** What there is to say about [report] in a few lines. */
+    fun nightNote(report: NightReport): NightNote {
+        val day = report.night.day
+        return NightJudge.judge(report, nights(Days.shift(day, -Nights.BASELINE_DAYS), Days.shift(day, -1)), now::minuteOfDay)
+    }
+
     fun addNight(day: LocalDate, startMs: Long, endMs: Long): SleepNight {
         val minutes = ((endMs - startMs) / 60_000).toInt()
         require(minutes in 30..18 * 60) { "Unlikely length of sleep" }
@@ -146,6 +159,28 @@ class HealthBook internal constructor(private val store: RecordStore, private va
         )
         store.save(shelves.activities, activity)
         return activity
+    }
+
+    fun activity(id: String): Activity? = store.get(shelves.activities, id)
+
+    /** Everything about one activity. [track] is what the health app of the phone recorded, or null when there is nothing. */
+    fun activityReport(activity: Activity, track: ActivityTrack?): ActivityReport =
+        Tracks.report(activity, track, before(activity), profiles.profile()?.ageOn(activity.day))
+
+    fun activityNote(report: ActivityReport): ActivityNote {
+        val activity = report.activity
+        val minor = profiles.profile()?.ageBandOn(now.today())?.isMinor ?: true
+        return ActivityJudge.judge(report, before(activity), if (minor) null else movedMinutes(activity.day))
+    }
+
+    private fun before(activity: Activity): List<Activity> = activities(Days.shift(activity.day, -365), activity.day).filter { it.startMs < activity.startMs }
+
+    /** All movement in the seven days until [day]: activities, and the trainings of this app that are not in there already. */
+    private fun movedMinutes(day: LocalDate): Int {
+        val from = Days.shift(day, -6)
+        val activities = activities(from, day)
+        val own = store.between(shelves.workouts, from, day).filter { w -> !w.isActive && activities.none { overlaps(w.startedAtMs, w.endedAtMs, it) } }
+        return activities.sumOf { it.minutes } + own.sumOf { it.minutes }
     }
 
     fun deleteActivity(id: String) = store.delete(shelves.activities, id)

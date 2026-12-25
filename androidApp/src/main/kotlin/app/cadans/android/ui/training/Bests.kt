@@ -11,8 +11,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +30,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -46,6 +50,7 @@ import app.cadans.android.ui.live
 import app.cadans.android.ui.parts.Action
 import app.cadans.android.ui.parts.Chart
 import app.cadans.android.ui.parts.Confirm
+import app.cadans.android.ui.parts.DayLine
 import app.cadans.android.ui.parts.ExerciseFigure
 import app.cadans.android.ui.parts.Fitted
 import app.cadans.android.ui.parts.Go
@@ -62,42 +67,65 @@ import app.cadans.android.ui.parts.SoftButton
 import app.cadans.android.ui.parts.rows
 import app.cadans.android.workout.Sounds
 import app.cadans.home.Place
+import app.cadans.model.Exercise
 import app.cadans.social.Move
 import app.cadans.text.T
 import app.cadans.training.Attempt
 import app.cadans.training.Best
+import app.cadans.training.Drawing
+import app.cadans.training.LiftBest
+import app.cadans.training.LiftMark
 import kotlin.math.roundToInt
 
-/** The records, two next to each other. */
+/** The records, two next to each other. After those that are counted come the weights that somebody wrote down. */
 @Composable
-fun Bests(bests: List<Best>, go: Navigator) {
+fun Bests(bests: List<Best>, lifts: List<LiftBest>, go: Navigator) {
+    val t = LocalTexts.current
+    val training = LocalCore.current.training
     val across = if (LocalDensity.current.fontScale > 1.3f) 1 else 2
-    Column(Modifier.padding(top = 4.dp, bottom = 12.dp), Arrangement.spacedBy(12.dp)) {
-        bests.chunked(across).forEach { row ->
-            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), Arrangement.spacedBy(12.dp)) {
-                row.forEach { best -> BestCard(best, Modifier.weight(1f).fillMaxHeight()) { go.open(Route.Best(best.move.name)) } }
-            }
+    var picking by remember { mutableStateOf(false) }
+    var lifting by remember { mutableStateOf<Exercise?>(null) }
+    val cards: List<@Composable (Modifier) -> Unit> = bests.map { best ->
+        @Composable { modifier: Modifier ->
+            val record = best.best
+            val name = t.of(best.move)
+            val note = if (record != null) t.date(record.day) else t[T.BestNone]
+            BestCard(name, record?.let { t.score(best.move, it.value) }, note, remember(best.exerciseId) { training.drawing(best) }, modifier, if (record != null) "${t.attempt(record)}, $note" else "$name, $note") { go.open(Route.Best(best.move.name)) }
+        }
+    } + lifts.map { lift ->
+        @Composable { modifier: Modifier ->
+            val record = lift.best
+            val score = record?.let { t.kg(it.kg) }
+            val note = record?.let { (if (it.reps == 1) "" else "× ${it.reps} · ") + t.date(it.day) }.orEmpty()
+            BestCard(lift.name, score, note, remember(lift.exerciseId) { training.exercise(lift.exerciseId)?.let(training::drawing) }, modifier, listOfNotNull(lift.name, score, note).joinToString()) { go.open(Route.Lift(lift.exerciseId)) }
         }
     }
+    Column(Modifier.padding(top = 4.dp, bottom = 12.dp), Arrangement.spacedBy(12.dp)) {
+        cards.chunked(across).forEach { row ->
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), Arrangement.spacedBy(12.dp)) {
+                row.forEach { card -> card(Modifier.weight(1f).fillMaxHeight()) }
+                if (row.size < across) Spacer(Modifier.weight(1f))
+            }
+        }
+        SoftButton({ picking = true }) {
+            Icon(painterResource(R.drawable.ic_add), null, Modifier.padding(end = 8.dp).size(20.dp))
+            Text(t[T.LiftAdd])
+        }
+    }
+    if (picking) ExercisePicker(t[T.LiftWhich], { picking = false }) { lifting = it }
+    lifting?.let { exercise -> FillLift(exercise, { lifting = null }) { lifting = null; go.open(Route.Lift(exercise.id)) } }
 }
 
 @Composable
-private fun BestCard(best: Best, modifier: Modifier, onOpen: () -> Unit) = Painted(Place.Blush) {
-    val t = LocalTexts.current
-    val training = LocalCore.current.training
-    val drawing = remember(best.exerciseId) { training.drawing(best) }
-    val name = t.of(best.move)
-    val record = best.best
-    val note = if (record != null) t.date(record.day) else t[T.BestNone]
-    val spoken = if (record != null) "${t.attempt(record)}, $note" else "$name, $note"
+private fun BestCard(name: String, score: String?, note: String, drawing: Drawing?, modifier: Modifier, spoken: String, onOpen: () -> Unit) = Painted(Place.Blush) {
     Column(
         modifier.clip(MaterialTheme.shapes.extraLarge).clickable(role = Role.Button, onClick = onOpen).background(LocalGround.current.field).padding(18.dp)
             .clearAndSetSemantics { contentDescription = spoken; role = Role.Button; onClick { onOpen(); true } },
     ) {
         if (drawing != null) ExerciseFigure(drawing, Modifier.fillMaxWidth().height(84.dp))
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.heightIn(min = 14.dp).weight(1f))
         Fitted(name, style = MaterialTheme.typography.titleMedium)
-        Fitted(record?.let { t.score(best.move, it.value) } ?: "–", style = Figure.large)
+        Fitted(score ?: "–", style = Figure.large)
         Quiet(note)
     }
 }
@@ -192,6 +220,91 @@ private fun FillIn(move: Move, onDismiss: () -> Unit, onSave: (Int) -> Unit) {
                 NumberField(t[if (move.seconds) T.Seconds else T.RepsLong], units, { units = it.take(4) }, Modifier.weight(1f), whole = true, last = true)
             }
             Go(t[T.Save], { onSave(value) }, enabled = value in 1..most, icon = R.drawable.ic_check)
+        }
+    }
+}
+
+/** Everything about the heaviest weight of one exercise: how it grew, and a new one. */
+@Composable
+fun LiftScreen(go: Navigator, id: String) {
+    val core = LocalCore.current
+    val t = LocalTexts.current
+    val exercise = remember(id) { core.training.exercise(id) }
+    val lift = live(id) { Known(it.training.lift(id)) }?.lift
+    val drawing = remember(id) { exercise?.let(core.training::drawing) }
+    var filling by remember { mutableStateOf(false) }
+    var broken by rememberSaveable { mutableStateOf(false) }
+    var deleting by remember { mutableStateOf<LiftMark?>(null) }
+    Screen(lift?.name ?: exercise?.name.orEmpty(), go::back) {
+        if (drawing != null) item { ExerciseFigure(drawing, Modifier.fillMaxWidth().padding(vertical = 12.dp).height(if (drawing.width > drawing.height) 120.dp else 200.dp)) }
+        val best = lift?.best
+        if (best != null) item {
+            Column(Modifier.padding(bottom = 14.dp)) {
+                Rolling(t.kg(best.kg), Figure.giant)
+                val since = listOfNotNull(if (best.reps == 1) null else t.with(T.RepsCount, best.reps), t.dateLong(best.day)).joinToString(" · ")
+                Text(if (broken) t[T.BestNew] else since, style = MaterialTheme.typography.titleMedium)
+                t.oneRep(best)?.let { Quiet(it) }
+            }
+        }
+        item {
+            Column(Modifier.padding(bottom = 8.dp), Arrangement.spacedBy(10.dp)) {
+                if (exercise != null) {
+                    Go(t[T.LiftAdd], { broken = false; filling = true }, icon = R.drawable.ic_add)
+                    SoftButton({ go.open(Route.ExerciseDetail(id)) }) { Text(t[T.HowTo]) }
+                }
+            }
+        }
+        if (lift == null) return@Screen
+        if (lift.marks.size > 1) item {
+            Section(t[T.Progress]) { Chart(lift.marks.asReversed().mapIndexed { i, m -> Point(i.toDouble(), t.date(m.day), m.kg) }, { t.kg(it) }, lift.name) }
+        }
+        item { Section(t[T.LiftAll]) { } }
+        rows(lift.marks, { it.id ?: "${it.atMs}" }) { mark ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) { Line(t.lift(mark.kg, mark.reps), t.relative(mark.day), if (mark.id == null) t[T.LiftTrained] else null) }
+                if (mark.id != null) Action(R.drawable.ic_delete, "${t[T.Delete]}: ${t.lift(mark.kg, mark.reps)}") { deleting = mark }
+            }
+        }
+    }
+    if (filling && exercise != null) FillLift(exercise, { filling = false }) { filling = false; broken = it }
+    deleting?.let { mark -> Confirm("${t[T.Delete]}: ${t.lift(mark.kg, mark.reps)}", t[T.DiscardWorkoutBody], t[T.Delete], { deleting = null }) { mark.id?.let(core.training::deleteLift) } }
+}
+
+private class Known(val lift: LiftBest?)
+
+/** The weight, how many times, and when. [onSaved] hears whether it is a new record. */
+@Composable
+private fun FillLift(exercise: Exercise, onDismiss: () -> Unit, onSaved: (Boolean) -> Unit) {
+    val t = LocalTexts.current
+    val core = LocalCore.current
+    val haptics = LocalHapticFeedback.current
+    val play = rememberSounds()
+    val today = core.store.now.today()
+    val now = remember(exercise.id) { core.training.lift(exercise.id)?.best }
+    var kg by rememberSaveable { mutableStateOf("") }
+    var reps by rememberSaveable { mutableStateOf("1") }
+    var day by remember { mutableStateOf(today) }
+    val weight = t.parse(kg)
+    val count = reps.toIntOrNull()
+    Sheet(onDismiss) {
+        Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp).navigationBarsPadding(), Arrangement.spacedBy(14.dp)) {
+            Column {
+                Headline(exercise.name, style = MaterialTheme.typography.headlineSmall)
+                if (now != null) Quiet(t.with(T.LiftNow, t.lift(now.kg, now.reps)))
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                NumberField("kg", kg, { kg = it }, Modifier.weight(1f))
+                NumberField(t[T.RepsLong], reps, { reps = it.take(3) }, Modifier.weight(1f), whole = true, last = true)
+            }
+            DayLine(t[T.LiftWhen], day, today) { day = it }
+            Go(t[T.Save], {
+                val record = core.training.addLift(exercise, weight ?: 0.0, count ?: 0, day)
+                if (record) {
+                    haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                    play(Sounds.Cue.Done)
+                }
+                onSaved(record)
+            }, enabled = core.training.canLift(weight, count), icon = R.drawable.ic_check)
         }
     }
 }

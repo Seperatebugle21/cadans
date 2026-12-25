@@ -159,6 +159,20 @@ enum Sample {
         _ = core.health.addActivity(type: .cycling, day: ride, startMs: clock.at(day: ride, minuteOfDay: 840), minutes: 95, distanceM: 38_200.0.boxed, effort: 5.boxed, note: "")
     }
 
+    /// With -track the run went around a park, with a heart that climbs along. A virtual iPhone has no such thing in Apple Health.
+    static func track(_ activity: CadansCore.Activity) -> ActivityTrack? {
+        guard ProcessInfo.processInfo.arguments.contains("-track"), activity.type == .running else { return nil }
+        let all = Int(activity.minutes) * 12
+        let at = { (index: Int) in activity.startMs + Int64(index) * 5000 }
+        let way = (0...all).map { index in
+            let turn = Double(index) / Double(all) * 2.15 * .pi
+            let far = 1 + 0.22 * sin(3 * turn) + 0.09 * sin(7 * turn)
+            return TrackPoint(atMs: at(index), latitude: 50.811 + 0.0088 * far * sin(turn), longitude: 4.376 + 0.0128 * far * cos(turn), altitudeM: (74 + 26 * sin(turn * 1.5)).boxed)
+        }
+        let beats = stride(from: 0, through: all, by: 3).map { Beat(atMs: at($0), beats: Int32(118 + 44 * Double($0) / Double(all) + 9 * sin(Double($0) / 25))) }
+        return ActivityTrack(route: way, beats: beats, steps: 7420.boxed, ascentM: nil)
+    }
+
     private static func food(_ core: AppCore, _ today: Day) {
         let foods = [("havermout", 60.0), ("melk halfvol", 200), ("banaan", 120), ("volkoren brood", 105), ("kipfilet", 150), ("rijst", 180)].compactMap { name, grams in
             core.nutrition.search(text: name).first { $0.per100g.amounts.count > 6 }.map { (food: $0, grams: grams) }

@@ -4,9 +4,9 @@ import SwiftUI
 /// Every place that a tab can open on top of its first screen.
 enum Route: Hashable {
     case settings, profile, permissions, reminders, healthData, account, backup, trash, about, arrange
-    case plan, proposal(PlanWish), routine(String?), workout(String, justFinished: Bool), exercises, exercise(String), best(Move), day(Day), muscles, session(SessionKind)
+    case plan, programme, proposal(PlanWish), routine(String?), workout(String, justFinished: Bool), exercises, exercise(String), best(Move), lift(String), day(Day), muscles, session(SessionKind)
     case report, week(Int), recipes, shopping, recipe(String?), recipeLink, targets, nutrients(Day), product(String), avoid
-    case recovery, body, sleep, night(Day), metric(Metric), activities, links, checkIn(Day), milestones
+    case recovery, body, sleep, night(Day), metric(Metric), activities, activity(String), links, checkIn(Day), milestones
     case friends, addFriend(String?), sendRoutine(String), sentRoutine(Int64), socialSettings, news, feedback
     case developer, adminReports, adminFeedback, adminProducts, adminPeople, adminPerson(String), adminLetIn, adminServer
     case group(String), groupPeople(String), newGroup
@@ -16,13 +16,13 @@ enum Route: Hashable {
     var hue: Hue {
         switch self {
         case .settings, .profile, .permissions, .reminders, .healthData, .account, .backup, .trash, .about, .arrange, .feedback, .developer, .adminReports, .adminFeedback, .adminProducts, .adminPeople, .adminPerson, .adminLetIn, .adminServer: .home
-        case .plan, .proposal, .routine, .workout, .exercises, .exercise, .best, .day: .training
+        case .plan, .programme, .proposal, .routine, .workout, .exercises, .exercise, .best, .lift, .day: .training
         case .recipes, .shopping, .recipe, .recipeLink, .targets, .nutrients, .product, .avoid: .food
         case .recovery, .body, .metric, .links, .report, .week: .health
         case .muscles, .checkIn: .blush
         case let .session(kind): kind.place.hue
         case .sleep, .night, .milestones: .sky
-        case .activities, .friends, .addFriend, .sendRoutine, .sentRoutine, .socialSettings, .news, .group, .groupPeople, .newGroup, .post, .posts, .newPost, .challenge, .newChallenge, .challengeForm, .challengeRead: .friends
+        case .activities, .activity, .friends, .addFriend, .sendRoutine, .sentRoutine, .socialSettings, .news, .group, .groupPeople, .newGroup, .post, .posts, .newPost, .challenge, .newChallenge, .challengeForm, .challengeRead: .friends
         }
     }
 }
@@ -299,6 +299,7 @@ struct Stack<Root: View>: View {
 }
 
 struct Destination: View {
+    @Environment(AppModel.self) private var app
     let route: Route
 
     var body: some View {
@@ -324,11 +325,13 @@ struct Destination: View {
         case .arrange: ArrangeScreen()
         case .plan: PlanScreen()
         case .proposal(let wish): ProposalScreen(wish: wish)
-        case let .routine(id): RoutineEditor(id: id)
+        case .programme: ProgrammeScreen()
+        case let .routine(id): if app.core.training.goals.leads(routineId: id) { ProgrammeScreen() } else { RoutineEditor(id: id) }
         case let .workout(id, justFinished): WorkoutDetail(id: id, justFinished: justFinished)
         case .exercises: ExerciseLibrary()
         case let .exercise(id): ExerciseScreen(id: id)
         case let .best(move): BestScreen(move: move)
+        case let .lift(id): LiftScreen(id: id)
         case .muscles: MusclesScreen()
         case let .session(kind): SessionScreen(kind: kind)
         case .report: ReportScreen()
@@ -373,6 +376,7 @@ struct Destination: View {
         case let .day(day): DayScreen(day: day)
         case let .metric(metric): MetricScreen(metric: metric)
         case .activities: ActivitiesScreen()
+        case let .activity(id): ActivityScreen(id: id)
         case .links: LinksScreen()
         case let .checkIn(day): CheckInScreen(day: day)
         case .milestones: MilestonesScreen()

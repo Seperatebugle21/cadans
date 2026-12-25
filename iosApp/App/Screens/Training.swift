@@ -10,16 +10,20 @@ private struct TrainingData {
     let plan: PlanToday
     let week: [PlannedDay]
     let bests: [Best]
+    let lifts: [LiftBest]
+    let goal: GoalProgress?
 
     init(_ core: AppCore) {
         active = core.training.activeWorkout()
-        routines = core.training.routines()
+        routines = core.training.ownRoutines()
         next = core.training.nextRoutine()
         weeks = core.training.weeks(count: 12)
         diary = core.training.diary()
         plan = core.training.planToday()
         week = core.training.plannedWeek()
         bests = core.training.bests()
+        lifts = core.training.lifts()
+        goal = core.training.goals.progress()
     }
 }
 
@@ -37,6 +41,7 @@ struct TrainingScreen: View {
                 start(data)
                 if data.plan.state != PlanState.none { Block(title: t[.thisWeek]) { PlannedWeek(days: data.week, today: app.core.today) { router.open(.day($0)) } } }
                 routines(data)
+                GoalCard(progress: data.goal)
                 SessionCards()
                 history(data)
             }
@@ -129,7 +134,7 @@ struct TrainingScreen: View {
             }
         }
         Leads(.muscles, t[.muscleVolumeTitle])
-        Block(title: t[.bests]) { Bests(bests: data.bests) }
+        Block(title: t[.bests]) { Bests(bests: data.bests, lifts: data.lifts) }
     }
 }
 

@@ -72,11 +72,13 @@ import app.cadans.android.ui.Route
 import app.cadans.android.ui.StatusBarOn
 import app.cadans.android.ui.groundOf
 import app.cadans.android.ui.health.MilestoneBlock
+import app.cadans.android.ui.health.iconOf
 import app.cadans.android.ui.live
 import app.cadans.android.ui.parts.Action
 import app.cadans.android.ui.parts.Arrow
 import app.cadans.android.ui.parts.Bars
 import app.cadans.android.ui.parts.Button
+import app.cadans.android.ui.parts.Entry
 import app.cadans.android.ui.parts.Face
 import app.cadans.android.ui.parts.FoodPlate
 import app.cadans.android.ui.parts.Glyph
@@ -389,7 +391,7 @@ private fun Contents(card: HomeCard, data: TodayData, go: Navigator, lead: Boole
                 if (steps != null) Quiet(t.within(t.of(Metric.Steps)))
                 if (steps == null && data.activity == null) Quiet(t[T.ActivitiesEmpty])
             }
-            data.activity?.let { Line(t.of(it.type), t.duration(it.minutes), t.relative(it.day)) }
+            data.activity?.let { a -> Entry(t.of(a.type), "${t.relative(a.day)} · ${t.duration(a.minutes)}", iconOf(a.type)) { go.open(Route.Activity(a.id)) } }
         }
         HomeCard.Water -> Told(name) { WaterBlock(data.day, data.water, data.target.waterMl) }
         HomeCard.Weight -> {

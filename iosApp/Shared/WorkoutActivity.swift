@@ -9,9 +9,15 @@ struct WorkoutAttributes: ActivityAttributes {
         var all: Int
         /// "7 of 18 sets", in the user's language.
         var progress: String
+        /// The pause, or a set that is counted in seconds.
         var restStarts: Date?
         var restEnds: Date?
         var next: String?
+        /// What is held right now. Null during a pause.
+        var held: String?
+        /// What starts by itself after the pause, and until when. The app may sleep at that moment.
+        var follows: String?
+        var followsUntil: Date?
     }
 
     var name: String

@@ -7,7 +7,10 @@ import app.cadans.coach.Questions
 import app.cadans.coach.Topic
 import app.cadans.coach.Understood
 import app.cadans.coach.WeekMenu
+import app.cadans.health.ActivityReport
 import app.cadans.health.Confidence
+import app.cadans.health.NightReport
+import app.cadans.health.Rating
 import app.cadans.health.RecoveryBand
 import app.cadans.health.RecoveryEstimate
 import app.cadans.home.HomeCard
@@ -48,6 +51,9 @@ data class DayAdvice(val call: DayCall, val title: String, val body: String, val
 
 /** One part of the full analysis. The card tells which colour it has and what it opens. */
 data class CoachPart(val card: HomeCard, val title: String, val value: String, val lines: List<String>)
+
+/** What the coach thinks of one night or one activity: a verdict to see at a glance, and a few lines about why. */
+data class CoachNote(val rating: Rating, val title: String, val lines: List<String>)
 
 /** Where an answer can lead. */
 enum class CoachStep { Start, Continue, Food, Targets, Recovery, Sleep, CheckIn, Training, Weight, Links, Permissions }
@@ -272,6 +278,25 @@ class CoachTalk internal constructor(
         for (part in analysis()) append("- ${part.title}: ${part.value}. ${part.lines.joinToString(" ")}\n")
     }
 
+    // One night and one activity
+
+    /** Null without permission to look at sleep. */
+    fun night(report: NightReport): CoachNote? {
+        if (!may(CoachPermission.Sleep)) return null
+        val note = health.nightNote(report)
+        return CoachNote(note.rating, t.title(note), note.lines.map(t::about))
+    }
+
+    /** Null without permission to look at training. */
+    fun activity(report: ActivityReport): CoachNote? {
+        if (!may(CoachPermission.Training)) return null
+        val note = health.activityNote(report)
+        return CoachNote(note.rating, t.title(note), (note.good + note.better).map { t.about(it, report) })
+    }
+
+    /** The last night in one line, for whoever asks how it was. */
+    private fun ownNight(): String? = health.nightReport(now.today())?.let(::night)?.let { "${it.title}. ${it.lines.joinToString(" ")}" }
+
     // Aloud
 
     /** The answer on [topic] for somebody who listens, such as through Siri. */
@@ -423,7 +448,7 @@ class CoachTalk internal constructor(
             Topic.WhatTrain -> if (no != null) say(no, step = CoachStep.Permissions) else say(*whatTrain().toTypedArray(), step = start() ?: CoachStep.Training, next = listOf(Topic.TrainNow, Topic.RestDays))
             Topic.TrainNow -> if (no != null) say(t[T.Say_TrainNow], no, step = CoachStep.Permissions) else trainNow(question)
             Topic.Recovery -> say(*(no?.let(::listOf) ?: ownRecovery()).toTypedArray(), t[T.Say_Recovery], step = if (no != null) CoachStep.Permissions else if (recovery() == null) CoachStep.CheckIn else CoachStep.Recovery, next = listOf(Topic.TrainNow, Topic.Sleep))
-            Topic.Sleep -> say(*(no?.let(::listOf) ?: sleepPart().lines).toTypedArray(), t[T.Say_Sleep], step = if (no != null) CoachStep.Permissions else CoachStep.Sleep, next = listOf(Topic.LateTraining, Topic.Caffeine))
+            Topic.Sleep -> say(*(no?.let(::listOf) ?: (listOfNotNull(ownNight()) + sleepPart().lines)).toTypedArray(), t[T.Say_Sleep], step = if (no != null) CoachStep.Permissions else CoachStep.Sleep, next = listOf(Topic.LateTraining, Topic.Caffeine))
             Topic.Weight -> say(no ?: weightPart().let { if (it.value == "–") it.lines.first() else "${it.value}. ${it.lines.first()}" }, t[T.Say_Weight], step = if (no != null) CoachStep.Permissions else CoachStep.Weight, next = if (isMinor) emptyList() else listOf(Topic.LoseFat, Topic.BuildMuscle))
             Topic.Steps -> say(no ?: stepsPart().lines.firstOrNull(), t[T.Say_Steps], step = CoachStep.Permissions.takeIf { no != null }, next = listOf(Topic.Cardio))
             Topic.Together -> together(question)

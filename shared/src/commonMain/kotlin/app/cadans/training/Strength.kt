@@ -25,7 +25,11 @@ object Strength {
     fun estimatedMax(set: SetEntry): Double? {
         val weight = set.weightKg ?: return null
         val reps = (set.reps ?: return null) + (set.rir ?: set.rpe?.let { (10 - it).toInt() } ?: 0)
-        if (!set.countsAsWork || weight <= 0 || reps !in 1..MAX_REPS_FOR_ESTIMATE) return null
+        return if (set.countsAsWork) estimatedMax(weight, reps) else null
+    }
+
+    fun estimatedMax(weight: Double, reps: Int): Double? {
+        if (weight <= 0 || reps !in 1..MAX_REPS_FOR_ESTIMATE) return null
         if (reps == 1) return weight
         val epley = weight * (1 + reps / 30.0)
         val brzycki = weight * 36.0 / (37.0 - reps)
@@ -68,11 +72,15 @@ object Strength {
     private val FORM = listOf(RecordKind.EstimatedMax, RecordKind.MostReps, RecordKind.LongestHold)
     private const val AROUND_DAYS = 45
 
-    /** Records set in [workout] against [history]. The first time an exercise is done is a baseline, not a record. */
-    fun records(workout: Workout, history: List<Workout>): List<PersonalRecord> {
+    /**
+     * Records set in [workout] against [history] and the [lifts] that somebody wrote down. The first time an exercise is
+     * done is a baseline, not a record.
+     */
+    fun records(workout: Workout, history: List<Workout>, lifts: List<Lift> = emptyList()): List<PersonalRecord> {
         val earlier = history.filter { it.id != workout.id && it.startedAtMs < workout.startedAtMs }
         return workout.exercises.flatMap { exercise ->
-            val past = earlier.flatMap { it.exercises }.filter { it.exerciseId == exercise.exerciseId }.map(::bests)
+            val past = earlier.flatMap { it.exercises }.filter { it.exerciseId == exercise.exerciseId }.map(::bests) +
+                lifts.filter { it.exerciseId == exercise.exerciseId && it.atMs < workout.startedAtMs }.map { mapOf(RecordKind.HeaviestWeight to it.kg, RecordKind.EstimatedMax to (estimatedMax(it.kg, it.reps) ?: it.kg)) }
             bests(exercise).mapNotNull { (kind, value) ->
                 val previous = past.mapNotNull { it[kind] }.maxOrNull()
                 if (previous != null && value > previous + 1e-6) {

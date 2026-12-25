@@ -357,6 +357,12 @@ HoldTimer | Start the timer | Start de timer | Lancer le chrono | Timer starten
 HoldReady | Get ready | Maak je klaar | Prépare-toi | Mach dich bereit
 HoldGoal | Goal: {0} | Doel: {0} | Objectif : {0} | Ziel: {0}
 HoldStop | Stop | Stop | Arrêter | Stopp
+HoldStart | Start {0} | Start {0} | Démarrer {0} | {0} starten
+HoldNow | Now: {0} | Nu: {0} | Maintenant : {0} | Jetzt: {0}
+HoldOver | Done. Now rest | Klaar. Nu rusten | Terminé. Repos | Geschafft. Jetzt Pause
+HoldLast | Done | Klaar | Terminé | Geschafft
+StartsItself | Starts by itself | Start vanzelf | Démarre tout seul | Startet von selbst
+AddTenSeconds | +10 s | +10 s | +10 s | +10 s
 Rest | Rest | Rust | Repos | Pause
 WeightKg | kg | kg | kg | kg
 Seconds | Seconds | Seconden | Secondes | Sekunden
@@ -445,6 +451,60 @@ BestByCamera | Counted by the camera | Geteld door de camera | Compté par la ca
 BestReps | How many in one go? | Hoeveel in één keer? | Combien d’affilée ? | Wie viele am Stück?
 BestHeld | How long did you hold on? | Hoelang hield je vol? | Combien de temps as-tu tenu ? | Wie lange hast du durchgehalten?
 BestSave | Save {0} | {0} opslaan | Enregistrer {0} | {0} speichern
+LiftAdd | Add a record | Record toevoegen | Ajouter un record | Rekord hinzufügen
+LiftWhich | Which exercise? | Welke oefening? | Quel exercice ? | Welche Übung?
+LiftHeaviest | Your heaviest weight | Je zwaarste gewicht | Ta charge la plus lourde | Dein schwerstes Gewicht
+LiftEstimate | About {0} for one repetition | Ongeveer {0} voor één herhaling | Environ {0} pour une répétition | Etwa {0} für eine Wiederholung
+LiftTrained | From a training | Uit een training | D’un entraînement | Aus einem Training
+LiftNow | Your record now: {0} | Je record nu: {0} | Ton record actuel : {0} | Dein Rekord jetzt: {0}
+LiftWhen | When? | Wanneer? | Quand ? | Wann?
+LiftAll | Everything you lifted | Alles wat je tilde | Tout ce que tu as soulevé | Alles, was du gehoben hast
+AimTitle | Towards one goal | Naar één doel | Vers un objectif | Auf ein Ziel hin
+AimBody | Your first pull-up, 50 push-ups in a row or 3 minutes of plank. You choose, and every week builds up to it. | Je eerste pull-up, 50 push-ups op rij of 3 minuten planken. Jij kiest, en elke week bouwt ernaartoe. | Ta première traction, 50 pompes d’affilée ou 3 minutes de gainage. Tu choisis, et chaque semaine t’en rapproche. | Dein erster Klimmzug, 50 Liegestütze am Stück oder 3 Minuten Plank. Du wählst, und jede Woche bringt dich näher.
+AimWhich | What do you want to reach? | Wat wil je bereiken? | Que veux-tu atteindre ? | Was willst du erreichen?
+AimWeight | A weight | Een gewicht | Une charge | Ein Gewicht
+AimAbleTitle | What can you do now? | Wat kun je nu? | Que peux-tu faire maintenant ? | Was schaffst du jetzt?
+AimAbleWeight | How much can you lift once? | Hoeveel kun je één keer heffen? | Combien peux-tu soulever une fois ? | Wie viel schaffst du einmal?
+AimAbleNone | Fill in 0 if you cannot do one yet. | Vul 0 in als het er nog geen enkele is. | Mets 0 si tu n’en fais pas encore. | Trag 0 ein, wenn du noch keinen schaffst.
+AimAbleKnown | This is what I know from your records and trainings. | Dit weet ik uit je records en trainingen. | C’est ce que je sais de tes records et entraînements. | Das weiß ich aus deinen Rekorden und Trainings.
+AimTarget | Your goal | Je doel | Ton objectif | Dein Ziel
+AimDays | On which days? | Op welke dagen? | Quels jours ? | An welchen Tagen?
+AimFirstPullUp | Your first pull-up | Je eerste pull-up | Ta première traction | Dein erster Klimmzug
+AimPullUps | {0} pull-ups in a row | {0} pull-ups op rij | {0} tractions d’affilée | {0} Klimmzüge am Stück
+AimPushUps | {0} push-ups in a row | {0} push-ups op rij | {0} pompes d’affilée | {0} Liegestütze am Stück
+AimSquats | {0} squats in a row | {0} squats op rij | {0} squats d’affilée | {0} Kniebeugen am Stück
+AimPlank | Plank for {0} | {0} planken | {0} de gainage | {0} Plank
+AimTestName | {0}: test day | {0}: testdag | {0} : jour de test | {0}: Testtag
+AimTestMost | as many as you can | zoveel je kunt | autant que tu peux | so viele du schaffst
+AimTestHold | as long as you can | zo lang je kunt | aussi longtemps que tu peux | so lange du kannst
+AimGround | the basis | de basis | les bases | die Grundlage
+AimLength | {0} weeks, until about {1} | {0} weken, tot rond {1} | {0} semaines, jusque vers le {1} | {0} Wochen, bis etwa {1}
+AimWeekOf | Week {0} of {1} | Week {0} van {1} | Semaine {0} sur {1} | Woche {0} von {1}
+AimWeekNumber | Week {0} | Week {0} | Semaine {0} | Woche {0}
+AimWeeks | Week by week | Week per week | Semaine par semaine | Woche für Woche
+AimAllWeeks | Show every week | Toon alle weken | Voir toutes les semaines | Alle Wochen zeigen
+AimNext | Your next training | Je volgende training | Ton prochain entraînement | Dein nächstes Training
+AimStart | Start this programme | Start dit programma | Commencer ce programme | Dieses Programm starten
+AimReplaces | This takes the place of {0}. That one goes to the trash for 30 days. | Dit komt in de plaats van {0}. Dat gaat 30 dagen naar de prullenbak. | Cela remplace {0}. Il reste 30 jours dans la corbeille. | Das ersetzt {0}. Es bleibt 30 Tage im Papierkorb.
+AimChange | Another goal or other days | Ander doel of andere dagen | Autre objectif ou autres jours | Anderes Ziel oder andere Tage
+AimStop | Stop this programme | Stop dit programma | Arrêter ce programme | Dieses Programm beenden
+AimStopBody | Your trainings stay. The programme goes to the trash, where you can get it back for 30 days. | Je trainingen blijven. Het programma gaat naar de prullenbak, daar kun je het 30 dagen terughalen. | Tes entraînements restent. Le programme va dans la corbeille, où tu peux le récupérer pendant 30 jours. | Deine Trainings bleiben. Das Programm kommt in den Papierkorb und ist dort 30 Tage wiederherstellbar.
+AimReached | You did it! | Het is je gelukt! | Tu as réussi ! | Du hast es geschafft!
+AimReachedOn | Reached on {0} | Gehaald op {0} | Atteint le {0} | Erreicht am {0}
+AimNew | Choose a new goal | Kies een nieuw doel | Choisir un nouvel objectif | Neues Ziel wählen
+AimOnward | That went well. On to the next training. | Dat ging goed. Op naar de volgende training. | C’était bien. Place au prochain entraînement. | Das lief gut. Weiter zum nächsten Training.
+AimAgain | That was not quite enough yet, so we do it once more. | Dat was nog net niet genoeg, dus we doen het nog eens. | Ce n’était pas tout à fait assez, alors on recommence. | Das hat noch nicht ganz gereicht, also noch einmal.
+AimEasier | It was too much twice, so we take one step back. | Het was twee keer te veel, dus we doen een stapje terug. | C’était trop deux fois, alors on recule d’un pas. | Es war zweimal zu viel, also gehen wir einen Schritt zurück.
+AimAhead | You can do more than planned, so I skipped a part. | Je kunt meer dan gepland, dus ik sloeg een stuk over. | Tu peux faire plus que prévu, alors j’ai sauté une étape. | Du schaffst mehr als geplant, also habe ich einen Teil übersprungen.
+AimRested | You have not trained for this in a while, so we start a bit lighter. | Je trainde hier een tijdje niet voor, dus we beginnen iets lichter. | Tu ne t’es pas entraîné pour ça depuis un moment, alors on reprend plus léger. | Du hast dafür länger nicht trainiert, also fangen wir etwas leichter an.
+AimAlreadyThere | You can already do that. Choose a higher goal. | Dat kun je al. Kies een hoger doel. | Tu y arrives déjà. Choisis un objectif plus élevé. | Das schaffst du schon. Wähl ein höheres Ziel.
+AimTooMuch | That number is too high. | Dat getal is te hoog. | Ce nombre est trop élevé. | Diese Zahl ist zu hoch.
+AimTooFar | That takes more than half a year. Go for {0} first. | Dat duurt langer dan een halfjaar. Ga eerst voor {0}. | Cela prend plus de six mois. Vise d’abord {0}. | Das dauert länger als ein halbes Jahr. Nimm dir erst {0} vor.
+AimTakeReach | Take {0} | Neem {0} | Prendre {0} | {0} nehmen
+AimNeedsBar | You need a bar to hang from, and a low bar or a sturdy table for the inverted row. | Je hebt een stang nodig om aan te hangen, en een lage stang of stevige tafel voor de inverted row. | Il te faut une barre pour te suspendre, et une barre basse ou une table solide pour le rowing inversé. | Du brauchst eine Stange zum Hängen und eine niedrige Stange oder einen stabilen Tisch für das umgekehrte Rudern.
+AimSpotter | On the test day, have somebody stand next to you, or use safety bars. | Laat op de testdag iemand naast je staan, of gebruik veiligheidsstangen. | Le jour du test, demande à quelqu’un de rester à côté, ou utilise des barres de sécurité. | Lass am Testtag jemanden neben dir stehen oder nutze Sicherheitsstangen.
+AimFollows | The programme follows you: does it go too fast, then a week comes back. Can you do more, then it goes faster. | Het programma volgt jou: gaat het te snel, dan komt een week terug. Kun je meer, dan gaat het sneller. | Le programme te suit : si ça va trop vite, une semaine revient. Si tu peux faire plus, ça accélère. | Das Programm folgt dir: Geht es zu schnell, kommt eine Woche noch einmal. Schaffst du mehr, geht es schneller.
+AimExpected | Expected at the end of the week: {0} | Verwacht op het einde van de week: {0} | Attendu en fin de semaine : {0} | Erwartet am Ende der Woche: {0}
 RecordWas | was {0} | was {0} | avant {0} | vorher {0}
 RepeatWorkout | Repeat this workout | Deze training herhalen | Refaire cette séance | Dieses Training wiederholen
 DuplicateRoutine | Duplicate | Dupliceren | Dupliquer | Duplizieren
@@ -695,6 +755,79 @@ NightLength | Length of the night | Lengte van de nacht | Durée de la nuit | L�
 NightAsleepShare | Part of it asleep | Deel daarvan geslapen | Part de sommeil | Davon geschlafen
 NightTimesAwake | Times awake | Keer wakker geworden | Nombre de réveils | Mal aufgewacht
 NightUsual | Usually asleep | Slaap je gewoonlijk | Sommeil habituel | Sonst geschlafen
+NightNote_Good | You slept well | Goed geslapen | Bien dormi | Gut geschlafen
+NightNote_Fair | A fair night | Redelijk geslapen | Nuit correcte | Ganz gut geschlafen
+NightNote_Restless | A restless night | Onrustig geslapen | Nuit agitée | Unruhig geschlafen
+NightNote_Poor | Too little sleep | Te weinig geslapen | Trop peu de sommeil | Zu wenig geschlafen
+NightSay_Enough | You slept {0}, and that is enough. | Je sliep {0}, en dat is genoeg. | Tu as dormi {0}, c’est suffisant. | Du hast {0} geschlafen, das ist genug.
+NightSay_Almost | You slept {0}, just under your goal of {1}. | Je sliep {0}, net onder je doel van {1}. | Tu as dormi {0}, juste en dessous de ton objectif de {1}. | Du hast {0} geschlafen, knapp unter deinem Ziel von {1}.
+NightSay_Short | You slept {0}, and that is {1} less than your goal. | Je sliep {0}, en dat is {1} minder dan je doel. | Tu as dormi {0}, soit {1} de moins que ton objectif. | Du hast {0} geschlafen, das sind {1} weniger als dein Ziel.
+NightSay_Long | You slept {0}, a lot longer than your goal of {1}. | Je sliep {0}, een stuk langer dan je doel van {1}. | Tu as dormi {0}, bien plus que ton objectif de {1}. | Du hast {0} geschlafen, deutlich länger als dein Ziel von {1}.
+NightSay_DeepMore | You had more deep sleep than usual: {0} instead of {1}. | Je had meer diepe slaap dan gewoonlijk: {0} in plaats van {1}. | Tu as eu plus de sommeil profond que d’habitude : {0} au lieu de {1}. | Du hattest mehr Tiefschlaf als sonst: {0} statt {1}.
+NightSay_RemMore | You had more REM sleep than usual: {0} instead of {1}. | Je had meer remslaap dan gewoonlijk: {0} in plaats van {1}. | Tu as eu plus de sommeil paradoxal que d’habitude : {0} au lieu de {1}. | Du hattest mehr REM-Schlaf als sonst: {0} statt {1}.
+NightSay_HeartCalm | Your heart came to rest better than usual: {0}. | Je hart kwam beter tot rust dan gewoonlijk: {0}. | Ton cœur s’est mieux reposé que d’habitude : {0}. | Dein Herz kam besser zur Ruhe als sonst: {0}.
+NightSay_OneGo | You slept almost without waking up. | Je sliep bijna aan één stuk door. | Tu as dormi presque d’une traite. | Du hast fast ohne Unterbrechung geschlafen.
+NightSay_Restless | You were awake for {0} in between. | Je lag tussendoor {0} wakker. | Tu es resté éveillé {0} pendant la nuit. | Du lagst zwischendurch {0} wach.
+NightSay_HeartHigh | Your heart beat faster than usual: {0}. That can come from eating late, alcohol, stress or falling ill. | Je hart klopte sneller dan gewoonlijk: {0}. Dat kan komen door laat eten, alcohol, stress of een ziekte die opkomt. | Ton cœur battait plus vite que d’habitude : {0}. Cela peut venir d’un repas tardif, de l’alcool, du stress ou d’une maladie qui arrive. | Dein Herz schlug schneller als sonst: {0}. Das kann von spätem Essen, Alkohol, Stress oder einer nahenden Krankheit kommen.
+NightSay_VariabilityLow | Your heart rate variability was lower than usual: {0}. | Je hartslagvariatie was lager dan gewoonlijk: {0}. | Ta variabilité cardiaque était plus basse que d’habitude : {0}. | Deine Herzfrequenzvariabilität war niedriger als sonst: {0}.
+NightSay_DeepLess | You had less deep sleep than usual: {0} instead of {1}. | Je had minder diepe slaap dan gewoonlijk: {0} in plaats van {1}. | Tu as eu moins de sommeil profond que d’habitude : {0} au lieu de {1}. | Du hattest weniger Tiefschlaf als sonst: {0} statt {1}.
+NightSay_RemLess | You had less REM sleep than usual: {0} instead of {1}. | Je had minder remslaap dan gewoonlijk: {0} in plaats van {1}. | Tu as eu moins de sommeil paradoxal que d’habitude : {0} au lieu de {1}. | Du hattest weniger REM-Schlaf als sonst: {0} statt {1}.
+NightSay_LateToBed | You fell asleep {0} later than usual. | Je viel {0} later in slaap dan gewoonlijk. | Tu t’es endormi {0} plus tard que d’habitude. | Du bist {0} später eingeschlafen als sonst.
+NightSay_BedAt | Be in bed around {0} tonight to reach your goal. | Lig vanavond rond {0} in bed om je doel te halen. | Sois au lit vers {0} ce soir pour atteindre ton objectif. | Sei heute Abend gegen {0} im Bett, um dein Ziel zu erreichen.
+NightSay_Calm | A cool, dark room and no screen in the last half hour help. | Een koele, donkere kamer en geen scherm het laatste half uur helpen. | Une chambre fraîche et sombre, et pas d’écran la dernière demi-heure, cela aide. | Ein kühles, dunkles Zimmer und kein Bildschirm in der letzten halben Stunde helfen.
+NightSay_EasyDay | Take it a little easier today and drink enough. | Doe het vandaag iets rustiger aan en drink genoeg. | Vas-y un peu plus doucement aujourd’hui et bois assez. | Mach es heute etwas ruhiger und trink genug.
+ActivityNote_Strong | Strong work | Sterk gedaan | Beau travail | Stark gemacht
+ActivityNote_Good | Well done | Goed gedaan | Bien joué | Gut gemacht
+ActivityNote_Fair | Good, with something to work on | Goed, met een werkpunt | Bien, avec un point à travailler | Gut, mit einem Punkt zum Üben
+Did_Longest | Your farthest in a year: {0}. Before, it was {1}. | Je verste in een jaar: {0}. Daarvoor was het {1}. | Ta plus longue distance en un an : {0}. Avant, c’était {1}. | Deine weiteste Strecke seit einem Jahr: {0}. Davor waren es {1}.
+Did_LongestTime | Your longest in a year: {0}. | Je langste in een jaar: {0}. | Ta plus longue durée en un an : {0}. | Deine längste Einheit seit einem Jahr: {0}.
+Did_Fastest | Your fastest in a year over this distance: {0}. | Je snelste in een jaar over deze afstand: {0}. | Ta plus rapide en un an sur cette distance : {0}. | Deine schnellste seit einem Jahr über diese Strecke: {0}.
+Did_Quicker | You were quicker than usual: {0} instead of {1}. | Je was sneller dan gewoonlijk: {0} in plaats van {1}. | Tu étais plus rapide que d’habitude : {0} au lieu de {1}. | Du warst schneller als sonst: {0} statt {1}.
+Did_Farther | You went farther than usual: {0} instead of {1}. | Je ging verder dan gewoonlijk: {0} in plaats van {1}. | Tu es allé plus loin que d’habitude : {0} au lieu de {1}. | Du warst weiter unterwegs als sonst: {0} statt {1}.
+Did_StrongFinish | Your second half was {0} quicker than the first. That is how you divide your strength well. | Je tweede helft ging {0} sneller dan de eerste. Zo verdeel je je krachten goed. | Ta seconde moitié était {0} plus rapide que la première. C’est bien répartir son effort. | Deine zweite Hälfte war {0} schneller als die erste. So teilst du deine Kraft gut ein.
+Did_EvenPace | You kept the same pace from start to finish. | Je hield van begin tot einde hetzelfde tempo aan. | Tu as gardé la même allure du début à la fin. | Du hast von Anfang bis Ende dasselbe Tempo gehalten.
+Did_EasyBase | You stayed calm for {0} of the time. That builds your endurance. | Je bleef {0} van de tijd rustig. Zo bouw je uithouding op. | Tu es resté dans l’effort facile {0} du temps. C’est ce qui construit ton endurance. | Du bist {0} der Zeit locker geblieben. So baust du Ausdauer auf.
+Did_Climbed | You climbed {0}. That makes your legs strong. | Je klom {0}. Daar krijg je sterke benen van. | Tu as grimpé {0}. Cela renforce tes jambes. | Du bist {0} hochgestiegen. Das macht deine Beine stark.
+Did_WeekDone | You are at {0} of movement this week, more than the healthy 150 minutes. | Je zit deze week aan {0} beweging, meer dan de gezonde 150 minuten. | Tu en es à {0} d’activité cette semaine, plus que les 150 minutes conseillées. | Du bist diese Woche bei {0} Bewegung, mehr als die gesunden 150 Minuten.
+Did_First | Your first time in Cadans. A good start. | Je eerste keer in Cadans. Een goed begin. | Ta première fois dans Cadans. Un bon début. | Dein erstes Mal in Cadans. Ein guter Anfang.
+Did_Back | Good that you picked it up again after {0} days. | Goed dat je het na {0} dagen weer opnam. | Bravo d’avoir repris après {0} jours. | Schön, dass du nach {0} Tagen wieder angefangen hast.
+Did_GoodTime | {0} of movement is good for your heart. | {0} bewegen is goed voor je hart. | {0} d’activité, c’est bon pour ton cœur. | {0} Bewegung sind gut für dein Herz.
+Did_Moved | You moved for {0}. Every minute counts. | Je hebt {0} bewogen. Elke minuut telt. | Tu as bougé pendant {0}. Chaque minute compte. | Du hast dich {0} bewegt. Jede Minute zählt.
+Did_FastStart | You started too fast: {0}, and then {1}. Begin calmer next time, then you keep it up longer. | Je begon te snel: {0}, en daarna {1}. Begin de volgende keer rustiger, dan hou je het langer vol. | Tu es parti trop vite : {0}, puis {1}. Commence plus calmement la prochaine fois, tu tiendras plus longtemps. | Du bist zu schnell gestartet: {0}, danach {1}. Beginne nächstes Mal ruhiger, dann hältst du länger durch.
+Did_Faded | Your second half was {0} slower. Start a little calmer and drink enough beforehand. | Je tweede helft ging {0} trager. Start iets rustiger en drink vooraf genoeg. | Ta seconde moitié était {0} plus lente. Pars un peu plus calmement et bois assez avant. | Deine zweite Hälfte war {0} langsamer. Starte etwas ruhiger und trink vorher genug.
+Did_TooHard | You were in the heavy zones for {0} of the time. Keep the next one easy, so that you can still talk. | Je zat {0} van de tijd in de zware zones. Hou de volgende rustig, zodat je nog kan praten. | Tu étais {0} du temps dans les zones dures. Fais la prochaine tranquillement, en pouvant encore parler. | Du warst {0} der Zeit in den harten Zonen. Mach die nächste locker, sodass du noch reden kannst.
+Did_BigStep | This was {0} farther than your farthest of the past month. Take it easy tomorrow, and build up in smaller steps. | Dit was {0} verder dan je verste van de voorbije maand. Doe het morgen rustig aan en bouw op in kleinere stappen. | C’était {0} de plus que ta plus longue distance du dernier mois. Vas-y doucement demain et progresse par petites étapes. | Das war {0} weiter als deine weiteste Strecke im letzten Monat. Mach morgen ruhig und steigere dich in kleineren Schritten.
+Did_Tired | You were slower than usual with a higher heart rate: {0} instead of {1}. You may have been tired. | Je was trager dan gewoonlijk met een hogere hartslag: {0} in plaats van {1}. Misschien was je nog moe. | Tu étais plus lent que d’habitude avec un cœur plus rapide : {0} au lieu de {1}. Tu étais peut-être fatigué. | Du warst langsamer als sonst bei höherem Puls: {0} statt {1}. Vielleicht warst du noch müde.
+Did_LittleLonger | Try to go five minutes longer next time than these {0}. | Probeer de volgende keer vijf minuten langer dan deze {0}. | Essaie de faire cinq minutes de plus que ces {0} la prochaine fois. | Versuch es nächstes Mal fünf Minuten länger als diese {0}.
+Zone_Rest | Very light | Heel licht | Très léger | Sehr leicht
+Zone_Easy | Easy | Rustig | Facile | Locker
+Zone_Steady | Steady | Stevig | Soutenu | Zügig
+Zone_Hard | Heavy | Zwaar | Dur | Hart
+Zone_Top | Maximum | Maximaal | Maximal | Maximal
+AveragePace | Average pace | Gemiddeld tempo | Allure moyenne | Durchschnittstempo
+AverageSpeed | Average speed | Gemiddelde snelheid | Vitesse moyenne | Durchschnittsgeschwindigkeit
+AverageHeart | Average heart rate | Gemiddelde hartslag | Fréquence cardiaque moyenne | Durchschnittspuls
+HighestHeart | Highest heart rate | Hoogste hartslag | Fréquence cardiaque maximale | Höchster Puls
+Climbed | Climbed | Geklommen | Dénivelé positif | Anstieg
+MovingTime | Moving | In beweging | En mouvement | In Bewegung
+LapsTitle | Every kilometre | Per kilometer | Chaque kilomètre | Jeder Kilometer
+SpeedTitle | Pace along the way | Tempo onderweg | Allure en chemin | Tempo unterwegs
+HeightTitle | Height | Hoogte | Altitude | Höhe
+ZonesTitle | Heart rate zones | Hartslagzones | Zones cardiaques | Pulszonen
+ZonesNote | The zones follow from your age, so they are an estimate. Your own highest heart rate can be ten beats higher or lower. | De zones volgen uit je leeftijd en zijn dus een schatting. Je eigen hoogste hartslag kan tien slagen hoger of lager liggen. | Les zones se déduisent de ton âge, c’est donc une estimation. Ta fréquence maximale peut être dix battements plus haute ou plus basse. | Die Zonen folgen aus deinem Alter und sind daher eine Schätzung. Dein eigener Höchstpuls kann zehn Schläge höher oder niedriger liegen.
+TrackRead | Read route and heart rate | Route en hartslag inlezen | Lire l’itinéraire et le cœur | Strecke und Puls einlesen
+TrackNone | The health app has no route or heart rate for this activity. A watch or an app that records your route adds them. | De gezondheidsapp heeft geen route of hartslag voor deze activiteit. Een horloge of een app die je route opneemt, voegt ze toe. | L’app santé n’a ni itinéraire ni fréquence cardiaque pour cette activité. Une montre ou une app qui enregistre ton parcours les ajoute. | Die Gesundheits-App hat keine Strecke und keinen Puls zu dieser Aktivität. Eine Uhr oder eine App, die deine Strecke aufzeichnet, fügt sie hinzu.
+TrackManual | You typed this activity in yourself, so there is no route or heart rate. | Je gaf deze activiteit zelf in, dus er is geen route of hartslag. | Tu as saisi cette activité toi-même, il n’y a donc ni itinéraire ni fréquence cardiaque. | Du hast diese Aktivität selbst eingetragen, deshalb gibt es keine Strecke und keinen Puls.
+MapOfWay | Map of your route | Kaart van je route | Carte de ton parcours | Karte deiner Strecke
+MapShow | Show the map | Kaart tonen | Afficher la carte | Karte anzeigen
+MapSetting | Map with an activity | Kaart bij een activiteit | Carte avec une activité | Karte bei einer Aktivität
+MapAskApple | The map comes from Apple, which then sees which area you look at. Your route itself stays on your phone. | De kaart komt van Apple, dat dan ziet welk gebied je bekijkt. Je route zelf blijft op je toestel. | La carte vient d’Apple, qui voit alors quelle zone tu regardes. Ton parcours lui-même reste sur ton téléphone. | Die Karte kommt von Apple, das dann sieht, welches Gebiet du ansiehst. Deine Strecke selbst bleibt auf deinem Gerät.
+MapAskOsm | The map comes from OpenStreetMap, which then sees which area you look at. Your route itself stays on your phone. | De kaart komt van OpenStreetMap, dat dan ziet welk gebied je bekijkt. Je route zelf blijft op je toestel. | La carte vient d’OpenStreetMap, qui voit alors quelle zone tu regardes. Ton parcours lui-même reste sur ton téléphone. | Die Karte kommt von OpenStreetMap, das dann sieht, welches Gebiet du ansiehst. Deine Strecke selbst bleibt auf deinem Gerät.
+MapByApple | Map: Apple | Kaart: Apple | Carte : Apple | Karte: Apple
+MapByOsm | Map: © OpenStreetMap contributors | Kaart: © OpenStreetMap-bijdragers | Carte : © les contributeurs d’OpenStreetMap | Karte: © OpenStreetMap-Mitwirkende
+MapMissing | The map could not be loaded. Your route is still here. | De kaart kon niet geladen worden. Je route staat er wel. | La carte n’a pas pu être chargée. Ton parcours est bien là. | Die Karte konnte nicht geladen werden. Deine Strecke ist da.
+MapStart | Start | Start | Départ | Start
+MapFinish | Finish | Aankomst | Arrivée | Ziel
 NightNoPhases | There are no phases for this night. A watch that follows your sleep adds them. | Voor deze nacht zijn er geen fases. Een horloge dat je slaap volgt, voegt ze toe. | Il n’y a pas de phases pour cette nuit. Une montre qui suit ton sommeil les ajoute. | Für diese Nacht gibt es keine Phasen. Eine Uhr, die deinen Schlaf verfolgt, fügt sie hinzu.
 NightNoVitals | Nothing was found for this night about your heart, breathing or oxygen. Wear your watch while you sleep, and let Cadans read these. | Voor deze nacht is er niets gevonden over je hart, ademhaling of zuurstof. Draag je horloge terwijl je slaapt en laat Cadans dit lezen. | Rien n’a été trouvé pour cette nuit sur ton cœur, ta respiration ou ton oxygène. Porte ta montre en dormant et laisse Cadans lire ces données. | Für diese Nacht wurde nichts über Herz, Atmung oder Sauerstoff gefunden. Trag deine Uhr beim Schlafen und lass Cadans das lesen.
 NightRead | Read vital signs | Vitale functies inlezen | Lire les signes vitaux | Vitalwerte einlesen
@@ -1081,7 +1214,7 @@ Say_Today_Slept | You slept {0}. | Je sliep {0}. | Tu as dormi {0}. | Du hast {0
 Aloud_Unknown | I have no answer to that. Ask me for instance what your day looks like, whether you should train today, or what you can still eat. | Daar heb ik geen antwoord op. Vraag me bijvoorbeeld hoe je dag eruitziet, of je vandaag moet trainen of wat je nog kan eten. | Je n’ai pas de réponse à ça. Demande-moi par exemple à quoi ressemble ta journée, si tu dois t’entraîner aujourd’hui ou ce que tu peux encore manger. | Darauf habe ich keine Antwort. Frag mich zum Beispiel, wie dein Tag aussieht, ob du heute trainieren sollst oder was du noch essen kannst.
 Aloud_More | You find the rest in Cadans. | De rest staat in Cadans. | Tu trouves la suite dans Cadans. | Den Rest findest du in Cadans.
 Aloud_Setup | Open Cadans first, so that I get to know you. | Open eerst Cadans, zodat ik je leer kennen. | Ouvre d’abord Cadans, pour que j’apprenne à te connaître. | Öffne zuerst Cadans, damit ich dich kennenlerne.
-Aloud_Locked | Cadans is locked. Open the app for the answer. | Cadans staat op slot. Open de app voor het antwoord. | Cadans est verrouillé. Ouvre l’app pour avoir la réponse. | Cadans ist gesperrt. Öffne die App für die Antwort.
+Aloud_Locked | Cadans is locked. Open the app for the answer, or let Siri answer in the settings of Cadans. | Cadans staat op slot. Open de app voor het antwoord, of laat Siri antwoorden in de instellingen van Cadans. | Cadans est verrouillé. Ouvre l’app pour avoir la réponse, ou autorise Siri dans les réglages de Cadans. | Cadans ist gesperrt. Öffne die App für die Antwort, oder erlaube es Siri in den Einstellungen von Cadans.
 SiriHint | You can also ask Siri: “Coach, what does my day look like?” | Je kan het ook aan Siri vragen: “Coach, hoe ziet mijn dag eruit?” | Tu peux aussi demander à Siri : « Coach, à quoi ressemble ma journée ? » | Du kannst auch Siri fragen: „Coach, wie sieht mein Tag aus?“
 Say_WhatTrain_Next | {0} is next, with {1}. | {0} is aan de beurt, met {1}. | {0} vient ensuite, avec {1}. | {0} ist dran, mit {1}.
 Say_WhatTrain_Behind | {0} got the least work in the last weeks, so that is a good one to add. | {0} kreeg de laatste weken het minst werk, dus dat is een goede om bij te doen. | {0} : le moins travaillé ces dernières semaines, bon à ajouter. | {0} hatte in den letzten Wochen am wenigsten Arbeit und passt gut dazu.
@@ -1157,6 +1290,8 @@ HealthFailed | Apple Health did not answer. Try again in a moment. If you signed
 AppLock | App lock | App vergrendelen | Verrouiller l’app | App-Sperre
 AppLockBody | Asks for your fingerprint, face or phone code when you open the app or were away for a minute. Not during a workout. | Vraagt je vingerafdruk, gezicht of toestelcode als je de app opent of een minuut weg was. Niet tijdens een training. | Demande ton empreinte, ton visage ou le code du téléphone à l’ouverture ou après une minute d’absence. Pas pendant une séance. | Fragt nach Fingerabdruck, Gesicht oder Gerätecode, wenn du die App öffnest oder eine Minute weg warst. Nicht während eines Trainings.
 AppLockNoCode | Set a code on your phone first. | Stel eerst een code in op je toestel. | Définis d’abord un code sur ton téléphone. | Richte zuerst einen Code auf deinem Gerät ein.
+AppLockSiri | Let Siri answer | Siri mag antwoorden | Siri peut répondre | Siri darf antworten
+AppLockSiriBody | Siri answers questions for Coach once your phone is unlocked, also when Cadans itself is locked. | Siri antwoordt op vragen voor Coach zodra je toestel ontgrendeld is, ook als Cadans zelf op slot staat. | Siri répond aux questions pour Coach dès que ton téléphone est déverrouillé, même si Cadans est verrouillé. | Siri beantwortet Fragen an Coach, sobald dein Gerät entsperrt ist, auch wenn Cadans selbst gesperrt ist.
 LockedTitle | Cadans is locked | Cadans is vergrendeld | Cadans est verrouillé | Cadans ist gesperrt
 UnlockTitle | Unlock Cadans | Cadans ontgrendelen | Déverrouiller Cadans | Cadans entsperren
 Unlock | Unlock | Ontgrendelen | Déverrouiller | Entsperren
