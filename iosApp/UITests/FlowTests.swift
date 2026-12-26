@@ -550,7 +550,12 @@ final class FlowTests: AppTestCase {
         if !shown, !first { return }
         XCTAssertTrue(shown, "The workout did not start in Health")
         shoot("workout-first")
-        understood.tap()
+        // It lies over the buttons at the top, also in every test after this one. A slow virtual iPhone sometimes loses a tap.
+        for _ in 0..<5 where understood.exists {
+            understood.tap()
+            if understood.waitForNonExistence(timeout: 8) { break }
+        }
+        XCTAssertFalse(understood.exists, "The words of iOS did not go away")
         sleep(2)
     }
 
