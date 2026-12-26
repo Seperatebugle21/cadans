@@ -317,10 +317,11 @@ final class CoreTests: XCTestCase {
         }
         // The questions that share one shortcut: each has its words in the language of the phone, and Coach knows what is meant.
         XCTAssertGreaterThan(CoachQuestion.allCases.count, 40)
+        let unknown = await MainActor.run { app.t[.aloudUnknown] }
         for question in CoachQuestion.allCases {
             XCTAssertFalse(question.asked.hasPrefix("SiriAsk"), question.rawValue)
             let answer = await Aloud.answer(app) { $0.say(typed: question.asked) }
-            XCTAssertFalse(answer.isEmpty || answer == app.t[.aloudUnknown], question.asked)
+            XCTAssertFalse(answer.isEmpty || answer == unknown, question.asked)
         }
         let names = Bundle.main.object(forInfoDictionaryKey: "INAlternativeAppNames") as? [[String: String]]
         XCTAssertEqual(names?.first?["INAlternativeAppName"], "Coach")

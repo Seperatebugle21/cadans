@@ -173,7 +173,12 @@ enum Sample {
     /// With -track the run went around a park, with a heart that climbs along. A virtual iPhone has no such thing in Apple Health.
     static func track(_ activity: CadansCore.Activity) -> ActivityTrack? {
         if ProcessInfo.processInfo.arguments.contains("-gym"), activity.type == .gym {
-            let beats = (0...Int(activity.minutes) * 4).map { Beat(atMs: activity.startMs + Int64($0) * 15_000, beats: Int32(112 + 26 * sin(Double($0) / 7) + 8 * sin(Double($0) / 2))) }
+            let count = Int(activity.minutes) * 4
+            let beats: [Beat] = (0...count).map { (at: Int) -> Beat in
+                let sets: Double = 26 * sin(Double(at) / 7)
+                let breath: Double = 8 * sin(Double(at) / 2)
+                return Beat(atMs: activity.startMs + Int64(at) * 15_000, beats: Int32(112 + sets + breath))
+            }
             return ActivityTrack(route: [], beats: beats, steps: nil, ascentM: nil)
         }
         guard ProcessInfo.processInfo.arguments.contains("-track"), activity.type == .running else { return nil }
