@@ -42,7 +42,7 @@ object ActivityJudge {
         if (same.size >= 3 && metres != null && farthest != null && metres > farthest * 1.01) well(ActivityRemark.Longest, metres, farthest)
         else if (same.size >= 3 && metres == null && activity.minutes > same.maxOf { it.minutes } + 2) well(ActivityRemark.LongestTime, activity.minutes.toDouble())
         // Only what was at least about as far can be compared. Half as far is always quicker.
-        val alike = same.filter { (it.distanceM ?: 0.0) >= (metres ?: 0.0) * 0.8 && it.distanceM!! > 500 }.map { it.distanceM!! / (it.minutes * 60.0) }
+        val alike = same.mapNotNull { before -> before.distanceM?.takeIf { it > 500 && it >= (metres ?: 0.0) * 0.8 }?.let { it / (before.minutes * 60.0) } }
         val usualSpeed = report.usual?.metresPerSecond
         if (speed != null && alike.size >= 3 && speed > alike.max() * 1.005) well(ActivityRemark.Fastest, speed)
         else if (speed != null && usualSpeed != null && speed >= usualSpeed * 1.03) well(ActivityRemark.Quicker, speed, usualSpeed)

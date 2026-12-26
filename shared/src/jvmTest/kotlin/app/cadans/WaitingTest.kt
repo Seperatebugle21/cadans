@@ -4,12 +4,16 @@ import app.cadans.app.AdminBook
 import app.cadans.app.AppCore
 import app.cadans.app.Reminder
 import app.cadans.app.Shared
+import app.cadans.coach.Topic
+import app.cadans.home.HomeCard
 import app.cadans.model.Nutrient
 import app.cadans.model.Nutrients
+import app.cadans.social.Asks
 import app.cadans.social.ServerProblem
 import app.cadans.store.Days
 import app.cadans.sync.CloudConfig
 import app.cadans.sync.CloudException
+import app.cadans.training.PlannedState
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.respondError
@@ -213,6 +217,93 @@ class WaitingTest {
         social.refresh()
         assertFalse(core.reminders.due(Reminder.Challenge))
         assertEquals(emptyList(), social.calls())
+    }
+
+    /** A challenge of hundred push-ups a week, a month or with the whole group, of which somebody did [done] today. */
+    private fun spread(done: Int, mode: String = "each", period: String = "week", measure: String = "reps", target: Int = 100, before: Int = 0, total: Int = 0) =
+        """[{"id": "c", "mine": true, "measure": "$measure", "what": "Push-ups", "title": "Zomer", "mode": "$mode", "target": $target, "starts": "${Days.shift(today, -1)}", "period": "$period", "periods": 4, "joined": true, "total": $total,
+        "people": [{"id": "me", "name": "Anna", "joined": true, "scores": [{"day": "$today", "value": $done, "extra": $done}, {"day": "${Days.shift(today, -1)}", "value": $before, "extra": $before}]}]}]"""
+
+    private fun friendsPlace() = core.homeCards(workoutActive = false, coachHasNews = false).indexOf(HomeCard.Friends)
+
+    @Test
+    fun aPartOfTheGoalIsNotDone(): Unit = runBlocking {
+        val t = core.texts()
+        calls = """[{"id": 7, "kind": "done", "name": "Bram", "challenge": "c", "at": "${kotlin.time.Instant.fromEpochMilliseconds(now.time)}"}]"""
+        for (period in listOf("day", "week", "month")) {
+            challenges = spread(done = 20, period = period)
+            social.refresh()
+            val board = social.running().single()
+            assertEquals(Asks.Something to 80, board.asks to board.left, period)
+            assertTrue(friendsPlace() <= 1, "It stays at the top: $period")
+            val day = core.dayPlan(today)
+            assertEquals(PlannedState.Open, day.challenges.single().state)
+            assertTrue(t.about(day.challenges.single()).startsWith("still to do · 20 / 100"), t.about(day.challenges.single()))
+            // Nobody hears about a week again on a day on which they did something for it.
+            assertEquals(period == "day", core.reminders.due(Reminder.Challenge))
+            assertEquals(if (period == "day") 1 else 0, social.calls().size)
+
+            challenges = spread(done = 100, period = period)
+            social.refresh()
+            assertEquals(Asks.Done to null, social.running().single().let { it.asks to it.left }, period)
+            assertTrue(friendsPlace() > 1, "Now it goes down: $period")
+            assertEquals(PlannedState.Done, core.dayPlan(today).challenges.single().state)
+            assertEquals(mapOf("day" to "Done for today", "week" to "Goal of this week reached", "month" to "Goal of this month reached").getValue(period), t.done(social.running().single()))
+        }
+
+        // What was done on the days before counts for the week.
+        challenges = spread(done = 20, before = 70)
+        social.refresh()
+        assertEquals(10, social.running().single().left)
+        assertEquals(listOf("70 / 100 a week", "still to do · 90 / 100 a week", "planned · 90 / 100 a week"), (-1..1).map { t.about(core.dayPlan(Days.shift(today, it)).challenges.single()) })
+        challenges = spread(done = 30, before = 70)
+        social.refresh()
+        assertEquals("done · 100 a week", t.about(core.dayPlan(today).challenges.single()))
+        assertTrue(core.dayPlan(Days.shift(today, 1)).challenges.isEmpty(), "The rest of the week asks nothing more")
+    }
+
+    @Test
+    fun coachKnowsHowMuchOfAChallengeIsLeft(): Unit = runBlocking {
+        social.refresh()
+        assertTrue(core.talk.say("How are my challenges going?").startsWith("No challenge asks something of you today."))
+        challenges = spread(done = 20)
+        social.refresh()
+        assertEquals("Still open for your challenges: Zomer: 80 times to go.", core.talk.say("What do I still have to do for my challenge?"))
+        assertTrue("Zomer: 80 times to go" in core.talk.say(Topic.Goals))
+        challenges = spread(done = 100)
+        social.refresh()
+        assertEquals("Your challenges are done for today. Well done.", core.talk.say(Topic.Challenges))
+        assertFalse("Zomer" in core.talk.say(Topic.Goals))
+    }
+
+    @Test
+    fun aGoalOfTheGroupIsDoneWhenTheGroupHasIt(): Unit = runBlocking {
+        challenges = spread(done = 20, mode = "together", period = "day", total = 20)
+        social.refresh()
+        assertEquals(Asks.Something, social.running().single().asks)
+        assertEquals("20 of 100 times", core.texts().progress(social.running().single()))
+        assertFalse(core.reminders.due(Reminder.Challenge), "Today they did something for it")
+        // The others did the rest.
+        challenges = spread(done = 20, mode = "together", period = "day", total = 100)
+        social.refresh()
+        assertEquals(Asks.Done, social.running().single().asks)
+        assertEquals("Reached together", core.texts().done(social.running().single()))
+    }
+
+    @Test
+    fun oneTrainingOrHabitIsAllThatADayCanAsk(): Unit = runBlocking {
+        for (measure in listOf("workouts", "done")) {
+            challenges = spread(done = 1, measure = measure, target = 3)
+            social.refresh()
+            val board = social.running().single()
+            assertEquals(Asks.Done to false, board.asks to board.reached, measure)
+            assertTrue(core.texts().done(board).startsWith("Done for today · 1 of 3 "), core.texts().done(board))
+            assertEquals("1 / 3 a week", core.texts().about(core.dayPlan(today).challenges.single()))
+        }
+        // In a ranking there is always more to do, so there it is enough to have done something.
+        challenges = spread(done = 20, mode = "most").replace("\"target\": 100, ", "")
+        social.refresh()
+        assertEquals(Asks.Done, social.running().single().asks)
     }
 
     @Test

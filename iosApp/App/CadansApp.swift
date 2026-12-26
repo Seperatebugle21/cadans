@@ -56,6 +56,8 @@ struct Opening: View {
 final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         UNUserNotificationCenter.current().delegate = self
+        // Siri learns the questions that share a shortcut.
+        CoachShortcuts.updateAppShortcutParameters()
         return true
     }
 

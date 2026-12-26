@@ -456,6 +456,7 @@ class CoachTalk internal constructor(
             Topic.Steps -> say(no ?: stepsPart().lines.firstOrNull(), t[T.Say_Steps], step = CoachStep.Permissions.takeIf { no != null }, next = listOf(Topic.Cardio))
             Topic.Together -> together(question)
             Topic.Week -> week(question)
+            Topic.Challenges -> challenges(question)
             Topic.About -> say(t[T.Say_About], next = suggestions().take(4))
         }
     }
@@ -546,18 +547,35 @@ class CoachTalk internal constructor(
         val target = profiles.target()
         val open = mutableListOf<String>()
         if (may(CoachPermission.Training)) training.plannedToday().filter { it.state == PlannedState.Open }.forEach { open += t.with(T.Say_Goals_Training, it.routine.name) }
+        open += openChallenges()
         if (may(CoachPermission.Nutrition)) {
             nutrition.left(today, target)?.takeIf { it >= 80 }?.let { open += t.with(T.Say_Goals_Item, t.of(Nutrient.Energy), t.kcal(it)) }
             target.proteinG?.let { it - nutrition.summary(today)[Nutrient.Protein] }?.takeIf { it >= 1 }?.let { open += t.with(T.Say_Goals_Item, t.of(Nutrient.Protein), grams(it)) }
             (target.waterMl - nutrition.water(today)).takeIf { it > 0 }?.let { open += t.with(T.Say_Goals_Item, t[T.Card_Water], "${t.number(it.toDouble())} ml") }
         }
-        val closed = !may(CoachPermission.Training) && !may(CoachPermission.Nutrition)
+        val closed = open.isEmpty() && !may(CoachPermission.Training) && !may(CoachPermission.Nutrition)
         val lines = when {
             closed -> listOf(t.with(T.Say_NoAccess, t.of(CoachPermission.Nutrition)))
             open.isEmpty() -> listOfNotNull(soFar(), t[T.Say_Goals_Done])
             else -> listOfNotNull(soFar()) + listOf(t[T.Say_Goals_Open] + open.joinToString("") { "\n• $it" }) + if (may(CoachPermission.Nutrition)) listOf(t[T.Say_Goals_Tip]) else emptyList()
         }
         return CoachAnswer(question, Topic.Goals, lines, step = if (closed) CoachStep.Permissions else CoachStep.Food.takeIf { open.isNotEmpty() }, next = listOf(Topic.Eat, Topic.Protein, Topic.TrainNow))
+    }
+
+    /** The challenges that still ask something today, with how much. */
+    private fun openChallenges(): List<String> = plan(now.today()).challenges.filter { it.state == PlannedState.Open }.map { day ->
+        val left = day.goal?.minus(day.total)?.takeIf { it > 0 && !day.challenge.isHabit }
+        if (left == null) t.title(day.challenge) else t.with(T.Say_Goals_Item, t.title(day.challenge), t.amount(day.challenge.measure, left))
+    }
+
+    private fun challenges(question: String): CoachAnswer {
+        val open = openChallenges()
+        val line = when {
+            open.isNotEmpty() -> t.with(T.Say_Today_Challenges, open.joinToString(", "))
+            plan(now.today()).challenges.isEmpty() -> t[T.Say_Challenges_None]
+            else -> t[T.Say_Challenges_Done]
+        }
+        return CoachAnswer(question, Topic.Challenges, listOf(line), next = listOf(Topic.Today, Topic.Goals))
     }
 
     private fun soFar(): String? {

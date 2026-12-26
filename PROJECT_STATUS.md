@@ -35,7 +35,7 @@ Last updated on 26 December 2026, version 0.1.0.
 | A page about each night: phases, heart rate, breathing, oxygen, temperature, and a few words from the coach | Tested with made-up nights, never with a real watch | Tested with made-up nights, never with a real watch |
 | Milestones: a weight, a lift or a distance to reach, with or without a day | Tested | Tested |
 | Coach with fixed rules: advice for today, analysis, answers to questions, permissions, memory and proposals | Tested | Tested |
-| Asking the coach without opening the app | Questions behind the icon, read aloud. Tested, never heard on a real phone. The assistant of Google does not take own questions from apps outside the Play Store. | Through Siri in four languages, also with the app lock on unless somebody turns that off. The sentences and answers are tested, **Siri itself was never heard with it** |
+| Asking the coach without opening the app | Questions behind the icon, read aloud. Tested, never heard on a real phone. The assistant of Google does not take own questions from apps outside the Play Store. | Through Siri in four languages, also with the app lock on unless somebody turns that off. The 137 sentences, the 42 other questions and their answers are tested, **Siri itself was never heard with them** |
 | Scanning a product in the coach: everything on the label, warnings, questions about it | Tested, never with a real camera | Tested, never with a real camera |
 | What goes together, such as sleep and energy, and a page about the week that can be shared with friends | Tested | Tested |
 | A product that nobody knows goes to the admins, who approve it for everybody | Tested against a local server. The real one has `0007_products.sql` since 23 December 2026 | Same core, own screens tested with a stand-in server |
@@ -92,7 +92,7 @@ On an iPhone with iOS 26.2 the muscle map stopped answering when somebody chose 
 
 ## Next steps
 
-1. Try what is new on a phone: a photo of a plate, a plank that counts by itself, the page of an activity with a real route, Siri with the app locked, a photo of a label, a guided session, a routine for a friend and a QR code.
+1. Try what is new on a phone: the new questions for Siri, a photo of a plate, a plank that counts by itself, the page of an activity with a real route, Siri with the app locked, a photo of a label, a guided session, a routine for a friend and a QR code.
 2. Check the trademarks for the name ([BRAND](docs/BRAND.md)), and choose a licence for the code.
 3. See whether a code by e-mail arrives from the real server. Then try a new phone, sync, friends and photos with two phones.
 4. An Apple Developer account, if the iPhone app has to go in the App Store or needs push notifications.

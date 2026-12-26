@@ -102,7 +102,7 @@ Pick a ready-made one, such as 100 push-ups a day, or make your own. You can als
 
 - **Say what you want**: type one sentence, for example "one push-up more every day for a year, with Anna". The app fills in the form and shows what it understood. Nothing starts before you check it and confirm.
 - **A goal that goes up**: choose how much is added, and every how many days or weeks. The app shows the first goal, the last one and everything together. You can set a highest number.
-- **On Today**: while something is to do, your challenges are near the top. When all of them are done, the card moves down.
+- **On Today**: while something is to do, your challenges are near the top. The card only moves down when the whole goal is there: 20 of the 100 is not done, and with a goal for a week, a month or the whole group it stays until that is reached. Only for workouts and things you tick off, one a day is enough for that day.
 
 - **What counts**: workouts, minutes, steps, repetitions of an exercise, seconds of something you hold such as a plank, or anything you tick off.
 - **How**: everybody their own goal, one goal together, or who does the most, each day, week or month. Teams are possible in the last one.
@@ -131,11 +131,14 @@ The coach has its own place in the middle of the bar, between Training and Food.
 
 **iPhone.** Say to Siri: "Coach, what does my day look like?". Siri calls the app both *Coach* and *Cadans*. You can ask:
 
-- "Coach, what does my day look like?" or "Coach, what should I do today?"
-- "Coach, should I train today?" and "Coach, which workout should I do today?"
-- "Coach, what can I still eat?" and "Coach, what is still open today?"
-- "Coach, how did I sleep?", "Coach, how is my recovery?" and "Coach, how is my week going?"
-- "Ask Coach", and then any other question when Siri asks for it
+- **Your day**: "Coach, what does my day look like?", "Coach, what is the plan for today?", "Good morning Coach"
+- **Training**: "Coach, should I train today?", "Coach, should I go to the gym?", "Coach, which workout should I do today?", "Coach, how do I train my chest?", "Coach, how heavy should I lift?", "Coach, I do not feel like it"
+- **Food**: "Coach, what can I still eat?", "Coach, I am hungry", "Coach, what should I eat tonight?", "Coach, how much protein do I still need?", "Coach, how much water did I drink?"
+- **Goals and challenges**: "Coach, what is still open today?", "Coach, how are my challenges going?"
+- **How you are**: "Coach, how did I sleep?", "Coach, how is my recovery?", "Coach, how is my week going?", "Coach, how much do I weigh?", "Coach, how many steps did I take?"
+- **Anything else**: "Ask Coach", and then your question when Siri asks for it
+
+There are 137 of these sentences and 42 more questions, each in a few ways. [The whole list](../i18n/siri.psv) has them in four languages. Say the name first; the main questions also work with the name at the end: "Should I train today, Coach?".
 
 Open the app once after installing it, so that Siri learns the sentences. Siri listens in the language of Siri itself, and the answer is in the language of the app. The questions also stand in the *Shortcuts* app, where you can give each of them words of your own or put it on the Action button. When Siri does not find the app by the name *Coach*, say *Cadans*. Siri also answers when the app itself is locked, after your iPhone has seen that it is you. Do you not want that? Turn off *Let Siri answer* below the lock in the settings.
 

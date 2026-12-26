@@ -149,18 +149,22 @@ class SocialBook internal constructor(
         val mine = challenge.people.firstOrNull { it.id != null && it.id == state.value?.me?.id } ?: return@mapNotNull null
         if (mine.breaks.any { it.state == BreakState.Yes && day in it.from..it.to }) return@mapNotNull null
         val goal = if (challenge.mode == ChallengeMode.Each) challenge.goal(index) else null
-        val done = mine.scores.filter { it.day == day && (it.state == ScoreState.Counts || it.state == ScoreState.Waiting) }.sumOf { it.value }
-        val reached = done >= (goal?.takeIf { challenge.period == Period.Day } ?: 1)
-        // A week or a month can still be reached on another day.
-        val waits = if (challenge.period == Period.Day && challenge.mode == ChallengeMode.Each) PlannedState.Missed else null
+        val valid = mine.scores.filter { it.state == ScoreState.Counts || it.state == ScoreState.Waiting }
+        val done = valid.filter { it.day == day }.sumOf { it.value }
+        val total = valid.filter { it.day in challenge.period.after(starts, index)..day }.sumOf { it.value }
         val now = when {
-            reached -> PlannedState.Done
-            day < today -> waits ?: return@mapNotNull null
-            day > today -> PlannedState.Coming
+            day == today -> when (board(challenge).asks) {
+                Asks.Something -> PlannedState.Open
+                Asks.Done -> PlannedState.Done
+                Asks.Nothing -> PlannedState.Done.takeIf { done > 0 }
+            }
             // What was reached for the whole week asks nothing more.
-            else -> if (board(challenge).asks == Asks.Something) PlannedState.Open else if (board(challenge).asks == Asks.Done) PlannedState.Done else return@mapNotNull null
-        }
-        DayChallenge(challenge, goal, done, now)
+            day > today -> PlannedState.Coming.takeIf { goal == null || total < goal }
+            challenge.daily -> if (done >= (goal ?: 1)) PlannedState.Done else PlannedState.Missed
+            // A week or a month can still be reached on another day.
+            else -> PlannedState.Done.takeIf { done > 0 }
+        } ?: return@mapNotNull null
+        DayChallenge(challenge, goal, done, total, now)
     }.sortedBy { it.state.ordinal }
 
     /** What friends and challenges ask of this person today. Null when nothing goes on. */
@@ -510,7 +514,7 @@ class SocialBook internal constructor(
     fun freshNews(): List<String> {
         val t = texts()
         val notices = fresh(SHOWN, state.value?.news.orEmpty()) { it.id }.map { it.at to t.text(it) }
-        val calls = fresh(CALLED, calls()) { it.id }.map { it.at to t.text(it, nameOf(it)) }
+        val calls = fresh(CALLED, calls()) { it.id }.map { it.at to say(it) }
         val routines = fresh(OFFERED, offers()) { it.id }.map { it.at to t.text(it) }
         return (notices + calls + routines).sortedByDescending { Instant.parse(it.first) }.map { it.second }.distinct()
     }
@@ -526,12 +530,15 @@ class SocialBook internal constructor(
 
     /** What others let know today about the challenges in which this person still has something to do. */
     fun calls(): List<ChallengeCall> {
-        val open = on(today).filter { it.state == PlannedState.Open }.map { it.challenge.id }.toSet()
+        val open = on(today).filter { it.waits }.map { it.challenge.id }.toSet()
         // Somebody who fills in yesterday just after midnight says nothing about today.
         return state.value?.calls.orEmpty().filter { it.challenge in open && (it.day ?: today) == today && store.now.dayOf(Instant.parse(it.at).toEpochMilliseconds()) == today }
     }
 
     fun nameOf(call: ChallengeCall): String = state.value?.challenges?.firstOrNull { it.id == call.challenge }?.let { texts().title(it) }.orEmpty()
+
+    /** A call in words. Somebody who did a part of a goal of more days is not done with it. */
+    fun say(call: ChallengeCall): String = texts().text(call, nameOf(call), whole = state.value?.challenges?.firstOrNull { it.id == call.challenge }?.daily != false)
 
     /** Who can use a few words, in a challenge that was opened. Empty when the server does not know this yet. */
     fun idle(challenge: String): List<ChallengePerson> {

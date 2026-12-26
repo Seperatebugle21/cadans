@@ -58,7 +58,7 @@ The first version, for Android 8 and newer and iOS 17 and newer.
 - Its own page in the middle of the bar: what to do today, a full analysis, and answers to questions about training, food, sleep and recovery
 - Advice from fixed rules, with permission for each subject, and proposals that wait for approval
 - "What does my day look like?": the training, the challenges, the food and the night in a few lines
-- Through Siri on an iPhone: "Coach, should I train today?", in four languages. On Android: hold the icon of the app for the same questions, and the answer is read aloud.
+- Through Siri on an iPhone: "Coach, should I train today?", with 137 sentences and 42 more questions about food, training, sleep, weight, steps and challenges, in four languages. On Android: hold the icon of the app for the same questions, and the answer is read aloud.
 - Siri also answers while the app itself is locked, unless you turn that off
 - Scanning a product: everything on the label, scores, allergens and additives, with answers to questions about that product, and a warning for what you do not eat
 - A widget for the lock screen that opens the scanner right away, and on Android also a button in the quick settings
@@ -71,7 +71,7 @@ The first version, for Android 8 and newer and iOS 17 and newer.
 - A goal that goes up, for example one push-up more every day for a year
 - Seconds as a goal, for example a plank of five seconds more every day
 - Say in one sentence which challenge you want, and the app fills in the form for you to check
-- Challenges on Today: on top while there is something to do, further down when it is done
+- Challenges on Today: on top while there is something to do, further down when the whole goal is reached
 - News from friends, also as a notification
 - An encouragement for who still has to do a challenge, and word when a friend did it and you did not yet
 - A message when a suspension is over

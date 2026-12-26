@@ -52,7 +52,7 @@
 
 ## iPhone
 
-- **Asking through Siri was never heard on a real phone.** The build checks the sentences, not what Siri makes of them. Siri decides which app gets a question, and sometimes chooses another one or an answer of its own. *Coach* is a second name for the app; if Siri does not take it, *Cadans* works, and so do words of your own in the *Shortcuts* app. A shared iPad or a language that Siri does not offer in a country is not covered.
+- **Asking through Siri was never heard on a real phone.** The build checks the sentences, not what Siri makes of them. A question that is not in the list only works after "Ask Coach". Siri decides which app gets a question, and sometimes chooses another one or an answer of its own. *Coach* is a second name for the app; if Siri does not take it, *Cadans* works, and so do words of your own in the *Shortcuts* app. A shared iPad or a language that Siri does not offer in a country is not covered.
 - An update installs over the app only when it is signed with the same Apple account or certificate and the same app ID. Otherwise iOS refuses it, and the app has to be removed first.
 - The package from GitHub is **not signed** and cannot be installed as it is.
 - The widget that opens the scanner needs nothing from the app, so it works with every signature. On a locked phone, iOS first asks for your face or code. That cannot be skipped.

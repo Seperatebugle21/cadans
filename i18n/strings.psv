@@ -1159,6 +1159,7 @@ Ask_Weight | What is my weight doing? | Wat doet mijn gewicht? | Comment évolue
 Ask_Steps | How many steps are enough? | Hoeveel stappen zijn genoeg? | Combien de pas suffisent ? | Wie viele Schritte reichen?
 Ask_Together | What goes together for me? | Wat hangt samen bij mij? | Qu’est-ce qui va ensemble chez moi ? | Was hängt bei mir zusammen?
 Ask_Week | How is my week going? | Hoe gaat mijn week? | Comment se passe ma semaine ? | Wie läuft meine Woche?
+Ask_Challenges | How are my challenges going? | Hoe staat het met mijn uitdagingen? | Où en sont mes défis ? | Wie stehen meine Challenges?
 Ask_Technique | How do I do an exercise? | Hoe doe ik een oefening? | Comment faire un exercice ? | Wie mache ich eine Übung?
 Ask_Exercises | Which exercises for a muscle? | Welke oefeningen voor een spier? | Quels exercices pour un muscle ? | Welche Übungen für einen Muskel?
 Ask_Food | Does a food fit my day? | Past iets in mijn dag? | Un aliment rentre-t-il dans ma journée ? | Passt ein Lebensmittel in meinen Tag?
@@ -1238,6 +1239,8 @@ Say_BuildMuscle | Train every muscle twice a week, do most sets until only one t
 Say_ShortTime | Twenty minutes is worth it. Do the first two or three exercises of your routine and leave the rest, or switch between two exercises without a long rest. Doing less today beats doing nothing. | Twintig minuten is de moeite. Doe de eerste twee of drie oefeningen van je schema en laat de rest, of wissel twee oefeningen af zonder lange rust. Vandaag minder doen is beter dan niets. | Vingt minutes, ça vaut le coup. Fais les deux ou trois premiers exercices de ton programme et laisse le reste, ou alterne deux exercices sans long repos. En faire moins aujourd’hui vaut mieux que rien. | Zwanzig Minuten lohnen sich. Mach die ersten zwei oder drei Übungen deines Plans und lass den Rest, oder wechsle zwei Übungen ohne lange Pause ab. Heute weniger ist besser als nichts.
 Say_Motivation | Everybody has days like that. Agree with yourself on ten minutes: put your shoes on and do only the first exercise. If you still want to stop then, stop, and that is fine. Tired or ill is a real reason to skip. | Iedereen heeft zulke dagen. Spreek met jezelf tien minuten af: doe je schoenen aan en doe enkel de eerste oefening. Wil je dan nog stoppen, stop dan, en dat is oké. Moe of ziek zijn is een echte reden om over te slaan. | Tout le monde a des jours comme ça. Fixe-toi dix minutes : mets tes chaussures et fais juste le premier exercice. Si tu veux encore arrêter ensuite, arrête, et c’est très bien. La fatigue ou la maladie sont de vraies raisons de passer ton tour. | Solche Tage hat jeder. Nimm dir zehn Minuten vor: Zieh die Schuhe an und mach nur die erste Übung. Willst du dann immer noch aufhören, hör auf, und das ist in Ordnung. Müde oder krank zu sein ist ein echter Grund auszulassen.
 Say_Today_Training | {0} is planned for today, about {1}. | Vandaag staat {0} op je schema, ongeveer {1}. | {0} est au programme aujourd’hui, environ {1}. | Heute steht {0} auf deinem Plan, etwa {1}.
+Say_Challenges_None | No challenge asks something of you today. Under Friends you can start one, on your own or together. | Geen enkele uitdaging vraagt vandaag iets van je. Bij Vrienden kan je er een starten, alleen of samen. | Aucun défi ne te demande quelque chose aujourd’hui. Sous Amis, tu peux en lancer un, seul ou ensemble. | Keine Challenge verlangt heute etwas von dir. Unter Freunde kannst du eine starten, allein oder zusammen.
+Say_Challenges_Done | Your challenges are done for today. Well done. | Je uitdagingen zijn gedaan voor vandaag. Goed bezig. | Tes défis sont faits pour aujourd’hui. Bravo. | Deine Challenges sind für heute geschafft. Gut gemacht.
 Say_Today_Challenges | Still open for your challenges: {0}. | Voor je uitdagingen nog te doen: {0}. | Encore à faire pour tes défis : {0}. | Für deine Challenges noch offen: {0}.
 Say_Today_Slept | You slept {0}. | Je sliep {0}. | Tu as dormi {0}. | Du hast {0} geschlafen.
 Aloud_Unknown | I have no answer to that. Ask me for instance what your day looks like, whether you should train today, or what you can still eat. | Daar heb ik geen antwoord op. Vraag me bijvoorbeeld hoe je dag eruitziet, of je vandaag moet trainen of wat je nog kan eten. | Je n’ai pas de réponse à ça. Demande-moi par exemple à quoi ressemble ta journée, si tu dois t’entraîner aujourd’hui ou ce que tu peux encore manger. | Darauf habe ich keine Antwort. Frag mich zum Beispiel, wie dein Tag aussieht, ob du heute trainieren sollst oder was du noch essen kannst.
@@ -1735,6 +1738,7 @@ Notice_BreakAsk | {0} asks for a break | {0} vraagt een pauze | {0} demande une 
 Notice_BreakYes | {0} approved your break | {0} keurde je pauze goed | {0} a approuvé ta pause | {0} hat deine Pause genehmigt
 Notice_BreakNo | {0} declined your break | {0} weigerde je pauze | {0} a refusé ta pause | {0} hat deine Pause abgelehnt
 Call_Done | {0} already did “{1}” today. Your turn! | {0} deed “{1}” vandaag al. Nu jij nog! | {0} a déjà fait « {1} » aujourd’hui. À ton tour ! | {0} hat „{1}“ heute schon geschafft. Jetzt du!
+Call_Part | {0} did something for “{1}” today. Your turn! | {0} deed vandaag al iets voor “{1}”. Nu jij nog! | {0} a déjà fait quelque chose pour « {1} » aujourd’hui. À ton tour ! | {0} hat heute schon etwas für „{1}“ gemacht. Jetzt du!
 Call_Nudge | {0}: “{1}” ({2}) | {0}: “{1}” ({2}) | {0} : « {1} » ({2}) | {0}: „{1}“ ({2})
 Nudge_Go | Come on, you can do it! | Komaan, je kan het! | Allez, tu peux le faire ! | Komm, du schaffst das!
 Nudge_Turn | Mine is done. Now you! | Ik heb het gedaan. Nu jij! | C’est fait pour moi. À toi ! | Ich bin fertig. Jetzt du!
@@ -1812,6 +1816,9 @@ EntryOne | Done | Gedaan | C’est fait | Geschafft
 ChallengeLeft_Day | still to do today | vandaag nog te doen | encore à faire aujourd’hui | heute noch offen
 ChallengeLeft_Week | still to do this week | deze week nog te doen | encore à faire cette semaine | diese Woche noch offen
 ChallengeLeft_Month | still to do this month | deze maand nog te doen | encore à faire ce mois-ci | diesen Monat noch offen
+ChallengeDone_Week | Goal of this week reached | Doel van deze week gehaald | Objectif de la semaine atteint | Wochenziel geschafft
+ChallengeDone_Month | Goal of this month reached | Doel van deze maand gehaald | Objectif du mois atteint | Monatsziel geschafft
+ChallengeDone_Together | Reached together | Samen gehaald | Objectif atteint ensemble | Gemeinsam geschafft
 ChallengesDone | Done for today | Voor vandaag gedaan | C’est fait pour aujourd’hui | Für heute geschafft
 FriendsStart | Do it together | Doe het samen | À plusieurs, c’est mieux | Zusammen geht es besser
 FriendsStartBody | Invite a friend or start a challenge. | Nodig een vriend uit of begin een uitdaging. | Invite un ami ou lance un défi. | Lade einen Freund ein oder starte eine Challenge.

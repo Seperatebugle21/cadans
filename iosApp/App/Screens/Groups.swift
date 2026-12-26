@@ -238,7 +238,7 @@ struct NewsScreen: View {
             if !offers.isEmpty, !(calls.isEmpty && notices.isEmpty) { RuleLine() }
             Rows(calls, id: \.id) { call in
                 NavigationLink(value: Route.challenge(call.challenge)) {
-                    NewsRow(symbol: call.kind == .done ? "checkmark" : "star.fill", text: t.text(call: call, challenge: app.core.social?.nameOf(call: call) ?? ""), at: call.at, fresh: true)
+                    NewsRow(symbol: call.kind == .done ? "checkmark" : "star.fill", text: app.core.social?.say(call: call) ?? "", at: call.at, fresh: true)
                 }
                 .pressable()
             }

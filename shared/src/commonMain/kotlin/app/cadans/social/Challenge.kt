@@ -264,6 +264,9 @@ data class Challenge(
 
     val growth: Growth? get() = if (step > 0) Growth(step, stepEvery, stepTop) else null
 
+    /** Whether every day has a goal of its own. A week, a month and a goal of the whole group are spread over their days. */
+    val daily: Boolean get() = mode == ChallengeMode.Each && period == Period.Day
+
     /** Done or not done, so the days in a row say more than "0 of 1". */
     val isHabit: Boolean get() = target == 1 && growth == null
 

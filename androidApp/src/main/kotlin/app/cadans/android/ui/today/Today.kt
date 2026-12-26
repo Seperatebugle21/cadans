@@ -438,7 +438,7 @@ private fun FriendsCard(name: String, data: TodayData, go: Navigator) {
                     if (!board.challenge.isHabit) Rolling(t.count(board.challenge.measure, left), Figure.large)
                     Quiet(t.left(board))
                 } else {
-                    Quiet(if (board.asks == Asks.Done) t[T.ChallengesDone] else t.progress(board))
+                    Quiet(if (board.asks == Asks.Done) t.done(board) else t.progress(board))
                     t.next(board)?.let { Quiet(it) }
                 }
             }
@@ -464,7 +464,7 @@ private fun FriendsCard(name: String, data: TodayData, go: Navigator) {
         ) { Text(if (all == null) t[T.EntryAdd] else t.finish(board)) }
         Problem(requests)
     }
-    data.challenges.drop(1).take(2).forEach { Line(t.title(it.challenge), if (it.asks == Asks.Done) t[T.ChallengesDone] else t.progress(it)) }
+    data.challenges.drop(1).take(2).forEach { Line(t.title(it.challenge), if (it.asks == Asks.Done) t.done(it) else t.progress(it)) }
     social?.asking?.size?.takeIf { it > 0 }?.let { Line(t[T.FriendAsks], t.number(it.toDouble())) }
     if (social != null) book.offers().firstOrNull()?.let { Line(t.with(T.RoutineFrom, it.name), "", it.routine.name) }
     social?.invitations?.firstOrNull()?.let { Line(t.with(T.ChallengeInvite, it.by ?: t[T.SomebodyElse]), "", t.title(it)) }

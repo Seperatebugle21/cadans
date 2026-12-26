@@ -11,8 +11,14 @@ import kotlinx.datetime.LocalDate
 /** A training on one day, about how long it takes, and what was done of it. */
 data class DayTraining(val planned: PlannedTraining, val minutes: Int, val workout: Workout?)
 
-/** What a challenge asks on one day. A [goal] of a week or month belongs to all its days. */
-data class DayChallenge(val challenge: Challenge, val goal: Int?, val done: Int, val state: PlannedState)
+/** What a challenge asks on one day. A [goal] of a week or month belongs to all its days, and [total] is how far it was by then. */
+data class DayChallenge(val challenge: Challenge, val goal: Int?, val done: Int, val total: Int, val state: PlannedState) {
+    /** Whether this day has its part: all of its own goal, or something for a goal of more days. Then nobody needs to be reminded. */
+    val moved: Boolean get() = state == PlannedState.Done || (done > 0 && !challenge.daily)
+
+    /** Whether somebody can still be told about it. */
+    val waits: Boolean get() = !moved && (state == PlannedState.Open || state == PlannedState.Coming)
+}
 
 /** Everything of one day: what there is to do, and what was done besides. */
 data class DayPlan(

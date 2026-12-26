@@ -170,11 +170,11 @@ class ReportBook internal constructor(
         return Week(
             from, sunday, to == today,
             (0..6).map { Days.shift(from, it) }.map { day ->
-                WeekDay(day, moved[day] ?: 0.0, day in trained, nights[day], day in logged, asked[day].orEmpty().size, asked[day].orEmpty().count { it.state == PlannedState.Done })
+                WeekDay(day, moved[day] ?: 0.0, day in trained, nights[day], day in logged, asked[day].orEmpty().size, asked[day].orEmpty().count { it.moved })
             },
             measure(from, to, history).map { (kind, value) -> ReportFigure(kind, value, compared[kind]) },
             planned.size, planned.count { it.state == PlannedState.Done },
-            asked.values.flatten().groupBy { it.challenge.id }.values.map { days -> WeekChallenge(days.first().challenge, days.size, days.count { it.state == PlannedState.Done }) },
+            asked.values.flatten().groupBy { it.challenge.id }.values.map { days -> WeekChallenge(days.first().challenge, days.size, days.count { it.moved }) },
             history.filter { now.dayOf(it.startedAtMs) in from..to }.flatMap(training::records)
                 // One record for each exercise says enough: a heavier weight nearly always is a higher estimate too.
                 .sortedBy { it.kind.ordinal }.distinctBy { it.exerciseId },

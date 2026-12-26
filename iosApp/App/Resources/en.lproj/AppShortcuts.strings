@@ -1,64 +1,159 @@
-/* What somebody says to Siri. The key is the sentence in SiriQuestions.swift. */
+/* What somebody says to Siri. The key is the sentence in SiriQuestions.swift. By build_siri.py, from siri.psv. */
 
-/* What does my day look like? */
+/* Today */
 "${applicationName} what does my day look like" = "${applicationName} what does my day look like";
 "What does my day look like ${applicationName}" = "What does my day look like ${applicationName}";
 "Ask ${applicationName} what my day looks like" = "Ask ${applicationName} what my day looks like";
 "${applicationName} what should I do today" = "${applicationName} what should I do today";
 "${applicationName} what is planned today" = "${applicationName} what is planned today";
+"${applicationName} how does my day look" = "${applicationName} how does my day look";
+"${applicationName} what is the plan for today" = "${applicationName} what is the plan for today";
+"${applicationName} what do I have to do today" = "${applicationName} what do I have to do today";
+"${applicationName} what do I have today" = "${applicationName} what do I have today";
+"${applicationName} what is on my schedule today" = "${applicationName} what is on my schedule today";
+"${applicationName} give me my day" = "${applicationName} give me my day";
+"${applicationName} tell me about my day" = "${applicationName} tell me about my day";
+"${applicationName} go over my day" = "${applicationName} go over my day";
+"${applicationName} my plan for today" = "${applicationName} my plan for today";
+"${applicationName} overview of today" = "${applicationName} overview of today";
+"Good morning ${applicationName}" = "Good morning ${applicationName}";
 
-/* Should I train today? */
+/* TrainNow */
 "${applicationName} should I train today" = "${applicationName} should I train today";
 "Should I train today ${applicationName}" = "Should I train today ${applicationName}";
 "Ask ${applicationName} if I should train today" = "Ask ${applicationName} if I should train today";
 "${applicationName} should I work out today" = "${applicationName} should I work out today";
 "${applicationName} can I train today" = "${applicationName} can I train today";
+"${applicationName} do I have to train today" = "${applicationName} do I have to train today";
+"${applicationName} do I train today" = "${applicationName} do I train today";
+"${applicationName} can I work out today" = "${applicationName} can I work out today";
+"${applicationName} should I go to the gym today" = "${applicationName} should I go to the gym today";
+"${applicationName} should I go to the gym" = "${applicationName} should I go to the gym";
+"${applicationName} is today a good day to train" = "${applicationName} is today a good day to train";
+"${applicationName} am I ready to train" = "${applicationName} am I ready to train";
+"${applicationName} should I rest today" = "${applicationName} should I rest today";
+"${applicationName} is today a rest day" = "${applicationName} is today a rest day";
+"${applicationName} can I skip today" = "${applicationName} can I skip today";
+"${applicationName} is it smart to train today" = "${applicationName} is it smart to train today";
 
-/* Which workout? */
+/* WhatTrain */
 "${applicationName} which workout should I do today" = "${applicationName} which workout should I do today";
 "Which workout should I do today ${applicationName}" = "Which workout should I do today ${applicationName}";
 "Ask ${applicationName} which workout I do today" = "Ask ${applicationName} which workout I do today";
 "${applicationName} what should I train today" = "${applicationName} what should I train today";
 "${applicationName} which workout is next" = "${applicationName} which workout is next";
+"${applicationName} what is my workout today" = "${applicationName} what is my workout today";
+"${applicationName} what is my next workout" = "${applicationName} what is my next workout";
+"${applicationName} what do I train today" = "${applicationName} what do I train today";
+"${applicationName} which muscles should I train today" = "${applicationName} which muscles should I train today";
+"${applicationName} which exercises should I do today" = "${applicationName} which exercises should I do today";
+"${applicationName} which workout is on my schedule" = "${applicationName} which workout is on my schedule";
+"${applicationName} which routine is it today" = "${applicationName} which routine is it today";
+"${applicationName} what should I do at the gym" = "${applicationName} what should I do at the gym";
+"${applicationName} which muscle is behind" = "${applicationName} which muscle is behind";
+"${applicationName} give me my workout" = "${applicationName} give me my workout";
 
-/* What can I still eat? */
+/* Eat */
 "${applicationName} what can I still eat" = "${applicationName} what can I still eat";
 "What can I still eat ${applicationName}" = "What can I still eat ${applicationName}";
 "Ask ${applicationName} what I can still eat" = "Ask ${applicationName} what I can still eat";
 "${applicationName} how many calories do I have left" = "${applicationName} how many calories do I have left";
-"${applicationName} what should I eat tonight" = "${applicationName} what should I eat tonight";
+"${applicationName} what can I eat" = "${applicationName} what can I eat";
+"${applicationName} what can I eat now" = "${applicationName} what can I eat now";
+"${applicationName} what should I eat" = "${applicationName} what should I eat";
+"${applicationName} what else can I eat today" = "${applicationName} what else can I eat today";
+"${applicationName} how much can I still eat" = "${applicationName} how much can I still eat";
+"${applicationName} how many calories can I still have" = "${applicationName} how many calories can I still have";
+"${applicationName} how many calories are left" = "${applicationName} how many calories are left";
+"${applicationName} I am hungry" = "${applicationName} I am hungry";
+"${applicationName} I am hungry what can I eat" = "${applicationName} I am hungry what can I eat";
+"${applicationName} give me something to eat" = "${applicationName} give me something to eat";
+"${applicationName} give me a recipe" = "${applicationName} give me a recipe";
+"${applicationName} what fits in my day" = "${applicationName} what fits in my day";
 
-/* What is still open today? */
+/* Goals */
 "${applicationName} what is still open today" = "${applicationName} what is still open today";
 "What is still open today ${applicationName}" = "What is still open today ${applicationName}";
 "Ask ${applicationName} what is still open today" = "Ask ${applicationName} what is still open today";
 "${applicationName} did I reach my goals" = "${applicationName} did I reach my goals";
 "${applicationName} what is left to do" = "${applicationName} what is left to do";
+"${applicationName} what do I still have to do today" = "${applicationName} what do I still have to do today";
+"${applicationName} what do I still need today" = "${applicationName} what do I still need today";
+"${applicationName} how are my goals" = "${applicationName} how are my goals";
+"${applicationName} what are my goals for today" = "${applicationName} what are my goals for today";
+"${applicationName} did I reach my goals today" = "${applicationName} did I reach my goals today";
+"${applicationName} am I done for today" = "${applicationName} am I done for today";
+"${applicationName} did I do enough today" = "${applicationName} did I do enough today";
+"${applicationName} am I on track today" = "${applicationName} am I on track today";
+"${applicationName} have I eaten enough" = "${applicationName} have I eaten enough";
+"${applicationName} what did I eat today" = "${applicationName} what did I eat today";
+"${applicationName} how much did I eat today" = "${applicationName} how much did I eat today";
 
-/* How did I sleep? */
+/* Sleep */
 "${applicationName} how did I sleep" = "${applicationName} how did I sleep";
 "How did I sleep ${applicationName}" = "How did I sleep ${applicationName}";
 "Ask ${applicationName} how I slept" = "Ask ${applicationName} how I slept";
 "${applicationName} how long did I sleep" = "${applicationName} how long did I sleep";
 "${applicationName} how was my sleep" = "${applicationName} how was my sleep";
+"${applicationName} how was my night" = "${applicationName} how was my night";
+"${applicationName} how did I sleep last night" = "${applicationName} how did I sleep last night";
+"${applicationName} did I sleep well" = "${applicationName} did I sleep well";
+"${applicationName} did I sleep enough" = "${applicationName} did I sleep enough";
+"${applicationName} how much did I sleep" = "${applicationName} how much did I sleep";
+"${applicationName} how many hours did I sleep" = "${applicationName} how many hours did I sleep";
+"${applicationName} how am I sleeping lately" = "${applicationName} how am I sleeping lately";
+"${applicationName} what do you think of my sleep" = "${applicationName} what do you think of my sleep";
+"${applicationName} tell me about my sleep" = "${applicationName} tell me about my sleep";
+"${applicationName} how do I sleep better" = "${applicationName} how do I sleep better";
 
-/* How is my recovery? */
+/* Recovery */
 "${applicationName} how is my recovery" = "${applicationName} how is my recovery";
 "How is my recovery ${applicationName}" = "How is my recovery ${applicationName}";
 "Ask ${applicationName} how my recovery is" = "Ask ${applicationName} how my recovery is";
 "${applicationName} am I recovered" = "${applicationName} am I recovered";
 "${applicationName} what does my recovery say" = "${applicationName} what does my recovery say";
+"${applicationName} how is my recovery today" = "${applicationName} how is my recovery today";
+"${applicationName} how recovered am I" = "${applicationName} how recovered am I";
+"${applicationName} how rested am I" = "${applicationName} how rested am I";
+"${applicationName} am I well rested" = "${applicationName} am I well rested";
+"${applicationName} did I recover enough" = "${applicationName} did I recover enough";
+"${applicationName} how is my body doing" = "${applicationName} how is my body doing";
+"${applicationName} is my body recovered" = "${applicationName} is my body recovered";
+"${applicationName} what is my recovery" = "${applicationName} what is my recovery";
+"${applicationName} tell me about my recovery" = "${applicationName} tell me about my recovery";
+"${applicationName} why am I so tired" = "${applicationName} why am I so tired";
 
-/* How is my week going? */
+/* Week */
 "${applicationName} how is my week going" = "${applicationName} how is my week going";
 "How is my week going ${applicationName}" = "How is my week going ${applicationName}";
 "Ask ${applicationName} how my week is going" = "Ask ${applicationName} how my week is going";
 "${applicationName} how am I doing" = "${applicationName} how am I doing";
 "${applicationName} how was this week" = "${applicationName} how was this week";
+"${applicationName} how was my week" = "${applicationName} how was my week";
+"${applicationName} how is this week going" = "${applicationName} how is this week going";
+"${applicationName} how is it going" = "${applicationName} how is it going";
+"${applicationName} how am I doing this week" = "${applicationName} how am I doing this week";
+"${applicationName} am I doing well" = "${applicationName} am I doing well";
+"${applicationName} am I making progress" = "${applicationName} am I making progress";
+"${applicationName} give me my week" = "${applicationName} give me my week";
+"${applicationName} go over my week" = "${applicationName} go over my week";
+"${applicationName} analyse my week" = "${applicationName} analyse my week";
+"${applicationName} overview of my week" = "${applicationName} overview of my week";
+"${applicationName} what do you think of my week" = "${applicationName} what do you think of my week";
 
-/* Ask Coach */
+/* Question */
 "Ask ${applicationName}" = "Ask ${applicationName}";
 "Ask ${applicationName} something" = "Ask ${applicationName} something";
 "${applicationName} I have a question" = "${applicationName} I have a question";
 "I have a question for ${applicationName}" = "I have a question for ${applicationName}";
 "Talk to ${applicationName}" = "Talk to ${applicationName}";
+"${applicationName} can I ask you something" = "${applicationName} can I ask you something";
+"${applicationName} I want to ask something" = "${applicationName} I want to ask something";
+"${applicationName} help me" = "${applicationName} help me";
+"${applicationName} another question" = "${applicationName} another question";
+"Hey ${applicationName}" = "Hey ${applicationName}";
+"I want to talk to ${applicationName}" = "I want to talk to ${applicationName}";
+"I want to ask ${applicationName} something" = "I want to ask ${applicationName} something";
+
+/* AskAbout */
+"${applicationName} ${subject}" = "${applicationName} ${subject}";

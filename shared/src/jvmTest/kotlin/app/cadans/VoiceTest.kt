@@ -32,8 +32,17 @@ class VoiceTest {
 
     /** The sentences of every shortcut in the code, by the name of its topic. */
     private val sentences: Map<String, List<String>> = code.split("AppShortcut(").drop(1).associate { part ->
-        Regex("intent: (\\w+)Intent\\(\\)").find(part)!!.groupValues[1] to Regex("\"(.*)\",\n").findAll(part).map { it.groupValues[1].replace("\\(.applicationName)", APP) }.toList()
+        Regex("intent: (\\w+)Intent\\(\\)").find(part)!!.groupValues[1] to Regex("\"(.*)\",\n").findAll(part).map { it.groupValues[1].replace("\\(.applicationName)", APP).replace("\\(\\.\$subject)", SUBJECT) }.toList()
     }
+
+    /** The sentences as they stand in the list, by the name of their kind, and what the questions that share a shortcut are about. */
+    private val table: Map<String, List<List<String>>> = File("../i18n/siri.psv").readLines().filter { it.isNotBlank() && !it.startsWith("#") }.let { lines ->
+        val found = mutableMapOf<String, MutableList<List<String>>>()
+        var now = ""
+        for (line in lines) if (line.startsWith("[")) now = line.trim('[', ']') else found.getOrPut(now) { mutableListOf() } += line.split(" | ")
+        found
+    }
+    private val questions = table.filterKeys { it.startsWith("?") }.mapKeys { it.key.drop(1).split(' ').let { (name, topic) -> name to topic } }
 
     private fun strings(language: String): Map<String, String> =
         Regex("^\"(.+)\" = \"(.+)\";$", RegexOption.MULTILINE).findAll(File("../iosApp/App/Resources/$language.lproj/AppShortcuts.strings").readText()).associate { it.groupValues[1] to it.groupValues[2] }
@@ -42,6 +51,9 @@ class VoiceTest {
     fun siriKnowsEverySentenceInFourLanguagesAndCoachUnderstandsItTheSameWay() {
         val core = coached()
         assertTrue(sentences.size in 1..10, "iOS takes at most ten")
+        assertEquals(table.filterKeys { !it.startsWith("?") }.mapValues { (_, lines) -> lines.map { it.first().replace("$", SUBJECT).replace("@", APP) } }, sentences, "tools/build_siri.py was run")
+        val ways = Texts.SUPPORTED.size * (sentences.values.sumOf { it.size } + (sentences.getValue("AskAbout").size) * questions.values.sumOf { it.size })
+        assertTrue(ways in 800..1000, "$ways sentences, and Siri learns at most a thousand of an app, all languages together")
         assertEquals(sentences.size, Regex("struct \\w+Intent: AppIntent").findAll(code).count())
         val wrong = mutableListOf<String>()
         for (language in Texts.SUPPORTED) {
@@ -53,14 +65,29 @@ class VoiceTest {
                 val said = known.getValue(sentence)
                 assertEquals(1, said.split(APP).size - 1, "$said needs the name of the app once")
                 if (language == "en") assertEquals(sentence, said)
-                if (name == "Question") continue
+                assertEquals(SUBJECT in sentence, SUBJECT in said, said)
+                if (name == "Question" || name == "AskAbout") continue
                 val topic = core.talk.ask(said.replace(APP, "Coach")).topic
                 if (topic != Topic.valueOf(name)) wrong += "$language: $said -> $topic, not $name"
             }
         }
-        assertTrue(wrong.isEmpty(), wrong.joinToString("\n"))
-        // What the user of the app sees in the Shortcuts app.
+        // The title of a question is what Coach hears, and the other ways to say it have to mean the same.
         val titles = File("../iosApp/Shared/Localizable.xcstrings").readText()
+        for ((question, said) in questions) {
+            val (name, topic) = question
+            assertTrue("case ${name.replaceFirstChar(Char::lowercase)}\n" in code && "\"SiriAsk$name${if (said.size > 1) said.size else ""}\"" in titles, name)
+            for (way in said) for ((at, language) in listOf("en", "nl", "fr", "de").withIndex()) {
+                platform.lang = language
+                val answer = core.talk.ask(way[at])
+                if (answer.topic != Topic.valueOf(topic)) wrong += "$language: ${way[at]} -> ${answer.topic}, not $topic"
+                if (topic == "Eat" && answer.meal.name != name) wrong += "$language: ${way[at]} -> ${answer.meal}, not $name"
+                if (topic == "Exercises" && answer.exercises.isEmpty()) wrong += "$language: ${way[at]} names no exercise"
+            }
+        }
+        val all = questions.values.flatten()
+        for (at in 0..3) assertEquals(all.size, all.map { it[at].lowercase() }.toSet().size, "Two questions with the same words: ${all.map { it[at].lowercase() }.groupBy { it }.filter { it.value.size > 1 }.keys}")
+        assertTrue(wrong.isEmpty(), "${wrong.size}\n" + wrong.joinToString("\n"))
+        // What the user of the app sees in the Shortcuts app.
         for (name in sentences.keys) assertTrue("\"Siri$name\"" in titles, name)
     }
 
@@ -119,5 +146,6 @@ class VoiceTest {
 
     private companion object {
         const val APP = "\${applicationName}"
+        const val SUBJECT = "\${subject}"
     }
 }

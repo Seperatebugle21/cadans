@@ -4,7 +4,6 @@ import app.cadans.model.Routine
 import app.cadans.store.RecordStore
 import app.cadans.text.T
 import app.cadans.text.Texts
-import app.cadans.training.PlannedState
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 
@@ -38,8 +37,8 @@ class ReminderBook internal constructor(
         else -> true
     }
 
-    /** The challenges that ask something on [day] and are not done yet. */
-    private fun asked(day: LocalDate) = challenges(day).filter { it.state == PlannedState.Open || it.state == PlannedState.Coming }
+    /** The challenges that ask something on [day]. Once somebody did a part of a goal of more days, the rest can wait. */
+    private fun asked(day: LocalDate) = challenges(day).filter { it.waits }
 
     /** What the reminder says on [day]. It names the training or the challenges that are still open. */
     fun message(kind: Reminder, day: LocalDate, texts: Texts): String {

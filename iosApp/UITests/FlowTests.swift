@@ -643,6 +643,26 @@ final class FlowTests: AppTestCase {
         see("Map of your route")
     }
 
+    /// Nobody measures how far a strength training goes. With one before it, that once closed the app.
+    func testAStrengthTrainingOpensItsPage() {
+        launch("-sample", "-gym")
+        open("health")
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Activities'")).firstMatch)
+        for index in [0, 1, 4] {
+            let training = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Strength training'")).element(boundBy: index)
+            XCTAssertTrue(training.waitForExistence(timeout: 10) && scroll(to: training))
+            training.tap()
+            XCTAssertTrue(app.descendants(matching: .any)["coachSays"].firstMatch.waitForExistence(timeout: 10), "Training \(index)")
+            if index == 0 {
+                shoot("activity-gym")
+                find("Heart rate zones")
+                shoot("activity-gym-zones")
+            }
+            XCTAssertEqual(app.state, .runningForeground)
+            app.navigationBars.buttons.firstMatch.tap()
+        }
+    }
+
     func testThePhasesOfTheNightFollowTheFinger() {
         launch("-sample")
         open("health")

@@ -437,7 +437,7 @@ private struct CardContents: View {
                     if !board.challenge.isHabit { Rolling(t.count(measure: board.challenge.measure, value: left.int32Value)) }
                     Quiet(t.left(board: board))
                 } else {
-                    Quiet(board.asks == .done ? t[.challengesDone] : t.progress(board: board))
+                    Quiet(board.asks == .done ? t.done(board: board) : t.progress(board: board))
                     if let next = t.next(board: board) { Quiet(next) }
                 }
             } else if let moment {
@@ -460,7 +460,7 @@ private struct CardContents: View {
             Problem(requests: requests)
         }
         ForEach(Array(data.challenges.dropFirst().prefix(2)), id: \.challenge.id) { other in
-            Line(label: t.title(challenge: other.challenge), value: other.asks == .done ? t[.challengesDone] : t.progress(board: other))
+            Line(label: t.title(challenge: other.challenge), value: other.asks == .done ? t.done(board: other) : t.progress(board: other))
         }
         if let asking = social?.asking, !asking.isEmpty { Line(label: t[.friendAsks], value: "\(asking.count)") }
         if social != nil, let offer = app.core.social?.offers().first { Line(label: t.with(key: .routineFrom, first: offer.name), value: "", note: offer.routine.name) }

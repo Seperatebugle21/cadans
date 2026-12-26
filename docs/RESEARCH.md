@@ -98,7 +98,7 @@ This is not legal advice. Have a lawyer check the privacy texts before a public 
 
 | Phone | What is possible | Source |
 | --- | --- | --- |
-| iPhone | Own sentences for Siri with App Shortcuts, at most ten questions, with the name of the app in every sentence. A second name for the app is allowed. Free, and it works without the App Store. | [Apple](https://developer.apple.com/documentation/appintents/app-shortcuts), [names](https://developer.apple.com/documentation/sirikit/specifying-synonyms-for-your-app-name) |
+| iPhone | Own sentences for Siri with App Shortcuts, at most ten kinds and [a thousand sentences](https://developer.apple.com/videos/play/wwdc2023/10102/) for the whole app, with the name of the app in every sentence. A second name for the app is allowed. Free, and it works without the App Store. | [Apple](https://developer.apple.com/documentation/appintents/app-shortcuts), [names](https://developer.apple.com/documentation/sirikit/specifying-synonyms-for-your-app-name) |
 | Android | Own questions for the assistant of Google only for apps on Google Play. Questions behind the icon of the app are always possible. | [Google](https://developer.android.com/develop/devices/assistant/get-started) |
 
 Developers [report](https://developer.apple.com/forums/thread/850345) that Siri in Dutch sometimes chooses another app. That can only be seen on a phone.

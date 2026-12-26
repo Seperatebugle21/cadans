@@ -129,6 +129,23 @@ class ActivityPageTest : AppTest() {
         tapIcon(t[T.Close])
     }
 
+    /** Nobody measures how far a strength training goes. With one before it, that once closed the app. */
+    @Test
+    fun aStrengthTrainingOpensToo() {
+        val app = Harness().apply { fill() }
+        val t = app.core.texts()
+        for (back in listOf(1, 8, 15, 22, 29)) app.now.today().minus(back, DateTimeUnit.DAY).let { day -> app.core.health.addActivity(ActivityType.Gym, day, app.now.at(day, 18 * 60), 75 - back, null, 7, "") }
+        val gym = app.core.health.activities(app.now.today().minus(9, DateTimeUnit.DAY), app.now.today()).first { it.type == ActivityType.Gym }
+        val track = ActivityTrack(beats = (0..gym.minutes * 4).map { Beat(gym.startMs + it * 15_000L, (112 + 26 * sin(it / 7.0) + 8 * sin(it / 2.0)).toInt()) })
+        app.open(gym, track)
+        val report = app.core.health.activityReport(gym, track)
+        reach(hasText(assertNotNull(app.core.talk.activity(report)).title))
+        shoot("activity-gym")
+        for ((label, _) in t.measures(report)) reach(hasText(label))
+        reach(hasText(t[T.ZonesTitle]))
+        ui.onNodeWithText(t[T.LapsTitle]).assertDoesNotExist()
+    }
+
     @Test
     fun withoutInternetTheWayIsStillThere() {
         val app = Harness().apply { fill(); device.showsMaps = true }

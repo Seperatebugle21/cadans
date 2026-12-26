@@ -1,0 +1,356 @@
+# What somebody can ask Coach through Siri: en | nl-BE | fr | de. @ is the name of the app ("Coach" works too) and $ one of the questions with a "?".
+# iOS takes ten kinds of sentences, [Today] until [AskAbout], and a thousand sentences for the whole app: all languages and all ways together. The questions with a "?" share the last one: the first line is the title, the others are other ways to say it.
+# After a change: python3 tools/build_siri.py. VoiceTest checks that Coach understands each line as what stands behind the name.
+
+[Today]
+@ what does my day look like | @ hoe ziet mijn dag eruit | @ à quoi ressemble ma journée | @ wie sieht mein Tag aus
+What does my day look like @ | Hoe ziet mijn dag eruit @ | À quoi ressemble ma journée @ | Wie sieht mein Tag aus @
+Ask @ what my day looks like | Vraag aan @ hoe mijn dag eruit ziet | Demande à @ à quoi ressemble ma journée | Frag @ wie mein Tag aussieht
+@ what should I do today | @ wat moet ik vandaag doen | @ que dois-je faire aujourd’hui | @ was muss ich heute machen
+@ what is planned today | @ wat staat er vandaag op het programma | @ quel est le programme d’aujourd’hui | @ was steht heute an
+@ how does my day look | @ hoe ziet mijn dag er vandaag uit | @ comment se présente ma journée | @ wie sieht mein Tag heute aus
+@ what is the plan for today | @ wat is het plan voor vandaag | @ quel est le plan pour aujourd’hui | @ was ist der Plan für heute
+@ what do I have to do today | @ wat moet ik vandaag allemaal doen | @ que dois-je faire de ma journée | @ was muss ich heute alles machen
+@ what do I have today | @ wat heb ik vandaag | @ qu’est-ce que j’ai aujourd’hui | @ was habe ich heute
+@ what is on my schedule today | @ wat staat er vandaag op mijn planning | @ quel est mon programme du jour | @ was steht heute auf meinem Plan
+@ give me my day | @ geef me mijn dag | @ donne-moi ma journée | @ gib mir meinen Tag
+@ tell me about my day | @ vertel me over mijn dag | @ parle-moi de ma journée | @ erzähl mir von meinem Tag
+@ go over my day | @ overloop mijn dag | @ résume ma journée | @ geh meinen Tag durch
+@ my plan for today | @ mijn planning voor vandaag | @ mon plan pour aujourd’hui | @ mein Plan für heute
+@ overview of today | @ overzicht van vandaag | @ aperçu de ma journée | @ Überblick über heute
+Good morning @ | Goeiemorgen @ | Bonjour @ comment se présente ma journée | Guten Morgen @
+
+[TrainNow]
+@ should I train today | @ moet ik vandaag trainen | @ dois-je m’entraîner aujourd’hui | @ soll ich heute trainieren
+Should I train today @ | Moet ik vandaag trainen @ | Dois-je m’entraîner aujourd’hui @ | Soll ich heute trainieren @
+Ask @ if I should train today | Vraag aan @ of ik vandaag moet trainen | Demande à @ si je dois m’entraîner aujourd’hui | Frag @ ob ich heute trainieren soll
+@ should I work out today | @ moet ik vandaag sporten | @ est-ce que je dois m’entraîner | @ kann ich heute trainieren
+@ can I train today | @ mag ik vandaag trainen | @ je peux m’entraîner aujourd’hui | @ darf ich heute trainieren
+@ do I have to train today | @ moet ik gaan trainen vandaag | @ est-ce que je dois m’entraîner aujourd’hui | @ muss ich heute trainieren
+@ do I train today | @ train ik vandaag | @ est-ce que je m’entraîne aujourd’hui | @ trainiere ich heute
+@ can I work out today | @ kan ik vandaag sporten | @ puis-je faire du sport aujourd’hui | @ kann ich heute Sport machen
+@ should I go to the gym today | @ moet ik vandaag naar de fitness | @ dois-je aller à la salle aujourd’hui | @ soll ich heute ins Fitnessstudio
+@ should I go to the gym | @ moet ik naar de gym | @ dois-je aller à la salle | @ soll ich ins Fitnessstudio gehen
+@ is today a good day to train | @ is het vandaag een goede dag om te trainen | @ est-ce un bon jour pour m’entraîner | @ ist heute ein guter Tag zum Trainieren
+@ am I ready to train | @ ben ik klaar om te trainen | @ suis-je prêt à m’entraîner | @ bin ich bereit zum Trainieren
+@ should I rest today | @ moet ik vandaag rusten | @ dois-je me reposer aujourd’hui | @ soll ich mich heute ausruhen
+@ is today a rest day | @ is het vandaag rustdag | @ est-ce un jour de repos aujourd’hui | @ ist heute Ruhetag
+@ can I skip today | @ mag ik vandaag overslaan | @ puis-je sauter la séance d’aujourd’hui | @ kann ich heute aussetzen
+@ is it smart to train today | @ is het slim om vandaag te trainen | @ est-ce raisonnable de m’entraîner aujourd’hui | @ ist es klug heute zu trainieren
+
+[WhatTrain]
+@ which workout should I do today | @ welke training moet ik vandaag doen | @ quelle séance dois-je faire aujourd’hui | @ welches Training soll ich heute machen
+Which workout should I do today @ | Welke training moet ik vandaag doen @ | Quelle séance dois-je faire aujourd’hui @ | Welches Training soll ich heute machen @
+Ask @ which workout I do today | Vraag aan @ welke training ik vandaag doe | Demande à @ quelle séance je fais aujourd’hui | Frag @ welches Training ich heute mache
+@ what should I train today | @ wat moet ik vandaag trainen | @ que dois-je travailler aujourd’hui | @ was soll ich heute trainieren
+@ which workout is next | @ welke training is de volgende | @ quelle séance vient ensuite | @ welches Training kommt als Nächstes
+@ what is my workout today | @ wat is mijn training vandaag | @ quelle est ma séance du jour | @ was ist mein Training heute
+@ what is my next workout | @ wat is mijn volgende training | @ quelle est ma prochaine séance | @ was ist mein nächstes Training
+@ what do I train today | @ wat train ik vandaag | @ qu’est-ce que je travaille aujourd’hui | @ was trainiere ich heute
+@ which muscles should I train today | @ welke spieren moet ik vandaag trainen | @ quels muscles dois-je travailler aujourd’hui | @ welche Muskeln soll ich heute trainieren
+@ which exercises should I do today | @ welke oefeningen moet ik vandaag doen | @ quels exercices dois-je faire aujourd’hui | @ welche Übungen soll ich heute machen
+@ which workout is on my schedule | @ welke training staat er op mijn schema | @ quelle séance est prévue | @ welches Training steht auf meinem Plan
+@ which routine is it today | @ welk schema is het vandaag | @ quel programme est-ce aujourd’hui | @ welcher Trainingsplan ist heute dran
+@ what should I do at the gym | @ wat moet ik doen in de fitness | @ que dois-je faire à la salle | @ was soll ich im Fitnessstudio machen
+@ which muscle is behind | @ welke spier loopt achter | @ quel muscle est en retard | @ welcher Muskel hinkt hinterher
+@ give me my workout | @ geef me mijn training | @ donne-moi ma séance | @ gib mir mein Training
+
+[Eat]
+@ what can I still eat | @ wat kan ik nog eten | @ que puis-je encore manger | @ was kann ich noch essen
+What can I still eat @ | Wat kan ik nog eten @ | Que puis-je encore manger @ | Was kann ich noch essen @
+Ask @ what I can still eat | Vraag aan @ wat ik nog kan eten | Demande à @ ce que je peux encore manger | Frag @ was ich noch essen kann
+@ how many calories do I have left | @ hoeveel calorieën heb ik nog over | @ combien de calories il me reste | @ wie viele Kalorien habe ich noch übrig
+@ what can I eat | @ wat kan ik eten | @ que puis-je manger | @ was kann ich essen
+@ what can I eat now | @ wat kan ik nu eten | @ que puis-je manger maintenant | @ was kann ich jetzt essen
+@ what should I eat | @ wat moet ik eten | @ que dois-je manger | @ was soll ich essen
+@ what else can I eat today | @ wat kan ik vandaag nog eten | @ que puis-je encore manger aujourd’hui | @ was kann ich heute noch essen
+@ how much can I still eat | @ hoeveel mag ik nog eten | @ combien puis-je encore manger | @ wie viel darf ich noch essen
+@ how many calories can I still have | @ hoeveel calorieën mag ik nog | @ combien de calories puis-je encore manger | @ wie viele Kalorien darf ich noch
+@ how many calories are left | @ hoeveel calorieën heb ik nog | @ combien de calories me reste-t-il | @ wie viele Kalorien sind noch übrig
+@ I am hungry | @ ik heb honger | @ j’ai faim | @ ich habe Hunger
+@ I am hungry what can I eat | @ ik heb honger wat kan ik eten | @ j’ai faim que puis-je manger | @ ich habe Hunger was kann ich essen
+@ give me something to eat | @ geef me iets om te eten | @ donne-moi une idée de repas | @ gib mir eine Idee zum Essen
+@ give me a recipe | @ geef me een recept | @ donne-moi une recette | @ gib mir ein Rezept
+@ what fits in my day | @ wat past er nog in mijn dag | @ que puis-je encore manger dans ma journée | @ was passt noch in meinen Tag
+
+[Goals]
+@ what is still open today | @ wat moet ik vandaag nog halen | @ qu’est-ce qu’il me reste à atteindre aujourd’hui | @ was ist heute noch offen
+What is still open today @ | Wat moet ik vandaag nog halen @ | Qu’est-ce qu’il me reste à atteindre aujourd’hui @ | Was ist heute noch offen @
+Ask @ what is still open today | Vraag aan @ wat ik vandaag nog moet halen | Demande à @ ce qu’il me reste à atteindre | Frag @ was heute noch offen ist
+@ did I reach my goals | @ heb ik mijn doelen gehaald | @ ai-je atteint mes objectifs | @ habe ich meine Ziele erreicht
+@ what is left to do | @ wat moet ik nog doen | @ que me reste-t-il à faire | @ was muss ich noch machen
+@ what do I still have to do today | @ wat moet ik vandaag nog doen | @ que me reste-t-il à faire aujourd’hui | @ was muss ich heute noch machen
+@ what do I still need today | @ wat heb ik vandaag nog nodig | @ de quoi ai-je encore besoin aujourd’hui | @ was brauche ich heute noch
+@ how are my goals | @ hoe staat het met mijn doelen | @ où en sont mes objectifs | @ wie steht es um meine Ziele
+@ what are my goals for today | @ wat zijn mijn doelen vandaag | @ quels sont mes objectifs du jour | @ was sind meine Ziele für heute
+@ did I reach my goals today | @ heb ik mijn doelen vandaag gehaald | @ ai-je atteint mes objectifs aujourd’hui | @ habe ich meine Ziele heute erreicht
+@ am I done for today | @ ben ik klaar voor vandaag | @ ai-je fini pour aujourd’hui | @ bin ich für heute fertig
+@ did I do enough today | @ heb ik vandaag genoeg gedaan | @ en ai-je fait assez aujourd’hui | @ habe ich heute genug gemacht
+@ am I on track today | @ lig ik vandaag op schema | @ suis-je dans les temps aujourd’hui | @ liege ich heute im Plan
+@ have I eaten enough | @ heb ik genoeg gegeten | @ ai-je assez mangé | @ habe ich genug gegessen
+@ what did I eat today | @ wat heb ik vandaag gegeten | @ qu’est-ce que j’ai mangé aujourd’hui | @ was habe ich heute gegessen
+@ how much did I eat today | @ hoeveel heb ik vandaag gegeten | @ combien ai-je mangé aujourd’hui | @ wie viel habe ich heute gegessen
+
+[Sleep]
+@ how did I sleep | @ hoe heb ik geslapen | @ comment ai-je dormi | @ wie habe ich geschlafen
+How did I sleep @ | Hoe heb ik geslapen @ | Comment ai-je dormi @ | Wie habe ich geschlafen @
+Ask @ how I slept | Vraag aan @ hoe ik geslapen heb | Demande à @ comment j’ai dormi | Frag @ wie ich geschlafen habe
+@ how long did I sleep | @ hoelang heb ik geslapen | @ combien de temps ai-je dormi | @ wie lange habe ich geschlafen
+@ how was my sleep | @ hoe was mijn slaap | @ comment était mon sommeil | @ wie war mein Schlaf
+@ how was my night | @ hoe was mijn nacht | @ comment était ma nuit | @ wie war meine Nacht
+@ how did I sleep last night | @ hoe heb ik vannacht geslapen | @ comment ai-je dormi cette nuit | @ wie habe ich letzte Nacht geschlafen
+@ did I sleep well | @ heb ik goed geslapen | @ ai-je bien dormi | @ habe ich gut geschlafen
+@ did I sleep enough | @ heb ik genoeg geslapen | @ ai-je assez dormi | @ habe ich genug geschlafen
+@ how much did I sleep | @ hoeveel heb ik geslapen | @ combien ai-je dormi | @ wie viel habe ich geschlafen
+@ how many hours did I sleep | @ hoeveel uur heb ik geslapen | @ combien d’heures ai-je dormi | @ wie viele Stunden habe ich geschlafen
+@ how am I sleeping lately | @ hoe slaap ik de laatste tijd | @ comment je dors ces derniers temps | @ wie schlafe ich in letzter Zeit
+@ what do you think of my sleep | @ wat vind je van mijn slaap | @ que penses-tu de mon sommeil | @ was sagst du zu meinem Schlaf
+@ tell me about my sleep | @ vertel me over mijn slaap | @ parle-moi de mon sommeil | @ erzähl mir von meinem Schlaf
+@ how do I sleep better | @ hoe slaap ik beter | @ comment mieux dormir | @ wie schlafe ich besser
+
+[Recovery]
+@ how is my recovery | @ hoe is mijn herstel | @ comment va ma récupération | @ wie ist meine Erholung
+How is my recovery @ | Hoe is mijn herstel @ | Comment va ma récupération @ | Wie ist meine Erholung @
+Ask @ how my recovery is | Vraag aan @ hoe mijn herstel is | Demande à @ comment va ma récupération | Frag @ wie meine Erholung ist
+@ am I recovered | @ ben ik hersteld | @ ai-je récupéré | @ bin ich erholt
+@ what does my recovery say | @ wat zegt mijn herstel | @ que dit ma récupération | @ was sagt meine Erholung
+@ how is my recovery today | @ hoe is mijn herstel vandaag | @ comment va ma récupération aujourd’hui | @ wie ist meine Erholung heute
+@ how recovered am I | @ hoe hersteld ben ik | @ à quel point ai-je récupéré | @ wie gut bin ich erholt
+@ how rested am I | @ hoe uitgerust ben ik | @ suis-je bien reposé | @ wie ausgeruht bin ich
+@ am I well rested | @ ben ik goed uitgerust | @ est-ce que je suis reposé | @ bin ich gut ausgeruht
+@ did I recover enough | @ ben ik genoeg hersteld | @ ai-je assez récupéré | @ habe ich mich genug erholt
+@ how is my body doing | @ hoe gaat het met mijn lichaam | @ comment va mon corps | @ wie geht es meinem Körper
+@ is my body recovered | @ is mijn lichaam hersteld | @ mon corps a-t-il récupéré | @ ist mein Körper erholt
+@ what is my recovery | @ wat is mijn herstel | @ quelle est ma récupération | @ wie steht es um meine Erholung
+@ tell me about my recovery | @ vertel me over mijn herstel | @ parle-moi de ma récupération | @ erzähl mir von meiner Erholung
+@ why am I so tired | @ waarom ben ik zo moe | @ pourquoi suis-je si fatigué | @ warum bin ich so müde
+
+[Week]
+@ how is my week going | @ hoe gaat mijn week | @ comment se passe ma semaine | @ wie läuft meine Woche
+How is my week going @ | Hoe gaat mijn week @ | Comment se passe ma semaine @ | Wie läuft meine Woche @
+Ask @ how my week is going | Vraag aan @ hoe mijn week gaat | Demande à @ comment se passe ma semaine | Frag @ wie meine Woche läuft
+@ how am I doing | @ hoe ben ik bezig | @ fais le bilan de ma semaine | @ gib mir einen Überblick
+@ how was this week | @ hoe was deze week | @ comment était cette semaine | @ wie war diese Woche
+@ how was my week | @ hoe was mijn week | @ comment était ma semaine | @ wie war meine Woche
+@ how is this week going | @ hoe gaat deze week | @ comment se passe cette semaine | @ wie läuft diese Woche
+@ how is it going | @ hoe gaat het | @ comment ça va | @ wie läuft es
+@ how am I doing this week | @ hoe doe ik het deze week | @ comment je m’en sors cette semaine | @ wie schlage ich mich diese Woche
+@ am I doing well | @ ben ik goed bezig | @ est-ce que je m’en sors bien | @ mache ich es gut
+@ am I making progress | @ ga ik vooruit | @ est-ce que je fais des progrès | @ mache ich Fortschritte
+@ give me my week | @ geef me mijn week | @ donne-moi ma semaine | @ gib mir meine Woche
+@ go over my week | @ overloop mijn week | @ résume ma semaine | @ geh meine Woche durch
+@ analyse my week | @ analyseer mijn week | @ analyse ma semaine | @ analysiere meine Woche
+@ overview of my week | @ overzicht van mijn week | @ aperçu de ma semaine | @ Überblick über meine Woche
+@ what do you think of my week | @ wat vind je van mijn week | @ que penses-tu de ma semaine | @ was sagst du zu meiner Woche
+
+[Question]
+Ask @ | Vraag het aan @ | Demande à @ | Frag @
+Ask @ something | Vraag iets aan @ | Demande quelque chose à @ | Frag @ etwas
+@ I have a question | @ ik heb een vraag | @ j’ai une question | @ ich habe eine Frage
+I have a question for @ | Ik heb een vraag voor @ | J’ai une question pour @ | Ich habe eine Frage an @
+Talk to @ | Praat met @ | Parle à @ | Sprich mit @
+@ can I ask you something | @ mag ik iets vragen | @ je peux te demander quelque chose | @ darf ich dich etwas fragen
+@ I want to ask something | @ ik wil iets vragen | @ je veux te demander quelque chose | @ ich möchte etwas fragen
+@ help me | @ help me | @ aide-moi | @ hilf mir
+@ another question | @ nog een vraag | @ encore une question | @ noch eine Frage
+Hey @ | Hey @ | Salut @ | Hallo @
+I want to talk to @ | Ik wil met @ praten | Je veux parler à @ | Ich möchte mit @ sprechen
+I want to ask @ something | Ik wil iets aan @ vragen | Je veux demander quelque chose à @ | Ich möchte @ etwas fragen
+
+[AskAbout]
+@ $ | @ $ | @ $ | @ $
+
+[?Breakfast Eat]
+What should I eat for breakfast | Wat eet ik als ontbijt | Que manger au petit déjeuner | Was esse ich zum Frühstück
+What can I have for breakfast | Wat kan ik ontbijten | Que prendre au petit déjeuner | Was kann ich frühstücken
+Give me an idea for breakfast | Geef me een idee voor het ontbijt | Donne-moi une idée de petit déjeuner | Gib mir eine Idee fürs Frühstück
+
+[?Lunch Eat]
+What should I eat for lunch | Wat eet ik als middageten | Que manger au déjeuner | Was esse ich zum Mittagessen
+What can I eat this afternoon | Wat eet ik vanmiddag | Que manger ce midi | Was esse ich heute Mittag
+Give me an idea for lunch | Geef me een idee voor de lunch | Donne-moi une idée de déjeuner | Gib mir eine Idee fürs Mittagessen
+
+[?Dinner Eat]
+What should I eat tonight | Wat eet ik vanavond | Que manger ce soir | Was esse ich zum Abendessen
+What should I eat for dinner | Wat eet ik als avondeten | Que manger au dîner | Was kann ich zum Abendessen essen
+What can I cook tonight | Wat kan ik vanavond koken | Que cuisiner ce soir | Was kann ich zum Abendessen kochen
+Give me an idea for dinner | Geef me een idee voor het avondeten | Donne-moi une idée de dîner | Gib mir eine Idee fürs Abendessen
+
+[?Snack Eat]
+Give me a snack | Geef me een tussendoortje | Donne-moi une idée d’en-cas | Gib mir einen Snack
+What is a good snack | Wat is een goed tussendoortje | Quel est un bon en-cas | Was ist ein guter Snack
+Which snack can I have | Welk tussendoortje mag ik | Que manger comme collation | Welchen Snack kann ich essen
+
+[?Protein Protein]
+How much protein do I still need | Hoeveel eiwit moet ik nog | Combien de protéines me faut-il encore | Wie viel Eiweiß brauche ich noch
+How much protein did I have | Hoeveel eiwit heb ik al binnen | Combien de protéines ai-je prises | Wie viel Eiweiß hatte ich schon
+Did I get enough protein | Heb ik genoeg eiwit | Ai-je assez de protéines | Habe ich genug Eiweiß
+How do I reach my protein | Hoe haal ik mijn eiwitten | Comment atteindre mes protéines | Wie schaffe ich mein Eiweiß
+
+[?Water Water]
+How much water do I still need to drink | Hoeveel water moet ik nog drinken | Combien d’eau dois-je encore boire | Wie viel Wasser muss ich noch trinken
+How much water did I drink | Hoeveel water heb ik gedronken | Combien d’eau ai-je bue | Wie viel Wasser habe ich getrunken
+Do I drink enough | Drink ik genoeg water | Est-ce que je bois assez d’eau | Trinke ich genug Wasser
+How much should I drink | Hoeveel moet ik drinken | Combien dois-je boire | Wie viel soll ich trinken
+
+[?Fiber Fiber]
+Do I eat enough fiber | Eet ik genoeg vezels | Est-ce que je mange assez de fibres | Esse ich genug Ballaststoffe
+How do I get more fiber | Hoe eet ik meer vezels | Comment manger plus de fibres | Wie esse ich mehr Ballaststoffe
+
+[?Calories CalorieGoal]
+How many calories should I eat | Hoeveel calorieën moet ik eten | Combien de calories dois-je manger | Wie viele Kalorien soll ich essen
+What is my calorie goal | Wat is mijn caloriedoel | Quel est mon objectif de calories | Was ist mein Kalorienziel
+How many calories do I need | Hoeveel calorieën heb ik nodig | De combien de calories ai-je besoin | Wie viele Kalorien brauche ich
+
+[?Menu Menu]
+Make a menu for my week | Maak een weekmenu | Fais-moi un menu pour la semaine | Mach mir ein Wochenmenü
+What do I eat this week | Wat eet ik deze week | Que manger cette semaine | Was esse ich diese Woche
+Plan my meals for the week | Plan mijn maaltijden voor de week | Planifie mes repas de la semaine | Plane meine Mahlzeiten für die Woche
+Make my shopping list | Maak mijn boodschappenlijst | Fais ma liste de courses | Mach meine Einkaufsliste
+
+[?Weight Weight]
+What is my weight doing | Wat doet mijn gewicht | Comment évolue mon poids | Wie entwickelt sich mein Gewicht
+How much do I weigh | Hoeveel weeg ik | Combien je pèse | Wie viel wiege ich
+Did my weight change | Is mijn gewicht veranderd | Mon poids a-t-il changé | Hat sich mein Gewicht verändert
+How is my weight | Hoe staat het met mijn gewicht | Où en est mon poids | Wie steht es um mein Gewicht
+
+[?Steps Steps]
+How many steps did I take | Hoeveel stappen heb ik gezet | Combien de pas ai-je faits | Wie viele Schritte habe ich gemacht
+Did I walk enough | Heb ik genoeg gewandeld | Ai-je assez marché | Bin ich genug Schritte gegangen
+How many steps are enough | Hoeveel stappen zijn genoeg | Combien de pas suffisent | Wie viele Schritte reichen
+
+[?Challenges Challenges]
+How are my challenges going | Hoe staat het met mijn uitdagingen | Où en sont mes défis | Wie stehen meine Challenges
+Did I finish my challenge | Is mijn challenge klaar | Ai-je fini mon défi | Ist meine Challenge geschafft
+What do I still have to do for my challenge | Wat moet ik nog doen voor mijn challenge | Que dois-je encore faire pour mon défi | Was muss ich noch für meine Challenge machen
+Which challenges are still open | Welke challenges staan nog open | Quels défis sont encore ouverts | Welche Challenges sind noch offen
+
+[?RestDays RestDays]
+How many rest days do I need | Hoeveel rustdagen heb ik nodig | Combien de jours de repos me faut-il | Wie viele Ruhetage brauche ich
+How often should I train | Hoe vaak moet ik trainen | Combien de fois dois-je m’entraîner | Wie oft soll ich trainieren
+Can I train every day | Mag ik elke dag trainen | Puis-je m’entraîner tous les jours | Kann ich jeden Tag trainieren
+
+[?RestBetween RestBetween]
+How long do I rest between sets | Hoelang rust ik tussen sets | Combien de repos entre les séries | Wie lange Pause zwischen Sätzen
+How much rest do I take between two sets | Hoeveel rust neem ik tussen twee sets | Quel temps de repos entre deux séries | Wie viel Pause zwischen zwei Sätzen
+
+[?HowHeavy HowHeavy]
+How heavy should I lift | Hoe zwaar moet ik tillen | Quelle charge dois-je prendre | Wie schwer soll ich heben
+What weight should I use | Welk gewicht moet ik nemen | Quel poids dois-je prendre | Welches Gewicht soll ich nehmen
+When do I add weight | Wanneer neem ik meer gewicht | Quand prendre plus lourd | Wann nehme ich mehr Gewicht schwerer
+
+[?Sets Reps]
+How many sets should I do | Hoeveel sets moet ik doen | Combien de séries dois-je faire | Wie viele Sätze soll ich machen
+How many reps should I do | Hoeveel herhalingen moet ik doen | Combien de répétitions dois-je faire | Wie viele Wiederholungen soll ich machen
+
+[?Cardio Cardio]
+How much cardio should I do | Hoeveel cardio moet ik doen | Combien de cardio dois-je faire | Wie viel Cardio soll ich machen
+Do cardio and strength go together | Gaan cardio en kracht samen | Cardio et musculation ensemble | Passen Cardio und Kraft zusammen
+How do I get fitter | Hoe krijg ik een betere conditie | Comment améliorer mon endurance | Wie verbessere ich meine Ausdauer
+
+[?WarmUp WarmUp]
+How do I warm up | Hoe warm ik op | Comment m’échauffer | Wie wärme ich mich auf
+Do I need a warm up | Moet ik opwarmen | Dois-je m’échauffer | Muss ich mich aufwärmen
+
+[?Stalled Stalled]
+Why am I not getting stronger | Waarom word ik niet sterker | Pourquoi je ne progresse plus | Warum werde ich nicht stärker
+Am I getting stronger | Word ik sterker | Est-ce que je deviens plus fort | Werde ich stärker
+I am stuck | Ik zit vast op een plateau | Je stagne | Ich stagniere
+
+[?LoseFat LoseFat]
+How do I lose fat | Hoe verlies ik vet | Comment perdre du gras | Wie verliere ich Fett
+How do I lose weight | Hoe kan ik afvallen | Comment perdre du poids | Wie kann ich abnehmen
+How do I lose belly fat | Hoe raak ik mijn buikvet kwijt | Comment perdre du ventre | Wie werde ich Bauchfett los
+
+[?BuildMuscle BuildMuscle]
+How do I build muscle | Hoe krijg ik meer spieren | Comment prendre du muscle | Wie baue ich mehr Muskeln auf
+How do I get bigger | Hoe kweek ik spiermassa | Comment prendre de la masse musculaire | Wie bekomme ich mehr Muskelmasse
+When do I see results | Wanneer zie ik resultaat | Quand vais-je voir des résultats | Wann sehe ich Ergebnisse
+
+[?ShortTime ShortTime]
+I have little time today | Ik heb weinig tijd vandaag | J’ai peu de temps aujourd’hui | Ich habe heute wenig Zeit
+I have no time to train | Ik heb geen tijd om te trainen | Je n’ai pas le temps de m’entraîner | Ich habe keine Zeit zum Trainieren
+Give me a short workout | Kan ik ook kort trainen | Donne-moi une séance courte | Gib mir ein kurzes Training
+
+[?Motivation Motivation]
+I do not feel like it | Ik heb geen zin | Je n’ai pas envie | Ich habe keine Lust
+Motivate me | Ik heb geen goesting | J’ai la flemme | Ich bin zu faul
+I need motivation | Ik heb motivatie nodig | J’ai besoin de motivation | Ich brauche Motivation
+
+[?Together Together]
+What goes together for me | Wat hangt samen bij mij | Qu’est-ce qui va ensemble chez moi | Was hängt bei mir zusammen
+Which patterns do you see | Welke patronen zie je | Quelles tendances vois-tu | Welche Muster siehst du
+What affects my sleep | Wat heeft invloed op mijn slaap | Quel lien avec mon sommeil | Was hat Einfluss auf meinen Schlaf
+
+[?Soreness Soreness]
+Can I train with sore muscles | Mag ik trainen met spierpijn | Puis-je m’entraîner avec des courbatures | Darf ich mit Muskelkater trainieren
+I have sore muscles | Ik heb spierpijn | J’ai des courbatures | Ich habe Muskelkater
+
+[?Sick Sick]
+Can I train when I am sick | Mag ik trainen als ik ziek ben | Puis-je m’entraîner si je suis malade | Darf ich krank trainieren
+I have a cold | Ik ben verkouden | J’ai un rhume | Ich bin erkältet
+
+[?Injury Injury]
+Something hurts | Er doet iets pijn | J’ai une douleur | Mir tut etwas weh
+Can I train with an injury | Mag ik trainen met een blessure | Puis-je m’entraîner si je suis blessé | Darf ich mit einer Verletzung trainieren
+
+[?Overeaten Overeaten]
+I ate too much | Ik heb te veel gegeten | J’ai trop mangé | Ich habe zu viel gegessen
+I went over my calories | Ik zit over mijn calorieën | J’ai dépassé mes calories | Ich bin über mein Ziel
+
+[?Supplements Supplements]
+Which supplements work | Welke supplementen werken | Quels compléments sont utiles | Welche Supplemente wirken
+Should I take creatine | Moet ik creatine nemen | Dois-je prendre de la créatine | Soll ich Kreatin nehmen
+Do I need a protein shake | Heb ik een eiwitshake nodig | Ai-je besoin de protéines en poudre | Brauche ich einen Eiweißshake
+
+[?Coffee Caffeine]
+Can I still drink coffee | Mag ik nog koffie drinken | Puis-je encore boire du café | Darf ich noch Kaffee trinken
+How much coffee is fine | Hoeveel koffie is oké | Combien de café au maximum | Wie viel Kaffee ist in Ordnung
+
+[?Alcohol Alcohol]
+Can I drink alcohol | Mag ik alcohol drinken | Puis-je boire de l’alcool | Darf ich Alkohol trinken
+What does a beer do | Wat doet een pintje | Que fait une bière | Was macht ein Glas Wein
+
+[?AroundTraining EatAround]
+What do I eat before training | Wat eet ik voor het trainen | Que manger avant la séance | Was esse ich vor dem Training
+What do I eat after training | Wat eet ik na het trainen | Que manger après la séance | Was esse ich nach dem Training
+
+[?LateEating LateEating]
+Can I eat late | Mag ik laat eten | Puis-je manger tard | Darf ich spät essen
+Does eating late make me gain fat | Kom ik aan van laat eten | Manger tard fait-il grossir | Macht spätes Essen dick
+
+[?LateTraining LateTraining]
+Can I train late | Mag ik laat trainen | Puis-je m’entraîner tard | Darf ich spät trainieren
+Is late training bad for my sleep | Is laat trainen slecht voor mijn slaap | S’entraîner tard nuit-il au sommeil | Schadet spätes Training dem Schlaf
+
+[?Heat Heat]
+Can I train in the heat | Mag ik sporten als het heet is | Puis-je m’entraîner par forte chaleur | Darf ich bei Hitze trainieren
+Is it too warm to train | Is het te warm om te trainen | Fait-il trop chaud pour m’entraîner | Ist es zu warm zum Trainieren
+
+[?Chest Exercises]
+Which exercises for my chest | Welke oefeningen voor mijn borst | Quels exercices pour la poitrine | Welche Übungen für die Brust
+How do I train my chest | Hoe train ik mijn borst | Comment travailler la poitrine | Wie trainiere ich die Brust
+
+[?Back Exercises]
+Which exercises for my back | Welke oefeningen voor mijn rug | Quels exercices pour le dos | Welche Übungen für den Rücken
+How do I train my back | Hoe train ik mijn rug | Comment travailler le dos | Wie trainiere ich den Rücken
+
+[?Legs Exercises]
+Which exercises for my legs | Welke oefeningen voor mijn benen | Quels exercices pour les jambes | Welche Übungen für die Beine
+How do I train my legs | Hoe train ik mijn benen | Comment travailler les jambes | Wie trainiere ich die Beine
+
+[?Shoulders Exercises]
+Which exercises for my shoulders | Welke oefeningen voor mijn schouders | Quels exercices pour les épaules | Welche Übungen für die Schultern
+How do I train my shoulders | Hoe train ik mijn schouders | Comment travailler les épaules | Wie trainiere ich die Schultern
+
+[?Arms Exercises]
+Which exercises for my arms | Welke oefeningen voor mijn armen | Quels exercices pour les bras | Welche Übungen für die Arme
+How do I train my arms | Hoe train ik mijn armen | Comment travailler les bras | Wie trainiere ich die Arme
+
+[?Abs Exercises]
+Which exercises for my abs | Welke oefeningen voor mijn buikspieren | Quels exercices pour les abdos | Welche Übungen für den Bauch
+How do I train my abs | Hoe train ik mijn buikspieren | Comment travailler les abdos | Wie trainiere ich den Bauch
+
+[?Skills About]
+What can you do | Wat kan jij allemaal | Que sais-tu faire | Was kannst du
+Who are you | Wie ben jij | Qui es-tu | Wer bist du

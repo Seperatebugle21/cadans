@@ -537,6 +537,15 @@ class Texts(language: String, private val now: Now) {
     /** The button that enters what is left of today. */
     fun finish(board: ChallengeBoard): String = board.finish?.takeIf { it > 1 }?.let { with(T.EntryAll, count(board.challenge.measure, it)) } ?: this[T.EntryOne]
 
+    /** What stands there when a challenge asks nothing more today: that the goal is reached, or how far it is when only today is done. */
+    fun done(board: ChallengeBoard): String = when {
+        board.reached && board.challenge.mode == ChallengeMode.Together -> this[T.ChallengeDone_Together]
+        board.reached && board.challenge.period == Period.Week -> this[T.ChallengeDone_Week]
+        board.reached && board.challenge.period == Period.Month -> this[T.ChallengeDone_Month]
+        board.reached || board.goal == null -> this[T.ChallengesDone]
+        else -> "${this[T.ChallengesDone]} · ${progress(board)}"
+    }
+
     /** What belongs to the number of [ChallengeBoard.left]. */
     fun left(board: ChallengeBoard): String = this[T.valueOf("ChallengeLeft_${board.challenge.period.name}")]
 
@@ -612,8 +621,8 @@ class Texts(language: String, private val now: Now) {
     fun text(offer: RoutineOffer): String = with(T.RoutineSentYou, offer.name, offer.routine.name)
 
     /** [challenge] is the title of the challenge that it is about. */
-    fun text(call: ChallengeCall, challenge: String): String =
-        if (call.kind == CallKind.Done) with(T.Call_Done, call.name, challenge) else with(T.Call_Nudge, call.name, of(call.nudge), challenge)
+    fun text(call: ChallengeCall, challenge: String, whole: Boolean): String =
+        if (call.kind == CallKind.Done) with(if (whole) T.Call_Done else T.Call_Part, call.name, challenge) else with(T.Call_Nudge, call.name, of(call.nudge), challenge)
 
     /** What waits for an admin, such as "3 feedback, 1 product". A problem of the server comes first. */
     fun lines(waiting: Waiting): List<String> {
@@ -805,12 +814,15 @@ class Texts(language: String, private val now: Now) {
         return listOf(of(training.planned.state), duration(workout.minutes), sets(workout.workingSets)).joinToString(" · ")
     }
 
-    /** "still to do · 50 × a day", with what was done when that is not enough yet. */
+    /** "still to do · 20 / 50 a day". It only says "done" when the whole goal is there, and else how far it is. */
     fun about(day: DayChallenge): String {
         val c = day.challenge
-        val goal = day.goal?.takeIf { c.measure != Measure.Done }?.let { if (c.period == Period.Day) count(c.measure, it) else with(T.valueOf("ChallengePer_${c.period.name}"), count(c.measure, it)) }
-        val done = day.done.takeIf { it > 0 && c.measure != Measure.Done && c.period == Period.Day && goal != null && it < day.goal }
-        return listOfNotNull(of(day.state), if (done != null) "${count(c.measure, done)} / $goal" else goal).joinToString(" · ")
+        val state = of(day.state)
+        if (c.measure == Measure.Done && (day.goal ?: 1) == 1) return state
+        val goal = day.goal ?: return if (day.done == 0) state else listOfNotNull(state.takeIf { day.state != PlannedState.Done }, amount(c.measure, day.done)).joinToString(" · ")
+        val asked = if (c.period == Period.Day) count(c.measure, goal) else with(T.valueOf("ChallengePer_${c.period.name}"), count(c.measure, goal))
+        val part = day.total in 1 until goal
+        return listOfNotNull(state.takeIf { !part || day.state != PlannedState.Done }, if (part) "${count(c.measure, day.total)} / $asked" else asked).joinToString(" · ")
     }
 
     /** One day of the plan, read aloud. */

@@ -29,6 +29,16 @@ def main():
     print(f"Siri: {len(wanted)} questions, {len(questions) if questions is not None else 'an unknown number of'} with sentences")
     if not questions:
         sys.exit("The questions have no sentences")
+    # The questions that share one shortcut. Xcode only takes them along when it can read all of their titles.
+    shared = re.findall(r"^        \.(\w+): DisplayRepresentation\(", CODE.read_text(), re.M)
+    enums = json.loads(text).get("enums", [])
+    choices = next((e for e in (enums.values() if isinstance(enums, dict) else enums) if e.get("identifier") == "CoachQuestion"), None)
+    if choices is None:
+        sys.exit(f"The questions that share a shortcut are not in the app: {str(enums)[:600]}")
+    cases = choices.get("cases", [])
+    print(f"  {len(cases)} of the {len(shared)} questions that share a shortcut")
+    if len(cases) != len(shared):
+        sys.exit("Not every question that shares a shortcut is in the app")
     for language in ("en", "nl", "fr", "de"):
         with open(app / f"{language}.lproj/AppShortcuts.strings", "rb") as file:
             sentences = plistlib.load(file)

@@ -118,6 +118,38 @@ class ActivityNoteTest {
         assertTrue(report.route.isEmpty() && report.zones.isEmpty() && report.along.isEmpty() && report.metresPerSecond == null)
     }
 
+    /** Nobody measures how far a strength training goes. */
+    @Test
+    fun aTrainingWithoutADistanceIsComparedWithTheOnesBefore() {
+        val past = List(4) { run("p$it", null, 40, (it + 1) * week, beats = 110, type = ActivityType.Gym) }
+        assertEquals(ActivityRemark.LongestTime, kinds(Tracks.report(run("a", null, 60, beats = 112, type = ActivityType.Gym), null, past, 30), past).first.first())
+        assertEquals(listOf(ActivityRemark.GoodTime) to emptyList(), kinds(Tracks.report(run("a", null, 40, type = ActivityType.Gym), null, past.take(1), 30), past.take(1)))
+    }
+
+    /** Whatever a watch, another app or somebody themselves put in, the page about it has to open. */
+    @Test
+    fun everyKindOfActivityHasAPage() {
+        val texts = Texts.SUPPORTED.map { Texts(it, SystemNow) }
+        val route = way(listOf(3.0, 3.0, 2.8, 3.1))
+        val heart = List(200) { Beat(start + it * 15_000L, 90 + it % 70) }
+        val tracks = listOf(null, ActivityTrack(), ActivityTrack(beats = heart), ActivityTrack(beats = heart.take(1)), ActivityTrack(route), ActivityTrack(route.take(1)), ActivityTrack(route, heart, 4000, 35.0), ActivityTrack(steps = 0, ascentM = 0.0))
+        val distances = listOf(null, 0.0, 40.0, 300.0, 5000.0)
+        var pages = 0
+        for (type in ActivityType.entries) {
+            val pasts = distances.map { far -> List(4) { run("p$it", far, 1 + it * 20, (it + 1) * week, 120.takeIf { _ -> it % 2 == 0 }, type) } }
+            for (past in listOf(emptyList<Activity>(), pasts.first().take(1), pasts.flatMap { it.take(1) }) + pasts) for (far in distances) for (minutes in listOf(1, 22, 200)) for (track in tracks) for (age in listOf(null, 30)) {
+                val activity = run("a", far, minutes, type = type)
+                val report = Tracks.report(activity, track, past, age)
+                val note = ActivityJudge.judge(report, past, if (age == null) null else 200)
+                val t = texts[pages++ % texts.size]
+                val said = listOf(t.title(note), t.headline(report)) + (note.good + note.better).map { t.about(it, report) } + t.measures(report).flatMap { listOf(it.first, it.second) } +
+                    report.laps.map { t.name(it, report) + t.pace(type, it.metresPerSecond) + t.about(it) } + report.zones.map { t.name(it) + t.about(it) }
+                assertTrue(said.none { it.isBlank() || '{' in it || "NaN" in it } && note.good.isNotEmpty(), "$type, $far m in $minutes min: $said")
+            }
+        }
+        assertTrue(pages > 20_000)
+    }
+
     @Test
     fun everyRemarkHasItsWordsInEveryLanguage() {
         val report = Tracks.report(run("a", 5000.0, 27), null, emptyList(), 30)

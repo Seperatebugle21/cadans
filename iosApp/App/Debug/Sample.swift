@@ -161,10 +161,21 @@ enum Sample {
         let ride = today.shifted(-6)
         _ = core.health.addActivity(type: .running, day: run, startMs: clock.at(day: run, minuteOfDay: 540), minutes: 42, distanceM: 7400.0.boxed, effort: 6.boxed, note: "")
         _ = core.health.addActivity(type: .cycling, day: ride, startMs: clock.at(day: ride, minuteOfDay: 840), minutes: 95, distanceM: 38_200.0.boxed, effort: 5.boxed, note: "")
+        // With -gym there are strength trainings too, of which nobody ever knows how far they went.
+        if ProcessInfo.processInfo.arguments.contains("-gym") {
+            for back in [1, 8, 15, 22, 29] {
+                let day = today.shifted(-back)
+                _ = core.health.addActivity(type: .gym, day: day, startMs: clock.at(day: day, minuteOfDay: 1110), minutes: Int32(75 - back), distanceM: nil, effort: 7.boxed, note: "")
+            }
+        }
     }
 
     /// With -track the run went around a park, with a heart that climbs along. A virtual iPhone has no such thing in Apple Health.
     static func track(_ activity: CadansCore.Activity) -> ActivityTrack? {
+        if ProcessInfo.processInfo.arguments.contains("-gym"), activity.type == .gym {
+            let beats = (0...Int(activity.minutes) * 4).map { Beat(atMs: activity.startMs + Int64($0) * 15_000, beats: Int32(112 + 26 * sin(Double($0) / 7) + 8 * sin(Double($0) / 2))) }
+            return ActivityTrack(route: [], beats: beats, steps: nil, ascentM: nil)
+        }
         guard ProcessInfo.processInfo.arguments.contains("-track"), activity.type == .running else { return nil }
         let all = Int(activity.minutes) * 12
         let at = { (index: Int) in activity.startMs + Int64(index) * 5000 }

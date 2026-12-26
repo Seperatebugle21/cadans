@@ -312,8 +312,15 @@ final class CoreTests: XCTestCase {
         for language in ["en", "nl", "fr", "de"] {
             let url = try XCTUnwrap(Bundle.main.url(forResource: "AppShortcuts", withExtension: "strings", subdirectory: nil, localization: language))
             let sentences = try XCTUnwrap(NSDictionary(contentsOf: url) as? [String: String])
-            XCTAssertEqual(sentences.count, 45, language)
+            XCTAssertGreaterThan(sentences.count, 130, language)
             XCTAssertTrue(sentences.values.allSatisfy { $0.contains("${applicationName}") }, language)
+        }
+        // The questions that share one shortcut: each has its words in the language of the phone, and Coach knows what is meant.
+        XCTAssertGreaterThan(CoachQuestion.allCases.count, 40)
+        for question in CoachQuestion.allCases {
+            XCTAssertFalse(question.asked.hasPrefix("SiriAsk"), question.rawValue)
+            let answer = await Aloud.answer(app) { $0.say(typed: question.asked) }
+            XCTAssertFalse(answer.isEmpty || answer == app.t[.aloudUnknown], question.asked)
         }
         let names = Bundle.main.object(forInfoDictionaryKey: "INAlternativeAppNames") as? [[String: String]]
         XCTAssertEqual(names?.first?["INAlternativeAppName"], "Coach")
