@@ -1,6 +1,7 @@
 package app.cadans.nutrition
 
 import app.cadans.model.Nutrient
+import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.ln
 import kotlin.math.max
@@ -61,6 +62,9 @@ object PlateReader {
     /** The model marks more than one place as the middle of a piece: this many, on pictures where people drew a box around each piece. */
     private const val AROUND = 1.9
 
+    /** A place with less than this part of the fullest one is only the edge of a food. */
+    private const val PART = 0.25
+
     /** How much the number of pieces counts for the weight. */
     private const val COUNTED = 0.33
 
@@ -83,21 +87,19 @@ object PlateReader {
         }
         val kept = choose(seen)
         val area = shot.area * shot.flatness.pow(1 - ANGLE)
-        return divide(kept, numbers, places, full.map { it * area }, foods.size).mapIndexedNotNull { id, heap ->
+        val heaps = divide(kept, numbers, places, full.map { it * area }, foods.size)
+        return heaps.mapIndexedNotNull { id, heap ->
             val one = heap.seen
             val grams = heap.grams.sum()
             if (grams < least(one.food)) return@mapIndexedNotNull null
             val pieces = pieces(heap, numbers, places, foods.size, grams)
-            fun mean(of: (Int) -> Double) = places.indices.sumOf { heap.grams[it] * of(places[it]) } / max(grams, 1e-9)
+            val (x, y) = spot(heap, heaps, places)
             val others = seen.filter { it !in kept && it.food.looksLike(one.food) }.sortedByDescending { it.chance }.take(4).map { other ->
                 // The same heap, but of something that is heavier or lighter.
                 guess(other.food, grams * (other.food.density / one.food.density).pow(0.7), other.food.piece > 0 && pieces > 0)
             }
             val item = guess(one.food, blend(grams, one.food, pieces), pieces > 0, pieces)
-            PlateItem(
-                id, item.food, item.grams, item.pieces, mean { (it % PlateShot.SIDE + 0.5) / PlateShot.SIDE }, mean { (it / PlateShot.SIDE + 0.5) / PlateShot.SIDE },
-                sure = one.chance > SURE, others = others,
-            )
+            PlateItem(id, item.food, item.grams, item.pieces, x, y, sure = one.chance > SURE, others = others)
         }
     }
 
@@ -134,6 +136,24 @@ object PlateReader {
         val factor = if (chosen > 0 && whole > 0) (whole / chosen).pow(WHOLE) else 1.0
         for (heap in heaps) for (at in heap.grams.indices) heap.grams[at] *= factor
         return heaps
+    }
+
+    /**
+     * Where the number of a heap stands: in its middle. What lies around something else, such as berries around a cake, has
+     * its middle on that other food. Then the number goes to where the most of it lies together.
+     */
+    private fun spot(heap: Heap, heaps: List<Heap>, places: List<Int>): Pair<Double, Double> {
+        fun column(at: Int) = places[at] % PlateShot.SIDE
+        fun row(at: Int) = places[at] / PlateShot.SIDE
+        fun middle(of: (Int) -> Int) = places.indices.sumOf { heap.grams[it] * (of(it) + 0.5) } / max(heap.grams.sum(), 1e-9)
+        val x = middle(::column)
+        val y = middle(::row)
+        val most = heap.grams.max()
+        val own = places.indices.filter { at -> heap.grams[at] > most * PART && heaps.none { it.share[at] > heap.share[at] } }
+        val best = if (own.isEmpty() || own.any { column(it) == x.toInt() && row(it) == y.toInt() }) null else own.maxBy { at ->
+            own.sumOf { if (abs(column(it) - column(at)) <= 1 && abs(row(it) - row(at)) <= 1) heap.grams[it] else 0.0 }
+        }
+        return if (best == null) x / PlateShot.SIDE to y / PlateShot.SIDE else (column(best) + 0.5) / PlateShot.SIDE to (row(best) + 0.5) / PlateShot.SIDE
     }
 
     /** A leaf of lettuce is worth saying, but not a gram of rice. */

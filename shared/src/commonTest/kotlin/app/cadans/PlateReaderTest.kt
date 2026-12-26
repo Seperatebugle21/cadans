@@ -71,6 +71,14 @@ class PlateReaderTest {
     }
 
     @Test
+    fun theNumberOfBerriesAroundACakeDoesNotStandOnTheCake() {
+        val around = PlateReader.read(numbers(Lies("steak", 3f, 5..10, 5..10, 210.0), Lies("fries", 2f, 3..4, 4..11, 70.0), Lies("fries", 2f, 11..12, 4..11, 70.0)), foods, shot).associateBy { it.food.name }
+        val (cake, berries) = around.getValue("steak") to around.getValue("fries")
+        assertEquals(8.0 / side, cake.x!!, 0.02)
+        assertTrue(berries.x!! * side < 5 || berries.x * side > 11, "${berries.x * side}")
+    }
+
+    @Test
     fun oneThingIsNotTwoFoods() {
         val found = PlateReader.read(numbers(Lies("steak", -0.2f, 3..7, 4..10, 120.0), Lies("pork", -0.4f, 3..7, 4..10, 90.0)), foods, shot).single()
         assertEquals("steak", found.food.name)
