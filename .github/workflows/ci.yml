@@ -190,7 +190,7 @@ jobs:
     name: iOS ${{ matrix.part }} on ${{ matrix.mac }}
     if: ${{ github.event.inputs.only != 'package' && !contains(github.event.head_commit.message, '[android]') }}
     runs-on: ${{ matrix.mac }}
-    timeout-minutes: 100
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:

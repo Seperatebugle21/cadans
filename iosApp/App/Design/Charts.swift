@@ -29,7 +29,7 @@ struct SeriesChart: View {
     @Environment(\.dynamicTypeSize) private var size
     @Environment(\.accessibilityReduceMotion) private var still
     @State private var picked: Double?
-    @State private var touched: Double?
+    @State private var touched = false
     @State private var grown = 0.0
     @State private var width: CGFloat = 320
 
@@ -63,6 +63,13 @@ struct SeriesChart: View {
     private func step(_ by: Int, from shown: Point) {
         guard let at = known.firstIndex(of: shown), known.indices.contains(at + by) else { return }
         picked = known[at + by].x
+    }
+
+    /// The point that is nearest to the finger.
+    private func pick(_ x: Double?) {
+        guard let x, let near = known.min(by: { abs($0.x - x) < abs($1.x - x) }), near.x != picked else { return }
+        picked = near.x
+        Feel.tick()
     }
 
     private func plot(_ shown: Point) -> some View {
@@ -131,14 +138,17 @@ struct SeriesChart: View {
                 }
             }
         }
-        .chartXSelection(value: $touched)
-        .onChange(of: touched) { _, x in
-            guard let x, let near = known.min(by: { abs($0.x - x) < abs($1.x - x) }), near.x != picked else { return }
-            picked = near.x
-            Feel.tick()
+        // Not chartXSelection: when somebody scrolls the page with a finger on the chart, that can stay behind and keep the next taps for itself.
+        .chartOverlay { chart in
+            GeometryReader { room in
+                SideDrag { x in
+                    touched = x != nil
+                    if let x, let plot = chart.plotFrame { pick(chart.value(atX: x - room[plot].minX, as: Double.self)) }
+                }
+            }
         }
         // Under a finger it follows at once. A spring that starts again at every point seems to jump back.
-        .animation(still || touched != nil ? nil : .settle, value: picked)
+        .animation(still || touched ? nil : .settle, value: picked)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .frame(height: 220)
     }

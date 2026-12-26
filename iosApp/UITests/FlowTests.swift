@@ -254,6 +254,13 @@ final class FlowTests: AppTestCase {
         shoot("programme-offer")
         tap("Start this programme")
         see("Your next training")
+        // The chart follows a finger sideways.
+        let chart = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Week by week' AND value CONTAINS 's'")).firstMatch
+        XCTAssertTrue(chart.waitForExistence(timeout: 10) && scroll(to: chart))
+        let before = chart.value as? String
+        chart.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.6)).press(forDuration: 0.05, thenDragTo: chart.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6)), withVelocity: .slow, thenHoldForDuration: 0.3)
+        XCTAssertNotEqual(chart.value as? String, before)
+        shoot("programme-chart")
         toTheTop()
         shoot("programme")
         app.navigationBars.buttons.element(boundBy: 0).tap()
