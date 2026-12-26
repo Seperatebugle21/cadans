@@ -49,8 +49,10 @@ fun UpdatesScreen(go: Navigator) {
             val version = (newer ?: return@item).firstOrNull()
             if (version != null) UpdateCard(version, onNews = null)
             else {
-                Text(t[T.UpdateNewest], style = MaterialTheme.typography.titleMedium)
-                Quiet(t.with(T.VersionLabel, core.updates.now.name))
+                val now = t.with(T.VersionLabel, core.updates.now.name)
+                val sure = core.updates.looked && !failed
+                Text(if (sure) t[T.UpdateNewest] else now, style = MaterialTheme.typography.titleMedium)
+                if (sure) Quiet(now)
             }
             if (failed) Text(t[T.UpdateFailed], Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.error)
             if (version == null) SoftButton({ requests.run { failed = core.updates.look() == UpdateAnswer.Failed } }, Modifier.padding(top = 14.dp), enabled = !requests.busy) { Text(t[T.UpdateLook]) }

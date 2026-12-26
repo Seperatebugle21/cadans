@@ -2,6 +2,10 @@
 
 The newest version is at the top. Versions follow [semantic versioning](https://semver.org).
 
+## Not given out yet
+
+- The page *New versions* only says that you have the newest one when the app could look.
+
 ## 0.2.0
 
 - **New versions**: a card on *Today* and a row in *Settings* say when there is one, with a link to download it. After an update the app shows once what is new.

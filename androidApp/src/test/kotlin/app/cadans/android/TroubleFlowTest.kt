@@ -13,7 +13,9 @@ import app.cadans.app.Trouble
 import app.cadans.text.T
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
+import io.ktor.client.engine.mock.respondError
 import io.ktor.client.engine.mock.toByteArray
+import io.ktor.http.HttpStatusCode
 import org.junit.Test
 import org.robolectric.Shadows.shadowOf
 import kotlin.test.assertEquals
@@ -169,6 +171,24 @@ class TroubleFlowTest : AppTest() {
         ui.waitForIdle()
         ui.onNodeWithText(t[T.UpdateNewest]).assertIsDisplayed()
         shoot("update-newest")
+    }
+
+    @Test
+    fun aPageThatCouldNotLookDoesNotSayThatThisIsTheNewest() {
+        var file: String? = null
+        val app = Harness("nl", build = 400, engine = MockEngine { file?.let { respond(it) } ?: respondError(HttpStatusCode.NotFound) }).apply { fill() }
+        val t = app.core.texts()
+        app.show(Route.Updates)
+        see(t.with(T.VersionLabel, app.core.app.version))
+        ui.onNodeWithText(t[T.UpdateNewest]).assertDoesNotExist()
+        tap(t[T.UpdateLook])
+        see(t[T.UpdateFailed])
+        ui.onNodeWithText(t[T.UpdateNewest]).assertDoesNotExist()
+        shoot("update-failed")
+        file = """{"version":"${app.core.app.version}","build":400,"page":"https://example.com/cadans"}"""
+        tap(t[T.UpdateLook])
+        see(t[T.UpdateNewest])
+        gone(t[T.UpdateFailed])
     }
 
     @Test

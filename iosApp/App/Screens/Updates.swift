@@ -16,9 +16,11 @@ struct UpdatesScreen: View {
         Board(title: t[.updates]) {
             Section {
                 if let version = newer?.first { UpdateCard(version: version).plainRow() } else if newer != nil {
+                    let version = t.with(key: .versionLabel, first: updates.now.name)
+                    let sure = updates.looked && !failed
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(t[.updateNewest]).look(.name)
-                        Quiet(t.with(key: .versionLabel, first: updates.now.name))
+                        Text(sure ? t[.updateNewest] : version).look(.name)
+                        if sure { Quiet(version) }
                     }
                     .padding(.vertical, 6)
                     Button(t[.updateLook]) { requests.run { failed = try await updates.look() == .failed } }.disabled(requests.busy)

@@ -48,6 +48,9 @@ class UpdateBook internal constructor(private val store: RecordStore, engine: Ht
     /** The version that runs now. */
     val now: Version get() = Version(app.version, PAGE, texts().news(app.version))
 
+    /** Whether it ever got to see which version is the newest. Until then nobody can say that this is the one. */
+    val looked: Boolean get() = app.build <= 1 || known() != null
+
     /** The newest version, when that is not the one that runs. */
     fun newer(): Version? {
         val release = known()?.takeIf { it.build > app.build && app.build > 1 } ?: return null

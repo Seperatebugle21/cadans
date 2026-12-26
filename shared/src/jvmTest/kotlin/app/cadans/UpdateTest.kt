@@ -82,9 +82,11 @@ class UpdateTest {
             answer = bad
             assertEquals(UpdateAnswer.Failed, core.updates.look(), "$bad")
             assertNull(core.updates.newer())
+            assertFalse(core.updates.looked, "nobody knows whether this is the newest")
         }
         answer = release(build = 400)
         assertEquals(UpdateAnswer.Newest, core.updates.look())
+        assertTrue(core.updates.looked)
         // A version from a desk does not ask.
         asked.clear()
         assertEquals(UpdateAnswer.Newest, open(build = 1).updates.look())
