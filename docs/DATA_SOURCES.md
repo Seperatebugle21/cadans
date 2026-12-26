@@ -21,6 +21,7 @@
 | Map behind a route on Android | [OpenStreetMap](https://www.openstreetmap.org/copyright), only after somebody turns it on | ODbL 1.0 | The iPhone uses the maps of Apple |
 | Sounds during a training | Own work, made by `tools/make_sounds.py` | This project | Three short tones |
 | Exercises | [free-exercise-db](https://github.com/yuhonas/free-exercise-db) and own additions | Unlicense | 2569 exercises: names, muscles, equipment, level. 1650 of them are own work in `tools/drawings/own_*.py`. |
+| The film on the page for friends | The app itself. One photo of a plate: ["Omelet With Cheese"](https://www.flickr.com/photos/startcooking/2759721723) by Kathy Maister, cut to a square. The voice: [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M). The music and the sounds are our own. | Photo [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), voice Apache 2.0 | The film. None of it is in the apps. |
 
 © Open Food Facts contributors. The adapted extracts are in `data/foods_off.tsv.gz`, `data/foods_staples.tsv` and `data/barcodes_off.tsv.xz` and are available under the ODbL.
 

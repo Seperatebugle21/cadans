@@ -106,7 +106,7 @@ async function main() {
   assert.equal(await page.locator('#news-title').innerText(), 'Nouveau dans la 9.8.7')
   await page.locator('video').evaluate(film => { film.muted = true; return film.play() })
   await page.waitForFunction(() => document.querySelector('video').currentTime > 0.2)
-  assert.ok(Math.abs(await page.locator('video').evaluate(film => film.duration) - 95.5) < 1)
+  assert.ok(Math.abs(await page.locator('video').evaluate(film => film.duration) - 111.5) < 1)
   await close(page)
 
   // Without an answer of GitHub, and even without any script, somebody still gets the app.
