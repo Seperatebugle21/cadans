@@ -592,6 +592,12 @@ final class FlowTests: AppTestCase {
             XCTFail("Nothing to allow with")
             return false
         }
+        // A slow virtual iPhone sometimes loses a tap. As long as everything is off, there is nothing to allow.
+        for _ in 0..<4 where !allow.isEnabled {
+            all.tap()
+            sleep(3)
+        }
+        XCTAssertTrue(allow.isEnabled, "Everything is still off")
         allow.tap()
         return true
     }
