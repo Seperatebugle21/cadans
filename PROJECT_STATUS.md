@@ -60,11 +60,24 @@ Last updated on 26 December 2026, version 0.2.0.
 
 Accounts, sync and friends need a server. The owner made a Supabase project on 22 December 2026, and the builds use it since then. Every build checks from outside that the database is complete, closed to strangers and that signing in is on. The owner signed in on it with Google the same day. Sync between two phones, friends and photos **have not been tried on it yet**. Without the address of a server the apps hide these screens: [DEPLOYMENT](docs/DEPLOYMENT.md).
 
-**Last round, 26 December 2026.** Passed: 467 tests of the core, of which 25 need a server and got a local one, the checks of the database, and 159 tests of the Android app. The released Android app also passed 14 of 14 on virtual phones with Android 8 and 17. On a virtual iPhone with iOS 26.5 all 54 tests through the screen passed: 24 of training, food and health, 27 of friends and the coach, and 3 that open every screen. So did the 42 without a screen; one more needs a real camera and is skipped. On iOS 26.2 all of them passed too, each at the first try.
+**Last round, 26 December 2026, version 0.2.0 (126), the one that was given out.** Passed: 479 tests of the core, of which 25 need a server and got a local one, the checks of the database, and 170 tests of the Android app. The released Android app also passed 14 of 14 on virtual phones with Android 8 and 17. On a virtual iPhone with iOS 26.5 the 28 tests of friends and the coach passed at the first try, and so did the 3 that open every screen and the 46 without a screen. One more needs a real camera and is skipped.
 
-One of them needed a second go on iOS 26.5: the one that opens every screen in English. That Mac was slow, needed 28 seconds to find the button to go back, and the tap after it did nothing. The same test passed at once on iOS 26.2, and so did the one in the dark, which goes the same way. On iOS 18.6 the tests of training, food and health passed one version earlier.
+The 28 of training, food and health did not all pass at once. On iOS 26.5 two failed:
 
-One version earlier, a workout that was going on once did not open after a tap on a virtual iPhone. The cause was not found, and it was not seen again.
+- *A record in kilograms*, twice. The drawings on the page under it kept on moving at full speed, which costs battery for nothing and probably was too much for the slow virtual iPhone. What somebody filled in was never wrong. In the code such a drawing now stands still. That is not in 0.2.0 yet.
+- *A page that breaks*. The virtual iPhone lost the end of a tap. After that it passed three times out of three.
+
+On iOS 26.2 seven failed, all for one reason: iOS itself says something the first time that an app starts a workout, and the tap on its *OK* got lost. The words stayed over the buttons at the top of the tests that came after it.
+
+**After 0.2.0**, with the drawings that stand still, only the tests of training, food and health ran again, not those of friends and the coach:
+
+- iOS 26.2: all 28 passed.
+- iOS 26.5: 27 of 28. The one about Apple Health did not get past the page on which Apple asks for permission, because a tap got lost. Now the test looks whether everything is on, and it passed two times out of two. Repeated on iOS 26.2, where it had passed before, it then failed once: a tap in the middle of the field for repetitions did nothing.
+- The record in kilograms failed once more on iOS 26.5, when the virtual iPhone stood still for a minute. After that it passed three times out of three, and also in both rounds of 28.
+
+All these lost taps were on virtual iPhones of GitHub, which are slow. That it is them and not the app is likely, not proven. When a field does not react now, the test taps again and says so in its log.
+
+One version earlier, a workout that was going on once did not open after a tap on a virtual iPhone. The cause was not found, and it was not seen again. On iOS 18.6 the tests of training, food and health passed two versions earlier.
 
 On iOS 17 the app was never tried. The real server has every file up to `0008_routines.sql`.
 

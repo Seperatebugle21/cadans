@@ -131,9 +131,23 @@ class AppTestCase: XCTestCase {
         add(picture)
     }
 
+    /// A slow virtual iPhone sometimes loses a tap. Then nobody types yet, so it taps again, and says so in the log: when this
+    /// happens often, or always in the same place, it is the app.
     func type(_ text: String, into field: XCUIElement) {
         tap(field)
+        for attempt in 1...3 where !typing(in: field) {
+            print("##[warning]The tap on \(field.label) was lost, time \(attempt)")
+            tap(field)
+        }
         field.typeText(text)
+    }
+
+    private func typing(in field: XCUIElement) -> Bool {
+        for _ in 0..<10 {
+            if field.value(forKey: "hasKeyboardFocus") as? Bool == true { return true }
+            usleep(500_000)
+        }
+        return false
     }
 }
 
