@@ -87,6 +87,9 @@ class AppTestCase: XCTestCase {
         if element.elementType == .textField && element.frame.midY < app.frame.minY + 125 { return false }
         // The strip around the line at the very bottom belongs to iOS, which keeps the tap for itself.
         if element.frame.midY > app.frame.maxY - 34 { return false }
+        // The keyboard is see-through and lies over the page, but a tap on it stays there.
+        let keys = app.keyboards.firstMatch
+        if keys.exists, element.frame.midY > keys.frame.minY - 16 { return false }
         let bar = part("today")
         return !bar.exists || !bar.isHittable || element.frame.midY < bar.frame.minY - 4
     }
@@ -494,6 +497,8 @@ final class FlowTests: AppTestCase {
         launch("-sample", "-training", "-keepsHealth", "-writesAfter")
         tap("Resume workout")
         allowNotifications()
+        shoot("workout-resumed")
+        XCTAssertTrue(button("Done").waitForExistence(timeout: 15), "The workout did not open")
         tap("Done")
         sleep(2)
         // Every set is done, so the button also stands below the sheet that asks how it went.
