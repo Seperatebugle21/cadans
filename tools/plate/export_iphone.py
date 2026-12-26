@@ -15,7 +15,7 @@ inp = (
     else [ct.TensorType(name="tokens", shape=(1, 256, 384), dtype=np.float32), ct.TensorType(name="pool", shape=(1, 768), dtype=np.float32)]
 )
 m = ct.convert(
-    {"eyes": "out/eyes_saved", "food": "out/food_core"}[kind],
+    {"eyes": "out/eyes_ios", "food": "out/food_core"}[kind],
     source="tensorflow",
     convert_to="mlprogram",
     minimum_deployment_target=ct.target.iOS17,

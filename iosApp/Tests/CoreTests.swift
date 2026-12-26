@@ -234,6 +234,18 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(emptied.id, set.id)
     }
 
+    func testAProgrammeStartsStaysAndStops() throws {
+        let goals = Self.core().training.goals
+        XCTAssertNil(goals.progress())
+        let proposal = goals.propose(aim: .plank, exercise: nil, able: KotlinDouble(value: 45), target: KotlinDouble(value: 120), days: goals.days(aim: .plank))
+        goals.start(proposal: try XCTUnwrap(proposal.programme))
+        let progress = try XCTUnwrap(goals.progress())
+        XCTAssertEqual(progress.programme.target, 120)
+        XCTAssertFalse(progress.reached)
+        goals.stop()
+        XCTAssertNil(goals.progress())
+    }
+
     func testBackupComesBackAndTellsWhatIsWrong() async throws {
         let core = Self.core()
         core.profiles.finishOnboarding(answers: Sample.adult)

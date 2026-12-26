@@ -39,7 +39,8 @@ struct ProgrammeScreen: View {
     @State private var making = false
 
     var body: some View {
-        Group {
+        // Not a Group: that passes the reading on to what is inside, and it stops when one page takes the place of the other.
+        ZStack {
             if let known {
                 if let progress = known.progress, !making { GoalPage(progress: progress) { making = true } } else { GoalMaker(old: known.progress, making: $making) }
             } else { Page(title: "") { EmptyView() } }

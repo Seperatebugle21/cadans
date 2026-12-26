@@ -30,7 +30,7 @@ The scripts were tidied up after they were used, and were not run from start to 
 | 6 | `see.py over`, `side`, `oi`, `dish` | Cuts, turns, tilts and recolours the pictures and keeps what the open model sees in them, so that it runs only once |
 | 7 | `heights.py` | How high the food lies at each place, from the depth camera |
 | 8 | `train.py` | Trains the head (`head.py`) |
-| 9 | `export_eyes.py`, `smaller.py`, `export_food.py`, `export_iphone.py` | The four files for the phones |
+| 9 | `export_eyes.py`, `smaller.py`, `export_eyes_iphone.py`, `export_food.py`, `export_iphone.py` | The four files for the phones |
 | 10 | `golden.py <head> m356 1.05 0.92` | The photo and the expected answer for the tests on both phones |
 
 `foods.py` and `reader.py` do the same as `PlateReader.kt` in the app. Whoever changes a number in one has to change it in the other.
