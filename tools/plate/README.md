@@ -32,7 +32,7 @@ The scripts were tidied up after they were used, and were not run from start to 
 | 8 | `train.py` | Trains the head (`head.py`) |
 | 9 | `export_eyes.py`, `smaller.py`, `export_eyes_iphone.py`, `export_food.py`, `export_iphone.py` | The four files for the phones |
 | 10 | `golden.py <head> m356 1.05 0.92` | The photo and the expected answer for the tests on both phones |
-| 11 | `check_iphone.py` | Counts the two files for the iPhone after on a computer, with 16 and with 32 bits. Both have to give nearly the same |
+| 11 | `check_iphone.py` | Counts the two files for the iPhone after on a computer, without a Mac |
 
 `foods.py` and `reader.py` do the same as `PlateReader.kt` in the app. Whoever changes a number in one has to change it in the other.
 

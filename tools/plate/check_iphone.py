@@ -1,4 +1,4 @@
-"""Counts a converted Core ML model after on this computer, step by step, with the 16 bits that the file asks for. python check_iphone.py"""
+"""Counts a converted Core ML model after on this computer, step by step, with as many bits as the file asks for. The test on the iPhone tells the same numbers when it fails. python check_iphone.py"""
 
 import os
 
@@ -154,11 +154,7 @@ if __name__ == "__main__":
     im = cv2.imread(CADANS + "/androidApp/src/androidTest/assets/plate.jpg")[:, :, ::-1]
     x = (cv2.resize(im, (256, 256), interpolation=cv2.INTER_AREA).astype(np.float32) / 127.5 - 1)[None]
     z = lambda a: "%.3f" % np.linalg.norm(a.astype(np.float64))
-    R = {}
-    for w in (True, False):
-        T = []
-        s = run(E, {"image": x}, w, T)
-        d = run(D, {"tokens": s["tokens"], "pool": s["pool"]}, w, T)
-        R[w] = {**s, **d}
-        print("32 bits" if w else "16 bits", "pixels", z(x), *[f"{k} {z(v)}" for k, v in {**s, **d}.items()], "broken", T[:5], flush=True)
-    np.savez("out/mil.npz", **{f"{k}{int(w)}": v for w in R for k, v in R[w].items()})
+    T = []
+    s = run(E, {"image": x}, trace=T)
+    d = run(D, {"tokens": s["tokens"], "pool": s["pool"]}, trace=T)
+    print("pixels", z(x), *[f"{k} {z(v)}" for k, v in {**s, **d}.items()], "broken", T[:5])

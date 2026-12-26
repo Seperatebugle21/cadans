@@ -28,6 +28,9 @@ enum PlateLooker {
         #if targetEnvironment(simulator)
         // The graphics of a simulator give other numbers than a phone.
         settings.computeUnits = .cpuOnly
+        #else
+        // The Neural Engine counts with 16 bits, which is too few for these models.
+        settings.computeUnits = .cpuAndGPU
         #endif
         return try MLModel(contentsOf: place, configuration: settings).prediction(from: MLDictionaryFeatureProvider(dictionary: inputs))
     }

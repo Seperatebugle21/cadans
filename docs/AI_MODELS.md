@@ -242,8 +242,8 @@ So it helps to fill in a meal quickly, and it does not replace a scale. The app 
 
 - **What nobody can see:** oil, butter and sugar, what lies underneath, and how deep a bowl is.
 - **What it does badly:** a food that is not among the 285, small things next to a large dish such as a sauce or some salad, the rice under a curry (it says too little), food that is cut off by the edge, and a heap of pieces on top of each other.
-- **Size:** the two files together take about 102 MB on Android and 95 MB on an iPhone.
-- **An iPhone counts with 16 bits**, and no number above 65,504 fits in that. The open model went far over it on the way, which gave wrong amounts. `export_eyes_iphone.py` writes the same model so that nothing comes above about 2,000. A test on both phones compares the answer for one photo with what was measured. The 107 new photos were also read with the 16 bits of an iPhone imitated on a computer: the foods found, their weight and the kcal differ by one or two points from the table above, and the exact number of pieces was right a little more often in one half and a little less in the other. This was not measured on a real iPhone.
+- **Size:** the two files together take about 102 MB on Android and 99 MB on an iPhone.
+- **The files for the iPhone count with 32 bits**, as on Android, on the processor or the graphics of the phone. A first version counted with 16 bits. No number above 65,504 fits in that, the open model went far over it on the way, and the amounts came out wrong. `export_eyes_iphone.py` also writes the model so that nothing comes above about 2,000. A test on both phones compares the answer for one photo with what was measured. It has only run on virtual iPhones, not on a real one.
 - **Not measured:** plates photographed by people with this app.
 
 ## Muscle map

@@ -1,4 +1,4 @@
-"""Both models for the iPhone. python export_iphone.py eyes|food"""
+"""Both models for the iPhone, with 32 bits as on Android. With 16 bits the amounts were wrong on some of them. python export_iphone.py eyes|food"""
 
 import os, sys, shutil
 
@@ -19,7 +19,7 @@ m = ct.convert(
     source="tensorflow",
     convert_to="mlprogram",
     minimum_deployment_target=ct.target.iOS17,
-    compute_precision=ct.precision.FLOAT16,
+    compute_precision=ct.precision.FLOAT32,
     inputs=inp,
     outputs=[ct.TensorType(name="Identity" + (f"_{n}" if n else ""), dtype=np.float32) for n in range(len(OUT))],
 )
