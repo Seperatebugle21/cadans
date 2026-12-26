@@ -1,8 +1,5 @@
 import CadansCore
-import OSLog
 import SwiftUI
-
-private let probe = Logger(subsystem: "app.cadans", category: "probe")
 
 /// The programme on the Training page: how far it is, or an invitation to start one.
 struct GoalCard: View {
@@ -42,17 +39,12 @@ struct ProgrammeScreen: View {
     @State private var making = false
 
     var body: some View {
-        // Not a Group: that passes the reading on to what is inside, and it stops when one page takes the place of the other.
         ZStack {
             if let known {
                 if let progress = known.progress, !making { GoalPage(progress: progress) { making = true } } else { GoalMaker(old: known.progress, making: $making) }
             } else { Page(title: "") { EmptyView() } }
         }
-        .reads($known) {
-            let progress = $0.training.goals.progress()
-            probe.notice("PROBE read, runs: \(progress != nil)")
-            return Running(progress: progress)
-        }
+        .reads($known) { Running(progress: $0.training.goals.progress()) }
     }
 }
 
@@ -213,9 +205,7 @@ private struct GoalMaker: View {
         VStack(alignment: .leading, spacing: 10) {
             if let old { Quiet(t.with(key: .aimReplaces, first: t.name(programme: old.programme))) }
             Go(t[.aimStart]) {
-                probe.notice("PROBE tapped")
                 goals.start(proposal: plan.programme)
-                probe.notice("PROBE started, runs: \(goals.progress() != nil)")
                 Feel.done()
                 making = false
             }

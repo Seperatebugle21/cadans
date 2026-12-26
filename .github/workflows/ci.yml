@@ -190,15 +190,15 @@ jobs:
     name: iOS ${{ matrix.part }} on ${{ matrix.mac }}
     if: ${{ github.event.inputs.only != 'package' && !contains(github.event.head_commit.message, '[android]') }}
     runs-on: ${{ matrix.mac }}
-    timeout-minutes: 150
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
         # GitHub often has too few Macs. While somebody waits for the iPhone app, two kinds are asked at once.
         # The older versions of iOS are only on macos-15.
         mac: ${{ fromJSON(github.event.inputs.ios && '["macos-15"]' || (github.event.inputs.only || contains(github.event.head_commit.message, '[iphone]')) && '["macos-26", "macos-15"]' || '["macos-26"]') }}
-        # A slow Mac needs more than an hour for all screens, so two do half of them each. One test alone needs one.
-        part: ${{ fromJSON(github.event.inputs.only && github.event.inputs.only != 'screens' && '["one"]' || '["training", "friends"]') }}
+        # A slow Mac needs hours for all screens, so three do a part of them each. One test alone needs one.
+        part: ${{ fromJSON(github.event.inputs.only && github.event.inputs.only != 'screens' && '["one"]' || '["training", "friends", "screens"]') }}
     steps:
       - uses: actions/checkout@v6
       - uses: ./.github/actions/setup
@@ -241,7 +241,7 @@ jobs:
           OLDER: ${{ github.event.inputs.ios }}
       - name: Unit tests
         # Both halves, because a virtual iPhone that did nothing yet is too slow for the first test on its screen.
-        if: ${{ matrix.part != 'one' || github.event.inputs.only == 'unit' }}
+        if: ${{ matrix.part == 'training' || github.event.inputs.only == 'unit' }}
         run: tools/xcode.sh test-without-building -destination "$PHONE" -only-testing:CadansTests -resultBundlePath out/unit.xcresult
       # Also when a unit test failed, because waiting for a Mac takes longer than these tests.
       - name: Tests through the screen
@@ -251,9 +251,10 @@ jobs:
           repeat=()
           [ "$PART" != one ] || [ "${TIMES:-1}" -lt 2 ] || repeat=(-test-iterations "$TIMES" -run-tests-until-failure)
           case "$PART" in
-            # Everything that the other half does not name, so that a new test never gets lost.
-            training) which=(-only-testing:CadansUITests -skip-testing:CadansUITests/SocialTests -skip-testing:CadansUITests/CoachTests) ;;
+            # Everything that the other parts do not name, so that a new test never gets lost.
+            training) which=(-only-testing:CadansUITests -skip-testing:CadansUITests/SocialTests -skip-testing:CadansUITests/CoachTests -skip-testing:CadansUITests/ScreenTests) ;;
             friends) which=(-only-testing:CadansUITests/SocialTests -only-testing:CadansUITests/CoachTests) ;;
+            screens) which=(-only-testing:CadansUITests/ScreenTests) ;;
             one) which=("-only-testing:CadansUITests/$ONLY") ;;
           esac
           python3 tools/hangs.py out/hangs &
@@ -317,10 +318,13 @@ jobs:
     if: ${{ github.event.inputs.only == 'package' || !github.event.inputs.only && !contains(github.event.head_commit.message, '[android]') }}
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read
     strategy:
       fail-fast: false
       matrix:
-        # Both make the same app. The one that finishes last replaces the file of the other.
+        # Both make the same app. The one that finishes first keeps its file, so that a link to it stays good.
         mac: [macos-26, macos-15]
     steps:
       - uses: actions/checkout@v6
@@ -349,7 +353,15 @@ jobs:
           python3 tools/check_siri.py "$APP"
           echo "Server in the app: $(plutil -extract CadansCloudUrl raw "$APP/Info.plist")"
           cd out && zip -qry cadans-ios-unsigned.ipa Payload && ls -lh cadans-ios-unsigned.ipa
+      - name: See whether the other Mac was first
+        id: first
+        run: |
+          there=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=cadans-ios-unsigned-ipa" --jq .total_count) || there=0
+          echo "there=$there" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-artifact@v6
+        if: steps.first.outputs.there != '1'
         with:
           name: cadans-ios-unsigned-ipa
           path: out/cadans-ios-unsigned.ipa
