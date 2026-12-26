@@ -68,7 +68,7 @@ Every change goes to `RecordStore`, which raises a counter. A visible screen fol
 
 ## When something goes wrong
 
-- **A page that breaks** shows a short message with a button to go back or to report it, and the rest of the app goes on. Pages read their data through one place in each app that catches the error (`ui/Broken.kt`, `Design/Broken.swift`). On iOS every function of the core that a page reads is marked with `@Throws`, because an error that crosses from Kotlin into Swift without it ends the app.
+- **A page that breaks** shows a short message with a button to try again and one to report it, and the rest of the app goes on. Pages read their data through one place in each app that catches the error (`ui/Broken.kt`, `Design/Broken.swift`). On iOS every function of the core that a page reads is marked with `@Throws`, because an error that crosses from Kotlin into Swift without it ends the app.
 - **An app that stops** leaves a small file behind (`platform/Stops.kt`, `Core/Stops.swift`). At the next start *Today* asks whether the maker may know. A fault while drawing a page still ends the app: neither system lets an app catch that.
 - Reports go through the same door as *Send feedback*, so the server needed nothing new.
 

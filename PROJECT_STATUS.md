@@ -72,9 +72,9 @@ On iOS 17 the app was never tried. The real server has every file up to `0008_ro
 
 | Part | State |
 | --- | --- |
-| One page with the newest IPA and APK, how to install them, and a film | Built and tested in a browser. The owner has to turn on GitHub Pages once, see [DEPLOYMENT](docs/DEPLOYMENT.md#the-page-for-friends). |
+| One page with the newest IPA and APK, how to install them, and a film | [Online](https://seperatebugle21.github.io/cadans/) since 26 December 2026, and looked at there. Both downloads work without an account and are the same files as those of the tested run. |
 | A source for AltStore, SideStore, Flare Store, ESign, Feather and Scarlet | Built after how those apps read one, and tested against that. **Never tried in those apps themselves.** |
-| Giving out a version | One job on GitHub, started by hand after a green run |
+| Giving out a version | One job on GitHub, started by hand. Used once, for 0.2.0. |
 
 ## Not built
 
