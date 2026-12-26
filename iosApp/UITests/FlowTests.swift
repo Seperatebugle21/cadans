@@ -548,11 +548,21 @@ final class FlowTests: AppTestCase {
         tap("Mark set 1 as done")
         shoot("workout-live")
         sleep(60)
-        tap("Done")
-        tap("Finish workout")
+        tap("Done", until: button("Finish workout"))
+        tap("Finish workout", until: app.staticTexts["Workout done"].firstMatch)
         see("Workout done")
         seeKept(or: "Not in Apple Health yet")
         shoot("workout-along")
+    }
+
+    /// While a workout runs along, a virtual iPhone makes up health data at full speed, and taps get lost. Then this taps
+    /// again and says so in the log. Only for here: a tap that gets lost where nothing runs along can be the app.
+    private func tap(_ name: String, until next: XCUIElement) {
+        tap(name)
+        for attempt in 1...3 where !next.waitForExistence(timeout: 10) {
+            print("##[warning]The tap on \(name) was lost, time \(attempt)")
+            if button(name).exists { tap(name) }
+        }
     }
 
     /// The first time that an app starts a workout, iOS itself says what that means. It stays until somebody answers. When the

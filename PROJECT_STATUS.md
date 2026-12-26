@@ -75,7 +75,7 @@ On iOS 26.2 seven failed, all for one reason: iOS itself says something the firs
 - iOS 26.5: 27 of 28. The one about Apple Health did not get past the page on which Apple asks for permission, because a tap got lost. Now the test looks whether everything is on, and it passed two times out of two. Repeated on iOS 26.2, where it had passed before, it then failed once: a tap in the middle of the field for repetitions did nothing.
 - The record in kilograms failed once more on iOS 26.5, when the virtual iPhone stood still for a minute. After that it passed three times out of three, and also in both rounds of 28.
 
-All these lost taps were on virtual iPhones of GitHub, which are slow. That it is them and not the app is likely, not proven. When a field does not react now, the test taps again and says so in its log.
+Counted over all these rounds, the test about Apple Health is the weak one on iOS 26.2: it passed once and failed three times, each time while a workout ran along. On iOS 26.5 it passed five times out of six. A look at what the virtual iPhone was doing shows why it is so slow then: its own Apple Health makes up data at full speed, and even goes on after the app is closed. No real iPhone does that. In the last failure no new heart rate came in around the lost tap, and the app itself kept answering. So nothing points at the app, but the workout that runs along was not tried on a real iPhone with a heart rate strap. In that part the test now taps again and says so in its log.
 
 One version earlier, a workout that was going on once did not open after a tap on a virtual iPhone. The cause was not found, and it was not seen again. On iOS 18.6 the tests of training, food and health passed two versions earlier.
 
