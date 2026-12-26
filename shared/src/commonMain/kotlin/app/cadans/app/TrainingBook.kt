@@ -113,16 +113,20 @@ class TrainingBook internal constructor(
 
     fun exercises(): List<Exercise> = (catalog.exercises() + store.all(shelves.exercises)).sortedBy { it.name.lowercase() }
 
+    @Throws(Exception::class)
     fun exercise(id: String): Exercise? = catalog.exercise(id) ?: store.get(shelves.exercises, id)
 
     /** How it is done, as a figure that moves. Null for an exercise that somebody made: those have no drawing. */
+    @Throws(Exception::class)
     fun drawing(exercise: Exercise): Drawing? = if (exercise.custom) null else catalog.drawing(exercise)
 
     /** How to do it and what to watch out for. Null for an exercise that somebody made: for those there are only the general tips. */
+    @Throws(Exception::class)
     fun guide(exercise: Exercise): Guide? = guide(exercise, false)
 
     internal fun guide(exercise: Exercise, brief: Boolean): Guide? = if (exercise.custom) null else catalog.guide(exercise.id, brief)
 
+    @Throws(Exception::class)
     fun drawing(of: Best): Drawing? = exercise(of.exerciseId)?.let(::drawing)
 
     /** An exercise with the words that lead to it. [known] ones come first: those that plans use, and those that somebody made. */
@@ -146,6 +150,7 @@ class TrainingBook internal constructor(
      * What somebody searches for. A name with all the words comes first. After those come the exercises of which the English
      * name, the muscle, the equipment or the kind has the words, because many names are the same in every language.
      */
+    @Throws(Exception::class)
     fun findExercises(text: String, muscle: Muscle?, equipment: Equipment?): List<Exercise> {
         val words = words(text)
         val own = store.all(shelves.exercises).sortedBy { it.name.lowercase() }.map { Found(it, true) }
@@ -174,6 +179,7 @@ class TrainingBook internal constructor(
     fun moveFor(typed: String): CountedMove? = CountedMove.of(meant(typed))
 
     /** Other exercises with the same movement and main muscle, that fit the user's equipment. */
+    @Throws(Exception::class)
     fun alternatives(id: String): List<Exercise> {
         val base = exercise(id) ?: return emptyList()
         val owned = profiles.profile()?.equipment ?: Equipment.entries.toSet()
@@ -204,6 +210,7 @@ class TrainingBook internal constructor(
     fun routines(): List<Routine> = listOfNotNull(goals.routine()) + ownRoutines()
 
     /** The ones that somebody made or accepted, without the programme. */
+    @Throws(Exception::class)
     fun ownRoutines(): List<Routine> = store.all(shelves.routines).map(::counted).sortedWith(compareBy({ it.plan ?: "" }, { it.order }, { it.name }))
 
     fun routine(id: String): Routine? = if (goals.leads(id)) goals.routine() else store.get(shelves.routines, id)?.let(::counted)
@@ -350,6 +357,7 @@ class TrainingBook internal constructor(
     fun nextPlanned(): PlannedTraining? = now.today().let { planned(it, Days.shift(it, 60)) }.firstOrNull { it.state == PlannedState.Open || it.state == PlannedState.Coming }
 
     /** This week from Monday to Sunday, with what is planned on every day. */
+    @Throws(Exception::class)
     fun plannedWeek(): List<PlannedDay> {
         val monday = Days.shift(now.today(), -now.today().dayOfWeek.ordinal)
         val all = planned(monday, Days.shift(monday, 6)).groupBy { it.day }
@@ -357,6 +365,7 @@ class TrainingBook internal constructor(
     }
 
     /** Where somebody stands today. Without days on any routine there is no plan. */
+    @Throws(Exception::class)
     fun planToday(): PlanToday {
         if (!hasSchedule()) return PlanToday(PlanState.None, null, null)
         val today = plannedToday()
@@ -399,6 +408,7 @@ class TrainingBook internal constructor(
     }
 
     /** What the plan says for today or the next day. Without a plan the routine that was done longest ago, or never. */
+    @Throws(Exception::class)
     fun nextRoutine(): Routine? {
         nextPlanned()?.let { return it.routine }
         val last = history().filter { it.routineId != null }.groupBy { it.routineId }.mapValues { (_, w) -> w.maxOf { it.startedAtMs } }
@@ -422,6 +432,7 @@ class TrainingBook internal constructor(
 
     fun history(): List<Workout> = workouts().filter { !it.isActive }.sortedByDescending { it.startedAtMs }
 
+    @Throws(Exception::class)
     fun workout(id: String): Workout? = store.get(shelves.workouts, id)
 
     /** Starts a workout with the suggested weights filled in, or returns the one that is running. */
@@ -516,6 +527,7 @@ class TrainingBook internal constructor(
     // Challenges
 
     /** What this person did for challenges, newest first. */
+    @Throws(Exception::class)
     fun challengeWork(from: LocalDate, to: LocalDate): List<ChallengeWork> = store.between(shelves.challengeWork, from, to).done()
 
     private fun List<ChallengeWork>.done() = filter { it.reps > 0 }.sortedWith(compareByDescending<ChallengeWork> { it.day }.thenBy { it.what })
@@ -530,11 +542,13 @@ class TrainingBook internal constructor(
     }
 
     /** Workouts and what was done for challenges, newest first. On one day the workouts come first. */
+    @Throws(Exception::class)
     fun diary(): List<Logged> =
         (history().map { Logged(now.dayOf(it.startedAtMs), it, null) } + store.all(shelves.challengeWork).done().map { Logged(it.day, null, it) }).sortedByDescending { it.day }
 
     fun discard(id: String) = store.delete(shelves.workouts, id)
 
+    @Throws(Exception::class)
     fun records(workout: Workout): List<PersonalRecord> = Strength.records(workout, history(), store.all(shelves.lifts))
 
     fun withWarmup(entry: WorkoutExercise): WorkoutExercise {
@@ -564,8 +578,10 @@ class TrainingBook internal constructor(
     /** The exercises of which somebody can keep the record, with the one that shows how each is done. */
     private val kept = listOf(Move.PushUps to "pushups", Move.Plank to "plank", Move.Squats to "bodyweight-squat", Move.PullUps to "pullups")
 
+    @Throws(Exception::class)
     fun bests(): List<Best> = store.all(shelves.attempts).groupBy { it.move }.let { all -> kept.map { (move, exercise) -> best(move, exercise, all[move].orEmpty()) } }
 
+    @Throws(Exception::class)
     fun best(move: Move): Best = bests().first { it.move == move }
 
     private fun best(move: Move, exercise: String, attempts: List<Attempt>): Best {
@@ -590,6 +606,7 @@ class TrainingBook internal constructor(
     // Weights that somebody writes down
 
     /** The exercises of which somebody wrote a weight down, the newest record first. What was lifted in a training counts as well. */
+    @Throws(Exception::class)
     fun lifts(): List<LiftBest> {
         val written = store.all(shelves.lifts).groupBy { it.exerciseId }
         val past = if (written.isEmpty()) emptyList() else history()
@@ -597,6 +614,7 @@ class TrainingBook internal constructor(
     }
 
     /** Everything that is known about the weights of one exercise, or null when it was never lifted. */
+    @Throws(Exception::class)
     fun lift(exerciseId: String): LiftBest? = lift(exerciseId, store.all(shelves.lifts).filter { it.exerciseId == exerciseId }, history()).takeIf { it.marks.isNotEmpty() }
 
     private fun lift(exerciseId: String, written: List<Lift>, past: List<Workout>): LiftBest {
@@ -627,6 +645,7 @@ class TrainingBook internal constructor(
     // Analysis
 
     /** The seven days up to and including [until], because half a calendar week always looks like too little. */
+    @Throws(Exception::class)
     fun muscleVolume(until: LocalDate): List<MuscleVolume> {
         val sets = setsPerMuscle(Days.shift(until, -6), until)
         val level = profiles.profile()?.experience ?: Experience.Beginner
@@ -634,6 +653,7 @@ class TrainingBook internal constructor(
     }
 
     /** How every muscle is doing now, after the trainings, the activities and what was done for challenges. */
+    @Throws(Exception::class)
     fun muscles(): List<MuscleState> {
         val today = now.today()
         val from = Days.shift(today, -MuscleFatigue.DAYS)
@@ -670,6 +690,7 @@ class TrainingBook internal constructor(
         }
     }
 
+    @Throws(Exception::class)
     fun weeks(count: Int): List<WeekTotal> {
         val current = Days.startOfWeek(now.today())
         val all = store.between(shelves.workouts, Days.shift(current, -7 * (count - 1)), Days.shift(current, 6))
@@ -681,9 +702,11 @@ class TrainingBook internal constructor(
         }
     }
 
+    @Throws(Exception::class)
     fun trainedDays(from: LocalDate, to: LocalDate): Set<LocalDate> =
         store.between(shelves.workouts, from, to).filter { !it.isActive }.map { now.dayOf(it.startedAtMs) }.toSet()
 
+    @Throws(Exception::class)
     fun progress(exerciseId: String): List<ProgressPoint> = history().asReversed().mapNotNull { w ->
         val e = w.exercises.firstOrNull { it.exerciseId == exerciseId } ?: return@mapNotNull null
         val work = e.sets.filter { it.countsAsWork }

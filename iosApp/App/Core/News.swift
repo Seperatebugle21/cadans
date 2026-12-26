@@ -2,7 +2,7 @@ import BackgroundTasks
 import CadansCore
 import UserNotifications
 
-/// Looks for news now and then, because Cadans has no service of its own that could push it.
+/// Looks for news now and then, because Cadans has no service of its own that could push it. New health data comes along.
 /// iOS decides when: often for somebody who opens the app a lot, and less with a low battery.
 /// While the app is open it looks more often.
 @MainActor
@@ -13,9 +13,9 @@ enum News {
     /// What waits for who runs the app.
     nonisolated static let desk = prefix + "desk"
 
-    /// Only somebody who takes part or runs the app, and wants it, has work in the background.
-    static func schedule(_ core: AppCore) {
-        guard wanted(core) else { return BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: task) }
+    /// Only somebody who takes part or runs the app, and wants it, or who connected Apple Health, has work in the background.
+    static func schedule(_ app: AppModel) {
+        guard app.healthConnected || wanted(app.core) else { return BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: task) }
         let request = BGAppRefreshTaskRequest(identifier: task)
         request.earliestBeginDate = .now.addingTimeInterval(15 * 60)
         try? BGTaskScheduler.shared.submit(request)
@@ -27,10 +27,11 @@ enum News {
         return core.admin.map { $0.allowed && $0.notifies } ?? false
     }
 
-    static func look(_ core: AppCore) async {
-        schedule(core)
-        try? await core.social?.keepUp()
-        await tell(core)
+    static func look(_ app: AppModel) async {
+        schedule(app)
+        guard wanted(app.core) else { return }
+        try? await app.core.social?.keepUp()
+        await tell(app.core)
     }
 
     /// As long as the app is open. Nearly always the answer is that nothing changed, which costs a few bytes.

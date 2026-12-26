@@ -26,8 +26,8 @@ struct NightScreen: View {
             }
         }
         .reads($data) { core in
-            let report = core.health.nightReport(day: day)
-            return Shown(report: report, note: report.flatMap { core.talk.night(report: $0) })
+            let report = try core.health.nightReport(day: day)
+            return try Shown(report: report, note: report.flatMap { try core.talk.night(report: $0) })
         }
     }
 

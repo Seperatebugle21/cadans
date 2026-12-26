@@ -68,7 +68,7 @@ final class ScreenTests: AppTestCase {
         try visit("Arrange cards", "arrange")
         back()
         try visit("Settings", "settings")
-        for (row, picture) in [("Profile and goals", "profile"), ("What the coach may see", "permissions"), ("Reminders", "reminders"), ("Health data", "health-data"), ("Account and sync", "account"), ("Backup", "backup"), ("Trash", "trash"), ("Send feedback", "feedback"), ("About Cadans", "about")] {
+        for (row, picture) in [("Profile and goals", "profile"), ("What the coach may see", "permissions"), ("Reminders", "reminders"), ("Health data", "health-data"), ("Account and sync", "account"), ("Backup", "backup"), ("Trash", "trash"), ("Send feedback", "feedback"), ("New versions", "updates"), ("About Cadans", "about")] {
             try visit(row, picture)
             back()
         }

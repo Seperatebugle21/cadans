@@ -34,10 +34,20 @@ class DevicePreferences(context: Context) {
         get() = prefs.getBoolean("health", false)
         set(value) = prefs.edit { putBoolean("health", value) }
 
+    /** When Health Connect was read, or 0. */
+    var healthReadAt: Long
+        get() = prefs.getLong("health_read", 0)
+        set(value) = prefs.edit { putLong("health_read", value) }
+
     /** Whether an activity may show its way on a map. Somebody else gives that map, so a person chooses it first. */
     var showsMaps: Boolean
         get() = prefs.getBoolean("maps", false)
         set(value) = prefs.edit { putBoolean("maps", value) }
+
+    /** Until when it is known how the app ended before. */
+    var exitSeen: Long
+        get() = prefs.getLong("exits", 0)
+        set(value) = prefs.edit { putLong("exits", value) }
 
     var locks: Boolean
         get() = prefs.getBoolean("locks", false)
@@ -66,6 +76,7 @@ class AndroidPlatform(private val context: Context) : Platform {
     override val deviceName: String =
         Settings.Global.getString(context.contentResolver, Settings.Global.DEVICE_NAME) ?: "${Build.MANUFACTURER} ${Build.MODEL}"
     override val platformName: String = "android"
+    override val app = thisApp
 
     override fun language(): String = preferences.language.ifEmpty { Locale.getDefault().language }
 }

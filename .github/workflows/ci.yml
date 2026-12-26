@@ -6,10 +6,12 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: One test through the screen of the iPhone, to find out why it fails, the word package for only the app of the iPhone, the word screens for all tests on the iPhone without the app, or the word unit for only the tests without a screen. Leaves out everything else.
+        description: One test through the screen of the iPhone, to find out why it fails, the word package for only the app of the iPhone, the word screens for all tests on the iPhone without the app, the word unit for only the tests without a screen, or the word release to give a finished run to everybody. Leaves out everything else.
       times:
         description: How often to repeat that test
         default: "5"
+      run:
+        description: The number of the run to give out, with the word release above. Every test of it has to be green.
       ios:
         description: An older iOS to do it on, such as 18. Without it, the newest one that the Mac has.
 
@@ -33,6 +35,8 @@ jobs:
       - uses: ./.github/actions/setup
       - name: Code style
         run: ./gradlew ktlint
+      - name: Test the tool that gives out a version
+        run: python3 tools/test_release.py
       - name: Start the backend
         run: backend/local.sh up
       - name: Look at it as a stranger
@@ -60,6 +64,10 @@ jobs:
         run: |
           npm install --no-save --no-audit --no-fund --silent --prefix "$RUNNER_TEMP/browser" playwright-core@1.63.0
           PLAYWRIGHT="$RUNNER_TEMP/browser/node_modules/playwright-core" node backend/tests/admin.cjs
+        env:
+          CHROME: /usr/bin/google-chrome
+      - name: Use the page for friends in a browser
+        run: PLAYWRIGHT="$RUNNER_TEMP/browser/node_modules/playwright-core" node tools/test_page.cjs
         env:
           CHROME: /usr/bin/google-chrome
       - name: Many people at once
@@ -188,7 +196,7 @@ jobs:
 
   ios:
     name: iOS ${{ matrix.part }} on ${{ matrix.mac }}
-    if: ${{ github.event.inputs.only != 'package' && !contains(github.event.head_commit.message, '[android]') }}
+    if: ${{ github.event.inputs.only != 'package' && github.event.inputs.only != 'release' && !contains(github.event.head_commit.message, '[android]') }}
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 120
     strategy:
@@ -405,3 +413,21 @@ jobs:
       - uses: ./.github/actions/setup
       - name: Known vulnerabilities in what ships in the apps
         run: python3 tools/check_dependencies.py
+
+  release:
+    name: Give out a version
+    # Never by itself: somebody chooses the run, after looking at it.
+    if: ${{ github.event.inputs.only == 'release' }}
+    needs: security
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+      - name: Put the IPA, the APK and the sources on the page with releases
+        run: python3 tools/release.py publish "$RUN"
+        env:
+          RUN: ${{ github.event.inputs.run }}
+          GH_TOKEN: ${{ github.token }}

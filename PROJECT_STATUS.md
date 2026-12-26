@@ -1,6 +1,6 @@
 # Project status
 
-Last updated on 26 December 2026, version 0.1.0.
+Last updated on 26 December 2026, version 0.2.0.
 
 **Phase:** a first version of both apps. Everything below under *Works* is built, connected to storage and covered by automatic tests. The owner uses both apps on phones. What came with the last round was not on a phone yet.
 
@@ -41,6 +41,10 @@ Last updated on 26 December 2026, version 0.1.0.
 | A product that nobody knows goes to the admins, who approve it for everybody | Tested against a local server. The real one has `0007_products.sql` since 23 December 2026 | Same core, own screens tested with a stand-in server |
 | Language model of the phone for questions that the coach does not know | Not built | Everything around it tested, **its answers never checked** |
 | Reading Health Connect and Apple Health | Conversion tested, never with a real watch | Conversion tested, never with a real watch |
+| Reading new health data by itself: when the app opens, every ten minutes while it is open, and now and then while it is closed | Tested, but how often a phone lets it while the app is closed was never seen | The same |
+| Own trainings between the activities, once, also when a watch recorded them too | Tested | Tested |
+| Word of a new version on *Today* and in *Settings*, with a link, and once what is new | Tested | Tested |
+| After the app stopped, or when a page breaks: the rest goes on, and one tap tells the maker | Tested | Tested |
 | Reminders, widgets, app lock | Tested | Tested |
 | A widget that opens the scanner of the coach, for the lock screen too | Tested, the button in the quick settings never on a real phone | The opening of the scanner is tested. The widget itself was never seen on a lock screen |
 | Counting repetitions with the camera | Tested with simulated movement and a real photo. The counting itself was measured on real videos, see [AI_MODELS](docs/AI_MODELS.md) | Tested with simulated movement; the same counting. Finding a body in a photo does not run in the simulator, so **that part is untested** |
@@ -64,6 +68,14 @@ One version earlier, a workout that was going on once did not open after a tap o
 
 On iOS 17 the app was never tried. The real server has every file up to `0008_routines.sql`.
 
+## For friends
+
+| Part | State |
+| --- | --- |
+| One page with the newest IPA and APK, how to install them, and a film | Built and tested in a browser. The owner has to turn on GitHub Pages once, see [DEPLOYMENT](docs/DEPLOYMENT.md#the-page-for-friends). |
+| A source for AltStore, SideStore, Flare Store, ESign, Feather and Scarlet | Built after how those apps read one, and tested against that. **Never tried in those apps themselves.** |
+| Giving out a version | One job on GitHub, started by hand after a green run |
+
 ## Not built
 
 These were in the original plan and are missing. The apps show no buttons for them.
@@ -83,7 +95,7 @@ These were in the original plan and are missing. The apps show no buttons for th
 
 **Smaller**
 - Allergies and diets as a filter in the food search
-- Voting on ideas, surveys and automatic crash reports
+- Voting on ideas, surveys, and reports about faults that go out without asking
 - A system for paid features. Nothing is paid; [ROADMAP](docs/ROADMAP.md) says where it would go.
 
 ## Known faults

@@ -48,8 +48,10 @@ class NutritionBook internal constructor(private val store: RecordStore, private
     private fun eaten(from: LocalDate, to: LocalDate) = store.between(shelves.foodLogs, from, to).filter { !it.planned }
 
     /** What was eaten. Planned food is left out, also when its day has passed. */
+    @Throws(Exception::class)
     fun logs(day: LocalDate): List<FoodLog> = eaten(day, day).sortedBy { it.loggedAtMs }
 
+    @Throws(Exception::class)
     fun planned(day: LocalDate): List<FoodLog> = store.between(shelves.foodLogs, day, day).filter { it.planned }.sortedBy { it.loggedAtMs }
 
     val lastPlanDay: LocalDate get() = Days.shift(now.today(), PLAN_DAYS)
@@ -57,6 +59,7 @@ class NutritionBook internal constructor(private val store: RecordStore, private
     /** What a day is about: the plan for a coming day, and otherwise what was eaten. */
     private fun entries(day: LocalDate) = if (day > now.today()) planned(day) else logs(day)
 
+    @Throws(Exception::class)
     fun summary(day: LocalDate): DayNutrition = NutritionMath.summarize(entries(day))
 
     fun log(food: Food, grams: Double, meal: Meal, day: LocalDate): FoodLog {
@@ -84,6 +87,7 @@ class NutritionBook internal constructor(private val store: RecordStore, private
     }
 
     /** Own foods and recipes first, because the user made them on purpose. */
+    @Throws(Exception::class)
     fun search(text: String): List<Food> {
         val words = text.lowercase().split(' ').filter { it.isNotEmpty() }
         if (words.isEmpty()) return emptyList()
@@ -101,6 +105,7 @@ class NutritionBook internal constructor(private val store: RecordStore, private
     internal fun own(code: String): Food? = Catalog.variants(code).firstNotNullOfOrNull { store.get(shelves.foods, it) } ?: store.get(shelves.foods, code)
 
     /** Foods from the last 60 days, most used first, each with the portion used last. */
+    @Throws(Exception::class)
     fun recent(max: Int = 25): List<FoodLog> =
         eaten(Days.shift(now.today(), -60), now.today())
             .groupBy { it.food.code }.values
@@ -118,6 +123,7 @@ class NutritionBook internal constructor(private val store: RecordStore, private
     fun quickAdd(name: String, amounts: Nutrients, meal: Meal, day: LocalDate): FoodLog =
         log(Food("quick:${store.newId()}", name, null, FoodSource.QuickAdd, amounts), 100.0, meal, day)
 
+    @Throws(Exception::class)
     fun recipes(): List<Recipe> = store.all(shelves.recipes).sortedBy { it.name.lowercase() }
 
     fun saveRecipe(id: String?, name: String, ingredients: List<Ingredient>, servings: Double, cookedGrams: Double?, link: String? = null): Recipe {
@@ -127,6 +133,7 @@ class NutritionBook internal constructor(private val store: RecordStore, private
 
     fun deleteRecipe(id: String) = store.delete(shelves.recipes, id)
 
+    @Throws(Exception::class)
     fun savedMeals(): List<SavedMeal> = store.all(shelves.savedMeals).sortedBy { it.name.lowercase() }
 
     fun saveMeal(name: String, day: LocalDate, meal: Meal): SavedMeal? {
@@ -249,6 +256,7 @@ class NutritionBook internal constructor(private val store: RecordStore, private
     // Shopping
 
     /** Everything needed for the planned meals from today on. Recipes are split into their ingredients, and what is planned cooked is bought raw. */
+    @Throws(Exception::class)
     fun shoppingList(): List<ShoppingItem> {
         val bought = store.get(shelves.bought, Shelves.ONLY)?.grams.orEmpty()
         val recipes = recipes().associateBy { "recipe:${it.id}" }
@@ -277,6 +285,7 @@ class NutritionBook internal constructor(private val store: RecordStore, private
 
     // Water
 
+    @Throws(Exception::class)
     fun water(day: LocalDate): Int = store.between(shelves.water, day, day).sumOf { it.millilitres }
 
     fun addWater(millilitres: Int, day: LocalDate) {
@@ -306,6 +315,7 @@ class NutritionBook internal constructor(private val store: RecordStore, private
     }
 
     /** Only days with something logged. A day without entries is unknown, not zero. */
+    @Throws(Exception::class)
     fun trend(nutrient: Nutrient, from: LocalDate, to: LocalDate): List<DayValue> =
         days(from, to).mapNotNull { (day, summary) -> summary.totals[nutrient]?.let { DayValue(day, it.amount) } }
 

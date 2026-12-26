@@ -2,6 +2,7 @@ package app.cadans
 
 import app.cadans.app.HealthImport
 import app.cadans.app.ReportPeriod
+import app.cadans.app.movements
 import app.cadans.coach.InsightKind
 import app.cadans.coach.ProposedChange
 import app.cadans.health.Phase
@@ -308,6 +309,34 @@ class AppCoreTest {
         assertEquals(before, core.health.load(today, 1).single().today)
         core.health.import(HealthImport(emptyList(), emptyList(), listOf(Activity("", ActivityType.Running, today, workout.startedAtMs + 20_000_000, 30, source = DataSource.HealthKit, externalId = "y"))))
         assertTrue(core.health.load(today, 1).single().today > before)
+    }
+
+    @Test
+    fun aTrainingOfThisAppIsAnActivityToo() {
+        core.profiles.save(lifter())
+        core.training.acceptPlan(plan(), false)
+        train()
+        val workout = core.training.history().single()
+        fun imported(id: String, type: ActivityType, startMs: Long, minutes: Int) =
+            core.health.import(HealthImport(emptyList(), emptyList(), listOf(Activity("", type, now.dayOf(startMs), startMs, minutes, source = DataSource.HealthKit, externalId = id))))
+
+        assertEquals(listOf(workout), core.movements(today, 7).map { it.workout })
+        val facts = core.texts().facts(workout)
+        assertTrue(facts.startsWith("${core.texts().relative(today)} · 50 min · "), facts)
+
+        // What somebody notes, a run to warm up and a walk of the day before do not take its place.
+        imported("warm", ActivityType.Running, workout.startedAtMs, 10)
+        imported("walk", ActivityType.Walking, workout.startedAtMs - 86_400_000, 40)
+        val noted = core.health.addActivity(ActivityType.Gym, today, workout.startedAtMs + 1000, 50, null, null, "")
+        val all = core.movements(today, 7)
+        assertEquals(listOf(noted.id, workout.id, "HealthKit:warm", "HealthKit:walk").sorted(), all.map { it.id }.sorted())
+        assertEquals("HealthKit:walk", all.last().id, "The newest comes first")
+        assertEquals(3, core.movements(today, 1).size)
+
+        // A watch that recorded the same training knows more about it, and the training stands there once.
+        imported("watch", ActivityType.Gym, workout.startedAtMs + 60_000, 45)
+        assertTrue(core.movements(today, 7).none { it.workout != null })
+        assertEquals(1, core.training.history().size)
     }
 
     private fun fourDaysOfLowProtein() {

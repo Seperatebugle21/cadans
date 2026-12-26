@@ -23,7 +23,7 @@ struct Bests: View {
                     Button { router.open(.best(best.move)) } label: {
                         BestCard(
                             name: name, score: best.best.map { t.score(move: best.move, value: $0.value) }, note: note,
-                            drawing: app.core.training.drawing(of: best), spoken: best.best.map { "\(t.attempt(attempt: $0)), \(note)" }
+                            drawing: try? app.core.training.drawing(of: best), spoken: best.best.map { "\(t.attempt(attempt: $0)), \(note)" }
                         )
                         .painted(.blush)
                     }
@@ -34,7 +34,7 @@ struct Bests: View {
                         BestCard(
                             name: lift.name, score: lift.best.map { t.kg(value: $0.kg) },
                             note: lift.best.map { ($0.reps == 1 ? "" : "× \($0.reps) · ") + t.date(day: $0.day) } ?? "",
-                            drawing: app.core.training.exercise(id: lift.exerciseId).flatMap { app.core.training.drawing(exercise: $0) }
+                            drawing: try? app.core.training.exercise(id: lift.exerciseId).flatMap { try app.core.training.drawing(exercise: $0) }
                         )
                         .painted(.blush)
                     }
@@ -100,7 +100,7 @@ struct BestScreen: View {
         let name = t.name(value: move)
         Page(title: name) {
             if let best {
-                if let drawing = app.core.training.drawing(of: best) { 
+                if let drawing = try? app.core.training.drawing(of: best) { 
                     // Somebody who lies down needs less height than somebody who stands.
                     ExerciseFigure(drawing: drawing).frame(height: drawing.width > drawing.height ? 120 : 200).padding(.vertical, 12).accessibilityHidden(true)
                 }
@@ -131,7 +131,7 @@ struct BestScreen: View {
                 }
             }
         }
-        .reads($best) { $0.training.best(move: move) }
+        .reads($best) { try $0.training.best(move: move) }
         .fullScreenCover(isPresented: $watching) {
             if let counted = best?.counted { CountSheet(name: name, move: counted) { keep($0, byCamera: true) } } else { PlankSheet(name: name) { keep($0, byCamera: true) } }
         }
@@ -212,10 +212,10 @@ struct LiftScreen: View {
 
     var body: some View {
         let t = app.t
-        let exercise = app.core.training.exercise(id: id)
+        let exercise = try? app.core.training.exercise(id: id)
         let lift = known?.lift
         Page(title: lift?.name ?? exercise?.name ?? "") {
-            if let exercise, let drawing = app.core.training.drawing(exercise: exercise) {
+            if let exercise, let drawing = try? app.core.training.drawing(exercise: exercise) {
                 ExerciseFigure(drawing: drawing).frame(height: drawing.width > drawing.height ? 120 : 200).padding(.vertical, 12).accessibilityHidden(true)
             }
             if let lift {
@@ -256,7 +256,7 @@ struct LiftScreen: View {
                 }
             }
         }
-        .reads($known) { Known(lift: $0.training.lift(exerciseId: id)) }
+        .reads($known) { try Known(lift: $0.training.lift(exerciseId: id)) }
         .sheet(isPresented: $filling) {
             if let exercise {
                 FillLift(exercise: exercise) {

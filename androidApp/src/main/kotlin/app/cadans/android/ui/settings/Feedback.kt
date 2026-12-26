@@ -1,6 +1,5 @@
 package app.cadans.android.ui.settings
 
-import android.os.Build
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -14,7 +13,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
-import app.cadans.android.BuildConfig
 import app.cadans.android.ui.LocalCore
 import app.cadans.android.ui.LocalTexts
 import app.cadans.android.ui.Navigator
@@ -40,7 +38,7 @@ fun FeedbackScreen(go: Navigator) {
     var message by rememberSaveable { mutableStateOf("") }
     var reply by rememberSaveable { mutableStateOf(false) }
     var sent by remember { mutableStateOf(false) }
-    val about = "Cadans ${BuildConfig.VERSION_NAME}, Android ${Build.VERSION.RELEASE}, ${Build.MANUFACTURER} ${Build.MODEL}"
+    val about = LocalCore.current.app.words
     Screen(t[T.FeedbackTitle], go::back) {
         item {
             when {

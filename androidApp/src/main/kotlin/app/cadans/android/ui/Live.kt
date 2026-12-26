@@ -12,6 +12,7 @@ import app.cadans.android.R
 import app.cadans.android.platform.DeviceState
 import app.cadans.app.AppCore
 import app.cadans.text.Texts
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -33,6 +34,17 @@ fun <R : Any> live(vararg keys: Any?, also: Any? = null, read: (AppCore) -> R): 
     val texts = LocalTexts.current
     val revision by core.store.revision.collectAsStateWithLifecycle()
     var value by remember(*keys) { mutableStateOf<R?>(null) }
-    LaunchedEffect(revision, texts, also, *keys) { value = withContext(readDispatcher) { read(core) } }
+    val broken = LocalBroken.current
+    LaunchedEffect(revision, texts, also, broken?.turn, *keys) {
+        value = try {
+            withContext(readDispatcher) { read(core) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // The page says so, and everything else goes on.
+            (broken ?: throw e).note(core, e)
+            return@LaunchedEffect
+        }
+    }
     return value
 }

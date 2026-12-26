@@ -45,6 +45,8 @@ final class AppModel {
     @ObservationIgnored private var publishing: Task<Void, Never>?
     @ObservationIgnored private var reading: Task<Int, Error>?
     @ObservationIgnored private var healthReadAt = Date.distantPast
+    /// When Apple Health was last read, also before the app was closed.
+    private(set) var healthRead: Date? { didSet { Self.defaults.set(healthRead, forKey: "healthRead") } }
 
     nonisolated private static let languageKey = "language"
     nonisolated(unsafe) private static let defaults = UserDefaults.standard
@@ -55,6 +57,7 @@ final class AppModel {
         language = Self.defaults.string(forKey: Self.languageKey) ?? ""
         theme = Self.defaults.string(forKey: "theme") ?? ""
         healthConnected = Self.defaults.bool(forKey: "healthConnected")
+        healthRead = Self.defaults.object(forKey: "healthRead") as? Date
         showsMaps = Self.defaults.bool(forKey: "maps")
         workoutChoice = Self.defaults.object(forKey: "healthWorkouts") as? Bool
         subscriptions = [
@@ -101,8 +104,9 @@ final class AppModel {
             try? await Task.sleep(for: .milliseconds(400))
             guard !Task.isCancelled, let self else { return }
             let core = self.core
-            let snapshot = await Task.detached { Snapshot.make(core) }.value
-            if Snapshot.write(snapshot) { WidgetCenter.shared.reloadAllTimelines() }
+            // What cannot be read now stays on the widgets as it was. The page itself tells about it.
+            let made = await Task.detached { Result { try Snapshot.make(core) } }.value
+            if case let .success(snapshot) = made, Snapshot.write(snapshot) { WidgetCenter.shared.reloadAllTimelines() }
             await Reminders.schedule(core)
         }
     }
@@ -118,13 +122,31 @@ final class AppModel {
         reading = task
         let count = try await task.value
         healthReadAt = .now
+        healthRead = healthReadAt
         return count
     }
 
     /// Whoever connected Apple Health does not have to ask for new data. A failure is quiet: the next time comes soon.
+    /// Somebody who goes back and forth between two apps does not start it again every time.
     func refreshHealth() async {
-        guard healthConnected, HealthReader.available, Date.now.timeIntervalSince(healthReadAt) > 15 * 60 else { return }
+        guard healthConnected, HealthReader.available, Date.now.timeIntervalSince(healthReadAt) > 60 else { return }
         _ = try? await readHealth(all: false)
+    }
+
+    /// As long as the app is open. It already read when it opened.
+    func followHealth() async {
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(10 * 60))
+            if Task.isCancelled { return }
+            await refreshHealth()
+        }
+    }
+
+    /// iOS wakes the closed app for a moment. With a locked phone Apple Health gives nothing, and then the next time is soon enough.
+    func refreshInBackground() async {
+        await refreshHealth()
+        // The widgets follow a little later than the data, and iOS stops the app as soon as this returns.
+        await publishing?.value
     }
 
     /// For somebody who waits for an answer, such as through Siri. What came in by then counts.
@@ -150,7 +172,9 @@ final class AppModel {
             #if DEBUG
             if let core = Sample.requestedCore(device: device) { return core }
             #endif
-            return platform(folder: dataFolder(), device: device).core()
+            let core = platform(folder: dataFolder(), device: device).core()
+            if let left = Stops.left { core.troubles.put(file: left) }
+            return core
         }.value
         #if DEBUG
         return await AppModel(core: core, lock: Sample.requestedLock())
@@ -159,12 +183,12 @@ final class AppModel {
         #endif
     }
 
-    nonisolated static func platform(folder: URL, device: String, catalog: URL = Bundle.main.resourceURL!, secrets: SecretStore = Keychain(), cloudUrl: String? = nil, answers: String? = nil) -> IosPlatform {
+    nonisolated static func platform(folder: URL, device: String, catalog: URL = Bundle.main.resourceURL!, secrets: SecretStore = Keychain(), cloudUrl: String? = nil, app: ThisApp = Stops.app, answers: String? = nil) -> IosPlatform {
         let info = Bundle.main.infoDictionary
         return IosPlatform(
             folder: folder.path, catalogFolder: catalog.path,
             cloudUrl: cloudUrl ?? info?["CadansCloudUrl"] as? String, cloudKey: cloudUrl == nil ? info?["CadansCloudKey"] as? String : "test",
-            secrets: secrets, deviceName: device, answers: answers, currentLanguage: { currentLanguage() }
+            secrets: secrets, deviceName: device, app: app, answers: answers, currentLanguage: { currentLanguage() }
         )
     }
 
@@ -207,28 +231,39 @@ final class AppModel {
 
 extension View {
     /// Reads from the core away from the main thread: when the view appears, after every change and when `key` changes.
-    func reads<Value>(_ value: Binding<Value?>, key: AnyHashable = 0, _ read: @escaping (AppCore) -> Value) -> some View {
+    /// When that goes wrong the page says so, and everything else goes on.
+    func reads<Value>(_ value: Binding<Value?>, key: AnyHashable = 0, _ read: @escaping (AppCore) throws -> Value) -> some View {
         modifier(Reads(value: value, key: key, read: read))
     }
 }
 
 private struct Reads<Value>: ViewModifier {
     @Environment(AppModel.self) private var app
+    @Environment(Broken.self) private var broken: Broken?
     @Binding var value: Value?
     let key: AnyHashable
-    let read: (AppCore) -> Value
+    let read: (AppCore) throws -> Value
 
     private struct Stamp: Hashable {
         let revision: Int
         let key: AnyHashable
+        let turn: Int
     }
 
     func body(content: Content) -> some View {
-        content.task(id: Stamp(revision: app.revision, key: key)) {
+        content.task(id: Stamp(revision: app.revision, key: key, turn: broken?.turn ?? 0)) {
             let core = app.core
+            #if DEBUG
+            let read = Sample.faulty(self.read, broken)
+            #else
             let read = read
-            let result = await Task.detached(priority: .userInitiated) { read(core) }.value
-            if !Task.isCancelled { value = result }
+            #endif
+            let result = await Task.detached(priority: .userInitiated) { Result { try read(core) } }.value
+            guard !Task.isCancelled else { return }
+            switch result {
+            case let .success(found): value = found
+            case let .failure(error): broken?.note(core, error)
+            }
         }
     }
 }

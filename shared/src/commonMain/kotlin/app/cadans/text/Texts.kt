@@ -25,6 +25,7 @@ import app.cadans.app.ReportPeriod
 import app.cadans.app.ShoppingItem
 import app.cadans.app.SocialBook
 import app.cadans.app.StrengthChange
+import app.cadans.app.Trouble
 import app.cadans.app.Week
 import app.cadans.app.WeekDay
 import app.cadans.app.WeekPart
@@ -86,6 +87,7 @@ import app.cadans.model.RoutineExercise
 import app.cadans.model.Schedule
 import app.cadans.model.SetEntry
 import app.cadans.model.SetKind
+import app.cadans.model.Workout
 import app.cadans.nutrition.MealIdea
 import app.cadans.nutrition.PlateItem
 import app.cadans.nutrition.PlateSize
@@ -189,6 +191,12 @@ class Texts(language: String, private val now: Now) {
     }
 
     private fun named(prefix: String, value: Enum<*>, suffix: String = ""): String = this[T.valueOf("${prefix}_${value.name}$suffix")]
+
+    /** What is new in [version], one sentence each. Empty for a version that nobody wrote about. */
+    fun news(version: String): List<String> = NEWS.filter { it.first() == version }.map { it[1 + SUPPORTED.indexOf(language)] }
+
+    /** What an admin sees above a fault that somebody sent. */
+    fun title(trouble: Trouble): String = this[if (trouble.stopped) T.AdminStopped else T.AdminBroke]
 
     // Numbers
 
@@ -458,6 +466,9 @@ class Texts(language: String, private val now: Now) {
     }
 
     fun time(epochMs: Long): String = now.minuteOfDay(epochMs).let { "${it / 60}:${(it % 60).toString().padStart(2, '0')}" }
+
+    /** When the health data of the phone was read. */
+    fun lastRead(epochMs: Long): String = with(T.HealthLastRead, inLine(now.dayOf(epochMs)), time(epochMs))
 
     private fun list(key: T): List<String> = this[key].split(',')
 
@@ -1044,6 +1055,12 @@ class Texts(language: String, private val now: Now) {
     fun about(logged: Logged): String {
         val workout = logged.workout ?: return "${relative(logged.day)} · ${why(logged.work!!)}"
         return listOf(relative(logged.day), duration(workout.minutes), sets(workout.workingSets)).joinToString(" · ")
+    }
+
+    /** A training of this app between the other activities: when, how long, how much and what it burned. */
+    fun facts(workout: Workout): String {
+        val energy = workout.energyKcal?.let { if (workout.energyEstimated) with(T.EnergyEstimated, number(it)) else kcal(it) }
+        return listOfNotNull(relative(now.dayOf(workout.startedAtMs)), duration(workout.minutes), sets(workout.workingSets), energy).joinToString(" · ")
     }
 
     /** "3 × 8–12", "3 × 20–40 s" or "1 × 5:00–10:00". */

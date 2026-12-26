@@ -24,6 +24,7 @@ class CoachBook internal constructor(
     private val now get() = store.now
 
     /** Reads only the areas the user switched on. Without a permission the data is not even loaded. */
+    @Throws(Exception::class)
     fun insights(): List<Insight> {
         val profile = profiles.profile() ?: return emptyList()
         val consents = profiles.consents()
@@ -55,6 +56,7 @@ class CoachBook internal constructor(
     private fun recentlyDeclined(): Set<String> =
         store.all(shelves.proposals).filter { it.status == ProposalStatus.Declined && (it.decidedAtMs ?: 0) > now.ms() - 28 * DAY_MS }.map { it.kind }.toSet()
 
+    @Throws(Exception::class)
     fun decisions(): List<Proposal> = store.all(shelves.proposals).sortedByDescending { it.createdAtMs }
 
     /** Applies the change, but only if what it was based on is still the same. */
@@ -85,6 +87,7 @@ class CoachBook internal constructor(
     private fun decide(insight: Insight, change: ProposedChange, status: ProposalStatus) =
         store.save(shelves.proposals, Proposal(store.newId(), insight.kind.name, change, now.ms(), status, now.ms()))
 
+    @Throws(Exception::class)
     fun memories(): List<CoachMemory> = store.all(shelves.memories).sortedByDescending { it.createdAtMs }
 
     fun remember(text: String): CoachMemory? {

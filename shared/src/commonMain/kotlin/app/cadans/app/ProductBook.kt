@@ -199,6 +199,7 @@ class ProductBook internal constructor(
         store.putSetting(RECENT, json.encodeToString(ListSerializer(Product.serializer()), list))
     }
 
+    @Throws(Exception::class)
     fun wishes(): FoodWishes = store.get(shelves.foodWishes, Shelves.ONLY) ?: FoodWishes()
 
     fun saveWishes(avoids: Set<Allergen>, diet: Diet) = store.save(shelves.foodWishes, FoodWishes(avoids, diet))

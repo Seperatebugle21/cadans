@@ -162,7 +162,7 @@ struct BodyScreen: View {
                 Quiet(t[.bodyHow]).padding(.vertical, 16)
             }
         }
-        .reads($states) { $0.training.muscles() }
+        .reads($states) { try $0.training.muscles() }
     }
 
     private func pick(_ muscle: Muscle) { chosen = chosen == muscle ? nil : muscle }

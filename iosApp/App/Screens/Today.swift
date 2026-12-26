@@ -18,7 +18,7 @@ private struct TodayData {
     let sleepGoal: Int32
     let checkIn: CheckIn?
     let steps: [DayValue]
-    let activity: CadansCore.Activity?
+    let movement: Movement?
     let weights: [DayValue]
     let weight: CadansCore.Measurement?
     let weightChange: Double?
@@ -31,36 +31,39 @@ private struct TodayData {
     let milestones: [MilestoneProgress]
     /// On Sunday and Monday: how many weeks ago the week is that is worth a look, with its numbers.
     let week: (back: Int, week: Week)?
+    /// A newer version of the app than this one.
+    let newer: Version?
 
-    init(_ core: AppCore) {
+    init(_ core: AppCore) throws {
         let day = core.today
         self.day = day
         active = core.training.activeWorkout()
-        insight = core.profiles.allows(permission: .proactive) ? core.coach.insights().first : nil
-        cards = core.homeCards(workoutActive: active != nil, coachHasNews: insight != nil)
-        next = core.training.nextRoutine()
-        plan = core.training.planToday()
-        rhythm = core.weekRhythm()
+        insight = try core.profiles.allows(permission: .proactive) ? core.coach.insights().first : nil
+        cards = try core.homeCards(workoutActive: active != nil, coachHasNews: insight != nil)
+        next = try core.training.nextRoutine()
+        plan = try core.training.planToday()
+        rhythm = try core.weekRhythm()
         planned = Int(core.profiles.profile()?.trainingDaysPerWeek ?? 0)
-        done = core.training.trainedDays(from: Days.shared.startOfWeek(day: day), to: day).count
-        food = core.nutrition.summary(day: day)
-        target = core.profiles.target()
-        water = Int(core.nutrition.water(day: day))
-        recovery = core.health.recovery(day: day)
-        night = core.health.night(day: day)
-        sleepGoal = core.health.sleepGoalMinutes()
-        checkIn = core.health.checkIn(day: day)
-        steps = core.health.daily(metric: .steps, from: day.shifted(-6), to: day)
-        activity = core.health.activities(from: day.shifted(-6), to: day).first
-        weights = core.health.daily(metric: .weight, from: day.shifted(-90), to: day)
-        weight = core.health.latest(metric: .weight)
-        weightChange = core.health.weightChangePerWeek()?.doubleValue
-        muscles = core.training.muscleVolume(until: day)
+        done = try core.training.trainedDays(from: Days.shared.startOfWeek(day: day), to: day).count
+        food = try core.nutrition.summary(day: day)
+        target = try core.profiles.target()
+        water = try Int(core.nutrition.water(day: day))
+        recovery = try core.health.recovery(day: day)
+        night = try core.health.night(day: day)
+        sleepGoal = try core.health.sleepGoalMinutes()
+        checkIn = try core.health.checkIn(day: day)
+        steps = try core.health.daily(metric: .steps, from: day.shifted(-6), to: day)
+        movement = try core.movements(until: day, days: 7).first
+        weights = try core.health.daily(metric: .weight, from: day.shifted(-90), to: day)
+        weight = try core.health.latest(metric: .weight)
+        weightChange = try core.health.weightChangePerWeek()?.doubleValue
+        muscles = try core.training.muscleVolume(until: day)
         coachOff = core.profiles.consents().granted.isEmpty
         social = core.social?.state.value as? SocialState
-        challenges = core.social?.running() ?? []
-        milestones = Array(core.milestones.all().prefix(3))
-        week = core.reports.weekToLookAt().map { (Int(truncating: $0), core.reports.week(back: $0.int32Value)) }
+        challenges = try core.social?.running() ?? []
+        milestones = try Array(core.milestones.all().prefix(3))
+        week = try core.reports.weekToLookAt().map { try (Int(truncating: $0), core.reports.week(back: $0.int32Value)) }
+        newer = core.updates.newer()
     }
 }
 
@@ -111,7 +114,7 @@ struct TodayScreen: View {
         .toolbarBackground(.clear, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbarColorScheme(under.dark ? .dark : .light, for: .navigationBar)
-        .reads($data, key: app.social?.hash ?? 0) { TodayData($0) }
+        .reads($data, key: app.social?.hash ?? 0) { try TodayData($0) }
     }
 
     private func deck(_ cards: [HomeCard], _ data: TodayData, _ inset: CGFloat, leads: Bool) -> some View {
@@ -195,6 +198,7 @@ private struct DeckCard: View {
             if let date {
                 Text(date).look(.name).lineLimit(1).minimumScaleFactor(0.6).frame(height: 44).padding(.trailing, 110).padding(.bottom, 14)
                     .accessibilityAddTraits(.isHeader)
+                if let newer = data.newer { UpdateCard(version: newer) { grow(into: .updates) }.padding(.bottom, 22) }
                 if let (back, week) = data.week { LookBack(week: week) { grow(into: .week(back)) } }
             }
             CardContents(card: card, data: data, lead: lead, open: card == .water ? nil : open, openWorkout: openWorkout)
@@ -406,9 +410,10 @@ private struct CardContents: View {
             if let steps {
                 Rolling(t.number(value: steps, decimals: 0), .medium)
                 Quiet(t.within(noun: t.name(value: Metric.steps)))
-            } else if data.activity == nil { Quiet(t[.activitiesEmpty]) }
+            } else if data.movement == nil { Quiet(t[.activitiesEmpty]) }
         } picture: { Bars(values: data.steps.map(\.value)) }
-        if let activity = data.activity { Leads(.activity(activity.id), t.name(value: activity.type), note: "\(t.relative(day: activity.day)) · \(t.duration(minutes: activity.minutes))", symbol: activity.type.symbol) }
+        if let workout = data.movement?.workout { Leads(.workout(workout.id, justFinished: false), workout.name, note: t.facts(workout: workout), symbol: ActivityType.gym.symbol) }
+        if let activity = data.movement?.activity { Leads(.activity(activity.id), t.name(value: activity.type), note: "\(t.relative(day: activity.day)) · \(t.duration(minutes: activity.minutes))", symbol: activity.type.symbol) }
     }
 
     @ViewBuilder
@@ -536,7 +541,7 @@ struct ArrangeScreen: View {
             }
             Button(t[.letAppDecide]) { app.core.profiles.resetHomeLayout() }.flush().padding(.top, 12)
         }
-        .reads($layout) { $0.homeArrangement() }
+        .reads($layout) { try $0.homeArrangement() }
     }
 
     private func row(_ layout: HomeLayout, _ card: HomeCard, _ index: Int) -> some View {

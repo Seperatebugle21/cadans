@@ -74,6 +74,16 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
     private var texts = Texts(platform.language(), now)
     private val language = platform::language
 
+    /** The version that runs, and on what. */
+    val app = platform.app
+    val updates = UpdateBook(store, platform.httpEngine, app) { texts() }
+    val troubles = TroubleBook(store, app, social)
+
+    init {
+        // For who opens the app for the first time everything is new.
+        if (profiles.profile() == null) updates.seen()
+    }
+
     val trash = TrashBook(store, shelves) { texts() }
     val products = ProductBook(store, shelves, nutrition, catalog, sharedFoods, cloud, platform.httpEngine, platform::language)
     val sessions = SessionBook(store, profiles, training, health) { texts() }
@@ -95,6 +105,7 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
     }
 
     /** Minutes of training and other movement for each day of the current week, Monday first. */
+    @Throws(Exception::class)
     fun weekRhythm(): List<DayValue> {
         val today = store.now.today()
         val monday = today.minus(today.dayOfWeek.ordinal, DateTimeUnit.DAY)
@@ -105,6 +116,7 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
     }
 
     /** Everything of [day]: the training, the challenges and the goals. */
+    @Throws(Exception::class)
     fun dayPlan(day: LocalDate): DayPlan {
         val done = training.history().filter { store.now.dayOf(it.startedAtMs) == day }
         val trainings = training.planned(day, day).map { planned -> DayTraining(planned, PlanMaker.minutes(planned.routine.exercises), done.firstOrNull { it.routineId == planned.routine.id }) }
@@ -115,8 +127,10 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
     }
 
     /** Meals that fit what is left of [day]. */
+    @Throws(Exception::class)
     fun mealIdeas(day: LocalDate, meal: Meal): List<MealIdea> = nutrition.ideas(day, meal, profiles.target())
 
+    @Throws(Exception::class)
     fun homeCards(workoutActive: Boolean, coachHasNews: Boolean): List<HomeCard> {
         val profile = profiles.profile() ?: return emptyList()
         return Home.cards(profile, profiles.homeLayout(), situation(workoutActive, coachHasNews))
@@ -137,6 +151,7 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
     }
 
     /** Every card in the order of the arrange screen, also the hidden ones. */
+    @Throws(Exception::class)
     fun homeArrangement(): HomeLayout {
         val layout = profiles.homeLayout()
         val order = if (layout.order.isEmpty()) homeCards(workoutActive = false, coachHasNews = false) + layout.hidden else layout.order + HomeCard.entries.filter { it !in layout.order && situation(workoutActive = false, coachHasNews = false).offers(it) }

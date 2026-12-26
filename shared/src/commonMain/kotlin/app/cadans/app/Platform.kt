@@ -16,6 +16,9 @@ interface Platform {
     val deviceName: String
     val platformName: String
 
+    /** The version that runs, and on what. */
+    val app: ThisApp get() = ThisApp()
+
     /** Two-letter code of the language the app is shown in. */
     fun language(): String
 }

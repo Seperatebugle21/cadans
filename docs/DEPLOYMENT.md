@@ -37,8 +37,33 @@ Every push runs `.github/workflows/ci.yml`:
 | iOS package | Builds for a real iPhone | `cadans-ios-unsigned-ipa` |
 | Shared core on iOS | Runs the core tests on iOS | |
 | Secrets and dependencies | Secrets in the history, known leaks in libraries | |
+| Give out a version | Only when you start it, see [below](#giving-out-a-version) | The page with releases |
 
-Downloads are at the bottom of a run under *Artifacts*. You have to be signed in to GitHub.
+Downloads are at the bottom of a run under *Artifacts*. You have to be signed in to GitHub. Other people take the newest version from the [releases](../../../releases/latest), without an account.
+
+## Giving out a version
+
+Friends always find the newest version at the same place, and the app tells them when there is a new one. That place only changes when you do this:
+
+1. **Raise the version** in three places: `CADANS_VERSION` in `gradle.properties`, `MARKETING_VERSION` in `iosApp/project.yml`, and a few lines about what is new at the top of `i18n/news.psv`. A test checks that they agree. Every version that you give out needs a number of its own, because SideStore and others only compare that.
+2. Push, and wait until the whole run is green.
+3. Under *Actions, CI, Run workflow*, fill in `release` as *only* and the number of that run as *run*. The number is in the address of the run.
+
+The job takes the IPA and the APK of exactly that run, so what was tested is what people get. It refuses a run with a test that failed, an APK without your own key, and another build with a version that was given out before. It makes these files:
+
+| File | For |
+| --- | --- |
+| `cadans.ipa`, `cadans.apk` | The apps |
+| `source.json` | AltStore, SideStore, Flare Store, ESign, Feather and others that read the format of AltStore |
+| `scarlet.json` | Scarlet |
+| `cadans.json` | The app itself, to see whether there is something newer |
+
+`https://github.com/Seperatebugle21/cadans/releases/latest/download/source.json` stays the same for every version, so somebody adds the source once.
+
+### The page for friends
+
+`docs/index.html` is one page in four languages with both downloads, how to install them, the source, and the film. Turn it on once: *Settings, Pages, Deploy from a branch*, choose the branch and the folder `/docs`, and save. It is free for a public repository. Then run the release job once more with the same run: it puts the address of the page in `cadans.json`, and the button in the app goes there. Until then that button goes to the page with releases.
+
 
 ## Installing the Android app
 
@@ -68,7 +93,7 @@ Google is introducing checks on who made an app, also outside the Play Store: wo
 The IPA from GitHub is **not signed** and cannot be installed as it is. Your options:
 
 1. Run it from Xcode on your own iPhone with a free Apple ID. The app then stops working after a while and has to be installed again.
-2. Sign the IPA with a sideloading tool and your own Apple ID.
+2. Sign the IPA with a sideloading tool and your own Apple ID or certificate. Add the [source](#giving-out-a-version) to that tool, and it offers new versions by itself. The page for friends has a button for the tools that can be opened with a link, and the address to copy for the others.
 3. Join the Apple Developer Program. That is needed for TestFlight and the App Store, and costs money.
 
 The IPA carries a list of what the app may do: read Apple Health, and share data with its widgets. Let your tool keep these (often called *entitlements* or *app groups*). When it leaves the app group out, the app and its widgets try the keychain that both share. When the signature has neither, the app keeps working, but the widgets stay empty and say that the app has to be signed again.

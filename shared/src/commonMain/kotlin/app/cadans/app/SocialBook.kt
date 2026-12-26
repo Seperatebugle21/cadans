@@ -139,6 +139,7 @@ class SocialBook internal constructor(
     fun boards(): List<ChallengeBoard> = state.value?.challenges.orEmpty().map(::board).sortedWith(compareBy({ it.phase == ChallengePhase.Done }, { it.starts }))
 
     /** The challenges that run for this person, with the ones that still ask something today first, and of those what takes one tap. */
+    @Throws(Exception::class)
     fun running(): List<ChallengeBoard> = state.value?.challenges.orEmpty().filter { it.joined }.map(::board).filter { it.phase == ChallengePhase.Running }.sortedWith(compareBy({ it.asks.ordinal }, { it.finish == null }, { it.challenge.isHabit }, { it.starts }))
 
     /** What the challenges of this person ask on [day]. Days of rest and breaks are left out. */

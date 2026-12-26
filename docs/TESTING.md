@@ -11,6 +11,9 @@ Every push runs everything below on GitHub. With `[iphone]` or `[android]` in th
 | Core against a real server | `CADANS_TEST_SERVER=http://localhost:54321 ./gradlew :shared:jvmTest` | Account, codes by e-mail, sync between two devices, conflicts, full storage, speed, friends, groups, posts with files, challenges, blocking, and what an admin can and cannot do |
 | Android | `./gradlew :androidApp:testDebugUnitTest :androidApp:lintDebug` | Screens and whole flows, run with Robolectric |
 | iOS | `xcodebuild test`, see `ci.yml` | Core inside the app, storage, reminders, flows in a simulator, and a real workout in the Health app of that simulator |
+| A page that breaks, and the app that stops | Part of the tests above, on both | A page is made to fail: it has to say so, the other pages have to go on, and it has to work again after a second try. After a stop the app has to ask once, and the report may hold nothing that somebody filled in. |
+| Giving out a version | `python3 tools/test_release.py` | The files of a release made from a small IPA and APK: what the signing tools need to read, the rights that the IPA asks, and the same news in four languages |
+| The page for friends | `node tools/test_page.cjs` | In a real browser: four languages from a small phone to a large screen, both downloads, copying the source, the film, without internet and without JavaScript |
 | Android on an emulator | `python3 tools/try_android.py app.apk pictures/` | The released app on Android 8 and 17: introduction, a workout that is interrupted, notifications, camera, food and the app lock. Before that `:androidApp:connectedDebugAndroidTest`: a photo and a video lose their place, a body is found in a photo, and a label is read from a picture. |
 | The real server | `python3 tools/check_server.py` | From outside, without an account: is the database complete and closed to strangers, does signing in work, and does the browser return to the app |
 | The photo of a plate | `tools/plate/measure.py` | Not on every push: how good the models are on weighed plates and on photos from the internet. The numbers are in `AI_MODELS.md`. On every push both apps read one photo and have to come to the answer that was measured. |
@@ -41,6 +44,8 @@ Under *Actions, CI, Run workflow* one test of the iPhone screens can be repeated
 ## Not tested
 
 - Real phones. The owner has both apps on a phone, but no test runs there.
+- The source inside AltStore, SideStore, Flare Store, ESign, Feather and Scarlet. It follows how they read a source, but no test runs in those apps.
+- Reading health data while the app is closed. Phones decide when that happens. The tests check that it is planned and what it does, not how often a phone lets it.
 - Siri itself. The simulator checks that the sentences are in the app and that the answer is right, not that Siri hears them.
 - Health data from a real watch, scanning or photographing a plate with a real camera, and reminders over several days. Counting was tried on videos of real people (`AI_MODELS.md`), not with the camera of a phone.
 - Accounts, friends and files on the hosted Supabase project. Only its settings are checked from outside.

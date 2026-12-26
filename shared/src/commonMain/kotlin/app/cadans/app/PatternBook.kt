@@ -21,9 +21,11 @@ class PatternBook internal constructor(
     private val profiles: ProfileBook,
 ) {
     /** Everything that can be compared, first what goes together. */
+    @Throws(Exception::class)
     fun comparisons(): List<Comparison> = comparisons { true }
 
     /** The same without the areas that the coach may not see. */
+    @Throws(Exception::class)
     fun comparisons(allowed: (CoachPermission) -> Boolean): List<Comparison> {
         val today = store.now.today()
         val from = Days.shift(today, -365)

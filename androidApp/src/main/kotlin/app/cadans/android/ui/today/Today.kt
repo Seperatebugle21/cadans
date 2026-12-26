@@ -101,16 +101,20 @@ import app.cadans.android.ui.parts.arrive
 import app.cadans.android.ui.parts.grows
 import app.cadans.android.ui.parts.rememberArrival
 import app.cadans.android.ui.parts.rising
+import app.cadans.android.ui.settings.UpdateCard
 import app.cadans.android.ui.social.Problem
 import app.cadans.android.ui.social.rememberRequests
 import app.cadans.android.ui.training.PlanChoice
 import app.cadans.app.AppCore
 import app.cadans.app.DayValue
 import app.cadans.app.MilestoneProgress
+import app.cadans.app.Movement
 import app.cadans.app.MuscleVolume
 import app.cadans.app.PlanState
 import app.cadans.app.PlanToday
+import app.cadans.app.Version
 import app.cadans.app.Week
+import app.cadans.app.movements
 import app.cadans.coach.Coach
 import app.cadans.coach.Insight
 import app.cadans.health.Recovery
@@ -118,6 +122,7 @@ import app.cadans.health.RecoveryEstimate
 import app.cadans.home.HomeCard
 import app.cadans.home.Place
 import app.cadans.model.Activity
+import app.cadans.model.ActivityType
 import app.cadans.model.CheckIn
 import app.cadans.model.CoachPermission
 import app.cadans.model.Food
@@ -157,7 +162,7 @@ private data class TodayData(
     val sleepGoal: Int,
     val checkIn: CheckIn?,
     val steps: List<DayValue>,
-    val activity: Activity?,
+    val movement: Movement?,
     val weights: List<DayValue>,
     val weight: Measurement?,
     val weightChange: Double?,
@@ -169,6 +174,8 @@ private data class TodayData(
     val milestones: List<MilestoneProgress>,
     /** On Sunday and Monday: how many weeks ago the week is that is worth a look, with its numbers. */
     val week: Pair<Int, Week>?,
+    /** A newer version of the app than this one. */
+    val newer: Version?,
 )
 
 private fun read(core: AppCore): TodayData {
@@ -193,7 +200,7 @@ private fun read(core: AppCore): TodayData {
         sleepGoal = core.health.sleepGoalMinutes(),
         checkIn = core.health.checkIn(day),
         steps = core.health.daily(Metric.Steps, day.minus(6, DateTimeUnit.DAY), day),
-        activity = core.health.activities(day.minus(6, DateTimeUnit.DAY), day).firstOrNull(),
+        movement = core.movements(day, 7).firstOrNull(),
         weights = core.health.daily(Metric.Weight, day.minus(90, DateTimeUnit.DAY), day),
         weight = core.health.latest(Metric.Weight),
         weightChange = core.health.weightChangePerWeek(),
@@ -203,6 +210,7 @@ private fun read(core: AppCore): TodayData {
         challenges = core.social?.running().orEmpty(),
         milestones = core.milestones.all().take(3),
         week = core.reports.weekToLookAt()?.let { it to core.reports.week(it) },
+        newer = core.updates.newer(),
     )
 }
 
@@ -289,6 +297,7 @@ private fun LazyItemScope.DeckCard(card: HomeCard, index: Int, cards: List<HomeC
         Column(Modifier.widthIn(max = PageWidth).padding(start = 24.dp, end = 24.dp, top = if (header) 6.dp else 26.dp, bottom = if (last) LocalBarRoom.current + 56.dp else 30.dp)) {
             if (header) {
                 Header(data.day, go)
+                data.newer?.let { version -> UpdateCard(version, Modifier.padding(bottom = 22.dp)) { go.open(Route.Updates) } }
                 data.week?.let { (back, week) -> LookBack(week) { go.open(Route.Week(back)) } }
             }
             CompositionLocalProvider(LocalGround provides if (field == ground.panel || card == HomeCard.Water) ground.onCard else ground) {
@@ -389,9 +398,10 @@ private fun Contents(card: HomeCard, data: TodayData, go: Navigator, lead: Boole
             Told(name, { Bars(data.steps.map { it.value }) }) {
                 if (steps != null) Rolling(t.number(steps), Figure.medium)
                 if (steps != null) Quiet(t.within(t.of(Metric.Steps)))
-                if (steps == null && data.activity == null) Quiet(t[T.ActivitiesEmpty])
+                if (steps == null && data.movement == null) Quiet(t[T.ActivitiesEmpty])
             }
-            data.activity?.let { a -> Entry(t.of(a.type), "${t.relative(a.day)} · ${t.duration(a.minutes)}", iconOf(a.type)) { go.open(Route.Activity(a.id)) } }
+            data.movement?.workout?.let { Entry(it.name, t.facts(it), iconOf(ActivityType.Gym)) { go.open(Route.WorkoutDetail(it.id)) } }
+            data.movement?.activity?.let { a -> Entry(t.of(a.type), "${t.relative(a.day)} · ${t.duration(a.minutes)}", iconOf(a.type)) { go.open(Route.Activity(a.id)) } }
         }
         HomeCard.Water -> Told(name) { WaterBlock(data.day, data.water, data.target.waterMl) }
         HomeCard.Weight -> {

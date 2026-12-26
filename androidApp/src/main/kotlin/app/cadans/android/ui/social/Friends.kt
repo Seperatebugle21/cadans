@@ -99,6 +99,7 @@ import app.cadans.social.SocialState
 import app.cadans.sync.CloudException
 import app.cadans.sync.CloudProblem
 import app.cadans.text.T
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlin.reflect.KMutableProperty0
 
@@ -116,6 +117,11 @@ class Requests(private val launch: (suspend () -> Unit) -> Unit) {
                 action()
             } catch (e: CloudException) {
                 problem = e.problem
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // An answer that nobody expected is no reason to close the app.
+                problem = CloudProblem.Server
             } finally {
                 busy = false
             }

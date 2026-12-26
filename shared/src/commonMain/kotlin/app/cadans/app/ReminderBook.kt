@@ -30,6 +30,7 @@ class ReminderBook internal constructor(
     fun suggested(kind: Reminder): Int = (if (kind == Reminder.Training) training.usualMinute() else null) ?: kind.defaultMinute
 
     /** The look back at the week comes on Sunday, training on the planned days, and the others every day. */
+    @Throws(Exception::class)
     fun falls(kind: Reminder, day: LocalDate): Boolean = when (kind) {
         Reminder.Week -> day.dayOfWeek == DayOfWeek.SUNDAY
         Reminder.Training -> !training.hasSchedule() || training.waiting(day).isNotEmpty()
@@ -41,6 +42,7 @@ class ReminderBook internal constructor(
     private fun asked(day: LocalDate) = challenges(day).filter { it.waits }
 
     /** What the reminder says on [day]. It names the training or the challenges that are still open. */
+    @Throws(Exception::class)
     fun message(kind: Reminder, day: LocalDate, texts: Texts): String {
         if (kind == Reminder.Challenge) return texts.with(T.ReminderText_Challenge, asked(day).joinToString(", ") { texts.title(it.challenge) })
         val names = if (kind == Reminder.Training) training.waiting(day).map(Routine::name) else emptyList()
@@ -48,6 +50,7 @@ class ReminderBook internal constructor(
     }
 
     /** A reminder for something that is already done today is only noise. */
+    @Throws(Exception::class)
     fun due(kind: Reminder): Boolean {
         if (time(kind) == null) return false
         val today = store.now.today()

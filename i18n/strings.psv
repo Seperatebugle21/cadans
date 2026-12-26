@@ -1309,6 +1309,11 @@ HealthData | Health data | Gezondheidsgegevens | Données de santé | Gesundheit
 HealthConnected | Connected | Gekoppeld | Connecté | Verbunden
 HealthImportNow | Read new data | Nieuwe gegevens lezen | Lire les nouvelles données | Neue Daten lesen
 HealthImported | {0} new items | {0} nieuwe gegevens | {0} nouvelles données | {0} neue Einträge
+HealthByItself | Cadans reads new data by itself each time you open the app, and every ten minutes while it is open. | Cadans leest nieuwe gegevens vanzelf telkens als je de app opent, en om de tien minuten zolang die openstaat. | Cadans lit les nouvelles données tout seul chaque fois que tu ouvres l’app, et toutes les dix minutes tant qu’elle est ouverte. | Cadans liest neue Daten von selbst, jedes Mal wenn du die App öffnest, und alle zehn Minuten, solange sie offen ist.
+HealthEveryHour | It also reads about every hour while the app is closed. | Ook als de app dicht is, leest het ongeveer elk uur. | Il lit aussi environ toutes les heures quand l’app est fermée. | Auch wenn die App zu ist, liest es etwa jede Stunde.
+HealthNowAndThen | While the app is closed it also reads now and then. The iPhone chooses when, and only while it is unlocked. | Ook als de app dicht is, leest het af en toe. De iPhone kiest wanneer, en enkel terwijl hij ontgrendeld is. | Quand l’app est fermée, il lit aussi de temps en temps. L’iPhone choisit quand, et seulement s’il est déverrouillé. | Auch wenn die App zu ist, liest es ab und zu. Das iPhone wählt wann, und nur wenn es entsperrt ist.
+HealthWhenClosed | Also read while the app is closed | Ook lezen als de app dicht is | Lire aussi quand l’app est fermée | Auch lesen, wenn die App zu ist
+HealthLastRead | Last read: {0}, {1} | Laatst gelezen: {0}, {1} | Dernière lecture : {0}, {1} | Zuletzt gelesen: {0}, {1}
 HealthOlder | Also read older data | Ook oudere gegevens lezen | Lire aussi les anciennes données | Auch ältere Daten lesen
 HealthNothingNew | Nothing new found | Niets nieuws gevonden | Rien de nouveau | Nichts Neues gefunden
 HealthUnavailable | Not available on this device | Niet beschikbaar op dit toestel | Indisponible sur cet appareil | Auf diesem Gerät nicht verfügbar
@@ -1714,6 +1719,30 @@ MediaUnusable | This photo or video cannot be used. | Deze foto of video kan nie
 Comments | Comments | Reacties | Commentaires | Kommentare
 CommentHint | Write a comment | Schrijf een reactie | Écris un commentaire | Schreib einen Kommentar
 CommentSend | Send | Versturen | Envoyer | Senden
+BrokenTitle | Something went wrong here | Hier ging iets mis | Quelque chose s’est mal passé ici | Hier ist etwas schiefgegangen
+BrokenBody | The rest of the app works, and your data is still there. | De rest van de app werkt gewoon, en je gegevens zijn er nog. | Le reste de l’app fonctionne, et tes données sont toujours là. | Der Rest der App funktioniert, und deine Daten sind noch da.
+BrokenTell | Tell the maker | Aan de maker laten weten | Prévenir le créateur | Dem Macher Bescheid geben
+StoppedTitle | Cadans stopped unexpectedly last time | Cadans stopte de vorige keer plots | Cadans s’est arrêté tout seul la dernière fois | Cadans ist letztes Mal plötzlich stehen geblieben
+StoppedBody | Do you want to tell the maker? Then it can be fixed. | Wil je dat aan de maker laten weten? Dan kan het opgelost worden. | Veux-tu prévenir le créateur ? Il pourra alors le corriger. | Möchtest du dem Macher Bescheid geben? Dann kann es behoben werden.
+TroubleTitle | Report a fault | Een fout melden | Signaler une erreur | Einen Fehler melden
+TroubleBody | Only this is sent: which error it was, where in the app, your phone and the version. Nothing that you filled in, and nothing about your health. | Alleen dit wordt verstuurd: welke fout het was, waar in de app, je toestel en de versie. Niets wat je zelf invulde, en niets over je gezondheid. | Seul ceci est envoyé : l’erreur, l’endroit dans l’app, ton téléphone et la version. Rien de ce que tu as rempli, et rien sur ta santé. | Nur das wird gesendet: welcher Fehler es war, wo in der App, dein Handy und die Version. Nichts, was du eingegeben hast, und nichts über deine Gesundheit.
+TroubleLook | See what is sent | Bekijken wat verstuurd wordt | Voir ce qui est envoyé | Ansehen, was gesendet wird
+TroubleNot | Do not send | Niet versturen | Ne pas envoyer | Nicht senden
+TroubleSent | Thank you. The maker gets it now. | Bedankt. De maker krijgt het nu te zien. | Merci. Le créateur le reçoit maintenant. | Danke. Der Macher bekommt es jetzt.
+TroubleShare | You are not signed in, so you choose who gets it. | Je bent niet aangemeld, dus je kiest zelf wie het krijgt. | Tu n’es pas connecté, donc tu choisis qui le reçoit. | Du bist nicht angemeldet, also wählst du selbst, wer es bekommt.
+AdminStopped | The app stopped | De app stopte | L’app s’est arrêtée | Die App ist stehen geblieben
+AdminBroke | A page did not work | Een pagina werkte niet | Une page n’a pas fonctionné | Eine Seite ging nicht
+Updates | New versions | Nieuwe versies | Nouvelles versions | Neue Versionen
+UpdateReady | Cadans {0} is here | Cadans {0} is er | Cadans {0} est arrivé | Cadans {0} ist da
+UpdateReadyBody | Download the newest version. Install it over this one, then everything stays. | Download de nieuwste versie. Zet ze over deze heen, dan blijft alles staan. | Télécharge la nouvelle version. Installe-la par-dessus celle-ci, et tout reste. | Lade die neueste Version herunter. Installiere sie über diese, dann bleibt alles erhalten.
+UpdateDownload | Download | Downloaden | Télécharger | Herunterladen
+UpdateNews | What is new | Wat er nieuw is | Les nouveautés | Was neu ist
+UpdateNewsIn | New in Cadans {0} | Nieuw in Cadans {0} | Nouveau dans Cadans {0} | Neu in Cadans {0}
+UpdateNewest | You have the newest version. | Je hebt de nieuwste versie. | Tu as la dernière version. | Du hast die neueste Version.
+UpdateFailed | Could not look for a new version. Try again later. | Kon niet kijken of er een nieuwe versie is. Probeer het later opnieuw. | Impossible de vérifier. Réessaie plus tard. | Es konnte nicht nachgesehen werden. Versuch es später noch einmal.
+UpdateLook | Look now | Nu kijken | Vérifier maintenant | Jetzt nachsehen
+UpdateLooks | Look for new versions | Kijken of er een nieuwe versie is | Chercher les nouvelles versions | Nach neuen Versionen sehen
+UpdateLooksBody | At most twice a day the app reads one public file on GitHub. GitHub sees your internet address, and nothing from the app. | De app leest hoogstens twee keer per dag één openbaar bestand op GitHub. GitHub ziet je internetadres, en niets uit de app. | Au plus deux fois par jour, l’app lit un fichier public sur GitHub. GitHub voit ton adresse internet, et rien de l’app. | Höchstens zweimal am Tag liest die App eine öffentliche Datei auf GitHub. GitHub sieht deine Internetadresse, und nichts aus der App.
 CommentDeleteBody | It disappears for everybody and cannot be restored. | Ze verdwijnt voor iedereen en kan niet teruggehaald worden. | Il disparaît pour tous et ne peut pas être récupéré. | Er verschwindet für alle und lässt sich nicht wiederherstellen.
 CommentDelete | Delete comment | Reactie verwijderen | Supprimer le commentaire | Kommentar löschen
 CommentReport | Report comment | Reactie melden | Signaler le commentaire | Kommentar melden

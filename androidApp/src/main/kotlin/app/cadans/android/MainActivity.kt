@@ -38,6 +38,7 @@ class MainActivity : ComponentActivity() {
         SignInReturn.take(intent)
         News.take(intent)
         lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { lookForNews(cadans.core.await()) } }
+        lifecycleScope.launch(Dispatchers.IO) { repeatOnLifecycle(Lifecycle.State.STARTED) { followHealth() } }
         val device = DeviceState(DevicePreferences(this))
         val lock = Lock(cadans.lock, PhoneOwnerCheck(this))
         setContent {
@@ -60,6 +61,14 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** Every time the app opens, and then as long as it stays open. */
+    private suspend fun followHealth() {
+        while (true) {
+            cadans.refreshHealth()
+            delay(10 * 60_000L)
+        }
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         SignInReturn.take(intent)
@@ -69,7 +78,6 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         cadans.lock.returned(duringWorkout = core?.training?.activeWorkout() != null)
-        if (DevicePreferences(this).healthConnected) lifecycleScope.launch(Dispatchers.IO) { cadans.refreshHealth() }
     }
 
     override fun onStop() {

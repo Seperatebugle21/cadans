@@ -18,6 +18,8 @@
 | Somebody sends nonsense as a product | An admin looks at each one first. Numbers that cannot be true are refused, and there is a limit for each day. |
 | A friend sends a routine with nonsense or something harmful in it | The server checks the size and that the two are friends. The app reads only names, exercises, sets and rest, with a limit on each, and saves nothing before somebody says yes. |
 | Somebody without the owner makes an update of the app | Android only installs an APK that is signed with the same key. That key is in a secret on GitHub and with the owner, never in the repository. |
+| Somebody puts a false new version in front of people | The app only asks the releases of this repository, over HTTPS, and never installs anything by itself. Android refuses an APK with another key. Whoever gets into the GitHub account could give out a false IPA. |
+| A report about a fault tells something about somebody | Only the name of the error, the place in the code, the page, the kind of phone and the versions are kept. The words of an error are left out, because they can hold what somebody typed. A test puts such words in an error and looks for them in the report. Nothing is sent before somebody taps the button. |
 | Somebody asks Siri on a locked phone | iOS first asks for the owner, for every question to Coach. Whoever turned on the lock of the app can also keep Siri silent. |
 | A secret ends up in the repository | gitleaks scans the whole history on every push |
 | A library has a known leak | `tools/check_dependencies.py` checks every shipped library on every push |
@@ -51,7 +53,7 @@
 
 ## Secrets in this project
 
-None are in the repository. The build reads them from GitHub Secrets (`DEPLOYMENT.md`). The password in `backend/compose.yml` is only for the local test server.
+None are in the repository. The build reads them from GitHub Secrets (`DEPLOYMENT.md`). The job that gives out a version has the right to write to the repository, starts only by hand, and does not run code from the packages. The password in `backend/compose.yml` is only for the local test server.
 
 ## Reporting a problem
 

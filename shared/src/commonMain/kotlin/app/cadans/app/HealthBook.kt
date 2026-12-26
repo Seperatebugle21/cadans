@@ -65,12 +65,15 @@ class HealthBook internal constructor(private val store: RecordStore, private va
 
     fun delete(measurementId: String) = store.delete(shelves.measurements, measurementId)
 
+    @Throws(Exception::class)
     fun latest(metric: Metric): Measurement? =
         store.newest(shelves.measurements, "metric", metric.name).reduceOrNull { a, b -> if (b.atMs >= a.atMs) b else a }
 
     /** The newest value of every metric that has one. */
+    @Throws(Exception::class)
     fun latest(): List<Measurement> = Metric.entries.mapNotNull(::latest)
 
+    @Throws(Exception::class)
     fun entries(metric: Metric, from: LocalDate, to: LocalDate): List<Measurement> =
         store.between(shelves.measurements, from, to, "metric", metric.name).sortedBy { it.atMs }
 
@@ -78,6 +81,7 @@ class HealthBook internal constructor(private val store: RecordStore, private va
     internal fun firstDay(): LocalDate? = listOfNotNull(store.firstDay(shelves.measurements), store.firstDay(shelves.nights), store.firstDay(shelves.activities)).minOrNull()
 
     /** One value a day: a total for steps and energy, an average for everything else. */
+    @Throws(Exception::class)
     fun daily(metric: Metric, from: LocalDate, to: LocalDate): List<DayValue> =
         entries(metric, from, to).groupBy { it.day }.entries.sortedBy { it.key }.map { (day, items) ->
             DayValue(day, if (metric in TOTALS) total(items) else items.map { it.value }.average())
@@ -87,6 +91,7 @@ class HealthBook internal constructor(private val store: RecordStore, private va
     private fun total(items: List<Measurement>): Double = items.groupBy { it.source }.values.maxOf { s -> s.sumOf { it.value } }
 
     /** Kilograms a week over the last four weeks, or null with too few or too close measurements. */
+    @Throws(Exception::class)
     fun weightChangePerWeek(): Double? {
         val today = now.today()
         val points = daily(Metric.Weight, Days.shift(today, -28), today)
@@ -96,14 +101,17 @@ class HealthBook internal constructor(private val store: RecordStore, private va
 
     // Sleep
 
+    @Throws(Exception::class)
     fun nights(from: LocalDate, to: LocalDate): List<SleepNight> = store.between(shelves.nights, from, to).groupBy { it.day }.values.map(::best).sortedBy { it.day }
 
     /** A typed night wins over an imported one, and otherwise the longest recording counts. */
     private fun best(same: List<SleepNight>): SleepNight = same.maxWith(compareBy({ it.source == DataSource.Manual }, { it.asleepMinutes }))
 
+    @Throws(Exception::class)
     fun night(day: LocalDate): SleepNight? = nights(day, day).firstOrNull()
 
     /** Everything about the night that ended on [day], next to the four weeks before it. */
+    @Throws(Exception::class)
     fun nightReport(day: LocalDate): NightReport? =
         night(day)?.let { Nights.report(it, nights(Days.shift(day, -Nights.BASELINE_DAYS), Days.shift(day, -1)), sleepGoalMinutes()) }
 
@@ -126,6 +134,7 @@ class HealthBook internal constructor(private val store: RecordStore, private va
         if (night.source == DataSource.Manual) store.delete(shelves.nights, night.id)
     }
 
+    @Throws(Exception::class)
     fun sleepGoalMinutes(): Int = when (profiles.profile()?.ageBandOn(now.today())) {
         AgeBand.Child, AgeBand.YoungTeen, AgeBand.Teen -> 540
         else -> 480
@@ -136,6 +145,7 @@ class HealthBook internal constructor(private val store: RecordStore, private va
         get() = store.setting(HISTORY) != null
         set(value) = store.putSetting(HISTORY, if (value) "1" else null)
 
+    @Throws(Exception::class)
     fun sleepSummary(days: Int = 7): SleepSummary? {
         val nights = nights(Days.shift(now.today(), -(days - 1)), now.today())
         return SleepMath.summarize(nights, nights.map { now.minuteOfDay(it.startMs) })
@@ -143,6 +153,7 @@ class HealthBook internal constructor(private val store: RecordStore, private va
 
     // Check-in
 
+    @Throws(Exception::class)
     fun checkIn(day: LocalDate): CheckIn? = store.between(shelves.checkIns, day, day).firstOrNull()
 
     fun saveCheckIn(day: LocalDate, energy: Int?, mood: Int?, freshness: Int?, calm: Int?, note: String) {
@@ -152,6 +163,7 @@ class HealthBook internal constructor(private val store: RecordStore, private va
 
     // Activities
 
+    @Throws(Exception::class)
     fun activities(from: LocalDate, to: LocalDate): List<Activity> = store.between(shelves.activities, from, to).sortedByDescending { it.startMs }
 
     fun addActivity(type: ActivityType, day: LocalDate, startMs: Long, minutes: Int, distanceM: Double?, effort: Int?, note: String): Activity {
@@ -164,9 +176,11 @@ class HealthBook internal constructor(private val store: RecordStore, private va
         return activity
     }
 
+    @Throws(Exception::class)
     fun activity(id: String): Activity? = store.get(shelves.activities, id)
 
     /** Everything about one activity. [track] is what the health app of the phone recorded, or null when there is nothing. */
+    @Throws(Exception::class)
     fun activityReport(activity: Activity, track: ActivityTrack?): ActivityReport =
         Tracks.report(activity, track, before(activity), profiles.profile()?.ageOn(activity.day))
 
@@ -190,6 +204,7 @@ class HealthBook internal constructor(private val store: RecordStore, private va
 
     // Load and recovery
 
+    @Throws(Exception::class)
     fun load(until: LocalDate, days: Int): List<LoadState> {
         val from = Days.shift(until, -179 - days)
         val daily = mutableMapOf<LocalDate, Double>()
@@ -204,9 +219,11 @@ class HealthBook internal constructor(private val store: RecordStore, private va
 
     internal fun overlaps(start: Long, end: Long?, a: Activity): Boolean = a.startMs < (end ?: start) && start < a.startMs + a.minutes * 60_000L
 
+    @Throws(Exception::class)
     fun recovery(day: LocalDate): RecoveryEstimate? = recoveries(day, 1).firstOrNull()
 
     /** The last [days] days until [until], without the days that say too little. Reads everything once, which matters with a year of data. */
+    @Throws(Exception::class)
     fun recoveries(until: LocalDate, days: Int): List<RecoveryEstimate> {
         val from = Days.shift(until, 1 - days)
         val nights = nights(from, until).associateBy { it.day }

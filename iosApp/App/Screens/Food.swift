@@ -60,7 +60,7 @@ struct FoodDayScreen: View {
                 }
             }
         }
-        .reads($data, key: day) { FoodDay(logs: $0.nutrition.logs(day: day), planned: $0.nutrition.planned(day: day), summary: $0.nutrition.summary(day: day), target: $0.profiles.target(), water: Int($0.nutrition.water(day: day))) }
+        .reads($data, key: day) { try FoodDay(logs: $0.nutrition.logs(day: day), planned: $0.nutrition.planned(day: day), summary: $0.nutrition.summary(day: day), target: $0.profiles.target(), water: Int($0.nutrition.water(day: day))) }
         .sheet(item: $sheet) { sheet in
             switch sheet {
             case let .add(meal): AddFood(day: day, meal: meal)
@@ -311,7 +311,7 @@ struct ShoppingScreen: View {
                 if let list, list.contains(where: { !$0.bought }) { ShareLink(item: t.shoppingText(items: list)) { Label(t[.share], systemImage: "square.and.arrow.up") } }
             }
         }
-        .reads($list) { $0.nutrition.shoppingList() }
+        .reads($list) { try $0.nutrition.shoppingList() }
     }
 }
 
@@ -336,7 +336,7 @@ struct NutrientsScreen: View {
                 }
             }
         }
-        .reads($summary, key: day) { $0.nutrition.summary(day: day) }
+        .reads($summary, key: day) { try $0.nutrition.summary(day: day) }
     }
 }
 
@@ -367,7 +367,7 @@ struct TargetsScreen: View {
         }
         .reads($data) { core in
             let today = core.today
-            return Shown(
+            return try Shown(
                 target: core.profiles.target(), proposal: core.profiles.suggestedTarget(),
                 minor: core.profiles.profile()?.ageBandOn(day: today).isMinor ?? true, energy: core.nutrition.trend(nutrient: .energy, from: today.shifted(-29), to: today),
                 below: core.profiles.targetWarning() != nil, lowest: core.profiles.lowestAdvised()?.intValue
@@ -521,7 +521,7 @@ struct RecipesScreen: View {
             }
         }
         .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(t[.theNewRecipe], systemImage: "plus") { router.open(.recipe(nil)) } } }
-        .reads($own) { Own(recipes: $0.nutrition.recipes(), meals: $0.nutrition.savedMeals()) }
+        .reads($own) { try Own(recipes: $0.nutrition.recipes(), meals: $0.nutrition.savedMeals()) }
     }
 }
 
@@ -588,7 +588,7 @@ struct RecipeEditor: View {
         .onAppear {
             guard !loaded else { return }
             loaded = true
-            guard let old = app.core.nutrition.recipes().first(where: { $0.id == id }) else { return }
+            guard let old = (try? app.core.nutrition.recipes())?.first(where: { $0.id == id }) else { return }
             name = old.name
             parts = old.ingredients.map { RecipePart(ingredient: $0, text: nil, check: false) }
             servings = t.number(value: old.servings, decimals: 1)

@@ -157,6 +157,7 @@ final class SocialTests: AppTestCase {
         back()
         tap(starting("Feedback from people"))
         see("Can the rest timer make a different sound?")
+        see("IllegalStateException · Activity")
         keep("admin-feedback")
         back()
         tap(starting("New products"))
@@ -362,5 +363,16 @@ final class SocialTests: AppTestCase {
         tap(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", " sets")).firstMatch)
         keep("post-new")
         XCTAssertTrue(button("Post").isEnabled)
+    }
+
+    func testAReportAboutAStopGoesToTheMakerAfterAYes() {
+        app = XCUIApplication()
+        app.launchArguments = ["-sample", "-friends", "-online", "-stopped", "-language", "en"]
+        app.launch()
+        see("Cadans stopped unexpectedly last time")
+        tap("Send")
+        see("Thank you. The maker gets it now.")
+        keep("stopped-sent")
+        tap("Close")
     }
 }

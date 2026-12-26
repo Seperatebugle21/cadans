@@ -10,6 +10,8 @@ The most important thing of the moment is at the top. The app moves cards by its
 
 The strokes show how long you moved each day of this week.
 
+When there is a **new version**, a card with a button to download it stands here.
+
 ## Training
 
 - **Start** with the next routine, or with an empty workout.
@@ -62,8 +64,9 @@ The strokes show how long you moved each day of this week.
 - **Muscle map**: *Health, Muscle map* shows from the front and the back which muscles still have to recover. Tap one to see when it is ready. It is an estimate from your trainings, so how you feel counts more.
 - **Milestones**: a body weight, a lift or a distance you want to reach, by a certain day if you like. Progress comes from what you log. A weight that is too low for your height, or too fast, is refused.
 - **What the coach thinks of your night** stands with it in a few sentences: what was good, what was not, and what may help tonight.
-- **Your activities**: tap one to see everything about it: time, distance, pace, each kilometre, heart rate and zones, and what the coach thinks of it. With GPS you also see your route. The map under it is only loaded after you choose *Show the map*, because then the maker of the map sees which area you look at. *Settings* turns it off again.
-- **Connecting your watch**: *Settings, Health data*. The app reads from Apple Health or Health Connect, so your watch has to send its data there first. The first time it reads everything there is, which can take a while with years of data. After that it looks by itself when you open the app.
+- **Your activities**: what your watch recorded and the trainings that you did in Cadans, in one list. When your watch recorded the same training, it stands there once. Tap one to see everything about it: time, distance, pace, each kilometre, heart rate and zones, and what the coach thinks of it. With GPS you also see your route. The map under it is only loaded after you choose *Show the map*, because then the maker of the map sees which area you look at. *Settings* turns it off again.
+- **Connecting your watch**: *Settings, Health data*. The app reads from Apple Health or Health Connect, so your watch has to send its data there first. The first time it reads everything there is, which can take a while with years of data. After that it reads new data by itself: each time you open the app, every ten minutes while it is open, and now and then while it is closed. That page says when it last read.
+- **While the app is closed**: on Android, tap *Also read while the app is closed* once, then it reads about every hour. An iPhone chooses the moment itself, and only while it is unlocked.
 - **Only the last 30 days on Android?** Health Connect asks a separate permission for older data. Tap *Also read older data* on the same screen. Old versions of Health Connect cannot give it.
 - On an iPhone *Read new data* on that screen reads everything again, for instance after you allowed something extra.
 
@@ -153,6 +156,21 @@ The answers are fixed texts with your own numbers, not a chatbot. If it does not
 *Settings, Backup* makes one encrypted file. Keep the password: nobody can open the file without it. Do this before you remove the app or change phones.
 
 **Automatic backup**, on the same screen, does it for you on every day that something changed. Choose a folder that does not disappear with your phone. The last 7 files stay, and one for each month of the past year. If it stops working, the settings say so.
+
+## New versions
+
+Twice a day at most the app looks whether there is a new version. Then a card stands on *Today*, and *Settings, New versions* shows it too. *Download* opens the page with the newest one.
+
+- **Android**: open the downloaded file. It installs over the app, and everything stays.
+- **iPhone**: add the source on that page to AltStore, SideStore or the tool that you use, and it offers new versions by itself. Or sign the new IPA with the same account as before. Then everything stays too.
+
+After an update the app shows once what is new. *Settings, New versions* turns the looking off.
+
+## When something goes wrong
+
+**A page says that something went wrong.** Go back and use the rest of the app: your data is still there. *Tell the maker* sends what happened.
+
+**The app stopped.** At the next start *Today* asks whether the maker may know. Tap *See what is sent* first if you like. It says which error it was, where in the app, your phone and the version. Nothing that you filled in and nothing about your health goes along.
 
 ## Telling us something
 

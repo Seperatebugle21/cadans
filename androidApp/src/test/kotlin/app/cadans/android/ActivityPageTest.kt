@@ -12,6 +12,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import app.cadans.android.platform.DevicePreferences
 import app.cadans.android.platform.MapTile
 import app.cadans.android.platform.MapTiles
 import app.cadans.android.ui.CadansRoot
@@ -127,6 +128,32 @@ class ActivityPageTest : AppTest() {
         ui.waitForIdle()
         shoot("activity-map")
         tapIcon(t[T.Close])
+    }
+
+    /** It once stood only under Training, and somebody who looked for it here did not find it. */
+    @Test
+    fun aTrainingOfTheAppStandsBetweenTheActivities() {
+        val app = Harness().apply { fill() }
+        val t = app.core.texts()
+        val workout = app.core.training.history().first()
+        app.show(Route.Activities)
+        ui.onNodeWithText(t.of(ActivityType.Running)).assertExists()
+        ui.onNodeWithText(t.facts(workout)).assertIsDisplayed()
+        shoot("activities")
+        tap(t.facts(workout))
+        reach(hasText(workout.exercises.first().name))
+        reach(hasText(t[T.RepeatWorkout]))
+    }
+
+    @Test
+    fun thePageOfHealthDataSaysWhenItReads() {
+        val app = Harness().apply { fill(); device.healthConnected = true }
+        val t = app.core.texts()
+        DevicePreferences(ui.activity).healthReadAt = app.now.ms() - 5 * 60_000
+        app.show(Route.HealthData)
+        ui.onNodeWithText(t[T.HealthByItself]).assertIsDisplayed()
+        ui.onNodeWithText(t.lastRead(app.now.ms() - 5 * 60_000)).assertIsDisplayed()
+        shoot("health-reads")
     }
 
     /** Nobody measures how far a strength training goes. With one before it, that once closed the app. */

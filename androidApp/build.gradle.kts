@@ -20,7 +20,7 @@ android {
         minSdk = 26
         targetSdk = 37
         versionCode = setting("CADANS_BUILD").toIntOrNull() ?: 1
-        versionName = "0.1.0"
+        versionName = setting("CADANS_VERSION")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Every phone from the last ten years, and emulators.
         ndk.abiFilters += setOf("arm64-v8a", "armeabi-v7a", "x86_64")

@@ -100,7 +100,13 @@ class AdminFlowTest : AppTest() {
         app.show(Route.AdminFeedback)
         waitFor("Can the rest timer make a different sound?")
         ui.onNodeWithText(t[T.AdminMail]).assertIsDisplayed()
+        // The cards come up one after the other, and the picture waits for that.
+        ui.mainClock.advanceTimeBy(1500)
         shoot("admin-feedback")
+        // What a phone sent by itself reads as a fault, and not as something that somebody wrote.
+        reach(hasText(t[T.AdminStopped]))
+        ui.onNodeWithText("IllegalStateException · Activity").assertIsDisplayed()
+        shoot("admin-stopped")
         ui.onAllNodesWithText(t[T.Done]).onFirst().performClick()
         assertEquals("""{"feedback":21}""", asked("close_feedback").toString())
     }

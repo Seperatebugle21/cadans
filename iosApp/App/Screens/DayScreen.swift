@@ -18,7 +18,7 @@ struct DayScreen: View {
                     Feel.tick()
                     withAnimation(.settle) {
                         day = picked
-                        self.plan = app.core.dayPlan(day: picked)
+                        self.plan = try? app.core.dayPlan(day: picked)
                     }
                 }
                 let words = t.about(plan: plan)
@@ -36,8 +36,8 @@ struct DayScreen: View {
                 goals(plan)
             }
         }
-        .reads($plan, key: day) { [day] in $0.dayPlan(day: day) }
-        .reads($week) { $0.training.plannedWeek() }
+        .reads($plan, key: day) { [day] in try $0.dayPlan(day: day) }
+        .reads($week) { try $0.training.plannedWeek() }
     }
 
     private func also(_ plan: DayPlan) -> some View {
@@ -71,7 +71,7 @@ private struct TrainingOfDay: View {
             Quiet(t.about(training: training)).padding(.bottom, 4)
             // An own exercise can be gone from the library while the routine still has it. Then there is nothing to open.
             Rows(routine.exercises, id: \.id) { exercise in
-                if app.core.training.exercise(id: exercise.exerciseId) != nil {
+                if (try? app.core.training.exercise(id: exercise.exerciseId)) != nil {
                     Leads(.exercise(exercise.exerciseId), exercise.name, note: t.plan(exercise: exercise))
                 } else { Line(label: exercise.name, value: t.plan(exercise: exercise)) }
             }

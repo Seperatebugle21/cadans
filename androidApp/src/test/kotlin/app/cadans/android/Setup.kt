@@ -9,6 +9,7 @@ import app.cadans.app.AdminBook
 import app.cadans.app.AppCore
 import app.cadans.app.HealthImport
 import app.cadans.app.Platform
+import app.cadans.app.ThisApp
 import app.cadans.health.Signal
 import app.cadans.health.SignalReading
 import app.cadans.model.ActivityType
@@ -28,6 +29,10 @@ import app.cadans.store.Now
 import app.cadans.store.RecordStore
 import app.cadans.sync.CloudConfig
 import app.cadans.sync.SecretStore
+import app.cash.sqldelight.db.QueryResult
+import app.cash.sqldelight.db.SqlCursor
+import app.cash.sqldelight.db.SqlDriver
+import app.cash.sqldelight.db.SqlPreparedStatement
 import io.ktor.client.engine.HttpClientEngine
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -55,7 +60,9 @@ fun String.asAdmin(level: Int = AdminBook.NEWEST) = replace(Regex("\"level\": \\
  * The key store of Android only exists on a phone, so secrets stay in memory here.
  * With [admin] this person runs the app. With [social] somebody is signed in with friends and a challenge, as the app last saw them. The address leads nowhere, so every request fails.
  */
-private class TestPlatform(platform: AndroidPlatform, social: Boolean, server: String?, admin: Boolean, engine: HttpClientEngine?) : Platform by platform {
+private class TestPlatform(platform: AndroidPlatform, social: Boolean, server: String?, admin: Boolean, engine: HttpClientEngine?, build: Int) : Platform by platform {
+    override val app = ThisApp(BuildConfig.VERSION_NAME, build, "Test phone")
+    override val userDatabase = Damaged(platform.userDatabase)
     override val httpEngine = engine ?: platform.httpEngine
     override val cloud = CloudConfig.orNull(server ?: "http://127.0.0.1:9".takeIf { social }, "test") ?: platform.cloud
     override val secrets = object : SecretStore {
@@ -73,12 +80,33 @@ private class TestPlatform(platform: AndroidPlatform, social: Boolean, server: S
     }
 }
 
-/** The real Android platform with the food and exercise data that ships in the app. */
-class Harness(language: String = "en", theme: String = "light", val now: TestNow = TestNow(), social: Boolean = false, server: String? = null, admin: Boolean = false, engine: HttpClientEngine? = null) {
+/** The database of a phone on which one [shelf] cannot be read any more. */
+class Damaged(private val driver: SqlDriver) : SqlDriver by driver {
+    @Volatile var shelf: String? = null
+
+    override fun <R> executeQuery(identifier: Int?, sql: String, mapper: (SqlCursor) -> QueryResult<R>, parameters: Int, binders: (SqlPreparedStatement.() -> Unit)?): QueryResult<R> {
+        shelf?.let { bad ->
+            var asked = false
+            binders?.invoke(object : SqlPreparedStatement {
+                override fun bindString(index: Int, string: String?) = if (string == bad) asked = true else Unit
+                override fun bindBytes(index: Int, bytes: ByteArray?) = Unit
+                override fun bindLong(index: Int, long: Long?) = Unit
+                override fun bindDouble(index: Int, double: Double?) = Unit
+                override fun bindBoolean(index: Int, boolean: Boolean?) = Unit
+            })
+            check(!asked) { "Anna slept badly" }
+        }
+        return driver.executeQuery(identifier, sql, mapper, parameters, binders)
+    }
+}
+
+/** The real Android platform with the food and exercise data that ships in the app. A [build] of 1 never asks for a newer version. */
+class Harness(language: String = "en", theme: String = "light", val now: TestNow = TestNow(), social: Boolean = false, server: String? = null, admin: Boolean = false, engine: HttpClientEngine? = null, build: Int = 1) {
     val context: Application = ApplicationProvider.getApplicationContext()
     val device = DeviceState(DevicePreferences(context)).also { it.language = language; it.theme = theme }
-    private val platform = TestPlatform(AndroidPlatform(context), social, server, admin, engine)
+    private val platform = TestPlatform(AndroidPlatform(context), social, server, admin, engine, build)
     val secrets: SecretStore get() = platform.secrets
+    val database: Damaged get() = platform.userDatabase
     val core = AppCore(platform, now)
 }
 

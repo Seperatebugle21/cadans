@@ -60,7 +60,7 @@ private struct ExerciseSearch: View {
             }
         }
         .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(t[.theNewExercise], systemImage: "plus") { creating = true } } }
-        .reads($found, key: Search(text: text, muscle: muscle, equipment: equipment)) { $0.training.findExercises(text: text, muscle: muscle, equipment: equipment) }
+        .reads($found, key: Search(text: text, muscle: muscle, equipment: equipment)) { try $0.training.findExercises(text: text, muscle: muscle, equipment: equipment) }
         .sheet(isPresented: $creating) { NewExercise(name: text.trimmed) { onPick($0) } }
     }
 }
@@ -203,8 +203,8 @@ struct ExerciseScreen: View {
         }
         .toolbar { ToolbarItem(placement: .topBarTrailing) { if data?.exercise?.custom == true { Button(t[.delete_], systemImage: "trash") { deleting = true } } } }
         .reads($data) { core in
-            let exercise = core.training.exercise(id: id)
-            return Found(exercise: exercise, drawing: exercise.flatMap { core.training.drawing(exercise: $0) }, guide: exercise.flatMap { core.training.guide(exercise: $0) }, progress: core.training.progress(exerciseId: id), alternatives: Array(core.training.alternatives(id: id).prefix(6)))
+            let exercise = try core.training.exercise(id: id)
+            return try Found(exercise: exercise, drawing: exercise.flatMap { try core.training.drawing(exercise: $0) }, guide: exercise.flatMap { try core.training.guide(exercise: $0) }, progress: core.training.progress(exerciseId: id), alternatives: Array(core.training.alternatives(id: id).prefix(6)))
         }
         .confirm(t[.delete_], t[.discardWorkoutBody], action: t[.delete_], shown: $deleting) {
             app.core.training.deleteExercise(id: id)

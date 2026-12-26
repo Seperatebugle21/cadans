@@ -62,9 +62,9 @@ struct HealthScreen: View {
             }
         }
         .reads($data) { core in
-            let latest = core.health.latest()
-            let recoveries = core.health.recoveries(until: core.today, days: 14)
-            return HealthData(
+            let latest = try core.health.latest()
+            let recoveries = try core.health.recoveries(until: core.today, days: 14)
+            return try HealthData(
                 recovery: recoveries.last.flatMap { $0.day == core.today ? $0 : nil },
                 scores: recoveries.map { Double($0.score) },
                 night: core.health.night(day: core.today), pulse: latest.first { $0.metric == .restingheartrate }, latest: latest,
@@ -126,7 +126,7 @@ struct RecoveryScreen: View {
                 Quiet(t[.notMedical]).padding(.vertical, 16)
             }
         }
-        .reads($data) { ($0.health.recovery(day: $0.today), $0.health.load(until: $0.today, days: 42)) }
+        .reads($data) { try ($0.health.recovery(day: $0.today), $0.health.load(until: $0.today, days: 42)) }
     }
 
     private func part(_ part: RecoveryPart) -> some View {
@@ -204,9 +204,9 @@ struct SleepScreen: View {
         }
         .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(t[.addNight], systemImage: "plus") { adding = true } } }
         .reads($data) { core in
-            let nights = core.health.nights(from: core.today.shifted(-13), to: core.today)
-            let last = nights.last.flatMap { core.health.nightReport(day: $0.day) }
-            return Shown(nights: nights, last: last, note: last.flatMap { core.talk.night(report: $0) }, average: core.health.sleepSummary(days: 7)?.averageMinutes, goal: core.health.sleepGoalMinutes())
+            let nights = try core.health.nights(from: core.today.shifted(-13), to: core.today)
+            let last = try nights.last.flatMap { try core.health.nightReport(day: $0.day) }
+            return try Shown(nights: nights, last: last, note: last.flatMap { try core.talk.night(report: $0) }, average: core.health.sleepSummary(days: 7)?.averageMinutes, goal: core.health.sleepGoalMinutes())
         }
         .sheet(isPresented: $adding) { NightSheet() }
     }
@@ -345,7 +345,7 @@ struct MetricScreen: View {
         .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(t[.addMeasurement], systemImage: "plus") { adding = true } } }
         .reads($data, key: span) { core in
             let from = core.today.shifted(1 - span.rawValue)
-            return (core.health.daily(metric: metric, from: from, to: core.today), Array(core.health.entries(metric: metric, from: from, to: core.today).reversed()))
+            return try (core.health.daily(metric: metric, from: from, to: core.today), Array(core.health.entries(metric: metric, from: from, to: core.today).reversed()))
         }
         .sheet(isPresented: $adding) { MeasurementSheet(metric: metric) }
     }
@@ -381,7 +381,7 @@ struct LinksScreen: View {
                 }
             }
         }
-        .reads($all) { $0.patterns.comparisons() }
+        .reads($all) { try $0.patterns.comparisons() }
     }
 }
 
@@ -454,7 +454,7 @@ struct CheckInScreen: View {
         .onAppear {
             guard !loaded else { return }
             loaded = true
-            guard let old = app.core.health.checkIn(day: day) else { return }
+            guard let old = try? app.core.health.checkIn(day: day) else { return }
             answers = [old.energy, old.mood, old.freshness, old.calm].map { $0?.intValue }
             note = old.note
         }

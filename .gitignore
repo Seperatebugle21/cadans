@@ -22,3 +22,4 @@ DerivedData/
 backend/.tmp/
 tools/.cache/
 __pycache__/
+hs_err_pid*.log

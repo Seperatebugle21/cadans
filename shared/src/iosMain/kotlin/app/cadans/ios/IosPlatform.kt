@@ -2,6 +2,7 @@ package app.cadans.ios
 
 import app.cadans.app.AppCore
 import app.cadans.app.Platform
+import app.cadans.app.ThisApp
 import app.cadans.catalog.Catalog
 import app.cadans.store.Now
 import app.cadans.store.RecordStore
@@ -28,6 +29,7 @@ class IosPlatform(
     cloudKey: String?,
     override val secrets: SecretStore,
     override val deviceName: String,
+    override val app: ThisApp,
     /** In tests the name of a class of NSURLProtocol that answers in place of the network. */
     private val answers: String?,
     private val currentLanguage: () -> String,

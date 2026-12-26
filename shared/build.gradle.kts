@@ -6,12 +6,16 @@ plugins {
     alias(libs.plugins.sqldelight)
 }
 
-/** Turns i18n/strings.psv into the enum `T`, so a missing or misspelled text cannot compile. */
+/** Turns i18n/strings.psv into the enum `T`, so a missing or misspelled text cannot compile, and i18n/news.psv into `NEWS`. */
 @CacheableTask
 abstract class GenerateTexts : DefaultTask() {
     @get:InputFile
     @get:PathSensitive(PathSensitivity.NONE)
     abstract val table: RegularFileProperty
+
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val news: RegularFileProperty
 
     @get:OutputDirectory
     abstract val output: DirectoryProperty
@@ -30,17 +34,27 @@ abstract class GenerateTexts : DefaultTask() {
             val swift = cells[0].split("_").joinToString("") { it.replaceFirstChar(Char::uppercase) }.replaceFirstChar(Char::lowercase)
             // Swift would show one text in the place of the other.
             require(inSwift.add(swift)) { "Another key is also called $swift in Swift: ${cells[0]}" }
-            "    @ObjCName(\"$swift\") ${cells[0]}(" + cells.drop(1).joinToString(", ") { "\"" + it.replace("\\", "\\\\").replace("\"", "\\\"").replace("$", "\\$") + "\"" } + "),"
+            "    @ObjCName(\"$swift\") ${cells[0]}(" + cells.drop(1).joinToString(", ", transform = ::quoted) + "),"
         }
         output.get().file("app/cadans/text/T.kt").asFile.apply { parentFile.mkdirs() }.writeText(
             "@file:OptIn(ExperimentalObjCName::class)\n\npackage app.cadans.text\n\nimport kotlin.experimental.ExperimentalObjCName\nimport kotlin.native.ObjCName\n\n/** Generated from i18n/strings.psv. */\nenum class T(internal val en: String, internal val nl: String, internal val fr: String, internal val de: String) {\n" +
                 entries.joinToString("\n") + "\n}\n",
         )
+        val versions = news.get().asFile.readLines().filter { it.isNotBlank() && !it.startsWith("#") }.map { line ->
+            line.split(" | ").map { it.trim() }.also { cells -> require(cells.size == 5 && cells.all { it.isNotEmpty() }) { "Expected a version and four texts: $line" } }
+        }
+        output.get().file("app/cadans/text/News.kt").asFile.writeText(
+            "package app.cadans.text\n\n/** Generated from i18n/news.psv: a version, and what is new in it in each language. */\ninternal val NEWS: List<List<String>> = listOf(\n" +
+                versions.joinToString("\n") { cells -> "    listOf(" + cells.joinToString(", ", transform = ::quoted) + ")," } + "\n)\n",
+        )
     }
+
+    private fun quoted(text: String) = "\"" + text.replace("\\", "\\\\").replace("\"", "\\\"").replace("$", "\\$") + "\""
 }
 
 val generateTexts = tasks.register<GenerateTexts>("generateTexts") {
     table.set(rootProject.layout.projectDirectory.file("i18n/strings.psv"))
+    news.set(rootProject.layout.projectDirectory.file("i18n/news.psv"))
     output.set(layout.buildDirectory.dir("generated/texts"))
 }
 

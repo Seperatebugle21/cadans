@@ -143,7 +143,7 @@ final class WorkoutRecorder {
     func settle() async {
         guard let app, HealthReader.available else { return }
         for id in Self.waitingIds where !busy.contains(id) {
-            guard app.keepsWorkouts, may(HKWorkoutType.workoutType()), let workout = app.core.training.workout(id: id), let (from, to) = Self.times(workout) else {
+            guard app.keepsWorkouts, may(HKWorkoutType.workoutType()), let workout = try? app.core.training.workout(id: id), let (from, to) = Self.times(workout) else {
                 forget(id)
                 continue
             }

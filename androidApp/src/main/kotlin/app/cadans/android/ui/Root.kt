@@ -96,6 +96,7 @@ import app.cadans.android.platform.DeviceState
 import app.cadans.android.platform.News
 import app.cadans.android.platform.Reminders
 import app.cadans.android.platform.Shortcuts
+import app.cadans.android.platform.Stops
 import app.cadans.android.ui.coach.CoachScreen
 import app.cadans.android.ui.food.AddFoodScreen
 import app.cadans.android.ui.food.AvoidScreen
@@ -148,6 +149,7 @@ import app.cadans.android.ui.settings.ProfileScreen
 import app.cadans.android.ui.settings.RemindersScreen
 import app.cadans.android.ui.settings.SettingsScreen
 import app.cadans.android.ui.settings.TrashScreen
+import app.cadans.android.ui.settings.UpdatesScreen
 import app.cadans.android.ui.social.AddFriendScreen
 import app.cadans.android.ui.social.ChallengeScreen
 import app.cadans.android.ui.social.FriendsScreen
@@ -281,7 +283,7 @@ fun CadansRoot(core: AppCore, device: DeviceState, start: Route = Route.Today, l
             Box(Modifier.fillMaxSize().background(LocalGround.current.field)) {
                 // Nothing stays on screen behind the lock, not even an open dialog. What was typed is kept.
                 val kept = rememberSaveableStateHolder()
-                if (lock?.state?.locked == true) Painted(Place.Training) { LockScreen(lock) } else kept.SaveableStateProvider("app") { Contents(start) }
+                if (lock?.state?.locked == true) Painted(Place.Training) { LockScreen(lock) } else kept.SaveableStateProvider("app") { Forgiving("Start") { Contents(start) } }
             }
         }
     }
@@ -328,7 +330,9 @@ private fun MainScreens(start: Route) {
         }
     }
     MailCodeQuestion()
+    FirstWords()
     val destination = controller.currentBackStackEntryAsState().value?.destination
+    LaunchedEffect(destination) { Stops.place = destination?.route?.substringAfterLast("Route.")?.takeWhile { it.isLetter() } }
     val current = tabs.indexOfFirst { tab -> destination?.hasRoute(tab.route::class) == true }
     var touched by remember { mutableStateOf<Offset?>(null) }
     var last by remember { mutableIntStateOf(0) }
@@ -456,7 +460,7 @@ private fun Screens(controller: NavHostController, go: Navigator, start: Route, 
 private inline fun <reified R : Route> NavGraphBuilder.at(place: Place, go: Navigator, touched: Offset? = null, crossinline content: @Composable (R) -> Unit) = composable<R> { entry ->
     val origin = remember(entry) { go.origin(entry) }
     CompositionLocalProvider(LocalScreenScope provides this) {
-        Painted(place) { Box(Modifier.fillMaxSize().grows(origin).flood(touched.takeIf { origin == null })) { content(remember(entry) { entry.toRoute<R>() }) } }
+        Painted(place) { Box(Modifier.fillMaxSize().grows(origin).flood(touched.takeIf { origin == null })) { Forgiving(R::class.simpleName.orEmpty()) { content(remember(entry) { entry.toRoute<R>() }) } } }
     }
 }
 
@@ -515,6 +519,7 @@ private fun NavGraphBuilder.screens(go: Navigator, touched: Offset?) {
     at<Route.Trash>(Place.Home, go) { TrashScreen(go) }
     at<Route.Account>(Place.Home, go) { AccountScreen(go) }
     at<Route.About>(Place.Home, go) { AboutScreen(go) }
+    at<Route.Updates>(Place.Home, go) { UpdatesScreen(go) }
     at<Route.Feedback>(Place.Home, go) { FeedbackScreen(go) }
     at<Route.Developer>(Place.Home, go) { DeveloperScreen(go) }
     at<Route.AdminReports>(Place.Home, go) { AdminReportsScreen(go) }

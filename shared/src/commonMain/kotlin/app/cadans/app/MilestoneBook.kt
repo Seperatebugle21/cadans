@@ -33,6 +33,7 @@ class MilestoneBook internal constructor(
     fun any(): Boolean = store.all(shelves.milestones).isNotEmpty()
 
     /** The open ones first, the nearest day on top. */
+    @Throws(Exception::class)
     fun all(): List<MilestoneProgress> = store.all(shelves.milestones).filter { it.kind in kinds() }.map(::progress)
         .sortedWith(compareBy({ it.pace == MilestonePace.Reached }, { it.milestone.by ?: LocalDate(9999, 1, 1) }, { it.milestone.setOn }, { it.milestone.id }))
 

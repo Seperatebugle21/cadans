@@ -44,7 +44,7 @@ struct ProductScreen: View {
             }
         }
         .task { await look() }
-        .reads($wishes) { $0.products.wishes() }
+        .reads($wishes) { try $0.products.wishes() }
         .onChange(of: wishes) { judge() }
         .sheet(item: $portion) { day in
             if let product = found?.product {
@@ -210,7 +210,7 @@ struct AvoidScreen: View {
                 } foot: { Text(t[.productFrom]) }
             }
         }
-        .reads($wishes) { $0.products.wishes() }
+        .reads($wishes) { try $0.products.wishes() }
     }
 
     private func save(_ avoids: Set<Allergen>, _ diet: Diet) { app.core.products.saveWishes(avoids: avoids, diet: diet) }

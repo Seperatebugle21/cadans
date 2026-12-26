@@ -21,18 +21,21 @@ struct CadansApp: App {
             // Here and not on a screen, because the address of a widget can come before the first screen is there.
             .onOpenURL { url in Task { await AppModel.opened.value.open(url) } }
             .task(id: phase == .active && app != nil) { if phase == .active, let app { await News.follow(app.core) } }
+            .task(id: phase == .active && app != nil) { if phase == .active, let app { await app.followHealth() } }
         }
         .onChange(of: phase) { _, now in
             guard let app else { return }
             app.lock.follow(now, app)
-            if now == .background { News.schedule(app.core) }
+            if now == .background { News.schedule(app) }
             guard now == .active else { return }
             TrainingClock.shared.refresh()
             Task { await app.comeBack() }
         }
         .backgroundTask(.appRefresh(News.task)) {
             let app = await AppModel.opened.value
-            await News.look(app.core)
+            async let health: Void = app.refreshInBackground()
+            await News.look(app)
+            await health
         }
     }
 
@@ -55,6 +58,7 @@ struct Opening: View {
 
 final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        Stops.start()
         UNUserNotificationCenter.current().delegate = self
         // Siri learns the questions that share a shortcut.
         CoachShortcuts.updateAppShortcutParameters()
@@ -108,6 +112,7 @@ extension AppModel {
     /// Being offline is normal, so a failure here is only shown on the account screen.
     func syncQuietly() async {
         // Also without an account, for who lets the app look up products on the internet.
+        try? await core.updates.keepUp()
         try? await core.products.keepUp()
         guard let account = core.account, account.signedIn else { return }
         try? await account.sync()

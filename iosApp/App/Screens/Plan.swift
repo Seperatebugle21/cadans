@@ -70,7 +70,7 @@ struct ProposalScreen: View {
         }
         .onAppear {
             guard proposal == nil else { return }
-            existing = !app.core.training.ownRoutines().isEmpty
+            existing = (try? app.core.training.ownRoutines())?.isEmpty == false
             make()
         }
     }

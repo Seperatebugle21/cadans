@@ -17,8 +17,8 @@ struct AddFood: View {
             _ = app.core.nutrition.log(food: food, grams: grams, meal: meal, day: day)
             done()
         } extra: { choose in
-            let meals = app.core.nutrition.savedMeals()
-            let recipes = app.core.nutrition.recipes()
+            let meals = (try? app.core.nutrition.savedMeals()) ?? []
+            let recipes = (try? app.core.nutrition.recipes()) ?? []
             if !meals.isEmpty {
                 Heading(title: t[.savedMeals])
                 Rows(meals, id: \.id) { saved in
@@ -36,7 +36,7 @@ struct AddFood: View {
             }
             Button(t[.quickAdd]) { quick = true }.flush().padding(.top, 8)
         }
-        .reads($ideas) { $0.mealIdeas(day: day, meal: meal) }
+        .reads($ideas) { try $0.mealIdeas(day: day, meal: meal) }
         .sheet(isPresented: $plate) {
             PlateSheet(meal: meal) { items in
                 app.core.nutrition.logPlate(items: items, meal: meal, day: day)
@@ -172,8 +172,8 @@ struct FoodSearch<Extra: View>: View {
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(t[.cancel]) { dismiss() } } }
         }
         .sheetLook(ground)
-        .reads($recent) { $0.nutrition.recent(max: 25) }
-        .reads($found, key: text) { text.trimmed.isEmpty ? [] : $0.nutrition.search(text: text) }
+        .reads($recent) { try $0.nutrition.recent(max: 25) }
+        .reads($found, key: text) { try text.trimmed.isEmpty ? [] : $0.nutrition.search(text: text) }
         .sheet(item: $chosen) { choice in
             PortionSheet(food: choice.food, initial: choice.grams ?? choice.food.servingGrams?.doubleValue ?? 100, action: action) {
                 onPick(choice.food, $0)

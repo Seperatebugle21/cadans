@@ -73,6 +73,7 @@ class HealthReader(private val context: Context, private val now: Now = SystemNo
     fun wanted(): Set<String> = permissions + listOfNotNull(
         HealthPermission.getReadPermission(SkinTemperatureRecord::class).takeIf { knows(HealthConnectFeatures.FEATURE_SKIN_TEMPERATURE) },
         HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY.takeIf { knows(HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_HISTORY) },
+        HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND.takeIf { knows(HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_IN_BACKGROUND) },
     )
 
     /** Whether something about the night was not allowed yet. */
@@ -81,11 +82,16 @@ class HealthReader(private val context: Context, private val now: Now = SystemNo
     /** Whether the phone could give older data, but the user has not allowed that yet. */
     suspend fun couldReadMore(): Boolean = (wanted() - granted()).contains(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY)
 
+    /** Whether the app may also read while it is closed. Null when this phone does not know that. */
+    suspend fun readsWhenClosed(): Boolean? =
+        if (knows(HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_IN_BACKGROUND)) HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND in granted() else null
+
     /** Everything there is the first time, and after that the last month. */
     suspend fun update(core: AppCore): Int {
         val history = HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY in granted()
         val count = core.health.import(read(if (history && !core.health.historyRead) HISTORY_DAYS else RECENT_DAYS))
         if (history) core.health.historyRead = true
+        DevicePreferences(context).healthReadAt = now.ms()
         return count
     }
 

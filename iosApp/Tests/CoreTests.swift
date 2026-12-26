@@ -29,8 +29,8 @@ final class CoreTests: XCTestCase {
         try files.setAttributes([.posixPermissions: 0o555], ofItemAtPath: folder.path)
         defer { try? files.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder.path) }
         let core = Self.core(catalog: folder)
-        XCTAssertFalse(core.nutrition.search(text: "melk").isEmpty)
-        XCTAssertGreaterThan(core.training.findExercises(text: "", muscle: nil, equipment: nil).count, 2500)
+        XCTAssertFalse(try core.nutrition.search(text: "melk").isEmpty)
+        XCTAssertGreaterThan(try core.training.findExercises(text: "", muscle: nil, equipment: nil).count, 2500)
         XCTAssertEqual(try files.contentsOfDirectory(atPath: folder.path).sorted(), ["generic.db", "off.db"])
     }
 
@@ -42,10 +42,10 @@ final class CoreTests: XCTestCase {
                 group.addTask {
                     switch index % 6 {
                     case 0: return !core.talk.ask(topic: .eat).lines.isEmpty
-                    case 1: return !core.talk.analysis().isEmpty
-                    case 2: return !core.talk.suggestions().isEmpty && core.talk.day() != nil
+                    case 1: return (try? core.talk.analysis())?.isEmpty == false
+                    case 2: return (try? core.talk.suggestions())?.isEmpty == false && (try? core.talk.day()) != nil
                     case 3: return !core.talk.ask(typed: "Can I still have a banana?").lines.isEmpty
-                    case 4: return !core.homeCards(workoutActive: false, coachHasNews: false).isEmpty
+                    case 4: return (try? core.homeCards(workoutActive: false, coachHasNews: false))?.isEmpty == false
                     default:
                         core.nutrition.addWater(millilitres: 250, day: core.today)
                         return true
@@ -54,7 +54,43 @@ final class CoreTests: XCTestCase {
             }
             for await worked in group { XCTAssertTrue(worked) }
         }
-        XCTAssertGreaterThanOrEqual(core.nutrition.water(day: core.today), 20 * 250)
+        XCTAssertGreaterThanOrEqual(try core.nutrition.water(day: core.today), 20 * 250)
+    }
+
+    /// An error of the shared code used to close the app. Now a page can catch it, with its name still known.
+    func testAnErrorOfTheSharedCodeCanBeCaught() {
+        let core = Self.core(filled: true)
+        XCTAssertThrowsError(try core.nutrition.recent(max: -1)) { error in
+            guard let fault = error.fromKotlin as? KotlinThrowable else { return XCTFail("\(error)") }
+            let trouble = core.troubles.broke(error: fault, place: "food")
+            XCTAssertEqual(trouble.what, "IllegalArgumentException")
+            XCTAssertEqual(trouble.place, "food")
+            XCTAssertFalse(trouble.stopped)
+            XCTAssertTrue(trouble.lines.contains { $0.contains("NutritionBook") }, trouble.lines.joined(separator: "\n"))
+        }
+    }
+
+    /// What the app can still write down when only a signal is left.
+    func testTheAppWritesDownWhereItStopped() throws {
+        let file = Sample.emptyFolder().appending(path: "stopped.txt")
+        defer { Stops.prepare(Stops.file) }
+        Stops.prepare(file)
+        Stops.at("night")
+        Stops.note(SIGTRAP)
+        let written = try String(contentsOf: file, encoding: .utf8)
+        XCTAssertTrue(written.hasPrefix("signal 05\nplace night\n"), written)
+        // The first one is the closest to what happened, so a second one does not take its place.
+        Stops.note(SIGABRT)
+        XCTAssertEqual(try String(contentsOf: file, encoding: .utf8), written)
+        let core = Self.core()
+        core.troubles.put(file: written)
+        let trouble = try XCTUnwrap(core.troubles.waiting)
+        XCTAssertEqual(trouble.what, "SIGTRAP")
+        XCTAssertEqual(trouble.place, "night")
+        XCTAssertFalse(trouble.lines.isEmpty, written)
+        XCTAssertTrue(trouble.about.hasPrefix("Cadans "), trouble.about)
+        core.troubles.settle(trouble: trouble)
+        XCTAssertNil(core.troubles.waiting)
     }
 
     func testDataSurvivesClosingTheApp() {
@@ -256,14 +292,14 @@ final class CoreTests: XCTestCase {
 
     func testAProgrammeStartsStaysAndStops() throws {
         let goals = Self.core().training.goals
-        XCTAssertNil(goals.progress())
+        XCTAssertNil(try goals.progress())
         let proposal = goals.propose(aim: .plank, exercise: nil, able: KotlinDouble(value: 45), target: KotlinDouble(value: 120), days: goals.days(aim: .plank))
         goals.start(proposal: try XCTUnwrap(proposal.programme))
-        let progress = try XCTUnwrap(goals.progress())
+        let progress = try XCTUnwrap(try goals.progress())
         XCTAssertEqual(progress.programme.target, 120)
         XCTAssertFalse(progress.reached)
         goals.stop()
-        XCTAssertNil(goals.progress())
+        XCTAssertNil(try goals.progress())
     }
 
     func testBackupComesBackAndTellsWhatIsWrong() async throws {

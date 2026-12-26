@@ -58,9 +58,11 @@ class ProfileBook internal constructor(private val store: RecordStore, private v
     internal fun energyOf(type: ActivityType, minutes: Int): Double? =
         if (hidesEnergy()) null else latestWeight()?.let { (type.met - 1) * it * minutes / 60.0 }
 
+    @Throws(Exception::class)
     fun target(): NutritionTarget = store.get(shelves.target, Shelves.ONLY) ?: NutritionTarget(EnergyAim.Maintain)
 
     /** What the app would calculate now, with the reasons. Does not change anything. */
+    @Throws(Exception::class)
     fun suggestedTarget(): TargetProposal? = profile()?.let { Targets.propose(it, latestWeight(), store.now.today()) }
 
     /**
@@ -77,9 +79,11 @@ class ProfileBook internal constructor(private val store: RecordStore, private v
     }
 
     /** What is not advised about the target of now, for somebody who chose it anyway. */
+    @Throws(Exception::class)
     fun targetWarning(): Targets.ManualProblem? =
         profile()?.let { profile -> target().energyKcal?.let { Targets.check(it, profile, latestWeight(), store.now.today()) } }
 
+    @Throws(Exception::class)
     fun lowestAdvised(): Int? = profile()?.let { Targets.lowestAdvised(it, latestWeight(), store.now.today()) }
 
     fun useSuggestedTarget() {

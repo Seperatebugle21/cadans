@@ -25,7 +25,7 @@ struct MenuBlock: View {
             HStack {
                 Text(t.with(key: .dateWithWeekday, first: t.weekday(day: day.day).capitalizedFirst, second: t.date(day: day.day))).look(.name).accessibilityAddTraits(.isHeader)
                 Spacer()
-                if app.core.profiles.target().energyKcal != nil { Quiet(t.kcal(value: day.energyKcal)) }
+                if (try? app.core.profiles.target())?.energyKcal != nil { Quiet(t.kcal(value: day.energyKcal)) }
             }
             ForEach(Array(day.meals.enumerated()), id: \.offset) { index, meal in
                 HStack(spacing: 12) {

@@ -34,7 +34,9 @@ import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import app.cadans.android.BuildConfig
 import app.cadans.android.R
+import app.cadans.android.platform.DevicePreferences
 import app.cadans.android.platform.HealthReader
+import app.cadans.android.platform.HealthWorker
 import app.cadans.android.platform.Reminders
 import app.cadans.android.ui.LocalCore
 import app.cadans.android.ui.LocalDevice
@@ -88,10 +90,12 @@ fun SettingsScreen(go: Navigator) {
     val device = LocalDevice.current
     val backupFails = live { it.autoBackup.state?.failing == true } == true
     val hasCloud = LocalCore.current.social != null
+    val newer = live { listOfNotNull(it.updates.newer()) }?.firstOrNull()
     var picking by remember { mutableStateOf<T?>(null) }
     val themes = listOf("" to t[T.ThemeSystem], "light" to t[T.ThemeLight], "dark" to t[T.ThemeDark])
     val languages = listOf("" to t[T.LanguageSystem]) + Texts.SUPPORTED.map { it to Texts.ownNames.getValue(it) }
     Screen(t[T.Settings], go::back) {
+        if (newer != null) item { UpdateCard(newer, Modifier.padding(bottom = 14.dp)) { go.open(Route.Updates) } }
         item {
             Entry(t[T.ProfileAndGoals], icon = R.drawable.ic_person) { go.open(Route.ProfileSettings) }
             Entry(t[T.CoachPermissions], icon = R.drawable.ic_lightbulb) { go.open(Route.Permissions) }
@@ -109,6 +113,7 @@ fun SettingsScreen(go: Navigator) {
             Entry(t[T.Trash], icon = R.drawable.ic_delete) { go.open(Route.Trash) }
             Rule()
             Entry(t[T.FeedbackTitle], icon = R.drawable.ic_thumb_up) { go.open(Route.Feedback) }
+            Entry(t[T.Updates], if (newer == null) null else t.with(T.UpdateReady, newer.name), R.drawable.ic_autorenew) { go.open(Route.Updates) }
             Entry(t[T.About], icon = R.drawable.ic_info) { go.open(Route.About) }
             DeveloperSection(go)
         }
@@ -271,6 +276,12 @@ fun HealthConnectButton() {
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     var older by remember { mutableStateOf(false) }
+    var closed by remember { mutableStateOf<Boolean?>(null) }
+
+    suspend fun look() {
+        older = device.healthConnected && reader.couldReadMore()
+        closed = if (device.healthConnected) reader.readsWhenClosed() else null
+    }
 
     fun read() {
         scope.launch {
@@ -284,13 +295,14 @@ fun HealthConnectButton() {
                 // Health Connect can be busy, updating or without permission. Trying again is always safe.
                 t[T.HealthUnavailable]
             }
-            older = reader.couldReadMore()
+            look()
             busy = false
         }
     }
-    LaunchedEffect(Unit) { older = device.healthConnected && reader.couldReadMore() }
+    LaunchedEffect(Unit) { look() }
     val ask = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
         device.healthConnected = granted.isNotEmpty()
+        scope.launch { HealthWorker.schedule(context) }
         if (granted.isNotEmpty()) read()
     }
     Column {
@@ -302,9 +314,19 @@ fun HealthConnectButton() {
             }
         }
         if (older) SoftButton({ ask.launch(reader.wanted()) }, Modifier.padding(top = 8.dp), enabled = !busy) { Text(t[T.HealthOlder]) }
+        if (closed == false) SoftButton({ ask.launch(reader.wanted()) }, Modifier.padding(top = 8.dp), enabled = !busy) { Text(t[T.HealthWhenClosed]) }
         message?.let { Text(it, Modifier.padding(top = 8.dp)) }
+        if (device.healthConnected) HealthRhythm(if (closed == true) t[T.HealthEveryHour] else null, remember(busy) { DevicePreferences(context).healthReadAt })
         Quiet(t[T.HealthReadOnly], Modifier.padding(top = 8.dp))
     }
+}
+
+/** When the app reads by itself, and when it last did. */
+@Composable
+fun HealthRhythm(more: String?, readAt: Long) {
+    val t = LocalTexts.current
+    Quiet(listOfNotNull(t[T.HealthByItself], more).joinToString(" "), Modifier.padding(top = 8.dp))
+    if (readAt > 0) Quiet(t.lastRead(readAt), Modifier.padding(top = 8.dp))
 }
 
 @Composable

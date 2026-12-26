@@ -661,6 +661,12 @@ final class FlowTests: AppTestCase {
             XCTAssertEqual(app.state, .runningForeground)
             app.navigationBars.buttons.firstMatch.tap()
         }
+        // A training that was done in Cadans itself stands in the same list, and opens with its sets.
+        let own = app.buttons.matching(NSPredicate(format: "label CONTAINS ' sets'")).firstMatch
+        XCTAssertTrue(own.waitForExistence(timeout: 10) && scroll(to: own))
+        shoot("activities-own")
+        own.tap()
+        find("Repeat this workout")
     }
 
     func testThePhasesOfTheNightFollowTheFinger() {
@@ -720,5 +726,64 @@ final class FlowTests: AppTestCase {
         tap("Save")
         see("Body weight, 75 kg")
         shoot("milestones")
+    }
+
+    func testABrokenPageDoesNotCloseTheApp() {
+        launch("-sample", "-breaks", "training")
+        open("training")
+        see("Something went wrong here")
+        shoot("broken")
+        // The other pages do not notice.
+        open("food")
+        see("Breakfast")
+        XCTAssertFalse(app.descendants(matching: .any)["broken"].firstMatch.exists)
+        open("training")
+        tap("Tell the maker")
+        see("Report a fault")
+        tap("See what is sent")
+        see("[broke] IllegalArgumentException")
+        see("Page: training")
+        shoot("broken-tell")
+        tap("Do not send")
+        tap("Try again")
+        see("Exercises")
+        XCTAssertFalse(app.descendants(matching: .any)["broken"].firstMatch.exists)
+    }
+
+    func testAsksToTellTheMakerAfterTheAppStopped() {
+        launch("-sample", "-stopped")
+        see("Cadans stopped unexpectedly last time")
+        shoot("stopped")
+        tap("See what is sent")
+        see("[stopped] SIGTRAP")
+        see("HealthBook#night")
+        tap("Do not send")
+        XCTAssertTrue(button("Do not send").waitForNonExistence(timeout: 10))
+        see("Start workout")
+    }
+
+    func testTodayAndSettingsTellAboutANewerVersion() {
+        launch("-sample", "-newer")
+        see("Cadans 0.3.0 is here")
+        XCTAssertTrue(button("Download").exists)
+        shoot("update-today")
+        tap("What is new")
+        see("A page that did not exist before.")
+        shoot("update-page")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        tap("Settings")
+        see("Cadans 0.3.0 is here")
+        shoot("update-settings")
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'New versions'")).firstMatch)
+        see("Install it over this one")
+    }
+
+    func testTellsWhatIsNewAfterAnUpdate() {
+        launch("-sample", "-updated")
+        see("New in Cadans")
+        shoot("update-news")
+        tap("Close")
+        XCTAssertTrue(button("Close").waitForNonExistence(timeout: 10))
+        see("Start workout")
     }
 }

@@ -304,9 +304,10 @@ struct AdminFeedbackScreen: View {
                 if open.isEmpty { Quiet(t[.adminFeedbackNone]) }
                 ForEach(open, id: \.id) { feedback in
                     Panel {
-                        Text(t.name(value: feedback.kind)).look(.name)
+                        let trouble = Trouble.companion.ofMessage(message: feedback.message, about: feedback.about)
+                        Text(trouble.map { t.title(trouble: $0) } ?? t.name(value: feedback.kind)).look(.name)
                         Quiet(t.moment(at: feedback.at))
-                        Text(feedback.message).fixedSize(horizontal: false, vertical: true)
+                        if let trouble { TroubleLines(trouble: trouble) } else { Text(feedback.message).fixedSize(horizontal: false, vertical: true) }
                         Quiet([feedback.about, feedback.email].compactMap { $0 }.joined(separator: "\n"))
                         Flow(spacing: 10) {
                             if let email = feedback.email, let url = URL(string: "mailto:\(email)?subject=Cadans") { Button(t[.adminMail]) { openURL(url) }.soft() }
@@ -532,5 +533,18 @@ struct AdminServerScreen: View {
             await requests.wait { try await admin.refresh() }
             withAnimation(.settle) { numbers = admin.now?.numbers }
         }
+    }
+}
+
+/// A fault that a phone sent: which error, on which page, and where in the code.
+private struct TroubleLines: View {
+    let trouble: Trouble
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text([trouble.what, trouble.place].compactMap { $0 }.joined(separator: " · "))
+            if !trouble.lines.isEmpty { Text(trouble.lines.joined(separator: "\n")).font(.system(.footnote, design: .monospaced)) }
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 }

@@ -61,6 +61,7 @@ class GoalBook internal constructor(
 
     fun programme(): Programme? = store.all(shelves.programmes).maxByOrNull { it.startedAtMs }
 
+    @Throws(Exception::class)
     fun progress(): GoalProgress? = programme()?.let(::progress)
 
     private fun progress(programme: Programme): GoalProgress {

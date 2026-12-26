@@ -36,7 +36,7 @@ final class PlatformTests: XCTestCase {
         let signals = [(Signal.heart, 60, 52.0), (.breathing, 90, 14.5), (.oxygen, 90, 97), (.temperature, 200, 34.8), (.heart, 700, 90)]
             .map { SignalReading(signal: $0.0, atMs: start + Int64($0.1) * 60_000, value: $0.2) }
         _ = core.health.import(data: HealthImport(measurements: [], nights: nights, activities: [], signals: signals))
-        let report = try XCTUnwrap(core.health.nightReport(day: nights[0].day))
+        let report = try XCTUnwrap(try core.health.nightReport(day: nights[0].day))
         XCTAssertEqual(report.spans.map(\.phase), [.light, .deep, .light])
         XCTAssertEqual(report.vitals.map(\.vital), [.heartaverage, .heartlow, .breathing, .oxygen, .temperature])
         XCTAssertEqual(report.vitals.first?.value, 52)
@@ -76,7 +76,7 @@ final class PlatformTests: XCTestCase {
         defer { _ = Snapshot.write(nil) }
         _ = Snapshot.write(nil)
         XCTAssertNil(Snapshot.read())
-        var snapshot = try XCTUnwrap(Snapshot.make(CoreTests.core(filled: true)))
+        var snapshot = try XCTUnwrap(try Snapshot.make(CoreTests.core(filled: true)))
         XCTAssertTrue(Snapshot.write(snapshot))
         XCTAssertEqual(Snapshot.read(), snapshot)
         snapshot.food.energy += 100
@@ -90,10 +90,34 @@ final class PlatformTests: XCTestCase {
         XCTAssertFalse(HealthReader.isOurs(nil))
     }
 
+    /// They are kept here already, and the list of activities shows both.
+    func testOwnWorkoutsStandBetweenTheActivities() throws {
+        let core = CoreTests.core(filled: true)
+        let all = try core.movements(until: core.today, days: 366)
+        XCTAssertTrue(all.contains { $0.workout != nil })
+        XCTAssertTrue(all.contains { $0.activity?.type == .running })
+        XCTAssertEqual(all.map(\.startMs), all.map(\.startMs).sorted(by: >))
+        let workout = try XCTUnwrap(all.compactMap(\.workout).first)
+        XCTAssertTrue(core.texts().facts(workout: workout).contains(" · "))
+    }
+
+    /// The app remembers when it read, also after it was closed, and does not ask again right away.
+    @MainActor
+    func testReadingHealthWaitsUntilSomebodyConnectsIt() async {
+        let app = AppModel(core: CoreTests.core())
+        let before = app.healthConnected
+        defer { app.healthConnected = before }
+        app.healthConnected = false
+        let read = app.healthRead
+        await app.refreshHealth()
+        await app.refreshInBackground()
+        XCTAssertEqual(app.healthRead, read)
+    }
+
     /// A copy that forgets a field would turn seconds back into repetitions.
     func testCopiesKeepHowAnExerciseIsCounted() throws {
         let core = CoreTests.core(filled: true)
-        let plank = try XCTUnwrap(core.training.exercise(id: "plank"))
+        let plank = try XCTUnwrap(try core.training.exercise(id: "plank"))
         XCTAssertTrue(plank.timed)
         let planned = core.training.planned(exercise: plank)
         XCTAssertEqual(planned.with(sets: 5).timed?.boolValue, true)
@@ -128,18 +152,18 @@ final class PlatformTests: XCTestCase {
         XCTAssertEqual(HealthReader.type(.archery), .other)
     }
 
-    func testRemindersAreOnlyPlannedWhenSwitchedOnAndUseful() {
+    func testRemindersAreOnlyPlannedWhenSwitchedOnAndUseful() throws {
         let core = CoreTests.core(filled: true)
         let now = Date(ms: CoreTests.moment)
-        XCTAssertTrue(Reminders.plan(core, now: now).isEmpty)
+        XCTAssertTrue(try Reminders.plan(core, now: now).isEmpty)
         core.reminders.set(kind: .bedtime, minuteOfDay: 1320.boxed)
-        let planned = Reminders.plan(core, now: now)
+        let planned = try Reminders.plan(core, now: now)
         XCTAssertTrue((Reminders.daysAhead - 1...Reminders.daysAhead).contains(planned.count), "\(planned.count)")
         XCTAssertEqual(Set(planned.map(\.identifier)).count, planned.count)
         XCTAssertTrue(planned.allSatisfy { !$0.content.title.isEmpty && ($0.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate() != nil || $0.trigger != nil })
         core.reminders.set(kind: .bedtime, minuteOfDay: nil)
         core.reminders.set(kind: .week, minuteOfDay: 1140.boxed)
-        let sundays = Reminders.plan(core, now: now).compactMap { ($0.trigger as? UNCalendarNotificationTrigger)?.dateComponents }
+        let sundays = try Reminders.plan(core, now: now).compactMap { ($0.trigger as? UNCalendarNotificationTrigger)?.dateComponents }
         XCTAssertTrue((1...2).contains(sundays.count))
         XCTAssertTrue(sundays.allSatisfy { Calendar.gregorian.component(.weekday, from: Calendar.gregorian.date(from: $0)!) == 1 })
     }
@@ -148,17 +172,17 @@ final class PlatformTests: XCTestCase {
         let core = CoreTests.core(filled: true)
         let now = Date(ms: CoreTests.moment)
         core.reminders.set(kind: .training, minuteOfDay: 1439.boxed)
-        let routine = try XCTUnwrap(core.training.nextRoutine())
+        let routine = try XCTUnwrap(try core.training.nextRoutine())
         core.training.saveRoutine(routine: routine.with(schedule: core.training.schedule(repeat: .every)))
-        func planned() -> [UNNotificationRequest] { Reminders.plan(core, now: now) }
-        let all = planned()
+        func planned() throws -> [UNNotificationRequest] { try Reminders.plan(core, now: now) }
+        let all = try planned()
         XCTAssertEqual(all.map(\.identifier), (0..<3).map { "reminder-\(Reminder.training.name)-\($0)" }, "It waits until it is done, and is brought up on three days at most")
         XCTAssertTrue(all.allSatisfy { $0.content.body.contains(routine.name) }, all.first?.content.body ?? "")
         XCTAssertTrue(all.contains { $0.identifier.hasSuffix("-0") })
         core.training.skip(routineId: routine.id, day: core.today)
-        XCTAssertEqual(planned().compactMap { $0.identifier.split(separator: "-").last }, ["2", "3", "4"], "Whoever skips is not reminded until it is planned again")
+        XCTAssertEqual(try planned().compactMap { $0.identifier.split(separator: "-").last }, ["2", "3", "4"], "Whoever skips is not reminded until it is planned again")
         core.training.unskip(routineId: routine.id, day: core.today)
-        XCTAssertTrue(planned().contains { $0.identifier.hasSuffix("-0") })
+        XCTAssertTrue(try planned().contains { $0.identifier.hasSuffix("-0") })
     }
 
     func testTheModelOnThePhoneGetsTheFactsAndTheLimits() {
@@ -167,8 +191,8 @@ final class PlatformTests: XCTestCase {
     }
 
     func testWidgetsShowTodayAndNothingWithoutAProfile() throws {
-        XCTAssertNil(Snapshot.make(CoreTests.core()))
-        let snapshot = try XCTUnwrap(Snapshot.make(CoreTests.core(filled: true)))
+        XCTAssertNil(try Snapshot.make(CoreTests.core()))
+        let snapshot = try XCTUnwrap(try Snapshot.make(CoreTests.core(filled: true)))
         XCTAssertGreaterThan(snapshot.food.energy, 500)
         XCTAssertNotNil(snapshot.food.goal)
         XCTAssertEqual(snapshot.training.minutes.count, 7)

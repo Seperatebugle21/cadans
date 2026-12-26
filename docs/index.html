@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cadans</title>
+<meta name="description" content="Training, food and sleep in one app. Free, without ads, for iPhone and Android.">
+<!-- Nothing from elsewhere: no trackers, no fonts of others. Only GitHub, for the number and the news of the newest version. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta property="og:title" content="Cadans">
+<meta property="og:description" content="Training, food and sleep in one app. Free, without ads, for iPhone and Android.">
+<meta property="og:image" content="https://seperatebugle21.github.io/cadans/site/cadans.jpg">
+<meta name="theme-color" content="#FF6540" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#260B04" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="site/logo.svg" type="image/svg+xml">
+<link rel="preload" href="site/funnel-extrabold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site/page.css">
+<script src="site/texts.js" defer></script>
+<script src="site/page.js" defer></script>
+</head>
+<body>
+
+<header class="training">
+  <nav>
+    <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <label><span class="unseen" data-text="language">Language</span>
+      <select id="language">
+        <option value="en">English</option>
+        <option value="nl">Nederlands</option>
+        <option value="fr">Français</option>
+        <option value="de">Deutsch</option>
+      </select>
+    </label>
+  </nav>
+  <div class="opening">
+    <div>
+      <h1>Cadans</h1>
+      <p class="lead" data-text="lead">Training, food and sleep in one app. Free, without ads.</p>
+      <div class="ways" id="ways">
+        <a class="big" href="#install" data-phone="iphone"><span data-text="forIphone">For iPhone</span><b aria-hidden="true">↓</b></a>
+        <a class="big" href="https://github.com/Seperatebugle21/cadans/releases/latest/download/cadans.apk" data-phone="android"><span data-text="forAndroid">For Android</span><b aria-hidden="true">↓</b></a>
+      </div>
+      <p class="version" id="version" hidden></p>
+    </div>
+    <div class="phone"><img src="site/phone-1-today.jpg" width="603" height="1311" alt="" data-alt="altToday"></div>
+  </div>
+</header>
+
+<main>
+  <section class="blush" id="install">
+    <h2 data-text="install">Put it on your phone</h2>
+    <div class="switch" role="tablist" id="phones" hidden>
+      <button role="tab" id="tab-iphone" aria-controls="iphone">iPhone</button>
+      <button role="tab" id="tab-android" aria-controls="android">Android</button>
+    </div>
+
+    <div class="steps" id="iphone" role="tabpanel" aria-labelledby="tab-iphone">
+      <h3 class="which">iPhone</h3>
+      <ol>
+        <li>
+          <h3 data-text="i1">Get an app that signs</h3>
+          <p data-text="i1more">Cadans is not in the App Store. An app such as AltStore, SideStore, Flare Store, Feather or ESign signs it for you and puts it on your iPhone.</p>
+        </li>
+        <li>
+          <h3 data-text="i2">Add the source of Cadans</h3>
+          <p data-text="i2more">Tap the app that you have. From then on it also shows you every new version.</p>
+          <div class="apps" id="apps">
+            <a href="altstore://source?url=https%3A%2F%2Fgithub.com%2FSeperatebugle21%2Fcadans%2Freleases%2Flatest%2Fdownload%2Fsource.json">AltStore</a>
+            <a href="sidestore://source?url=https%3A%2F%2Fgithub.com%2FSeperatebugle21%2Fcadans%2Freleases%2Flatest%2Fdownload%2Fsource.json">SideStore</a>
+            <a href="feather://source/https://github.com/Seperatebugle21/cadans/releases/latest/download/source.json">Feather</a>
+            <a href="esign://addsource?url=https://github.com/Seperatebugle21/cadans/releases/latest/download/source.json">ESign</a>
+          </div>
+          <p data-text="i2other">Does nothing happen, or do you use Flare Store, KSign, GBox or another one? Copy the address and paste it there under sources.</p>
+          <div class="address">
+            <code id="source">https://github.com/Seperatebugle21/cadans/releases/latest/download/source.json</code>
+            <button class="copy" data-copy="source" data-text="copy">Copy</button>
+          </div>
+          <details>
+            <summary data-text="scarlet">Scarlet has an address of its own</summary>
+            <div class="address">
+              <code id="scarlet">https://github.com/Seperatebugle21/cadans/releases/latest/download/scarlet.json</code>
+              <button class="copy" data-copy="scarlet" data-text="copy">Copy</button>
+            </div>
+          </details>
+        </li>
+        <li>
+          <h3 data-text="i3">Install Cadans from there</h3>
+          <p data-text="i3more">Do you sign it yourself? Then download the file. For the widgets and Apple Health, keep the app groups and HealthKit switched on while signing.</p>
+          <a class="file" href="https://github.com/Seperatebugle21/cadans/releases/latest/download/cadans.ipa"><span data-text="ipa">Download the IPA</span> <small id="size-ipa"></small></a>
+        </li>
+      </ol>
+    </div>
+
+    <div class="steps" id="android" role="tabpanel" aria-labelledby="tab-android">
+      <h3 class="which">Android</h3>
+      <ol>
+        <li>
+          <h3 data-text="a1">Download the app</h3>
+          <p data-text="a1more">For Android 8 and newer.</p>
+          <a class="file" href="https://github.com/Seperatebugle21/cadans/releases/latest/download/cadans.apk"><span data-text="apk">Download the APK</span> <small id="size-apk"></small></a>
+        </li>
+        <li>
+          <h3 data-text="a2">Open the file</h3>
+          <p data-text="a2more">Android asks once whether your browser may install apps. Allow that, and go back.</p>
+        </li>
+        <li>
+          <h3 data-text="a3">Tap Install</h3>
+          <p data-text="a3more">Google may want to scan the app first, because it does not come from the Play Store. Let it do that.</p>
+        </li>
+      </ol>
+    </div>
+    <p class="stays" data-text="stays">Install a new version over the old one, and everything stays. Never remove the app first.</p>
+  </section>
+
+  <section class="night">
+    <div class="film">
+      <div>
+        <h2 data-text="film">See it in a minute and a half</h2>
+        <ul>
+          <li data-text="film1">2,500 exercises with a drawing that shows how</li>
+          <li data-text="film2">Scan a product and know what is in it, also offline</li>
+          <li data-text="film3">A coach that puts sleep, food and training together</li>
+          <li data-text="film4">Challenges with your friends</li>
+        </ul>
+      </div>
+      <video controls playsinline preload="none" poster="site/cadans.jpg" width="720" height="1280" src="site/cadans.mp4" aria-label="Cadans"></video>
+    </div>
+  </section>
+
+  <section class="food" id="news" hidden>
+    <h2 id="news-title"></h2>
+    <ul id="news-list"></ul>
+  </section>
+
+  <section class="blank">
+    <h2 data-text="inside">What it looks like</h2>
+    <div class="row" tabindex="0" role="group" aria-label="Cadans" data-label="inside">
+      <img loading="lazy" src="site/phone-2-workout.jpg" width="603" height="1311" alt="" data-alt="altWorkout">
+      <img loading="lazy" src="site/phone-3-food.jpg" width="603" height="1311" alt="" data-alt="altFood">
+      <img loading="lazy" src="site/phone-4-sleep.jpg" width="603" height="1311" alt="" data-alt="altSleep">
+      <img loading="lazy" src="site/phone-5-coach.jpg" width="603" height="1311" alt="" data-alt="altCoach">
+      <img loading="lazy" src="site/phone-6-session.jpg" width="603" height="1311" alt="" data-alt="altSession">
+    </div>
+  </section>
+</main>
+
+<footer class="health">
+  <p data-text="yours">What you fill in stays on your phone. Only with an account is it also kept online, encrypted.</p>
+  <p class="links">
+    <a href="https://github.com/Seperatebugle21/cadans/blob/claude/adoring-carson-99i6o2/docs/PRIVACY.md" data-at="blob/*/docs/PRIVACY.md" data-text="privacy">Privacy</a>
+    <a href="https://github.com/Seperatebugle21/cadans/tree/claude/adoring-carson-99i6o2" data-at="tree/*" data-text="code">The code</a>
+    <a href="https://github.com/Seperatebugle21/cadans/releases" data-text="all">All versions</a>
+  </p>
+</footer>
+</body>
+</html>

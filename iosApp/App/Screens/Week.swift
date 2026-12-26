@@ -34,7 +34,7 @@ struct WeekScreen: View {
                 if let week, !week.parts.isEmpty { Button(t[.share], systemImage: "square.and.arrow.up") { sharing = true } }
             }
         }
-        .reads($week, key: Shown(back: back, social: app.social?.hash ?? 0)) { $0.reports.week(back: Int32(back)) }
+        .reads($week, key: Shown(back: back, social: app.social?.hash ?? 0)) { try $0.reports.week(back: Int32(back)) }
         .sheet(isPresented: $sharing) { if let week { ShareWeek(week: week) } }
     }
 

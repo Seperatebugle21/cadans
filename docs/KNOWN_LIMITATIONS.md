@@ -6,6 +6,9 @@
 - **Accounts, sync, friends and challenges were only tested against a local server.** The builds use a real one since 22 December 2026. Signing in with Google works there; sync, friends and photos still have to be tried.
 - Signing up and a new phone need a code from an e-mail. Supabase itself only writes to members of the project's team, and then with a link instead of a code. So this works **after a mail service is connected** (`DEPLOYMENT.md`). Until then people can sign in with Google, and use their recovery code on a new phone.
 - With a code by e-mail, whoever runs the server could open the synced data. *Account* has a switch against that (`SECURITY.md`).
+- **The source was never tried inside AltStore, SideStore, Flare Store, ESign, Feather or Scarlet.** It follows how those apps read a source, as far as their code or explanation is public. For ESign the button to add it was only found in the explanations of other sources, and Flare Store has none, so copy the address there.
+- The app says that there is a new version, but cannot install it. Without a store no app may do that.
+- A page that breaks no longer ends the app when the fault is in reading its data. A fault while drawing the page still does. Then the app asks at the next start whether the maker may know. When the phone itself ends the app, for instance because its memory is full, there is nothing to report.
 - **Metric units only.**
 - **The coach is not a chatbot.** It knows about 50 subjects and recognises them by words, so an unusual sentence can be misunderstood. It does not remember the question before. No doctor or dietitian has read its texts.
 - A calorie goal can go below the advice, but not below 1,200 kcal (or resting energy, if that is less), and not under 18, during pregnancy or breastfeeding, or when underweight. More than 10,000 kcal is refused as a typing mistake.
@@ -63,6 +66,7 @@
 - The virtual iPhone (iOS 26.2) makes up a heart rate during a workout, and Apple Health can lock itself up while doing so (`HDFakeDataCollector` and `HDWorkoutManager` wait for each other). It happens with about half of the workouts there, so the test accepts it for a workout that runs along, and checks the keeping itself with one that is written afterwards. A real iPhone does not make up a heart rate. The app stops waiting after some seconds, says that the training is not in Apple Health yet and tries again later.
 - Reminders are planned 12 days ahead, because iOS keeps at most 64. If you do not open the app for longer, they stop.
 - The language model of the phone is used for questions that the coach does not know (iOS 26 with Apple Intelligence). **What it answers was never checked**, because the virtual iPhones do not have it.
+- Reading Apple Health while the app is closed happens when iOS allows it, often a few times a day. It is not possible while the phone is locked, and it stops after somebody swipes the app away. Opening the app always reads.
 - Reading the whole history was never tried with years of real data from a watch. Heart rate variability older than three months becomes one average a day.
 - Apple Health does not tell an app that reading was refused. The app can then only say that it found nothing.
 - News from friends only shows as a notification when iOS lets the app look for it. That happens less with a low battery, and not at all after somebody swipes the app away.
@@ -75,6 +79,7 @@
 - **There are no own questions for the assistant of Google**, because it only takes those from apps in the Play Store. Holding the icon of the app comes closest.
 - While the camera counts, the points on the body wander a little from picture to picture: up to 8% of the picture in a test with one photo. Google's own version does the same.
 - Health Connect only gives data from before the last 30 days after a separate permission, and older versions of it not at all. Only the 200 newest activities get their distance and energy.
+- Reading while the app is closed needs a separate permission and a recent Health Connect. Android decides the exact moment, about once an hour, and saving the battery can delay it.
 - Not every watch gives its phases of sleep, breathing, oxygen or temperature to Health Connect. The page about a night shows what is there.
 - Some manufacturers stop apps in the background, which can delay reminders.
 

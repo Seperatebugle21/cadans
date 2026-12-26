@@ -380,6 +380,7 @@ struct SheetFrame<Content: View>: View {
                 }
                 .bar(ground.onSheet)
         }
+        .forgiving()
         .sheetLook(ground)
     }
 }
@@ -400,6 +401,7 @@ struct Drawer<Content: View>: View {
         .scrollDismissesKeyboard(.interactively)
         .presentationDetents(detents)
         .presentationDragIndicator(.visible)
+        .forgiving()
         .sheetLook(ground)
     }
 }

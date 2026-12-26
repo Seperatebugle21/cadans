@@ -44,7 +44,7 @@ struct ProgrammeScreen: View {
                 if let progress = known.progress, !making { GoalPage(progress: progress) { making = true } } else { GoalMaker(old: known.progress, making: $making) }
             } else { Page(title: "") { EmptyView() } }
         }
-        .reads($known) { Running(progress: $0.training.goals.progress()) }
+        .reads($known) { try Running(progress: $0.training.goals.progress()) }
     }
 }
 
@@ -219,7 +219,7 @@ private struct GoalMaker: View {
         ready = true
         if let old {
             aim = old.programme.aim
-            if aim == .weight { exercise = app.core.training.exercise(id: old.programme.exerciseId) }
+            if aim == .weight { exercise = try? app.core.training.exercise(id: old.programme.exerciseId) }
             days = old.programme.weekdays
         } else { days = goals.days(aim: aim) }
         fresh()

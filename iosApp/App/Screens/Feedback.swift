@@ -1,6 +1,5 @@
 import CadansCore
 import SwiftUI
-import UIKit
 
 /// Goes to the people behind the app for who is signed in, and to the public list on GitHub for others.
 struct FeedbackScreen: View {
@@ -11,10 +10,7 @@ struct FeedbackScreen: View {
     @State private var reply = false
     @State private var sent = false
 
-    private var about: String {
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
-        return "Cadans \(version), \(UIDevice.current.systemName) \(UIDevice.current.systemVersion), \(UIDevice.current.model)"
-    }
+    private var about: String { app.core.app.words }
 
     var body: some View {
         let t = app.t

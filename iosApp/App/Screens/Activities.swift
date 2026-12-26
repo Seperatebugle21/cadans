@@ -22,7 +22,7 @@ extension ActivityType {
 
 struct ActivitiesScreen: View {
     @Environment(AppModel.self) private var app
-    @State private var list: [CadansCore.Activity]?
+    @State private var list: [Movement]?
     @State private var adding = false
 
     var body: some View {
@@ -30,13 +30,18 @@ struct ActivitiesScreen: View {
         Page(title: t[.activities]) {
             if let list {
                 if list.isEmpty { EmptyNote(text: t[.activitiesEmpty], action: t[.addActivity]) { adding = true } }
-                Rows(list, id: \.id) { activity in
-                    Leads(.activity(activity.id), t.name(value: activity.type), note: facts(activity), symbol: activity.type.symbol)
+                Rows(list, id: \.id) { movement in
+                    if let workout = movement.workout {
+                        Leads(.workout(workout.id, justFinished: false), workout.name, note: t.facts(workout: workout), symbol: ActivityType.gym.symbol)
+                    }
+                    if let activity = movement.activity {
+                        Leads(.activity(activity.id), t.name(value: activity.type), note: facts(activity), symbol: activity.type.symbol)
+                    }
                 }
             }
         }
         .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(t[.addActivity], systemImage: "plus") { adding = true } } }
-        .reads($list) { $0.health.activities(from: $0.today.shifted(-365), to: $0.today) }
+        .reads($list) { try $0.movements(until: $0.today, days: 366) }
         .sheet(isPresented: $adding) { ActivitySheet() }
     }
 
@@ -80,14 +85,14 @@ struct ActivityScreen: View {
             }
         }
         .reads($data, key: turn) { [track] core in
-            let report = core.health.activity(id: id).map { core.health.activityReport(activity: $0, track: track) }
-            return Shown(report: report, note: report.flatMap { core.talk.activity(report: $0) })
+            let report = try core.health.activity(id: id).map { try core.health.activityReport(activity: $0, track: track) }
+            return try Shown(report: report, note: report.flatMap { try core.talk.activity(report: $0) })
         }
         .task { await look() }
     }
 
     private func look() async {
-        guard HealthReader.available, let activity = app.core.health.activity(id: id), let found = await HealthReader().track(activity) else { return }
+        guard HealthReader.available, let activity = try? app.core.health.activity(id: id), let found = await HealthReader().track(activity) else { return }
         track = found
         turn += 1
     }

@@ -13,17 +13,17 @@ private struct TrainingData {
     let lifts: [LiftBest]
     let goal: GoalProgress?
 
-    init(_ core: AppCore) {
+    init(_ core: AppCore) throws {
         active = core.training.activeWorkout()
-        routines = core.training.ownRoutines()
-        next = core.training.nextRoutine()
-        weeks = core.training.weeks(count: 12)
-        diary = core.training.diary()
-        plan = core.training.planToday()
-        week = core.training.plannedWeek()
-        bests = core.training.bests()
-        lifts = core.training.lifts()
-        goal = core.training.goals.progress()
+        routines = try core.training.ownRoutines()
+        next = try core.training.nextRoutine()
+        weeks = try core.training.weeks(count: 12)
+        diary = try core.training.diary()
+        plan = try core.training.planToday()
+        week = try core.training.plannedWeek()
+        bests = try core.training.bests()
+        lifts = try core.training.lifts()
+        goal = try core.training.goals.progress()
     }
 }
 
@@ -49,7 +49,7 @@ struct TrainingScreen: View {
             if let data { overview(data) }
         }
         .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(t[.exerciseLibrary], systemImage: "books.vertical.fill") { router.open(.exercises) } } }
-        .reads($data) { TrainingData($0) }
+        .reads($data) { try TrainingData($0) }
         .confirm(
             "\(t[.delete_]): \(deleting?.name ?? "")", t[.discardWorkoutBody], action: t[.delete_],
             shown: Binding { deleting != nil } set: { if !$0 { deleting = nil } }
@@ -321,7 +321,7 @@ struct MusclesScreen: View {
                 )
             }
         }
-        .reads($volumes) { $0.training.muscleVolume(until: $0.today) }
+        .reads($volumes) { try $0.training.muscleVolume(until: $0.today) }
     }
 }
 
@@ -376,9 +376,9 @@ struct WorkoutDetail: View {
         }
         .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(t[.delete_], systemImage: "trash") { deleting = true } } }
         .reads($data) { core in
-            let workout = core.training.workout(id: id)
+            let workout = try core.training.workout(id: id)
             let day = workout.map { core.dayOf(epochMs: $0.startedAtMs) }
-            return (workout, workout.map { core.training.records(workout: $0) } ?? [], day.map { core.training.challengeWork(from: $0, to: $0) } ?? [])
+            return try (workout, workout.map { try core.training.records(workout: $0) } ?? [], day.map { try core.training.challengeWork(from: $0, to: $0) } ?? [])
         }
         .confirm(t[.delete_], t[.discardWorkoutBody], action: t[.delete_], shown: $deleting) {
             app.core.training.discard(id: id)

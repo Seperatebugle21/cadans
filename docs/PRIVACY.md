@@ -39,8 +39,12 @@ This describes what the app does. It is the basis for a privacy statement, not a
 | What you do not eat | Yes | Encrypted, when sync is on |
 | Apple Health and Health Connect, back to the first day if you allow it. For the last 30 nights also what a watch measured: heart rate, variability, breathing, oxygen and temperature | Read. Only on an iPhone, and only when you leave that on, your trainings are written to Apple Health with their time and energy. | Encrypted, when sync is on. The heart rate and energy of a training belong to it. |
 | Questions to the coach and its answers | Only while the app runs | No |
+| A fault: which error, where in the code, which page, the kind of phone, the versions of the app and the system | The last one, until you send it or say no | Only after you tap *Report a fault*. Admins read it, without your address. Only the name of the error goes along, never its words, because those could hold something that you typed. *See what is sent* shows all of it. Without an account the app opens the sheet of the phone, and you choose who gets it. |
+| Whether there is a new version | The answer of the last time | No. At most twice a day the app reads one public file on GitHub, which sees the internet address of the phone like any website. Nothing about you or the app goes with it. *Settings, New versions* turns it off. |
 
 ## Permissions
+
+New health data is read when you open the app, every ten minutes while it is open, and now and then while it is closed. On Android that last one needs a permission of its own, on the page *Health data*. What is read this way stays where the table says, no matter whether the app is open.
 
 Every permission is asked when it is needed, and the app keeps working without it: camera for scanning and counting, notifications for reminders and the rest timer, health data for importing.
 
@@ -58,6 +62,10 @@ Looking up products on the internet is off until you choose it, on the page of a
 - A photo or video is made again before it leaves the phone, without the place, the time and the kind of phone. What can be seen in it stays visible, of course.
 - Posts stay until somebody removes them. Activities disappear for friends after 14 days, and news after 60 days.
 - Leaving or deleting the account removes the name, the friendships, the results, the posts and the files. A report about somebody stays until a moderator closes it, without a link to the deleted account.
+
+## The page for friends and the downloads
+
+The page with the downloads has no cookies, no counters and nothing from other sites. GitHub serves it, so GitHub sees the internet address of who opens it or downloads the app. Tools such as AltStore read the source from GitHub too.
 
 ## Your rights in the app
 

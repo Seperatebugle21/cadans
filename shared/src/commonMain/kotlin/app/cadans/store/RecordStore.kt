@@ -195,6 +195,9 @@ class RecordStore(driver: SqlDriver, val now: Now = SystemNow) {
 
     private fun changed() = changes.update { it + 1 }
 
+    /** For a setting that a page shows. Most of them nobody waits for. */
+    internal fun tell() = changed()
+
     companion object {
         const val TRASH_DAYS = 30
         private const val DAY_MS = 86_400_000L

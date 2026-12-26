@@ -29,7 +29,7 @@ struct ReportScreen: View {
                 if let report, !report.empty { ShareLink(item: t.reportText(report: report)) { Label(t[.share], systemImage: "square.and.arrow.up") } }
             }
         }
-        .reads($report, key: choice) { $0.reports.report(period: choice.period, back: Int32(choice.back)) }
+        .reads($report, key: choice) { try $0.reports.report(period: choice.period, back: Int32(choice.back)) }
         .fileExporter(isPresented: $saving, document: file, contentType: .commaSeparatedText, defaultFilename: "cadans-\(report?.from.iso ?? "")") { result in
             if case .success = result { message = t[.saved] } else { message = t[.saveFailed] }
             file = nil

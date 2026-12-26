@@ -127,8 +127,8 @@ private struct Known {
     let before: [SetEntry]
 
     init(_ id: String, _ book: TrainingBook) {
-        exercise = book.exercise(id: id)
-        drawing = exercise.flatMap { book.drawing(exercise: $0) }
+        exercise = try? book.exercise(id: id)
+        drawing = exercise.flatMap { try? book.drawing(exercise: $0) }
         before = book.lastSets(exerciseId: id)
     }
 }
@@ -727,7 +727,7 @@ private struct SwapSheet: View {
                 Button(t[.search]) { searching = true }.soft()
             }
             .onAppear {
-                options = Array(app.core.training.alternatives(id: entry.exerciseId).prefix(6))
+                options = ((try? app.core.training.alternatives(id: entry.exerciseId)) ?? []).prefix(6).map { $0 }
                 searching = options.isEmpty
             }
         }

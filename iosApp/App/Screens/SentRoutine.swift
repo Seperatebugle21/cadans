@@ -73,7 +73,7 @@ struct SentRoutineScreen: View {
                 Quiet(t.with(key: .routineFrom, first: offer.name)).padding(.bottom, 8)
                 // What the sender made opens nothing until somebody takes the routine over.
                 Rows((taken ?? offer.routine).exercises, id: \.id) { exercise in
-                    if app.core.training.exercise(id: exercise.exerciseId) != nil {
+                    if (try? app.core.training.exercise(id: exercise.exerciseId)) != nil {
                         Leads(.exercise(exercise.exerciseId), exercise.name, note: t.plan(exercise: exercise))
                     } else { Line(label: exercise.name, value: t.plan(exercise: exercise)) }
                 }

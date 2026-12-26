@@ -9,7 +9,7 @@
   ],
   "feedback": [
    {"id": 21, "kind": "idea", "message": "Can the rest timer make a different sound?", "about": "Cadans 1.0, iOS 26.1, iPhone", "at": "2026-12-09T11:00:00Z", "email": "hanne@example.com"},
-   {"id": 20, "kind": "problem", "message": "The widget stays empty after a restart.", "about": "Cadans 1.0, Android 16, Pixel", "at": "2026-12-08T20:45:00Z"}
+   {"id": 20, "kind": "problem", "message": "[stopped] IllegalStateException\nPage: Activity\n\napp.HealthBook.activityReport(HealthBook.kt:212)\napp.AppCore.dayPlan(AppCore.kt:148)", "about": "Cadans 0.2.0 (400), Android 16, Google Pixel 9", "at": "2026-12-08T20:45:00Z"}
   ],
   "numbers": {"people": 128, "fresh": 9, "active": 71, "members": 64, "posts": 412, "challenges": 23, "files": 87, "file_bytes": 214000000, "data_bytes": 38500000}
  },

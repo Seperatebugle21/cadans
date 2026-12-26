@@ -33,6 +33,7 @@ import app.cadans.android.ui.parts.Screen
 import app.cadans.android.ui.parts.TextButton
 import app.cadans.android.ui.parts.TimeLine
 import app.cadans.android.ui.parts.rows
+import app.cadans.app.movements
 import app.cadans.model.ActivityType
 import app.cadans.text.T
 import kotlinx.datetime.DateTimeUnit
@@ -59,12 +60,14 @@ fun ActivitiesScreen(go: Navigator) {
     val core = LocalCore.current
     val t = LocalTexts.current
     val today = core.store.now.today()
-    val list = live { it.health.activities(today.minus(365, DateTimeUnit.DAY), today) }
+    val list = live { it.movements(today, 366) }
     var adding by remember { mutableStateOf(false) }
     Screen(t[T.Activities], go::back, actions = { Action(R.drawable.ic_add, t[T.AddActivity]) { adding = true } }) {
         if (list == null) return@Screen
         if (list.isEmpty()) item { Empty(null, t[T.ActivitiesEmpty], t[T.AddActivity]) { adding = true } }
-        rows(list, { it.id }) { a ->
+        rows(list, { it.id }) { movement ->
+            movement.workout?.let { Entry(it.name, t.facts(it), iconOf(ActivityType.Gym)) { go.open(Route.WorkoutDetail(it.id)) } }
+            val a = movement.activity ?: return@rows
             val energy = a.energyKcal?.let { if (a.energyEstimated) t.with(T.EnergyEstimated, t.number(it)) else t.kcal(it) }
             val facts = listOfNotNull(t.relative(a.day), t.duration(a.minutes), a.distanceM?.let(t::distance), a.distanceM?.let { t.pace(a.type, it, a.minutes) }, energy)
             Entry(t.of(a.type), facts.joinToString(" · "), iconOf(a.type)) { go.open(Route.Activity(a.id)) }

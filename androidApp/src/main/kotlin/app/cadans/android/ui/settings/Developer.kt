@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -53,6 +54,7 @@ import app.cadans.android.ui.social.Requests
 import app.cadans.android.ui.social.rememberRequests
 import app.cadans.app.AdminBook
 import app.cadans.app.SocialBook
+import app.cadans.app.Trouble
 import app.cadans.social.AskedProduct
 import app.cadans.social.DecisionKind
 import app.cadans.social.Member
@@ -219,9 +221,10 @@ private fun FeedbackCard(admin: AdminBook, feedback: OpenFeedback, requests: Req
     val t = LocalTexts.current
     val links = LocalUriHandler.current
     Panel(Modifier.padding(vertical = 6.dp)) {
-        Text(t.of(feedback.kind), style = MaterialTheme.typography.titleMedium)
+        val trouble = remember(feedback) { Trouble.ofMessage(feedback.message, feedback.about) }
+        Text(if (trouble == null) t.of(feedback.kind) else t.title(trouble), style = MaterialTheme.typography.titleMedium)
         Quiet(t.moment(feedback.at))
-        Text(feedback.message, Modifier.padding(vertical = 8.dp))
+        if (trouble == null) Text(feedback.message, Modifier.padding(vertical = 8.dp)) else TroubleLines(trouble)
         Quiet(feedback.about)
         val email = feedback.email
         if (email != null) Quiet(email)
@@ -230,6 +233,13 @@ private fun FeedbackCard(admin: AdminBook, feedback: OpenFeedback, requests: Req
             SoftButton({ requests.run { admin.close(feedback.id) } }, enabled = !requests.busy) { Text(t[T.Done]) }
         }
     }
+}
+
+/** A fault that a phone sent: which error, on which page, and where in the code. */
+@Composable
+private fun TroubleLines(trouble: Trouble) = Column(Modifier.padding(vertical = 8.dp), Arrangement.spacedBy(6.dp)) {
+    Text(listOfNotNull(trouble.what, trouble.place).joinToString(" · "))
+    if (trouble.lines.isNotEmpty()) Text(trouble.lines.joinToString("\n"), style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
 }
 
 /** What people typed over from a label. An admin compares it, corrects it where needed, and then everybody finds it. */

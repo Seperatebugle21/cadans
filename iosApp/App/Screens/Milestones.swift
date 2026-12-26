@@ -44,7 +44,7 @@ struct MilestonesScreen: View {
             }
         }
         .toolbar { Button(t[.milestoneNew], systemImage: "plus") { adding = true } }
-        .reads($list) { $0.milestones.all() }
+        .reads($list) { try $0.milestones.all() }
         .sheet(isPresented: $adding) { MilestoneSheet() }
         .confirm("\(t[.delete_]): \(name)", t[.discardWorkoutBody], action: t[.delete_], shown: Binding { deleting != nil } set: { if !$0 { deleting = nil } }) {
             if let id = deleting?.id { app.core.milestones.delete(id: id) }

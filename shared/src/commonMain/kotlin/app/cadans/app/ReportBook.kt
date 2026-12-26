@@ -136,6 +136,7 @@ class ReportBook internal constructor(
     private val now get() = store.now
 
     /** [back] is the number of periods ago, with 0 for the current one. */
+    @Throws(Exception::class)
     fun report(period: ReportPeriod, back: Int): Report {
         val today = now.today()
         val history = training.history()
@@ -153,6 +154,7 @@ class ReportBook internal constructor(
     }
 
     /** [back] is the number of weeks ago, with 0 for this week. */
+    @Throws(Exception::class)
     fun week(back: Int): Week {
         val today = now.today()
         val from = Days.shift(Days.startOfWeek(today), -7 * back)
@@ -190,6 +192,7 @@ class ReportBook internal constructor(
     fun weekCard(week: Week, shown: Set<WeekPart>): PostCard = texts().let { it.with(T.WeekCard, it.weekTitle(week)) }.let { week.card(it, shown) }
 
     /** On Sunday it is time to look back at this week, and on Monday at the one that just ended. Null on other days, or when there is nothing to tell. */
+    @Throws(Exception::class)
     fun weekToLookAt(): Int? = when (now.today().dayOfWeek) {
         DayOfWeek.SUNDAY -> 0
         DayOfWeek.MONDAY -> 1

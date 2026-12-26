@@ -114,6 +114,7 @@ class CoachTalk internal constructor(
     private fun lastNight(): Int? = if (may(CoachPermission.Sleep)) health.night(now.today())?.asleepMinutes else null
 
     /** Null without permission to look at training. */
+    @Throws(Exception::class)
     fun day(): DayAdvice? {
         if (!may(CoachPermission.Training)) return null
         val today = now.today()
@@ -166,6 +167,7 @@ class CoachTalk internal constructor(
 
     // The full analysis
 
+    @Throws(Exception::class)
     fun analysis(): List<CoachPart> = listOfNotNull(
         if (may(CoachPermission.Training)) trainingPart() else null,
         if (may(CoachPermission.Nutrition)) foodPart() else null,
@@ -281,6 +283,7 @@ class CoachTalk internal constructor(
     // One night and one activity
 
     /** Null without permission to look at sleep. */
+    @Throws(Exception::class)
     fun night(report: NightReport): CoachNote? {
         if (!may(CoachPermission.Sleep)) return null
         val note = health.nightNote(report)
@@ -288,6 +291,7 @@ class CoachTalk internal constructor(
     }
 
     /** Null without permission to look at training. */
+    @Throws(Exception::class)
     fun activity(report: ActivityReport): CoachNote? {
         if (!may(CoachPermission.Training)) return null
         val note = health.activityNote(report)
@@ -341,6 +345,7 @@ class CoachTalk internal constructor(
     }
 
     /** What makes sense to ask now, the most useful first. */
+    @Throws(Exception::class)
     fun suggestions(): List<Topic> {
         val food = may(CoachPermission.Nutrition)
         val target = profiles.target()

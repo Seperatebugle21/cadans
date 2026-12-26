@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Every place that a tab can open on top of its first screen.
 enum Route: Hashable {
-    case settings, profile, permissions, reminders, healthData, account, backup, trash, about, arrange
+    case settings, profile, permissions, reminders, healthData, account, backup, trash, about, updates, arrange
     case plan, programme, proposal(PlanWish), routine(String?), workout(String, justFinished: Bool), exercises, exercise(String), best(Move), lift(String), day(Day), muscles, session(SessionKind)
     case report, week(Int), recipes, shopping, recipe(String?), recipeLink, targets, nutrients(Day), product(String), avoid
     case recovery, body, sleep, night(Day), metric(Metric), activities, activity(String), links, checkIn(Day), milestones
@@ -15,7 +15,7 @@ enum Route: Hashable {
 
     var hue: Hue {
         switch self {
-        case .settings, .profile, .permissions, .reminders, .healthData, .account, .backup, .trash, .about, .arrange, .feedback, .developer, .adminReports, .adminFeedback, .adminProducts, .adminPeople, .adminPerson, .adminLetIn, .adminServer: .home
+        case .settings, .profile, .permissions, .reminders, .healthData, .account, .backup, .trash, .about, .updates, .arrange, .feedback, .developer, .adminReports, .adminFeedback, .adminProducts, .adminPeople, .adminPerson, .adminLetIn, .adminServer: .home
         case .plan, .programme, .proposal, .routine, .workout, .exercises, .exercise, .best, .lift, .day: .training
         case .recipes, .shopping, .recipe, .recipeLink, .targets, .nutrients, .product, .avoid: .food
         case .recovery, .body, .metric, .links, .report, .week: .health
@@ -120,7 +120,7 @@ struct MainTabs: View {
             ZStack {
                 TabView(selection: $app.tab) {
                     ForEach(AppModel.Tab.allCases, id: \.self) { tab in
-                        Stack(router: parts.router(tab), arrival: parts.arrival(tab), hue: tab.hue, barRoom: wide ? 40 : 104) { first(tab) }.tag(tab)
+                        Stack(router: parts.router(tab), arrival: parts.arrival(tab), place: tab.rawValue, hue: tab.hue, barRoom: wide ? 40 : 104) { first(tab) }.tag(tab)
                     }
                 }
                 .padding(.leading, wide ? 96 : 0)
@@ -135,7 +135,7 @@ struct MainTabs: View {
         }
         .background(app.tab.hue.ground(evening: evening).field.ignoresSafeArea())
         .environment(parts)
-        .fullScreenCover(isPresented: $app.workoutOpen) { WorkoutScreen() }
+        .fullScreenCover(isPresented: $app.workoutOpen) { WorkoutScreen().forgiving("workout") }
         .sheet(isPresented: $app.scanning) {
             ScannerSheet { code in
                 app.scanning = false
@@ -148,6 +148,7 @@ struct MainTabs: View {
             .environment(\.ground, AppModel.Tab.coach.hue.ground(evening: evening))
         }
         .modifier(MailCodeQuestion())
+        .modifier(FirstWords())
         .onChange(of: app.wanted, initial: true) {
             guard !app.wanted.isEmpty else { return }
             let wanted = app.wanted
@@ -280,6 +281,7 @@ struct Stack<Root: View>: View {
     @Environment(\.evening) private var evening
     @Bindable var router: Router
     let arrival: Arrival
+    let place: String
     let hue: Hue
     let barRoom: CGFloat
     @ViewBuilder let root: Root
@@ -287,6 +289,7 @@ struct Stack<Root: View>: View {
     var body: some View {
         NavigationStack(path: $router.path) {
             root
+                .forgiving(place)
                 .environment(\.rootArrival, arrival)
                 .environment(\.barRoom, barRoom)
                 .toolbar(.hidden, for: .tabBar)
@@ -304,6 +307,7 @@ struct Destination: View {
 
     var body: some View {
         screen
+            .forgiving(route.place)
             .environment(\.rootArrival, nil)
             .environment(\.barRoom, 40)
             .toolbar(.hidden, for: .tabBar)
@@ -322,6 +326,7 @@ struct Destination: View {
         case .backup: BackupScreen()
         case .trash: TrashScreen()
         case .about: AboutScreen()
+        case .updates: UpdatesScreen()
         case .arrange: ArrangeScreen()
         case .plan: PlanScreen()
         case .proposal(let wish): ProposalScreen(wish: wish)

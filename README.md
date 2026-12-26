@@ -19,7 +19,7 @@ Under 18 there are no calorie or weight targets. The app gives no medical advice
 
 ## Try it
 
-Open the [latest build](../../actions), choose a run and download `cadans-android-apk` at the bottom. The iPhone package is not signed yet. `docs/DEPLOYMENT.md` explains both, and how every new APK installs over the one before it.
+The [newest version](../../releases/latest) has an APK for Android and an IPA for the iPhone, and [one page](https://seperatebugle21.github.io/cadans/) explains to friends how to install them. The IPA is not signed. AltStore, SideStore, Flare Store, ESign, Feather and Scarlet can read a source with every new version. `docs/DEPLOYMENT.md` explains all of this. Every new APK installs over the one before it, and the app says when there is a new one.
 
 ## Work on it
 

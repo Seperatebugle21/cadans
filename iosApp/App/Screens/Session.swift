@@ -100,7 +100,7 @@ private struct PoseTile: View {
             .frame(width: 76, height: 76)
             .background(ground.panel, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
             .accessibilityHidden(true)
-            .task(id: exercise.id) { drawing = app.core.training.drawing(exercise: exercise) }
+            .task(id: exercise.id) { drawing = try? app.core.training.drawing(exercise: exercise) }
     }
 }
 
@@ -291,7 +291,7 @@ private struct SessionFigure: View {
             .padding(8)
             .accessibilityHidden(true)
             .task(id: exercise.id) {
-                let next = app.core.training.drawing(exercise: exercise)
+                let next = try? app.core.training.drawing(exercise: exercise)
                 withAnimation(.settle) { drawing = next }
             }
     }

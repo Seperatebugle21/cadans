@@ -3,12 +3,12 @@ import Foundation
 
 extension Snapshot {
     /// Null while there is no profile, so the widgets then invite to open the app.
-    static func make(_ core: AppCore) -> Snapshot? {
+    static func make(_ core: AppCore) throws -> Snapshot? {
         guard core.profiles.profile() != nil else { return nil }
         let t = core.texts()
         let today = core.today
-        let food = core.nutrition.summary(day: today)
-        let target = core.profiles.target()
+        let food = try core.nutrition.summary(day: today)
+        let target = try core.profiles.target()
         let goal = target.energyKcal?.doubleValue
         let energy = food.amount(.energy)
 
@@ -17,8 +17,9 @@ extension Snapshot {
             return "\(t.name(value: Nutrient.protein)) \(t.number(value: grams, decimals: 0))\(aim) g"
         }
         let active = core.training.activeWorkout()
-        let week = core.weekRhythm()
+        let week = try core.weekRhythm()
         let spoken = week.filter { $0.value > 0 }.map { "\(t.weekday(day: $0.day)) \(t.duration(minutes: Int32($0.value)))" }.joined(separator: ", ")
+        let next = try active?.name ?? core.training.nextRoutine()?.name ?? t[.noRoutinesTitle]
         return Snapshot(
             day: today.date,
             food: Food(
@@ -28,7 +29,7 @@ extension Snapshot {
             ),
             training: Training(
                 title: t[active == nil ? .widgetTrainingTitle : .resumeWorkout],
-                name: active?.name ?? core.training.nextRoutine()?.name ?? t[.noRoutinesTitle],
+                name: next,
                 weekStart: week.first?.day.date ?? today.date, minutes: week.map(\.value), letters: t.weekdayLetters(),
                 spoken: spoken.nonEmpty ?? t[.nothingLoggedYet]
             )

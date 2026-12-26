@@ -11,6 +11,7 @@ data class TrashItem(val collection: String, val id: String, val title: String, 
 
 /** Deleted items with a readable name. Kinds that make no sense on their own are left out. */
 class TrashBook internal constructor(private val store: RecordStore, private val shelves: Shelves, private val texts: () -> Texts) {
+    @Throws(Exception::class)
     fun items(): List<TrashItem> {
         val t = texts()
         return store.trash().mapNotNull { record ->

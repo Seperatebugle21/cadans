@@ -14,17 +14,17 @@ struct CoachScreen: View {
         let memories: [CoachMemory]
         let mayRemember: Bool
 
-        init(_ core: AppCore) {
+        init(_ core: AppCore) throws {
             let granted = core.profiles.consents().granted
             let areas = CoachPermission.entries.filter { $0 != .memory && $0 != .proactive }
-            day = core.talk.day()
-            parts = core.talk.analysis()
-            suggestions = core.talk.suggestions()
+            day = try core.talk.day()
+            parts = try core.talk.analysis()
+            suggestions = try core.talk.suggestions()
             on = areas.contains { granted.contains($0) }
             all = areas.allSatisfy { granted.contains($0) }
-            insights = core.coach.insights()
-            decisions = core.coach.decisions()
-            memories = core.coach.memories()
+            insights = try core.coach.insights()
+            decisions = try core.coach.decisions()
+            memories = try core.coach.memories()
             mayRemember = core.profiles.allows(permission: .memory)
         }
     }
@@ -79,7 +79,7 @@ struct CoachScreen: View {
             }
         }
         .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(t[.coachPermissions], systemImage: "slider.horizontal.3") { router.open(.permissions) } } }
-        .reads($data) { Shown($0) }
+        .reads($data) { try Shown($0) }
         .alert(t[.coachNotes], isPresented: $writing) {
             TextField(t[.noteLabel], text: $text)
             Button(t[.cancel], role: .cancel) {}
@@ -402,7 +402,7 @@ private struct AnswerBlock: View {
         case .weight: router.open(.metric(.weight))
         case .links: router.open(.links)
         case .permissions: router.open(.permissions)
-        default: app.train(app.core.training.nextRoutine())
+        default: app.train(try? app.core.training.nextRoutine())
         }
     }
 }

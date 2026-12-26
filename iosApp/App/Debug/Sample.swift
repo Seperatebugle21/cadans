@@ -22,10 +22,10 @@ enum Sample {
         }
         // The address leads nowhere, so everything social shows what was known last. Only with one of these there are fixed answers.
         let cloud = arguments.contains("-friends") || arguments.contains("-newphone")
-        let core = AppModel.platform(folder: folder, device: device, secrets: secrets, cloudUrl: cloud ? "http://127.0.0.1:9" : nil, answers: arguments.contains { ["-admin", "-newphone", "-online"].contains($0) } ? "SampleServer" : nil).core(clock: clock)
+        let core = AppModel.platform(folder: folder, device: device, secrets: secrets, cloudUrl: cloud ? "http://127.0.0.1:9" : nil, app: arguments.contains("-newer") ? ThisApp(version: Stops.app.version, build: 400, phone: Stops.app.phone) : Stops.app, answers: arguments.contains { ["-admin", "-newphone", "-online"].contains($0) } ? "SampleServer" : nil).core(clock: clock)
         if arguments.contains("-sample") { fill(core, clock, now: Date.now.ms) }
         // A training of forty minutes, so that a test does not have to wait for one.
-        if arguments.contains("-training"), let routine = core.training.nextRoutine() {
+        if arguments.contains("-training"), let routine = try? core.training.nextRoutine() {
             clock.stopAt(ms: Date.now.ms - 40 * 60_000)
             let workout = core.training.start(routine: routine, name: routine.name)
             core.training.saveWorkout(workout: workout.with(exercises: workout.exercises.map { $0.with(sets: $0.sets.map { $0.seconds == nil ? $0.with(weightKg: .some(40), reps: .some(8), done: true) : $0.with(done: true) }) }))
@@ -36,7 +36,25 @@ enum Sample {
             core.products.online = true
             core.store.putSetting(name: "products_recent", content: try! String(contentsOf: Bundle.main.url(forResource: "products", withExtension: "json")!, encoding: .utf8))
         }
+        // As if the app stopped the last time, with words in the error that may not go anywhere.
+        if arguments.contains("-stopped") { core.troubles.put(file: "signal 5\nplace night\n0   Cadans   0x0000000104f2b1c4 kfun:app.cadans.app.HealthBook#night(kotlinx.datetime.LocalDate){} + 512\n") }
+        if arguments.contains("-newer") {
+            core.store.putSetting(name: "release", content: #"{"version": "0.3.0", "build": 420, "page": "https://example.com/cadans", "news": {"en": ["A page that did not exist before."]}}"#)
+            core.store.putSetting(name: "release-looked", content: "\(Date.now.ms)")
+        }
+        if arguments.contains("-updated") { core.store.putSetting(name: "release-seen", content: "0.1.0") }
         return core
+    }
+
+    /// With -breaks and the name of a page, the first time that it reads goes wrong, with an error from the shared code.
+    @MainActor
+    static func faulty<Value>(_ read: @escaping (AppCore) throws -> Value, _ broken: Broken?) -> (AppCore) throws -> Value {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let broken, broken.turn == 0, let at = arguments.firstIndex(of: "-breaks"), arguments[at + 1] == broken.place else { return read }
+        return { core in
+            _ = try core.nutrition.recent(max: -1)
+            return try read(core)
+        }
     }
 
     /// The photo that a test gives, because a simulator has no camera.
@@ -100,7 +118,7 @@ enum Sample {
     }
 
     private static func train(_ core: AppCore, _ clock: SetClock, on day: Day, back: Int) {
-        guard let routine = core.training.nextRoutine() else { return }
+        guard let routine = try? core.training.nextRoutine() else { return }
         let start = core.store.now.at(day: day, minuteOfDay: 18 * 60)
         clock.stopAt(ms: start)
         let workout = core.training.start(routine: routine, name: routine.name)
@@ -195,7 +213,7 @@ enum Sample {
 
     private static func food(_ core: AppCore, _ today: Day) {
         let foods = [("havermout", 60.0), ("melk halfvol", 200), ("banaan", 120), ("volkoren brood", 105), ("kipfilet", 150), ("rijst", 180)].compactMap { name, grams in
-            core.nutrition.search(text: name).first { $0.per100g.amounts.count > 6 }.map { (food: $0, grams: grams) }
+            (try? core.nutrition.search(text: name))?.first { $0.per100g.amounts.count > 6 }.map { (food: $0, grams: grams) }
         }
         for back in 0...21 {
             for (index, item) in foods.enumerated() where back > 0 || index < 5 {
@@ -263,6 +281,7 @@ final class SampleServer: URLProtocol {
         case "news_mark": return "\(Self.coded)\(Self.closed)"
         case "friend_answer": Self.coded = false
         case "routine_close": Self.closed = true
+        case "send_feedback": break
         case "products_since", "media_left": return [Any]()
         default: break
         }

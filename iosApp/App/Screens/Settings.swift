@@ -4,11 +4,14 @@ import SwiftUI
 struct SettingsScreen: View {
     @Environment(AppModel.self) private var app
     @Environment(\.ground) private var ground
+    @Environment(Router.self) private var router
+    @State private var newer: [Version]?
 
     var body: some View {
         @Bindable var app = app
         let t = app.t
         Board(title: t[.settings]) {
+            if let version = newer?.first { Section { UpdateCard(version: version) { router.open(.updates) }.plainRow() } }
             Section {
                 link(.profile, .profileAndGoals, "person")
                 link(.permissions, .coachPermissions, "lightbulb")
@@ -42,10 +45,12 @@ struct SettingsScreen: View {
             }
             Section {
                 link(.feedback, .feedbackTitle, "bubble.left")
+                SettingLink(route: .updates, title: .updates, symbol: "arrow.triangle.2.circlepath", note: newer?.first.map { t.with(key: .updateReady, first: $0.name) })
                 link(.about, .about, "info.circle")
             }
             DeveloperPart(title: t[.developer])
         }
+        .reads($newer) { [$0.updates.newer()].compactMap { $0 } }
         .task(id: app.social?.moderator) {
             // For somebody who never opened the part with friends. The pages themselves say what is wrong.
             try? await app.core.social?.look()
@@ -251,6 +256,10 @@ struct AppleHealthButton: View {
                 .disabled(busy)
             } else { Quiet(t[.healthUnavailable]) }
             if let message { Text(message).look(.name) }
+            if app.healthConnected {
+                Quiet("\(t[.healthByItself]) \(t[.healthNowAndThen])")
+                if let read = app.healthRead { Quiet(t.lastRead(epochMs: read.ms)) }
+            }
             Quiet(t[.healthReadsMost])
         }
     }
@@ -318,7 +327,7 @@ struct TrashScreen: View {
                 }
             }
         }
-        .reads($items) { $0.trash.items() }
+        .reads($items) { try $0.trash.items() }
     }
 }
 

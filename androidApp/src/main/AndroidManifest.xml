@@ -32,6 +32,8 @@
     <uses-permission android:name="android.permission.health.READ_VO2_MAX" />
     <!-- Without this one Health Connect only gives the last 30 days. -->
     <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY" />
+    <!-- And without this one only while the app is open. -->
+    <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
 
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
 

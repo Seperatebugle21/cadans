@@ -2,7 +2,22 @@
 
 The newest version is at the top. Versions follow [semantic versioning](https://semver.org).
 
-## 0.1.0, not released yet
+## 0.2.0
+
+- **New versions**: a card on *Today* and a row in *Settings* say when there is one, with a link to download it. After an update the app shows once what is new.
+- **One page for friends** with always the newest IPA and APK, how to install them, and a film about the app
+- **A source for the iPhone** that AltStore, SideStore, Flare Store, ESign, Feather and Scarlet can read, so that they offer new versions by themselves
+- **After the app stopped**, one tap tells the maker what went wrong. You see first what is sent, and nothing about your health is in it.
+- **A page that breaks** no longer ends the app. The rest goes on.
+- **Health data** is read each time the app opens, every ten minutes while it is open, and now and then while it is closed. The page says when it last read.
+- **Trainings that you do in Cadans** stand between your activities, once, also when your watch recorded them too
+- Opening a strength training between the activities no longer ends the app
+- Many more ways to ask the coach something through Siri
+- A challenge on *Today* only moves down when the whole goal is reached
+
+## 0.1.0
+
+Never given out as a release. Only as builds for a few people.
 
 The first version, for Android 8 and newer and iOS 17 and newer.
 

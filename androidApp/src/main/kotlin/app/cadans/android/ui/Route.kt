@@ -58,6 +58,7 @@ sealed interface Route {
     @Serializable data object Trash : Route
     @Serializable data object Account : Route
     @Serializable data object About : Route
+    @Serializable data object Updates : Route
     @Serializable data object Feedback : Route
     @Serializable data object Developer : Route
     @Serializable data object AdminReports : Route
