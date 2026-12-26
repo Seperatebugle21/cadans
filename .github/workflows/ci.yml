@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: One test through the screen of the iPhone, to find out why it fails, the word package for only the app of the iPhone, or the word screens for all tests on the iPhone without the app. Leaves out everything else.
+        description: One test through the screen of the iPhone, to find out why it fails, the word package for only the app of the iPhone, the word screens for all tests on the iPhone without the app, or the word unit for only the tests without a screen. Leaves out everything else.
       times:
         description: How often to repeat that test
         default: "5"
@@ -241,11 +241,11 @@ jobs:
           OLDER: ${{ github.event.inputs.ios }}
       - name: Unit tests
         # Both halves, because a virtual iPhone that did nothing yet is too slow for the first test on its screen.
-        if: ${{ matrix.part != 'one' }}
+        if: ${{ matrix.part != 'one' || github.event.inputs.only == 'unit' }}
         run: tools/xcode.sh test-without-building -destination "$PHONE" -only-testing:CadansTests -resultBundlePath out/unit.xcresult
       # Also when a unit test failed, because waiting for a Mac takes longer than these tests.
       - name: Tests through the screen
-        if: ${{ !cancelled() && steps.phone.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.phone.outcome == 'success' && github.event.inputs.only != 'unit' }}
         run: |
           # Only one test is repeated. All of them five times would never be done in time.
           repeat=()

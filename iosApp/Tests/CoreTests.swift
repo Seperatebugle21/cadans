@@ -1,5 +1,6 @@
 @testable import Cadans
 import CadansCore
+import CoreML
 import Vision
 import XCTest
 
@@ -212,7 +213,26 @@ final class CoreTests: XCTestCase {
         let plate = Dictionary(uniqueKeysWithValues: lines.filter { $0[0] == "plate" }.map { ($0[1], Double($0[2]) ?? 0) })
         let items = PlateReader.shared.read(numbers: numbers, foods: foods, shot: PlateShot(size: .normal, tilt: 0, way: .pi / 2, edges: PlateEdges.companion.whole))
         XCTAssertEqual(Set(items.map(\.food.name)), Set(plate.keys))
-        for item in items { XCTAssertEqual(item.grams, plate[item.food.name] ?? 0, accuracy: (plate[item.food.name] ?? 0) * 0.2, item.food.name) }
+        let said = try Self.said(photo)
+        for item in items { XCTAssertEqual(item.grams, plate[item.food.name] ?? 0, accuracy: (plate[item.food.name] ?? 0) * 0.2, "\(item.food.name). \(said)") }
+    }
+
+    /// How large everything is that goes from one model to the other, to find out where a phone starts to count differently.
+    private static func said(_ photo: CGImage) throws -> String {
+        func size(_ numbers: [Float]) -> String { String(format: "%.3f", numbers.reduce(0) { $0 + Double($1) * Double($1) }.squareRoot()) }
+        let pixels = try PlateLooker.pixels(photo)
+        let seen = try PlateLooker.run("PlateEyes", ["image": MLFeatureValue(shapedArray: pixels)])
+        let found = try PlateLooker.run("PlateFood", ["tokens": try PlateLooker.value(seen, "tokens"), "pool": try PlateLooker.value(seen, "pool")])
+        var parts = ["pixels \(size(pixels.scalars))"]
+        func add(_ from: MLFeatureProvider, _ names: [String]) throws {
+            for name in names {
+                let numbers = try PlateLooker.value(from, name).shapedArrayValue(of: Float.self)?.scalars ?? []
+                parts.append("\(name) \(size(numbers))")
+            }
+        }
+        try add(seen, ["tokens", "pool"])
+        try add(found, ["present", "here", "weight", "middle", "food", "mass", "rich"])
+        return parts.joined(separator: " ")
     }
 
     func testDaysGoToSwiftAndBack() {

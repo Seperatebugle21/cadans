@@ -22,7 +22,7 @@ enum PlateLooker {
         )
     }
 
-    private static func run(_ name: String, _ inputs: [String: MLFeatureValue]) throws -> MLFeatureProvider {
+    static func run(_ name: String, _ inputs: [String: MLFeatureValue]) throws -> MLFeatureProvider {
         guard let place = Bundle.main.url(forResource: name, withExtension: "mlmodelc") else { throw Trouble.unusable }
         let settings = MLModelConfiguration()
         #if targetEnvironment(simulator)
@@ -32,7 +32,7 @@ enum PlateLooker {
         return try MLModel(contentsOf: place, configuration: settings).prediction(from: MLDictionaryFeatureProvider(dictionary: inputs))
     }
 
-    private static func value(_ from: MLFeatureProvider, _ name: String) throws -> MLFeatureValue {
+    static func value(_ from: MLFeatureProvider, _ name: String) throws -> MLFeatureValue {
         guard let value = from.featureValue(for: name) else { throw Trouble.unusable }
         return value
     }
