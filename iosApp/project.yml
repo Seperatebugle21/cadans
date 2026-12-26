@@ -76,6 +76,8 @@ targets:
         PRODUCT_NAME: Cadans
         FRAMEWORK_SEARCH_PATHS: ["$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"]
         OTHER_LDFLAGS: ["$(inherited)", "-framework", "CadansCore", "-lsqlite3"]
+        # Xcode would write classes with the names of the models, and PlateFood is already a class of the shared code.
+        COREML_CODEGEN_LANGUAGE: "None"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
       configs:
