@@ -56,7 +56,11 @@ Last updated on 26 December 2026, version 0.1.0.
 
 Accounts, sync and friends need a server. The owner made a Supabase project on 22 December 2026, and the builds use it since then. Every build checks from outside that the database is complete, closed to strangers and that signing in is on. The owner signed in on it with Google the same day. Sync between two phones, friends and photos **have not been tried on it yet**. Without the address of a server the apps hide these screens: [DEPLOYMENT](docs/DEPLOYMENT.md).
 
-**Last round, 24 December 2026.** Passed: 392 tests of the core (one is skipped), 374 checks of the database, and 145 tests of the Android app. The released Android app also passed on virtual phones with Android 8 and 17. The iPhone app passed on virtual iPhones: 58 tests of training, food and health on iOS 26.2, and 66 of friends and the coach on iOS 26.2 and 26.5. On iOS 18.6 every one of these tests passed too. One of them, for the admin pages, first failed there twice because the test tapped on the strip at the very bottom that belongs to iOS. The test now scrolls on, and passed three times out of three. On iOS 17 the app was never tried. One iPhone test needs a real camera and is skipped there. The real server has every file up to `0008_routines.sql`.
+**Last round, 26 December 2026.** Passed: 461 tests of the core, of which 25 need a server and got a local one, 374 checks of the database, and 158 tests of the Android app. The released Android app also passed 14 of 14 on virtual phones with Android 8 and 17. On a virtual iPhone with iOS 26.5 all 52 tests through the screen passed: 22 of training, food and health, 27 of friends and the coach, and 3 that open every screen. So did the 43 without a screen, except one that needs a real camera and is skipped. On iOS 18.6 the 22 of training, food and health passed too. Friends and the coach passed on iOS 26.2 one version earlier, before the coach was made faster.
+
+Two of the 22 needed a second go on iOS 26.5. In one the test tapped on the keyboard that lay over a button. That test now looks at the keyboard, and passed four times out of four. In the other a workout that was going on did not open after a tap. The cause was not found. A new test does only that, right after the app opens, and passed ten times out of ten on iOS 26.2 and on iOS 26.5, with two taps each time.
+
+On iOS 17 the app was never tried. The real server has every file up to `0008_routines.sql`.
 
 ## Not built
 
