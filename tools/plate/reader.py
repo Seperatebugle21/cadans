@@ -4,7 +4,9 @@ import numpy as np
 from math import exp, log
 from foods import NAMES, IX, PORTION, PIECE, DENS, N, MIX, ALIKE, VAL, covers, s
 
-K3 = dict(MAYBE=0.35, SURE=0.6, SAME=0.5, MOST=7, EMPTY=0.3, CAL=(1.2, 0.45), RICH=0.5, ANGLE=0.78, PIECES=0.33, LAST=0.15, MANY=1.9, BYSIZE=0.5)
+K3 = dict(
+    MAYBE=0.35, SURE=0.6, SAME=0.5, MOST=7, EMPTY=0.3, CAL=(1.2, 0.45), RICH=0.5, ANGLE=0.78, PIECES=0.33, LAST=0.15, MANY=1.9, BYSIZE=0.5, CLEAR=0.6, OVER=0.95
+)
 
 
 def read(o, j, cm, flat, k=K3, inside=None, fixed=None, area=None):
@@ -33,7 +35,11 @@ def read(o, j, cm, flat, k=K3, inside=None, fixed=None, area=None):
         for x in sorted([n for n in range(N) if ch[n] > k["MAYBE"]], key=lambda n: -ch[n]):
             if len(kept) == k["MOST"]:
                 break
-            if not any((ALIKE[x, b] or MIX[x] or MIX[b]) and max(wi(x, b), wi(b, x) if ALIKE[x, b] else 0) > k["SAME"] for b in kept):
+            if not any(
+                (ALIKE[x, b] or MIX[x] or MIX[b])
+                and max(wi(x, b), wi(b, x) if ALIKE[x, b] else 0) > (k["SAME"] if ALIKE[x, b] or ch[x] < k["CLEAR"] else k["OVER"])
+                for b in kept
+            ):
                 kept.append(x)
         # Better one doubtful food than nothing.
         if not kept and ch.max() > k["LAST"]:

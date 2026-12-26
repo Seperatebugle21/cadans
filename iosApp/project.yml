@@ -34,6 +34,11 @@ targets:
       - path: ../build/catalog/off.db
         buildPhase: resources
         group: Catalog
+      # The two models that see what is on a plate, made for Core ML out of the same numbers as the ones for Android.
+      - path: Models/PlateEyes.mlpackage
+        buildPhase: sources
+      - path: Models/PlateFood.mlpackage
+        buildPhase: sources
       - path: ../sounds/raw
         buildPhase: resources
         group: Sounds

@@ -15,6 +15,8 @@
 - A product that nobody registered has to be entered by somebody and looked at by an admin before others see it. A wrong value that the admin does not notice then reaches everybody, until an admin removes the product.
 - Numbers that a shop makes itself, such as for weighed cheese (they start with 2), mean something else in every shop, so they are not shared.
 - **A photo of a label can be read wrongly.** In a test with 947 labels 6% of the values were wrong and 4% were missing (`AI_MODELS.md`). It knows the Latin letters only, and shine, folds and very small print make it worse. The app asks to compare every number with the pack.
+- **The kcal of a photo of a plate are an estimate.** On plates that were weighed it was 25 % off on average. On photos from the internet it missed about three in ten foods, most of all small things next to a large dish (`AI_MODELS.md`). It knows 285 foods and cannot see oil, butter, sugar or what lies underneath. It needs to know how big the plate is. It was never tried with people who photograph their own plate. The app always shows the list before it is added.
+- **The models for the plate make each app about 100 MB larger.**
 - **A recipe from a link** works when the page lists its ingredients in the way that search engines read, or when you paste them. Some sites refuse apps. What a spoon, an onion or "a handful" weighs is an average, so the kcal are an estimate.
 - The menu for the week comes from simple rules. It knows no seasons, prices or what is in your fridge.
 - The muscle map is an estimate from your sets. It knows nothing about a muscle that is sore from something else.

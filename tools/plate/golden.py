@@ -1,11 +1,11 @@
-"""The photo for the tests on both phones, and what has to be seen in it. python golden.py <head> <id>"""
+"""The photo for the tests on both phones, and what has to be seen in it. python golden.py <head> <id> <cw> <cn>"""
 
 import os
 
 CADANS = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import sys, os, json
 
-f, pid = sys.argv[1:3]
+f, pid, cw, cn = sys.argv[1], sys.argv[2], float(sys.argv[3]), float(sys.argv[4])
 sys.argv = sys.argv[:1]
 import numpy as np, cv2, tensorflow as tf
 from say import say
@@ -16,13 +16,13 @@ sys.argv = ["zoom", "A", "0", "1"]
 from zoom import big
 
 O = CADANS + "/androidApp/src/androidTest/assets/"
-L = {l.split("|")[0]: l.split("|")[1] for l in open("test/truth.txt", encoding="utf-8")}
+L = {l.split("|")[0]: l.split("|")[1] for n in ("truth", "truthc") for l in open(f"test/{n}.txt", encoding="utf-8")}
 cv2.imwrite(O + "plate.jpg", big(pid, L[pid], 768), [cv2.IMWRITE_JPEG_QUALITY, 88])
 im = cv2.imread(O + "plate.jpg")
 x = cv2.resize(im, (256, 256), interpolation=cv2.INTER_AREA)[:, :, ::-1].astype(np.float32) / 127.5 - 1
 i = tf.lite.Interpreter("out/eyes8.tflite", num_threads=1)
 r = i.get_signature_runner("serving_default")(image=x[None])
-o = say(f, r["tokens"], r["pool"])
+o = say(f, r["tokens"], r["pool"], cw=cw, cn=cn)
 p = s(o["lp"][0])
 q = R3.read(o, 0, 27.0, 1.0)
 open(O + "plate.txt", "w").write(

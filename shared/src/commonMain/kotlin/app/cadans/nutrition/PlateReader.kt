@@ -43,6 +43,10 @@ object PlateReader {
 
     /** How much of a food has to lie at the places of another one before the two are about the same thing. */
     private const val SAME = 0.5
+
+    /** Rice under a curry is really there too. So what is this clear only goes when it lies almost completely under the other one. */
+    private const val CLEAR = 0.6
+    private const val UNDER = 0.95
     private const val MOST = 7
 
     /** A place that is less likely to be food than this says nothing about which food it is. */
@@ -106,7 +110,7 @@ object PlateReader {
                 val alike = one.food.looksLike(other.food)
                 // Lasagne is made of pasta, meat and tomato. Those are not there once more.
                 val part = other.food.mixed || one.food.mixed
-                (alike || part) && max(one.within(other), if (alike) other.within(one) else 0.0) > SAME
+                (alike || part) && max(one.within(other), if (alike) other.within(one) else 0.0) > if (alike || one.chance < CLEAR) SAME else UNDER
             }
             if (!again) kept += one
         }

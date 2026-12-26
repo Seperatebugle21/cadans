@@ -1,6 +1,6 @@
 # AI and models
 
-**Advice comes from fixed rules**, and the app says so. There are three models, and all of them run on the phone: one finds joints in the camera picture, to count repetitions. One reads the letters on a photo of a label. The third is the language model of the iPhone itself, for questions that the rules do not know.
+**Advice comes from fixed rules**, and the app says so. The models that it does use all run on the phone: one finds joints in the camera picture, to count repetitions. One reads the letters on a photo of a label. One sees what lies on a plate. And the language model of the iPhone itself answers questions that the rules do not know.
 
 ## The coach
 
@@ -198,6 +198,53 @@ The shared code knows tables with one or more columns, running text, values befo
 - **Privacy.** The photo is read on the phone and then forgotten. ML Kit would send usage data to Google; the parts that do this are taken out of the app (`AndroidManifest.xml`).
 - **Licence.** ML Kit is free but not open source.
 
+## A photo of the plate
+
+What lies on it, how many pieces, how many grams and the kcal. Everything happens on the phone, it costs nothing, and the photo is forgotten afterwards.
+
+| Step | How |
+| --- | --- |
+| Look | The picture part of [SigLIP 2](https://github.com/google-research/big_vision), an open model by Google (Apache 2.0). It says something about the whole photo and about each of its 256 places. |
+| Recognise and weigh | A part that was trained for this app, with 2.4 million numbers. For each of 285 foods (`data/plate.tsv`) it gives the chance that it is there, and for each place what lies there, how heavy a square centimetre of it is, and where the middle of a piece is. |
+| Read | `PlateReader.kt`, the same on both phones: which foods to say, how the places are divided between them, the grams, the pieces and the kcal. |
+
+The size comes from the plate. The app draws a ring, and somebody says once how big the plate is. Holding the phone at an angle is corrected with the sensor for that.
+
+**Trained with** about 4,400 plates of [Nutrition5k](https://github.com/google-research-datasets/Nutrition5k), of which every ingredient was weighed, photographed from above with a camera that measures height, and from the sides. Then 22,700 photos from the internet with boxes around the food, and 13,900 of dishes with only a name, both from the training part of Open Images. The last round put two dishes on one plate, because a second dish was often missed. No photo of a user was used. The scripts are in [tools/plate](../tools/plate/README.md).
+
+### How good it is
+
+Measured on 25 and 26 December 2026 with the model that is in the apps, on photos that were never trained on.
+
+**505 plates that were really weighed**, the official test part of Nutrition5k, seen straight from above. The model never trained with them, but the scale for the grams was chosen with them:
+
+| | |
+| --- | --- |
+| kcal of a plate | 25 % off on average, half of them less than 20 % |
+| Grams of a plate | 24 % off on average |
+| Foods of more than 5 g that it finds, or something of the same kind | 76 of 100 |
+
+For comparison: the makers of Nutrition5k came to [26 % for kcal](https://openaccess.thecvf.com/content/CVPR2021/papers/Thames_Nutrition5k_Towards_Automatic_Nutritional_Understanding_of_Generic_Food_CVPR_2021_paper.pdf) with a flat photo, and trained people who had to guess from a photo to 41 %.
+
+**231 photos from the internet**, of every kind of plate and from every angle. Before the model saw a photo, the AI that builds this app wrote down what lies on it, how many pieces and how much, by looking at it. Nobody weighed those plates and no person checked the list, so the grams and kcal there are themselves an estimate.
+
+| | 124 photos used while improving | 107 photos kept for the end, nothing was changed after them |
+| --- | --- | --- |
+| The main food of the photo found | 85 of 100 | 93 of 100 |
+| All foods found | 72 of 100 | 73 of 100 |
+| Found, or among the choices the app shows | 79 of 100 | 75 of 100 |
+| Right, of what it says | 85 of 100 | 88 of 100 |
+| Pieces: exactly the same number | 44 of 100 | 42 of 100 |
+| Pieces: at most one off, or a quarter with many | 64 of 100 | 74 of 100 |
+| kcal, half of the photos within | 26 % of the estimate | 26 % of the estimate |
+
+So it helps to fill in a meal quickly, and it does not replace a scale. The app always shows the list first, says when it doubts, and lets you change everything.
+
+- **What nobody can see:** oil, butter and sugar, what lies underneath, and how deep a bowl is.
+- **What it does badly:** a food that is not among the 285, small things next to a large dish such as a sauce or some salad, the rice under a curry (it says too little), food that is cut off by the edge, and a heap of pieces on top of each other.
+- **Size:** the two files together take about 102 MB on Android and 95 MB on an iPhone.
+- **Not measured:** plates photographed by people with this app.
+
 ## Muscle map
 
 `Fatigue.kt` adds up what each muscle did in the last four days, in hard sets, also as a helper in other exercises and in sports. After a few sets a muscle needs a day to a day and a half, after many up to three days and a half. That follows what studies find on average. Nothing is measured, and the page says so.
@@ -212,6 +259,5 @@ The shared code knows tables with one or more columns, running text, values befo
 | --- | --- |
 | Recognising the exercise or judging form | Counting misses too many repetitions for that. Wrong advice about form can hurt. |
 | The same on Android | When phones offer a model for free without a large download |
-| Recognising food on a photo | No clearly licensed model was found. Portion sizes from a photo stay a rough guess. |
 
 No option that sends health data to an outside AI service is planned.

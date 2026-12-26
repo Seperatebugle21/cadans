@@ -1,6 +1,6 @@
 # Project status
 
-Last updated on 24 December 2026, version 0.1.0.
+Last updated on 26 December 2026, version 0.1.0.
 
 **Phase:** a first version of both apps. Everything below under *Works* is built, connected to storage and covered by automatic tests. The owner uses both apps on phones. What came with the last round was not on a phone yet.
 
@@ -15,7 +15,7 @@ Last updated on 24 December 2026, version 0.1.0.
 | Training: exercises, a plan by muscles, intensity, length and days, routines, fixed days and skipping, workout, rest timer, records, progress | Tested | Tested |
 | A moving drawing and a short explanation for each of the 2569 exercises | Tested | Tested |
 | Guided sessions with a drawing, a timer and a voice | Tested, the voice never heard on a real phone | Tested, the voice never heard on a real phone |
-| Sending a routine to a friend | Tested against a local server. The real one still needs `0008_routines.sql` | Same core, own screens tested with a stand-in server |
+| Sending a routine to a friend | Tested against a local server, never between two real phones | Same core, own screens tested with a stand-in server |
 | Small sounds in a workout, with an icon to turn them off | Tested, never heard on a real phone | Tested, never heard on a real phone |
 | Records of push-ups, plank, squats and pull-ups, by camera or by hand | Tested | Tested |
 | A page for each day of this week with everything to do | Tested | Tested |
@@ -26,6 +26,7 @@ Last updated on 24 December 2026, version 0.1.0.
 | Trainings in Apple Health and Fitness, with time and energy | Not built for Health Connect | Tested in the simulator, never with a heart rate sensor |
 | Food: search, barcode, recipes, saved meals, meals that fit the day, planning, shopping list, nutrients | Tested | Tested |
 | Values from a photo of a label | Tested with labels in many shapes and with text from 947 real photos. Never with the camera of a phone | The same |
+| A photo of the plate: what lies on it, how much, how many pieces and the kcal | The same photo gives the expected answer in a test. How good it is was measured on 505 weighed plates and 231 photos from the internet, see [AI_MODELS](docs/AI_MODELS.md). **Never with the camera of a phone** | The same |
 | A recipe from a link or from pasted ingredients | Tested with saved pages, not with sites that change | The same core, own screen tested |
 | A menu for the week, with the shopping list | Tested | Tested |
 | Sleep, measurements, check-in, recovery, activities, reports | Tested | Tested |
@@ -87,7 +88,7 @@ On an iPhone with iOS 26.2 the muscle map stopped answering when somebody chose 
 
 ## Next steps
 
-1. Try what is new on a phone: Siri, a photo of a label, a guided session, a routine for a friend and a QR code.
+1. Try what is new on a phone: a photo of a plate, a plank that counts by itself, the page of an activity with a real route, Siri with the app locked, a photo of a label, a guided session, a routine for a friend and a QR code.
 2. Check the trademarks for the name ([BRAND](docs/BRAND.md)), and choose a licence for the code.
 3. See whether a code by e-mail arrives from the real server. Then try a new phone, sync, friends and photos with two phones.
 4. An Apple Developer account, if the iPhone app has to go in the App Store or needs push notifications.
