@@ -43,6 +43,7 @@ import app.cadans.android.ui.parts.Stepper
 import app.cadans.app.Report
 import app.cadans.app.ReportGroup
 import app.cadans.app.ReportPeriod
+import app.cadans.text.ChartScale
 import app.cadans.text.T
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -128,6 +129,6 @@ private fun Movement(report: Report) {
     val title = t[if (report.barsAreWeeks) T.ReportPerWeek else T.ReportPerMonth]
     Column(Modifier.padding(top = 20.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Quiet(title)
-        Chart(points, { t.duration(it.roundToInt()) }, title, bars = true)
+        Chart(points, { t.duration(it.roundToInt()) }, title, scale = ChartScale.Minutes, bars = true)
     }
 }

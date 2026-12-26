@@ -53,6 +53,7 @@ import app.cadans.android.ui.parts.rows
 import app.cadans.model.Equipment
 import app.cadans.model.Exercise
 import app.cadans.model.Muscle
+import app.cadans.text.ChartScale
 import app.cadans.text.T
 import kotlin.math.roundToInt
 
@@ -175,6 +176,7 @@ fun ExerciseScreen(go: Navigator, id: String) {
                 Chart(
                     points.map { p -> Point(p.day.toEpochDays().toDouble(), t.date(p.day), if (ofMax) p.estimatedMaxKg else (if (ofTime) p.topSeconds else p.topReps)?.toDouble()) }.filter { it.value != null },
                     { if (ofMax) t.kg(it) else if (ofTime) t.held(it.roundToInt()) else t.with(T.RepsCount, t.number(it)) }, t[T.Progress],
+                    scale = if (ofMax) ChartScale.Tenths else if (ofTime) ChartScale.Seconds else ChartScale.Whole,
                 )
                 if (ofMax) Quiet(t[T.EstimatedMaxNote], Modifier.padding(top = 8.dp))
             }

@@ -8,6 +8,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -142,7 +143,8 @@ class SocialFlowTest : AppTest() {
         see(t[T.EntryToday])
         ui.onNodeWithText(t[T.Save]).assertIsNotEnabled()
         tap("+25")
-        ui.onNodeWithText(t[T.Save]).assertIsEnabled()
+        // Nothing can be saved while the page still asks for the latest state.
+        ui.waitUntil(5000) { ui.onAllNodes(hasText(t[T.Save]) and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
         shoot("challenge-enter")
         scrollTo(t[T.ConfirmYes])
         shoot("challenge-confirm")

@@ -118,7 +118,8 @@ private struct Weeks: View {
             SeriesChart(
                 title: t[.aimWeeks],
                 points: programme.levels.enumerated().map { Point(x: Double($0.offset), label: $0.offset == 0 ? t[.today] : t.with(key: .aimWeekNumber, first: $0.offset), value: $0.element.doubleValue) },
-                format: { t.amount(aim: programme.aim, value: $0) }
+                format: { t.amount(aim: programme.aim, value: $0) },
+                scale: ChartScale.companion.of(aim: programme.aim)
             )
             Rows(shown, id: \.number) { row($0) }
             if shown.count < weeks.count { Button(t[.aimAllWeeks]) { withAnimation(.settle) { all = true } }.flush() }

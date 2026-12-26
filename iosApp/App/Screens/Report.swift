@@ -94,7 +94,7 @@ struct ReportScreen: View {
         }
         return VStack(alignment: .leading, spacing: 8) {
             Quiet(t[report.barsAreWeeks ? .reportPerWeek : .reportPerMonth])
-            SeriesChart(title: t[report.barsAreWeeks ? .reportPerWeek : .reportPerMonth], points: points, format: { t.duration(minutes: Int32($0.rounded())) }, bars: true)
+            SeriesChart(title: t[report.barsAreWeeks ? .reportPerWeek : .reportPerMonth], points: points, format: { t.duration(minutes: Int32($0.rounded())) }, scale: .minutes, bars: true)
         }
     }
 }

@@ -121,7 +121,7 @@ struct ActivityScreen: View {
             Block(title: t[.speedTitle]) {
                 SeriesChart(
                     title: t[.speedTitle], points: way.map { Point(x: $0.metres, label: t.distance(metres: $0.metres), value: $0.metresPerSecond?.doubleValue) },
-                    format: { t.pace(type: type, metresPerSecond: $0) }, fromZero: false
+                    format: { t.pace(type: type, metresPerSecond: $0) }, scale: .tenths, fromZero: false
                 )
             }
         }

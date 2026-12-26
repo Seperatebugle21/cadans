@@ -53,6 +53,7 @@ import app.cadans.health.ActivityReport
 import app.cadans.health.ActivityTrack
 import app.cadans.health.Vital
 import app.cadans.model.DataSource
+import app.cadans.text.ChartScale
 import app.cadans.text.T
 import app.cadans.text.Texts
 import kotlinx.coroutines.CancellationException
@@ -152,7 +153,7 @@ fun ActivityScreen(go: Navigator, id: String) {
 private fun LazyListScope.charts(report: ActivityReport, t: Texts) {
     val way = report.along
     if (way.any { it.metresPerSecond != null }) item {
-        Section(t[T.SpeedTitle]) { Chart(way.map { Point(it.metres, t.distance(it.metres), it.metresPerSecond) }, { t.pace(report.activity.type, it) }, t[T.SpeedTitle]) }
+        Section(t[T.SpeedTitle]) { Chart(way.map { Point(it.metres, t.distance(it.metres), it.metresPerSecond) }, { t.pace(report.activity.type, it) }, t[T.SpeedTitle], scale = ChartScale.Tenths) }
     }
     if (way.any { it.altitudeM != null } && (report.ascentM ?: 0) >= 10) item {
         Section(t[T.HeightTitle]) { Chart(way.map { Point(it.metres, t.distance(it.metres), it.altitudeM) }, { "${t.number(it)} m" }, t[T.HeightTitle]) }

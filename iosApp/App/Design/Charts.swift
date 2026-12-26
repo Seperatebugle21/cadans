@@ -21,6 +21,7 @@ struct SeriesChart: View {
     let title: String
     let points: [Point]
     let format: (Double) -> String
+    var scale = ChartScale.whole
     var bars = false
     var fromZero: Bool?
     var reference: Reference?
@@ -75,7 +76,7 @@ struct SeriesChart: View {
     private func plot(_ shown: Point) -> some View {
         let values = known.compactMap(\.value) + [reference?.value].compactMap { $0 }
         let low = (fromZero ?? bars) ? 0 : values.min() ?? 0
-        let ticks = Ticks.between(low, values.max() ?? 1)
+        let ticks = scale.ticks(low: low, high: values.max() ?? 1).map(\.doubleValue)
         let first = points.first?.x ?? 0
         let last = points.last?.x ?? 1
         let edge = bars ? 0.5 : max((last - first) * 0.03, 0.01)
@@ -124,7 +125,7 @@ struct SeriesChart: View {
                 AxisGridLine().foregroundStyle(ground.rule)
                 AxisValueLabel {
                     if let value = mark.as(Double.self) {
-                        Text(format(value).split(separator: " ").first.map(String.init) ?? "").look(.tiny).foregroundStyle(ground.quiet)
+                        Text(scale.label(value: value, text: format(value))).look(.tiny).foregroundStyle(ground.quiet)
                     }
                 }
             }
@@ -159,19 +160,6 @@ struct SeriesChart: View {
         guard points.count > (bars ? 8 : room) else { return points.map(\.x) }
         let every = Double(points.count - 1) / Double(room - 1)
         return (0..<room).map { points[Int((Double($0) * every).rounded())].x }
-    }
-}
-
-enum Ticks {
-    /// Round steps that cover the data: 0, 50, 100 instead of 0, 37, 74.
-    static func between(_ low: Double, _ high: Double, count: Double = 3) -> [Double] {
-        guard high > low else { return [low, low + 1] }
-        let raw = (high - low) / count
-        let power = pow(10, floor(log10(raw)))
-        let step = ([1, 2, 2.5, 5, 10].first { $0 * power >= raw } ?? 10) * power
-        var ticks = [floor(low / step) * step]
-        while let last = ticks.last, last < high { ticks.append(last + step) }
-        return ticks
     }
 }
 

@@ -45,14 +45,12 @@ import androidx.compose.ui.unit.dp
 import app.cadans.android.ui.Figure
 import app.cadans.android.ui.LocalGround
 import app.cadans.android.ui.LocalTexts
+import app.cadans.text.ChartScale
 import app.cadans.text.T
 import kotlin.math.abs
 import kotlin.math.ceil
-import kotlin.math.floor
-import kotlin.math.log10
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.pow
 import kotlin.math.roundToInt
 
 /** One point of a chart. [x] places it, [label] names it. A null [value] is a gap, not a zero. */
@@ -65,16 +63,6 @@ private data class Ink(val mark: Color, val faint: Color, val pop: Color, val gr
 @Composable
 private fun ink() = LocalGround.current.let { Ink(it.mark, it.panel, it.pop, it.rule, it.quiet, MaterialTheme.typography.labelSmall.copy(color = it.quiet)) }
 
-/** Round steps that cover the data: 0, 50, 100 instead of 0, 37, 74. */
-internal fun ticks(low: Double, high: Double, count: Int = 3): List<Double> {
-    if (high <= low) return listOf(low, low + 1)
-    val raw = (high - low) / count
-    val power = 10.0.pow(floor(log10(raw)))
-    val step = listOf(1.0, 2.0, 2.5, 5.0, 10.0).first { it * power >= raw } * power
-    val first = floor(low / step) * step
-    return generateSequence(first) { it + step }.takeWhile { it < high + step * 0.999 }.toList()
-}
-
 /**
  * A chart of one series that draws itself. Touching or dragging picks a point, whose value is shown above the plot.
  * A screen reader hears the summary and can step through the points.
@@ -85,6 +73,7 @@ fun Chart(
     format: (Double) -> String,
     title: String,
     modifier: Modifier = Modifier,
+    scale: ChartScale = ChartScale.Whole,
     bars: Boolean = false,
     fromZero: Boolean = bars,
     reference: Reference? = null,
@@ -133,8 +122,8 @@ fun Chart(
             },
         ) {
             val values = known.map { points[it].value!! } + listOfNotNull(reference?.value)
-            val scale = ticks(if (fromZero) 0.0 else values.min(), values.max())
-            plot(points, known, picked, grown(), ink, measurer, scale, bars, reference, format)
+            val lines = scale.ticks(if (fromZero) 0.0 else values.min(), values.max()).map { it to scale.label(it, format(it)) }
+            plot(points, known, picked, grown(), ink, measurer, lines, bars, reference)
         }
     }
 }
@@ -167,21 +156,21 @@ private fun DrawScope.dashes(color: Color, y: Float, width: Float) =
 
 private fun DrawScope.plot(
     points: List<Point>, known: List<Int>, picked: Int, grown: Float, ink: Ink, measurer: TextMeasurer,
-    scale: List<Double>, bars: Boolean, reference: Reference?, format: (Double) -> String,
+    lines: List<Pair<Double, String>>, bars: Boolean, reference: Reference?,
 ) {
     val width = size.width - AXIS.toPx()
     val height = size.height - FOOT.toPx()
-    val low = scale.first()
-    val high = scale.last()
+    val low = lines.first().first
+    val high = lines.last().first
     fun y(value: Double) = (height - (value - low) / (high - low) * height).toFloat()
     val firstX = points.first().x
     val span = (points.last().x - firstX).takeIf { it > 0 } ?: 1.0
     val inset = 9.dp.toPx()
     fun x(i: Int) = if (bars) (i + 0.5f) / points.size * width else inset + ((points[i].x - firstX) / span * (width - 2 * inset)).toFloat()
 
-    scale.forEach { tick ->
+    lines.forEach { (tick, label) ->
         drawLine(ink.grid, Offset(0f, y(tick)), Offset(width, y(tick)), 1.dp.toPx())
-        val text = measurer.measure(format(tick).substringBefore(' '), ink.labels)
+        val text = measurer.measure(label, ink.labels)
         drawText(text, topLeft = Offset(size.width - text.size.width, (y(tick) - text.size.height / 2f).coerceAtLeast(0f)))
     }
 

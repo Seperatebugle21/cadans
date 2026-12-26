@@ -178,15 +178,15 @@ final class PlatformTests: XCTestCase {
     }
 
     func testTicksAreRoundAndCoverTheData() {
-        XCTAssertEqual(Ticks.between(0, 74), [0, 25, 50, 75])
-        XCTAssertEqual(Ticks.between(0, 2300), [0, 1000, 2000, 3000])
-        for (low, high) in [(71.2, 78.9), (0, 0.4), (54, 61), (0, 12_345)] {
-            let ticks = Ticks.between(low, high)
-            XCTAssertLessThanOrEqual(ticks[0], low)
-            XCTAssertGreaterThanOrEqual(ticks[ticks.count - 1], high)
-            XCTAssertLessThanOrEqual(ticks.count, 6)
+        // The rule itself is tested with the shared code. This is how the charts here use it.
+        let t = Texts(language: "en", now: SetClock(zoneId: "Europe/Brussels"))
+        func lines(_ scale: ChartScale, _ low: Double, _ high: Double, _ format: (Double) -> String) -> [String] {
+            scale.ticks(low: low, high: high).map { scale.label(value: $0.doubleValue, text: format($0.doubleValue)) }
         }
-        XCTAssertEqual(Ticks.between(5, 5).count, 2)
+        XCTAssertEqual(lines(.whole, 0, 2300) { t.kcal(value: $0) }, ["0", "1,000", "2,000", "3,000"])
+        XCTAssertEqual(lines(.tenths, 71.2, 78.9) { t.kg(value: $0) }, ["70", "75", "80"])
+        XCTAssertEqual(lines(.minutes, 0, 195) { t.duration(minutes: Int32($0.rounded())) }, ["0", "2 h", "4 h"])
+        XCTAssertEqual(lines(.hours, 0, 8) { t.duration(minutes: Int32(($0 * 60).rounded())) }, ["0", "3 h", "6 h", "9 h"])
     }
 
     private func file(_ name: String) throws -> URL {

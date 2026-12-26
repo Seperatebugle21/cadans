@@ -219,7 +219,7 @@ struct SleepScreen: View {
         return VStack(alignment: .leading, spacing: 8) {
             SeriesChart(
                 title: t[.sleepTitle], points: days.enumerated().map { Point(x: Double($0.offset), label: t.date(day: $0.element), value: hours[$0.element.iso]) },
-                format: { t.duration(minutes: Int32(($0 * 60).rounded())) }, bars: true,
+                format: { t.duration(minutes: Int32(($0 * 60).rounded())) }, scale: .hours, bars: true,
                 reference: Reference(value: Double(data.goal) / 60, label: t.with(key: .goalValue, first: t.duration(minutes: data.goal)))
             )
             if let average = data.average { Line(label: t[.sleepAverage], value: t.duration(minutes: average)) }
@@ -355,7 +355,7 @@ struct MetricScreen: View {
         let total = [Metric.steps, .activeminutes, .activeenergy].contains(metric)
         return SeriesChart(
             title: t.name(value: metric), points: days.map { Point(x: Double($0.day.toEpochDays()), label: t.date(day: $0.day), value: $0.value) },
-            format: { t.metric(metric: metric, value: $0) }, fromZero: total
+            format: { t.metric(metric: metric, value: $0) }, scale: ChartScale.companion.of(metric: metric), fromZero: total
         )
     }
 }

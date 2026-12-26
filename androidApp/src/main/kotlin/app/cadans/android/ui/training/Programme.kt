@@ -48,6 +48,7 @@ import app.cadans.android.ui.parts.SoftButton
 import app.cadans.app.GoalProgress
 import app.cadans.app.GoalWeek
 import app.cadans.home.Place
+import app.cadans.text.ChartScale
 import app.cadans.text.T
 import app.cadans.text.Texts
 import app.cadans.training.Aim
@@ -140,7 +141,7 @@ private fun Weeks(programme: Programme, weeks: List<GoalWeek>, current: Int) {
     var all by rememberSaveable { mutableStateOf(false) }
     Section(t[T.AimWeeks]) {
         Column(Modifier.animateContentSize()) {
-            Chart(programme.levels.mapIndexed { i, level -> Point(i.toDouble(), if (i == 0) t[T.Today] else t.with(T.AimWeekNumber, i), level) }, { t.amount(programme.aim, it) }, t[T.AimWeeks])
+            Chart(programme.levels.mapIndexed { i, level -> Point(i.toDouble(), if (i == 0) t[T.Today] else t.with(T.AimWeekNumber, i), level) }, { t.amount(programme.aim, it) }, t[T.AimWeeks], scale = ChartScale.of(programme.aim))
             val shown = if (all) weeks else weeks.drop(current).take(3)
             shown.forEachIndexed { index, week ->
                 if (index > 0) Rule()

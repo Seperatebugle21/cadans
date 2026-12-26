@@ -226,7 +226,8 @@ struct ExerciseScreen: View {
                         let value = ofMax ? point.estimatedMaxKg?.doubleValue : ofTime ? point.topSeconds?.doubleValue : point.topReps?.doubleValue
                         return Point(x: Double(point.day.toEpochDays()), label: t.date(day: point.day), value: value)
                     }.filter { $0.value != nil },
-                    format: { ofMax ? t.kg(value: $0) : ofTime ? t.held(seconds: Int32($0.rounded())) : t.with(key: .repsCount, first: t.number(value: $0, decimals: 0)) }
+                    format: { ofMax ? t.kg(value: $0) : ofTime ? t.held(seconds: Int32($0.rounded())) : t.with(key: .repsCount, first: t.number(value: $0, decimals: 0)) },
+                    scale: ofMax ? .tenths : ofTime ? .seconds : .whole
                 )
                 if ofMax { Quiet(t[.estimatedMaxNote]) }
             }

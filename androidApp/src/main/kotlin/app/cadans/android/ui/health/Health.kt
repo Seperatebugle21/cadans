@@ -79,12 +79,14 @@ import app.cadans.model.Measurement
 import app.cadans.model.Metric
 import app.cadans.model.SleepNight
 import app.cadans.social.Period
+import app.cadans.text.ChartScale
 import app.cadans.text.T
 import app.cadans.training.LoadState
 import app.cadans.training.MuscleState
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
+import kotlin.math.roundToInt
 
 private data class HealthData(val recovery: RecoveryEstimate?, val scores: List<Pair<LocalDate, Int>>, val night: SleepNight?, val pulse: Measurement?, val latest: List<Measurement>, val muscles: List<MuscleState>)
 
@@ -233,7 +235,7 @@ private fun SleepChart(nights: List<SleepNight>, today: LocalDate, goal: Int, su
     val byDay = nights.associateBy { it.day }
     Chart(
         (13 downTo 0).map { back -> today.minus(back, DateTimeUnit.DAY) }.mapIndexed { i, day -> Point(i.toDouble(), t.date(day), byDay[day]?.let { it.asleepMinutes / 60.0 }) },
-        { t.duration((it * 60).toInt()) }, t[T.SleepTitle], bars = true, reference = Reference(goal / 60.0, t.with(T.GoalValue, t.duration(goal))),
+        { t.duration((it * 60).roundToInt()) }, t[T.SleepTitle], scale = ChartScale.Hours, bars = true, reference = Reference(goal / 60.0, t.with(T.GoalValue, t.duration(goal))),
     )
     summary?.let { Line(t[T.SleepAverage], t.duration(it.averageMinutes)) }
 }
@@ -338,7 +340,7 @@ fun MetricScreen(go: Navigator, metric: Metric) {
 private fun MetricChart(metric: Metric, days: List<DayValue>) {
     val t = LocalTexts.current
     val total = metric == Metric.Steps || metric == Metric.ActiveMinutes || metric == Metric.ActiveEnergy
-    Chart(days.map { Point(it.day.toEpochDays().toDouble(), t.date(it.day), it.value) }, { t.metric(metric, it) }, t.of(metric), fromZero = total)
+    Chart(days.map { Point(it.day.toEpochDays().toDouble(), t.date(it.day), it.value) }, { t.metric(metric, it) }, t.of(metric), scale = ChartScale.of(metric), fromZero = total)
 }
 
 @Composable

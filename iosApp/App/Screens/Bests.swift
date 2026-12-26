@@ -115,7 +115,8 @@ struct BestScreen: View {
                         SeriesChart(
                             title: name,
                             points: best.attempts.reversed().enumerated().map { Point(x: Double($0.offset), label: t.date(day: $0.element.day), value: Double($0.element.value)) },
-                            format: { amount(Int32($0.rounded())) }
+                            format: { amount(Int32($0.rounded())) },
+                            scale: move.seconds ? .seconds : .whole
                         )
                     }
                 }
@@ -241,7 +242,8 @@ struct LiftScreen: View {
                         SeriesChart(
                             title: lift.name,
                             points: lift.marks.reversed().enumerated().map { Point(x: Double($0.offset), label: t.date(day: $0.element.day), value: $0.element.kg) },
-                            format: { t.kg(value: $0) }
+                            format: { t.kg(value: $0) },
+                            scale: .tenths
                         )
                     }
                 }

@@ -69,6 +69,7 @@ import app.cadans.android.workout.Sounds
 import app.cadans.home.Place
 import app.cadans.model.Exercise
 import app.cadans.social.Move
+import app.cadans.text.ChartScale
 import app.cadans.text.T
 import app.cadans.training.Attempt
 import app.cadans.training.Best
@@ -182,7 +183,7 @@ fun BestScreen(go: Navigator, move: Move) {
             Section(t[T.Progress]) {
                 Chart(
                     best.attempts.asReversed().mapIndexed { i, a -> Point(i.toDouble(), t.date(a.day), a.value.toDouble()) },
-                    { if (move.seconds) t.held(it.roundToInt()) else t.with(T.RepsCount, t.number(it, 0)) }, name,
+                    { if (move.seconds) t.held(it.roundToInt()) else t.with(T.RepsCount, t.number(it, 0)) }, name, scale = if (move.seconds) ChartScale.Seconds else ChartScale.Whole,
                 )
             }
         }
@@ -256,7 +257,7 @@ fun LiftScreen(go: Navigator, id: String) {
         }
         if (lift == null) return@Screen
         if (lift.marks.size > 1) item {
-            Section(t[T.Progress]) { Chart(lift.marks.asReversed().mapIndexed { i, m -> Point(i.toDouble(), t.date(m.day), m.kg) }, { t.kg(it) }, lift.name) }
+            Section(t[T.Progress]) { Chart(lift.marks.asReversed().mapIndexed { i, m -> Point(i.toDouble(), t.date(m.day), m.kg) }, { t.kg(it) }, lift.name, scale = ChartScale.Tenths) }
         }
         item { Section(t[T.LiftAll]) { } }
         rows(lift.marks, { it.id ?: "${it.atMs}" }) { mark ->
