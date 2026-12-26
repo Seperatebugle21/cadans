@@ -25,6 +25,7 @@ final class ScreenTests: AppTestCase {
         XCTAssertTrue(part("today").waitForExistence(timeout: 20))
         for (index, name) in ["today", "training", "coach", "food", "health"].enumerated() {
             open(name)
+            sleep(1)
             shoot("large-\(index)")
         }
     }
