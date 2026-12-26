@@ -44,6 +44,7 @@ struct Bests: View {
             Button(t[.liftAdd], systemImage: "plus") { picking = true }.soft()
         }
         .padding(.top, 4).padding(.bottom, 12)
+        .rests(while: picking || lifting != nil)
         // The second sheet has to wait until the first one is gone.
         .sheet(isPresented: $picking) {
             lifting = picked
@@ -132,6 +133,7 @@ struct BestScreen: View {
             }
         }
         .reads($best) { try $0.training.best(move: move) }
+        .rests(while: filling)
         .fullScreenCover(isPresented: $watching) {
             if let counted = best?.counted { CountSheet(name: name, move: counted) { keep($0, byCamera: true) } } else { PlankSheet(name: name) { keep($0, byCamera: true) } }
         }
@@ -257,6 +259,7 @@ struct LiftScreen: View {
             }
         }
         .reads($known) { try Known(lift: $0.training.lift(exerciseId: id)) }
+        .rests(while: filling)
         .sheet(isPresented: $filling) {
             if let exercise {
                 FillLift(exercise: exercise) {

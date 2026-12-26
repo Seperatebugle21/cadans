@@ -5,6 +5,7 @@ The newest version is at the top. Versions follow [semantic versioning](https://
 ## Not given out yet
 
 - The page *New versions* only says that you have the newest one when the app could look.
+- On the iPhone a drawing that nobody sees, because something lies over it or it scrolled away, stands still and costs no battery.
 
 ## 0.2.0
 

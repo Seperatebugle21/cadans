@@ -32,6 +32,8 @@ extension EnvironmentValues {
     @Entry var rootArrival: Arrival?
     /// Room that the bar with the parts of the app takes at the bottom of a screen.
     @Entry var barRoom: CGFloat = 40
+    /// True while a sheet lies over it. What moves all the time then stands still.
+    @Entry var resting = false
 }
 
 extension View {
@@ -50,6 +52,9 @@ extension View {
     func sheetLook(_ ground: Ground) -> some View {
         standing(on: ground.onSheet).presentationBackground(ground.sheet).presentationCornerRadius(38)
     }
+
+    /// Comes before `sheet`, or what is on that sheet stands still as well.
+    func rests(while covered: Bool) -> some View { transformEnvironment(\.resting) { $0 = $0 || covered } }
 
     /// The navigation bar in the colour of the field, with a clock that can be read on it.
     func bar(_ ground: Ground) -> some View {

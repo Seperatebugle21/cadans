@@ -6,13 +6,18 @@ import SwiftUI
 struct ExerciseFigure: View {
     @Environment(\.ground) private var ground
     @Environment(\.accessibilityReduceMotion) private var still
+    @Environment(\.resting) private var covered
     @State private var began = Date.now
+    @State private var stopped: Date?
+    @State private var seen = true
     let drawing: Drawing
     var pose = false
 
     var body: some View {
         let inks = Inks(ground)
-        TimelineView(.animation(paused: still || pose || !drawing.moves)) { time in
+        // Drawing it time after time where nobody sees it only costs battery.
+        let rests = covered || !seen
+        TimelineView(.animation(paused: still || pose || !drawing.moves || rests)) { time in
             Canvas { context, size in
                 if pose { paint(drawing.end(), in: CGRect(origin: .zero, size: size), context, inks) } else if still && drawing.moves {
                     let half = CGSize(width: (size.width - 16) / 2, height: size.height)
@@ -25,6 +30,14 @@ struct ExerciseFigure: View {
                     paint(now.shapes, in: CGRect(origin: .zero, size: size), context, inks)
                 }
             }
+        }
+        .onGeometryChange(for: Bool.self) { proxy in
+            proxy.bounds(of: .scrollView).map { $0.intersects(CGRect(origin: .zero, size: proxy.size)) } ?? true
+        } action: { seen = $0 }
+        .onChange(of: rests) { _, rests in
+            // It goes on from the pose in which it stopped.
+            if !rests, let stopped { began += Date.now.timeIntervalSince(stopped) }
+            stopped = rests ? .now : nil
         }
     }
 

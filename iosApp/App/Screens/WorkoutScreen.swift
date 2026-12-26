@@ -45,6 +45,7 @@ struct WorkoutScreen: View {
                     }
                 }
             }
+            .rests(while: adding || finishing)
             .sheet(isPresented: $adding) { ExercisePicker(title: t[.addExercise], onPick: add) }
             .sheet(isPresented: $finishing) { if let workout { FinishSheet(workout: workout, onFinish: finish) } }
             .confirm(t[.discardWorkout], t[.discardWorkoutBody], action: t[.discardWorkout], shown: $discarding, onConfirm: discard)
@@ -547,6 +548,7 @@ private struct ExercisePage: View {
             }
             .scrollDismissesKeyboard(.interactively)
         }
+        .rests(while: swapping || editing != nil)
         .fullScreenCover(isPresented: $watching) {
             if let move, let open {
                 CountSheet(name: entry.name, move: move) { reps in
