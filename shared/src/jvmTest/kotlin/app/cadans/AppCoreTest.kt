@@ -1,6 +1,7 @@
 package app.cadans
 
 import app.cadans.app.HealthImport
+import app.cadans.app.ReportPeriod
 import app.cadans.coach.InsightKind
 import app.cadans.coach.ProposedChange
 import app.cadans.health.Phase
@@ -400,8 +401,50 @@ class AppCoreTest {
     }
 
     @Test
+    fun whatTheAppRemembersFollowsEveryChange() {
+        core.profiles.save(lifter())
+        core.training.acceptPlan(plan(), replace = false)
+        fun kcal() = core.nutrition.trend(Nutrient.Energy, Days.shift(today, -7), today).sumOf { it.value }
+        assertEquals(0 to 0.0, core.training.history().size to kcal())
+        assertNull(core.training.activeWorkout())
+
+        val running = core.training.start(core.training.nextRoutine(), "x")
+        assertEquals(running.id, core.training.activeWorkout()?.id)
+        core.training.discard(running.id)
+        assertNull(core.training.activeWorkout())
+        train()
+        val done = core.training.history().single()
+        core.training.saveWorkout(done.copy(name = "y"))
+        assertEquals("y", core.training.history().single().name)
+
+        val log = core.nutrition.log(core.nutrition.search("banana").first(), 100.0, Meal.Lunch, today)
+        val eaten = kcal()
+        assertTrue(eaten > 0)
+        core.nutrition.update(log.copy(grams = 200.0))
+        assertEquals(eaten * 2, kcal(), 0.01)
+
+        // In and out of the trash, and from another phone.
+        core.training.discard(done.id)
+        core.nutrition.delete(log.id)
+        assertEquals(0 to 0.0, core.training.history().size to kcal())
+        val trash = core.store.trash()
+        core.nutrition.undoDelete(log.id)
+        core.store.restore("workout", done.id)
+        assertEquals(1 to eaten * 2, core.training.history().size to kcal())
+        val other = core(now)
+        assertTrue(other.training.history().isEmpty())
+        other.store.merge(core.store.snapshot(), fromSync = true)
+        assertEquals(1, other.training.history().size)
+        assertTrue(trash.any { it.id == done.id })
+        core.eraseThisDevice()
+        assertEquals(0 to 0.0, core.training.history().size to kcal())
+    }
+
+    @Test
     fun yearsOfDataStayFast() {
         core.profiles.save(lifter())
+        CoachPermission.entries.forEach { core.profiles.setPermission(it, true) }
+        core.training.acceptPlan(plan(), replace = false)
         val food = core.nutrition.search("banana").first()
         val exercise = core.training.exercise("barbell-squat")!!
         val logs = (0 until 1500).flatMap { d -> (0 until 8).map { app.cadans.model.FoodLog("f$d-$it", Days.shift(today, -d), Meal.Lunch, food, 100.0, 0) } }
@@ -414,9 +457,14 @@ class AppCoreTest {
         fun time(block: () -> Unit): Long = (0..5).map { val t = System.nanoTime(); block(); (System.nanoTime() - t) / 1_000_000 }.drop(1).also { println("runs in ms: $it") }.min()
         val day = time { core.nutrition.summary(today) }
         val week = time { core.training.muscleVolume(today) }
-        val year = time { core.nutrition.trend(Nutrient.Energy, Days.shift(today, -365), today) }
-        val history = time { core.training.history() }
-        println("4 years of data: day $day ms, week $week ms, year trend $year ms, full history $history ms")
-        assertTrue(day < 50 && week < 200 && year < 1000 && history < 1500, "$day $week $year $history")
+
+        // After a change nothing is remembered, so these read everything again.
+        fun fresh(block: () -> Unit) = time { core.nutrition.addWater(100, today); block() }
+        val year = fresh { core.nutrition.trend(Nutrient.Energy, Days.shift(today, -365), today) }
+        val history = fresh { core.training.history() }
+        val coach = fresh { core.talk.day(); core.talk.analysis(); core.talk.suggestions(); core.coach.insights() }
+        val report = fresh { core.reports.report(ReportPeriod.Everything, 0) }
+        println("4 years of data: day $day ms, week $week ms, year trend $year ms, full history $history ms, coach $coach ms, report $report ms")
+        assertTrue(day < 50 && week < 200 && year < 1000 && history < 1500 && coach < 1500 && report < 3000, "$day $week $year $history $coach $report")
     }
 }

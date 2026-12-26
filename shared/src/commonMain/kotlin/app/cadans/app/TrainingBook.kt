@@ -407,9 +407,20 @@ class TrainingBook internal constructor(
 
     // Workouts
 
-    fun activeWorkout(): Workout? = store.all(shelves.workouts).filter { it.isActive }.maxByOrNull { it.startedAtMs }
+    /** The workouts as they were at a revision of the store. */
+    private var readAt: Pair<Long, List<Workout>>? = null
 
-    fun history(): List<Workout> = store.all(shelves.workouts).filter { !it.isActive }.sortedByDescending { it.startedAtMs }
+    /** Reading years of training takes a while and one page asks for it many times, so it is done once after every change. */
+    private fun workouts(): List<Workout> {
+        // The revision comes first. What changes while reading then only means reading once more.
+        val revision = store.revision.value
+        readAt?.let { (then, workouts) -> if (then == revision) return workouts }
+        return store.all(shelves.workouts).also { readAt = revision to it }
+    }
+
+    fun activeWorkout(): Workout? = workouts().filter { it.isActive }.maxByOrNull { it.startedAtMs }
+
+    fun history(): List<Workout> = workouts().filter { !it.isActive }.sortedByDescending { it.startedAtMs }
 
     fun workout(id: String): Workout? = store.get(shelves.workouts, id)
 

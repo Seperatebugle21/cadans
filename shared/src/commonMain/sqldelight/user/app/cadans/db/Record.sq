@@ -61,6 +61,10 @@ WHERE collection = :collection AND deletedAt IS NULL AND payload LIKE :pattern A
 )
 ORDER BY clock;
 
+-- The first day of a collection, without unpacking all of it.
+firstDay:
+SELECT MIN(day) FROM record WHERE collection = ? AND deletedAt IS NULL;
+
 trashed:
 SELECT * FROM record WHERE deletedAt IS NOT NULL AND deletedAt >= :since ORDER BY deletedAt DESC;
 

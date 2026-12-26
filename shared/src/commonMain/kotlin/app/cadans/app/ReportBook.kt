@@ -203,10 +203,8 @@ class ReportBook internal constructor(
 
     private fun firstDay(history: List<Workout>): LocalDate? = listOfNotNull(
         history.lastOrNull()?.let { now.dayOf(it.startedAtMs) },
-        health.activities(EARLIEST, now.today()).lastOrNull()?.day,
-        health.nights(EARLIEST, now.today()).firstOrNull()?.day,
+        health.firstDay(),
         nutrition.trend(Nutrient.Energy, EARLIEST, now.today()).firstOrNull()?.day,
-        Metric.entries.mapNotNull { health.entries(it, EARLIEST, now.today()).firstOrNull()?.day }.minOrNull(),
     ).minOrNull()
 
     private fun build(period: ReportPeriod, from: LocalDate, to: LocalDate, compared: Pair<LocalDate, LocalDate>?, history: List<Workout>): Report {

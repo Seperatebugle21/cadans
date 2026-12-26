@@ -83,6 +83,8 @@ class RecordStore(driver: SqlDriver, val now: Now = SystemNow) {
     fun <T : Any> newest(shelf: Shelf<T>, field: String, value: String): List<T> =
         queries.newestLike(shelf.name, holds(field, value)).executeAsList().mapNotNull { decode(shelf, it) }
 
+    fun firstDay(shelf: Shelf<*>): LocalDate? = queries.firstDay(shelf.name).executeAsOne().MIN?.let(LocalDate::parse)
+
     /** Documents are always written by [json], so a field looks the same everywhere. */
     private fun holds(field: String, value: String) = "%\"$field\":\"$value\"%"
 

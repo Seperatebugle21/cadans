@@ -290,10 +290,24 @@ class NutritionBook internal constructor(private val store: RecordStore, private
 
     // Trends
 
+    private class Span(val revision: Long, val from: LocalDate, val to: LocalDate, val days: List<Pair<LocalDate, DayNutrition>>)
+
+    /** The last spans that were added up. A report asks for the same year once for every nutrient. */
+    private var spans: List<Span> = emptyList()
+
+    private fun days(from: LocalDate, to: LocalDate): List<Pair<LocalDate, DayNutrition>> {
+        // The revision comes first. What changes while reading then only means reading once more.
+        val revision = store.revision.value
+        val known = spans.filter { it.revision == revision }
+        known.firstOrNull { it.from == from && it.to == to }?.let { return it.days }
+        val days = eaten(from, to).groupBy { it.day }.entries.sortedBy { it.key }.map { (day, items) -> day to NutritionMath.summarize(items) }
+        spans = (listOf(Span(revision, from, to, days)) + known).take(SPANS)
+        return days
+    }
+
     /** Only days with something logged. A day without entries is unknown, not zero. */
     fun trend(nutrient: Nutrient, from: LocalDate, to: LocalDate): List<DayValue> =
-        eaten(from, to).groupBy { it.day }.entries.sortedBy { it.key }
-            .mapNotNull { (day, items) -> NutritionMath.summarize(items).totals[nutrient]?.let { DayValue(day, it.amount) } }
+        days(from, to).mapNotNull { (day, summary) -> summary.totals[nutrient]?.let { DayValue(day, it.amount) } }
 
     internal fun lastWeek(): IntakeWeek? {
         val today = now.today()
@@ -307,6 +321,7 @@ class NutritionBook internal constructor(private val store: RecordStore, private
     companion object {
         const val PLAN_DAYS = 14
         private const val PLATE = "plate_size"
+        private const val SPANS = 4
 
         /** What to buy for a food from the list that is given cooked, and how much of it for a gram on the plate. */
         private val RAW = mapOf(

@@ -74,6 +74,9 @@ class HealthBook internal constructor(private val store: RecordStore, private va
     fun entries(metric: Metric, from: LocalDate, to: LocalDate): List<Measurement> =
         store.between(shelves.measurements, from, to, "metric", metric.name).sortedBy { it.atMs }
 
+    /** The first day with a measurement, a night or an activity. */
+    internal fun firstDay(): LocalDate? = listOfNotNull(store.firstDay(shelves.measurements), store.firstDay(shelves.nights), store.firstDay(shelves.activities)).minOrNull()
+
     /** One value a day: a total for steps and energy, an average for everything else. */
     fun daily(metric: Metric, from: LocalDate, to: LocalDate): List<DayValue> =
         entries(metric, from, to).groupBy { it.day }.entries.sortedBy { it.key }.map { (day, items) ->
