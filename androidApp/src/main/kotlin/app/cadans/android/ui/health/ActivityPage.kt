@@ -159,7 +159,7 @@ private fun LazyListScope.charts(report: ActivityReport, t: Texts) {
         Section(t[T.HeightTitle]) { Chart(way.map { Point(it.metres, t.distance(it.metres), it.altitudeM) }, { "${t.number(it)} m" }, t[T.HeightTitle]) }
     }
     if (report.beats.size > 2) item {
-        Section(t[T.AverageHeart]) { Chart(report.beats.map { Point(it.atMs / 60_000.0, t.time(it.atMs), it.beats?.toDouble()) }, { t.vital(Vital.HeartAverage, it) }, t[T.AverageHeart]) }
+        Section(t[T.HeartTitle]) { Chart(report.beats.map { Point(it.atMs / 60_000.0, t.time(it.atMs), it.beats?.toDouble()) }, { t.vital(Vital.HeartAverage, it) }, t[T.HeartTitle]) }
     }
 }
 

@@ -134,9 +134,9 @@ struct ActivityScreen: View {
             }
         }
         if report.beats.count > 2 {
-            Block(title: t[.averageHeart]) {
+            Block(title: t[.heartTitle]) {
                 SeriesChart(
-                    title: t[.averageHeart], points: report.beats.map { Point(x: Double($0.atMs) / 60_000, label: t.time(epochMs: $0.atMs), value: $0.beats?.doubleValue) },
+                    title: t[.heartTitle], points: report.beats.map { Point(x: Double($0.atMs) / 60_000, label: t.time(epochMs: $0.atMs), value: $0.beats?.doubleValue) },
                     format: { t.vital(vital: .heartaverage, value: $0) }, fromZero: false
                 )
             }
