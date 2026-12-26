@@ -290,7 +290,7 @@ private struct FillLift: View {
         Drawer(detents: [.medium, .large]) {
             VStack(alignment: .leading, spacing: 4) {
                 Headline(exercise.name, .subhead)
-                if let now = book.lift(exerciseId: exercise.id)?.best { Quiet(t.with(key: .liftNow, first: t.lift(kg: now.kg, reps: now.reps))) }
+                if let now = (try? book.lift(exerciseId: exercise.id))?.best { Quiet(t.with(key: .liftNow, first: t.lift(kg: now.kg, reps: now.reps))) }
             }
             HStack(spacing: 10) {
                 NumberField(label: "kg", text: $kg).framed()

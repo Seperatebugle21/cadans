@@ -17,7 +17,7 @@ struct WorkoutScreen: View {
 
     var body: some View {
         let t = app.t
-        Stack(router: router, arrival: arrival, hue: .training, barRoom: 40) {
+        Stack(router: router, arrival: arrival, place: "workout", hue: .training, barRoom: 40) {
             Group {
                 if let finished { WorkoutDetail(id: finished.workout.id, justFinished: true) } else if let workout {
                     RunningWorkout(workout: workout, page: $page, onChange: save, onAdd: { adding = true }, onFinish: { finishing = true })
