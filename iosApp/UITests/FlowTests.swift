@@ -149,6 +149,19 @@ final class FlowTests: AppTestCase {
         see("Breakfast")
     }
 
+    /// The app was closed during a workout. It has to go on with one tap, also right after the start.
+    func testAWorkoutGoesOnWhenTheAppOpensAgain() {
+        launch("-sample", "-training")
+        tap("Resume workout")
+        XCTAssertTrue(button("Done").waitForExistence(timeout: 15), "The workout did not open")
+        allowNotifications()
+        shoot("workout-resumed")
+        tap("Close")
+        XCTAssertTrue(button("Done").waitForNonExistence(timeout: 10), "The workout did not close")
+        tap("Resume workout")
+        XCTAssertTrue(button("Done").waitForExistence(timeout: 15), "The workout did not open again")
+    }
+
     func testFromTheFirstStartToAPlan() {
         launch("-fresh")
         see("in one rhythm")
