@@ -255,7 +255,7 @@ final class FlowTests: AppTestCase {
         tap("Start this programme")
         see("Your next training")
         // The chart follows a finger sideways.
-        let chart = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Week by week' AND value CONTAINS 's'")).firstMatch
+        let chart = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Week by week' AND value CONTAINS ':'")).firstMatch
         XCTAssertTrue(chart.waitForExistence(timeout: 10) && scroll(to: chart))
         let before = chart.value as? String
         chart.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.6)).press(forDuration: 0.05, thenDragTo: chart.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6)), withVelocity: .slow, thenHoldForDuration: 0.3)
