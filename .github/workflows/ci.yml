@@ -291,6 +291,9 @@ jobs:
           python3 tools/hangs.py --show out/hangs
       - name: What the app noted about Apple Health
         if: ${{ !cancelled() && steps.phone.outcome == 'success' }}
+        # On a Mac that is stuck this once took more than twenty minutes, and then the report of the tests got lost too.
+        timeout-minutes: 5
+        continue-on-error: true
         run: |
           xcrun simctl spawn booted log show --last 100m --style compact --predicate 'subsystem == "app.cadans"' | tail -50 || true
           [ "$PART" = one ] || exit 0
