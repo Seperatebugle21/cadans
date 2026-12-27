@@ -62,9 +62,12 @@ Accounts, sync and friends need a server. The owner made a Supabase project on 2
 
 **Last round, 27 December 2026, version 0.2.1 (140), the one that was given out.** Passed: 489 tests of the core, of which 25 need a server and got a local one, the checks of the database, 174 tests of the Android app, and the released Android app on virtual phones with Android 8 and 17. On a virtual iPhone with iOS 26.5 all 29 tests of training, food and health passed at the first try, and so did the 47 without a screen. One more needs a real camera and is skipped.
 
-The tests of friends, of the coach and the ones that open every screen were **still running when the version was given out**, because GitHub had no Mac for them for hours. The owner chose not to wait. The build before it, which only differs in how long the app waits for Apple Health, opened every screen without a fault on iOS 26.5. On iOS 26.2 one round of those tests failed on a Mac that was stuck, and its report was lost, so the reason is not known.
+The tests of friends, of the coach and the ones that open every screen were still running when the version was given out. They finished afterwards, on the same code of the app:
 
-That round before it found a real fault: whoever took more than half a minute on the page where Apple asks for permission read under it that Apple Health did not answer. Time on that page no longer counts.
+- Friends, 18 tests, and the coach, 10 tests: all passed at the first try on iOS 26.5.
+- Every screen in light and dark, and the main screens in German with large text, 3 tests: all passed on iOS 26.2. Before that they failed there once, because the virtual iPhone lost a tap and the test went on as if the page had opened. The test now looks whether a page opened. One more round failed on a Mac that was stuck, and its report was lost, so that reason is not known.
+
+The round before this version found a real fault: whoever took more than half a minute on the page where Apple asks for permission read under it that Apple Health did not answer. Time on that page no longer counts.
 
 **Version 0.2.0 (126), 26 December 2026.** Passed: 479 tests of the core, of which 25 need a server and got a local one, the checks of the database, and 170 tests of the Android app. The released Android app also passed 14 of 14 on virtual phones with Android 8 and 17. On a virtual iPhone with iOS 26.5 the 28 tests of friends and the coach passed at the first try, and so did the 3 that open every screen and the 46 without a screen. One more needs a real camera and is skipped.
 
