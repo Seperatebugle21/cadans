@@ -30,6 +30,19 @@ final class ScreenTests: AppTestCase {
         }
     }
 
+    /// Goes to another page and looks at the title in the bar whether it is there. A slow virtual iPhone sometimes loses a tap,
+    /// and without this the next tap on back left the page before it. A page that really does not open fails here.
+    private func turn(_ what: String, _ act: () -> Void) {
+        let before = app.navigationBars.firstMatch.identifier
+        let other = app.navigationBars.matching(NSPredicate(format: "identifier != %@", before)).firstMatch
+        for attempt in 1...3 {
+            act()
+            if other.waitForExistence(timeout: 10) { return }
+            print("##[warning]The tap on \(what) was lost, time \(attempt)")
+        }
+        XCTFail("No other page after three taps on \(what)")
+    }
+
     private func tour(_ look: String, audit: Bool) throws {
         func keep(_ name: String) throws {
             sleep(1)
@@ -54,10 +67,10 @@ final class ScreenTests: AppTestCase {
             }
         }
         func visit(_ name: String, _ picture: String) throws {
-            tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch)
+            turn(name) { tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch) }
             try keep(picture)
         }
-        func back() { app.navigationBars.buttons.element(boundBy: 0).tap() }
+        func back() { turn("back") { app.navigationBars.buttons.element(boundBy: 0).tap() } }
 
         XCTAssertTrue(part("today").waitForExistence(timeout: 20))
         XCTAssertTrue(button("Start workout").waitForExistence(timeout: 10))
@@ -77,7 +90,7 @@ final class ScreenTests: AppTestCase {
         open("training")
         try keep("training")
         try visit("Exercises", "exercises")
-        tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Barbell'")).firstMatch)
+        turn("an exercise") { tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Barbell'")).firstMatch) }
         try keep("exercise")
         back()
         back()
