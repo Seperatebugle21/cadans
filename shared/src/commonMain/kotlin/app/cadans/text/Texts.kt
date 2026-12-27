@@ -140,6 +140,7 @@ import app.cadans.store.Now
 import app.cadans.sync.CloudProblem
 import app.cadans.training.Aim
 import app.cadans.training.Attempt
+import app.cadans.training.CatchUp
 import app.cadans.training.ClockMoment
 import app.cadans.training.LiftMark
 import app.cadans.training.MuscleState
@@ -821,7 +822,8 @@ class Texts(language: String, private val now: Now) {
 
     /** "still to do · about 45 min", or how long it took. */
     fun about(training: DayTraining): String {
-        val workout = training.workout ?: return listOf(of(training.planned.state), with(T.DayMinutes, duration(training.minutes))).joinToString(" · ")
+        val first = training.planned.from?.let { with(T.CatchUpFrom, weekday(it)) }
+        val workout = training.workout ?: return listOfNotNull(of(training.planned.state), with(T.DayMinutes, duration(training.minutes)), first).joinToString(" · ")
         return listOf(of(training.planned.state), duration(workout.minutes), sets(workout.workingSets)).joinToString(" · ")
     }
 
@@ -835,6 +837,21 @@ class Texts(language: String, private val now: Now) {
         val part = day.total in 1 until goal
         return listOfNotNull(state.takeIf { !part || day.state != PlannedState.Done }, if (part) "${count(c.measure, day.total)} / $asked" else asked).joinToString(" · ")
     }
+
+    fun missed(catchUp: CatchUp): String = with(T.Missed, catchUp.missed.routine.name)
+
+    /** A day to choose, on its own: "Today", "Friday". */
+    fun choice(day: LocalDate): String = soon(day).replaceFirstChar(Char::uppercase)
+
+    /** Whether it still fits in this week, for a card that leads to the whole answer. */
+    fun fits(catchUp: CatchUp): String = catchUp.day?.let { with(T.MissedFits, soon(it)) } ?: this[T.MissedFull]
+
+    /** What happens when somebody agrees: "Pull moves to Friday. The same muscles work two days in a row." */
+    fun about(catchUp: CatchUp): List<String> = when {
+        catchUp.day == null -> listOf(this[T.MissedFull], this[T.CatchUpFull])
+        catchUp.moves.isEmpty() -> listOf(this[T.CatchUpStays])
+        else -> catchUp.moves.map { with(T.CatchUpMove, it.training.routine.name, soon(it.to)) }
+    } + listOfNotNull(this[T.CatchUpTight].takeIf { catchUp.tight })
 
     /** One day of the plan, read aloud. */
     fun spoken(day: PlannedDay): String =

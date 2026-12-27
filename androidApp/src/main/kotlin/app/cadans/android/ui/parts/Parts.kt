@@ -297,6 +297,18 @@ fun Panel(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, color: C
     }
 }
 
+/** A card with one line and what it is about, that leads to a page. */
+@Composable
+fun LeadPanel(title: String, note: String, modifier: Modifier = Modifier, onOpen: () -> Unit) = Panel(modifier, onOpen) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Quiet(note)
+        }
+        Arrow()
+    }
+}
+
 @Composable
 fun Rule() = Box(Modifier.fillMaxWidth().height(1.5.dp).background(LocalGround.current.rule))
 

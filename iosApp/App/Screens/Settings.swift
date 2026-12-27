@@ -242,42 +242,27 @@ struct RemindersScreen: View {
 /// Asks permission and reads what was allowed. Shows the result in place.
 struct AppleHealthButton: View {
     @Environment(AppModel.self) private var app
-    @State private var busy = false
-    @State private var message: String?
+    @State private var question = HealthQuestion()
 
     var body: some View {
         let t = app.t
         VStack(alignment: .leading, spacing: 12) {
             if HealthReader.available {
-                Button { Task { await read() } } label: {
-                    Label(t[busy ? .loading : app.healthConnected ? .healthImportNow : .connectAppleHealth], systemImage: "heart.fill")
+                Button {
+                    // Somebody who asks for it gets everything, also what was only allowed later.
+                    Task { await question.read(app, all: true) { $0 == 0 ? t[.healthNothingNew] : t.with(key: .healthImported, first: $0) } }
+                } label: {
+                    Label(t[question.busy ? .loading : app.healthConnected ? .healthImportNow : .connectAppleHealth], systemImage: "heart.fill")
                 }
                 .filled()
-                .disabled(busy)
+                .disabled(question.busy)
             } else { Quiet(t[.healthUnavailable]) }
-            if let message { Text(message).look(.name) }
+            if let message = question.message { Text(message).look(.name) }
             if app.healthConnected {
                 Quiet("\(t[.healthByItself]) \(t[.healthNowAndThen])")
                 if let read = app.healthRead { Quiet(t.lastRead(epochMs: read.ms)) }
             }
             Quiet(t[.healthReadsMost])
-        }
-    }
-
-    private func read() async {
-        let t = app.t
-        busy = true
-        message = nil
-        defer { busy = false }
-        do {
-            try await HealthReader().ask()
-            app.healthConnected = true
-            // Somebody who asks for it gets everything, also what was only allowed later.
-            let count = try await app.readHealth(all: true)
-            message = count == 0 ? t[.healthNothingNew] : t.with(key: .healthImported, first: count)
-        } catch {
-            // Whether this phone has Apple Health is known already, so this is about the moment or the signature.
-            message = t[.healthFailed]
         }
     }
 }

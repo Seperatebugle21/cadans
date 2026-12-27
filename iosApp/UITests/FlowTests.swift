@@ -763,6 +763,34 @@ final class FlowTests: AppTestCase {
         shoot("milestones")
     }
 
+    func testAMissedTrainingGoesToAnotherDay() {
+        launch("-sample", "-missed")
+        let missed = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Missed: Legs'")).firstMatch
+        XCTAssertTrue(missed.waitForExistence(timeout: 20))
+        shoot("missed-today")
+        tap(missed)
+        see("Do it on another day")
+        see("The rest of your week stays as it is.")
+        shoot("missed-day")
+        tap("Sunday")
+        tap("Move to Sunday")
+        // The page goes along to the new day.
+        see("first planned on Tuesday")
+        shoot("missed-moved")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(missed.waitForNonExistence(timeout: 10))
+        open("training")
+        see("Your week has been rearranged.")
+        shoot("missed-training")
+        tap("Back to my usual days")
+        XCTAssertTrue(missed.waitForExistence(timeout: 10))
+        tap(missed)
+        tap("Let it go")
+        XCTAssertTrue(button("Let it go").waitForNonExistence(timeout: 10))
+        tap("Undo")
+        see("Do it on another day")
+    }
+
     func testABrokenPageDoesNotCloseTheApp() {
         launch("-sample", "-breaks", "training")
         open("training")

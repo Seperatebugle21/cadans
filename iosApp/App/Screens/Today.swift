@@ -7,6 +7,8 @@ private struct TodayData {
     let active: Workout?
     let next: Routine?
     let plan: PlanToday
+    /// A training of this week that was missed, with a day on which it still fits.
+    let catchUp: CatchUp?
     let rhythm: [DayValue]
     let planned: Int
     let done: Int
@@ -42,6 +44,7 @@ private struct TodayData {
         cards = try core.homeCards(workoutActive: active != nil, coachHasNews: insight != nil)
         next = try core.training.nextRoutine()
         plan = try core.training.planToday()
+        catchUp = try core.training.catchUp()
         rhythm = try core.weekRhythm()
         planned = Int(core.profiles.profile()?.trainingDaysPerWeek ?? 0)
         done = try core.training.trainedDays(from: Days.shared.startOfWeek(day: day), to: day).count
@@ -190,6 +193,7 @@ private struct DeckCard: View {
     let last: Bool
 
     var body: some View {
+        let t = app.t
         let ground = card.place.hue.ground(evening: evening)
         let field = twin ? ground.panel : ground.field
         let first = inset > 0
@@ -199,7 +203,9 @@ private struct DeckCard: View {
                 Text(date).look(.name).lineLimit(1).minimumScaleFactor(0.6).frame(height: 44).padding(.trailing, 110).padding(.bottom, 14)
                     .accessibilityAddTraits(.isHeader)
                 if let newer = data.newer { UpdateCard(version: newer) { grow(into: .updates) }.padding(.bottom, 22) }
-                if let (back, week) = data.week { LookBack(week: week) { grow(into: .week(back)) } }
+                if let late = data.catchUp { LeadPanel(title: t.missed(catchUp: late), note: t.fits(catchUp: late)) { grow(into: .day(late.missed.day)) }.padding(.bottom, 22) }
+                // Leads to the page about the week, on the days that it is about to end or just did.
+                if let (back, week) = data.week { LeadPanel(title: t[.weekTitle], note: t.summary(week: week)) { grow(into: .week(back)) }.padding(.bottom, 22) }
             }
             CardContents(card: card, data: data, lead: lead, open: card == .water ? nil : open, openWorkout: openWorkout)
         }
@@ -251,31 +257,6 @@ private struct DeckCard: View {
 
     private func openWorkout() {
         parts.curtain.draw(from: spot.frame, corner: 38, Hue.training.ground(evening: evening).field) { app.workoutOpen = true }
-    }
-}
-
-/// Leads to the page about the week, on the days that it is about to end or just did.
-private struct LookBack: View {
-    @Environment(AppModel.self) private var app
-    let week: Week
-    let open: () -> Void
-
-    var body: some View {
-        Button(action: open) {
-            Panel {
-                HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(app.t[.weekTitle]).look(.name)
-                        Quiet(app.t.summary(week: week))
-                    }
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    Image(systemName: "arrow.right").font(.system(size: 18, weight: .bold)).accessibilityHidden(true)
-                }
-            }
-        }
-        .pressable()
-        .padding(.bottom, 22)
     }
 }
 

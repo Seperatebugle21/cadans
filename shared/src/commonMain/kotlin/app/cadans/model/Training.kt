@@ -115,6 +115,10 @@ val Schedule?.repeat: Repeat get() = if (this == null) Repeat.None else if (ever
 @Serializable
 data class Skip(val id: String, val routineId: String, val day: LocalDate)
 
+/** A planned day that somebody moved, once, to another day of that week. */
+@Serializable
+data class Postponed(val id: String, val routineId: String, val day: LocalDate, val to: LocalDate)
+
 enum class MovementPattern { Squat, Hinge, Lunge, PushHorizontal, PushVertical, PullHorizontal, PullVertical, Core, Isolation, Carry, Jump, Cardio, Stretch }
 
 @Serializable

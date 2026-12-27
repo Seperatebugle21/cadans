@@ -54,6 +54,35 @@ final class PlatformTests: XCTestCase {
         XCTAssertLessThan(Date.now.timeIntervalSince(before), 30)
     }
 
+    @MainActor
+    func testTheButtonStopsWaitingWhenAppleHealthIsSilent() async {
+        let app = AppModel(core: CoreTests.core())
+        let before = app.healthConnected
+        defer { app.healthConnected = before }
+        let failed = app.t[.healthFailed]
+        // The page of Apple Health stays away, and comes much later.
+        let (answer, giveAnswer) = AsyncStream.makeStream(of: Void.self)
+        let late = HealthQuestion(patience: 0.2, ask: { for await _ in answer { return } }, load: { _, _ in 3 })
+        let reading = Task { await late.read(app, all: true) { "\($0) new" } }
+        await wait { late.message == failed && !late.busy }
+        giveAnswer.yield()
+        await reading.value
+        XCTAssertEqual(late.message, "3 new")
+        XCTAssertFalse(late.busy)
+
+        // The page came, but reading gives no answer.
+        let silent = HealthQuestion(ask: {}, load: { _, _ in throw NoAnswer(to: "steps") })
+        await silent.read(app, all: true) { _ in nil }
+        XCTAssertEqual(silent.message, failed)
+        XCTAssertFalse(silent.busy)
+    }
+
+    @MainActor
+    private func wait(until ready: () -> Bool) async {
+        for _ in 0..<600 where !ready() { try? await Task.sleep(for: .milliseconds(50)) }
+        XCTAssertTrue(ready(), "It did not come")
+    }
+
     func testTheSharedPlaceIsReadFromTheSignature() throws {
         let rights = "<key>com.apple.security.application-groups</key><array><string>group.app.cadans.AB12</string></array><key>keychain-access-groups</key><array><string>AB12.*</string></array>"
         let head = "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict>"

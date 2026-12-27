@@ -104,15 +104,14 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
         return texts().let { t -> training.proposePlan(t[T.PlanTitle], t::planDay) }
     }
 
-    /** Minutes of training and other movement for each day of the current week, Monday first. */
+    /** Minutes of training and other movement for each day of the current week, Monday first. What a watch recorded as well counts once. */
     @Throws(Exception::class)
     fun weekRhythm(): List<DayValue> {
         val today = store.now.today()
         val monday = today.minus(today.dayOfWeek.ordinal, DateTimeUnit.DAY)
         val days = (0..6).map { monday.plus(it, DateTimeUnit.DAY) }
-        val lifted = training.history().groupBy { store.now.dayOf(it.startedAtMs) }
-        val moved = health.activities(days.first(), days.last()).groupBy { it.day }
-        return days.map { day -> DayValue(day, (lifted[day].orEmpty().sumOf { it.minutes } + moved[day].orEmpty().sumOf { it.minutes }).toDouble()) }
+        val moved = reports.movedMinutes(days.first(), days.last())
+        return days.map { day -> DayValue(day, moved[day] ?: 0.0) }
     }
 
     /** Everything of [day]: the training, the challenges and the goals. */
@@ -122,7 +121,7 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
         val trainings = training.planned(day, day).map { planned -> DayTraining(planned, PlanMaker.minutes(planned.routine.exercises), done.firstOrNull { it.routineId == planned.routine.id }) }
         return DayPlan(
             day, trainings, social?.on(day).orEmpty(), done.filter { workout -> trainings.none { it.workout?.id == workout.id } }.sortedBy { it.startedAtMs },
-            health.activities(day, day), profiles.target(), health.sleepGoalMinutes(),
+            health.activities(day, day).filter { a -> done.none { health.overlaps(it.startedAtMs, it.endedAtMs, a) } }, profiles.target(), health.sleepGoalMinutes(),
         )
     }
 

@@ -261,7 +261,7 @@ class ReportBook internal constructor(
     }
 
     /** Workouts that a watch recorded as well are not counted twice. */
-    private fun movedMinutes(from: LocalDate, to: LocalDate): Map<LocalDate, Double> {
+    internal fun movedMinutes(from: LocalDate, to: LocalDate): Map<LocalDate, Double> {
         val workouts = training.history().filter { now.dayOf(it.startedAtMs) in from..to }
         val activities = health.activities(from, to).filter { a -> workouts.none { health.overlaps(it.startedAtMs, it.endedAtMs, a) } }
         return (workouts.map { now.dayOf(it.startedAtMs) to it.minutes.toDouble() } + activities.map { it.day to it.minutes.toDouble() })

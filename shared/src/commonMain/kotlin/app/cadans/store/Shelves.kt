@@ -15,6 +15,7 @@ import app.cadans.model.FoodLog
 import app.cadans.model.Measurement
 import app.cadans.model.Milestone
 import app.cadans.model.NutritionTarget
+import app.cadans.model.Postponed
 import app.cadans.model.Profile
 import app.cadans.model.Recipe
 import app.cadans.model.Routine
@@ -37,6 +38,7 @@ class Shelves(now: Now) {
 
     val routines = Shelf("routine", Routine.serializer(), { it.id })
     val skips = Shelf("routine_skip", Skip.serializer(), { it.id }, { it.day })
+    val postponed = Shelf("routine_move", Postponed.serializer(), { it.id }, { it.day })
     val exercises = Shelf("exercise", Exercise.serializer(), { it.id })
     val workouts = Shelf("workout", Workout.serializer(), { it.id }, { now.dayOf(it.startedAtMs) })
     val challengeWork = Shelf("challenge_work", ChallengeWork.serializer(), { it.id }, { it.day })

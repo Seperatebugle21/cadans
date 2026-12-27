@@ -230,6 +230,8 @@ class SocialFlowTest : AppTest() {
         val t = app.core.texts()
         app.show(Route.Challenge("c8"))
         see("Plank 60\u00A0s per dag")
+        // There is no server here. Saying so moves everything below it, and a tap at that moment goes next to the button.
+        see(t[T.SocialOffline])
         reach(hasText("+30 s"))
         shoot("challenge-seconds")
         ui.onNodeWithText("+30 s").performClick()

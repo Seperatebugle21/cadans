@@ -157,6 +157,8 @@ Apple Health stores heart rate variability as SDNN, Health Connect as RMSSD. The
 
 When a wish does not fit, the plan says why: fewer days, shorter, a muscle without an exercise of its own, or the same muscles two days in a row. The times and limits are common habits in training, not something a source proved.
 
+`Rearranger` looks for another day for a training that was missed. It tries every day that is left until Sunday, and every way in which the later trainings can make room, and takes the one that costs least: trainings on one day or on days next to each other cost something, and much more when they use the same muscles; moving another training costs a little; so does waiting longer. When even the best way costs too much, the app says that letting the training go is better. Those weights were chosen by hand.
+
 ## Counting repetitions with the camera
 
 Marked in the app as still being tried out.

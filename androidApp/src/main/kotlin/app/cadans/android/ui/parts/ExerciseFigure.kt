@@ -1,5 +1,6 @@
 package app.cadans.android.ui.parts
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -21,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -37,6 +39,9 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -76,13 +81,19 @@ fun ExerciseFigure(drawing: Drawing, modifier: Modifier = Modifier, pose: Boolea
     val ground = LocalGround.current
     val still = LocalReducedMotion.current
     var time by remember(drawing) { mutableDoubleStateOf(0.0) }
-    LaunchedEffect(drawing, still, pose) {
-        if (still || pose || !drawing.moves) return@LaunchedEffect
-        val began = withInfiniteAnimationFrameNanos { it }
-        while (true) withInfiniteAnimationFrameNanos { time = (it - began) / 1e9 }
+    var seen by remember { mutableStateOf(true) }
+    // Drawing it time after time where nobody sees it only costs battery. It goes on from the pose in which it stopped.
+    val runs = !still && !pose && drawing.moves && seen && uncovered()
+    LaunchedEffect(drawing, runs) {
+        if (!runs) return@LaunchedEffect
+        var last = withInfiniteAnimationFrameNanos { it }
+        while (true) withInfiniteAnimationFrameNanos {
+            time += (it - last) / 1e9
+            last = it
+        }
     }
     val path = remember { Path() }
-    Canvas(modifier.graphicsLayer { alpha = if (still || pose) 1f else drawing.at(time).opacity.toFloat() }) {
+    Canvas(modifier.onGloballyPositioned { seen = !it.boundsInWindow().isEmpty }.graphicsLayer { alpha = if (still || pose) 1f else drawing.at(time).opacity.toFloat() }) {
         if (pose) figure(drawing, drawing.end(), Rect(Offset.Zero, size), ground, path)
         else if (still && drawing.moves) {
             val half = Size((size.width - 16.dp.toPx()) / 2, size.height)
@@ -91,6 +102,10 @@ fun ExerciseFigure(drawing: Drawing, modifier: Modifier = Modifier, pose: Boolea
         } else figure(drawing, drawing.at(time).shapes, Rect(Offset.Zero, size), ground, path)
     }
 }
+
+/** False while a dialog or a sheet lies over this page. Next to another app the page stays in sight when that app is used. */
+@Composable
+private fun uncovered(): Boolean = LocalWindowInfo.current.isWindowFocused || LocalActivity.current?.isInMultiWindowMode == true
 
 private fun DrawScope.figure(drawing: Drawing, shapes: List<FigureShape>, room: Rect, ground: Ground, path: Path) {
     // Somebody who lies down does not become larger than somebody who stands.

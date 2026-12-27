@@ -497,6 +497,30 @@ struct Panel<Content: View>: View {
     }
 }
 
+/// A card with one line and what it is about, that leads to a page.
+struct LeadPanel: View {
+    let title: String
+    let note: String
+    let open: () -> Void
+
+    var body: some View {
+        Button(action: open) {
+            Panel {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(title).look(.name)
+                        Quiet(note)
+                    }
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: "arrow.right").font(.system(size: 18, weight: .bold)).accessibilityHidden(true)
+                }
+            }
+        }
+        .pressable()
+    }
+}
+
 /// Text on the left, a value on the right.
 struct Line: View {
     @Environment(\.dynamicTypeSize) private var size

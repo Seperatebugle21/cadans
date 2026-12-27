@@ -10,6 +10,7 @@ import app.cadans.model.Experience
 import app.cadans.model.Guide
 import app.cadans.model.MovementPattern
 import app.cadans.model.Muscle
+import app.cadans.model.Postponed
 import app.cadans.model.RepRange
 import app.cadans.model.Repeat
 import app.cadans.model.Routine
@@ -30,6 +31,7 @@ import app.cadans.text.Texts
 import app.cadans.text.planDay
 import app.cadans.training.Attempt
 import app.cadans.training.Best
+import app.cadans.training.CatchUp
 import app.cadans.training.CountedMove
 import app.cadans.training.Drawing
 import app.cadans.training.Holds
@@ -42,6 +44,7 @@ import app.cadans.training.NextTarget
 import app.cadans.training.PersonalRecord
 import app.cadans.training.PlanGenerator
 import app.cadans.training.PlanMaker
+import app.cadans.training.PlanMove
 import app.cadans.training.PlanProposal
 import app.cadans.training.PlanWish
 import app.cadans.training.PlannedState
@@ -49,6 +52,7 @@ import app.cadans.training.PlannedTraining
 import app.cadans.training.Planner
 import app.cadans.training.ProgressStep
 import app.cadans.training.Progression
+import app.cadans.training.Rearranger
 import app.cadans.training.Split
 import app.cadans.training.Strain
 import app.cadans.training.Strength
@@ -337,7 +341,8 @@ class TrainingBook internal constructor(
     private fun pasts(): Map<String, Planner.Past> {
         val done = history().filter { it.routineId != null }.groupBy({ it.routineId!! }, { now.dayOf(it.startedAtMs) })
         val skipped = store.all(shelves.skips).groupBy({ it.routineId }, { it.day })
-        return (done.keys + skipped.keys).associateWith { Planner.Past(done[it].orEmpty().toSet(), skipped[it].orEmpty().toSet()) }
+        val moved = store.all(shelves.postponed).groupBy { it.routineId }.mapValues { (_, all) -> all.associate { it.day to it.to } }
+        return (done.keys + skipped.keys + moved.keys).associateWith { Planner.Past(done[it].orEmpty().toSet(), skipped[it].orEmpty().toSet(), moved[it].orEmpty()) }
     }
 
     /** What is planned from one day to another, with what became of it. */
@@ -399,6 +404,75 @@ class TrainingBook internal constructor(
     fun unskip(routineId: String, day: LocalDate) = store.delete(shelves.skips, skipId(routineId, day))
 
     private fun skipId(routineId: String, day: LocalDate) = "$routineId:$day"
+
+    // Catching up
+
+    private fun sunday(): LocalDate = Days.shift(Days.startOfWeek(now.today()), 6)
+
+    private fun missed(): List<PlannedTraining> {
+        val past = pasts()
+        val today = now.today()
+        return scheduled().flatMap { Planner.missed(it, past[it.id] ?: Planner.Past(), Days.startOfWeek(today), sunday(), today) }.sortedBy { it.day }
+    }
+
+    /** The first training of this week that was missed and still waits for an answer, with a day on which it fits. */
+    @Throws(Exception::class)
+    fun catchUp(): CatchUp? = missed().firstOrNull()?.let { catchUp(it, null) }
+
+    /** The same for what was planned on [day]. With [on] somebody chose another day than the app would. Null when there is nothing to catch up. */
+    @Throws(Exception::class)
+    fun catchUp(routineId: String, day: LocalDate, on: LocalDate?): CatchUp? = missed().firstOrNull { it.routine.id == routineId && it.day == day }?.let { catchUp(it, on) }
+
+    private fun catchUp(missed: PlannedTraining, on: LocalDate?): CatchUp {
+        val today = now.today()
+        val sunday = sunday()
+        val days = generateSequence(today) { Days.shift(it, 1) }.takeWhile { it <= sunday }.toList()
+        val fixed = scheduled().filter { it.schedule?.everyDays == null }.map { it.id }.toSet()
+        // The days around it count as well: what somebody did yesterday, and what waits on Monday.
+        val around = planned(Days.shift(today, -1), Days.shift(sunday, 1)).filter { it.state != PlannedState.Missed && it.state != PlannedState.Skipped }
+            .map { slot(it, it.state != PlannedState.Done && it.routine.id in fixed && it.day in days) }
+        val fit = Rearranger(days, prices(today)).fit(slot(missed, true), around, on?.takeIf { it in days })
+        return CatchUp(missed, fit?.day, fit?.moves.orEmpty(), days, fit?.tight == true)
+    }
+
+    private fun slot(training: PlannedTraining, free: Boolean) =
+        Rearranger.Slot(training, training.routine.exercises.flatMap { exercise(it.exerciseId)?.primary.orEmpty() }.toSet(), free)
+
+    /** What makes a day less fit: that it is nearly over, that somebody never trains on it, or else that it is in the weekend. */
+    private fun prices(today: LocalDate): (LocalDate) -> Double {
+        val usual = usualDays()
+        val late = now.minuteOfDay(now.ms()) >= LATE
+        return { day ->
+            val number = day.dayOfWeek.isoDayNumber
+            (if (day == today && late) 10.0 else 0.0) + (if (usual.isEmpty()) (if (number > 5) 0.5 else 0.0) else if ((usual[number] ?: 0.0) < 0.1) 1.0 else 0.0)
+        }
+    }
+
+    /** Puts the missed training on its new day, and moves what makes room for it. */
+    fun accept(catchUp: CatchUp) {
+        val day = catchUp.day ?: return
+        store.saveAll(
+            shelves.postponed,
+            (listOf(PlanMove(catchUp.missed, day)) + catchUp.moves).map { (training, to) ->
+                val first = training.from ?: training.day
+                Postponed(skipId(training.routine.id, first), training.routine.id, first, to)
+            },
+        )
+    }
+
+    /** What is moved in this week and still has to happen. */
+    private fun moved(): List<PlannedTraining> = planned(Days.startOfWeek(now.today()), sunday()).filter { it.from != null && it.state != PlannedState.Done }
+
+    /** Whether trainings of this week stand on another day than usual, which can still be taken back. */
+    @Throws(Exception::class)
+    fun isRearranged(): Boolean = moved().isNotEmpty()
+
+    /** Every training of this week goes back to its usual day. What was done stays. */
+    fun putBack() = moved().forEach { training ->
+        val first = training.from ?: return@forEach
+        store.delete(shelves.postponed, skipId(training.routine.id, first))
+        if (training.state == PlannedState.Skipped) unskip(training.routine.id, training.day)
+    }
 
     /** An hour after somebody usually starts, on the quarter, or null while there are too few workouts to know. */
     internal fun usualMinute(): Int? {
@@ -754,6 +828,9 @@ class TrainingBook internal constructor(
 
     internal companion object {
         private const val LONGEST = 180
+
+        /** Nobody starts a training after nine in the evening because the app says so. */
+        private const val LATE = 21 * 60
         private const val SOUNDS = "sounds"
         private const val CLOCK = "workout.clock"
         val LOWER = setOf(Muscle.Quads, Muscle.Hamstrings, Muscle.Glutes, Muscle.Adductors)

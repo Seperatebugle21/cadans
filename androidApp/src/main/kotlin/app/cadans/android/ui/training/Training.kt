@@ -64,6 +64,7 @@ import app.cadans.android.ui.parts.Flush
 import app.cadans.android.ui.parts.Glyph
 import app.cadans.android.ui.parts.Go
 import app.cadans.android.ui.parts.Headline
+import app.cadans.android.ui.parts.LeadPanel
 import app.cadans.android.ui.parts.Line
 import app.cadans.android.ui.parts.Point
 import app.cadans.android.ui.parts.Quiet
@@ -88,6 +89,7 @@ import app.cadans.model.Routine
 import app.cadans.model.Workout
 import app.cadans.text.T
 import app.cadans.training.Best
+import app.cadans.training.CatchUp
 import app.cadans.training.LiftBest
 import app.cadans.training.PlannedState
 import app.cadans.training.TrainingPlan
@@ -95,13 +97,13 @@ import app.cadans.training.VolumeGuide
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.isoDayNumber
 
-private data class TrainingData(val active: Workout?, val routines: List<Routine>, val next: Routine?, val weeks: List<WeekTotal>, val diary: List<Logged>, val plan: PlanToday, val week: List<PlannedDay>, val bests: List<Best>, val lifts: List<LiftBest>, val goal: GoalProgress?)
+private data class TrainingData(val active: Workout?, val routines: List<Routine>, val next: Routine?, val weeks: List<WeekTotal>, val diary: List<Logged>, val plan: PlanToday, val week: List<PlannedDay>, val bests: List<Best>, val lifts: List<LiftBest>, val goal: GoalProgress?, val catchUp: CatchUp?, val rearranged: Boolean)
 
 @Composable
 fun TrainingScreen(go: Navigator) {
     val core = LocalCore.current
     val t = LocalTexts.current
-    val data = live { TrainingData(it.training.activeWorkout(), it.training.ownRoutines(), it.training.nextRoutine(), it.training.weeks(12), it.training.diary(), it.training.planToday(), it.training.plannedWeek(), it.training.bests(), it.training.lifts(), it.training.goals.progress()) }
+    val data = live { TrainingData(it.training.activeWorkout(), it.training.ownRoutines(), it.training.nextRoutine(), it.training.weeks(12), it.training.diary(), it.training.planToday(), it.training.plannedWeek(), it.training.bests(), it.training.lifts(), it.training.goals.progress(), it.training.catchUp(), it.training.isRearranged()) }
     var all by remember { mutableStateOf(false) }
 
     fun begin(routine: Routine?) {
@@ -134,7 +136,16 @@ fun TrainingScreen(go: Navigator) {
                 } else Go(t[T.EmptyWorkout], { begin(null) })
             }
         }
-        if (data.plan.state != PlanState.None) item { Section(t[T.ThisWeek]) { PlannedWeek(data.week, core.store.now.today()) { go.open(Route.Day(it.toString())) } } }
+        if (data.plan.state != PlanState.None) item {
+            Section(t[T.ThisWeek]) {
+                PlannedWeek(data.week, core.store.now.today()) { go.open(Route.Day(it.toString())) }
+                data.catchUp?.let { late -> LeadPanel(t.missed(late), t.fits(late), Modifier.padding(top = 8.dp)) { go.open(Route.Day(late.missed.day.toString())) } }
+                if (data.rearranged) {
+                    Quiet(t[T.CatchUpMoved], Modifier.padding(top = 8.dp))
+                    Flush({ core.training.putBack() }) { Text(t[T.CatchUpBack]) }
+                }
+            }
+        }
         item {
             Section(t[T.Routines], trailing = { Round(R.drawable.ic_add, t[T.NewRoutine], { go.open(Route.RoutineEditor()) }) }) {
                 if (data.routines.isEmpty()) Empty(null, t[T.NoRoutinesBody], t[T.MakePlan]) { go.open(Route.Plan) }

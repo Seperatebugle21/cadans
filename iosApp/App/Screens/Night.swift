@@ -119,32 +119,26 @@ struct ReadMore: View {
     let empty: Bool
     var onRead: () async -> Void = {}
     @State private var asks = false
-    @State private var busy = false
-    @State private var message: String?
+    @State private var question = HealthQuestion()
 
     var body: some View {
         let t = app.t
         VStack(alignment: .leading, spacing: 8) {
             if empty || asks {
-                Button(t[busy ? .loading : label]) { Task { await read() } }.soft().disabled(busy).padding(.top, 10)
+                Button(t[question.busy ? .loading : label]) { Task { await read() } }.soft().disabled(question.busy).padding(.top, 10)
             }
-            if let message { Text(message).look(.name) }
+            if let message = question.message { Text(message).look(.name) }
         }
         .task { asks = await HealthReader().hasMoreToAsk() }
     }
 
     private func read() async {
         let t = app.t
-        busy = true
-        defer { busy = false }
-        do {
-            try await HealthReader().ask()
-            app.healthConnected = true
-            let count = try await app.readHealth(all: false)
-            message = count == 0 ? t[.healthNothingNew] : nil
+        await question.read(app, all: false) { count in
             await onRead()
             asks = await HealthReader().hasMoreToAsk()
-        } catch { message = t[.healthFailed] }
+            return count == 0 ? t[.healthNothingNew] : nil
+        }
     }
 }
 

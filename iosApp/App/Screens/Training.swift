@@ -12,6 +12,8 @@ private struct TrainingData {
     let bests: [Best]
     let lifts: [LiftBest]
     let goal: GoalProgress?
+    let catchUp: CatchUp?
+    let rearranged: Bool
 
     init(_ core: AppCore) throws {
         active = core.training.activeWorkout()
@@ -24,6 +26,8 @@ private struct TrainingData {
         bests = try core.training.bests()
         lifts = try core.training.lifts()
         goal = try core.training.goals.progress()
+        catchUp = try core.training.catchUp()
+        rearranged = try core.training.isRearranged()
     }
 }
 
@@ -39,7 +43,7 @@ struct TrainingScreen: View {
         Page(title: t[.tabTraining]) {
             if let data {
                 start(data)
-                if data.plan.state != PlanState.none { Block(title: t[.thisWeek]) { PlannedWeek(days: data.week, today: app.core.today) { router.open(.day($0)) } } }
+                if data.plan.state != PlanState.none { week(data) }
                 routines(data)
                 GoalCard(progress: data.goal)
                 SessionCards()
@@ -76,6 +80,18 @@ struct TrainingScreen: View {
             } else { Go(t[.emptyWorkout]) { begin(nil) } }
         }
         .padding(.bottom, 8)
+    }
+
+    private func week(_ data: TrainingData) -> some View {
+        let t = app.t
+        return Block(title: t[.thisWeek]) {
+            PlannedWeek(days: data.week, today: app.core.today) { router.open(.day($0)) }
+            if let late = data.catchUp { LeadPanel(title: t.missed(catchUp: late), note: t.fits(catchUp: late)) { router.open(.day(late.missed.day)) }.padding(.top, 8) }
+            if data.rearranged {
+                Quiet(t[.catchUpMoved]).padding(.top, 8)
+                Button(t[.catchUpBack]) { app.core.training.putBack() }.flush()
+            }
+        }
     }
 
     @ViewBuilder

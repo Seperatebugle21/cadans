@@ -2,10 +2,13 @@
 
 The newest version is at the top. Versions follow [semantic versioning](https://semver.org).
 
-## Not given out yet
+## 0.2.1
 
-- The page *New versions* only says that you have the newest one when the app could look.
-- On the iPhone a drawing that nobody sees, because something lies over it or it scrolled away, stands still and costs no battery.
+- **A missed training goes to another day**: the app proposes one that leaves enough rest, and moves the rest of the week when that is needed. You choose, and can go back to your usual days or let the training go.
+- A training that a watch recorded too counts only once in the week on *Today* and in the widget, and stands only once in the overview of a day
+- When Apple Health does not answer, the button to read new data says so after a while and can be used again
+- A drawing that nobody sees, because something lies over it or it scrolled away, stands still and costs no battery
+- The page *New versions* only says that you have the newest one when the app could look
 
 ## 0.2.0
 

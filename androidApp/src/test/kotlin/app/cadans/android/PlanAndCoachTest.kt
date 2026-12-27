@@ -67,6 +67,11 @@ import kotlin.test.assertTrue
 
 /** Routines on days, going below the advice for calories, and the coach page. */
 class PlanAndCoachTest : AppTest() {
+    /** A routine that nobody did yet, on one day of the week. */
+    private fun Harness.plan(name: String, exercise: String, weekday: Int) = with(core.training) {
+        newRoutine(name).copy(exercises = listOf(planned(exercise(exercise)!!)), schedule = Schedule(now.today().minus(9, DateTimeUnit.DAY), setOf(weekday))).also(::saveRoutine)
+    }
+
     @Test
     @Config(sdk = [32])
     fun aRoutineGetsDays() {
@@ -101,6 +106,57 @@ class PlanAndCoachTest : AppTest() {
         shoot("training-skipped")
         tap(t[T.Do_Unskip])
         assertEquals(PlanState.Open, app.core.training.planToday().state)
+    }
+
+    @Test
+    fun aMissedTrainingGoesToAnotherDay() {
+        val app = Harness("nl").apply { fill() }
+        val t = app.core.texts()
+        val today = app.now.today()
+        // Wednesday: Tuesday went by, and Friday is taken.
+        val first = app.plan("Benen", "barbell-squat", 2)
+        app.plan("Borst", "barbell-bench-press-medium-grip", 5)
+        val late = assertNotNull(app.core.training.catchUp())
+        assertEquals(today.minus(1, DateTimeUnit.DAY), late.missed.day)
+        app.show()
+        ui.onNodeWithText(t.missed(late)).assertIsDisplayed()
+        shoot("today-missed")
+        tap(t.missed(late))
+        see(t[T.CatchUpTitle])
+        shoot("day-missed")
+        // The proposal is chosen, and another day can be too.
+        ui.onNodeWithText(t.choice(late.day!!)).assertIsSelected()
+        val other = late.days.last { it != late.day }
+        tap(t.choice(other))
+        shoot("day-missed-other")
+        tap(t.with(T.CatchUpDo, t.soon(other)))
+        // The page goes along to the new day.
+        see(t.about(app.core.dayPlan(other).trainings.single()))
+        shoot("day-moved")
+        assertEquals(other, app.core.training.planned(today, today.plus(4, DateTimeUnit.DAY)).first { it.routine.id == first.id }.day)
+        assertNull(app.core.training.catchUp())
+        tapIcon(t[T.Back])
+        ui.onNodeWithText(t.missed(late)).assertDoesNotExist()
+        tapIcon(t[T.TabTraining])
+        see(t[T.CatchUpMoved])
+        shoot("training-moved")
+        tap(t[T.CatchUpBack])
+        assertEquals(late.missed.day, app.core.training.catchUp()?.missed?.day)
+        shoot("training-missed")
+    }
+
+    @Test
+    fun aMissedTrainingCanBeLetGo() {
+        val app = Harness("en").apply { fill() }
+        val t = app.core.texts()
+        val today = app.now.today()
+        app.plan("Legs", "barbell-squat", 1)
+        app.show(Route.Day(today.minus(2, DateTimeUnit.DAY).toString()))
+        tap(t[T.CatchUpDrop])
+        assertNull(app.core.training.catchUp())
+        tap(t[T.Undo])
+        assertNotNull(app.core.training.catchUp())
+        see(t[T.CatchUpTitle])
     }
 
     @Test

@@ -75,7 +75,6 @@ import app.cadans.android.ui.health.MilestoneBlock
 import app.cadans.android.ui.health.iconOf
 import app.cadans.android.ui.live
 import app.cadans.android.ui.parts.Action
-import app.cadans.android.ui.parts.Arrow
 import app.cadans.android.ui.parts.Bars
 import app.cadans.android.ui.parts.Button
 import app.cadans.android.ui.parts.Entry
@@ -84,12 +83,12 @@ import app.cadans.android.ui.parts.FoodPlate
 import app.cadans.android.ui.parts.Glyph
 import app.cadans.android.ui.parts.Go
 import app.cadans.android.ui.parts.Headline
+import app.cadans.android.ui.parts.LeadPanel
 import app.cadans.android.ui.parts.Line
 import app.cadans.android.ui.parts.LocalArrival
 import app.cadans.android.ui.parts.LocalBarRoom
 import app.cadans.android.ui.parts.Moon
 import app.cadans.android.ui.parts.PageWidth
-import app.cadans.android.ui.parts.Panel
 import app.cadans.android.ui.parts.Quiet
 import app.cadans.android.ui.parts.Ring
 import app.cadans.android.ui.parts.Rolling
@@ -138,6 +137,7 @@ import app.cadans.social.Asks
 import app.cadans.social.ChallengeBoard
 import app.cadans.social.SocialState
 import app.cadans.text.T
+import app.cadans.training.CatchUp
 import app.cadans.training.VolumeVerdict
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
@@ -151,6 +151,8 @@ private data class TodayData(
     val active: Workout?,
     val next: Routine?,
     val plan: PlanToday,
+    /** A training of this week that was missed, with a day on which it still fits. */
+    val catchUp: CatchUp?,
     val rhythm: List<DayValue>,
     val planned: Int,
     val done: Int,
@@ -189,6 +191,7 @@ private fun read(core: AppCore): TodayData {
         active = active,
         next = core.training.nextRoutine(),
         plan = core.training.planToday(),
+        catchUp = core.training.catchUp(),
         rhythm = core.weekRhythm(),
         planned = core.profiles.profile()?.trainingDaysPerWeek ?: 0,
         done = core.training.trainedDays(week, day).size,
@@ -271,6 +274,7 @@ private fun LazyListScope.deck(data: TodayData, cards: List<HomeCard>, list: Laz
 
 @Composable
 private fun LazyItemScope.DeckCard(card: HomeCard, index: Int, cards: List<HomeCard>, data: TodayData, list: LazyListState?, go: Navigator, header: Boolean) {
+    val t = LocalTexts.current
     val ground = LocalGround.current
     val last = index == cards.lastIndex
     // Two neighbours of the same colour still have to look like two cards.
@@ -298,7 +302,9 @@ private fun LazyItemScope.DeckCard(card: HomeCard, index: Int, cards: List<HomeC
             if (header) {
                 Header(data.day, go)
                 data.newer?.let { version -> UpdateCard(version, Modifier.padding(bottom = 22.dp)) { go.open(Route.Updates) } }
-                data.week?.let { (back, week) -> LookBack(week) { go.open(Route.Week(back)) } }
+                data.catchUp?.let { late -> LeadPanel(t.missed(late), t.fits(late), Modifier.padding(bottom = 22.dp)) { go.open(Route.Day(late.missed.day.toString())) } }
+                // Leads to the page about the week, on the days that it is about to end or just did.
+                data.week?.let { (back, week) -> LeadPanel(t[T.WeekTitle], t.summary(week), Modifier.padding(bottom = 22.dp)) { go.open(Route.Week(back)) } }
             }
             CompositionLocalProvider(LocalGround provides if (field == ground.panel || card == HomeCard.Water) ground.onCard else ground) {
                 Contents(card, data, go, lead = index == 0 && header)
@@ -314,21 +320,6 @@ private fun Header(day: LocalDate, go: Navigator) {
         Text(t.with(T.DateWithWeekday, t.weekday(day).replaceFirstChar { it.uppercase() }, t.date(day)), Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
         Action(R.drawable.ic_tune, t[T.CustomizeHome]) { go.open(Route.Arrange) }
         Action(R.drawable.ic_settings, t[T.Settings]) { go.open(Route.Settings) }
-    }
-}
-
-/** Leads to the page about the week, on the days that it is about to end or just did. */
-@Composable
-private fun LookBack(week: Week, onOpen: () -> Unit) {
-    val t = LocalTexts.current
-    Panel(Modifier.padding(bottom = 22.dp), onOpen) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(t[T.WeekTitle], style = MaterialTheme.typography.titleMedium)
-                Quiet(t.summary(week))
-            }
-            Arrow()
-        }
     }
 }
 

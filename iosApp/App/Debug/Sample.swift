@@ -23,7 +23,14 @@ enum Sample {
         // The address leads nowhere, so everything social shows what was known last. Only with one of these there are fixed answers.
         let cloud = arguments.contains("-friends") || arguments.contains("-newphone")
         let core = AppModel.platform(folder: folder, device: device, secrets: secrets, cloudUrl: cloud ? "http://127.0.0.1:9" : nil, app: arguments.contains("-newer") ? ThisApp(version: Stops.app.version, build: 400, phone: Stops.app.phone) : Stops.app, answers: arguments.contains { ["-admin", "-newphone", "-online"].contains($0) } ? "SampleServer" : nil).core(clock: clock)
-        if arguments.contains("-sample") { fill(core, clock, now: Date.now.ms) }
+        // It has to be Wednesday for a training that was missed on Tuesday, whatever day the test runs.
+        let wednesday = arguments.contains("-missed") ? Days.shared.startOfWeek(day: Day.from(.now)).shifted(2).date.ms : nil
+        if arguments.contains("-sample") { fill(core, clock, now: wednesday ?? Date.now.ms) }
+        if let wednesday {
+            clock.stopAt(ms: wednesday)
+            plan(core, "Legs", "barbell-squat", weekday: 2)
+            plan(core, "Chest", "barbell-bench-press-medium-grip", weekday: 5)
+        }
         // A training of forty minutes, so that a test does not have to wait for one.
         if arguments.contains("-training"), let routine = try? core.training.nextRoutine() {
             clock.stopAt(ms: Date.now.ms - 40 * 60_000)
@@ -84,6 +91,13 @@ enum Sample {
         return text.replacing(#/(\d{4})-(\d{2})-(\d{2})/#) { found in
             Days.shared.of(year: Int32(found.1)!, month: Int32(found.2)!, day: Int32(found.3)!).shifted(late).iso
         }
+    }
+
+    /// A routine that nobody did yet, on one day of the week.
+    static func plan(_ core: AppCore, _ name: String, _ exercise: String, weekday: Int) {
+        guard let exercise = try? core.training.exercise(id: exercise) else { return }
+        let routine = core.training.doNewRoutine(name: name).with(exercises: [core.training.planned(exercise: exercise)])
+        core.training.saveRoutine(routine: routine.with(schedule: Schedule(from: core.today.shifted(-9), weekdays: [weekday.boxed], everyDays: nil)))
     }
 
     static func emptyFolder() -> URL {

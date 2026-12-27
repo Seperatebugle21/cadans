@@ -5,6 +5,8 @@ import HealthKit
 /// Reads from Apple Health. `WorkoutRecorder` is the only part of the app that writes to it.
 ///
 /// Apple Health does not tell an app whether reading was refused; it then simply returns nothing.
+///
+/// Sometimes it never answers either. Every question therefore gets its own time, and the first silence ends the reading.
 struct HealthReader {
     private let store = HKHealthStore()
 
@@ -43,8 +45,12 @@ struct HealthReader {
     static var written: Set<HKSampleType> { [HKWorkoutType.workoutType(), HKQuantityType(.activeEnergyBurned)] }
 
     /// Whether there is something that this app never asked permission for. What was refused does not count.
-    func hasMoreToAsk() async -> Bool { (try? await store.statusForAuthorizationRequest(toShare: Self.written, read: Self.types)) == .shouldRequest }
+    func hasMoreToAsk() async -> Bool {
+        let store = store
+        return (try? await inTime("the permissions") { try await store.statusForAuthorizationRequest(toShare: Self.written, read: Self.types) }) == .shouldRequest
+    }
 
+    /// Has no end of its own, because somebody may take their time on the page that Apple Health shows. `HealthQuestion` watches over it.
     func ask() async throws { try await store.requestAuthorization(toShare: Self.written, read: Self.types) }
 
     /// Everything there is the first time or when somebody asks for it, and otherwise the last month.
@@ -59,8 +65,13 @@ struct HealthReader {
     /// Watches measure the heart rate variability many times a day. What is older than this becomes one average a day.
     private static let detailedDays = 90
 
+    /// Years of a watch take a while on an old phone, a month never does.
+    private static func patience(_ days: Int?) -> Double { days == nil ? 60 : 20 }
+
     /// Without `days` it goes back to the first thing that Apple Health knows.
     func read(_ core: AppCore, days: Int?) async throws -> HealthImport {
+        let store = store
+        let patience = Self.patience(days)
         let to = Date(ms: core.nowMs)
         func back(_ days: Int) -> Date { Calendar.gregorian.startOfDay(for: to.addingTimeInterval(-Double(days - 1) * 86_400)) }
         var from = Date.distantPast
@@ -71,40 +82,46 @@ struct HealthReader {
         for (identifier, metric, unit, factor) in Self.samples {
             var start = from
             if metric == .heartratevariability && detailed > from {
-                measurements += try await daily(HKQuantityType(identifier), metric, unit, .discreteAverage, from: from, to: detailed, core)
+                measurements += try await daily(HKQuantityType(identifier), metric, unit, .discreteAverage, from: from, to: detailed, core, patience)
                 start = detailed
             }
             let period = HKQuery.predicateForSamples(withStart: start, end: to, options: .strictStartDate)
-            let found = try await HKSampleQueryDescriptor(predicates: [.quantitySample(type: HKQuantityType(identifier), predicate: period)], sortDescriptors: []).result(for: store)
+            let query = HKSampleQueryDescriptor(predicates: [.quantitySample(type: HKQuantityType(identifier), predicate: period)], sortDescriptors: [])
+            let found = try await inTime(metric.name, seconds: patience) { try await query.result(for: store) }
             measurements += found.map { sample in
                 let at = sample.startDate.ms
                 return Self.measurement(metric, sample.quantity.doubleValue(for: unit) * factor, day: core.dayOf(epochMs: at), atMs: at, id: sample.uuid.uuidString)
             }
         }
         for (identifier, metric, unit) in Self.totals {
-            measurements += try await daily(HKQuantityType(identifier), metric, unit, .cumulativeSum, from: from, to: to, core)
+            measurements += try await daily(HKQuantityType(identifier), metric, unit, .cumulativeSum, from: from, to: to, core, patience)
         }
-        let nights = try await nights(from: from, to: to, core)
-        let workouts = try await HKSampleQueryDescriptor(predicates: [.workout(HKQuery.predicateForSamples(withStart: from, end: to))], sortDescriptors: []).result(for: store)
-        return HealthImport(
+        let nights = try await nights(from: from, to: to, core, patience)
+        let trained = HKSampleQueryDescriptor(predicates: [.workout(HKQuery.predicateForSamples(withStart: from, end: to))], sortDescriptors: [])
+        let workouts = try await inTime("the workouts", seconds: patience) { try await trained.result(for: store) }
+        return try await HealthImport(
             measurements: measurements.filter { $0.value > 0 },
             nights: nights,
             // The trainings of this app are here already.
             activities: workouts.filter { !Self.isOurs($0.metadata) }.map { Self.activity($0, core) },
-            signals: await signals(from: max(from, back(Self.recentDays)), to: to, nights)
+            signals: signals(from: max(from, back(Self.recentDays)), to: to, nights)
         )
     }
 
     /// What was measured in these nights. The heart comes as the average of every ten minutes, because a watch measures it all the time.
     /// A kind that was never allowed gives an error, and may not stop the others.
-    private func signals(from: Date, to: Date, _ nights: [SleepNight]) async -> [SignalReading] {
+    private func signals(from: Date, to: Date, _ nights: [SleepNight]) async throws -> [SignalReading] {
+        let store = store
+        func answer<T: Sendable>(_ signal: Signal, _ work: @escaping @Sendable () async throws -> T) async throws -> T? {
+            do { return try await inTime(signal.name, seconds: Self.patience(Self.recentDays), work) } catch let silence as NoAnswer { throw silence } catch { return nil }
+        }
         let slot = 600.0
         func during(_ date: Date) -> Bool { nights.contains { date.ms >= $0.startMs - Int64(slot * 1000) && date.ms <= $0.endMs } }
         let period = HKQuery.predicateForSamples(withStart: from, end: to)
         var readings: [SignalReading] = []
         for (identifier, signal, unit, factor) in Self.nightly {
             let query = HKSampleQueryDescriptor(predicates: [.quantitySample(type: HKQuantityType(identifier), predicate: period)], sortDescriptors: [])
-            for sample in (try? await query.result(for: store)) ?? [] {
+            for sample in try await answer(signal, { try await query.result(for: store) }) ?? [] {
                 // The temperature is about the whole night, so its middle says to which night it belongs.
                 let middle = sample.startDate.addingTimeInterval(sample.endDate.timeIntervalSince(sample.startDate) / 2)
                 if during(middle) { readings.append(SignalReading(signal: signal, atMs: middle.ms, value: sample.quantity.doubleValue(for: unit) * factor)) }
@@ -114,7 +131,7 @@ struct HealthReader {
             predicate: .quantitySample(type: HKQuantityType(.heartRate), predicate: period), options: .discreteAverage,
             anchorDate: Date(timeIntervalSince1970: (from.timeIntervalSince1970 / slot).rounded(.down) * slot), intervalComponents: DateComponents(minute: 10)
         )
-        for part in (try? await heart.result(for: store))?.statistics() ?? [] where during(part.startDate) {
+        for part in try await answer(.heart, { try await heart.result(for: store).statistics() }) ?? [] where during(part.startDate) {
             if let beats = part.averageQuantity()?.doubleValue(for: .beats) { readings.append(SignalReading(signal: .heart, atMs: part.startDate.ms, value: beats)) }
         }
         return readings
@@ -171,24 +188,28 @@ struct HealthReader {
 
     /// When the oldest sample of any kind was made.
     private func oldest() async throws -> Date? {
+        let store = store
         var first: Date?
         for case let type as HKSampleType in Self.basics {
-            let sample = try await HKSampleQueryDescriptor(predicates: [.sample(type: type)], sortDescriptors: [SortDescriptor(\.startDate)], limit: 1).result(for: store).first
-            if let date = sample?.startDate { first = min(first ?? date, date) }
+            let query = HKSampleQueryDescriptor(predicates: [.sample(type: type)], sortDescriptors: [SortDescriptor(\.startDate)], limit: 1)
+            let date = try await inTime("the oldest \(type.identifier)", seconds: Self.patience(nil)) { try await query.result(for: store).first?.startDate }
+            if let date { first = min(first ?? date, date) }
         }
         return first
     }
 
     /// A year at a time, because a watch cuts every night into dozens of pieces. Every year starts to look half a day
     /// early, otherwise the night at the edge would lose its first hours and replace the whole one.
-    private func nights(from: Date, to: Date, _ core: AppCore) async throws -> [SleepNight] {
+    private func nights(from: Date, to: Date, _ core: AppCore, _ patience: Double) async throws -> [SleepNight] {
+        let store = store
         var nights: [SleepNight] = []
         var start = from
         while start < to {
             let noon = Calendar.gregorian.date(bySettingHour: 12, minute: 0, second: 0, of: start.addingTimeInterval(365 * 86_400)) ?? to
             let end = min(noon, to)
             let year = HKQuery.predicateForSamples(withStart: start.addingTimeInterval(-12 * 3600), end: end, options: .strictStartDate)
-            let pieces = try await HKSampleQueryDescriptor(predicates: [.categorySample(type: HKCategoryType(.sleepAnalysis), predicate: year)], sortDescriptors: [SortDescriptor(\.startDate)]).result(for: store)
+            let query = HKSampleQueryDescriptor(predicates: [.categorySample(type: HKCategoryType(.sleepAnalysis), predicate: year)], sortDescriptors: [SortDescriptor(\.startDate)])
+            let pieces = try await inTime("the sleep", seconds: patience) { try await query.result(for: store) }
             nights += SleepNights.join(pieces.map(SleepNights.Piece.init), core: core).filter { $0.endMs >= start.ms }
             start = end
         }
@@ -196,12 +217,14 @@ struct HealthReader {
     }
 
     /// One number a day comes from the statistics query, which already removes steps counted by both phone and watch.
-    private func daily(_ type: HKQuantityType, _ metric: Metric, _ unit: HKUnit, _ how: HKStatisticsOptions, from: Date, to: Date, _ core: AppCore) async throws -> [CadansCore.Measurement] {
+    private func daily(_ type: HKQuantityType, _ metric: Metric, _ unit: HKUnit, _ how: HKStatisticsOptions, from: Date, to: Date, _ core: AppCore, _ patience: Double) async throws -> [CadansCore.Measurement] {
+        let store = store
         let query = HKStatisticsCollectionQueryDescriptor(
             predicate: .quantitySample(type: type, predicate: HKQuery.predicateForSamples(withStart: from, end: to)),
             options: how, anchorDate: from, intervalComponents: DateComponents(day: 1)
         )
-        return try await query.result(for: store).statistics().compactMap { day in
+        let days = try await inTime(metric.name, seconds: patience) { try await query.result(for: store).statistics() }
+        return days.compactMap { day in
             guard let sum = (how == .cumulativeSum ? day.sumQuantity() : day.averageQuantity())?.doubleValue(for: unit) else { return nil }
             let at = day.startDate.ms
             let date = core.dayOf(epochMs: at)

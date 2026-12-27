@@ -257,6 +257,21 @@ Planned_Done | done | gedaan | fait | erledigt
 Planned_Skipped | skipped | overgeslagen | passé | ausgelassen
 Planned_Missed | missed | gemist | manqué | verpasst
 Planned_Coming | planned | gepland | prévu | geplant
+
+# A missed training that goes to another day. {0} is the name of a training or a day: "today", "tomorrow", "Friday"
+Missed | Missed: {0} | Gemist: {0} | Manqué : {0} | Verpasst: {0}
+MissedFits | You can still do it {0}. | Je kan ze {0} nog doen. | Tu peux encore la faire {0}. | Du kannst es {0} noch machen.
+MissedFull | No day with enough rest is left this week. | Deze week is er geen dag meer met genoeg rust. | Cette semaine, il ne reste aucun jour avec assez de repos. | Diese Woche ist kein Tag mit genug Erholung mehr frei.
+CatchUpTitle | Do it on another day | Doe ze op een andere dag | Fais-la un autre jour | Mach es an einem anderen Tag
+CatchUpFull | Then letting it go is better. Do you want to do it anyway? Choose a day yourself. | Dan laat je ze beter vallen. Wil je ze toch doen, kies dan zelf een dag. | Mieux vaut alors la laisser tomber. Tu veux la faire quand même ? Choisis un jour toi-même. | Dann lässt du es besser ausfallen. Willst du es trotzdem machen, dann wähle selbst einen Tag.
+CatchUpStays | The rest of your week stays as it is. | De rest van je week blijft zoals ze is. | Le reste de ta semaine ne change pas. | Der Rest deiner Woche bleibt, wie er ist.
+CatchUpMove | {0} moves to {1}. | {0} schuift naar {1}. | {0} passe à {1}. | {0} rückt auf {1}.
+CatchUpTight | Then the same muscles work two days in a row. | Dan werken dezelfde spieren twee dagen na elkaar. | Les mêmes muscles travaillent alors deux jours de suite. | Dann arbeiten dieselben Muskeln zwei Tage hintereinander.
+CatchUpDo | Move to {0} | Naar {0} verplaatsen | Déplacer à {0} | Auf {0} verschieben
+CatchUpDrop | Let it go | Laat ze vallen | Laisser tomber | Ausfallen lassen
+CatchUpFrom | first planned on {0} | eerst gepland op {0} | prévu d’abord {0} | zuerst am {0} geplant
+CatchUpMoved | Your week has been rearranged. | Je week is aangepast. | Ta semaine a été réorganisée. | Deine Woche wurde angepasst.
+CatchUpBack | Back to my usual days | Terug naar mijn vaste dagen | Revenir à mes jours habituels | Zurück zu meinen festen Tagen
 MakePlan | Make a plan for me | Maak een schema voor mij | Créer un programme pour moi | Plan für mich erstellen
 PlanTitle | Your plan | Jouw schema | Ton programme | Dein Plan
 PlanBody | Built with fixed rules from what you choose here. Nothing is saved until you agree. | Opgebouwd met vaste regels uit wat je hier kiest. Er wordt niets bewaard tot je akkoord gaat. | Construit avec des règles fixes à partir de tes choix. Rien n’est enregistré sans ton accord. | Mit festen Regeln aus deiner Auswahl erstellt. Gespeichert wird erst, wenn du zustimmst.

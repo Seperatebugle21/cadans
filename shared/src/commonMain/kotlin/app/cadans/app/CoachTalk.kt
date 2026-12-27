@@ -132,7 +132,10 @@ class CoachTalk internal constructor(
         planned.firstOrNull { it.state == PlannedState.Skipped }?.let {
             return DayAdvice(DayCall.Skipped, t[T.Day_Skipped], t[T.Day_Skipped_Body], listOfNotNull(nextLine()), it.routine)
         }
-        if (training.hasSchedule()) return DayAdvice(DayCall.Rest, t[T.Day_Rest], nextLine() ?: "", reasons(), null)
+        if (training.hasSchedule()) {
+            val missed = training.catchUp()?.takeIf { it.day != null }?.let { "${t.missed(it)}. ${t.fits(it)}" }
+            return DayAdvice(DayCall.Rest, t[T.Day_Rest], nextLine() ?: "", listOfNotNull(missed) + reasons(), null)
+        }
         val next = training.nextRoutine() ?: return DayAdvice(DayCall.Setup, t[T.Day_Setup], t[T.Day_Setup_Body], reasons(), null)
         val often = trainedOften()
         if (tired() || often != null) return DayAdvice(DayCall.Easy, t[T.Day_Easy], t[T.Day_Easy_Body], listOfNotNull(often?.let { t.with(T.Why_Often, it) }) + reasons(), null)
