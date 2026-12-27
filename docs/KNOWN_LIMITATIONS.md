@@ -69,7 +69,7 @@
 - The language model of the phone is used for questions that the coach does not know (iOS 26 with Apple Intelligence). **What it answers was never checked**, because the virtual iPhones do not have it.
 - Reading Apple Health while the app is closed happens when iOS allows it, often a few times a day. It is not possible while the phone is locked, and it stops after somebody swipes the app away. Opening the app always reads.
 - Reading the whole history was never tried with years of real data from a watch. Heart rate variability older than three months becomes one average a day.
-- Apple Health itself can hang, which was only seen on a virtual iPhone. Every question to it gets 20 seconds, or a minute when the whole history is read, and the page that asks for permission gets half a minute to answer. After that the button says that Apple Health did not answer. The app cannot repair it.
+- Apple Health itself can hang, which was only seen on a virtual iPhone. Every question to it gets 20 seconds, or a minute when the whole history is read, and the page that asks for permission gets half a minute to appear. After that the button says that Apple Health did not answer. The app cannot repair it.
 - Apple Health does not tell an app that reading was refused. The app can then only say that it found nothing.
 - News from friends only shows as a notification when iOS lets the app look for it. That happens less with a low battery, and not at all after somebody swipes the app away.
 - Heart rate variability is SDNN here and RMSSD on Android. The numbers cannot be compared.

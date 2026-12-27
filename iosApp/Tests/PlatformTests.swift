@@ -70,11 +70,34 @@ final class PlatformTests: XCTestCase {
         XCTAssertEqual(late.message, "3 new")
         XCTAssertFalse(late.busy)
 
+        // Somebody reads the page at leisure. Only once it is gone, the time runs.
+        let page = Page()
+        let (choice, choose) = AsyncStream.makeStream(of: Void.self)
+        let slow = HealthQuestion(patience: 0.5, ask: {
+            await page.show(true)
+            for await _ in choice { return }
+        }, load: { _, _ in 5 }, pages: { page.open ? 1 : 0 })
+        let choosing = Task { await slow.read(app, all: true) { "\($0) new" } }
+        try? await Task.sleep(for: .seconds(2))
+        XCTAssertTrue(slow.busy)
+        XCTAssertNil(slow.message)
+        page.show(false)
+        await wait { slow.message == failed && !slow.busy }
+        choose.yield()
+        await choosing.value
+        XCTAssertEqual(slow.message, "5 new")
+
         // The page came, but reading gives no answer.
         let silent = HealthQuestion(ask: {}, load: { _, _ in throw NoAnswer(to: "steps") })
         await silent.read(app, all: true) { _ in nil }
         XCTAssertEqual(silent.message, failed)
         XCTAssertFalse(silent.busy)
+    }
+
+    @MainActor
+    private final class Page {
+        private(set) var open = false
+        func show(_ open: Bool) { self.open = open }
     }
 
     @MainActor

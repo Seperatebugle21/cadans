@@ -507,8 +507,15 @@ final class FlowTests: AppTestCase {
         let silent = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Apple Health did not answer'")).firstMatch
         for attempt in 1...6 {
             tap("Connect Apple Health")
-            // Either the page of the system comes, or after ten seconds there is no answer.
-            for _ in 0..<20 where !silent.exists && button("Connect Apple Health").isHittable { sleep(1) }
+            // Either the page of the system comes, or after half a minute there is no answer.
+            for _ in 0..<40 where !silent.exists && !button("Read new data").exists && onHealthPage("UIA.Health.AllCategoryButton", "Turn On All") == nil { sleep(1) }
+            if onHealthPage("UIA.Health.AllCategoryButton", "Turn On All") != nil {
+                // Somebody may read that page at leisure, without the app saying that there is no answer.
+                let early = silent.exists
+                sleep(35)
+                if !early { XCTAssertFalse(silent.exists, "The time went on while the page of Health was open") }
+                break
+            }
             guard silent.exists, attempt < 6 else { break }
             sleep(10)
         }
@@ -591,16 +598,20 @@ final class FlowTests: AppTestCase {
         XCTAssertTrue(kept.exists, "The workout did not get into Health", file: file, line: line)
     }
 
+    private func onHealthPage(_ id: String, _ label: String) -> XCUIElement? {
+        for place in [app!, XCUIApplication(bundleIdentifier: "com.apple.HealthPrivacyService")] {
+            let one = place.descendants(matching: .any).matching(NSPredicate(format: "identifier == %@ OR label == %@", id, label)).firstMatch
+            if one.exists { return one }
+        }
+        return nil
+    }
+
     /// The page on which the system asks what the app may see. Its place and its names differ between versions of iOS. It
     /// only comes once on a phone, so not when the test gets a second go: then the app reads right away. Says whether it came.
     private func allowHealth() -> Bool {
-        let places = [app!, XCUIApplication(bundleIdentifier: "com.apple.HealthPrivacyService")]
         func found(_ id: String, _ label: String) -> XCUIElement? {
             for _ in 0..<15 where !button("Read new data").exists {
-                for place in places {
-                    let one = place.descendants(matching: .any).matching(NSPredicate(format: "identifier == %@ OR label == %@", id, label)).firstMatch
-                    if one.exists { return one }
-                }
+                if let one = onHealthPage(id, label) { return one }
                 sleep(1)
             }
             return nil
@@ -772,7 +783,9 @@ final class FlowTests: AppTestCase {
         see("Do it on another day")
         see("The rest of your week stays as it is.")
         shoot("missed-day")
-        tap("Sunday")
+        // The week at the top has a Sunday too, and that one opens the day.
+        let sundays = app.buttons.matching(NSPredicate(format: "label == 'Sunday'"))
+        tap(sundays.element(boundBy: sundays.count - 1))
         tap("Move to Sunday")
         // The page goes along to the new day.
         see("first planned on Tuesday")
