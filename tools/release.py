@@ -206,6 +206,22 @@ def answers(address):
         return False
 
 
+def place(built):
+    """The commit that the version points to. GitHub refuses a run to point to a commit with other workflows than the branch
+    has now. Then it becomes the commit of this run, but only when the app is the same in both."""
+    now = os.environ.get("GITHUB_SHA", built)
+    if now == built:
+        return built
+    changed = [file["filename"] for file in json.loads(gh("api", f"repos/{REPO}/compare/{built}...{now}"))["files"]]
+    if not any(name.startswith(".github/workflows/") for name in changed):
+        return built
+    other = [name for name in changed if not name.startswith((".github/", "docs/", "tools/")) and not name.endswith(".md")]
+    if other or len(changed) >= 300:
+        raise SystemExit(f"The app changed after this run, so it needs a new one: {other[:5]}")
+    print(f"Points to {now[:7]}, which has the same app as {built[:7]}")
+    return now
+
+
 def publish(number):
     run = json.loads(gh("api", f"repos/{REPO}/actions/runs/{int(number)}"))
     # Anybody can start a run with a pull request from a copy of this repository. Such an app is never given out.
@@ -235,7 +251,7 @@ def publish(number):
         gh("release", "upload", tag, *small, "--repo", REPO, "--clobber")
         print(f"{tag} was there already, and got its small files again")
         return
-    gh("release", "create", tag, str(ipa), str(apk), *small, "--repo", REPO, "--target", run["head_sha"], "--title", f"Cadans {app['version']}", "--notes-file", str(folder / "notes.md"), "--latest")
+    gh("release", "create", tag, str(ipa), str(apk), *small, "--repo", REPO, "--target", place(run["head_sha"]), "--title", f"Cadans {app['version']}", "--notes-file", str(folder / "notes.md"), "--latest")
     print(f"{SITE}/releases/tag/{tag}")
 
 
