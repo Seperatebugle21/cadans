@@ -191,7 +191,10 @@ def make(ipa, apk, folder, page):
 
 
 def gh(*command):
-    return subprocess.run(["gh", *command], check=True, capture_output=True, text=True).stdout
+    done = subprocess.run(["gh", *command], capture_output=True, text=True)
+    if done.returncode:
+        raise SystemExit(f"gh {command[0]} {command[1]} did not work: {done.stderr.strip()}")
+    return done.stdout
 
 
 def answers(address):
