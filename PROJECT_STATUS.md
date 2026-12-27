@@ -1,6 +1,6 @@
 # Project status
 
-Last updated on 27 December 2026. The newest version that was given out is 0.2.0. Version 0.2.1 is written and not given out yet.
+Last updated on 27 December 2026. The newest version that was given out is 0.2.1 (140).
 
 **Phase:** a first version of both apps. Everything below under *Works* is built, connected to storage and covered by automatic tests. The owner uses both apps on phones. What came with the last round was not on a phone yet.
 
@@ -60,7 +60,13 @@ Last updated on 27 December 2026. The newest version that was given out is 0.2.0
 
 Accounts, sync and friends need a server. The owner made a Supabase project on 22 December 2026, and the builds use it since then. Every build checks from outside that the database is complete, closed to strangers and that signing in is on. The owner signed in on it with Google the same day. Sync between two phones, friends and photos **have not been tried on it yet**. Without the address of a server the apps hide these screens: [DEPLOYMENT](docs/DEPLOYMENT.md).
 
-**Last round, 26 December 2026, version 0.2.0 (126), the one that was given out.** Passed: 479 tests of the core, of which 25 need a server and got a local one, the checks of the database, and 170 tests of the Android app. The released Android app also passed 14 of 14 on virtual phones with Android 8 and 17. On a virtual iPhone with iOS 26.5 the 28 tests of friends and the coach passed at the first try, and so did the 3 that open every screen and the 46 without a screen. One more needs a real camera and is skipped.
+**Last round, 27 December 2026, version 0.2.1 (140), the one that was given out.** Passed: 489 tests of the core, of which 25 need a server and got a local one, the checks of the database, 174 tests of the Android app, and the released Android app on virtual phones with Android 8 and 17. On a virtual iPhone with iOS 26.5 all 29 tests of training, food and health passed at the first try, and so did the 47 without a screen. One more needs a real camera and is skipped.
+
+The tests of friends, of the coach and the ones that open every screen were **still running when the version was given out**, because GitHub had no Mac for them for hours. The owner chose not to wait. The build before it, which only differs in how long the app waits for Apple Health, opened every screen without a fault on iOS 26.5. On iOS 26.2 one round of those tests failed on a Mac that was stuck, and its report was lost, so the reason is not known.
+
+That round before it found a real fault: whoever took more than half a minute on the page where Apple asks for permission read under it that Apple Health did not answer. Time on that page no longer counts.
+
+**Version 0.2.0 (126), 26 December 2026.** Passed: 479 tests of the core, of which 25 need a server and got a local one, the checks of the database, and 170 tests of the Android app. The released Android app also passed 14 of 14 on virtual phones with Android 8 and 17. On a virtual iPhone with iOS 26.5 the 28 tests of friends and the coach passed at the first try, and so did the 3 that open every screen and the 46 without a screen. One more needs a real camera and is skipped.
 
 The 28 of training, food and health did not all pass at once. On iOS 26.5 two failed:
 
@@ -87,7 +93,7 @@ On iOS 17 the app was never tried. The real server has every file up to `0008_ro
 | --- | --- |
 | One page with the newest IPA and APK, how to install them, and a film | [Online](https://seperatebugle21.github.io/cadans/) since 26 December 2026, and looked at there. Both downloads work without an account and are the same files as those of the tested run. |
 | A source for AltStore, SideStore, Flare Store, ESign, Feather and Scarlet | Built after how those apps read one, and tested against that. **Never tried in those apps themselves.** |
-| Giving out a version | One job on GitHub, started by hand. Used once, for 0.2.0. |
+| Giving out a version | One job on GitHub, started by hand. Used for 0.2.0 and 0.2.1. |
 
 ## Not built
 
