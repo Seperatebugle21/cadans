@@ -8,8 +8,8 @@ on:
       only:
         description: One test through the screen of the iPhone, to find out why it fails, the word package for only the app of the iPhone, the word screens for all tests on the iPhone without the app, the word unit for only the tests without a screen, or the word release to give a finished run to everybody. Leaves out everything else.
       times:
-        description: How often to repeat that test
-        default: "5"
+        description: How often to repeat that test. A whole group of tests five times does not fit in the two hours that a job gets.
+        default: "1"
       run:
         description: The number of the run to give out, with the word release above. Every test of it has to be green.
       ios:
