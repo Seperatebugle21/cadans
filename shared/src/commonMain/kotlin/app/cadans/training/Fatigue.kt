@@ -63,8 +63,12 @@ object MuscleFatigue {
         return shared(exercise, count)
     }
 
-    /** What was done for a challenge, at once or during the day: fifteen times, or three quarters of a minute, is a set. */
-    internal fun of(exercise: Exercise, count: Int, timed: Boolean): Map<Muscle, Double> = shared(exercise, count / (if (timed) 45.0 else 15.0))
+    /** What was done for a challenge or in between, at once or during the day: fifteen times, or three quarters of a minute, is a set. */
+    internal fun of(exercise: Exercise, count: Int, timed: Boolean): Map<Muscle, Double> = when {
+        exercise.movement == MovementPattern.Stretch -> emptyMap()
+        !timed -> shared(exercise, count / 15.0)
+        else -> shared(exercise, count / (if (exercise.movement == MovementPattern.Cardio) 600.0 else 45.0))
+    }
 
     private fun shared(exercise: Exercise, sets: Double) = exercise.secondary.associateWith { sets / 2 } + exercise.primary.associateWith { sets }
 

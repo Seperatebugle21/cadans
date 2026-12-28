@@ -36,9 +36,16 @@ import app.cadans.android.ui.parts.Rule
 import app.cadans.android.ui.parts.Screen
 import app.cadans.android.ui.parts.Section
 import app.cadans.android.ui.parts.SoftButton
+import app.cadans.model.ChallengeWork
+import app.cadans.model.ExtraWork
 import app.cadans.model.SetKind
+import app.cadans.model.Workout
 import app.cadans.text.T
+import app.cadans.training.PersonalRecord
 import java.time.Duration
+
+/** A workout with what else was done on its day. */
+private class Detail(val workout: Workout?, val records: List<PersonalRecord>, val challenges: List<ChallengeWork>, val extras: List<ExtraWork>)
 
 @Composable
 fun WorkoutDetailScreen(go: Navigator, id: String, justFinished: Boolean) {
@@ -49,11 +56,11 @@ fun WorkoutDetailScreen(go: Navigator, id: String, justFinished: Boolean) {
     val data = live(id) { c ->
         val workout = c.training.workout(id)
         val day = workout?.let { c.store.now.dayOf(it.startedAtMs) }
-        Triple(workout, workout?.let(c.training::records).orEmpty(), day?.let { c.training.challengeWork(it, it) }.orEmpty())
+        Detail(workout, workout?.let(c.training::records).orEmpty(), day?.let { c.training.challengeWork(it, it) }.orEmpty(), day?.let { c.training.extras.between(it, it) }.orEmpty())
     } ?: return
-    val workout = data.first ?: return
-    val records = data.second
-    val challenges = data.third
+    val workout = data.workout ?: return
+    val records = data.records
+    val challenges = data.challenges
     if (justFinished) LaunchedEffect(Unit) { haptics.performHapticFeedback(HapticFeedbackType.Confirm) }
     Screen(if (justFinished) t[T.WorkoutDone] else workout.name, go::back, actions = { Action(R.drawable.ic_delete, t[T.Delete]) { deleting = true } }) {
         item {
@@ -84,6 +91,9 @@ fun WorkoutDetailScreen(go: Navigator, id: String, justFinished: Boolean) {
         }
         if (challenges.isNotEmpty()) item {
             Section(t[T.AlsoThatDay]) { challenges.forEach { ChallengeWorkRow(it, t.why(it), go) } }
+        }
+        if (data.extras.isNotEmpty()) item {
+            Section(t[T.DayAlso]) { data.extras.forEach { ExtraRow(it, null, go) } }
         }
         item {
             FlowRow(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

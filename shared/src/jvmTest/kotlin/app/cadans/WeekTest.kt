@@ -87,6 +87,82 @@ class WeekTest {
         assertNull(core.reports.weekToLookAt())
     }
 
+    /** A Sunday with a training, so that there is a card. */
+    private fun sunday(): AppCore {
+        while (now.today().dayOfWeek.ordinal != 6) now.advanceDays(1)
+        workout(now.today(), 40, 60.0)
+        return core
+    }
+
+    @Test
+    fun theCardGoesAwayAfterLeavingTwice() {
+        val card = sunday().reports.card
+        fun there() = core.reports.weekToLookAt() != null
+        card.cameIn()
+        card.wentOut()
+        card.cameIn()
+        card.wentOut()
+        assertTrue(there(), "Nobody saw it yet")
+        card.cameIn()
+        card.seen(core.reports.week(0))
+        card.seen(core.reports.week(0))
+        assertTrue(there())
+        val before = core.store.revision.value
+        card.wentOut()
+        card.wentOut()
+        assertTrue(there(), "Once is not enough, and going away twice without coming back is once")
+        assertEquals(before, core.store.revision.value)
+        card.cameIn()
+        card.cameIn()
+        assertTrue(there())
+        card.wentOut()
+        assertFalse(there(), "Twice, also when the card was not looked at again")
+        assertTrue(core.store.revision.value > before, "The first screen has to read again")
+        now.advanceDays(1)
+        assertFalse(there(), "On Monday it would be the same week")
+        // A week later there is a new one.
+        now.advanceDays(6)
+        workout(now.today(), 40, 60.0)
+        card.cameIn()
+        assertEquals(0, core.reports.weekToLookAt())
+        card.seen(core.reports.week(0))
+        card.wentOut()
+        assertEquals(0, core.reports.weekToLookAt(), "This one counts from the start")
+    }
+
+    @Test
+    fun closingTheAppCountsAsLeavingOnce() {
+        val platform = TestPlatform(lang = "nl")
+        fun open() = core(now, platform)
+        while (now.today().dayOfWeek.ordinal != 6) now.advanceDays(1)
+        val first = open().apply { profiles.save(lifter()) }
+        val start = now.startOf(now.today()) + 1000
+        first.store.save(shelves.workouts, Workout("w", "Push", start, start + 2_400_000L, exercises = listOf(WorkoutExercise("e", "bench-press", "Bench press", sets = listOf(SetEntry("s", weightKg = 60.0, reps = 5, done = true))))))
+        first.reports.card.cameIn()
+        first.reports.card.seen(first.reports.week(0))
+        // The app is closed without a word, and opened again.
+        val second = open()
+        assertEquals(0, second.reports.weekToLookAt())
+        second.reports.card.cameIn()
+        second.reports.card.seen(second.reports.week(0))
+        assertEquals(0, second.reports.weekToLookAt(), "That was once")
+        assertNull(open().reports.weekToLookAt(), "And that was twice")
+
+        // Putting it away and closing it after that is one time and not two.
+        now.advanceDays(7)
+        val third = open()
+        val later = now.startOf(now.today()) + 1000
+        third.store.save(shelves.workouts, Workout("w2", "Push", later, later + 2_400_000L, exercises = listOf(WorkoutExercise("e", "bench-press", "Bench press", sets = listOf(SetEntry("s", weightKg = 60.0, reps = 5, done = true))))))
+        third.reports.card.cameIn()
+        third.reports.card.seen(third.reports.week(0))
+        third.reports.card.wentOut()
+        val fourth = open()
+        fourth.reports.card.cameIn()
+        assertEquals(0, fourth.reports.weekToLookAt())
+        fourth.reports.card.wentOut()
+        assertNull(fourth.reports.weekToLookAt())
+    }
+
     @Test
     fun friendsOnlySeeWhatSomebodyChose() {
         workout(monday, 60, 60.0)

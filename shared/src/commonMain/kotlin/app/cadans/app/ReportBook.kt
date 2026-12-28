@@ -135,6 +135,9 @@ class ReportBook internal constructor(
 ) {
     private val now get() = store.now
 
+    /** Knows when the card about the week on the first screen may go. */
+    val card = WeekCard(store)
+
     /** [back] is the number of periods ago, with 0 for the current one. */
     @Throws(Exception::class)
     fun report(period: ReportPeriod, back: Int): Report {
@@ -191,13 +194,13 @@ class ReportBook internal constructor(
     /** What goes with a message to friends. Nothing outside [shown] leaves this phone. */
     fun weekCard(week: Week, shown: Set<WeekPart>): PostCard = texts().let { it.with(T.WeekCard, it.weekTitle(week)) }.let { week.card(it, shown) }
 
-    /** On Sunday it is time to look back at this week, and on Monday at the one that just ended. Null on other days, or when there is nothing to tell. */
+    /** On Sunday it is time to look back at this week, and on Monday at the one that just ended. Null on other days, when there is nothing to tell, or when somebody looked at it. */
     @Throws(Exception::class)
     fun weekToLookAt(): Int? = when (now.today().dayOfWeek) {
         DayOfWeek.SUNDAY -> 0
         DayOfWeek.MONDAY -> 1
         else -> null
-    }?.takeIf { !week(it).empty }
+    }?.takeIf { back -> card.wanted(Days.shift(Days.startOfWeek(now.today()), -7 * back)) && !week(back).empty }
 
     private fun startOf(period: ReportPeriod, day: LocalDate): LocalDate {
         val month = day.month.number

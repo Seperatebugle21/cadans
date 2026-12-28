@@ -804,6 +804,62 @@ final class FlowTests: AppTestCase {
         see("Do it on another day")
     }
 
+    /// Fifty burpees in between, without a training.
+    func testSomethingDoneWithoutATraining() {
+        launch("-sample")
+        open("training")
+        tap("Add what you did")
+        see("What did you do?")
+        XCTAssertTrue(isOff("Save"))
+        tap("Burpees")
+        type("50", into: app.textFields["Reps"].firstMatch)
+        shoot("extra-new")
+        tap("Save")
+        XCTAssertTrue(button("Save").waitForNonExistence(timeout: 10))
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '50 × Burpees'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5) || scroll(to: row))
+        shoot("extra-history")
+        // Today tells it too.
+        open("today")
+        see("Also done: 50 × Burpees")
+        shoot("extra-today")
+        // A tap in the history changes it or takes it away.
+        open("training")
+        tap(row)
+        type("60", into: app.textFields["Reps"].firstMatch)
+        shoot("extra-change")
+        tap("Save")
+        let changed = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '60 × Burpees'")).firstMatch
+        XCTAssertTrue(changed.waitForExistence(timeout: 10))
+        XCTAssertTrue(button("Save").waitForNonExistence(timeout: 10))
+        tap(changed)
+        tap("Delete")
+        see("It moves to the trash")
+        tap(app.alerts.buttons["Delete"])
+        XCTAssertTrue(changed.waitForNonExistence(timeout: 10))
+    }
+
+    /// Who saw the card about the week and left the app twice, does not need it any more.
+    func testTheCardAboutTheWeekLeaves() {
+        launch("-sample", "-sunday")
+        let card = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Your week'")).firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 20))
+        shoot("week-card")
+        leave()
+        XCTAssertTrue(card.waitForExistence(timeout: 10), "Once is not enough")
+        leave()
+        XCTAssertTrue(card.waitForNonExistence(timeout: 10))
+        see("Add what you did")
+        shoot("week-card-gone")
+    }
+
+    private func leave() {
+        XCUIDevice.shared.press(.home)
+        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 20) || app.state == .runningBackgroundSuspended)
+        app.activate()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20))
+    }
+
     func testABrokenPageDoesNotCloseTheApp() {
         launch("-sample", "-breaks", "training")
         open("training")

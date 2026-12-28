@@ -9,6 +9,7 @@ import app.cadans.home.HomeSituation
 import app.cadans.model.Meal
 import app.cadans.nutrition.MealIdea
 import app.cadans.onboarding.Onboarding
+import app.cadans.social.Challenge
 import app.cadans.social.Post
 import app.cadans.social.SocialState
 import app.cadans.store.Now
@@ -121,9 +122,15 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
         val trainings = training.planned(day, day).map { planned -> DayTraining(planned, PlanMaker.minutes(planned.routine.exercises), done.firstOrNull { it.routineId == planned.routine.id }) }
         return DayPlan(
             day, trainings, social?.on(day).orEmpty(), done.filter { workout -> trainings.none { it.workout?.id == workout.id } }.sortedBy { it.startedAtMs },
-            health.activities(day, day).filter { a -> done.none { health.overlaps(it.startedAtMs, it.endedAtMs, a) } }, profiles.target(), health.sleepGoalMinutes(),
+            health.activities(day, day).filter { a -> done.none { health.overlaps(it.startedAtMs, it.endedAtMs, a) } },
+            training.extras.between(day, day), profiles.target(), health.sleepGoalMinutes(),
         )
     }
+
+    /** A challenge that runs today and asks for this exercise. What is filled in there stands in the training of that day too, so nobody has to do it twice. */
+    @Throws(Exception::class)
+    fun challengeWith(exerciseId: String): Challenge? =
+        social?.on(store.now.today()).orEmpty().map { it.challenge }.firstOrNull { it.measure.counted && it.what?.let(training::meant)?.id == exerciseId }
 
     /** Meals that fit what is left of [day]. */
     @Throws(Exception::class)

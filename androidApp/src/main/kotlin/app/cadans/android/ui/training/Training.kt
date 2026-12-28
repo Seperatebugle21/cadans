@@ -134,6 +134,7 @@ fun TrainingScreen(go: Navigator) {
                     }
                     PlanNote(data.plan)
                 } else Go(t[T.EmptyWorkout], { begin(null) })
+                AddExtra(go)
             }
         }
         if (data.plan.state != PlanState.None) item {
@@ -168,8 +169,9 @@ fun TrainingScreen(go: Navigator) {
 @Composable
 private fun HistoryRow(logged: Logged, go: Navigator) {
     val t = LocalTexts.current
-    val workout = logged.workout
-    if (workout != null) Entry(workout.name, t.about(logged)) { go.open(Route.WorkoutDetail(workout.id)) } else logged.work?.let { ChallengeWorkRow(it, t.about(logged), go) }
+    logged.workout?.let { Entry(it.name, t.about(logged)) { go.open(Route.WorkoutDetail(it.id)) } }
+    logged.work?.let { ChallengeWorkRow(it, t.about(logged), go) }
+    logged.extra?.let { ExtraRow(it, t.about(logged), go) }
 }
 
 /** What was done for a challenge. It opens the challenge for as long as that is known. */

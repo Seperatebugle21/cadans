@@ -474,6 +474,12 @@ LiftTrained | From a training | Uit een training | D’un entraînement | Aus ei
 LiftNow | Your record now: {0} | Je record nu: {0} | Ton record actuel : {0} | Dein Rekord jetzt: {0}
 LiftWhen | When? | Wanneer? | Quand ? | Wann?
 LiftAll | Everything you lifted | Alles wat je tilde | Tout ce que tu as soulevé | Alles, was du gehoben hast
+ExtraAdd | Add what you did | Toevoegen wat je deed | Ajouter ce que tu as fait | Etwas nachtragen
+ExtraWhat | What did you do? | Wat heb je gedaan? | Qu’as-tu fait ? | Was hast du gemacht?
+ExtraOther | Another exercise | Andere oefening | Autre exercice | Andere Übung
+ExtraKg | kg (optional) | kg (mag leeg) | kg (facultatif) | kg (optional)
+ExtraToday | Also done: {0} | Ook gedaan: {0} | Aussi fait : {0} | Außerdem gemacht: {0}
+ExtraChallenge | A challenge asks for this too. What you fill in there also stands here. | Een uitdaging vraagt dit ook. Wat je daar invult, staat ook hier. | Un défi le demande aussi. Ce que tu y notes s’affiche aussi ici. | Eine Challenge verlangt das auch. Was du dort einträgst, steht auch hier.
 AimTitle | Towards one goal | Naar één doel | Vers un objectif | Auf ein Ziel hin
 AimBody | Your first pull-up, 50 push-ups in a row or 3 minutes of plank. You choose, and every week builds up to it. | Je eerste pull-up, 50 push-ups op rij of 3 minuten planken. Jij kiest, en elke week bouwt ernaartoe. | Ta première traction, 50 pompes d’affilée ou 3 minutes de gainage. Tu choisis, et chaque semaine t’en rapproche. | Dein erster Klimmzug, 50 Liegestütze am Stück oder 3 Minuten Plank. Du wählst, und jede Woche bringt dich näher.
 AimWhich | What do you want to reach? | Wat wil je bereiken? | Que veux-tu atteindre ? | Was willst du erreichen?

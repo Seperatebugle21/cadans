@@ -2,6 +2,7 @@ package app.cadans.android.ui.training
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -167,6 +168,7 @@ fun ExerciseScreen(go: Navigator, id: String) {
                 Quiet(t[T.CueSafety], Modifier.padding(top = 8.dp))
             }
         }
+        item { Box(Modifier.padding(top = 14.dp)) { AddExtra(go, exercise = exercise) } }
         val points = data.second
         val ofMax = points.any { it.estimatedMaxKg != null }
         val ofTime = !ofMax && points.lastOrNull()?.topSeconds != null

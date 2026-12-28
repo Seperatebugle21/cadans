@@ -78,6 +78,7 @@ struct TrainingScreen: View {
                 }
                 PlanNote(plan: data.plan)
             } else { Go(t[.emptyWorkout]) { begin(nil) } }
+            AddExtra()
         }
         .padding(.bottom, 8)
     }
@@ -132,7 +133,7 @@ struct TrainingScreen: View {
         Rows(all ? data.diary : Array(data.diary.prefix(8)), id: \.id) { logged in
             if let workout = logged.workout {
                 Leads(.workout(workout.id, justFinished: false), workout.name, note: t.about(logged: logged))
-            } else if let work = logged.work { WorkRow(work: work, note: t.about(logged: logged)) }
+            } else if let work = logged.work { WorkRow(work: work, note: t.about(logged: logged)) } else if let extra = logged.extra { ExtraRow(extra: extra, note: t.about(logged: logged)) }
         }
         if !all && data.diary.count > 8 { Button(t[.all]) { all = true }.flush() }
     }
@@ -349,7 +350,7 @@ struct WorkoutDetail: View {
     @Environment(\.dismiss) private var dismiss
     let id: String
     let justFinished: Bool
-    @State private var data: (workout: Workout?, records: [PersonalRecord], challenges: [ChallengeWork])?
+    @State private var data: (workout: Workout?, records: [PersonalRecord], challenges: [ChallengeWork], extras: [ExtraWork])?
     @State private var deleting = false
 
     var body: some View {
@@ -378,6 +379,9 @@ struct WorkoutDetail: View {
                 if let challenges = data?.challenges, !challenges.isEmpty {
                     Block(title: t[.alsoThatDay]) { Rows(challenges, id: \.id) { WorkRow(work: $0, note: t.why(work: $0)) } }
                 }
+                if let extras = data?.extras, !extras.isEmpty {
+                    Block(title: t[.dayAlso]) { Rows(extras, id: \.id) { ExtraRow(extra: $0) } }
+                }
                 if justFinished {
                     let stretching = app.core.sessions.after(workout: workout)
                     Button(t.name(value: stretching)) { router.open(.session(stretching)) }.soft().padding(.vertical, 12)
@@ -394,7 +398,9 @@ struct WorkoutDetail: View {
         .reads($data) { core in
             let workout = try core.training.workout(id: id)
             let day = workout.map { core.dayOf(epochMs: $0.startedAtMs) }
-            return try (workout, workout.map { try core.training.records(workout: $0) } ?? [], day.map { try core.training.challengeWork(from: $0, to: $0) } ?? [])
+            let records = try workout.map { try core.training.records(workout: $0) } ?? []
+            let challenges = try day.map { try core.training.challengeWork(from: $0, to: $0) } ?? []
+            return try (workout, records, challenges, day.map { try core.training.extras.between(from: $0, to: $0) } ?? [])
         }
         .confirm(t[.delete_], t[.discardWorkoutBody], action: t[.delete_], shown: $deleting) {
             app.core.training.discard(id: id)

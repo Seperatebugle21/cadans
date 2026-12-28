@@ -7,6 +7,7 @@ import app.cadans.model.ChallengeWork
 import app.cadans.model.Equipment
 import app.cadans.model.Exercise
 import app.cadans.model.Experience
+import app.cadans.model.ExtraWork
 import app.cadans.model.Guide
 import app.cadans.model.MovementPattern
 import app.cadans.model.Muscle
@@ -77,9 +78,9 @@ data class ProgressPoint(val day: LocalDate, val estimatedMaxKg: Double?, val to
 
 data class WeekTotal(val weekStart: LocalDate, val workouts: Int, val sets: Int, val volumeKg: Double, val minutes: Int)
 
-/** One row of the history: a workout, or what was done for a challenge. */
-data class Logged(val day: LocalDate, val workout: Workout?, val work: ChallengeWork?) {
-    val id: String get() = workout?.id ?: work!!.id
+/** One row of the history: a workout, what was done for a challenge, or something in between. */
+data class Logged(val day: LocalDate, val workout: Workout? = null, val work: ChallengeWork? = null, val extra: ExtraWork? = null) {
+    val id: String get() = workout?.id ?: work?.id ?: extra!!.id
 }
 
 data class FinishedWorkout(val workout: Workout, val records: List<PersonalRecord>)
@@ -598,6 +599,9 @@ class TrainingBook internal constructor(
         )
     }
 
+    /** What was done without a training. */
+    val extras = ExtraBook(store, shelves, this)
+
     // Challenges
 
     /** What this person did for challenges, newest first. */
@@ -615,10 +619,12 @@ class TrainingBook internal constructor(
         if (changed.isNotEmpty()) store.saveAll(shelves.challengeWork, changed)
     }
 
-    /** Workouts and what was done for challenges, newest first. On one day the workouts come first. */
+    /** Workouts, what was done for challenges and what was done in between, newest first. On one day they stand in that order. */
     @Throws(Exception::class)
-    fun diary(): List<Logged> =
-        (history().map { Logged(now.dayOf(it.startedAtMs), it, null) } + store.all(shelves.challengeWork).done().map { Logged(it.day, null, it) }).sortedByDescending { it.day }
+    fun diary(): List<Logged> {
+        val workouts = history().map { Logged(now.dayOf(it.startedAtMs), workout = it) }
+        return (workouts + store.all(shelves.challengeWork).done().map { Logged(it.day, work = it) } + extras.all().map { Logged(it.day, extra = it) }).sortedByDescending { it.day }
+    }
 
     fun discard(id: String) = store.delete(shelves.workouts, id)
 
@@ -726,7 +732,7 @@ class TrainingBook internal constructor(
         return VolumeGuide.trackedMuscles.map { m -> (sets[m] ?: 0.0).let { MuscleVolume(m, it, VolumeGuide.verdict(it, level)) } }
     }
 
-    /** How every muscle is doing now, after the trainings, the activities and what was done for challenges. */
+    /** How every muscle is doing now, after the trainings, the activities and what was done for challenges or in between. */
     @Throws(Exception::class)
     fun muscles(): List<MuscleState> {
         val today = now.today()
@@ -746,11 +752,15 @@ class TrainingBook internal constructor(
             val exercise = known.getOrPut("\n${work.what}") { meant(work.what) } ?: return@mapNotNull null
             Strain(minOf(now.at(work.day, 18 * 60), now.ms()), MuscleFatigue.of(exercise, work.reps, work.timed))
         }
-        return MuscleFatigue.states(strains + moved + challenges, now.ms())
+        val between = extras.between(from, today).mapNotNull { extra ->
+            val exercise = known.getOrPut(extra.exerciseId) { exercise(extra.exerciseId) } ?: return@mapNotNull null
+            Strain(extra.atMs, MuscleFatigue.of(exercise, extra.amount, extra.timed))
+        }
+        return MuscleFatigue.states(strains + moved + challenges + between, now.ms())
     }
 
     /** The exercise that somebody typed for a challenge, such as "Push-ups". */
-    private fun meant(typed: String): Exercise? {
+    internal fun meant(typed: String): Exercise? {
         val name = fold(typed.trim())
         if (name.length < 3) return null
         if (T.Preset_PushUps.run { listOf(en, nl, fr, de) }.any { fold(it) == name }) return exercise("pushups")

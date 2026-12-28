@@ -29,7 +29,9 @@ struct DayScreen: View {
             }
         } side: {
             if let plan {
-                if !plan.others.isEmpty || !plan.activities.isEmpty { also(plan) }
+                if !plan.others.isEmpty || !plan.activities.isEmpty || !plan.extras.isEmpty { also(plan) }
+                // What is still to come cannot be done yet.
+                if !day.isAfter(app.core.today) { AddExtra(day: day).padding(.top, 14).id(day) }
                 goals(plan)
             }
         }
@@ -49,6 +51,7 @@ struct DayScreen: View {
         return Block(title: t[.dayAlso]) {
             Rows(plan.others, id: \.id) { Leads(.workout($0.id, justFinished: false), $0.name, note: "\(t.duration(minutes: $0.minutes)) · \(t.sets(count: $0.workingSets))") }
             Rows(plan.activities, id: \.id) { Line(label: t.name(value: $0.type), value: t.duration(minutes: $0.minutes)) }
+            Rows(plan.extras, id: \.id) { ExtraRow(extra: $0) }
         }
     }
 

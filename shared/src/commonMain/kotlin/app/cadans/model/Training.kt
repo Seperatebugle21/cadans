@@ -151,6 +151,21 @@ data class Exercise(
 /** How to do an exercise and what to watch out for, each in one or a few sentences. */
 data class Guide(val how: String, val watch: String)
 
+/** Something that somebody did without a training, such as fifty burpees in between. It is no workout, just as what is done for a challenge. */
+@Serializable
+data class ExtraWork(
+    val id: String,
+    val day: LocalDate,
+    val exerciseId: String,
+    val name: String,
+    /** How many times, or how many seconds when it is [timed]. */
+    val amount: Int,
+    val timed: Boolean = false,
+    /** The weight that was used, when somebody filled one in. */
+    val kg: Double? = null,
+    val atMs: Long,
+)
+
 /** What this person did for a challenge on one day. It stands next to the workouts of that day and is not one itself. */
 @Serializable
 data class ChallengeWork(

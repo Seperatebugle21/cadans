@@ -26,8 +26,12 @@ struct CadansApp: App {
         .onChange(of: phase) { _, now in
             guard let app else { return }
             app.lock.follow(now, app)
-            if now == .background { News.schedule(app) }
+            if now == .background {
+                app.core.reports.card.wentOut()
+                News.schedule(app)
+            }
             guard now == .active else { return }
+            app.core.reports.card.cameIn()
             TrainingClock.shared.refresh()
             Task { await app.comeBack() }
         }
@@ -43,6 +47,7 @@ struct CadansApp: App {
         guard app == nil else { return }
         let opened = await AppModel.opened.value
         opened.lock.follow(phase, opened)
+        if phase == .active { opened.core.reports.card.cameIn() }
         app = opened
         if phase == .active { Task { await opened.comeBack() } }
         if opened.lock.locked { await opened.lock.ask(opened) }

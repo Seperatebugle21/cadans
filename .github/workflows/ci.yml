@@ -6,12 +6,12 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: One test through the screen of the iPhone, to find out why it fails, the word package for only the app of the iPhone, the word screens for all tests on the iPhone without the app, the word unit for only the tests without a screen, or the word release to give a finished run to everybody. Leaves out everything else.
+        description: One test through the screen of the iPhone, or a few with a space between them, to find out why it fails, the word package for only the app of the iPhone, the word apps for the apps of both phones with every test that needs no iPhone, the word screens for all tests on the iPhone without the app, the word unit for only the tests without a screen, or the word release to give a finished run to everybody. Leaves out everything else.
       times:
         description: How often to repeat that test. A whole group of tests five times does not fit in the two hours that a job gets.
         default: "1"
       run:
-        description: The number of the run to give out, with the word release above. Every test of it has to be green.
+        description: The number of the run to give out, with the word release above. No test of it may have failed.
       ios:
         description: An older iOS to do it on, such as 18. Without it, the newest one that the Mac has.
 
@@ -21,13 +21,13 @@ permissions:
 # While somebody works on one app only, [iphone] or [android] in the message of a commit leaves out the tests of the
 # other. Those runs do not cancel each other, because a Mac can keep a build waiting for a long time.
 concurrency:
-  group: ci-${{ github.ref }}-${{ github.event.inputs.only == 'package' && 'package' || github.event.inputs.only || contains(github.event.head_commit.message, '[iphone]') && 'iphone' || contains(github.event.head_commit.message, '[android]') && 'android' || 'all' }}${{ github.event.inputs.ios }}
+  group: ci-${{ github.ref }}-${{ github.event.inputs.only || contains(github.event.head_commit.message, '[iphone]') && 'iphone' || contains(github.event.head_commit.message, '[android]') && 'android' || 'all' }}${{ github.event.inputs.ios }}
   cancel-in-progress: true
 
 jobs:
   core:
     name: Core and backend
-    if: ${{ !github.event.inputs.only && !contains(github.event.head_commit.message, '[iphone]') }}
+    if: ${{ (!github.event.inputs.only || github.event.inputs.only == 'apps') && !contains(github.event.head_commit.message, '[iphone]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -80,7 +80,7 @@ jobs:
 
   android:
     name: Android
-    if: ${{ !github.event.inputs.only && !contains(github.event.head_commit.message, '[iphone]') }}
+    if: ${{ (!github.event.inputs.only || github.event.inputs.only == 'apps') && !contains(github.event.head_commit.message, '[iphone]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -196,7 +196,7 @@ jobs:
 
   ios:
     name: iOS ${{ matrix.part }} on ${{ matrix.mac }}
-    if: ${{ github.event.inputs.only != 'package' && github.event.inputs.only != 'release' && !contains(github.event.head_commit.message, '[android]') }}
+    if: ${{ !contains(fromJSON('["package", "apps", "release"]'), github.event.inputs.only) && !contains(github.event.head_commit.message, '[android]') }}
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 120
     strategy:
@@ -263,7 +263,7 @@ jobs:
             training) which=(-only-testing:CadansUITests -skip-testing:CadansUITests/SocialTests -skip-testing:CadansUITests/CoachTests -skip-testing:CadansUITests/ScreenTests) ;;
             friends) which=(-only-testing:CadansUITests/SocialTests -only-testing:CadansUITests/CoachTests) ;;
             screens) which=(-only-testing:CadansUITests/ScreenTests) ;;
-            one) which=("-only-testing:CadansUITests/$ONLY") ;;
+            one) which=(); for test in $ONLY; do which+=("-only-testing:CadansUITests/$test"); done ;;
           esac
           python3 tools/hangs.py out/hangs &
           trap "kill $!" EXIT
@@ -326,7 +326,7 @@ jobs:
   ios-package:
     name: iOS package on ${{ matrix.mac }}
     # Next to the tests and not after them, so that the app is ready when they pass.
-    if: ${{ github.event.inputs.only == 'package' || !github.event.inputs.only && !contains(github.event.head_commit.message, '[android]') }}
+    if: ${{ github.event.inputs.only == 'package' || github.event.inputs.only == 'apps' || !github.event.inputs.only && !contains(github.event.head_commit.message, '[android]') }}
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 60
     permissions:
@@ -381,7 +381,7 @@ jobs:
 
   ios-core:
     name: Shared core on iOS
-    if: ${{ !github.event.inputs.only && !contains(github.event.head_commit.message, '[iphone]') && !contains(github.event.head_commit.message, '[android]') }}
+    if: ${{ github.event.inputs.only == 'unit' || !github.event.inputs.only && !contains(github.event.head_commit.message, '[iphone]') && !contains(github.event.head_commit.message, '[android]') }}
     runs-on: macos-15
     timeout-minutes: 45
     steps:

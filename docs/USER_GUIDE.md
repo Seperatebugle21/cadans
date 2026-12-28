@@ -18,6 +18,7 @@ When there is a **new version**, a card with a button to download it stands here
 - **Make a plan for me**: choose which muscles you want to train, how hard, how long, how many days and with what. The app then shows the plan with days that suit you, which you can change with a tap. If you already have routines, it asks whether the plan goes next to them or takes their place. What it replaces stays in the trash for 30 days.
 - **Days for a routine**: open it, or choose *Choose days* in its menu. Pick fixed days of the week, or every so many days after the last time. *This week* then shows what is planned, done, skipped or missed.
 - **Tap a day** of *This week* to see everything for that day: the training with its exercises, challenges, meals you planned, and what you did.
+- **Something in between**, such as 50 burpees at home: tap *Add what you did*. It stands on *Today*, on *Training*, on a day of *This week* and on the page of each exercise. Choose what it was, how many times or how long, and when. It stands in your history and counts for the muscle map, but not as a training: your plan, your records and your week stay as they are. Tap it to change it or take it away. When a challenge asks for the same, fill it in there, and it comes in your history by itself.
 - **Missed a training?** *Today* and *This week* then say on which day you can still do it. Tap that, and choose the day. The app picks one with enough rest between the same muscles, and tells what else in your week moves along. Nothing changes before you agree. *Let it go* leaves the week as it is, and *Back to my usual days* undoes everything. It looks no further than Sunday.
   Tap an exercise there to see how it is done.
 - **Skip today** leaves out what is planned for today, and *Do it today after all* takes that back. A routine that comes every so many days moves along.
@@ -73,7 +74,7 @@ When there is a **new version**, a card with a button to download it stands here
 
 ## Your week
 
-*Health, Your week* puts a week on one page: training, challenges, sleep, food and what was new, next to the week before. On Sunday and Monday it also stands on *Today*. *Share* makes a post of it for your friends, or a text for another app. You choose what goes in, and your weight and what you eat never do.
+*Health, Your week* puts a week on one page: training, challenges, sleep, food and what was new, next to the week before. On Sunday and Monday it also stands on *Today*, until you saw it and left the app twice. *Share* makes a post of it for your friends, or a text for another app. You choose what goes in, and your weight and what you eat never do.
 
 ## What goes together
 

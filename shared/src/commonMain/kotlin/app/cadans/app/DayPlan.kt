@@ -1,6 +1,7 @@
 package app.cadans.app
 
 import app.cadans.model.Activity
+import app.cadans.model.ExtraWork
 import app.cadans.model.NutritionTarget
 import app.cadans.model.Workout
 import app.cadans.social.Challenge
@@ -28,6 +29,8 @@ data class DayPlan(
     /** Workouts that were not on the plan. */
     val others: List<Workout>,
     val activities: List<Activity>,
+    /** What was done without a training. */
+    val extras: List<ExtraWork>,
     val target: NutritionTarget,
     val sleepGoalMinutes: Int,
 ) {

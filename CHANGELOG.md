@@ -2,6 +2,11 @@
 
 The newest version is at the top. Versions follow [semantic versioning](https://semver.org).
 
+## 0.2.2
+
+- **Add what you did** without a training, such as 50 burpees in between: on *Today*, on *Training*, on a day and on the page of an exercise. It stands in your history and counts for the muscle map, and leaves your plan, your records and your week as they are.
+- The card about your week leaves *Today* once you saw it and left the app twice
+
 ## 0.2.1
 
 - **A missed training goes to another day**: the app proposes one that leaves enough rest, and moves the rest of the week when that is needed. You choose, and can go back to your usual days or let the training go.

@@ -188,6 +188,7 @@ struct ExerciseScreen: View {
                     }
                     Quiet(t[.cueSafety]).padding(.top, 6)
                 }
+                AddExtra(exercise: exercise).padding(.top, 14)
                 progress(data.progress)
                 Line(label: t[.mainMuscles], value: exercise.primary.map { t.name(value: $0) }.joined(separator: ", "))
                 if !exercise.secondary.isEmpty { Line(label: t[.alsoWorks], value: exercise.secondary.map { t.name(value: $0) }.joined(separator: ", ")) }

@@ -53,6 +53,15 @@ class ChallengeWorkTest {
     }
 
     @Test
+    fun aChallengeForTheSameExerciseIsPointedOut() = runBlocking {
+        val core = signedIn { state(mine = listOf(10), theirs = listOf(20)) }
+        assertNull(core.challengeWith("pushups"), "Nothing is known yet")
+        checkNotNull(core.social).refresh()
+        assertEquals("c", core.challengeWith("pushups")?.id)
+        assertNull(core.challengeWith("burpees"))
+    }
+
+    @Test
     fun onlyWhatThisPersonDidStandsInTheTraining() = runBlocking {
         val core = signedIn { state(mine = listOf(40, 0, 25), theirs = listOf(100, 90, 80)) }
         checkNotNull(core.social).refresh()

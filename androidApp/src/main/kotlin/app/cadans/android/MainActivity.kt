@@ -34,7 +34,11 @@ class MainActivity : ComponentActivity() {
         installSplashScreen().setKeepOnScreenCondition { core == null }
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        lifecycleScope.launch { core = cadans.core.await() }
+        lifecycleScope.launch {
+            val opened = cadans.core.await()
+            if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) opened.reports.card.cameIn()
+            core = opened
+        }
         SignInReturn.take(intent)
         News.take(intent)
         lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { lookForNews(cadans.core.await()) } }
@@ -78,10 +82,13 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         cadans.lock.returned(duringWorkout = core?.training?.activeWorkout() != null)
+        core?.reports?.card?.cameIn()
     }
 
     override fun onStop() {
         super.onStop()
-        if (!isChangingConfigurations) cadans.lock.left()
+        if (isChangingConfigurations) return
+        cadans.lock.left()
+        core?.reports?.card?.wentOut()
     }
 }

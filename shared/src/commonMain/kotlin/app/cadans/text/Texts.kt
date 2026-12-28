@@ -73,6 +73,7 @@ import app.cadans.model.EnergyAim
 import app.cadans.model.EnergySex
 import app.cadans.model.Equipment
 import app.cadans.model.Experience
+import app.cadans.model.ExtraWork
 import app.cadans.model.FoodSource
 import app.cadans.model.GoalType
 import app.cadans.model.Meal
@@ -1066,11 +1067,15 @@ class Texts(language: String, private val now: Now) {
     /** "40 × Push-ups" */
     fun done(work: ChallengeWork): String = if (work.timed) "${work.what} ${held(work.reps)}" else "${number(work.reps.toDouble())} × ${work.what}"
 
+    /** "50 × Burpees" or "20 × Kettlebell swing · 16 kg" */
+    fun done(extra: ExtraWork): String =
+        (if (extra.timed) "${extra.name} ${held(extra.amount)}" else "${number(extra.amount.toDouble())} × ${extra.name}") + extra.kg?.let { " · ${kg(it)}" }.orEmpty()
+
     fun why(work: ChallengeWork): String = work.challenge?.let { with(T.ForChallengeNamed, it) } ?: this[T.ForChallenge]
 
     /** One row of the history, below its name. */
     fun about(logged: Logged): String {
-        val workout = logged.workout ?: return "${relative(logged.day)} · ${why(logged.work!!)}"
+        val workout = logged.workout ?: return listOfNotNull(relative(logged.day), logged.work?.let(::why)).joinToString(" · ")
         return listOf(relative(logged.day), duration(workout.minutes), sets(workout.workingSets)).joinToString(" · ")
     }
 

@@ -21,6 +21,8 @@ private struct TodayData {
     let checkIn: CheckIn?
     let steps: [DayValue]
     let movement: Movement?
+    /// What was done today without a training.
+    let extras: [ExtraWork]
     let weights: [DayValue]
     let weight: CadansCore.Measurement?
     let weightChange: Double?
@@ -57,6 +59,7 @@ private struct TodayData {
         checkIn = try core.health.checkIn(day: day)
         steps = try core.health.daily(metric: .steps, from: day.shifted(-6), to: day)
         movement = try core.movements(until: day, days: 7).first
+        extras = try core.training.extras.between(from: day, to: day)
         weights = try core.health.daily(metric: .weight, from: day.shifted(-90), to: day)
         weight = try core.health.latest(metric: .weight)
         weightChange = try core.health.weightChangePerWeek()?.doubleValue
@@ -205,7 +208,11 @@ private struct DeckCard: View {
                 if let newer = data.newer { UpdateCard(version: newer) { grow(into: .updates) }.padding(.bottom, 22) }
                 if let late = data.catchUp { LeadPanel(title: t.missed(catchUp: late), note: t.fits(catchUp: late)) { grow(into: .day(late.missed.day)) }.padding(.bottom, 22) }
                 // Leads to the page about the week, on the days that it is about to end or just did.
-                if let (back, week) = data.week { LeadPanel(title: t[.weekTitle], note: t.summary(week: week)) { grow(into: .week(back)) }.padding(.bottom, 22) }
+                if let (back, week) = data.week {
+                    // From now on, leaving the app counts.
+                    LeadPanel(title: t[.weekTitle], note: t.summary(week: week)) { grow(into: .week(back)) }.padding(.bottom, 22)
+                        .onAppear { app.core.reports.card.seen(week: week) }
+                }
             }
             CardContents(card: card, data: data, lead: lead, open: card == .water ? nil : open, openWorkout: openWorkout)
         }
@@ -360,15 +367,23 @@ private struct CardContents: View {
         Headline(data.active?.name ?? calm.map { t[$0] } ?? data.next?.name ?? t[.noRoutinesTitle], lead ? .lead : .headline).padding(.vertical, 6)
         if calm == nil { Quiet(names.isEmpty ? t[.noRoutinesBody] : names.prefix(4).joined(separator: ", ")) } else if let next = data.plan.next { Quiet(t.next(planned: next)) }
         WeekRhythm(days: data.rhythm, today: data.day, height: lead ? 132 : 76).padding(.vertical, 24)
-        if data.active != nil { Go(t[.resumeWorkout], action: openWorkout) } else if calm != nil {
-            PlanChoice(plan: data.plan)
-        } else if let next = data.next {
-            Go(t[.startWorkout]) {
-                _ = app.core.training.start(routine: next, name: next.name)
-                openWorkout()
+        if !data.extras.isEmpty { Quiet(t.with(key: .extraToday, first: data.extras.map { t.done(extra: $0) }.joined(separator: ", "))).padding(.bottom, 18) }
+        if data.active != nil { Go(t[.resumeWorkout], action: openWorkout) } else {
+            if calm == nil {
+                if let next = data.next {
+                    Go(t[.startWorkout]) {
+                        _ = app.core.training.start(routine: next, name: next.name)
+                        openWorkout()
+                    }
+                } else { Go(t[.makePlan]) { router.open(.plan) } }
             }
-            PlanChoice(plan: data.plan).padding(.top, 10)
-        } else { Go(t[.makePlan]) { router.open(.plan) } }
+            // During a training there is something better to do.
+            Flow {
+                PlanChoice(plan: data.plan)
+                AddExtra()
+            }
+            .padding(.top, calm == nil ? 10 : 0)
+        }
     }
 
     @ViewBuilder

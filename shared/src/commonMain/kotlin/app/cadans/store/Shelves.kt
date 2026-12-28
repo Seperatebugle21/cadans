@@ -10,6 +10,7 @@ import app.cadans.model.ChallengeWork
 import app.cadans.model.CheckIn
 import app.cadans.model.ConsentLog
 import app.cadans.model.Exercise
+import app.cadans.model.ExtraWork
 import app.cadans.model.Food
 import app.cadans.model.FoodLog
 import app.cadans.model.Measurement
@@ -42,6 +43,7 @@ class Shelves(now: Now) {
     val exercises = Shelf("exercise", Exercise.serializer(), { it.id })
     val workouts = Shelf("workout", Workout.serializer(), { it.id }, { now.dayOf(it.startedAtMs) })
     val challengeWork = Shelf("challenge_work", ChallengeWork.serializer(), { it.id }, { it.day })
+    val extras = Shelf("extra_work", ExtraWork.serializer(), { it.id }, { it.day })
     val programmes = Shelf("programme", Programme.serializer(), { it.id })
     val lifts = Shelf("lift", Lift.serializer(), { it.id }, { it.day })
     val attempts = Shelf("attempt", Attempt.serializer(), { it.id }, { it.day })

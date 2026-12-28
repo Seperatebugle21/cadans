@@ -2,6 +2,7 @@ package app.cadans.android.ui.training
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
@@ -59,12 +60,15 @@ fun DayScreen(go: Navigator, day: LocalDate) {
             item { Section(t[T.Challenges]) {} }
             rows(plan.challenges, { it.challenge.id }) { Entry(t.title(it.challenge), t.about(it), R.drawable.ic_trophy) { go.open(Route.Challenge(it.challenge.id)) } }
         }
-        if (plan.others.isNotEmpty() || plan.activities.isNotEmpty()) item {
+        if (plan.others.isNotEmpty() || plan.activities.isNotEmpty() || plan.extras.isNotEmpty()) item {
             Section(t[T.DayAlso]) {
                 plan.others.forEach { Entry(it.name, "${t.duration(it.minutes)} · ${t.sets(it.workingSets)}") { go.open(Route.WorkoutDetail(it.id)) } }
                 plan.activities.forEach { Line(t.of(it.type), t.duration(it.minutes)) }
+                plan.extras.forEach { ExtraRow(it, null, go) }
             }
         }
+        // What is still to come cannot be done yet.
+        if (chosen <= core.store.now.today()) item(key = "add $shown") { Box(Modifier.padding(top = 14.dp)) { AddExtra(go, chosen) } }
         item {
             Section(t[T.DayGoals]) {
                 plan.target.energyKcal?.let { Line(t[T.TabFood], t.kcal(it.toDouble()), plan.target.proteinG?.let { g -> "${t[T.Nutrient_Protein]} $g g" }) }

@@ -40,6 +40,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -103,6 +104,7 @@ import app.cadans.android.ui.parts.rising
 import app.cadans.android.ui.settings.UpdateCard
 import app.cadans.android.ui.social.Problem
 import app.cadans.android.ui.social.rememberRequests
+import app.cadans.android.ui.training.AddExtra
 import app.cadans.android.ui.training.PlanChoice
 import app.cadans.app.AppCore
 import app.cadans.app.DayValue
@@ -124,6 +126,7 @@ import app.cadans.model.Activity
 import app.cadans.model.ActivityType
 import app.cadans.model.CheckIn
 import app.cadans.model.CoachPermission
+import app.cadans.model.ExtraWork
 import app.cadans.model.Food
 import app.cadans.model.Measurement
 import app.cadans.model.Metric
@@ -165,6 +168,8 @@ private data class TodayData(
     val checkIn: CheckIn?,
     val steps: List<DayValue>,
     val movement: Movement?,
+    /** What was done today without a training. */
+    val extras: List<ExtraWork>,
     val weights: List<DayValue>,
     val weight: Measurement?,
     val weightChange: Double?,
@@ -204,6 +209,7 @@ private fun read(core: AppCore): TodayData {
         checkIn = core.health.checkIn(day),
         steps = core.health.daily(Metric.Steps, day.minus(6, DateTimeUnit.DAY), day),
         movement = core.movements(day, 7).firstOrNull(),
+        extras = core.training.extras.between(day, day),
         weights = core.health.daily(Metric.Weight, day.minus(90, DateTimeUnit.DAY), day),
         weight = core.health.latest(Metric.Weight),
         weightChange = core.health.weightChangePerWeek(),
@@ -304,7 +310,12 @@ private fun LazyItemScope.DeckCard(card: HomeCard, index: Int, cards: List<HomeC
                 data.newer?.let { version -> UpdateCard(version, Modifier.padding(bottom = 22.dp)) { go.open(Route.Updates) } }
                 data.catchUp?.let { late -> LeadPanel(t.missed(late), t.fits(late), Modifier.padding(bottom = 22.dp)) { go.open(Route.Day(late.missed.day.toString())) } }
                 // Leads to the page about the week, on the days that it is about to end or just did.
-                data.week?.let { (back, week) -> LeadPanel(t[T.WeekTitle], t.summary(week), Modifier.padding(bottom = 22.dp)) { go.open(Route.Week(back)) } }
+                data.week?.let { (back, week) ->
+                    // From now on, leaving the app counts.
+                    val card = LocalCore.current.reports.card
+                    LaunchedEffect(week.from) { card.seen(week) }
+                    LeadPanel(t[T.WeekTitle], t.summary(week), Modifier.padding(bottom = 22.dp)) { go.open(Route.Week(back)) }
+                }
             }
             CompositionLocalProvider(LocalGround provides if (field == ground.panel || card == HomeCard.Water) ground.onCard else ground) {
                 Contents(card, data, go, lead = index == 0 && header)
@@ -487,15 +498,16 @@ private fun TrainingCard(data: TodayData, go: Navigator, lead: Boolean) {
     Headline(data.active?.name ?: calm?.let { t[it] } ?: data.next?.name ?: t[T.NoRoutinesTitle], Modifier.padding(vertical = 6.dp), if (lead) MaterialTheme.typography.displaySmall.copy(fontSize = 58.sp) else MaterialTheme.typography.headlineLarge)
     Quiet(if (calm != null) data.plan.next?.let(t::next) ?: "" else exercises?.take(4)?.joinToString()?.ifEmpty { null } ?: t[T.NoRoutinesBody])
     WeekRhythm(data.rhythm, data.day, Modifier.padding(vertical = 24.dp), if (lead) 132.dp else 76.dp)
+    if (data.extras.isNotEmpty()) Quiet(t.with(T.ExtraToday, data.extras.joinToString { t.done(it) }), Modifier.padding(bottom = 18.dp))
     when {
         data.active != null -> Go(t[T.ResumeWorkout], { go.open(Route.ActiveWorkout) })
-        data.next != null && calm == null -> {
-            Go(t[T.StartWorkout], { core.training.start(data.next, data.next.name); go.open(Route.ActiveWorkout) })
-            if (data.plan.state == PlanState.Open) Box(Modifier.padding(top = 10.dp)) { PlanChoice(data.plan) }
-        }
-        data.plan.state == PlanState.Skipped -> PlanChoice(data.plan)
-        calm != null -> Unit
-        else -> Go(t[T.MakePlan], { go.open(Route.Plan) })
+        data.next != null && calm == null -> Go(t[T.StartWorkout], { core.training.start(data.next, data.next.name); go.open(Route.ActiveWorkout) })
+        calm == null -> Go(t[T.MakePlan], { go.open(Route.Plan) })
+    }
+    // During a training there is something better to do.
+    if (data.active == null) FlowRow(Modifier.padding(top = if (calm == null) 10.dp else 0.dp), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
+        PlanChoice(data.plan)
+        AddExtra(go)
     }
 }
 

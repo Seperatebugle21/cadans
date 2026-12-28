@@ -23,11 +23,12 @@ enum Sample {
         // The address leads nowhere, so everything social shows what was known last. Only with one of these there are fixed answers.
         let cloud = arguments.contains("-friends") || arguments.contains("-newphone")
         let core = AppModel.platform(folder: folder, device: device, secrets: secrets, cloudUrl: cloud ? "http://127.0.0.1:9" : nil, app: arguments.contains("-newer") ? ThisApp(version: Stops.app.version, build: 400, phone: Stops.app.phone) : Stops.app, answers: arguments.contains { ["-admin", "-newphone", "-online"].contains($0) } ? "SampleServer" : nil).core(clock: clock)
-        // It has to be Wednesday for a training that was missed on Tuesday, whatever day the test runs.
-        let wednesday = arguments.contains("-missed") ? Days.shared.startOfWeek(day: Day.from(.now)).shifted(2).date.ms : nil
-        if arguments.contains("-sample") { fill(core, clock, now: wednesday ?? Date.now.ms) }
-        if let wednesday {
-            clock.stopAt(ms: wednesday)
+        // It has to be Wednesday for a training that was missed on Tuesday, and Sunday to look back at a week, whatever day the test runs.
+        let monday = Days.shared.startOfWeek(day: Day.from(.now))
+        let moment = arguments.contains("-missed") ? monday.shifted(2).date.ms : arguments.contains("-sunday") ? monday.shifted(6).date.ms : nil
+        if arguments.contains("-sample") { fill(core, clock, now: moment ?? Date.now.ms) }
+        if let moment { clock.stopAt(ms: moment) }
+        if arguments.contains("-missed") {
             plan(core, "Legs", "barbell-squat", weekday: 2)
             plan(core, "Chest", "barbell-bench-press-medium-grip", weekday: 5)
         }
