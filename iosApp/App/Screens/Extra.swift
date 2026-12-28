@@ -47,8 +47,16 @@ private struct ExtraSheet: View {
     @State private var deleting = false
 
     private var book: ExtraBook { app.core.training.extras }
-    private var amount: Int32 { Int32(timed ? (Int(minutes) ?? 0) * 60 + (Int(units) ?? 0) : Int(units) ?? 0) }
-    private var heavy: Bool { extra?.kg != nil || exercise.map { book.takesWeight(exercise: $0) } == true }
+    private var amount: Int32 {
+        let last: Int32 = Int32(units) ?? 0
+        let full: Int32 = Int32(minutes) ?? 0
+        return timed ? full * 60 + last : last
+    }
+    private var heavy: Bool {
+        if extra?.kg != nil { return true }
+        guard let exercise else { return false }
+        return book.takesWeight(exercise: exercise)
+    }
     private var weight: KotlinDouble? { heavy ? app.t.parse(text: kg) : nil }
     private var ready: Bool {
         guard exercise != nil || extra != nil, !heavy || kg.isEmpty || weight != nil else { return false }
