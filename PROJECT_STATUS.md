@@ -1,6 +1,6 @@
 # Project status
 
-Last updated on 27 December 2026. The newest version that was given out is 0.2.1 (140).
+Last updated on 28 December 2026. The newest version that was given out is 0.2.2 (156).
 
 **Phase:** a first version of both apps. Everything below under *Works* is built, connected to storage and covered by automatic tests. The owner uses both apps on phones. What came with the last round was not on a phone yet.
 
@@ -60,7 +60,13 @@ Last updated on 27 December 2026. The newest version that was given out is 0.2.1
 
 Accounts, sync and friends need a server. The owner made a Supabase project on 22 December 2026, and the builds use it since then. Every build checks from outside that the database is complete, closed to strangers and that signing in is on. The owner signed in on it with Google the same day. Sync between two phones, friends and photos **have not been tried on it yet**. Without the address of a server the apps hide these screens: [DEPLOYMENT](docs/DEPLOYMENT.md).
 
-**Last round, 27 December 2026, version 0.2.1 (140), the one that was given out.** Passed: 489 tests of the core, of which 25 need a server and got a local one, the checks of the database, 174 tests of the Android app, and the released Android app on virtual phones with Android 8 and 17. On a virtual iPhone with iOS 26.5 all 29 tests of training, food and health passed at the first try, and so did the 47 without a screen. One more needs a real camera and is skipped.
+**Last round, 28 December 2026, version 0.2.2 (156), the one that was given out.** Passed: all 502 tests of the core, the checks of the database, 180 tests of the Android app, and the released Android app on virtual phones with Android 8 and 17. On virtual iPhones with iOS 26.5 and 26.2 the tests without a screen passed, and on iOS 26.2 the 18 of friends.
+
+The two new tests through the screen, about adding what you did and about the card of the week, passed on iOS 26.2. On iOS 26.5 the first one failed once: the test tool said that nobody can reach a row in the history, although it stands there. A tap on that place opens it. Why the tool thinks so is not known yet.
+
+The tests of training and food, of the coach and the ones that open every screen were still running when this was written.
+
+**Version 0.2.1 (140), 27 December 2026.** Passed: 489 tests of the core, of which 25 need a server and got a local one, the checks of the database, 174 tests of the Android app, and the released Android app on virtual phones with Android 8 and 17. On a virtual iPhone with iOS 26.5 all 29 tests of training, food and health passed at the first try, and so did the 47 without a screen. One more needs a real camera and is skipped.
 
 The tests of friends, of the coach and the ones that open every screen were still running when the version was given out. They finished afterwards, on the same code of the app:
 
@@ -96,7 +102,7 @@ On iOS 17 the app was never tried. The real server has every file up to `0008_ro
 | --- | --- |
 | One page with the newest IPA and APK, how to install them, and a film | [Online](https://seperatebugle21.github.io/cadans/) since 26 December 2026, and looked at there. Both downloads work without an account and are the same files as those of the tested run. |
 | A source for AltStore, SideStore, Flare Store, ESign, Feather and Scarlet | Built after how those apps read one, and tested against that. **Never tried in those apps themselves.** |
-| Giving out a version | One job on GitHub, started by hand. Used for 0.2.0 and 0.2.1. |
+| Giving out a version | One job on GitHub, started by hand. Used for 0.2.0, 0.2.1 and 0.2.2. |
 
 ## Not built
 
