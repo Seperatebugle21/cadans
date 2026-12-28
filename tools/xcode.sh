@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.." || exit 1
 mkdir -p out
 log="out/xcodebuild-$(date +%s).log"
 xcodebuild -project iosApp/Cadans.xcodeproj -scheme Cadans -derivedDataPath iosApp/build -skipPackagePluginValidation -IDEBuildingContinueBuildingAfterErrors=YES "$@" 2>&1 | tee "$log" |
-  grep --line-buffered -E "error:|Kotlin exception|Fatal error|warning: .*(iosApp|Cadans)|^\*\* |Test (Case|Suite).*(passed|failed)|XCTAssert|^TREE |ACCESSIBILITY|Executed [0-9]+ test|e: |FAILURE|What went wrong"
+  grep --line-buffered -E "error:|Kotlin exception|Fatal error|warning: .*(iosApp|Cadans)|^\*\* |Test (Case|Suite).*(passed|failed)|XCTAssert|^TREE |^##\[|ACCESSIBILITY|Executed [0-9]+ test|e: |FAILURE|What went wrong"
 status=${PIPESTATUS[0]}
 [ "$status" -eq 0 ] || {
   # What a test through the screen did just before it failed, with the place of each tap.

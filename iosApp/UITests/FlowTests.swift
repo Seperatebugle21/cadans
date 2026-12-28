@@ -819,7 +819,6 @@ final class FlowTests: AppTestCase {
         let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '50 × Burpees'")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 5) || scroll(to: row))
         _ = scroll(to: row)
-        reach("after adding")
         shoot("extra-history")
         // Today tells it too.
         open("today")
@@ -828,13 +827,12 @@ final class FlowTests: AppTestCase {
         // A tap in the history changes it or takes it away.
         open("training")
         _ = scroll(to: row)
-        reach("after today")
-        shoot("extra-reach")
-        if !row.isHittable {
+        if row.isHittable { tap(row) } else {
+            // On iOS 26.5 XCTest does not find this row any more after a look at another part of the app, but a finger does.
+            print("##[warning]XCTest could not find the row, so a finger taps on its place")
             row.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-            print("TREE REACH a finger opens it: \(button("Save").waitForExistence(timeout: 10))")
-            shoot("extra-finger")
-        } else { tap(row) }
+        }
+        XCTAssertTrue(button("Save").waitForExistence(timeout: 10), "The row did not open")
         type("60", into: app.textFields["Reps"].firstMatch)
         shoot("extra-change")
         tap("Save")
@@ -846,13 +844,6 @@ final class FlowTests: AppTestCase {
         see("It moves to the trash")
         tap(app.alerts.buttons["Delete"])
         XCTAssertTrue(changed.waitForNonExistence(timeout: 10))
-    }
-
-    /// Why XCTest thinks that nobody can reach a row, on some iPhones.
-    private func reach(_ when: String) {
-        for name in ["50 × Burpees", "Upper body A, ", "Lower body B, ", "All", "Exercises", "Yoga"] {
-            for one in app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).allElementsBoundByIndex.prefix(3) { print("TREE REACH \(when): \(one.label.prefix(40)) \(one.frame) \(one.isHittable)") }
-        }
     }
 
     /// Who saw the card about the week and left the app twice, does not need it any more.
