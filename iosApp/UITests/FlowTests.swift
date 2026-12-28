@@ -825,7 +825,17 @@ final class FlowTests: AppTestCase {
         shoot("extra-today")
         // A tap in the history changes it or takes it away.
         open("training")
-        tap(row)
+        _ = scroll(to: row)
+        // Why XCTest thinks that nobody can reach it, on some iPhones.
+        for name in ["50 × Burpees", "Upper body A, ", "Lower body B, ", "All", "Exercises", "Training"] {
+            for one in app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).allElementsBoundByIndex.prefix(4) { print("REACH \(one.label.prefix(40)) \(one.frame) \(one.isHittable)") }
+        }
+        shoot("extra-reach")
+        if !row.isHittable {
+            row.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            print("REACH a finger opens it: \(button("Save").waitForExistence(timeout: 10))")
+            shoot("extra-finger")
+        } else { tap(row) }
         type("60", into: app.textFields["Reps"].firstMatch)
         shoot("extra-change")
         tap("Save")
