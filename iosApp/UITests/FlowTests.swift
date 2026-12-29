@@ -36,8 +36,18 @@ class AppTestCase: XCTestCase {
     func open(_ name: String) {
         XCTAssertTrue(part(name).waitForExistence(timeout: 20))
         part(name).tap()
+        // The bar shows the choice at once. When it does not, the virtual iPhone lost the tap, just like in `type`.
+        for attempt in 1...3 where !isChosen(name) {
+            print("##[warning]The tap on the part \(name) was lost, time \(attempt)")
+            part(name).tap()
+        }
         // The colour has to cover the old screen first, and then everything comes in one after another.
         sleep(2)
+    }
+
+    private func isChosen(_ name: String) -> Bool {
+        let chosen = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isSelected == true"), object: part(name))
+        return XCTWaiter().wait(for: [chosen], timeout: 10) == .completed
     }
 
     func tap(_ name: String, file: StaticString = #filePath, line: UInt = #line) { tap(button(name), file: file, line: line) }
