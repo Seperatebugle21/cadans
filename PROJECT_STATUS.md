@@ -69,7 +69,7 @@ The 10 tests of the coach passed on both versions, and the 3 that open every scr
 The 31 tests of training, food and health all passed at the first try on iOS 26.2. On iOS 26.5 29 of 31 did. The two others, and what came out when they ran again:
 
 - *A milestone*. The tap on *Save* did nothing, on a virtual iPhone that had stood still for half a minute. After that it passed three times out of three, on both versions.
-- *An activity with its map*. The test swiped back to the top of a long page, but stopped halfway and tapped on a map behind the bar. Now it goes on until the map is really there. Run again, it passed the first time on both versions and failed the second time on both, each time because of the test: on iOS 26.2 the map was still on from the time before, and on iOS 26.5 a tap on the bar at the bottom got lost, so the test went looking on the wrong page. Now each test starts without the map, and looks whether the bar shows the part that it chose.
+- *An activity with its map*. The test swiped back to the top of a long page, but stopped halfway and tapped on a map behind the bar. Now it goes on until the map is really there. Run again, it passed the first time on both versions and failed the second time on both, each time because of the test: on iOS 26.2 the map was still on from the time before, and on iOS 26.5 a tap on the bar at the bottom got lost, so the test went looking on the wrong page. Now each test starts without the map, and looks whether the bar shows the part that it chose. After that it passed three times out of three, on both versions.
 
 No fault in the app came out of this. A tap that gets lost now stands in the log, so it is noticed when that happens more often.
 
