@@ -682,7 +682,10 @@ final class FlowTests: AppTestCase {
         app.swipeUp()
         shoot("activity-zones")
         toTheTop()
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Map of your route'")).firstMatch.tap()
+        // On a slow Mac a few swipes stop halfway a long page, with the map behind the bar.
+        let map = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Map of your route'")).firstMatch
+        for _ in 0..<6 where !map.exists || map.frame.minY < app.frame.minY + 100 { app.swipeDown(velocity: .fast) }
+        map.tap()
         sleep(5)
         shoot("activity-map-whole")
         tap("Close")
