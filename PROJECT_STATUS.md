@@ -1,6 +1,6 @@
 # Project status
 
-Last updated on 28 December 2026. The newest version that was given out is 0.2.2 (156).
+Last updated on 29 December 2026. The newest version that was given out is 0.2.2 (156).
 
 **Phase:** a first version of both apps. Everything below under *Works* is built, connected to storage and covered by automatic tests. The owner uses both apps on phones. What came with the last round was not on a phone yet.
 
@@ -64,7 +64,14 @@ Accounts, sync and friends need a server. The owner made a Supabase project on 2
 
 The two new tests through the screen, about adding what you did and about the card of the week, passed on iOS 26.2. On iOS 26.5 the first one failed once: the test tool said that nobody can reach a row in the history, although it stands there. A tap on that place opens it. Another run showed more: right after adding, the tool finds the row, and only after a look at *Today* and back it does not. The rows around it stay reachable, and so does this one for a finger. The test now taps on the place of the row then, and says so in its log. Whether VoiceOver is bothered by it when somebody feels around on the screen was not tried.
 
-The 10 tests of the coach passed on both versions, and the 3 that open every screen on iOS 26.5. The tests of training and food were still running when this was written.
+The 10 tests of the coach passed on both versions, and the 3 that open every screen on iOS 26.5.
+
+The 31 tests of training, food and health all passed at the first try on iOS 26.2. On iOS 26.5 29 of 31 did. The two others, and what came out when they ran again:
+
+- *A milestone*. The tap on *Save* did nothing, on a virtual iPhone that had stood still for half a minute. After that it passed three times out of three, on both versions.
+- *An activity with its map*. The test swiped back to the top of a long page, but stopped halfway and tapped on a map behind the bar. Now it goes on until the map is really there. Run again, it passed the first time on both versions and failed the second time on both, each time because of the test: on iOS 26.2 the map was still on from the time before, and on iOS 26.5 a tap on the bar at the bottom got lost, so the test went looking on the wrong page. Now each test starts without the map, and looks whether the bar shows the part that it chose.
+
+No fault in the app came out of this. A tap that gets lost now stands in the log, so it is noticed when that happens more often.
 
 **Version 0.2.1 (140), 27 December 2026.** Passed: 489 tests of the core, of which 25 need a server and got a local one, the checks of the database, 174 tests of the Android app, and the released Android app on virtual phones with Android 8 and 17. On a virtual iPhone with iOS 26.5 all 29 tests of training, food and health passed at the first try, and so did the 47 without a screen. One more needs a real camera and is skipped.
 
