@@ -252,7 +252,11 @@ final class PlatformTests: XCTestCase {
         XCTAssertFalse(snapshot.training.name.isEmpty)
         let days = try XCTUnwrap(snapshot.days)
         XCTAssertEqual(days.count, 7, "A widget cannot ask the app what tomorrow brings")
-        XCTAssertTrue(Calendar.current.isDateInToday(days[0].day))
+        // The clock of this test stands still, so today is the day of the snapshot. The widget looks up each day by its date.
+        for (index, glance) in days.enumerated() {
+            let day = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: index, to: snapshot.day))
+            XCTAssertTrue(Calendar.current.isDate(glance.day, inSameDayAs: day), "Day \(index)")
+        }
         XCTAssertTrue(days.allSatisfy { !$0.title.isEmpty && !$0.lines.isEmpty && $0.lines.allSatisfy { !$0.text.isEmpty && UIImage(systemName: $0.symbol) != nil } })
         XCTAssertEqual(try JSONDecoder().decode(Snapshot.self, from: JSONEncoder().encode(snapshot)), snapshot)
     }
