@@ -231,6 +231,7 @@ struct ExerciseScreen: View {
                     scale: ofMax ? .tenths : ofTime ? .seconds : .whole
                 )
                 if ofMax { Quiet(t[.estimatedMaxNote]) }
+                Leads(.record(id), t[.records], note: t[.recordAll], symbol: "trophy")
             }
         }
     }

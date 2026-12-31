@@ -73,7 +73,7 @@ private struct GoalPage: View {
             }
             .padding(.bottom, 12)
             if progress.reached { Go(t[.aimNew], action: onChange) } else { next }
-            if let move = programme.aim.move { Leads(.best(move), t[.bests], note: t.name(value: move), symbol: "trophy") } else { Leads(.lift(programme.exerciseId), t[.bests], note: programme.name, symbol: "trophy") }
+            Leads(.record(programme.aim.move.flatMap { try? app.core.training.best(move: $0).exerciseId } ?? programme.exerciseId), t[.bests], note: programme.aim.move.map { t.name(value: $0) } ?? programme.name, symbol: "trophy")
             Weeks(programme: programme, weeks: progress.weeks, current: progress.reached ? 0 : Int(progress.next.week))
             VStack(alignment: .leading, spacing: 4) {
                 if !progress.reached { Button(t[.aimChange], action: onChange).flush() }

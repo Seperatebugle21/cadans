@@ -113,7 +113,7 @@ extension Workout {
         doCopy(
             id: id, name: name, startedAtMs: startedAtMs, endedAtMs: endedAtMs, routineId: routineId,
             exercises: exercises ?? self.exercises, effort: effort, note: note ?? self.note,
-            energyKcal: energyKcal, energyEstimated: energyEstimated, averageHeartRate: averageHeartRate
+            energyKcal: energyKcal, energyEstimated: energyEstimated, averageHeartRate: averageHeartRate, byHand: byHand, muscles: muscles
         )
     }
 }

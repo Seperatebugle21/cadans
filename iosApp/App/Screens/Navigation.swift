@@ -4,9 +4,10 @@ import SwiftUI
 /// Every place that a tab can open on top of its first screen.
 enum Route: Hashable {
     case settings, profile, permissions, reminders, healthData, account, backup, trash, about, updates, arrange
-    case plan, programme, proposal(PlanWish), routine(String?), workout(String, justFinished: Bool), exercises, exercise(String), best(Move), lift(String), day(Day), muscles, session(SessionKind)
+    case plan, programme, proposal(PlanWish), routine(String?), workout(String, justFinished: Bool), exercises, exercise(String), day(Day), session(SessionKind)
+    case log(day: Day?), fillIn(LogDraft, adding: Bool), progress, record(String), girths, muscles(MuscleView)
     case report, week(Int), recipes, shopping, recipe(String?), recipeLink, targets, nutrients(Day), product(String), avoid
-    case recovery, body, sleep, night(Day), metric(Metric), activities, activity(String), links, checkIn(Day), milestones
+    case recovery, sleep, night(Day), metric(Metric), activities, activity(String), links, checkIn(Day), milestones
     case friends, addFriend(String?), sendRoutine(String), sentRoutine(Int64), socialSettings, news, feedback
     case developer, adminReports, adminFeedback, adminProducts, adminPeople, adminPerson(String), adminLetIn, adminServer
     case group(String), groupPeople(String), newGroup
@@ -16,10 +17,10 @@ enum Route: Hashable {
     var hue: Hue {
         switch self {
         case .settings, .profile, .permissions, .reminders, .healthData, .account, .backup, .trash, .about, .updates, .arrange, .feedback, .developer, .adminReports, .adminFeedback, .adminProducts, .adminPeople, .adminPerson, .adminLetIn, .adminServer: .home
-        case .plan, .programme, .proposal, .routine, .workout, .exercises, .exercise, .best, .lift, .day: .training
+        case .plan, .programme, .proposal, .routine, .workout, .exercises, .exercise, .day, .log, .fillIn, .progress, .record: .training
         case .recipes, .shopping, .recipe, .recipeLink, .targets, .nutrients, .product, .avoid: .food
-        case .recovery, .body, .metric, .links, .report, .week: .health
-        case .muscles, .checkIn: .blush
+        case .recovery, .metric, .links, .report, .week: .health
+        case .muscles, .girths, .checkIn: .blush
         case let .session(kind): kind.place.hue
         case .sleep, .night, .milestones: .sky
         case .activities, .activity, .friends, .addFriend, .sendRoutine, .sentRoutine, .socialSettings, .news, .group, .groupPeople, .newGroup, .post, .posts, .newPost, .challenge, .newChallenge, .challengeForm, .challengeRead: .friends
@@ -335,9 +336,12 @@ struct Destination: View {
         case let .workout(id, justFinished): WorkoutDetail(id: id, justFinished: justFinished)
         case .exercises: ExerciseLibrary()
         case let .exercise(id): ExerciseScreen(id: id)
-        case let .best(move): BestScreen(move: move)
-        case let .lift(id): LiftScreen(id: id)
-        case .muscles: MusclesScreen()
+        case let .log(day): LogScreen(start: day)
+        case let .fillIn(draft, adding): FillInScreen(draft: draft, adding: adding)
+        case .progress: ProgressScreen()
+        case let .record(id): RecordScreen(id: id)
+        case .girths: GirthsScreen()
+        case let .muscles(view): MusclesScreen(start: view)
         case let .session(kind): SessionScreen(kind: kind)
         case .report: ReportScreen()
         case let .week(back): WeekScreen(back: back)
@@ -375,7 +379,6 @@ struct Destination: View {
         case .adminLetIn: AdminLetInScreen()
         case .adminServer: AdminServerScreen()
         case .recovery: RecoveryScreen()
-        case .body: BodyScreen()
         case .sleep: SleepScreen()
         case let .night(day): NightScreen(day: day)
         case let .day(day): DayScreen(day: day)

@@ -26,9 +26,25 @@ struct Snapshot: Codable, Equatable {
         var spoken: String
     }
 
+    /// What there is to do on a day, or why there is nothing.
+    struct Glance: Codable, Equatable {
+        struct Line: Codable, Equatable {
+            var symbol: String
+            var text: String
+        }
+
+        var day: Date
+        var title: String
+        var lines: [Line]
+        /// The training after that.
+        var next: String?
+    }
+
     var day: Date
     var food: Food
     var training: Training
+    /// Today and the days after it, because a widget cannot ask the app what a new day brings. An older version of the app did not write them.
+    var days: [Glance]?
 
     static func read() -> Snapshot? {
         SharedPlace.read().compactMap { try? JSONDecoder().decode(Kept.self, from: $0) }.max { $0.at < $1.at }?.snapshot

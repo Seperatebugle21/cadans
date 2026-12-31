@@ -1,16 +1,24 @@
 import CadansCore
 import SwiftUI
 
-/// The button for something that was done without a training, such as fifty burpees in between. With an exercise only the number is asked.
+/// The button to fill in what somebody did today, or on another day.
+struct Trained: View {
+    @Environment(AppModel.self) private var app
+    @Environment(Router.self) private var router
+    var day: Day?
+
+    var body: some View { Button(app.t[.logOpen], systemImage: "checkmark") { router.open(.log(day: day)) }.soft() }
+}
+
+/// The button for one exercise on its own, done without a training. Only the number is asked.
 struct AddExtra: View {
     @Environment(AppModel.self) private var app
-    var day: Day?
-    var exercise: Exercise?
+    let exercise: Exercise
     @State private var open = false
 
     var body: some View {
         Button(app.t[.extraAdd], systemImage: "plus") { open = true }.soft()
-            .sheet(isPresented: $open) { ExtraSheet(fixed: exercise, start: day) }
+            .sheet(isPresented: $open) { ExtraSheet(fixed: exercise) }
     }
 }
 
@@ -28,13 +36,15 @@ struct ExtraRow: View {
 }
 
 /// What it was, how many times or how long, and when.
-private struct ExtraSheet: View {
+struct ExtraSheet: View {
     @Environment(AppModel.self) private var app
     @Environment(Router.self) private var router
     @Environment(\.dismiss) private var dismiss
     var extra: ExtraWork?
     var fixed: Exercise?
     var start: Day?
+    /// Comes after something is saved.
+    var onKept: () -> Void = {}
     @State private var suggested: [Exercise] = []
     @State private var exercise: Exercise?
     @State private var challenge: Challenge?
@@ -88,9 +98,8 @@ private struct ExtraSheet: View {
                     router.open(.challenge(challenge.id))
                 }
             }
-            Go(t[.save], symbol: "checkmark", action: save).disabled(!ready)
             if extra != nil { Button(t[.delete_]) { deleting = true }.flush() }
-        }
+        } foot: { Go(t[.save], symbol: "checkmark", action: save).disabled(!ready) }
         .sheet(isPresented: $searching) { ExercisePicker(title: t[.liftWhich], onPick: pick) }
         .confirm("\(t[.delete_]): \(extra.map { t.done(extra: $0) } ?? "")", t[.discardWorkoutBody], action: t[.delete_], shown: $deleting) {
             if let id = extra?.id { book.delete(id: id) }
@@ -133,6 +142,7 @@ private struct ExtraSheet: View {
         }
         guard kept else { return }
         Feel.done()
+        onKept()
         dismiss()
     }
 }

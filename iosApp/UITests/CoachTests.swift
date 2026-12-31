@@ -249,6 +249,18 @@ final class CoachTests: AppTestCase {
         XCTAssertFalse(app.staticTexts["Tap a muscle to see how it is doing."].exists)
         shoot("body-chosen")
         find("How you feel counts more")
+        toTheTop()
+        tap("Done")
+        see("Tap a muscle to see what it did.")
+        shoot("muscles-done")
+        tap("4 weeks")
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Chest'")).firstMatch)
+        toTheTop()
+        shoot("muscles-done-chosen")
+        tap(app.scrollViews.buttons["Today"].firstMatch)
+        find("Your other routines")
+        toTheTop()
+        shoot("muscles-today")
     }
 
     private func clear() {

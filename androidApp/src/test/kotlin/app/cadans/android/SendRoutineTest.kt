@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isToggleable
@@ -96,7 +97,9 @@ class SendRoutineTest : AppTest() {
         val routine = app.core.training.routines().first()
         app.show(Route.Training)
         reach(hasText(t[T.Routines]))
-        ui.onNodeWithContentDescription("${t[T.More]}: ${routine.name}").performScrollTo().performClick()
+        // The button may not lie below the bar.
+        reach(hasContentDescription("${t[T.More]}: ${routine.name}"))
+        ui.onNodeWithContentDescription("${t[T.More]}: ${routine.name}").performClick()
         shoot("routine-menu")
         tap(t[T.RoutineSend])
         waitFor(t[T.RoutineSendBody])

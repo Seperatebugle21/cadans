@@ -79,6 +79,9 @@ data class LogDraft(
     val points: Boolean get() = done.isEmpty()
 
     fun named(name: String): LogDraft = copy(name = name)
+
+    /** A name brings its muscles. */
+    fun chosen(name: LogName): LogDraft = copy(name = name.name, muscles = name.muscles)
     fun on(day: LocalDate): LogDraft = copy(day = day)
     fun lasting(minutes: Int?): LogDraft = copy(minutes = minutes)
     fun rated(effort: Int?): LogDraft = copy(effort = effort)

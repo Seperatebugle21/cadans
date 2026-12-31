@@ -38,7 +38,7 @@ struct HealthScreen: View {
                     if let pulse = data.pulse { fact(t.metric(metric: pulse.metric, value: pulse.value), t.name(value: pulse.metric), .metric(pulse.metric)) }
                 }
                 .padding(.vertical, 8)
-                NavigationLink(value: Route.body) { BodyCard(states: data.muscles) }.pressable()
+                NavigationLink(value: Route.muscles(.recovery)) { BodyCard(states: data.muscles) }.pressable()
                 Leads(.checkIn(app.core.today), t[.howAreYou])
                 Leads(.activities, t[.activities])
                 Leads(.milestones, t.name(value: HomeCard.milestones))

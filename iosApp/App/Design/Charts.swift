@@ -2,12 +2,15 @@ import CadansCore
 import Charts
 import SwiftUI
 
-/// One point of a chart. `x` places it, `label` names it. Without a value it is a gap, not a zero.
+/// One point of a chart. `x` places it, `label` names it. Without a value it is a gap, not a zero. A marked one stands out, and its note says why.
 struct Point: Identifiable, Equatable {
     let x: Double
     let label: String
     let value: Double?
+    var marked = false
+    var note: String?
     var id: Double { x }
+    var about: String { note.map { "\(label) · \($0)" } ?? label }
 }
 
 struct Reference: Equatable {
@@ -41,7 +44,7 @@ struct SeriesChart: View {
         if let shown, let value = shown.value {
             VStack(alignment: .leading, spacing: 0) {
                 Rolling(format(value))
-                Quiet(shown.label)
+                Quiet(shown.about)
                 if let reference {
                     HStack(spacing: 8) {
                         Path { $0.addLines([CGPoint(x: 0, y: 1), CGPoint(x: 22, y: 1)]) }.stroke(ground.quiet, style: StrokeStyle(lineWidth: 1.5, dash: [6, 4])).frame(width: 22, height: 2)
@@ -56,7 +59,7 @@ struct SeriesChart: View {
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel([title, reference.map { "\($0.label): \(format($0.value))" }].compactMap { $0 }.joined(separator: ". "))
-            .accessibilityValue("\(shown.label): \(format(value))")
+            .accessibilityValue("\(shown.about): \(format(value))")
             .accessibilityAdjustableAction { direction in step(direction == .increment ? 1 : -1, from: shown) }
         }
     }
@@ -98,6 +101,10 @@ struct SeriesChart: View {
                         .foregroundStyle(ground.mark)
                         .lineStyle(StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
                 }
+            }
+            ForEach(known.filter { $0.marked && $0 != shown }) { point in
+                PointMark(x: .value("", point.x), y: .value("", point.value ?? 0)).symbolSize(200).foregroundStyle(ground.mark)
+                PointMark(x: .value("", point.x), y: .value("", point.value ?? 0)).symbolSize(64).foregroundStyle(ground.pop)
             }
             if !bars {
                 PointMark(x: .value("", shown.x), y: .value("", shown.value ?? 0)).symbolSize(380).foregroundStyle(ground.mark)

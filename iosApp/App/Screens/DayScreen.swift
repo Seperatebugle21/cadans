@@ -1,23 +1,24 @@
 import CadansCore
 import SwiftUI
 
-/// Everything of one day of this week: the training with its exercises, the challenges and the goals.
+/// Everything of one day: the training with its exercises, the challenges and the goals.
 struct DayScreen: View {
     @Environment(AppModel.self) private var app
     @State private var day: Day
-    @State private var week: [PlannedDay]?
     @State private var plan: DayPlan?
+    @State private var work: [MuscleWork]?
+    @State private var muscle: Muscle?
 
     init(day: Day) { _day = State(initialValue: day) }
 
     var body: some View {
         let t = app.t
         Page(title: t.title(day: day)) {
-            if let plan, let week {
-                PlannedWeek(days: week, today: app.core.today, chosen: day) { picked in
-                    Feel.tick()
-                    show(picked)
-                }
+            WeekOfDays(shown: day, chosen: day, onMove: show) { picked in
+                Feel.tick()
+                show(picked)
+            }
+            if let plan {
                 let words = t.about(plan: plan)
                 if !words.isEmpty { Text(words).look(.name).padding(.top, 16).contentTransition(.opacity) }
                 ForEach(plan.trainings, id: \.planned.routine.id) { TrainingOfDay(training: $0, now: app.core.today, onMoved: show) }
@@ -31,25 +32,35 @@ struct DayScreen: View {
             if let plan {
                 if !plan.others.isEmpty || !plan.activities.isEmpty || !plan.extras.isEmpty { also(plan) }
                 // What is still to come cannot be done yet.
-                if !day.isAfter(app.core.today) { AddExtra(day: day).padding(.top, 14).id(day) }
+                if !day.isAfter(app.core.today) { Trained(day: day).padding(.top, 14) }
+                if let work, !work.isEmpty { muscles(work) }
                 goals(plan)
             }
         }
         .reads($plan, key: day) { [day] in try $0.dayPlan(day: day) }
-        .reads($week) { try $0.training.plannedWeek() }
+        .reads($work, key: day) { [day] in try $0.muscles.work(from: day, to: day) }
     }
 
     private func show(_ picked: Day) {
         withAnimation(.settle) {
             day = picked
             plan = try? app.core.dayPlan(day: picked)
+            work = try? app.core.muscles.work(from: picked, to: picked)
+            muscle = nil
+        }
+    }
+
+    private func muscles(_ work: [MuscleWork]) -> some View {
+        Block(title: app.t[.mapDay]) {
+            WorkMap(work: work, chosen: muscle) { muscle = muscle == $0 ? nil : $0 }
+            NavigationLink(app.t[.mapAll], value: Route.muscles(.recovery)).flush()
         }
     }
 
     private func also(_ plan: DayPlan) -> some View {
         let t = app.t
         return Block(title: t[.dayAlso]) {
-            Rows(plan.others, id: \.id) { Leads(.workout($0.id, justFinished: false), $0.name, note: "\(t.duration(minutes: $0.minutes)) · \(t.sets(count: $0.workingSets))") }
+            Rows(plan.others, id: \.id) { Leads(.workout($0.id, justFinished: false), $0.name, note: t.size(workout: $0)) }
             Rows(plan.activities, id: \.id) { Line(label: t.name(value: $0.type), value: t.duration(minutes: $0.minutes)) }
             Rows(plan.extras, id: \.id) { ExtraRow(extra: $0) }
         }

@@ -238,7 +238,7 @@ final class FlowTests: AppTestCase {
 
     func testARecordWithTheCameraAndByHand() {
         launch("-sample", "-person")
-        open("training")
+        openRecords()
         let plank = button("Plank, No record yet")
         XCTAssertTrue(scroll(to: plank))
         shoot("training-records")
@@ -261,21 +261,113 @@ final class FlowTests: AppTestCase {
 
     func testAnOwnRecordInKilograms() {
         launch("-sample")
-        open("training")
+        openRecords()
         tap("Add a record")
         let search = app.textFields["search"].firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 10))
         type("dumbbell bench press", into: search)
         tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Dumbbell Bench Press'")).firstMatch)
-        type("32.5", into: app.textFields["kg"].firstMatch)
+        type("82.5", into: app.textFields["kg"].firstMatch)
         shoot("record-kg-fill")
+        // Save stands above the keyboard, so nobody has to look for it.
+        XCTAssertTrue(app.keyboards.firstMatch.exists && button("Save").isHittable)
         tap("Save")
-        see("Dumbbell Bench Press")
-        find("32.5 kg")
+        see("A new record!")
+        shoot("record-party")
+        let card = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Dumbbell Bench Press, 82.5 kg'")).firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 10) || scroll(to: card))
+        tap(button("Pin on top: Dumbbell Bench Press"))
+        XCTAssertTrue(button("Unpin: Dumbbell Bench Press").waitForExistence(timeout: 10))
+        toTheTop()
+        shoot("record-pinned")
+        tap(card)
+        see("Written down by you")
         shoot("record-kg")
+    }
+
+    private func openRecords() {
+        open("training")
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Progress'")).firstMatch)
+        tap("Records")
+    }
+
+    func testProgressTellsWhatGetsBetter() {
+        launch("-sample")
+        open("training")
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Progress'")).firstMatch)
+        see("Coach")
+        see("This month")
+        sleep(2)
+        shoot("progress")
+        find("Your exercises")
+        shoot("progress-exercises")
+        toTheTop()
+        tap("Charts")
+        let chart = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Heaviest weight' AND value CONTAINS ':'")).firstMatch
+        XCTAssertTrue(chart.waitForExistence(timeout: 10))
+        shoot("progress-charts")
+        tap("All")
+        tap("Total kg")
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Total kg' AND value CONTAINS ':'")).firstMatch.waitForExistence(timeout: 10))
+        shoot("progress-charts-all")
+        toTheTop()
+        tap("Overview")
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Body measurements'")).firstMatch)
+        tap("Add measurements")
+        type("82", into: app.textFields["Waist"].firstMatch)
+        shoot("girth-add")
+        tap("Save")
+        see("82 cm")
+        shoot("girths")
+    }
+
+    func testATrainingFilledInAfterwards() {
+        launch("-sample")
+        open("training")
+        tap("I trained")
+        see("One of your routines")
+        shoot("log-choose")
+        tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Last time:'")).firstMatch)
+        see("Untick what you did not do")
+        let ticks = app.buttons.matching(identifier: "tick")
+        let left = ticks.element(boundBy: 1).label
+        tap(ticks.element(boundBy: 1))
+        let first = ticks.element(boundBy: 0).label
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND identifier != 'tick'", first)).firstMatch)
+        XCTAssertTrue(app.textFields.matching(NSPredicate(format: "label IN {'Reps', 'Seconds'}")).firstMatch.waitForExistence(timeout: 10))
+        shoot("log-numbers")
+        find("What you trained")
+        shoot("log-muscles")
+        tap("Save")
+        see("Workout done")
+        shoot("log-done")
+        find("What you trained")
+        shoot("log-done-muscles")
+        find(first)
+        XCTAssertFalse(app.staticTexts[left].exists, "It was not ticked")
+    }
+
+    func testOnlyANameWithTheMuscles() {
+        launch("-sample")
+        open("training")
+        tap("I trained")
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Only a name'")).firstMatch)
+        XCTAssertTrue(isOff("Save"))
+        tap("Push day")
+        shoot("log-name")
+        find("Chosen: Chest")
+        shoot("log-point")
+        tap("Save")
+        see("Workout done")
+        see("Push day")
+        shoot("log-name-done")
+        // The training takes the place of both pages of filling in.
         app.navigationBars.buttons.element(boundBy: 0).tap()
-        find("32.5 kg")
-        shoot("record-kg-card")
+        see("This week")
+        // A look at a week before.
+        tap("Week before")
+        shoot("training-week-before")
+        XCTAssertTrue(button("Week after").isEnabled)
     }
 
     func testAProgrammeTowardsOneGoal() {
@@ -821,12 +913,14 @@ final class FlowTests: AppTestCase {
     func testSomethingDoneWithoutATraining() {
         launch("-sample")
         open("training")
-        tap("Add what you did")
-        see("What did you do?")
+        tap("I trained")
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'One exercise'")).firstMatch)
+        XCTAssertTrue(app.textFields["Reps"].firstMatch.waitForExistence(timeout: 10))
         XCTAssertTrue(isOff("Save"))
         tap("Burpees")
         type("50", into: app.textFields["Reps"].firstMatch)
         shoot("extra-new")
+        XCTAssertTrue(button("Save").isHittable, "Save stands above the keyboard")
         tap("Save")
         XCTAssertTrue(button("Save").waitForNonExistence(timeout: 10))
         let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '50 × Burpees'")).firstMatch
@@ -916,7 +1010,7 @@ final class FlowTests: AppTestCase {
 
     func testTodayAndSettingsTellAboutANewerVersion() {
         launch("-sample", "-newer")
-        see("Cadans 0.3.0 is here")
+        see("Cadans 0.4.0 is here")
         XCTAssertTrue(button("Download").exists)
         shoot("update-today")
         tap("What is new")
@@ -924,7 +1018,7 @@ final class FlowTests: AppTestCase {
         shoot("update-page")
         app.navigationBars.buttons.element(boundBy: 0).tap()
         tap("Settings")
-        see("Cadans 0.3.0 is here")
+        see("Cadans 0.4.0 is here")
         shoot("update-settings")
         tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'New versions'")).firstMatch)
         see("Install it over this one")

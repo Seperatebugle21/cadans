@@ -183,7 +183,7 @@ private fun LazyListScope.editor(draft: LogDraft, opened: String?, onOpen: (Stri
             // A name goes with its muscles, for who does not want to fill in more.
             if (draft.lines.isEmpty()) {
                 val names = live { it.logs.names() }.orEmpty()
-                Choices(names, { it.name == draft.name }, { it.name }) { onChange(draft.copy(name = it.name, muscles = it.muscles)) }
+                Choices(names, { it.name == draft.name }, { it.name }) { onChange(draft.chosen(it)) }
             }
             DayLine(t[T.LiftWhen], draft.day, LocalCore.current.store.now.today()) { onChange(draft.on(it)) }
         }

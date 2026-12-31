@@ -139,6 +139,8 @@ private struct RunningWorkout: View {
     @Environment(\.ground) private var ground
     @Environment(\.accessibilityReduceMotion) private var still
     @State private var known: [String: Known] = [:]
+    @State private var party = Party()
+    @State private var cheered: Set<String> = []
     /// The page after the last exercise.
     static let more = "more"
     let workout: Workout
@@ -186,6 +188,7 @@ private struct RunningWorkout: View {
         }
         .animation(still ? nil : .settle, value: held == nil)
         .environment(\.ground, ground.dark ? ground : ground.onSheet)
+        .celebrates(party)
         .background {
             // The screen fills up with every set that is done.
             ZStack {
@@ -208,7 +211,26 @@ private struct RunningWorkout: View {
             if let next = step.page, next != page { show(next, after: .milliseconds(750)) }
         }
         .onChange(of: page, initial: true) { TrainingClock.shared.aim(workout, viewing: page == Self.more ? "" : page) }
-        .onChange(of: workout) { TrainingClock.shared.aim(workout, viewing: page == Self.more ? "" : page) }
+        .onChange(of: workout) { before, now in
+            TrainingClock.shared.aim(now, viewing: page == Self.more ? "" : page)
+            celebrate(before, now)
+        }
+    }
+
+    /// The sets that are done now and were not before can break a record. Each has its party once.
+    private func celebrate(_ before: Workout, _ now: Workout) {
+        let was = Set(before.exercises.flatMap(\.sets).filter(\.done).map(\.id))
+        let new = now.exercises.flatMap(\.sets).filter(\.done).map(\.id).filter { !was.contains($0) && !cheered.contains($0) }
+        guard !new.isEmpty else { return }
+        let book = app.core.progress
+        Task {
+            let found: (set: String, record: PersonalRecord)? = await Task.detached {
+                for id in new { if let record = try? book.broken(workout: now, setId: id) { return (id, record) } }
+                return nil
+            }.value
+            guard let found, cheered.insert(found.set).inserted else { return }
+            party.begin(app.t.cheer(records: [found.record]))
+        }
     }
 
     /// One stroke for each exercise, filled as far as its sets are done.

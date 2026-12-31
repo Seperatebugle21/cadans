@@ -4,6 +4,7 @@ import WidgetKit
 @main
 struct CadansWidgets: WidgetBundle {
     var body: some Widget {
+        TodayWidget()
         FoodWidget()
         TrainingWidget()
         ScanWidget()
@@ -39,7 +40,8 @@ private extension Snapshot {
     static let example = Snapshot(
         day: .now,
         food: Food(title: String(localized: "WidgetFoodTitle"), energy: 1240, goal: 2300, energyText: "1240", goalText: "/ 2300 kcal", proteinText: "84 / 140 g", freshEnergyText: "0", freshProteinText: "0 / 140 g"),
-        training: Training(title: String(localized: "WidgetTrainingTitle"), name: "Full body A", weekStart: .now, minutes: [55, 0, 48, 0, 0, 0, 0], letters: ["M", "T", "W", "T", "F", "S", "S"], spoken: "")
+        training: Training(title: String(localized: "WidgetTrainingTitle"), name: "Full body A", weekStart: .now, minutes: [55, 0, 48, 0, 0, 0, 0], letters: ["M", "T", "W", "T", "F", "S", "S"], spoken: ""),
+        days: [Glance(day: .now, title: String(localized: "WidgetTodayTitle"), lines: [Glance.Line(symbol: "dumbbell.fill", text: "Full body A"), Glance.Line(symbol: "trophy.fill", text: "50 push-ups")], next: nil)]
     )
 }
 
@@ -54,6 +56,83 @@ private struct OpenApp: View {
     let ink: Color
     var body: some View {
         Text(SharedPlace.folders.isEmpty ? "WidgetNoShare" : "WidgetEmpty").look(.label).foregroundStyle(ink).multilineTextAlignment(.leading).minimumScaleFactor(0.7).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+}
+
+// MARK: Today
+
+/// What there is to do today: the training, the challenges that are still open, or that it is a day of rest.
+struct TodayWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "today", provider: DaysProvider()) { entry in
+            TodayWidgetView(entry: entry).containerBackground(for: .widget) { Backdrop(hue: .training) }.widgetURL(URL(string: "cadans://today"))
+        }
+        .configurationDisplayName("WidgetTodayTitle")
+        .description("WidgetTodayBody")
+        .supportedFamilies([.accessoryRectangular, .accessoryInline, .systemSmall])
+    }
+}
+
+/// Every midnight brings the next day, for as far as the app wrote them down.
+private struct DaysProvider: TimelineProvider {
+    func placeholder(in context: Context) -> SnapshotEntry { SnapshotEntry(date: .now, snapshot: .example) }
+
+    func getSnapshot(in context: Context, completion: @escaping (SnapshotEntry) -> Void) {
+        completion(SnapshotEntry(date: .now, snapshot: Snapshot.read() ?? (context.isPreview ? .example : nil)))
+    }
+
+    func getTimeline(in context: Context, completion: @escaping (Timeline<SnapshotEntry>) -> Void) {
+        let snapshot = Snapshot.read()
+        let today = Calendar.current.startOfDay(for: .now)
+        let nights = (1...6).compactMap { Calendar.current.date(byAdding: .day, value: $0, to: today) }
+        completion(Timeline(entries: ([.now] + nights).map { SnapshotEntry(date: $0, snapshot: snapshot) }, policy: .atEnd))
+    }
+}
+
+private struct TodayWidgetView: View {
+    @Environment(\.widgetFamily) private var family
+    @Environment(\.colorScheme) private var scheme
+    let entry: SnapshotEntry
+
+    var body: some View {
+        let ground = Hue.training.ground(evening: scheme == .dark)
+        let glance = entry.snapshot?.days?.first { Calendar.current.isDate($0.day, inSameDayAs: entry.date) }
+        if let glance, let first = glance.lines.first {
+            switch family {
+            case .accessoryInline: Label(glance.lines.count > 1 ? "\(first.text) +\(glance.lines.count - 1)" : first.text, systemImage: first.symbol)
+            case .accessoryRectangular:
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(glance.title).font(.headline).widgetAccentable()
+                    lines(glance, most: 2)
+                    if glance.lines.count == 1, let next = glance.next { Text(next).font(.caption).lineLimit(1).minimumScaleFactor(0.8).foregroundStyle(.secondary) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
+            default:
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(glance.title).look(.title).lineLimit(1).minimumScaleFactor(0.7)
+                    lines(glance, most: 3)
+                    Spacer(minLength: 0)
+                    if let next = glance.next { Text(next).look(.tiny).foregroundStyle(ground.quiet).lineLimit(2).minimumScaleFactor(0.7) }
+                }
+                .foregroundStyle(ground.ink)
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .accessibilityElement(children: .combine)
+            }
+        } else if family == .accessoryInline { Label("WidgetTodayTitle", systemImage: "sun.max.fill") } else { OpenApp(ink: family == .accessoryRectangular ? .primary : ground.ink) }
+    }
+
+    /// What does not fit is counted, so that nobody thinks that this was all.
+    private func lines(_ glance: Snapshot.Glance, most: Int) -> some View {
+        ForEach(Array(glance.lines.prefix(most).enumerated()), id: \.offset) { index, line in
+            HStack(spacing: 5) {
+                Image(systemName: line.symbol).imageScale(.small).frame(width: 18).accessibilityHidden(true)
+                Text(line.text).lineLimit(1).minimumScaleFactor(0.75)
+                if index == most - 1, glance.lines.count > most { Text("+\(glance.lines.count - most)").fontWeight(.bold) }
+            }
+            .font(family == .accessoryRectangular ? .subheadline : .callout.weight(.medium))
+        }
     }
 }
 

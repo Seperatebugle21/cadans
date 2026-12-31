@@ -122,10 +122,11 @@ fun TrainingScreen(go: Navigator) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         SoftButton({ begin(null) }) { Text(t[T.EmptyWorkout]) }
                         PlanChoice(data.plan)
+                        Trained(go)
                     }
                     PlanNote(data.plan)
                 } else Go(t[T.EmptyWorkout], { begin(null) })
-                Trained(go)
+                if (data.active != null || next == null) Trained(go)
             }
         }
         item {

@@ -250,7 +250,20 @@ final class PlatformTests: XCTestCase {
         XCTAssertEqual(snapshot.training.minutes.count, 7)
         XCTAssertEqual(snapshot.training.letters.count, 7)
         XCTAssertFalse(snapshot.training.name.isEmpty)
+        let days = try XCTUnwrap(snapshot.days)
+        XCTAssertEqual(days.count, 7, "A widget cannot ask the app what tomorrow brings")
+        XCTAssertTrue(Calendar.current.isDateInToday(days[0].day))
+        XCTAssertTrue(days.allSatisfy { !$0.title.isEmpty && !$0.lines.isEmpty && $0.lines.allSatisfy { !$0.text.isEmpty && UIImage(systemName: $0.symbol) != nil } })
         XCTAssertEqual(try JSONDecoder().decode(Snapshot.self, from: JSONEncoder().encode(snapshot)), snapshot)
+    }
+
+    func testWhatAnOlderVersionWroteForTheWidgetsCanStillBeRead() throws {
+        let snapshot = try XCTUnwrap(try Snapshot.make(CoreTests.core(filled: true)))
+        var old = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(snapshot)) as? [String: Any])
+        old["days"] = nil
+        let read = try JSONDecoder().decode(Snapshot.self, from: JSONSerialization.data(withJSONObject: old))
+        XCTAssertNil(read.days)
+        XCTAssertEqual(read.food, snapshot.food)
     }
 
     func testTicksAreRoundAndCoverTheData() {

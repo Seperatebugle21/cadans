@@ -251,7 +251,7 @@ private struct DeckCard: View {
         case .checkin: grow(into: .checkIn(data.day))
         case .activity: grow(into: .activities)
         case .weight: grow(into: .metric(.weight))
-        case .muscles: grow(into: .muscles)
+        case .muscles: grow(into: .muscles(.done))
         case .friends: grow(into: .friends)
         case .milestones: grow(into: .milestones)
         default: parts.show(.coach, from: spot.frame, corner: 38, evening: evening, app)
@@ -380,7 +380,7 @@ private struct CardContents: View {
             // During a training there is something better to do.
             Flow {
                 PlanChoice(plan: data.plan)
-                AddExtra()
+                Trained()
             }
             .padding(.top, calm == nil ? 10 : 0)
         }

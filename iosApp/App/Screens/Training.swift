@@ -5,12 +5,8 @@ private struct TrainingData {
     let active: Workout?
     let routines: [Routine]
     let next: Routine?
-    let weeks: [WeekTotal]
     let diary: [Logged]
     let plan: PlanToday
-    let week: [PlannedDay]
-    let bests: [Best]
-    let lifts: [LiftBest]
     let goal: GoalProgress?
     let catchUp: CatchUp?
     let rearranged: Bool
@@ -19,12 +15,8 @@ private struct TrainingData {
         active = core.training.activeWorkout()
         routines = try core.training.ownRoutines()
         next = try core.training.nextRoutine()
-        weeks = try core.training.weeks(count: 12)
         diary = try core.training.diary()
         plan = try core.training.planToday()
-        week = try core.training.plannedWeek()
-        bests = try core.training.bests()
-        lifts = try core.training.lifts()
         goal = try core.training.goals.progress()
         catchUp = try core.training.catchUp()
         rearranged = try core.training.isRearranged()
@@ -35,6 +27,8 @@ struct TrainingScreen: View {
     @Environment(AppModel.self) private var app
     @Environment(Router.self) private var router
     @State private var data: TrainingData?
+    /// The arrows go back to the weeks before.
+    @State private var shown: Day?
     @State private var all = false
     @State private var deleting: Routine?
 
@@ -43,16 +37,20 @@ struct TrainingScreen: View {
         Page(title: t[.tabTraining]) {
             if let data {
                 start(data)
-                if data.plan.state != PlanState.none { week(data) }
+                week(data)
+                LeadPanel(title: t[.progress], note: t[.progressLead]) { router.open(.progress) }.padding(.top, 18)
                 routines(data)
                 GoalCard(progress: data.goal)
                 SessionCards()
                 history(data)
             }
-        } side: {
-            if let data { overview(data) }
         }
-        .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(t[.exerciseLibrary], systemImage: "books.vertical.fill") { router.open(.exercises) } } }
+        .toolbar {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                Button(t[.muscleMap], systemImage: "figure.stand") { router.open(.muscles(.recovery)) }
+                Button(t[.exerciseLibrary], systemImage: "books.vertical.fill") { router.open(.exercises) }
+            }
+        }
         .reads($data) { try TrainingData($0) }
         .confirm(
             "\(t[.delete_]): \(deleting?.name ?? "")", t[.discardWorkoutBody], action: t[.delete_],
@@ -75,24 +73,26 @@ struct TrainingScreen: View {
                 Flow {
                     Button(t[.emptyWorkout]) { begin(nil) }.soft()
                     PlanChoice(plan: data.plan)
+                    Trained()
                 }
                 PlanNote(plan: data.plan)
             } else { Go(t[.emptyWorkout]) { begin(nil) } }
-            AddExtra()
+            if data.active != nil || data.next == nil { Trained() }
         }
         .padding(.bottom, 8)
     }
 
     private func week(_ data: TrainingData) -> some View {
         let t = app.t
-        return Block(title: t[.thisWeek]) {
-            PlannedWeek(days: data.week, today: app.core.today) { router.open(.day($0)) }
+        return VStack(alignment: .leading, spacing: 0) {
+            WeekOfDays(shown: shown ?? app.core.today, onMove: { shown = $0 }, onPick: { router.open(.day($0)) })
             if let late = data.catchUp { LeadPanel(title: t.missed(catchUp: late), note: t.fits(catchUp: late)) { router.open(.day(late.missed.day)) }.padding(.top, 8) }
             if data.rearranged {
                 Quiet(t[.catchUpMoved]).padding(.top, 8)
                 Button(t[.catchUpBack]) { app.core.training.putBack() }.flush()
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder
@@ -136,22 +136,6 @@ struct TrainingScreen: View {
             } else if let work = logged.work { WorkRow(work: work, note: t.about(logged: logged)) } else if let extra = logged.extra { ExtraRow(extra: extra, note: t.about(logged: logged)) }
         }
         if !all && data.diary.count > 8 { Button(t[.all]) { all = true }.flush() }
-    }
-
-    @ViewBuilder
-    private func overview(_ data: TrainingData) -> some View {
-        let t = app.t
-        if data.diary.contains(where: { $0.workout != nil }) {
-            Block(title: t[.workoutsPerWeek]) {
-                SeriesChart(
-                    title: t[.workoutsPerWeek],
-                    points: data.weeks.enumerated().map { Point(x: Double($0.offset), label: t.date(day: $0.element.weekStart), value: Double($0.element.workouts)) },
-                    format: { t.number(value: $0, decimals: 0) }, bars: true
-                )
-            }
-        }
-        Leads(.muscles, t[.muscleVolumeTitle])
-        Block(title: t[.bests]) { Bests(bests: data.bests, lifts: data.lifts) }
     }
 }
 
@@ -207,7 +191,52 @@ private struct PlanNote: View {
     }
 }
 
-/// The days of this week with what is planned on them. A day tells with its shape what became of it, not only with its colour.
+/// A week with its days, and arrows to the weeks before. `shown` is a day in it.
+struct WeekOfDays: View {
+    private struct Known {
+        let days: [PlannedDay]
+        let before: Bool
+    }
+
+    @Environment(AppModel.self) private var app
+    @State private var data: Known?
+    let shown: Day
+    var chosen: Day?
+    let onMove: (Day) -> Void
+    let onPick: (Day) -> Void
+
+    var body: some View {
+        let t = app.t
+        let today = app.core.today
+        let first = Days.shared.startOfWeek(day: shown)
+        let last = first.shifted(6)
+        let now = !today.isAfter(last)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .bottom, spacing: 8) {
+                Heading(title: now ? t[.thisWeek] : "\(t.date(day: first)) – \(t.date(day: last))")
+                if data?.before == true || !now {
+                    IconButton(symbol: "chevron.left", label: t[.weekBefore]) { move(shown.shifted(-7)) }.disabled(data?.before != true)
+                    IconButton(symbol: "chevron.right", label: t[.weekAfter]) {
+                        let next = shown.shifted(7)
+                        move(next.isAfter(today) ? today : next)
+                    }
+                    .disabled(now)
+                }
+            }
+            .padding(.bottom, 8)
+            if let data { PlannedWeek(days: data.days, today: today, chosen: chosen, onPick: onPick) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .reads($data, key: first) { [shown] core in try Known(days: core.training.weekOf(day: shown), before: core.training.hasBefore(day: shown)) }
+    }
+
+    private func move(_ day: Day) {
+        Feel.tick()
+        onMove(day)
+    }
+}
+
+/// The days of a week with what is planned on them. A day tells with its shape what became of it, not only with its colour.
 /// A tap opens the day. The one that is open has a ring around it.
 struct PlannedWeek: View {
     @Environment(AppModel.self) private var app
@@ -222,7 +251,8 @@ struct PlannedWeek: View {
             ForEach(Array(days.enumerated()), id: \.offset) { index, day in
                 Button { onPick(day.day) } label: {
                     VStack(spacing: 6) {
-                        mark(day.trainings.map(\.state).min { $0.ordinal < $1.ordinal }).frame(width: 42, height: 42)
+                        // Somebody can also train on a day without a plan.
+                        mark(day.trainings.map(\.state).min { $0.ordinal < $1.ordinal } ?? (day.trained ? .done : nil)).frame(width: 42, height: 42)
                             .overlay { if day.day == chosen { Circle().strokeBorder(ground.ink, lineWidth: 3) } }
                         Text(app.t.weekdayShort(iso: Int32(index + 1))).look(day.day == today ? Look(13, .bold, .footnote) : .tiny)
                             .foregroundStyle(day.day == today ? ground.ink : ground.quiet).lineLimit(1).minimumScaleFactor(0.6)
@@ -322,26 +352,6 @@ struct PlanPreview: View {
     }
 }
 
-struct MusclesScreen: View {
-    @Environment(AppModel.self) private var app
-    @State private var volumes: [MuscleVolume]?
-
-    var body: some View {
-        let t = app.t
-        let range = VolumeGuide.shared.range(experience: app.core.profiles.profile()?.experience ?? .beginner)
-        Page(title: t[.muscleVolumeTitle]) {
-            Quiet(t.with(key: .muscleVolumeBody, first: range.first, second: range.last)).padding(.bottom, 12)
-            Rows((volumes ?? []).sorted { $0.sets > $1.sets }, id: \.muscle) { volume in
-                RangeBar(
-                    label: t.name(value: volume.muscle), value: volume.sets, range: Double(range.first)...Double(range.last),
-                    amount: t.with(key: .setCount, first: t.number(value: volume.sets, decimals: 1)), verdict: t.name(value: volume.verdict)
-                )
-            }
-        }
-        .reads($volumes) { try $0.training.muscleVolume(until: $0.today) }
-    }
-}
-
 // MARK: One workout
 
 struct WorkoutDetail: View {
@@ -350,8 +360,31 @@ struct WorkoutDetail: View {
     @Environment(\.dismiss) private var dismiss
     let id: String
     let justFinished: Bool
-    @State private var data: (workout: Workout?, records: [PersonalRecord], challenges: [ChallengeWork], extras: [ExtraWork])?
+    @State private var data: Known?
+    @State private var party = Party()
+    @State private var celebrated = false
+    @State private var muscle: Muscle?
     @State private var deleting = false
+
+    private struct Known {
+        let workout: Workout?
+        let records: [PersonalRecord]
+        let challenges: [ChallengeWork]
+        let extras: [ExtraWork]
+        let muscles: [MuscleWork]
+        /// What was trained with the app had its party when the set was done.
+        let party: [PersonalRecord]
+
+        init(_ id: String, justFinished: Bool, _ core: AppCore) throws {
+            workout = try core.training.workout(id: id)
+            let day = workout.map { core.dayOf(epochMs: $0.startedAtMs) }
+            records = try workout.map { try core.training.records(workout: $0) } ?? []
+            challenges = try day.map { try core.training.challengeWork(from: $0, to: $0) } ?? []
+            extras = try day.map { try core.training.extras.between(from: $0, to: $0) } ?? []
+            muscles = try workout.map { try core.muscles.work(workout: $0) } ?? []
+            if let workout, justFinished, workout.byHand { party = try core.training.toCelebrate(finished: FinishedWorkout(workout: workout, records: records)) } else { party = [] }
+        }
+    }
 
     var body: some View {
         let t = app.t
@@ -365,7 +398,10 @@ struct WorkoutDetail: View {
                         }
                     }
                 }
-                RuleLine()
+                if let work = data?.muscles, !work.isEmpty {
+                    Block(title: t[.logTrained]) { WorkMap(work: work, chosen: muscle) { muscle = muscle == $0 ? nil : $0 } }
+                }
+                if !workout.exercises.isEmpty { RuleLine() }
                 Rows(workout.exercises, id: \.id) { exercise in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(exercise.name).look(.name)
@@ -385,7 +421,7 @@ struct WorkoutDetail: View {
                 if justFinished {
                     let stretching = app.core.sessions.after(workout: workout)
                     Button(t.name(value: stretching)) { router.open(.session(stretching)) }.soft().padding(.vertical, 12)
-                } else {
+                } else if !workout.exercises.isEmpty {
                     Button(t[.repeatWorkout]) {
                         if app.core.training.activeWorkout() == nil { _ = app.core.training.repeatWorkout(id: id) }
                         app.workoutOpen = true
@@ -394,19 +430,31 @@ struct WorkoutDetail: View {
                 }
             }
         }
-        .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(t[.delete_], systemImage: "trash") { deleting = true } } }
-        .reads($data) { core in
-            let workout = try core.training.workout(id: id)
-            let day = workout.map { core.dayOf(epochMs: $0.startedAtMs) }
-            let records = try workout.map { try core.training.records(workout: $0) } ?? []
-            let challenges = try day.map { try core.training.challengeWork(from: $0, to: $0) } ?? []
-            return try (workout, records, challenges, day.map { try core.training.extras.between(from: $0, to: $0) } ?? [])
+        .toolbar {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                if data?.workout?.byHand == true { Button(t[.logEdit], systemImage: "pencil", action: edit) }
+                Button(t[.delete_], systemImage: "trash") { deleting = true }
+            }
         }
+        .reads($data) { try Known(id, justFinished: justFinished, $0) }
+        .onChange(of: data?.party) { _, records in
+            guard !celebrated, let records else { return }
+            celebrated = true
+            if !records.isEmpty { party.begin(t.cheer(records: records)) }
+        }
+        .celebrates(party)
         .confirm(t[.delete_], t[.discardWorkoutBody], action: t[.delete_], shown: $deleting) {
+            let byHand = data?.workout?.byHand == true
             app.core.training.discard(id: id)
-            WorkoutRecorder.shared.remove(id)
+            // What somebody filled in afterwards never went to Apple Health.
+            if !byHand { WorkoutRecorder.shared.remove(id) }
             dismiss()
         }
+    }
+
+    private func edit() {
+        guard let workout = data?.workout, let draft = try? app.core.logs.edit(workout: workout) else { return }
+        router.open(.fillIn(draft, adding: false))
     }
 
     private func summary(_ workout: Workout) -> some View {
@@ -416,7 +464,7 @@ struct WorkoutDetail: View {
             Quiet("\(t.dateLong(day: app.core.dayOf(epochMs: workout.startedAtMs))), \(t.time(epochMs: workout.startedAtMs))")
             Flow(spacing: 28) {
                 total(t.duration(minutes: workout.minutes), t[.duration])
-                total("\(workout.workingSets)", t[.sets])
+                if workout.workingSets > 0 { total("\(workout.workingSets)", t[.sets]) }
                 if workout.volumeKg > 0 { total("\(t.number(value: workout.volumeKg, decimals: 0)) kg", t[.volume]) }
                 if let kcal = workout.energyKcal { total(t.kcal(value: kcal.doubleValue), t[workout.energyEstimated ? .burnedAbout : .burned]) }
                 if let heart = workout.averageHeartRate { total("\(heart.intValue)", t[.averageHeartRate]) }

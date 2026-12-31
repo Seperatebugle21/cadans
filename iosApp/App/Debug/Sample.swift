@@ -47,7 +47,7 @@ enum Sample {
         // As if the app stopped the last time, with words in the error that may not go anywhere.
         if arguments.contains("-stopped") { core.troubles.put(file: "signal 5\nplace night\n0   Cadans   0x0000000104f2b1c4 kfun:app.cadans.app.HealthBook#night(kotlinx.datetime.LocalDate){} + 512\n") }
         if arguments.contains("-newer") {
-            core.store.putSetting(name: "release", content: #"{"version": "0.3.0", "build": 420, "page": "https://example.com/cadans", "news": {"en": ["A page that did not exist before."]}}"#)
+            core.store.putSetting(name: "release", content: #"{"version": "0.4.0", "build": 420, "page": "https://example.com/cadans", "news": {"en": ["A page that did not exist before."]}}"#)
             core.store.putSetting(name: "release-looked", content: "\(Date.now.ms)")
         }
         if arguments.contains("-updated") { core.store.putSetting(name: "release-seen", content: "0.1.0") }

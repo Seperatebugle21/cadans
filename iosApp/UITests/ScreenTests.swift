@@ -96,6 +96,13 @@ final class ScreenTests: AppTestCase {
         back()
         try visit("New routine", "routine")
         back()
+        toTheTop()
+        try visit("Muscle map", "muscles")
+        back()
+        try visit("I trained", "log")
+        back()
+        try visit("Progress", "progress")
+        back()
 
         open("coach")
         try keep("coach")

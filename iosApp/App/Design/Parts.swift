@@ -385,11 +385,12 @@ struct SheetFrame<Content: View>: View {
     }
 }
 
-/// A small sheet from below, with content that explains itself.
-struct Drawer<Content: View>: View {
+/// A small sheet from below, with content that explains itself. The foot stays in sight, also above the keyboard.
+struct Drawer<Content: View, Foot: View>: View {
     @Environment(\.ground) private var ground
     var detents: Set<PresentationDetent> = [.medium, .large]
     @ViewBuilder let content: Content
+    @ViewBuilder let foot: Foot
 
     var body: some View {
         ScrollView {
@@ -399,10 +400,29 @@ struct Drawer<Content: View>: View {
                 .frame(maxWidth: .infinity)
         }
         .scrollDismissesKeyboard(.interactively)
+        .safeAreaInset(edge: .bottom, spacing: 0) { if Foot.self != EmptyView.self { FootBar { foot }.background(ground.sheet) } }
         .presentationDetents(detents)
         .presentationDragIndicator(.visible)
         .forgiving()
         .sheetLook(ground)
+    }
+}
+
+extension Drawer where Foot == EmptyView {
+    init(detents: Set<PresentationDetent> = [.medium, .large], @ViewBuilder content: () -> Content) {
+        self.init(detents: detents, content: content) { EmptyView() }
+    }
+}
+
+/// The one thing to do on a page or a sheet, always in sight at the bottom.
+struct FootBar<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        content
+            .padding(.horizontal, pageEdge).padding(.vertical, 10)
+            .frame(maxWidth: pageWidth)
+            .frame(maxWidth: .infinity)
     }
 }
 
