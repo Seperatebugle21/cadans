@@ -210,7 +210,7 @@ struct FillRecord: View {
             DatePicker(t[.liftWhen], selection: $day, in: ...app.core.today.date, displayedComponents: .date)
         } foot: {
             Go(t[.save], symbol: "checkmark") { onSaved(book.fill(exercise: exercise, kg: lifted, count: count, day: Day.from(day))) }
-                .disabled(!book.canFill(exercise: exercise, kg: lifted, count: count.boxed))
+                .disabled(!book.canFill(exercise: exercise, kg: lifted, count: Int(count).boxed))
         }
         .onAppear { day = app.core.today.date }
     }
