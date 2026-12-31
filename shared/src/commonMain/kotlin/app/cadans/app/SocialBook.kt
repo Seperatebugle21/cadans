@@ -744,9 +744,10 @@ class SocialBook internal constructor(
     /** Workouts that a watch recorded as well appear once. */
     private fun moved(from: LocalDate, to: LocalDate): List<Moved> {
         val workouts = training.history().filter { store.now.dayOf(it.startedAtMs) in from..to }
-        val activities = health.activities(from, to).filter { a -> workouts.none { health.overlaps(it.startedAtMs, it.endedAtMs, a) } }
-        return workouts.map { Moved(it.id, STRENGTH, store.now.dayOf(it.startedAtMs), it.minutes, false) } +
-            activities.map { Moved(it.id, it.type.name, it.day, it.minutes, it.source == DataSource.Manual) }
+        val activities = health.activities(from, to)
+        val copies = copies(store.now, workouts, activities)
+        return workouts.map { Moved(it.id, STRENGTH, store.now.dayOf(it.startedAtMs), copies.lasted(it), it.byHand && !copies.has(it)) } +
+            activities.filter { it !in copies }.map { Moved(it.id, it.type.name, it.day, it.minutes, it.source == DataSource.Manual) }
     }
 
     private fun moments(): JsonArray = buildJsonArray {

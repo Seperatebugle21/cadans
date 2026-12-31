@@ -30,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,7 +56,6 @@ import app.cadans.android.ui.Route
 import app.cadans.android.ui.live
 import app.cadans.android.ui.parts.Action
 import app.cadans.android.ui.parts.Button
-import app.cadans.android.ui.parts.Chart
 import app.cadans.android.ui.parts.Confirm
 import app.cadans.android.ui.parts.Edge
 import app.cadans.android.ui.parts.Empty
@@ -66,7 +66,6 @@ import app.cadans.android.ui.parts.Go
 import app.cadans.android.ui.parts.Headline
 import app.cadans.android.ui.parts.LeadPanel
 import app.cadans.android.ui.parts.Line
-import app.cadans.android.ui.parts.Point
 import app.cadans.android.ui.parts.Quiet
 import app.cadans.android.ui.parts.Round
 import app.cadans.android.ui.parts.Rule
@@ -81,45 +80,37 @@ import app.cadans.app.Logged
 import app.cadans.app.PlanState
 import app.cadans.app.PlanToday
 import app.cadans.app.PlannedDay
-import app.cadans.app.WeekTotal
 import app.cadans.home.Place
 import app.cadans.model.ChallengeWork
-import app.cadans.model.Experience
 import app.cadans.model.Routine
 import app.cadans.model.Workout
+import app.cadans.store.Days
 import app.cadans.text.T
-import app.cadans.training.Best
 import app.cadans.training.CatchUp
-import app.cadans.training.LiftBest
 import app.cadans.training.PlannedState
 import app.cadans.training.TrainingPlan
-import app.cadans.training.VolumeGuide
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.isoDayNumber
 
-private data class TrainingData(val active: Workout?, val routines: List<Routine>, val next: Routine?, val weeks: List<WeekTotal>, val diary: List<Logged>, val plan: PlanToday, val week: List<PlannedDay>, val bests: List<Best>, val lifts: List<LiftBest>, val goal: GoalProgress?, val catchUp: CatchUp?, val rearranged: Boolean)
+private data class TrainingData(val active: Workout?, val routines: List<Routine>, val next: Routine?, val diary: List<Logged>, val plan: PlanToday, val goal: GoalProgress?, val catchUp: CatchUp?, val rearranged: Boolean)
 
 @Composable
 fun TrainingScreen(go: Navigator) {
     val core = LocalCore.current
     val t = LocalTexts.current
-    val data = live { TrainingData(it.training.activeWorkout(), it.training.ownRoutines(), it.training.nextRoutine(), it.training.weeks(12), it.training.diary(), it.training.planToday(), it.training.plannedWeek(), it.training.bests(), it.training.lifts(), it.training.goals.progress(), it.training.catchUp(), it.training.isRearranged()) }
+    val data = live { TrainingData(it.training.activeWorkout(), it.training.ownRoutines(), it.training.nextRoutine(), it.training.diary(), it.training.planToday(), it.training.goals.progress(), it.training.catchUp(), it.training.isRearranged()) }
     var all by remember { mutableStateOf(false) }
+    val today = core.store.now.today()
+    // The arrows go back to the weeks before.
+    var week by rememberSaveable { mutableStateOf(today.toString()) }
 
     fun begin(routine: Routine?) {
         if (core.training.activeWorkout() == null) core.training.start(routine, routine?.name ?: t[T.WorkoutDefaultName])
         go.open(Route.ActiveWorkout)
     }
     Screen(t[T.TabTraining], actions = {
+        Action(R.drawable.ic_accessibility, t[T.MuscleMap]) { go.open(Route.Muscles(MuscleView.Recovery.name)) }
         Action(R.drawable.ic_menu_book, t[T.ExerciseLibrary]) { go.open(Route.Exercises) }
-    }, trail = {
-        if (data != null) {
-            if (data.diary.any { it.workout != null }) Section(t[T.WorkoutsPerWeek]) {
-                Chart(data.weeks.mapIndexed { i, w -> Point(i.toDouble(), t.date(w.weekStart), w.workouts.toDouble()) }, { t.number(it) }, t[T.WorkoutsPerWeek], bars = true)
-            }
-            Entry(t[T.MuscleVolumeTitle]) { go.open(Route.Muscles) }
-            Section(t[T.Bests]) { Bests(data.bests, data.lifts, go) }
-        }
     }) {
         if (data == null) return@Screen
         item {
@@ -134,12 +125,12 @@ fun TrainingScreen(go: Navigator) {
                     }
                     PlanNote(data.plan)
                 } else Go(t[T.EmptyWorkout], { begin(null) })
-                AddExtra(go)
+                Trained(go)
             }
         }
-        if (data.plan.state != PlanState.None) item {
-            Section(t[T.ThisWeek]) {
-                PlannedWeek(data.week, core.store.now.today()) { go.open(Route.Day(it.toString())) }
+        item {
+            WeekOfDays(LocalDate.parse(week), null, { week = it.toString() }) { go.open(Route.Day(it.toString())) }
+            Column {
                 data.catchUp?.let { late -> LeadPanel(t.missed(late), t.fits(late), Modifier.padding(top = 8.dp)) { go.open(Route.Day(late.missed.day.toString())) } }
                 if (data.rearranged) {
                     Quiet(t[T.CatchUpMoved], Modifier.padding(top = 8.dp))
@@ -147,6 +138,7 @@ fun TrainingScreen(go: Navigator) {
                 }
             }
         }
+        item { LeadPanel(t[T.Progress], t[T.Progress_Lead], Modifier.padding(top = 18.dp)) { go.open(Route.Progress) } }
         item {
             Section(t[T.Routines], trailing = { Round(R.drawable.ic_add, t[T.NewRoutine], { go.open(Route.RoutineEditor()) }) }) {
                 if (data.routines.isEmpty()) Empty(null, t[T.NoRoutinesBody], t[T.MakePlan]) { go.open(Route.Plan) }
@@ -209,6 +201,22 @@ private fun PlanNote(plan: PlanToday) {
     Quiet(listOfNotNull("${t[state]}.", plan.next?.let(t::next)).joinToString(" "))
 }
 
+/** A week with its days, and arrows to the weeks before. [shown] is a day in it. */
+@Composable
+fun WeekOfDays(shown: LocalDate, chosen: LocalDate?, onMove: (LocalDate) -> Unit, onPick: (LocalDate) -> Unit) {
+    val today = LocalCore.current.store.now.today()
+    val t = LocalTexts.current
+    val week = live(also = shown) { it.training.weekOf(shown) to it.training.hasBefore(shown) }
+    val first = week?.first?.first()?.day ?: Days.startOfWeek(shown)
+    val now = today <= Days.shift(first, 6)
+    Section(if (now) t[T.ThisWeek] else "${t.date(first)} – ${t.date(Days.shift(first, 6))}", trailing = {
+        if (week?.second == true || !now) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Round(R.drawable.ic_chevron_left, t[T.WeekBefore], { onMove(Days.shift(shown, -7)) }, enabled = week?.second == true)
+            Round(R.drawable.ic_chevron_right, t[T.WeekAfter], { onMove(minOf(Days.shift(shown, 7), today)) }, enabled = !now)
+        }
+    }) { if (week != null) PlannedWeek(week.first, today, chosen, onPick) }
+}
+
 /**
  * The days of this week with what is planned on them. A day tells with its shape what became of it, not only with its
  * colour. A tap opens the day. [chosen] is the day that is open, with a ring around it.
@@ -219,7 +227,8 @@ fun PlannedWeek(days: List<PlannedDay>, today: LocalDate, chosen: LocalDate? = n
     val ground = LocalGround.current
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), Arrangement.SpaceBetween) {
         days.forEach { day ->
-            val state = day.trainings.map { it.state }.minByOrNull { it.ordinal }
+            // Somebody can also train on a day without a plan.
+            val state = day.trainings.map { it.state }.minByOrNull { it.ordinal } ?: PlannedState.Done.takeIf { day.trained }
             val (back, ink) = when (state) {
                 PlannedState.Done -> ground.action to ground.onAction
                 PlannedState.Open -> ground.pop to ground.onPop
@@ -308,17 +317,5 @@ fun PlanPreview(plan: TrainingPlan) {
             Text(routine.name, style = MaterialTheme.typography.titleMedium)
             routine.exercises.forEach { Quiet("${it.name}, ${t.plan(it)}") }
         }
-    }
-}
-
-@Composable
-fun MusclesScreen(go: Navigator) {
-    val t = LocalTexts.current
-    val data = live { core -> core.training.muscleVolume(core.store.now.today()) to (core.profiles.profile()?.experience ?: app.cadans.model.Experience.Beginner) }
-    Screen(t[T.MuscleVolumeTitle], go::back) {
-        val (volumes, experience) = data ?: return@Screen
-        val range = app.cadans.training.VolumeGuide.range(experience)
-        item { Quiet(t.with(T.MuscleVolumeBody, range.first, range.last), Modifier.padding(bottom = 12.dp)) }
-        rows(volumes.sortedByDescending { it.sets }, { it.muscle }) { volume -> RangeBar(t.of(volume.muscle), volume.sets, range, t.with(T.SetCount, t.number(volume.sets, 1)), t.of(volume.verdict)) }
     }
 }

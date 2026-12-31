@@ -19,13 +19,19 @@ sealed interface Route {
     @Serializable data class Proposal(val wish: String) : Route
     @Serializable data object Exercises : Route
     @Serializable data class ExerciseDetail(val id: String) : Route
-    @Serializable data object Muscles : Route
+
+    /** The muscles: how tired they are, what they did or what they can do today. */
+    @Serializable data class Muscles(val view: String) : Route
+
+    /** To fill in a training afterwards, or with [workoutId] to change one. */
+    @Serializable data class Log(val day: String? = null, val workoutId: String? = null) : Route
+    @Serializable data object Progress : Route
+    @Serializable data class Record(val exerciseId: String) : Route
+    @Serializable data object Girths : Route
     @Serializable data class Session(val kind: String) : Route
     @Serializable data class SessionRun(val kind: String, val minutes: Int, val turn: Int) : Route
     @Serializable data class Day(val day: String) : Route
-    @Serializable data class Best(val move: String) : Route
     @Serializable data object Programme : Route
-    @Serializable data class Lift(val exerciseId: String) : Route
 
     @Serializable data class AddFood(val day: String, val meal: String) : Route
     @Serializable data class Nutrients(val day: String) : Route
@@ -39,7 +45,6 @@ sealed interface Route {
     @Serializable data class RecipeEditor(val id: String? = null, val link: Boolean = false) : Route
 
     @Serializable data object Recovery : Route
-    @Serializable data object Body : Route
     @Serializable data object Sleep : Route
     @Serializable data class Night(val day: String) : Route
     @Serializable data class MetricDetail(val metric: String) : Route

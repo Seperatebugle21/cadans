@@ -11,11 +11,14 @@ import app.cadans.model.CheckIn
 import app.cadans.model.ConsentLog
 import app.cadans.model.Exercise
 import app.cadans.model.ExtraWork
+import app.cadans.model.Feat
 import app.cadans.model.Food
 import app.cadans.model.FoodLog
+import app.cadans.model.Girth
 import app.cadans.model.Measurement
 import app.cadans.model.Milestone
 import app.cadans.model.NutritionTarget
+import app.cadans.model.Pin
 import app.cadans.model.Postponed
 import app.cadans.model.Profile
 import app.cadans.model.Recipe
@@ -46,6 +49,9 @@ class Shelves(now: Now) {
     val extras = Shelf("extra_work", ExtraWork.serializer(), { it.id }, { it.day })
     val programmes = Shelf("programme", Programme.serializer(), { it.id })
     val lifts = Shelf("lift", Lift.serializer(), { it.id }, { it.day })
+    val feats = Shelf("feat", Feat.serializer(), { it.id }, { it.day })
+    val pins = Shelf("pin", Pin.serializer(), { it.id })
+    val girths = Shelf("girth", Girth.serializer(), { it.id }, { it.day })
     val attempts = Shelf("attempt", Attempt.serializer(), { it.id }, { it.day })
 
     val foodLogs = Shelf("food_log", FoodLog.serializer(), { it.id }, { it.day })

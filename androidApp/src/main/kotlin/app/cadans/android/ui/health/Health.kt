@@ -64,6 +64,7 @@ import app.cadans.android.ui.parts.TextButton
 import app.cadans.android.ui.parts.TimeLine
 import app.cadans.android.ui.parts.Trash
 import app.cadans.android.ui.parts.rows
+import app.cadans.android.ui.training.MuscleView
 import app.cadans.app.CoachNote
 import app.cadans.app.DayValue
 import app.cadans.app.Report
@@ -125,7 +126,7 @@ fun HealthScreen(go: Navigator) {
                 Fact(data.night?.let { t.duration(it.asleepMinutes) } ?: "–", t[T.SleepTitle]) { go.open(Route.Sleep) }
                 data.pulse?.let { m -> Fact(t.metric(m.metric, m.value), t.of(m.metric)) { go.open(Route.MetricDetail(m.metric.name)) } }
             }
-            BodyCard(data.muscles) { go.open(Route.Body) }
+            BodyCard(data.muscles) { go.open(Route.Muscles(MuscleView.Recovery.name)) }
             Column(Modifier.padding(top = 8.dp)) {
                 Entry(t[T.HowAreYou]) { go.open(Route.CheckIn(today.toString())) }
                 Entry(t[T.Activities]) { go.open(Route.Activities) }

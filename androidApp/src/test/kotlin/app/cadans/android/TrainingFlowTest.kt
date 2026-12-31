@@ -550,16 +550,18 @@ class TrainingFlowTest : AppTest() {
     }
 
     @Test
-    fun aRecordStandsAtTheBottomOfTrainingAndCanBeFilledIn() {
+    fun aRecordStandsOnThePageAboutProgressAndCanBeFilledIn() {
         val app = Harness().apply { fill() }.show(Route.Training)
         val t = app.core.texts()
-        reach(hasText(t[T.Bests]))
+        reach(hasText(t[T.Progress]))
+        tap(t[T.Progress])
+        tap(t[T.Records])
         val none = hasContentDescription("${t.of(Move.PushUps)}, ${t[T.BestNone]}")
         reach(none)
-        shoot("training-records")
+        shoot("progress-records-empty")
         ui.onNode(none).performClick()
-        reach(hasText(t[T.BestFill]))
-        tap(t[T.BestFill])
+        reach(hasText(t[T.LiftAdd]))
+        tap(t[T.LiftAdd])
         ui.onNodeWithText(t[T.Save]).assertIsNotEnabled()
         ui.onNode(hasSetTextAction()).performTextReplacement("42")
         tap(t[T.Save])
@@ -568,7 +570,7 @@ class TrainingFlowTest : AppTest() {
         app.core.training.addAttempt(Move.PushUps, 30, byCamera = true)
         ui.waitForIdle()
         shoot("record")
-        val delete = "${t[T.Delete]}: ${t.of(Move.PushUps)} ${t.with(T.RepsCount, 42)}"
+        val delete = "${t[T.Delete]}: ${t.with(T.RepsCount, 42)}"
         reach(hasContentDescription(delete))
         tapIcon(delete)
         assertEquals(42, app.core.training.best(Move.PushUps).best?.value)

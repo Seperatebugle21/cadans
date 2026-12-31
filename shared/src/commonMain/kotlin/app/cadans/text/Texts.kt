@@ -10,6 +10,7 @@ import app.cadans.app.GoalProgress
 import app.cadans.app.GoalProposal
 import app.cadans.app.GoalWeek
 import app.cadans.app.Logged
+import app.cadans.app.Measured
 import app.cadans.app.MilestoneBook
 import app.cadans.app.MilestonePace
 import app.cadans.app.MilestoneProgress
@@ -24,6 +25,7 @@ import app.cadans.app.ReportKind
 import app.cadans.app.ReportPeriod
 import app.cadans.app.ShoppingItem
 import app.cadans.app.SocialBook
+import app.cadans.app.Span
 import app.cadans.app.StrengthChange
 import app.cadans.app.Trouble
 import app.cadans.app.Week
@@ -88,6 +90,7 @@ import app.cadans.model.RoutineExercise
 import app.cadans.model.Schedule
 import app.cadans.model.SetEntry
 import app.cadans.model.SetKind
+import app.cadans.model.Spot
 import app.cadans.model.Workout
 import app.cadans.nutrition.MealIdea
 import app.cadans.nutrition.PlateItem
@@ -157,6 +160,7 @@ import app.cadans.training.RecordKind
 import app.cadans.training.Running
 import app.cadans.training.Split
 import app.cadans.training.VolumeVerdict
+import app.cadans.training.WorkLevel
 import app.cadans.training.WorkoutClock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
@@ -194,8 +198,8 @@ class Texts(language: String, private val now: Now) {
 
     private fun named(prefix: String, value: Enum<*>, suffix: String = ""): String = this[T.valueOf("${prefix}_${value.name}$suffix")]
 
-    /** What is new in [version], one sentence each. Empty for a version that nobody wrote about. */
-    fun news(version: String): List<String> = NEWS.filter { it.first() == version }.map { it[1 + SUPPORTED.indexOf(language)] }
+    /** What is new in [version] on this [platform], one sentence each. Empty for a version that nobody wrote about. */
+    fun news(version: String, platform: String): List<String> = NEWS.filter { it.first() == version || it.first() == "$version $platform" }.map { it[1 + SUPPORTED.indexOf(language)] }
 
     /** What an admin sees above a fault that somebody sent. */
     fun title(trouble: Trouble): String = this[if (trouble.stopped) T.AdminStopped else T.AdminBroke]
@@ -825,7 +829,7 @@ class Texts(language: String, private val now: Now) {
     fun about(training: DayTraining): String {
         val first = training.planned.from?.let { with(T.CatchUpFrom, weekday(it)) }
         val workout = training.workout ?: return listOfNotNull(of(training.planned.state), with(T.DayMinutes, duration(training.minutes)), first).joinToString(" · ")
-        return listOf(of(training.planned.state), duration(workout.minutes), sets(workout.workingSets)).joinToString(" · ")
+        return "${of(training.planned.state)} · ${size(workout)}"
     }
 
     /** "still to do · 20 / 50 a day". It only says "done" when the whole goal is there, and else how far it is. */
@@ -856,7 +860,7 @@ class Texts(language: String, private val now: Now) {
 
     /** One day of the plan, read aloud. */
     fun spoken(day: PlannedDay): String =
-        (listOf(weekday(day.day)) + day.trainings.map { "${it.routine.name}, ${of(it.state)}" }).joinToString(": ")
+        (listOf(weekday(day.day)) + day.trainings.map { "${it.routine.name}, ${of(it.state)}" } + listOfNotNull(of(PlannedState.Done).takeIf { day.trained && day.trainings.none { it.state == PlannedState.Done } })).joinToString(": ")
 
     fun weekdayShort(iso: Int): String = list(T.WeekdaysShort)[iso - 1].removeSuffix(".")
     fun weekday(iso: Int): String = list(T.WeekdaysLong)[iso - 1]
@@ -906,6 +910,10 @@ class Texts(language: String, private val now: Now) {
     fun of(value: HomeCard) = named("Card", value)
     fun of(value: SetKind) = named("SetKind", value)
     fun of(value: RecordKind) = named("Record", value)
+    fun of(value: WorkLevel) = named("WorkLevel", value)
+    fun of(value: Span) = named("Span", value)
+    fun of(value: Measured) = named("Measured", value)
+    fun of(value: Spot) = named("Spot", value)
     fun of(value: VolumeVerdict) = named("Verdict", value)
     fun of(value: ProgressStep) = named("Step", value)
     fun of(value: Meal) = named("Meal", value)
@@ -1073,16 +1081,20 @@ class Texts(language: String, private val now: Now) {
 
     fun why(work: ChallengeWork): String = work.challenge?.let { with(T.ForChallengeNamed, it) } ?: this[T.ForChallenge]
 
+    /** How long it took and how many sets, or which muscles when only those are known. */
+    fun size(workout: Workout): String =
+        listOfNotNull(duration(workout.minutes), if (workout.workingSets > 0) sets(workout.workingSets) else workout.muscles.takeIf { it.isNotEmpty() }?.let { m -> m.take(3).joinToString { within(of(it)) } }).joinToString(" · ")
+
     /** One row of the history, below its name. */
     fun about(logged: Logged): String {
         val workout = logged.workout ?: return listOfNotNull(relative(logged.day), logged.work?.let(::why)).joinToString(" · ")
-        return listOf(relative(logged.day), duration(workout.minutes), sets(workout.workingSets)).joinToString(" · ")
+        return "${relative(logged.day)} · ${size(workout)}"
     }
 
     /** A training of this app between the other activities: when, how long, how much and what it burned. */
     fun facts(workout: Workout): String {
         val energy = workout.energyKcal?.let { if (workout.energyEstimated) with(T.EnergyEstimated, number(it)) else kcal(it) }
-        return listOfNotNull(relative(now.dayOf(workout.startedAtMs)), duration(workout.minutes), sets(workout.workingSets), energy).joinToString(" · ")
+        return listOfNotNull(relative(now.dayOf(workout.startedAtMs)), size(workout), energy).joinToString(" · ")
     }
 
     /** "3 × 8–12", "3 × 20–40 s" or "1 × 5:00–10:00". */

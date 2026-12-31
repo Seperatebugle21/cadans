@@ -115,8 +115,10 @@ class CoachTalk internal constructor(
 
     /** Null without permission to look at training. */
     @Throws(Exception::class)
-    fun day(): DayAdvice? {
-        if (!may(CoachPermission.Training)) return null
+    fun day(): DayAdvice? = if (may(CoachPermission.Training)) call() else null
+
+    /** The same for the page about the muscles, which is about training alone. The rest only counts with permission. */
+    internal fun call(): DayAdvice {
         val today = now.today()
         training.activeWorkout()?.let { return DayAdvice(DayCall.Busy, t[T.Day_Busy], t.with(T.Day_Busy_Body, it.name), emptyList(), null) }
         val planned = training.plannedToday()

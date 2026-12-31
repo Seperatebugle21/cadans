@@ -32,7 +32,7 @@ class UpdateTest {
     private val now = TestNow()
 
     private fun release(build: Int, page: String = "https://example.com/cadans") =
-        """{"version":"0.3.0","build":$build,"page":"$page","files":{"ios":{}},"news":{"en":["A new page"],"nl":["Een nieuwe pagina"]}}"""
+        """{"version":"0.3.0","build":$build,"page":"$page","files":{"ios":{}},"news":{"en":["A new page"],"nl":["Een nieuwe pagina"]},"own":{"test":{"en":["Only here"],"nl":["Alleen hier"]},"ios":{"en":["Only there"]}}}"""
 
     private class App(build: Int, platform: TestPlatform) : Platform by platform {
         override val app = ThisApp("0.2.0", build, "Test phone")
@@ -51,11 +51,11 @@ class UpdateTest {
         val version = assertNotNull(core.updates.newer())
         assertEquals("0.3.0", version.name)
         assertEquals("https://example.com/cadans", version.page)
-        assertEquals(listOf("A new page"), version.news)
+        assertEquals(listOf("A new page", "Only here"), version.news)
         platform.lang = "nl"
-        assertEquals(listOf("Een nieuwe pagina"), core.updates.newer()?.news)
+        assertEquals(listOf("Een nieuwe pagina", "Alleen hier"), core.updates.newer()?.news)
         platform.lang = "de"
-        assertEquals(listOf("A new page"), core.updates.newer()?.news)
+        assertEquals(listOf("A new page", "Only here"), core.updates.newer()?.news)
         assertEquals(listOf(UpdateBook.ADDRESS), asked)
         // The same phone with the new version on it.
         assertNull(open(420, platform).updates.newer())
@@ -111,10 +111,13 @@ class UpdateTest {
         val version = File("../gradle.properties").readLines().first { it.startsWith("CADANS_VERSION=") }.substringAfter('=')
         assertEquals(version, File("../i18n/news.psv").readLines().first { it.isNotBlank() && !it.startsWith("#") }.substringBefore(" | "))
         assertTrue(File("../iosApp/project.yml").readText().contains("MARKETING_VERSION: \"$version\""), "the iPhone has the same version")
-        val lists = Texts.SUPPORTED.map { Texts(it, now).news(version) }
+        val lists = Texts.SUPPORTED.map { Texts(it, now).news(version, "ios") }
         assertTrue(lists.all { it.isNotEmpty() })
         assertEquals(lists.size, lists.distinct().size)
-        assertEquals(emptyList(), Texts("en", now).news("9.9"))
+        assertEquals(emptyList(), Texts("en", now).news("9.9", "ios"))
+        // What is only new on one phone is not told on the other.
+        assertTrue(Texts("en", now).news("0.2.0", "ios").any { "Siri" in it })
+        assertTrue(Texts("en", now).news("0.2.0", "android").let { news -> news.isNotEmpty() && news.none { "Siri" in it } })
     }
 
     @Test

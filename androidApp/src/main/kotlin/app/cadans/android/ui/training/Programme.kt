@@ -122,7 +122,7 @@ private fun GoalPage(progress: GoalProgress, go: Navigator, onChange: () -> Unit
                 }, Modifier.padding(top = 10.dp))
             }
         }
-        item { Entry(t[T.Bests], if (move != null) t.of(move) else programme.name, R.drawable.ic_trophy) { go.open(if (move != null) Route.Best(move.name) else Route.Lift(programme.exerciseId)) } }
+        item { Entry(t[T.Bests], if (move != null) t.of(move) else programme.name, R.drawable.ic_trophy) { go.open(Route.Record(move?.let { core.training.best(it).exerciseId } ?: programme.exerciseId)) } }
         item { Weeks(programme, progress.weeks, current = if (progress.reached) 0 else progress.next.week) }
         item {
             Column(Modifier.padding(top = 8.dp)) {

@@ -108,10 +108,8 @@ class MilestoneBook internal constructor(
         MilestoneKind.Distance -> m.activity?.let { distances(it, m.setOn) }.orEmpty()
     }
 
-    private fun lifts(exerciseId: String): List<DayValue> = training.history().asReversed().mapNotNull { workout ->
-        val best = workout.exercises.filter { it.exerciseId == exerciseId }.flatMap { it.sets }.filter { it.countsAsWork && (it.reps ?: 0) > 0 }.mapNotNull { it.weightKg }.maxOrNull()
-        best?.let { DayValue(store.now.dayOf(workout.startedAtMs), it) }
-    }
+    /** From trainings, and what somebody wrote down as a record. */
+    private fun lifts(exerciseId: String): List<DayValue> = training.lift(exerciseId)?.marks.orEmpty().asReversed().map { DayValue(it.day, it.kg) }
 
     private fun distances(type: ActivityType, from: LocalDate): List<DayValue> =
         health.activities(from, today()).asReversed().mapNotNull { a -> a.distanceM?.takeIf { a.type == type }?.let { DayValue(a.day, it) } }

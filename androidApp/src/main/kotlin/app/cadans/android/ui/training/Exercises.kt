@@ -168,7 +168,7 @@ fun ExerciseScreen(go: Navigator, id: String) {
                 Quiet(t[T.CueSafety], Modifier.padding(top = 8.dp))
             }
         }
-        item { Box(Modifier.padding(top = 14.dp)) { AddExtra(go, exercise = exercise) } }
+        item { Box(Modifier.padding(top = 14.dp)) { AddExtra(go, exercise) } }
         val points = data.second
         val ofMax = points.any { it.estimatedMaxKg != null }
         val ofTime = !ofMax && points.lastOrNull()?.topSeconds != null
@@ -181,6 +181,7 @@ fun ExerciseScreen(go: Navigator, id: String) {
                     scale = if (ofMax) ChartScale.Tenths else if (ofTime) ChartScale.Seconds else ChartScale.Whole,
                 )
                 if (ofMax) Quiet(t[T.EstimatedMaxNote], Modifier.padding(top = 8.dp))
+                Entry(t[T.Records], t[T.RecordAll], R.drawable.ic_trophy) { go.open(Route.Record(id)) }
             }
         }
         item {

@@ -24,7 +24,8 @@ class ExtraFlowTest : AppTest() {
         val t = app.core.texts()
         val extras = app.core.training.extras
         val burpees = app.core.training.exercise("burpees")!!
-        tap(t[T.ExtraAdd])
+        tap(t[T.LogOpen])
+        tap(t[T.LogOne])
         ui.onNodeWithText(t[T.Save]).assertIsNotEnabled()
         tap(burpees.name)
         ui.onAllNodes(hasSetTextAction()).onLast().performTextReplacement("50")
@@ -60,8 +61,9 @@ class ExtraFlowTest : AppTest() {
         val yesterday = Days.shift(app.now.today(), -1)
         val swing = app.core.training.exercise("kettlebell-deadlift")!!
         app.show(Route.Day(yesterday.toString()))
-        reach(hasText(t[T.ExtraAdd]))
-        tap(t[T.ExtraAdd])
+        reach(hasText(t[T.LogOpen]))
+        tap(t[T.LogOpen])
+        tap(t[T.LogOne])
         tap(t[T.ExtraOther])
         ui.onAllNodes(hasSetTextAction()).onLast().performTextReplacement(swing.name)
         ui.waitUntil(5_000) { ui.onAllNodes(hasText(swing.name)).fetchSemanticsNodes().size > 1 }
@@ -100,7 +102,7 @@ class ExtraFlowTest : AppTest() {
         app.core.training.extras.add(app.core.training.exercise("burpees")!!, 50, false, null, app.now.today())
         app.show(Route.Today)
         reach(hasText(t.with(T.ExtraToday, "50 × Burpees")))
-        ui.onNodeWithText(t[T.ExtraAdd]).assertExists()
+        ui.onNodeWithText(t[T.LogOpen]).assertExists()
         shoot("today-extra")
     }
 

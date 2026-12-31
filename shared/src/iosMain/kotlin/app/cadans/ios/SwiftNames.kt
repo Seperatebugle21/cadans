@@ -3,12 +3,14 @@ package app.cadans.ios
 import app.cadans.app.AppCore
 import app.cadans.app.CoachStep
 import app.cadans.app.HealthBook
+import app.cadans.app.Measured
 import app.cadans.app.MilestoneBook
 import app.cadans.app.RecipeTrouble
 import app.cadans.app.Reminder
 import app.cadans.app.ReportGroup
 import app.cadans.app.ReportKind
 import app.cadans.app.SocialBook
+import app.cadans.app.Span
 import app.cadans.app.WeekPart
 import app.cadans.coach.Diet
 import app.cadans.coach.Topic
@@ -38,6 +40,7 @@ import app.cadans.model.Muscle
 import app.cadans.model.Nutrient
 import app.cadans.model.Repeat
 import app.cadans.model.SetKind
+import app.cadans.model.Spot
 import app.cadans.nutrition.PlateNumbers
 import app.cadans.nutrition.PlateSize
 import app.cadans.nutrition.TargetNote
@@ -79,6 +82,7 @@ import app.cadans.training.Readiness
 import app.cadans.training.RecordKind
 import app.cadans.training.Strength
 import app.cadans.training.VolumeVerdict
+import app.cadans.training.WorkLevel
 import app.cadans.training.WorkoutSteps
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
@@ -165,6 +169,10 @@ fun Texts.name(value: Any): String = when (value) {
     is Move -> of(value)
     is Aim -> of(value)
     is ProgrammeTurn -> of(value)
+    is Span -> of(value)
+    is Measured -> of(value)
+    is Spot -> of(value)
+    is WorkLevel -> of(value)
     else -> error("No text for $value")
 }
 

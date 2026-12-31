@@ -6,6 +6,7 @@ import app.cadans.store.Shelves
 import app.cadans.store.StoredRecord
 import app.cadans.text.T
 import app.cadans.text.Texts
+import app.cadans.text.cm
 
 data class TrashItem(val collection: String, val id: String, val title: String, val kind: String, val deletedAtMs: Long)
 
@@ -37,6 +38,8 @@ class TrashBook internal constructor(private val store: RecordStore, private val
             shelves.activities.name -> read(shelves.activities)?.let { "${t.of(it.type)}, ${t.relative(it.day)}" to T.Activities }
             shelves.attempts.name -> read(shelves.attempts)?.let { "${t.attempt(it)}, ${t.relative(it.day)}" to T.Bests }
             shelves.lifts.name -> read(shelves.lifts)?.let { "${it.name}, ${t.lift(it.kg, it.reps)}, ${t.relative(it.day)}" to T.Bests }
+            shelves.feats.name -> read(shelves.feats)?.let { "${it.name}, ${if (it.timed) t.held(it.amount) else t.with(T.RepsCount, it.amount)}, ${t.relative(it.day)}" to T.Bests }
+            shelves.girths.name -> read(shelves.girths)?.let { "${t.of(it.spot)}, ${t.cm(it.cm)}, ${t.relative(it.day)}" to T.Girths }
             shelves.extras.name -> read(shelves.extras)?.let { "${t.done(it)}, ${t.relative(it.day)}" to T.DayAlso }
             shelves.programmes.name -> read(shelves.programmes)?.let { t.name(it) to T.AimTitle }
             shelves.milestones.name -> read(shelves.milestones)?.let { t.title(it) to T.Card_Milestones }

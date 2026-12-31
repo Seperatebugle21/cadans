@@ -25,10 +25,10 @@ import kotlin.test.assertTrue
 class ProgrammeTest : AppTest() {
     @Test
     fun aWeightCanBeWrittenDownAsARecord() {
-        val app = Harness().apply { fill() }.show(Route.Training)
+        val app = Harness().apply { fill() }.show(Route.Progress)
         val t = app.core.texts()
         val bench = app.core.training.exercise("barbell-bench-press-medium-grip")!!
-        reach(hasText(t[T.LiftAdd]))
+        tap(t[T.Records])
         tap(t[T.LiftAdd])
         ui.onAllNodes(hasSetTextAction()).onLast().performTextReplacement(bench.name)
         ui.waitUntil(5_000) { ui.onAllNodes(hasText(bench.name)).fetchSemanticsNodes().size > 1 }
@@ -39,22 +39,24 @@ class ProgrammeTest : AppTest() {
         ui.waitForIdle()
         shoot("lift-new")
         tap(t[T.Save])
-        // The page of the exercise opens with it.
-        reach(hasText(t[T.LiftAll]))
+        see(t[T.BestNew])
+        shoot("progress-party")
+        val card = hasContentDescription("${bench.name}, ${t.kg(102.5)}, ${t.date(app.now.today())}")
+        reach(card)
+        shoot("progress-records")
+        ui.onNode(card).performClick()
+        reach(hasText(t[T.RecordAll]))
         assertEquals(102.5, app.core.training.lift(bench.id)?.best?.kg)
         app.core.training.addLift(bench, 95.0, 1, Days.shift(app.now.today(), -40))
         app.core.training.addLift(bench, 87.5, 5, Days.shift(app.now.today(), -80))
         ui.waitForIdle()
+        ui.mainClock.advanceTimeBy(2_000) // the line draws itself
         shoot("lift")
         val delete = "${t[T.Delete]}: ${t.lift(95.0, 1)}"
         reach(hasContentDescription(delete))
         tapIcon(delete)
         tap(t[T.Delete])
         assertTrue(app.core.training.lift(bench.id)!!.marks.none { it.kg == 95.0 })
-        tapIcon(t[T.Back])
-        val card = hasContentDescription("${bench.name}, ${t.kg(102.5)}, ${t.date(app.now.today())}")
-        reach(card)
-        shoot("training-lifts")
     }
 
     @Test

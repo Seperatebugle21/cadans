@@ -94,6 +94,9 @@ class ReleaseTest(unittest.TestCase):
         text = (self.folder / "out/notes.md").read_text("utf-8")
         for language, name in release.LANGUAGES.items():
             self.assertIn(f"### {name}\n\n- {made['news'][language][0]}\n", text)
+            for own in made["own"].values():
+                self.assertFalse(set(own[language]) & set(made["news"][language]))
+                self.assertTrue(all(f"\n- {line}\n" in text for line in own[language]))
         self.assertIn("build 7.", text)
 
     def test_two_different_versions_do_not_go_out_together(self):

@@ -85,10 +85,10 @@ def read_apk(path):
     return {"bundle": name, "version": version, "build": int(build), "size": Path(path).stat().st_size}
 
 
-def news(version):
-    """What is new in a version, in every language, from the same file as the app."""
+def news(version, *phones):
+    """What is new in a version, in every language, from the same file as the app. Of what is only new on "ios" or "android" just that of the named phones."""
     lines = [[part.strip() for part in line.split(" | ")] for line in (ROOT / "i18n/news.psv").read_text("utf-8").splitlines() if line and line[0] != "#"]
-    return {language: [line[1 + n] for line in lines if line[0] == version] for n, language in enumerate(LANGUAGES)}
+    return {language: [line[1 + n] for line in lines if line[0] in (version, *(f"{version} {phone}" for phone in phones))] for n, language in enumerate(LANGUAGES)}
 
 
 def source(app, new, date):
@@ -183,10 +183,12 @@ def make(ipa, apk, folder, page):
         raise SystemExit(f"i18n/news.psv says nothing about {app['version']}")
     today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
     folder.mkdir(parents=True, exist_ok=True)
-    release = {"version": app["version"], "build": app["build"], "page": page, "ipa": app["size"], "apk": android["size"], "news": new}
-    for name, content in {"cadans.json": release, "source.json": source(app, new, today), "scarlet.json": scarlet(app, new)}.items():
+    own = {phone: {language: [line for line in lines if line not in new[language]] for language, lines in news(app["version"], phone).items()} for phone in ("ios", "android")}
+    release = {"version": app["version"], "build": app["build"], "page": page, "ipa": app["size"], "apk": android["size"], "news": new, "own": own}
+    iphone = news(app["version"], "ios")
+    for name, content in {"cadans.json": release, "source.json": source(app, iphone, today), "scarlet.json": scarlet(app, iphone)}.items():
         (folder / name).write_text(json.dumps(content, ensure_ascii=False, indent=2) + "\n", "utf-8")
-    (folder / "notes.md").write_text(notes(app, new) + "\n", "utf-8")
+    (folder / "notes.md").write_text(notes(app, news(app["version"], "ios", "android")) + "\n", "utf-8")
     return app
 
 

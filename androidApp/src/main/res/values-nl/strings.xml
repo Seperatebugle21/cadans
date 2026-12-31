@@ -6,6 +6,8 @@
     <string name="widget_food_about">Je energie en eiwit tot nu toe</string>
     <string name="widget_training">Volgende training</string>
     <string name="widget_training_about">Wat er volgt, en je week</string>
+    <string name="widget_today">Vandaag</string>
+    <string name="widget_today_about">Wat er vandaag te doen is: je training, open uitdagingen of rust</string>
     <string name="widget_scan">Scan een product</string>
     <string name="widget_scan_about">Opent meteen de scanner van Coach</string>
 </resources>

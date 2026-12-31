@@ -13,10 +13,11 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.text.TextLayoutResult
 import app.cadans.android.ui.CadansRoot
 import app.cadans.android.ui.Route
+import app.cadans.android.ui.training.MuscleView
 import app.cadans.model.Ingredient
 import app.cadans.model.Meal
 import app.cadans.model.Metric
-import app.cadans.social.Move
+import app.cadans.model.Spot
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.minus
 import org.junit.Test
@@ -33,14 +34,16 @@ abstract class EveryScreen : AppTest() {
             core.nutrition.recipes().first().id
         }
         scanned()
+        val filled = core.logs.save(core.logs.of(core.training.routines().first(), now.today()))!!.workout
+        Spot.entries.forEach { core.progress.measure(it, 40.0, now.today()) }
         core.training.start(core.training.nextRoutine(), "Test")
         core.nutrition.delete(core.nutrition.logs(now.today()).last().id)
         return listOf(
             Route.Today, Route.Training, Route.Food(), Route.Health, Route.Arrange, Route.Coach, Route.ActiveWorkout,
             Route.WorkoutDetail(core.training.history().first().id, true), Route.RoutineEditor(core.training.routines().first().id), Route.RoutineEditor(),
-            Route.Plan, Route.Proposal(core.training.planWish()!!.asText()), Route.Day(day), Route.Best(Move.PushUps.name), Route.Best(Move.Plank.name), Route.Programme, Route.Lift(core.training.history().first().exercises.first().exerciseId), Route.Exercises, Route.ExerciseDetail(core.training.history().first().exercises.first().exerciseId), Route.Muscles,
+            Route.Plan, Route.Proposal(core.training.planWish()!!.asText()), Route.Day(day), Route.Record("pushups"), Route.Record("plank"), Route.Programme, Route.Record(core.training.history().first().exercises.first().exerciseId), Route.Progress, Route.Girths, Route.Log(), Route.Log(workoutId = filled.id), Route.WorkoutDetail(filled.id), Route.Exercises, Route.ExerciseDetail(core.training.history().first().exercises.first().exerciseId), Route.Muscles(MuscleView.Recovery.name), Route.Muscles(MuscleView.Done.name), Route.Muscles(MuscleView.Today.name),
             Route.AddFood(day, Meal.Lunch.name), Route.Nutrients(day), Route.Targets, Route.Report, Route.Recipes, Route.Shopping, Route.Food(core.nutrition.lastPlanDay.toString()), Route.RecipeEditor(recipe), Route.RecipeEditor(), Route.Product("3017620422003"), Route.Product("9876543210982"), Route.Avoid,
-            Route.Session("Core"), Route.SessionRun("Core", 10, 3), Route.Recovery, Route.Body, Route.Sleep, Route.Night(day), Route.Night(now.today().minus(40, DateTimeUnit.DAY).toString()), Route.MetricDetail(Metric.Weight.name), Route.MetricDetail(Metric.Waist.name), Route.Activities, Route.Activity(core.health.activities(now.today().minus(9, DateTimeUnit.DAY), now.today()).first().id), Route.CheckIn(day), Route.Links, Route.Week(), Route.Week(1), Route.Milestones,
+            Route.Session("Core"), Route.SessionRun("Core", 10, 3), Route.Recovery, Route.Sleep, Route.Night(day), Route.Night(now.today().minus(40, DateTimeUnit.DAY).toString()), Route.MetricDetail(Metric.Weight.name), Route.MetricDetail(Metric.Waist.name), Route.Activities, Route.Activity(core.health.activities(now.today().minus(9, DateTimeUnit.DAY), now.today()).first().id), Route.CheckIn(day), Route.Links, Route.Week(), Route.Week(1), Route.Milestones,
             Route.Settings, Route.ProfileSettings, Route.Permissions, Route.Reminders, Route.HealthData, Route.Backup, Route.Trash, Route.Account, Route.About, Route.Updates, Route.Feedback,
             Route.Friends, Route.AddFriend(), Route.AddFriend("ABCDE-23456"), Route.SentRoutine(1), Route.SocialSettings, Route.ReportPerson("p1", "Bram"), Route.Challenge("c1"), Route.Challenge("c2"), Route.Challenge("c3"), Route.Challenge("c4"), Route.Challenge("c5"), Route.Challenge("c6"), Route.Challenge("c8"),
             Route.NewChallenge(), Route.NewChallenge("g1"), Route.Group("g1"), Route.Group("g2"), Route.GroupPeople("g1"), Route.NewGroup, Route.News, Route.Post("p1"), Route.Posts("c4"), Route.NewPost(), Route.ReportContent("p1", 1),

@@ -8,6 +8,7 @@ import app.cadans.model.Equipment
 import app.cadans.model.Exercise
 import app.cadans.model.Experience
 import app.cadans.model.ExtraWork
+import app.cadans.model.Feat
 import app.cadans.model.Guide
 import app.cadans.model.MovementPattern
 import app.cadans.model.Muscle
@@ -54,6 +55,7 @@ import app.cadans.training.Planner
 import app.cadans.training.ProgressStep
 import app.cadans.training.Progression
 import app.cadans.training.Rearranger
+import app.cadans.training.RecordKind
 import app.cadans.training.Split
 import app.cadans.training.Strain
 import app.cadans.training.Strength
@@ -85,8 +87,8 @@ data class Logged(val day: LocalDate, val workout: Workout? = null, val work: Ch
 
 data class FinishedWorkout(val workout: Workout, val records: List<PersonalRecord>)
 
-/** One day of the week with what is planned on it. */
-data class PlannedDay(val day: LocalDate, val trainings: List<PlannedTraining>)
+/** One day of the week with what is planned on it, and whether somebody trained at all. */
+data class PlannedDay(val day: LocalDate, val trainings: List<PlannedTraining>, val trained: Boolean = false)
 
 enum class PlanState { None, Open, Done, Skipped, Rest }
 
@@ -364,11 +366,20 @@ class TrainingBook internal constructor(
 
     /** This week from Monday to Sunday, with what is planned on every day. */
     @Throws(Exception::class)
-    fun plannedWeek(): List<PlannedDay> {
-        val monday = Days.shift(now.today(), -now.today().dayOfWeek.ordinal)
-        val all = planned(monday, Days.shift(monday, 6)).groupBy { it.day }
-        return (0..6).map { Days.shift(monday, it) }.map { PlannedDay(it, all[it].orEmpty()) }
+    fun plannedWeek(): List<PlannedDay> = weekOf(now.today())
+
+    /** The same for the week that [day] is in, also long ago. */
+    @Throws(Exception::class)
+    fun weekOf(day: LocalDate): List<PlannedDay> {
+        val monday = Days.startOfWeek(day)
+        val sunday = Days.shift(monday, 6)
+        val all = planned(monday, sunday).groupBy { it.day }
+        val trained = trainedDays(monday, sunday)
+        return (0..6).map { Days.shift(monday, it) }.map { PlannedDay(it, all[it].orEmpty(), it in trained) }
     }
+
+    /** Whether there is anything to look back at before this week. */
+    fun hasBefore(day: LocalDate): Boolean = Days.startOfWeek(day).let { monday -> history().any { now.dayOf(it.startedAtMs) < monday } || extras.all().any { it.day < monday } }
 
     /** Where somebody stands today. Without days on any routine there is no plan. */
     @Throws(Exception::class)
@@ -477,7 +488,7 @@ class TrainingBook internal constructor(
 
     /** An hour after somebody usually starts, on the quarter, or null while there are too few workouts to know. */
     internal fun usualMinute(): Int? {
-        val starts = store.between(shelves.workouts, Days.shift(now.today(), -60), now.today()).map { now.minuteOfDay(it.startedAtMs) }.sorted()
+        val starts = store.between(shelves.workouts, Days.shift(now.today(), -60), now.today()).filter { !it.byHand }.map { now.minuteOfDay(it.startedAtMs) }.sorted()
         if (starts.size < 4) return null
         return ((starts[starts.size / 2] + 60) / 15 * 15).coerceIn(8 * 60, 21 * 60)
     }
@@ -538,7 +549,7 @@ class TrainingBook internal constructor(
         val old = workout(id) ?: return null
         activeWorkout()?.let { return it }
         val copy = old.copy(
-            id = store.newId(), startedAtMs = now.ms(), endedAtMs = null, effort = null, note = "",
+            id = store.newId(), startedAtMs = now.ms(), endedAtMs = null, effort = null, note = "", byHand = false, muscles = emptyList(),
             exercises = old.exercises.map { e -> e.copy(id = store.newId(), sets = e.sets.map { it.copy(id = store.newId(), done = false) }) },
         )
         store.save(shelves.workouts, copy)
@@ -581,7 +592,7 @@ class TrainingBook internal constructor(
         val ended = workout.copy(exercises = kept, endedAtMs = now.ms(), effort = effort)
         // Somebody who forgot to stop did not train all evening.
         val done = ended.copy(energyKcal = profiles.energyOf(ActivityType.Gym, ended.minutes.coerceAtMost(LONGEST)), energyEstimated = true)
-        val records = Strength.records(done, history(), store.all(shelves.lifts))
+        val records = records(done)
         store.save(shelves.workouts, done)
         return FinishedWorkout(done, records)
     }
@@ -629,7 +640,12 @@ class TrainingBook internal constructor(
     fun discard(id: String) = store.delete(shelves.workouts, id)
 
     @Throws(Exception::class)
-    fun records(workout: Workout): List<PersonalRecord> = Strength.records(workout, history(), store.all(shelves.lifts))
+    fun records(workout: Workout): List<PersonalRecord> = Strength.records(workout, history(), store.all(shelves.lifts), feats())
+
+    /** The records of [finished] that beat everything that is known, also of later days: one for each exercise, without estimates. */
+    @Throws(Exception::class)
+    fun toCelebrate(finished: FinishedWorkout): List<PersonalRecord> =
+        finished.records.filter { it.kind != RecordKind.EstimatedMax && Strength.standing(it, finished.workout, history(), store.all(shelves.lifts), feats()) }.distinctBy { it.exerciseId }
 
     fun withWarmup(entry: WorkoutExercise): WorkoutExercise {
         val target = WorkoutSteps.warmupTarget(entry) ?: return entry
@@ -668,6 +684,12 @@ class TrainingBook internal constructor(
         val newest = attempts.sortedByDescending { it.atMs }
         // Who does as many again has not lost the day on which it was done first.
         return Best(move, exercise, newest.reversed().maxByOrNull { it.value }, newest)
+    }
+
+    /** How many times or how long without a weight, as somebody wrote it down or the camera counted it. */
+    internal fun feats(): List<Feat> {
+        val of = kept.toMap()
+        return store.all(shelves.feats) + store.all(shelves.attempts).mapNotNull { a -> of[a.move]?.let { Feat(a.id, it, exercise(it)?.name.orEmpty(), a.value, a.move.seconds, a.day, a.atMs) } }
     }
 
     /** The largest number that somebody can fill in: nobody ever held a plank for a whole day. */
@@ -738,15 +760,19 @@ class TrainingBook internal constructor(
         val today = now.today()
         val from = Days.shift(today, -MuscleFatigue.DAYS)
         val known = mutableMapOf<String, Exercise?>()
-        val strains = store.between(shelves.workouts, from, today).filter { !it.isActive }.map { workout ->
+        val workouts = store.between(shelves.workouts, from, today).filter { !it.isActive }
+        val strains = workouts.map { workout ->
             val sets = mutableMapOf<Muscle, Double>()
             workout.exercises.forEach { e ->
                 val exercise = known.getOrPut(e.exerciseId) { exercise(e.exerciseId) } ?: return@forEach
                 MuscleFatigue.of(exercise, e.sets).forEach { (muscle, count) -> sets[muscle] = (sets[muscle] ?: 0.0) + count * MuscleFatigue.effort(workout.effort) }
             }
+            MuscleFatigue.of(workout.muscles, workout.minutes).forEach { (muscle, count) -> sets[muscle] = (sets[muscle] ?: 0.0) + count * MuscleFatigue.effort(workout.effort) }
             Strain(workout.endedAtMs ?: workout.startedAtMs, sets)
         }
-        val moved = store.between(shelves.activities, from, today).map { Strain(it.startMs + it.minutes * 60_000L, MuscleFatigue.of(it.type, it.minutes)) }
+        val activities = store.between(shelves.activities, from, today)
+        val copies = copies(now, workouts, activities)
+        val moved = activities.filter { it !in copies }.map { Strain(it.startMs + it.minutes * 60_000L, MuscleFatigue.of(it.type, it.minutes)) }
         // The day is known and not the hour, so it counts from the evening, or from now when that is still to come.
         val challenges = challengeWork(from, today).mapNotNull { work ->
             val exercise = known.getOrPut("\n${work.what}") { meant(work.what) } ?: return@mapNotNull null

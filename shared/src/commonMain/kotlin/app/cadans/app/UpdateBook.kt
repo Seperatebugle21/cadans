@@ -15,9 +15,9 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 
-/** The newest version of the app, as tools/release.py writes it next to the files to install. */
+/** The newest version of the app, as tools/release.py writes it next to the files to install. [own] is what is only new on one kind of phone. */
 @Serializable
-internal data class Release(val version: String, val build: Int, val page: String, val news: Map<String, List<String>> = emptyMap())
+internal data class Release(val version: String, val build: Int, val page: String, val news: Map<String, List<String>> = emptyMap(), val own: Map<String, Map<String, List<String>>> = emptyMap())
 
 /** A version of the app, with what is new in it. [page] is where everybody can download it. */
 data class Version(val name: String, val page: String, val news: List<String>)
@@ -31,7 +31,7 @@ enum class UpdateAnswer { Newer, Newest, Failed }
  * It reads one public file on GitHub, at most twice a day. GitHub sees the address of the phone on the internet, as every
  * site does, and nothing about who asks or what is in the app.
  */
-class UpdateBook internal constructor(private val store: RecordStore, engine: HttpClientEngine, private val app: ThisApp, private val texts: () -> Texts) {
+class UpdateBook internal constructor(private val store: RecordStore, engine: HttpClientEngine, private val app: ThisApp, private val platform: String, private val texts: () -> Texts) {
     private val json = Json { ignoreUnknownKeys = true }
     private val http by lazy {
         HttpClient(engine) {
@@ -46,7 +46,7 @@ class UpdateBook internal constructor(private val store: RecordStore, engine: Ht
         set(value) = store.putSetting(LOOKS, if (value) null else "no")
 
     /** The version that runs now. */
-    val now: Version get() = Version(app.version, PAGE, texts().news(app.version))
+    val now: Version get() = Version(app.version, PAGE, texts().news(app.version, platform))
 
     /** Whether it ever got to see which version is the newest. Until then nobody can say that this is the one. */
     val looked: Boolean get() = app.build <= 1 || known() != null
@@ -54,7 +54,9 @@ class UpdateBook internal constructor(private val store: RecordStore, engine: Ht
     /** The newest version, when that is not the one that runs. */
     fun newer(): Version? {
         val release = known()?.takeIf { it.build > app.build && app.build > 1 } ?: return null
-        return Version(release.version, release.page, release.news[texts().language] ?: release.news["en"].orEmpty())
+        val language = texts().language
+        fun of(all: Map<String, List<String>>) = all[language] ?: all["en"].orEmpty()
+        return Version(release.version, release.page, of(release.news) + of(release.own[platform].orEmpty()))
     }
 
     /** From time to time and without a word: being offline is normal. */

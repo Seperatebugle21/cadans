@@ -1,7 +1,9 @@
 package app.cadans
 
 import app.cadans.app.AppCore
+import app.cadans.app.GlanceKind
 import app.cadans.app.PlanState
+import app.cadans.app.glance
 import app.cadans.model.ChallengeWork
 import app.cadans.model.Measurement
 import app.cadans.model.Metric
@@ -89,6 +91,9 @@ class ChallengeWorkTest {
         assertEquals("still to do · 20 / 50", t.about(now.challenges.first()))
         assertEquals("2 things to do, about ${t.duration(now.minutesLeft)}", t.about(now))
 
+        // The widget shows what is still open, the training first.
+        assertEquals(listOf(GlanceKind.Training, GlanceKind.Challenge), core.glance(today).lines.map { it.kind })
+        assertEquals("Zomer", core.glance(today).lines.last().text)
         val yesterday = core.dayPlan(Days.shift(today, -1))
         assertEquals(listOf("c" to PlannedState.Done), yesterday.challenges.map { it.challenge.id to it.state }, "The other one had not started")
         assertEquals("done · 50", t.about(yesterday.challenges.single()))

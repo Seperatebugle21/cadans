@@ -104,8 +104,9 @@ import app.cadans.android.ui.parts.rising
 import app.cadans.android.ui.settings.UpdateCard
 import app.cadans.android.ui.social.Problem
 import app.cadans.android.ui.social.rememberRequests
-import app.cadans.android.ui.training.AddExtra
+import app.cadans.android.ui.training.MuscleView
 import app.cadans.android.ui.training.PlanChoice
+import app.cadans.android.ui.training.Trained
 import app.cadans.app.AppCore
 import app.cadans.app.DayValue
 import app.cadans.app.MilestoneProgress
@@ -343,7 +344,7 @@ private fun target(card: HomeCard, data: TodayData): Route? = when (card) {
     HomeCard.Activity -> Route.Activities
     HomeCard.Water -> null
     HomeCard.Weight -> Route.MetricDetail(Metric.Weight.name)
-    HomeCard.Muscles -> Route.Muscles
+    HomeCard.Muscles -> Route.Muscles(MuscleView.Done.name)
     HomeCard.Friends -> Route.Friends
     HomeCard.Milestones -> Route.Milestones
     HomeCard.Coach -> Route.Coach
@@ -507,7 +508,7 @@ private fun TrainingCard(data: TodayData, go: Navigator, lead: Boolean) {
     // During a training there is something better to do.
     if (data.active == null) FlowRow(Modifier.padding(top = if (calm == null) 10.dp else 0.dp), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
         PlanChoice(data.plan)
-        AddExtra(go)
+        Trained(go)
     }
 }
 

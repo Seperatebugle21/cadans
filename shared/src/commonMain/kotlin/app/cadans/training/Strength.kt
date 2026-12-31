@@ -1,5 +1,6 @@
 package app.cadans.training
 
+import app.cadans.model.Feat
 import app.cadans.model.Muscle
 import app.cadans.model.SetEntry
 import app.cadans.model.Workout
@@ -73,14 +74,15 @@ object Strength {
     private const val AROUND_DAYS = 45
 
     /**
-     * Records set in [workout] against [history] and the [lifts] that somebody wrote down. The first time an exercise is
+     * Records set in [workout] against [history] and the [lifts] and [feats] that somebody wrote down. The first time an exercise is
      * done is a baseline, not a record.
      */
-    fun records(workout: Workout, history: List<Workout>, lifts: List<Lift> = emptyList()): List<PersonalRecord> {
+    fun records(workout: Workout, history: List<Workout>, lifts: List<Lift> = emptyList(), feats: List<Feat> = emptyList()): List<PersonalRecord> {
         val earlier = history.filter { it.id != workout.id && it.startedAtMs < workout.startedAtMs }
         return workout.exercises.flatMap { exercise ->
             val past = earlier.flatMap { it.exercises }.filter { it.exerciseId == exercise.exerciseId }.map(::bests) +
-                lifts.filter { it.exerciseId == exercise.exerciseId && it.atMs < workout.startedAtMs }.map { mapOf(RecordKind.HeaviestWeight to it.kg, RecordKind.EstimatedMax to (estimatedMax(it.kg, it.reps) ?: it.kg)) }
+                lifts.filter { it.exerciseId == exercise.exerciseId && it.atMs < workout.startedAtMs }.map { mapOf(RecordKind.HeaviestWeight to it.kg, RecordKind.EstimatedMax to (estimatedMax(it.kg, it.reps) ?: it.kg)) } +
+                feats.filter { it.exerciseId == exercise.exerciseId && it.atMs < workout.startedAtMs }.map { mapOf((if (it.timed) RecordKind.LongestHold else RecordKind.MostReps) to it.amount.toDouble()) }
             bests(exercise).mapNotNull { (kind, value) ->
                 val previous = past.mapNotNull { it[kind] }.maxOrNull()
                 if (previous != null && value > previous + 1e-6) {
@@ -90,6 +92,14 @@ object Strength {
                 }
             }
         }
+    }
+
+    /** Whether nothing else is as good as [record], also not what was done later. A training that somebody fills in for last week can be behind already. */
+    fun standing(record: PersonalRecord, workout: Workout, history: List<Workout>, lifts: List<Lift>, feats: List<Feat>): Boolean {
+        val others = history.filter { it.id != workout.id }.flatMap { it.exercises }.filter { it.exerciseId == record.exerciseId }.mapNotNull { bests(it)[record.kind] } +
+            lifts.filter { it.exerciseId == record.exerciseId && record.kind == RecordKind.HeaviestWeight }.map { it.kg } +
+            feats.filter { it.exerciseId == record.exerciseId && record.kind == (if (it.timed) RecordKind.LongestHold else RecordKind.MostReps) }.map { it.amount.toDouble() }
+        return others.none { it >= record.value }
     }
 
     /** Working sets per muscle. A secondary muscle gets half a set, the usual convention in volume tracking. */

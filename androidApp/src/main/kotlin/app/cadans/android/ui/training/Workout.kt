@@ -132,6 +132,7 @@ import app.cadans.android.ui.StatusBarOn
 import app.cadans.android.ui.groundOf
 import app.cadans.android.ui.parts.Barbell
 import app.cadans.android.ui.parts.Button
+import app.cadans.android.ui.parts.Celebration
 import app.cadans.android.ui.parts.Choices
 import app.cadans.android.ui.parts.Confirm
 import app.cadans.android.ui.parts.Edge
@@ -154,8 +155,10 @@ import app.cadans.android.ui.parts.TextButton
 import app.cadans.android.ui.parts.Tick
 import app.cadans.android.ui.parts.animated
 import app.cadans.android.ui.parts.bounce
+import app.cadans.android.ui.parts.rememberParty
 import app.cadans.android.ui.parts.rising
 import app.cadans.android.ui.parts.settle
+import app.cadans.android.ui.readDispatcher
 import app.cadans.android.workout.TrainingClock
 import app.cadans.android.workout.WorkoutService
 import app.cadans.home.Place
@@ -165,6 +168,7 @@ import app.cadans.model.SetKind
 import app.cadans.model.Workout
 import app.cadans.model.WorkoutExercise
 import app.cadans.text.T
+import app.cadans.text.cheer
 import app.cadans.training.CountedMove
 import app.cadans.training.Counting
 import app.cadans.training.Running
@@ -173,6 +177,7 @@ import app.cadans.training.WorkoutClock
 import app.cadans.training.WorkoutSteps
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 @Composable
@@ -214,10 +219,22 @@ fun WorkoutScreen(go: Navigator) {
         if (still) pages.scrollToPage(page) else pages.animateScrollToPage(page, animationSpec = settle())
     }
 
+    val party = rememberParty()
+    val cheered = remember { mutableSetOf<String>() }
+
+    /** The sets that are done now and were not before can break a record. */
+    fun celebrate(before: Workout, after: Workout) = scope.launch {
+        val done = before.exercises.flatMap { it.sets }.filter { it.done }.map { it.id }.toSet()
+        val new = after.exercises.flatMap { it.sets }.filter { it.done && it.id !in done && it.id !in cheered }
+        val record = withContext(readDispatcher) { new.firstNotNullOfOrNull { set -> core.progress.broken(after, set.id)?.let { set.id to it } } } ?: return@launch
+        if (cheered.add(record.first)) party.begin(t.cheer(listOf(record.second)))
+    }
+
     fun check(index: Int, set: SetEntry) {
         val done = set.copy(done = !set.done)
         val before = current.exercises[index]
         change(index, before.copy(sets = before.sets.map { if (it.id == set.id) done else it }))
+        workout?.let { celebrate(current, it) }
         if (!done.done || done.kind == SetKind.Warmup) return
         val now = workout ?: return
         TrainingClock.set(core, core.training.clocks.after(now, index, core.store.now.ms()))
@@ -229,6 +246,7 @@ fun WorkoutScreen(go: Navigator) {
         launch {
             // A set in seconds is checked off by the clock itself.
             TrainingClock.turns.collect { turn ->
+                workout?.let { celebrate(it, turn.step.workout) }
                 workout = turn.step.workout
                 val page = turn.step.workout.exercises.indexOfFirst { it.id == turn.step.page }
                 if (page >= 0 && page != pages.currentPage) show(page, after = 750)
@@ -241,47 +259,50 @@ fun WorkoutScreen(go: Navigator) {
     DisposableEffect(Unit) { onDispose { TrainingClock.aim(core, current, null) } }
     val holding = clock != null && clock.running != Running.Rest
     StatusBarOn(if (holding) groundOf(Place.Night) else ground)
-    // The screen fills up with every set that is done.
-    CompositionLocalProvider(LocalGround provides if (ground.dark) ground else ground.onSheet) {
-        Column(
-            Modifier.fillMaxSize().background(if (ground.dark) ground.field else ground.sheet).rising(if (all == 0) 0.0 else 1.0 - WorkoutSteps.openSets(current).toDouble() / all, if (ground.dark) Color(0xFF6B2411) else ground.field).imePadding()
-                .then(if (holding) Modifier.clearAndSetSemantics { } else Modifier),
-        ) {
-            Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)).heightIn(min = 64.dp).padding(horizontal = Edge - 4.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-                Round(R.drawable.ic_arrow_back, t[T.Back], go::back)
-                Box(Modifier.weight(1f).padding(start = 4.dp)) { Elapsed(current.startedAtMs) }
-                SoundButton()
-                Button({ finishing = true }) { Text(t[T.Done]) }
-                Box {
-                    Round(R.drawable.ic_more_vert, t[T.More], { menu = true })
-                    DropdownMenu(menu, { menu = false }) { DropdownMenuItem({ Text(t[T.DiscardWorkout]) }, { menu = false; discarding = true }) }
-                }
-            }
-            Steps(current, pages.currentPage)
-            HorizontalPager(pages, Modifier.weight(1f), key = { current.exercises.getOrNull(it)?.id ?: "more" }) { page ->
-                val exercise = current.exercises.getOrNull(page)
-                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Edge).padding(bottom = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Column(Modifier.widthIn(max = PageWidth).fillMaxWidth()) {
-                        if (exercise == null) {
-                            Headline(current.name, Modifier.padding(top = 8.dp, bottom = 16.dp))
-                            Go(t[T.AddExercise], { adding = true }, icon = R.drawable.ic_add)
-                        } else ExercisePage(exercise, page, current.exercises.size, go, onChange = { change(page, it) }) { check(page, it) }
+    Box {
+        // The screen fills up with every set that is done.
+        CompositionLocalProvider(LocalGround provides if (ground.dark) ground else ground.onSheet) {
+            Column(
+                Modifier.fillMaxSize().background(if (ground.dark) ground.field else ground.sheet).rising(if (all == 0) 0.0 else 1.0 - WorkoutSteps.openSets(current).toDouble() / all, if (ground.dark) Color(0xFF6B2411) else ground.field).imePadding()
+                    .then(if (holding) Modifier.clearAndSetSemantics { } else Modifier),
+            ) {
+                Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)).heightIn(min = 64.dp).padding(horizontal = Edge - 4.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+                    Round(R.drawable.ic_arrow_back, t[T.Back], go::back)
+                    Box(Modifier.weight(1f).padding(start = 4.dp)) { Elapsed(current.startedAtMs) }
+                    SoundButton()
+                    Button({ finishing = true }) { Text(t[T.Done]) }
+                    Box {
+                        Round(R.drawable.ic_more_vert, t[T.More], { menu = true })
+                        DropdownMenu(menu, { menu = false }) { DropdownMenuItem({ Text(t[T.DiscardWorkout]) }, { menu = false; discarding = true }) }
                     }
                 }
+                Steps(current, pages.currentPage)
+                HorizontalPager(pages, Modifier.weight(1f), key = { current.exercises.getOrNull(it)?.id ?: "more" }) { page ->
+                    val exercise = current.exercises.getOrNull(page)
+                    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Edge).padding(bottom = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Column(Modifier.widthIn(max = PageWidth).fillMaxWidth()) {
+                            if (exercise == null) {
+                                Headline(current.name, Modifier.padding(top = 8.dp, bottom = 16.dp))
+                                Go(t[T.AddExercise], { adding = true }, icon = R.drawable.ic_add)
+                            } else ExercisePage(exercise, page, current.exercises.size, go, onChange = { change(page, it) }) { check(page, it) }
+                        }
+                    }
+                }
+                BottomPanel(
+                    current, current.exercises.getOrNull(pages.currentPage), clock,
+                    onSet = { check(pages.currentPage, it) },
+                    onNext = { show(it) },
+                    onFinish = { finishing = true },
+                )
             }
-            BottomPanel(
-                current, current.exercises.getOrNull(pages.currentPage), clock,
-                onSet = { check(pages.currentPage, it) },
-                onNext = { show(it) },
-                onFinish = { finishing = true },
-            )
+            AnimatedVisibility(holding, enter = if (still) fadeIn() else slideInVertically(settle()) { it }, exit = if (still) fadeOut() else slideOutVertically(settle()) { it }) {
+                // The last one stays while the page slides away.
+                val last = remember { mutableStateOf(clock) }
+                if (holding) last.value = clock
+                last.value?.let { Holding(it, current) }
+            }
         }
-        AnimatedVisibility(holding, enter = if (still) fadeIn() else slideInVertically(settle()) { it }, exit = if (still) fadeOut() else slideOutVertically(settle()) { it }) {
-            // The last one stays while the page slides away.
-            val last = remember { mutableStateOf(clock) }
-            if (holding) last.value = clock
-            last.value?.let { Holding(it, current) }
-        }
+        Celebration(party)
     }
     if (adding) ExercisePicker(t[T.AddExercise], { adding = false }) { save(current.copy(exercises = current.exercises + core.training.added(it))); show(current.exercises.size) }
     if (discarding) Confirm(t[T.DiscardWorkout], t[T.DiscardWorkoutBody], t[T.DiscardWorkout], { discarding = false }) {

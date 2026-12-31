@@ -70,6 +70,12 @@ object MuscleFatigue {
         else -> shared(exercise, count / (if (exercise.movement == MovementPattern.Cardio) 600.0 else 45.0))
     }
 
+    /** A training of which only the muscles are known: a set every four minutes, spread over them, and most exercises take more than one. */
+    internal fun of(muscles: List<Muscle>, minutes: Int): Map<Muscle, Double> {
+        val each = minutes / 4.0 * 1.5 / muscles.size.coerceAtLeast(1)
+        return muscles.associateWith { each.coerceIn(2.0, 8.0) }
+    }
+
     private fun shared(exercise: Exercise, sets: Double) = exercise.secondary.associateWith { sets / 2 } + exercise.primary.associateWith { sets }
 
     /** The sets that an hour of something is worth. What the app does not know, such as an hour in the gym without exercises, stays out. */

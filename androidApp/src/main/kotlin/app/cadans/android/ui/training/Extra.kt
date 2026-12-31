@@ -45,15 +45,22 @@ import app.cadans.model.ExtraWork
 import app.cadans.text.T
 import kotlinx.datetime.LocalDate
 
-/** The button for something that was done without a training, such as fifty burpees in between. With [exercise] only the number is asked. */
+/** The button to fill in what somebody did today, or on [day]. */
 @Composable
-fun AddExtra(go: Navigator, day: LocalDate? = null, exercise: Exercise? = null) {
+fun Trained(go: Navigator, day: LocalDate? = null) = SoftButton({ go.open(Route.Log(day?.toString())) }) {
+    Icon(painterResource(R.drawable.ic_check), null, Modifier.padding(end = 8.dp).size(20.dp))
+    Text(LocalTexts.current[T.LogOpen])
+}
+
+/** The button for [exercise] on its own, done without a training. Only the number is asked. */
+@Composable
+fun AddExtra(go: Navigator, exercise: Exercise) {
     var open by rememberSaveable { mutableStateOf(false) }
     SoftButton({ open = true }) {
         Icon(painterResource(R.drawable.ic_add), null, Modifier.padding(end = 8.dp).size(20.dp))
         Text(LocalTexts.current[T.ExtraAdd])
     }
-    if (open) ExtraSheet(go, null, exercise, day) { open = false }
+    if (open) ExtraSheet(go, null, exercise, null, { open = false })
 }
 
 /** One of those in a list. A tap changes it or takes it away. */
@@ -61,12 +68,12 @@ fun AddExtra(go: Navigator, day: LocalDate? = null, exercise: Exercise? = null) 
 fun ExtraRow(extra: ExtraWork, note: String?, go: Navigator) {
     var open by rememberSaveable(extra.id) { mutableStateOf(false) }
     Entry(LocalTexts.current.done(extra), note, R.drawable.ic_check) { open = true }
-    if (open) ExtraSheet(go, extra, null, extra.day) { open = false }
+    if (open) ExtraSheet(go, extra, null, extra.day, { open = false })
 }
 
-/** What it was, how many times or how long, and when. */
+/** What it was, how many times or how long, and when. [onKept] comes after something new is saved. */
 @Composable
-private fun ExtraSheet(go: Navigator, extra: ExtraWork?, fixed: Exercise?, start: LocalDate?, onDismiss: () -> Unit) {
+fun ExtraSheet(go: Navigator, extra: ExtraWork?, fixed: Exercise?, start: LocalDate?, onDismiss: () -> Unit, onKept: () -> Unit = {}) {
     val core = LocalCore.current
     val t = LocalTexts.current
     val haptics = LocalHapticFeedback.current
@@ -114,6 +121,7 @@ private fun ExtraSheet(go: Navigator, extra: ExtraWork?, fixed: Exercise?, start
                 if (kept) {
                     haptics.performHapticFeedback(HapticFeedbackType.Confirm)
                     onDismiss()
+                    onKept()
                 }
             }, enabled = ready, icon = R.drawable.ic_check)
             if (extra != null) Flush({ deleting = true }) { Text(t[T.Delete]) }

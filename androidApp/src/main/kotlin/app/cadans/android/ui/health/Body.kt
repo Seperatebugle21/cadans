@@ -20,10 +20,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,36 +33,46 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.cadans.android.ui.Ground
 import app.cadans.android.ui.LocalGround
 import app.cadans.android.ui.LocalTexts
-import app.cadans.android.ui.Navigator
-import app.cadans.android.ui.live
 import app.cadans.android.ui.parts.Panel
 import app.cadans.android.ui.parts.Quiet
-import app.cadans.android.ui.parts.Screen
-import app.cadans.android.ui.parts.rows
 import app.cadans.model.Muscle
 import app.cadans.text.T
 import app.cadans.training.BodyMap
 import app.cadans.training.BodyPart
 import app.cadans.training.MuscleState
 import app.cadans.training.Readiness
+import app.cadans.training.WorkLevel
+
+private val Loud = Color(0xFFFFC62E)
 
 /** The more a muscle has to recover, the more it stands out. That also works without seeing the colours. */
-private fun Ground.of(readiness: Readiness?): Color = when (readiness) {
-    Readiness.Tired -> Color(0xFFFFC62E)
+fun Ground.of(readiness: Readiness?): Color = when (readiness) {
+    Readiness.Tired -> Loud
     Readiness.Recovering -> ink.copy(alpha = 0.62f)
     else -> ink.copy(alpha = 0.2f)
+}
+
+/** The same for how much a muscle did. */
+fun Ground.of(level: WorkLevel?): Color = when (level) {
+    WorkLevel.Heavy -> Loud
+    WorkLevel.Solid -> ink.copy(alpha = 0.72f)
+    WorkLevel.Light -> ink.copy(alpha = 0.42f)
+    null -> ink.copy(alpha = 0.14f)
 }
 
 private fun path(parts: List<BodyPart>): Path = Path().apply {
@@ -80,20 +88,30 @@ private val whole by lazy { BodyMap.outline.map { path(listOf(it)) } }
 private val front by lazy { BodyMap.front.groupBy { it.muscle!! }.mapValues { path(it.value) } }
 private val back by lazy { BodyMap.back.groupBy { it.muscle!! }.mapValues { path(it.value) } }
 
-/** The front and the back of the body next to each other, with the state of every muscle. */
+/**
+ * The front and the back of the body next to each other. [colour] says how a muscle looks and [chosen] which ones have a
+ * line around them. With [spoken] a screen reader can choose every muscle by its name, else a list below has to do that.
+ */
 @Composable
-private fun Bodies(states: List<MuscleState>, modifier: Modifier = Modifier, chosen: Muscle? = null, onPick: ((Muscle) -> Unit)? = null) {
+fun Bodies(colour: (Muscle) -> Color, modifier: Modifier = Modifier, chosen: Set<Muscle> = emptySet(), spoken: String? = null, onPick: ((Muscle) -> Unit)? = null) {
+    val t = LocalTexts.current
     val ground = LocalGround.current
-    val by = remember(states) { states.associate { it.muscle to it.readiness } }
     val haptic = LocalHapticFeedback.current
-    Row(modifier.clearAndSetSemantics { }, Arrangement.spacedBy(20.dp)) {
+    val pick by rememberUpdatedState(onPick)
+    val words = Modifier.clearAndSetSemantics {
+        if (spoken == null) return@clearAndSetSemantics
+        contentDescription = spoken
+        stateDescription = chosen.joinToString { t.of(it) }
+        customActions = Muscle.entries.map { muscle -> CustomAccessibilityAction(t.of(muscle)) { pick?.invoke(muscle); true } }
+    }
+    Row(modifier.then(words), Arrangement.spacedBy(20.dp)) {
         for (behind in listOf(false, true)) {
             val touch = if (onPick == null) Modifier else Modifier.pointerInput(behind) {
                 detectTapGestures { at ->
                     val scale = size.width / BodyMap.WIDTH
                     BodyMap.at(at.x / scale, at.y / scale, behind)?.let {
                         haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                        onPick(it)
+                        pick?.invoke(it)
                     }
                 }
             }
@@ -102,8 +120,8 @@ private fun Bodies(states: List<MuscleState>, modifier: Modifier = Modifier, cho
                     // The head and the body overlap, and what is see-through may not add up there.
                     whole.forEach { drawPath(it, ground.panel) }
                     (if (behind) back else front).forEach { (muscle, path) ->
-                        drawPath(path, ground.of(by[muscle]))
-                        if (muscle == chosen) drawPath(path, ground.ink, style = Stroke(1.4f))
+                        drawPath(path, colour(muscle))
+                        if (muscle in chosen) drawPath(path, ground.ink, style = Stroke(1.4f))
                     }
                 }
             }
@@ -111,17 +129,61 @@ private fun Bodies(states: List<MuscleState>, modifier: Modifier = Modifier, cho
     }
 }
 
+/** With the state of every muscle. */
 @Composable
-private fun Legend(modifier: Modifier = Modifier) {
+fun Bodies(states: List<MuscleState>, modifier: Modifier = Modifier, chosen: Muscle? = null, onPick: ((Muscle) -> Unit)? = null) {
+    val ground = LocalGround.current
+    val by = remember(states) { states.associate { it.muscle to it.readiness } }
+    Bodies({ ground.of(by[it]) }, modifier, setOfNotNull(chosen), onPick = onPick)
+}
+
+/** Which side is which, below the two bodies. */
+@Composable
+fun Sides() {
+    val t = LocalTexts.current
+    Row(Modifier.fillMaxWidth().clearAndSetSemantics { }) {
+        for (side in listOf(T.Body_Front, T.Body_Back)) Quiet(t[side], Modifier.weight(1f), TextAlign.Center)
+    }
+}
+
+/** What the colours mean. */
+@Composable
+fun Legend(names: List<Pair<String, Color>>, modifier: Modifier = Modifier) = FlowRow(modifier, Arrangement.spacedBy(16.dp), Arrangement.spacedBy(4.dp)) {
+    names.forEach { (name, colour) ->
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Dot(colour, 12.dp, 8.dp)
+            Quiet(name)
+        }
+    }
+}
+
+@Composable
+private fun Dot(colour: Color, size: Dp, room: Dp) = Box(Modifier.padding(end = room).size(size).clip(CircleShape).background(colour))
+
+@Composable
+fun ReadinessLegend(modifier: Modifier = Modifier) {
     val t = LocalTexts.current
     val ground = LocalGround.current
-    FlowRow(modifier, Arrangement.spacedBy(16.dp), Arrangement.spacedBy(4.dp)) {
-        Readiness.entries.forEach { readiness ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.padding(end = 8.dp).size(12.dp).clip(CircleShape).background(ground.of(readiness)))
-                Quiet(t.of(readiness))
-            }
-        }
+    Legend(Readiness.entries.map { t.of(it) to ground.of(it) }, modifier)
+}
+
+@Composable
+fun WorkLegend(modifier: Modifier = Modifier) {
+    val t = LocalTexts.current
+    val ground = LocalGround.current
+    Legend(WorkLevel.entries.map { t.of(it) to ground.of(it) }, modifier)
+}
+
+/** A muscle in the list below the map, with the colour that it has there. */
+@Composable
+fun MuscleRow(name: String, note: String, colour: Color, on: Boolean, onPick: () -> Unit) = Row(
+    Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onPick).semantics { selected = on }.heightIn(min = 64.dp).padding(vertical = 10.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    Dot(colour, 16.dp, 14.dp)
+    Column(Modifier.weight(1f)) {
+        Text(name, style = MaterialTheme.typography.titleMedium)
+        Quiet(note)
     }
 }
 
@@ -133,47 +195,6 @@ fun BodyCard(states: List<MuscleState>, onOpen: () -> Unit) {
         Text(t[T.MuscleMap], Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
         Bodies(states, Modifier.padding(vertical = 14.dp).widthIn(max = 420.dp).align(Alignment.CenterHorizontally))
         t.tired(states).forEach { Text(it, Modifier.padding(top = 2.dp), style = MaterialTheme.typography.bodyLarge) }
-        Legend(Modifier.padding(top = 12.dp))
-    }
-}
-
-@Composable
-fun BodyScreen(go: Navigator) {
-    val t = LocalTexts.current
-    val ground = LocalGround.current
-    val states = live { it.training.muscles() }
-    var chosen by rememberSaveable { mutableStateOf<Muscle?>(null) }
-    Screen(t[T.MuscleMap], go::back) {
-        if (states == null) return@Screen
-        item {
-            Column {
-                Bodies(states, Modifier.padding(vertical = 8.dp).widthIn(max = 520.dp).align(Alignment.CenterHorizontally), chosen) { chosen = if (chosen == it) null else it }
-                Row(Modifier.fillMaxWidth().clearAndSetSemantics { }) {
-                    for (side in listOf(T.Body_Front, T.Body_Back)) Quiet(t[side], Modifier.weight(1f), TextAlign.Center)
-                }
-                Legend(Modifier.padding(top = 14.dp))
-                val state = states.firstOrNull { it.muscle == chosen }
-                Panel(Modifier.padding(top = 14.dp).semantics { liveRegion = LiveRegionMode.Polite }) {
-                    if (state == null) Text(t[T.Body_Tap], style = MaterialTheme.typography.bodyLarge) else {
-                        Text("${t.of(state.muscle)}: ${t.of(state.readiness).replaceFirstChar(Char::lowercase)}", style = MaterialTheme.typography.titleMedium)
-                        Quiet(t.about(state), Modifier.padding(top = 2.dp))
-                    }
-                }
-            }
-        }
-        rows(states.sortedBy { -it.tired }, { it.muscle }) { state ->
-            val on = state.muscle == chosen
-            Row(
-                Modifier.fillMaxWidth().clickable(role = Role.Button) { chosen = if (on) null else state.muscle }.semantics { selected = on }.heightIn(min = 64.dp).padding(vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(Modifier.padding(end = 14.dp).size(16.dp).clip(CircleShape).background(ground.of(state.readiness)))
-                Column(Modifier.weight(1f)) {
-                    Text(t.of(state.muscle), style = MaterialTheme.typography.titleMedium)
-                    Quiet(listOf(t.of(state.readiness), t.about(state)).joinToString(" · "))
-                }
-            }
-        }
-        item { Quiet(t[T.Body_How], Modifier.padding(top = 16.dp)) }
+        ReadinessLegend(Modifier.padding(top = 12.dp))
     }
 }

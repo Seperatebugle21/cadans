@@ -53,6 +53,10 @@ data class Workout(
     /** True when [energyKcal] comes from a formula and not from a device. */
     val energyEstimated: Boolean = false,
     val averageHeartRate: Int? = null,
+    /** Filled in afterwards. The day is right, but nobody measured the hour, and how long it took is what somebody said. */
+    val byHand: Boolean = false,
+    /** The muscles that somebody pointed at, for a training of which only the name is known. */
+    val muscles: List<Muscle> = emptyList(),
 ) {
     val isActive: Boolean get() = endedAtMs == null
     val volumeKg: Double get() = exercises.sumOf { e -> e.sets.sumOf { it.volumeKg } }
@@ -165,6 +169,31 @@ data class ExtraWork(
     val kg: Double? = null,
     val atMs: Long,
 )
+
+/** How many times in one go, or how many seconds, for an exercise without a weight. Somebody wrote it down apart from a training. */
+@Serializable
+data class Feat(
+    val id: String,
+    val exerciseId: String,
+    val name: String,
+    /** How many times, or how many seconds when it is [timed]. */
+    val amount: Int,
+    val timed: Boolean = false,
+    val day: LocalDate,
+    val atMs: Long,
+)
+
+/** An exercise that somebody wants to see first between the records. The id is that of the exercise. */
+@Serializable
+data class Pin(val id: String, val atMs: Long)
+
+/** Where somebody can put a tape around. */
+@Serializable
+enum class Spot { Waist, Hips, Chest, Arm, Leg }
+
+/** How far it is around one place of the body on one day. */
+@Serializable
+data class Girth(val id: String, val spot: Spot, val cm: Double, val day: LocalDate, val atMs: Long)
 
 /** What this person did for a challenge on one day. It stands next to the workouts of that day and is not one itself. */
 @Serializable

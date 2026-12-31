@@ -53,8 +53,10 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-/** One point of a chart. [x] places it, [label] names it. A null [value] is a gap, not a zero. */
-data class Point(val x: Double, val label: String, val value: Double?)
+/** One point of a chart. [x] places it, [label] names it. A null [value] is a gap, not a zero. A [marked] one stands out, and its [note] says why. */
+data class Point(val x: Double, val label: String, val value: Double?, val marked: Boolean = false, val note: String? = null) {
+    val about: String get() = listOfNotNull(label, note).joinToString(" · ")
+}
 
 data class Reference(val value: Double, val label: String)
 
@@ -96,12 +98,12 @@ fun Chart(
     Column(
         modifier.fillMaxWidth().clearAndSetSemantics {
             contentDescription = listOfNotNull(title, caption, reference?.let { "${it.label}: ${format(it.value)}" }).joinToString(". ")
-            stateDescription = "${shown.label}: ${shown.value?.let(format) ?: t[T.UnknownValue]}"
+            stateDescription = "${shown.about}: ${shown.value?.let(format) ?: t[T.UnknownValue]}"
             customActions = listOf(CustomAccessibilityAction(t[T.Previous]) { step(-1) }, CustomAccessibilityAction(t[T.Continue]) { step(1) })
         },
     ) {
         Rolling(shown.value?.let(format) ?: "–", Figure.large)
-        Quiet(shown.label)
+        Quiet(shown.about)
         reference?.let {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Canvas(Modifier.size(22.dp, 2.dp)) { dashes(ink.text, size.height / 2, size.width) }
@@ -188,6 +190,11 @@ private fun DrawScope.plot(
         drawLine(ink.grid, Offset(spot.x, 0f), Offset(spot.x, height), 2.dp.toPx())
         if (known.size > 1) drawLineTo(known.map { Offset(x(it), y(points[it].value!!)) }, grown, ink.mark, 5.dp.toPx())
         val pop = grown.coerceIn(0f, 1.2f)
+        known.filter { points[it].marked && it != picked }.forEach { i ->
+            val at = Offset(x(i), y(points[i].value!!))
+            drawCircle(ink.mark, 8.dp.toPx() * pop, at)
+            drawCircle(ink.pop, 4.5.dp.toPx() * pop, at)
+        }
         drawCircle(ink.mark, 11.dp.toPx() * pop, spot)
         drawCircle(ink.pop, 6.dp.toPx() * pop, spot)
     }

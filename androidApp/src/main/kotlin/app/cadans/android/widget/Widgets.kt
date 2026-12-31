@@ -48,15 +48,18 @@ import app.cadans.android.R
 import app.cadans.android.cadans
 import app.cadans.android.platform.News
 import app.cadans.app.AppCore
+import app.cadans.app.GlanceKind
+import app.cadans.app.glance
 import app.cadans.model.Nutrient
 import app.cadans.text.T
 import androidx.glance.appwidget.action.actionStartActivity as startActivity
 
-/** Home screen widgets. They read the same local data as the app and refresh after every change. */
+/** Widgets. They read the same local data as the app and refresh after every change. */
 object Widgets {
     suspend fun refresh(context: Context) {
         FoodWidget().updateAll(context)
         TrainingWidget().updateAll(context)
+        TodayWidget().updateAll(context)
         ScanWidget().updateAll(context)
     }
 }
@@ -67,6 +70,10 @@ class FoodWidgetReceiver : GlanceAppWidgetReceiver() {
 
 class TrainingWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = TrainingWidget()
+}
+
+class TodayWidgetReceiver : GlanceAppWidgetReceiver() {
+    override val glanceAppWidget: GlanceAppWidget = TodayWidget()
 }
 
 class ScanWidgetReceiver : GlanceAppWidgetReceiver() {
@@ -147,6 +154,46 @@ class TrainingWidget : GlanceAppWidget() {
                 Spacer(GlanceModifier.width(6.dp))
             }
         }
+    }
+}
+
+/** What there is to do today: the training, the challenges that are still open, or that it is a day of rest. Some phones also have room for it on the lock screen. */
+class TodayWidget : GlanceAppWidget() {
+    override val sizeMode = SizeMode.Responsive(setOf(DpSize(110.dp, 50.dp), DpSize(110.dp, 110.dp), DpSize(110.dp, 160.dp)))
+
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val core = context.cadans.core.await()
+        provideContent { Content(core) }
+    }
+
+    @Composable
+    internal fun Content(core: AppCore) = Frame(training, ends = 8.dp) {
+        val t = core.texts()
+        val today = core.glance(core.store.now.today())
+        Text(today.title, style = TextStyle(training.ink, 18.sp, FontWeight.Bold), maxLines = 1)
+        if (core.profiles.profile() == null) return@Frame Text(t[T.WidgetEmpty], style = training.body, maxLines = 2)
+        val room = LocalSize.current.height
+        val next = today.next
+        // What does not fit is counted, so that nobody thinks that this was all.
+        val most = if (room >= 160.dp) 4 else if (room >= 110.dp) 2 else 1
+        today.lines.take(most).forEachIndexed { index, line ->
+            val more = today.lines.size - most
+            Row(GlanceModifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Image(ImageProvider(icon(line.kind)), null, GlanceModifier.size(18.dp), colorFilter = ColorFilter.tint(training.mark))
+                Spacer(GlanceModifier.width(8.dp))
+                Text(line.text, GlanceModifier.defaultWeight(), TextStyle(training.ink, 15.sp, FontWeight.Medium), maxLines = 1)
+                if (index == most - 1 && more > 0) Text("+$more", GlanceModifier.padding(start = 6.dp), TextStyle(training.ink, 15.sp, FontWeight.Bold), maxLines = 1)
+            }
+        }
+        if (next != null && room >= 110.dp) Text(next, GlanceModifier.padding(top = 6.dp), training.body, maxLines = 2)
+    }
+
+    private fun icon(kind: GlanceKind) = when (kind) {
+        GlanceKind.Training -> R.drawable.ic_exercise
+        GlanceKind.Challenge -> R.drawable.ic_trophy
+        GlanceKind.Done -> R.drawable.ic_check
+        GlanceKind.Rest -> R.drawable.ic_bedtime
+        GlanceKind.Free -> R.drawable.ic_today
     }
 }
 

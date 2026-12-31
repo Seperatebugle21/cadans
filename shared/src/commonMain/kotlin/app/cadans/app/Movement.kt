@@ -22,7 +22,9 @@ data class Movement(val workout: Workout?, val activity: Activity?) {
 fun AppCore.movements(until: LocalDate, days: Int): List<Movement> {
     val from = Days.shift(until, 1 - days)
     val activities = health.activities(from, until)
-    val workouts = training.history().filter { w -> store.now.dayOf(w.startedAtMs) in from..until && activities.none { it.source != DataSource.Manual && isCopy(it, w) } }
+    val all = training.history().filter { store.now.dayOf(it.startedAtMs) in from..until }
+    val copies = copies(store.now, all, activities)
+    val workouts = all.filter { w -> if (w.byHand) !copies.has(w) else activities.none { it.source != DataSource.Manual && isCopy(it, w) } }
     return (workouts.map { Movement(it, null) } + activities.map { Movement(null, it) }).sortedByDescending { it.startMs }
 }
 

@@ -110,7 +110,6 @@ import app.cadans.android.ui.food.ShoppingScreen
 import app.cadans.android.ui.food.TargetsScreen
 import app.cadans.android.ui.health.ActivitiesScreen
 import app.cadans.android.ui.health.ActivityScreen
-import app.cadans.android.ui.health.BodyScreen
 import app.cadans.android.ui.health.CheckInScreen
 import app.cadans.android.ui.health.HealthScreen
 import app.cadans.android.ui.health.LinksScreen
@@ -168,15 +167,18 @@ import app.cadans.android.ui.social.SentRoutineScreen
 import app.cadans.android.ui.social.SocialSettingsScreen
 import app.cadans.android.ui.today.ArrangeScreen
 import app.cadans.android.ui.today.TodayScreen
-import app.cadans.android.ui.training.BestScreen
 import app.cadans.android.ui.training.DayScreen
 import app.cadans.android.ui.training.ExerciseScreen
 import app.cadans.android.ui.training.ExercisesScreen
-import app.cadans.android.ui.training.LiftScreen
+import app.cadans.android.ui.training.GirthsScreen
+import app.cadans.android.ui.training.LogScreen
+import app.cadans.android.ui.training.MuscleView
 import app.cadans.android.ui.training.MusclesScreen
 import app.cadans.android.ui.training.PlanScreen
 import app.cadans.android.ui.training.ProgrammeScreen
+import app.cadans.android.ui.training.ProgressScreen
 import app.cadans.android.ui.training.ProposalScreen
+import app.cadans.android.ui.training.RecordScreen
 import app.cadans.android.ui.training.RoutineEditorScreen
 import app.cadans.android.ui.training.SessionRunScreen
 import app.cadans.android.ui.training.SessionScreen
@@ -199,7 +201,6 @@ import app.cadans.nutrition.Targets
 import app.cadans.session.SessionKind
 import app.cadans.social.Challenge
 import app.cadans.social.Group
-import app.cadans.social.Move
 import app.cadans.social.Post
 import app.cadans.sync.Backup
 import app.cadans.text.T
@@ -481,10 +482,12 @@ private fun NavGraphBuilder.screens(go: Navigator, touched: Offset?) {
     at<Route.Exercises>(Place.Training, go) { ExercisesScreen(go) }
     at<Route.ExerciseDetail>(Place.Training, go) { ExerciseScreen(go, it.id) }
     at<Route.Day>(Place.Training, go) { DayScreen(go, LocalDate.parse(it.day)) }
-    at<Route.Best>(Place.Training, go) { BestScreen(go, Move.valueOf(it.move)) }
     at<Route.Programme>(Place.Training, go) { ProgrammeScreen(go) }
-    at<Route.Lift>(Place.Training, go) { LiftScreen(go, it.exerciseId) }
-    at<Route.Muscles>(Place.Blush, go) { MusclesScreen(go) }
+    at<Route.Log>(Place.Training, go) { LogScreen(go, it.day?.let(LocalDate::parse), it.workoutId) }
+    at<Route.Progress>(Place.Training, go) { ProgressScreen(go) }
+    at<Route.Record>(Place.Training, go) { RecordScreen(go, it.exerciseId) }
+    at<Route.Girths>(Place.Blush, go) { GirthsScreen(go) }
+    at<Route.Muscles>(Place.Blush, go) { MusclesScreen(go, MuscleView.valueOf(it.view)) }
     at<Route.Session>(Place.Training, go) { SessionScreen(go, SessionKind.valueOf(it.kind)) }
     at<Route.SessionRun>(Place.Training, go) { SessionRunScreen(go, SessionKind.valueOf(it.kind), it.minutes, it.turn) }
 
@@ -498,7 +501,6 @@ private fun NavGraphBuilder.screens(go: Navigator, touched: Offset?) {
     at<Route.RecipeEditor>(Place.Food, go) { RecipeEditorScreen(go, it.id, it.link) }
 
     at<Route.Recovery>(Place.Health, go) { RecoveryScreen(go) }
-    at<Route.Body>(Place.Health, go) { BodyScreen(go) }
     at<Route.Sleep>(Place.Sky, go) { SleepScreen(go) }
     at<Route.Night>(Place.Sky, go) { NightScreen(go, LocalDate.parse(it.day)) }
     at<Route.MetricDetail>(Place.Health, go) { MetricScreen(go, Metric.valueOf(it.metric)) }

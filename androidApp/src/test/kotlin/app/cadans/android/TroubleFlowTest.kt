@@ -6,7 +6,6 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import app.cadans.android.platform.Stops
 import app.cadans.android.ui.Route
 import app.cadans.app.Trouble
@@ -135,16 +134,17 @@ class TroubleFlowTest : AppTest() {
     fun todayAndSettingsTellAboutANewerVersion() {
         val app = Harness(build = 400).apply { fill() }
         val t = app.core.texts()
-        app.core.store.putSetting("release", """{"version":"0.3.0","build":420,"page":"https://example.com/cadans","news":{"en":["A page that did not exist before."]}}""")
+        app.core.store.putSetting("release", """{"version":"0.4.0","build":420,"page":"https://example.com/cadans","news":{"en":["A page that did not exist before."]}}""")
         app.show()
-        see(t.with(T.UpdateReady, "0.3.0"))
+        see(t.with(T.UpdateReady, "0.4.0"))
         shoot("update-today")
         tap(t[T.UpdateDownload])
         assertEquals("https://example.com/cadans", shadowOf(app.context).nextStartedActivity?.dataString)
         tap(t[T.UpdateNews])
         see("A page that did not exist before.")
         shoot("update-page")
-        ui.onNodeWithText(t[T.UpdateLooks]).performScrollTo().performClick()
+        reach(hasText(t[T.UpdateLooks]))
+        tap(t[T.UpdateLooks])
         assertFalse(app.core.updates.looks)
     }
 
@@ -152,9 +152,9 @@ class TroubleFlowTest : AppTest() {
     fun settingsShowTheNewerVersion() {
         val app = Harness(build = 400).apply { fill() }
         val t = app.core.texts()
-        app.core.store.putSetting("release", """{"version":"0.3.0","build":420,"page":"https://example.com/cadans"}""")
+        app.core.store.putSetting("release", """{"version":"0.4.0","build":420,"page":"https://example.com/cadans"}""")
         app.show(Route.Settings)
-        see(t.with(T.UpdateReady, "0.3.0"))
+        see(t.with(T.UpdateReady, "0.4.0"))
         shoot("update-settings")
         reach(hasText(t[T.Updates]))
         ui.onAllNodesWithText(t[T.Updates]).onFirst().performClick()

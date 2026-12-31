@@ -77,7 +77,7 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
 
     /** The version that runs, and on what. */
     val app = platform.app
-    val updates = UpdateBook(store, platform.httpEngine, app) { texts() }
+    val updates = UpdateBook(store, platform.httpEngine, app, platform.platformName) { texts() }
     val troubles = TroubleBook(store, app, social)
 
     init {
@@ -92,6 +92,11 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
     val menus = MenuBook(store, profiles, nutrition, products)
     val talk = CoachTalk(store, profiles, training, nutrition, health, products, patterns, menus, ::dayPlan) { texts() }
     val reports = ReportBook(store, training, nutrition, health, profiles, milestones, { day -> social?.on(day).orEmpty() }) { texts() }
+
+    /** Trainings that somebody fills in afterwards. */
+    val logs = LogBook(store, shelves, profiles, training) { texts() }
+    val muscles = MuscleBook(store, training, health, profiles, talk::call) { texts() }
+    val progress = ProgressBook(store, shelves, profiles, training, milestones) { texts() }
 
     /** The texts for the current language. */
     fun texts(): Texts = language().let { if (Texts(it, store.now).language != texts.language) texts = Texts(it, store.now); texts }
@@ -122,7 +127,7 @@ class AppCore(platform: Platform, now: Now = SystemNow) {
         val trainings = training.planned(day, day).map { planned -> DayTraining(planned, PlanMaker.minutes(planned.routine.exercises), done.firstOrNull { it.routineId == planned.routine.id }) }
         return DayPlan(
             day, trainings, social?.on(day).orEmpty(), done.filter { workout -> trainings.none { it.workout?.id == workout.id } }.sortedBy { it.startedAtMs },
-            health.activities(day, day).filter { a -> done.none { health.overlaps(it.startedAtMs, it.endedAtMs, a) } },
+            health.activities(day, day).let { all -> copies(store.now, done, all).let { known -> all.filter { it !in known } } },
             training.extras.between(day, day), profiles.target(), health.sleepGoalMinutes(),
         )
     }

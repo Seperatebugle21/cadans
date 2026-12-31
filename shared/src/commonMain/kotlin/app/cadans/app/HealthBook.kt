@@ -196,8 +196,9 @@ class HealthBook internal constructor(private val store: RecordStore, private va
     private fun movedMinutes(day: LocalDate): Int {
         val from = Days.shift(day, -6)
         val activities = activities(from, day)
-        val own = store.between(shelves.workouts, from, day).filter { w -> !w.isActive && activities.none { overlaps(w.startedAtMs, w.endedAtMs, it) } }
-        return activities.sumOf { it.minutes } + own.sumOf { it.minutes }
+        val workouts = store.between(shelves.workouts, from, day).filter { !it.isActive }
+        val copies = copies(now, workouts, activities)
+        return activities.sumOf { it.minutes } + workouts.filter { !copies.has(it) }.sumOf { it.minutes }
     }
 
     fun deleteActivity(id: String) = store.delete(shelves.activities, id)
@@ -211,13 +212,13 @@ class HealthBook internal constructor(private val store: RecordStore, private va
         val own = store.between(shelves.workouts, from, until).filter { !it.isActive }
         own.forEach { w -> now.dayOf(w.startedAtMs).let { daily[it] = (daily[it] ?: 0.0) + TrainingLoad.of(w) } }
         // A strength session logged here is often also in the health platform. Skip the copy.
-        store.between(shelves.activities, from, until).filter { a -> a.source == DataSource.Manual || own.none { overlaps(it.startedAtMs, it.endedAtMs, a) } }.forEach { a ->
+        val activities = store.between(shelves.activities, from, until)
+        val copies = copies(now, own, activities)
+        activities.filter { it.source == DataSource.Manual || it !in copies }.forEach { a ->
             daily[a.day] = (daily[a.day] ?: 0.0) + TrainingLoad.of(a)
         }
         return TrainingLoad.series(daily, until, days)
     }
-
-    internal fun overlaps(start: Long, end: Long?, a: Activity): Boolean = a.startMs < (end ?: start) && start < a.startMs + a.minutes * 60_000L
 
     @Throws(Exception::class)
     fun recovery(day: LocalDate): RecoveryEstimate? = recoveries(day, 1).firstOrNull()

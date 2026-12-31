@@ -762,6 +762,125 @@ Nutrient_Magnesium | Magnesium | Magnesium | Magnésium | Magnesium
 Nutrient_Potassium | Potassium | Kalium | Potassium | Kalium
 Nutrient_Zinc | Zinc | Zink | Zinc | Zink
 
+# A training that somebody fills in afterwards
+LogOpen | I trained | Ik heb getraind | Séance déjà faite | Ich habe trainiert
+LogTitle | What did you do? | Wat heb je gedaan? | Qu’as-tu fait ? | Was hast du gemacht?
+LogRoutines | One of your routines | Een van je schema’s | Un de tes programmes | Einer deiner Pläne
+LogPlanned | Planned | Gepland | Prévu | Geplant
+LogLast | Last time: {0} | Laatst: {0} | Dernière fois : {0} | Zuletzt: {0}
+LogOther | Something else | Iets anders | Autre chose | Etwas anderes
+LogNew | A new workout | Een nieuwe training | Une nouvelle séance | Ein neues Training
+LogNew_Body | With the exercises that you did | Met de oefeningen die je deed | Avec les exercices que tu as faits | Mit den Übungen, die du gemacht hast
+LogName | Only a name | Alleen een naam | Seulement un nom | Nur ein Name
+LogName_Body | Such as push day. You can point at the muscles. | Zoals push day. Je kunt de spieren aantikken. | Comme push day. Tu peux toucher les muscles. | Zum Beispiel Push Day. Du kannst die Muskeln antippen.
+LogOne | One exercise | Eén oefening | Un seul exercice | Eine einzelne Übung
+LogOne_Body | Such as 50 burpees in between | Zoals 50 burpees tussendoor | Comme 50 burpees entre deux | Zum Beispiel 50 Burpees zwischendurch
+LogBefore | Filled in before | Eerder ingevuld | Déjà saisi | Früher eingetragen
+LogTick | Untick what you did not do. Tap an exercise to change the numbers. | Vink uit wat je niet deed. Tik op een oefening om de cijfers te veranderen. | Décoche ce que tu n’as pas fait. Touche un exercice pour changer les chiffres. | Nimm den Haken weg, was du nicht gemacht hast. Tippe auf eine Übung, um die Zahlen zu ändern.
+LogPoint | Which muscles? Tap them if you like. | Welke spieren? Tik ze aan als je wilt. | Quels muscles ? Touche-les si tu veux. | Welche Muskeln? Tippe sie an, wenn du magst.
+LogPointed | Tapped by you | Zelf aangetikt | Indiqué par toi | Von dir angetippt
+LogTrained | What you trained | Wat je trainde | Ce que tu as travaillé | Was du trainiert hast
+LogFill | Fill in how much | Vul in hoeveel | Indique combien | Trage ein, wie viel
+LogEach | Each set on its own | Elke set apart | Chaque série à part | Jeder Satz einzeln
+LogSame | The same for all sets | Overal hetzelfde | Pareil pour toutes les séries | Für alle Sätze gleich
+LogSetNumber | Set {0} | Set {0} | Série {0} | Satz {0}
+LogMinutes | How many minutes? | Hoeveel minuten? | Combien de minutes ? | Wie viele Minuten?
+LogGuess | Leave it empty and the app counts {0}. | Laat je dit leeg, dan rekent de app {0}. | Si tu laisses vide, l’app compte {0}. | Lässt du es leer, rechnet die App mit {0}.
+LogEdit | Change what you did | Aanpassen wat je deed | Modifier ce que tu as fait | Ändern, was du gemacht hast
+LogKeep | Keep it with your routines? | Bewaren bij je schema’s? | Garder dans tes programmes ? | Bei deinen Plänen speichern?
+LogKeep_Body | Then you choose {0} with one tap next time. | Dan kies je {0} de volgende keer met één tik. | La prochaine fois, tu choisis {0} d’un seul geste. | Dann wählst du {0} beim nächsten Mal mit einem Tippen.
+LogRemove | Take out {0} | {0} weghalen | Retirer {0} | {0} entfernen
+LogPointedNow | Chosen: {0} | Gekozen: {0} | Choisis : {0} | Gewählt: {0}
+LogKeep_Yes | Keep it | Bewaren | Garder | Speichern
+LogKeep_No | Only this time | Alleen deze keer | Seulement cette fois | Nur dieses Mal
+Log_Push | Push day | Push day | Push day | Push Day
+Log_Pull | Pull day | Pull day | Pull day | Pull Day
+Log_Legs | Leg day | Leg day | Leg day | Leg Day
+Log_Upper | Upper body | Bovenlichaam | Haut du corps | Oberkörper
+Log_Full | Full body | Full body | Full body | Ganzkörper
+Log_Core | Core | Buik en rug | Abdos et dos | Bauch und Rücken
+Log_Home | Home workout | Thuistraining | Séance à la maison | Training zu Hause
+
+# What the muscles did
+Map_Recovery | Recovery | Herstel | Récupération | Erholung
+Map_Done | Done | Gedaan | Travaillé | Gemacht
+Map_Days | 7 days | 7 dagen | 7 jours | 7 Tage
+Map_Weeks | 4 weeks | 4 weken | 4 semaines | 4 Wochen
+Map_None | You did not train in this time. | Je hebt in deze tijd niet getraind. | Tu ne t’es pas entraîné pendant ce temps. | In dieser Zeit hast du nicht trainiert.
+Map_Tap | Tap a muscle to see what it did. | Tik op een spier om te zien wat ze deed. | Touche un muscle pour voir ce qu’il a fait. | Tippe auf einen Muskel, um zu sehen, was er gemacht hat.
+Map_Rested | {0}: not trained | {0}: niet getraind | {0} : pas travaillé | {0}: nicht trainiert
+Map_Top | heaviest {0} | zwaarste {0} | max {0} | schwerster Satz {0}
+Map_Helps | {0} (helps) | {0} (helpt mee) | {0} (aide) | {0} (hilft mit)
+Map_Lifted | {0} lifted | {0} getild | {0} soulevés | {0} bewegt
+Map_Day | Muscles of this day | Spieren van deze dag | Muscles de ce jour | Muskeln dieses Tages
+Map_All | Everything about your muscles | Alles over je spieren | Tout sur tes muscles | Alles über deine Muskeln
+WorkLevel_Light | Light | Licht | Léger | Leicht
+WorkLevel_Solid | Good | Goed | Bien | Gut
+WorkLevel_Heavy | A lot | Veel | Beaucoup | Viel
+Train_Better | {0} is next in line, but this is still tired: {1}. | {0} is aan de beurt, maar dit is nog moe: {1}. | {0} vient ensuite, mais ceci est encore fatigué : {1}. | {0} ist an der Reihe, aber das ist noch müde: {1}.
+Train_Instead | {0} fits better today | Vandaag past {0} beter | {0} convient mieux aujourd’hui | Heute passt {0} besser
+Train_Tired | Still tired: {0}. Do fewer sets there or take less weight. | Nog moe: {0}. Doe daar minder sets of neem minder gewicht. | Encore fatigué : {0}. Fais-y moins de séries ou prends moins lourd. | Noch müde: {0}. Mach dort weniger Sätze oder nimm weniger Gewicht.
+Train_Ready | Ready to train | Klaar om te trainen | Prêt à travailler | Bereit zum Trainieren
+Train_Rest | Give this some rest | Laat dit nog rusten | Laisse reposer | Das braucht noch Ruhe
+Train_Others | Your other routines | Je andere schema’s | Tes autres programmes | Deine anderen Pläne
+Train_Fits | Your muscles are ready for it | Je spieren zijn er klaar voor | Tes muscles sont prêts | Deine Muskeln sind bereit dafür
+Train_NotYet | Still tired: {0} | Nog moe: {0} | Encore fatigué : {0} | Noch müde: {0}
+Train_NoneTired | Nothing is tired. You can train everything. | Niets is moe. Je kunt alles trainen. | Rien n’est fatigué. Tu peux tout travailler. | Nichts ist müde. Du kannst alles trainieren.
+
+# Progress
+Progress_Lead | Records, charts and what Coach sees | Records, grafieken en wat Coach ziet | Records, graphiques et ce que Coach voit | Rekorde, Diagramme und was Coach sieht
+Progress_All | Overview | Overzicht | Aperçu | Übersicht
+Progress_Better | {0}: {1} better | {0}: {1} beter | {0} : {1} de mieux | {0}: {1} besser
+Progress_Better_Body | From {0} to {1} since {2}. | Van {0} naar {1} sinds {2}. | De {0} à {1} depuis {2}. | Von {0} auf {1} seit {2}.
+Progress_Next | Next time: {0}. | Volgende keer: {0}. | La prochaine fois : {0}. | Nächstes Mal: {0}.
+Progress_Flat | {0}: no progress for {1} weeks | {0} staat al {1} weken stil | {0} stagne depuis {1} semaines | {0} stagniert seit {1} Wochen
+Progress_Flat_More | These muscles get few sets. Do one or two sets more each week and see what happens in three weeks. | Deze spieren krijgen weinig sets. Doe elke week een of twee sets meer en kijk na drie weken opnieuw. | Ces muscles reçoivent peu de séries. Fais-en une ou deux de plus par semaine et regarde après trois semaines. | Diese Muskeln bekommen wenig Sätze. Mach jede Woche ein oder zwei mehr und schau nach drei Wochen wieder.
+Progress_Flat_Rest | You already do a lot, or train very hard. Take a week with half the sets, sleep well, and build up again after that. | Je doet al veel, of traint heel zwaar. Neem een week met de helft van de sets, slaap goed en bouw daarna weer op. | Tu en fais déjà beaucoup, ou très dur. Prends une semaine avec la moitié des séries, dors bien, puis remonte. | Du machst schon viel oder trainierst sehr hart. Nimm eine Woche mit der Hälfte der Sätze, schlaf gut und bau danach wieder auf.
+Progress_Flat_Other | Take 10 percent less weight and work your way up again in three weeks, or do more repetitions for a while. | Neem 10 procent minder gewicht en bouw in drie weken weer op, of doe een tijdje meer herhalingen. | Enlève 10 pour cent du poids et remonte en trois semaines, ou fais plus de répétitions pendant un temps. | Nimm 10 Prozent weniger Gewicht und bau in drei Wochen wieder auf, oder mach eine Zeit lang mehr Wiederholungen.
+Progress_Behind | {0}: little work lately | {0}: weinig getraind | {0} : peu de travail | {0}: wenig Training
+Progress_Behind_Body | About {0} sets a week, and {1} would be better. Add one exercise for it. | Zo’n {0} sets per week, en {1} is beter. Voeg er één oefening voor toe. | Environ {0} séries par semaine, et {1} serait mieux. Ajoute un exercice. | Etwa {0} Sätze pro Woche, {1} wären besser. Nimm eine Übung dafür dazu.
+Progress_Seldom | You train less often than you planned | Je traint minder vaak dan je wilde | Tu t’entraînes moins souvent que prévu | Du trainierst seltener als geplant
+Progress_Seldom_Body | {0} times a week in the last month, and you want {1}. A short workout counts too. | {0} keer per week in de laatste maand, en je wilt er {1}. Een korte training telt ook. | {0} fois par semaine le mois dernier, et tu en veux {1}. Une courte séance compte aussi. | {0} Mal pro Woche im letzten Monat, und du willst {1}. Ein kurzes Training zählt auch.
+Progress_Start | Coach needs a little more | Coach heeft nog wat meer nodig | Coach a besoin d’un peu plus | Coach braucht noch etwas mehr
+Progress_Start_Body | After three workouts with exercises you read here what gets better and what to do next. | Na drie trainingen met oefeningen lees je hier wat er beter gaat en wat je best doet. | Après trois séances avec des exercices, tu lis ici ce qui progresse et quoi faire ensuite. | Nach drei Trainings mit Übungen liest du hier, was besser wird und was du als Nächstes tust.
+Progress_Steady | You stay where you are | Je blijft waar je bent | Tu restes au même niveau | Du bleibst, wo du bist
+Progress_Steady_Body | Nothing stands out yet. Add a repetition or a little weight when a set feels easy. | Er valt nog niets op. Doe er een herhaling of een beetje gewicht bij als een set licht voelt. | Rien ne ressort encore. Ajoute une répétition ou un peu de poids quand une série est facile. | Noch fällt nichts auf. Nimm eine Wiederholung oder etwas Gewicht dazu, wenn ein Satz leicht ist.
+Progress_Off | Coach may not look at your training yet. | Coach mag nog niet naar je training kijken. | Coach ne peut pas encore regarder ton entraînement. | Coach darf dein Training noch nicht ansehen.
+Charts | Charts | Grafieken | Graphiques | Diagramme
+ChartsNone | After your first workout with exercises there is a chart here. | Na je eerste training met oefeningen staat hier een grafiek. | Après ta première séance avec des exercices, il y a un graphique ici. | Nach deinem ersten Training mit Übungen steht hier ein Diagramm.
+ChartNone | Nothing in this time. | Niets in deze tijd. | Rien pendant ce temps. | Nichts in dieser Zeit.
+ChartChange | {0} since {1} | {0} sinds {1} | {0} depuis {1} | {0} seit {1}
+ChartRecord | Record | Record | Record | Rekord
+ChartGoal | Your goal: {0} | Je doel: {0} | Ton objectif : {0} | Dein Ziel: {0}
+Span_Month | Month | Maand | Mois | Monat
+Span_Quarter | 3 months | 3 maanden | 3 mois | 3 Monate
+Span_Year | Year | Jaar | An | Jahr
+Span_Everything | All | Alles | Tout | Alles
+Measured_Weight | Heaviest weight | Zwaarste gewicht | Charge max. | Schwerstes Gewicht
+Measured_Reps | Repetitions | Herhalingen | Répétitions | Wiederholungen
+Measured_Seconds | Time | Tijd | Temps | Zeit
+Measured_Volume | Total kg | Totaal kg | Total kg | Kilo gesamt
+Measured_Total | All repetitions | Alle herhalingen | Toutes les répétitions | Alle Wiederholungen
+Trends | Your exercises | Je oefeningen | Tes exercices | Deine Übungen
+Trends_Body | The last three months | De laatste drie maanden | Les trois derniers mois | Die letzten drei Monate
+MonthAgainst | This month | Deze maand | Ce mois-ci | Dieser Monat
+MonthAgainst_Body | Next to the same days of last month | Naast dezelfde dagen van vorige maand | À côté des mêmes jours du mois dernier | Neben denselben Tagen des letzten Monats
+RecordPin | Pin on top | Bovenaan vastzetten | Épingler en haut | Oben anheften
+RecordUnpin | Unpin | Losmaken | Détacher | Lösen
+RecordPinned | Pinned | Vastgezet | Épinglé | Angeheftet
+RecordWritten | Written down by you | Zelf ingevuld | Saisi par toi | Von dir eingetragen
+RecordAll | All times | Alle keren | Toutes les fois | Alle Male
+Girths | Body measurements | Lichaamsmaten | Mensurations | Körpermaße
+GirthAdd | Add measurements | Maten toevoegen | Ajouter des mesures | Maße eintragen
+GirthHow | Measure in the same place each time, without pulling the tape tight. Fill in only what you measured. | Meet telkens op dezelfde plaats, zonder de lintmeter aan te trekken. Vul enkel in wat je gemeten hebt. | Mesure toujours au même endroit, sans serrer le mètre. Remplis seulement ce que tu as mesuré. | Miss immer an derselben Stelle, ohne das Band festzuziehen. Trag nur ein, was du gemessen hast.
+GirthNone | Not measured yet | Nog niet gemeten | Pas encore mesuré | Noch nicht gemessen
+Spot_Waist | Waist | Taille | Taille | Taille
+Spot_Hips | Hips | Heupen | Hanches | Hüfte
+Spot_Chest | Chest | Borst | Poitrine | Brust
+Spot_Arm | Upper arm | Bovenarm | Bras | Oberarm
+Spot_Leg | Upper leg | Bovenbeen | Cuisse | Oberschenkel
+GlanceNext | Next: {0}, {1} | Volgende: {0}, {1} | Ensuite : {0}, {1} | Danach: {0}, {1}
+
 # Health
 RecoveryTitle | Recovery | Herstel | Récupération | Erholung
 RecoveryNone | Two sources are needed for an estimate, such as your sleep and a check-in. | Voor een schatting zijn twee bronnen nodig, zoals je slaap en een check-in. | Il faut deux sources pour une estimation, par exemple ton sommeil et un bilan. | Für eine Schätzung braucht es zwei Quellen, zum Beispiel Schlaf und Check-in.
@@ -1531,6 +1650,8 @@ WidgetFoodTitle | Food today | Voeding vandaag | Nutrition du jour | Ernährung 
 WidgetFoodBody | Your energy and protein so far | Je energie en eiwit tot nu toe | Énergie et protéines jusqu’ici | Energie und Eiweiß bisher
 WidgetTrainingTitle | Next workout | Volgende training | Prochaine séance | Nächstes Training
 WidgetTrainingBody | What is up next, and your week | Wat er volgt, en je week | La suite et ta semaine | Was ansteht und deine Woche
+WidgetTodayTitle | Today | Vandaag | Aujourd’hui | Heute
+WidgetTodayBody | What there is to do today | Wat er vandaag te doen is | Ce qu’il y a à faire aujourd’hui | Was heute zu tun ist
 WidgetEmpty | Open Cadans to set up | Open Cadans om in te stellen | Ouvre Cadans pour configurer | Cadans zum Einrichten öffnen
 ChannelWorkout | Running workout | Lopende training | Séance en cours | Laufendes Training
 ChannelReminders | Reminders | Herinneringen | Rappels | Erinnerungen

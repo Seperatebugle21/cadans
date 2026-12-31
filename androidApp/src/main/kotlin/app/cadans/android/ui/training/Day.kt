@@ -38,6 +38,7 @@ import app.cadans.android.ui.parts.Section
 import app.cadans.android.ui.parts.SoftButton
 import app.cadans.android.ui.parts.rows
 import app.cadans.app.DayTraining
+import app.cadans.model.Muscle
 import app.cadans.text.T
 import app.cadans.training.PlannedState
 import kotlinx.datetime.LocalDate
@@ -49,26 +50,38 @@ fun DayScreen(go: Navigator, day: LocalDate) {
     val t = LocalTexts.current
     var shown by rememberSaveable { mutableStateOf(day.toString()) }
     val chosen = LocalDate.parse(shown)
-    val week = live { it.training.plannedWeek() }
+    var muscle by rememberSaveable { mutableStateOf<Muscle?>(null) }
     val plan = live(also = shown) { it.dayPlan(chosen) }
+    val work = live(also = shown) { it.muscles.work(chosen, chosen) }
+
+    fun show(day: LocalDate) {
+        shown = day.toString()
+        muscle = null
+    }
     Screen(t.title(chosen), go::back) {
-        if (week == null || plan == null) return@Screen
-        item { PlannedWeek(week, core.store.now.today(), chosen) { shown = it.toString() } }
+        item { WeekOfDays(chosen, chosen, ::show, ::show) }
+        if (plan == null || work == null) return@Screen
         t.about(plan).takeIf { it.isNotEmpty() }?.let { text -> item { Text(text, Modifier.padding(top = 16.dp), style = MaterialTheme.typography.titleMedium) } }
-        plan.trainings.forEach { training -> item(key = training.planned.routine.id) { TrainingOfDay(training, core.store.now.today(), go) { shown = it.toString() } } }
+        plan.trainings.forEach { training -> item(key = training.planned.routine.id) { TrainingOfDay(training, core.store.now.today(), go, ::show) } }
         if (plan.challenges.isNotEmpty()) {
             item { Section(t[T.Challenges]) {} }
             rows(plan.challenges, { it.challenge.id }) { Entry(t.title(it.challenge), t.about(it), R.drawable.ic_trophy) { go.open(Route.Challenge(it.challenge.id)) } }
         }
         if (plan.others.isNotEmpty() || plan.activities.isNotEmpty() || plan.extras.isNotEmpty()) item {
             Section(t[T.DayAlso]) {
-                plan.others.forEach { Entry(it.name, "${t.duration(it.minutes)} · ${t.sets(it.workingSets)}") { go.open(Route.WorkoutDetail(it.id)) } }
+                plan.others.forEach { Entry(it.name, t.size(it)) { go.open(Route.WorkoutDetail(it.id)) } }
                 plan.activities.forEach { Line(t.of(it.type), t.duration(it.minutes)) }
                 plan.extras.forEach { ExtraRow(it, null, go) }
             }
         }
         // What is still to come cannot be done yet.
-        if (chosen <= core.store.now.today()) item(key = "add $shown") { Box(Modifier.padding(top = 14.dp)) { AddExtra(go, chosen) } }
+        if (chosen <= core.store.now.today()) item(key = "add $shown") { Box(Modifier.padding(top = 14.dp)) { Trained(go, chosen) } }
+        if (work.isNotEmpty()) item(key = "muscles $shown") {
+            Section(t[T.Map_Day]) {
+                WorkMap(work, muscle) { muscle = if (muscle == it) null else it }
+                Flush({ go.open(Route.Muscles(MuscleView.Recovery.name)) }, Modifier.padding(top = 6.dp)) { Text(t[T.Map_All]) }
+            }
+        }
         item {
             Section(t[T.DayGoals]) {
                 plan.target.energyKcal?.let { Line(t[T.TabFood], t.kcal(it.toDouble()), plan.target.proteinG?.let { g -> "${t[T.Nutrient_Protein]} $g g" }) }

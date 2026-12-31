@@ -5,6 +5,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.onFirst
 import app.cadans.android.ui.Route
+import app.cadans.android.ui.training.MuscleView
 import app.cadans.coach.Coach
 import app.cadans.health.Recovery
 import app.cadans.model.Food
@@ -59,7 +60,7 @@ class ScreensTest : AppTest() {
     @Test fun session() = draw("session", Route.Session("Yoga"), "nl")
     @Test fun sessionRun() = draw("session_run", Route.SessionRun("Yoga", 10, 1), "nl")
     @Test fun sessionRunDark() = draw("session_run_dark", Route.SessionRun("Evening", 10, 1), "nl", "dark")
-    @Test fun body() = draw("body", Route.Body, "nl")
+    @Test fun body() = draw("body", Route.Muscles(MuscleView.Recovery.name), "nl")
     @Test fun bodyDark() = draw("body-dark", Route.Health, "fr", "dark")
     @Test fun recovery() = draw("recovery", Route.Recovery)
     @Test fun sleep() = draw("sleep", Route.Sleep, "de")
@@ -79,7 +80,11 @@ class ScreensTest : AppTest() {
 
     @Test fun weight() = draw("weight", Route.MetricDetail(Metric.Weight.name), theme = "dark")
     @Test fun coach() = draw("coach", Route.Coach, "fr")
-    @Test fun muscles() = draw("muscles", Route.Muscles)
+    @Test fun muscles() = draw("muscles", Route.Muscles(MuscleView.Done.name))
+    @Test fun musclesToday() = draw("muscles-today", Route.Muscles(MuscleView.Today.name), "nl")
+    @Test fun progress() = draw("progress", Route.Progress, "nl")
+    @Test fun progressDark() = draw("progress-dark", Route.Progress, "fr", "dark")
+    @Test @Config(qualifiers = TABLET) fun tabletTraining() = draw("tablet-training", Route.Training)
     @Test fun settings() = draw("settings", Route.Settings, "nl")
 
     @Test @Config(qualifiers = TABLET) fun tabletToday() = draw("tablet-today", Route.Today)
