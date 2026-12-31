@@ -400,7 +400,7 @@ struct Drawer<Content: View, Foot: View>: View {
                 .frame(maxWidth: .infinity)
         }
         .scrollDismissesKeyboard(.interactively)
-        .safeAreaInset(edge: .bottom, spacing: 0) { if Foot.self != EmptyView.self { FootBar { foot }.background(ground.sheet) } }
+        .safeAreaInset(edge: .bottom, spacing: 0) { if Foot.self != EmptyView.self { FootBar(over: ground.sheet) { foot } } }
         .presentationDetents(detents)
         .presentationDragIndicator(.visible)
         .forgiving()
@@ -416,6 +416,8 @@ extension Drawer where Foot == EmptyView {
 
 /// The one thing to do on a page or a sheet, always in sight at the bottom.
 struct FootBar<Content: View>: View {
+    /// The colour of the page, so that nothing shines through.
+    let over: Color
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -423,6 +425,9 @@ struct FootBar<Content: View>: View {
             .padding(.horizontal, pageEdge).padding(.vertical, 10)
             .frame(maxWidth: pageWidth)
             .frame(maxWidth: .infinity)
+            .background(over)
+            // The keyboard only brings the text of a field in sight. This room shows the rest of the field too.
+            .padding(.top, 20)
     }
 }
 

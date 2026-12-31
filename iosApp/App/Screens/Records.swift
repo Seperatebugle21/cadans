@@ -170,8 +170,8 @@ struct RecordScreen: View {
     private func keep(_ value: Int, byCamera: Bool) {
         watching = false
         timing = false
-        guard let move = data?.best?.move, app.core.training.addAttempt(move: move, value: Int32(value), byCamera: byCamera) else { return }
-        if let card = try? app.core.progress.records(exerciseId: id).best { party.begin(app.t.cheer(card: card)) }
+        guard let move = data?.best?.move, let card = app.core.progress.counted(move: move, value: Int32(value), byCamera: byCamera) else { return }
+        party.begin(app.t.cheer(card: card))
     }
 }
 

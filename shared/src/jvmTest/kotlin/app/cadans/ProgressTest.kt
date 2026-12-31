@@ -70,6 +70,19 @@ class ProgressTest {
         assertEquals(listOf(RecordKind.HeaviestWeight, RecordKind.EstimatedMax), all.kinds.map { it.kind })
     }
 
+    /** The first time with the camera is no record for who already did better in a training. */
+    @Test
+    fun whatTheCameraCountsIsOnlyARecordWhenItIsTheBest() {
+        did(ago(2), "plank", null, 57)
+        assertNull(progress.counted(Move.Plank, 6, byCamera = true))
+        assertEquals("0:57", core.texts().score(card("plank")))
+        assertTrue(progress.records("plank").marks.first().byCamera, "It is kept all the same")
+        assertEquals("0:58", core.texts().score(assertNotNull(progress.counted(Move.Plank, 58, byCamera = false))))
+        assertNull(progress.counted(Move.Plank, 58, byCamera = false))
+        assertNotNull(progress.counted(Move.Squats, 12, byCamera = true), "The very first one is a record")
+        assertNull(progress.counted(Move.Squats, 0, byCamera = true))
+    }
+
     @Test
     fun aRecordTellsWhetherItIsOne() {
         assertNotNull(progress.fill(bench, 80.0, 3, ago(5)), "The first is a record")

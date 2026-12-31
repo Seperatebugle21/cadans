@@ -66,7 +66,7 @@ struct LogScreen: View {
 
     private func note(_ routine: Routine, _ data: Known) -> String? {
         let t = app.t
-        let last = data.last[routine.id].map { t.with(key: .logLast, first: t.within(noun: t.relative(day: app.core.dayOf(epochMs: $0)))) }
+        let last = data.last[routine.id].map { t.with(key: .logLast, first: t.inLine(day: app.core.dayOf(epochMs: $0))) }
         return [data.planned.contains(routine.id) ? t[.logPlanned] : nil, last].compactMap { $0 }.joined(separator: " · ").nonEmpty
     }
 
@@ -115,7 +115,7 @@ struct FillInScreen: View {
             Block(title: t[.howHard]) { EffortBars(value: Binding { draft.effort?.intValue } set: { draft = draft.rated(effort: $0?.boxed) }) }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            FootBar { Go(t[.save], symbol: "checkmark", action: save).disabled(!app.core.logs.ready(draft: draft)) }.background(ground.field)
+            FootBar(over: ground.field) { Go(t[.save], symbol: "checkmark", action: save).disabled(!app.core.logs.ready(draft: draft)) }
         }
         .reads($names) { try $0.logs.names() }
         .reads($guess, key: draft) { [draft] in try $0.logs.minutes(draft: draft) }
@@ -296,7 +296,8 @@ private struct Amount: View {
                 tell(short, weight ?? lifted)
             }, whole: true).framed()
             if line.heavy {
-                NumberField(label: t[.extraKg], text: Binding { weight ?? lifted } set: { typed in
+                // Next to another field there is no room for more words.
+                NumberField(label: "kg", text: Binding { weight ?? lifted } set: { typed in
                     weight = typed
                     tell(much ?? known, typed)
                 }).framed()

@@ -27,7 +27,8 @@ class ChartScaleTest {
     fun linesAreRoundAndCoverTheData() {
         assertEquals(listOf(0.0, 25.0, 50.0, 75.0), ChartScale.Whole.ticks(0.0, 74.0))
         assertEquals(listOf(0.0, 1000.0, 2000.0, 3000.0), ChartScale.Whole.ticks(0.0, 2300.0))
-        assertEquals(2, ChartScale.Whole.ticks(5.0, 5.0).size)
+        assertEquals(listOf(4.0, 5.0, 6.0), ChartScale.Whole.ticks(5.0, 5.0), "One value stands in the middle")
+        assertEquals(listOf(0.0, 1.0), ChartScale.Whole.ticks(0.0, 0.0))
         val random = Random(7)
         repeat(5000) {
             val scale = ChartScale.entries.random(random)

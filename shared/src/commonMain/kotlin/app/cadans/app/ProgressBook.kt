@@ -172,9 +172,19 @@ class ProgressBook internal constructor(
             move != null -> store.save(shelves.attempts, Attempt(store.newId(), move, count, day, at))
             else -> store.save(shelves.feats, Feat(store.newId(), exercise.id, exercise.name, count, exercise.timed, day, at))
         }
-        val after = records(exercise.id).best ?: return null
-        return after.takeIf { before == null || it.kind != before.kind || it.value > before.value || (it.value == before.value && it.kind == RecordKind.HeaviestWeight && (it.reps ?: 0) > (before.reps ?: 0)) }
+        return records(exercise.id).best?.takeIf { it.beats(before) }
     }
+
+    /** Keeps what the camera or the timer counted, and tells which record it broke, or null when somebody did better before, in a training too. */
+    fun counted(move: Move, value: Int, byCamera: Boolean): RecordCard? {
+        val id = training.bests().first { it.move == move }.exerciseId
+        val before = records(id).best
+        training.addAttempt(move, value, byCamera)
+        return records(id).best?.takeIf { it.beats(before) }
+    }
+
+    private fun RecordCard.beats(before: RecordCard?): Boolean =
+        before == null || kind != before.kind || value > before.value || (value == before.value && kind == RecordKind.HeaviestWeight && (reps ?: 0) > (before.reps ?: 0))
 
     /** Takes away what somebody wrote down. What comes from a training changes there. */
     fun delete(mark: RecordMark) {

@@ -2,6 +2,13 @@
 
 The newest version is at the top. Versions follow [semantic versioning](https://semver.org).
 
+## 0.3.1
+
+- Counting with the camera or the timer only gives a party when it really is your best. Before, the first time always did, also when you did better in a training.
+- On the iPhone, the field that you type in no longer disappears for a part behind the button *Save*, and the kilos of each set fit on one line
+- A chart with one value shows it in the middle
+- The names of the days have their capital in English again under *I trained*
+
 ## 0.3.0
 
 - **Progress**, a page of its own under *Training*. The coach says what gets better, what stands still and what to do about it, only from your own numbers. Your records stand together, and you can pin the ones that matter to you on top. Every exercise has a chart over a month, three months, a year or all time, with your records and your goal on it. This month stands next to the last one.

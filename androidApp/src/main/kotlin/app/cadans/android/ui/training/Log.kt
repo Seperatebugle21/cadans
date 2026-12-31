@@ -155,7 +155,7 @@ private fun Choose(go: Navigator, day: LocalDate, onDay: (LocalDate) -> Unit, on
         if (data.routines.isNotEmpty()) {
             item { Section(t[T.LogRoutines]) { } }
             rows(data.routines, { it.id }) { routine ->
-                val last = data.last[routine.id]?.let { t.with(T.LogLast, t.within(t.relative(core.store.now.dayOf(it.startedAtMs)))) }
+                val last = data.last[routine.id]?.let { t.with(T.LogLast, t.inLine(core.store.now.dayOf(it.startedAtMs))) }
                 Entry(routine.name, listOfNotNull(t[T.LogPlanned].takeIf { routine.id in data.planned }, last).joinToString(" · ").ifEmpty { null }, R.drawable.ic_exercise) { onPick(core.logs.of(routine, day)) }
             }
         }

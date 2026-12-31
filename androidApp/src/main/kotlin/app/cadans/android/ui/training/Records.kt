@@ -133,7 +133,7 @@ fun RecordScreen(go: Navigator, id: String) {
     fun keep(value: Int, byCamera: Boolean) {
         watching = false
         timing = false
-        if (move != null && core.training.addAttempt(move, value, byCamera)) core.progress.records(id).best?.let { party.begin(t.cheer(it)) }
+        if (move != null) core.progress.counted(move, value, byCamera)?.let { party.begin(t.cheer(it)) }
     }
     Box {
         Screen(name, go::back, actions = {

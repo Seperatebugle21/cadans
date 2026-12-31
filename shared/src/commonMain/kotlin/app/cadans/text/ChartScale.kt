@@ -25,7 +25,8 @@ enum class ChartScale {
 
     /** Round steps that cover the data: 0, 50, 100 instead of 0, 37, 74. */
     fun ticks(low: Double, high: Double): List<Double> {
-        if (high <= low) return listOf(low, low + 1)
+        // A single value stands in the middle, away from the days below it.
+        if (high <= low) return if (low >= 1) listOf(low - 1, low, low + 1) else listOf(low, low + 1)
         val step = step((high - low) / 3, high)
         val first = floor(low / step + SLACK).toInt()
         val last = ceil(high / step - SLACK).toInt().coerceAtLeast(first + 1)
