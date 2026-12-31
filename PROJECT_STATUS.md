@@ -68,9 +68,7 @@ Accounts, sync and friends need a server. The owner made a Supabase project on 2
 
 On virtual iPhones, 0.3.0 passed the 10 tests of the coach, one of them after the test itself was repaired, and the 3 that open every screen on iOS 26.2, and 31 of the 34 about training, food and health on iOS 26.5 (32 on iOS 26.2). Two of the others still looked for old words and pass now, on both versions. 0.3.1 passed the 18 about friends on iOS 26.2.
 
-The last one, about adding food, did not get past the first screen on iOS 26.5, twice. Both times the virtual iPhone had started only minutes before. The tests now write down how busy the Mac is. In the run after that the test passed, on a Mac with a handful of cores and a load of 550 to 590, and whenever the app could be looked at it was not stuck. So the Mac is the likely cause, but a start that failed was not measured itself.
-
-The iPhone had such a pause before: see the record in kilograms under 0.2.0.
+The last one, about adding food, did not get past the first screen in the time that a test waits: twice on iOS 26.5 and later once on iOS 26.2. In between it passed two times on iOS 26.5 and once on iOS 26.2. The app did open by itself: two seconds after the last of those tests gave up, the whole page *Today* was there. It only happened within minutes after the virtual iPhone itself had started, on a Mac with a load of about 500, and in rounds that skip the unit tests, which open the app first. Those rounds now open the app once before the tests. How long the very first start takes on a real iPhone was not measured.
 
 The row *50 × Burpees* in the history still is not found by the test tool on iOS 26.5 after a look at *Today* and back, as under 0.2.2. A finger opens it.
 

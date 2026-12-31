@@ -251,6 +251,11 @@ jobs:
         # Both halves, because a virtual iPhone that did nothing yet is too slow for the first test on its screen.
         if: ${{ matrix.part == 'training' || github.event.inputs.only == 'unit' }}
         run: tools/xcode.sh test-without-building -destination "$PHONE" -only-testing:CadansTests -resultBundlePath out/unit.xcresult
+      - name: Open the app once
+        # The parts with chosen tests skip the unit tests. The very first start on a fresh virtual iPhone took more than half
+        # a minute there, longer than a test waits, while the app did open by itself.
+        if: ${{ matrix.part == 'one' && github.event.inputs.only != 'unit' }}
+        run: tools/xcode.sh test-without-building -destination "$PHONE" -only-testing:CadansTests/PlatformTests/testTicksAreRoundAndCoverTheData -resultBundlePath out/wake.xcresult
       # Also when a unit test failed, because waiting for a Mac takes longer than these tests.
       - name: Tests through the screen
         if: ${{ !cancelled() && steps.phone.outcome == 'success' && github.event.inputs.only != 'unit' }}
