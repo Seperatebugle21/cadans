@@ -1,6 +1,6 @@
 # Project status
 
-Last updated on 29 December 2026. The newest version that was given out is 0.2.2 (156).
+Last updated on 31 December 2026. The newest version that was given out is 0.3.0 (173). Version 0.3.1 (183) is built.
 
 **Phase:** a first version of both apps. Everything below under *Works* is built, connected to storage and covered by automatic tests. The owner uses both apps on phones. What came with the last round was not on a phone yet.
 
@@ -64,7 +64,17 @@ Last updated on 29 December 2026. The newest version that was given out is 0.2.2
 
 Accounts, sync and friends need a server. The owner made a Supabase project on 22 December 2026, and the builds use it since then. Every build checks from outside that the database is complete, closed to strangers and that signing in is on. The owner signed in on it with Google the same day. Sync between two phones, friends and photos **have not been tried on it yet**. Without the address of a server the apps hide these screens: [DEPLOYMENT](docs/DEPLOYMENT.md).
 
-**Last round, 28 December 2026, version 0.2.2 (156), the one that was given out.** Passed: all 502 tests of the core, the checks of the database, 180 tests of the Android app, and the released Android app on virtual phones with Android 8 and 17. On virtual iPhones with iOS 26.5 and 26.2 the tests without a screen passed, and on iOS 26.2 the 18 of friends.
+**Last round, 31 December 2026, versions 0.3.0 (173) and 0.3.1 (183).** Passed for 0.3.1: all 539 tests of the core, the checks of the database, 206 tests of the Android app, and the released Android app on virtual phones with Android 8 and 17.
+
+On virtual iPhones, 0.3.0 passed the 10 tests of the coach, one of them after the test itself was repaired, and the 3 that open every screen on iOS 26.2, and 31 of the 34 about training, food and health on iOS 26.5 (32 on iOS 26.2). Two of the others still looked for old words and pass now, on both versions. 0.3.1 passed the 18 about friends on iOS 26.2.
+
+The last one, about adding food, did not get past the first screen on iOS 26.5, twice. Both times the virtual iPhone had started only minutes before. The tests now write down how busy the Mac is. In the run after that the test passed, on a Mac with a handful of cores and a load of 550 to 590, and whenever the app could be looked at it was not stuck. So the Mac is the likely cause, but a start that failed was not measured itself.
+
+The iPhone had such a pause before: see the record in kilograms under 0.2.0.
+
+The row *50 × Burpees* in the history still is not found by the test tool on iOS 26.5 after a look at *Today* and back, as under 0.2.2. A finger opens it.
+
+**Version 0.2.2 (156), 28 December 2026.** Passed: all 502 tests of the core, the checks of the database, 180 tests of the Android app, and the released Android app on virtual phones with Android 8 and 17. On virtual iPhones with iOS 26.5 and 26.2 the tests without a screen passed, and on iOS 26.2 the 18 of friends.
 
 The two new tests through the screen, about adding what you did and about the card of the week, passed on iOS 26.2. On iOS 26.5 the first one failed once: the test tool said that nobody can reach a row in the history, although it stands there. A tap on that place opens it. Another run showed more: right after adding, the tool finds the row, and only after a look at *Today* and back it does not. The rows around it stay reachable, and so does this one for a finger. The test now taps on the place of the row then, and says so in its log. Whether VoiceOver is bothered by it when somebody feels around on the screen was not tried.
 
@@ -113,7 +123,7 @@ On iOS 17 the app was never tried. The real server has every file up to `0008_ro
 | --- | --- |
 | One page with the newest IPA and APK, how to install them, and a film | [Online](https://seperatebugle21.github.io/cadans/) since 26 December 2026, and looked at there. Both downloads work without an account and are the same files as those of the tested run. |
 | A source for AltStore, SideStore, Flare Store, ESign, Feather and Scarlet | Built after how those apps read one, and tested against that. **Never tried in those apps themselves.** |
-| Giving out a version | One job on GitHub, started by hand. Used for 0.2.0, 0.2.1 and 0.2.2. |
+| Giving out a version | One job on GitHub, started by hand. Used for 0.2.0, 0.2.1, 0.2.2 and 0.3.0. |
 
 ## Not built
 
@@ -145,7 +155,7 @@ On an iPhone with iOS 26.2 the muscle map stopped answering when somebody chose 
 
 ## Next steps
 
-1. Try what is new on a phone: the new questions for Siri, a photo of a plate, a plank that counts by itself, the page of an activity with a real route, Siri with the app locked, a photo of a label, a guided session, a routine for a friend and a QR code.
+1. Try what is new on a phone: filling in a training afterwards, the page *Progress*, the muscle map on *Training*, the widget *Today* on the lock screen, the new questions for Siri, a photo of a plate, a plank that counts by itself, the page of an activity with a real route, Siri with the app locked, a photo of a label, a guided session, a routine for a friend and a QR code.
 2. Check the trademarks for the name ([BRAND](docs/BRAND.md)), and choose a licence for the code.
 3. See whether a code by e-mail arrives from the real server. Then try a new phone, sync, friends and photos with two phones.
 4. An Apple Developer account, if the iPhone app has to go in the App Store or needs push notifications.
