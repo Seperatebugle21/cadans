@@ -285,7 +285,7 @@ jobs:
           ONLY: ${{ github.event.inputs.only }}
           TIMES: ${{ github.event.inputs.times }}
       - name: Why the app stopped, if it did
-        if: ${{ failure() }}
+        if: ${{ failure() || !cancelled() && github.event.inputs.only && github.event.inputs.only != 'unit' }}
         run: |
           python3 tools/crashes.py ~/Library/Logs/DiagnosticReports
           python3 tools/hangs.py --show out/hangs
