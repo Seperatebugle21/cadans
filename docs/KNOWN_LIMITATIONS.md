@@ -22,7 +22,11 @@
 - **The models for the plate make each app about 100 MB larger.**
 - **A recipe from a link** works when the page lists its ingredients in the way that search engines read, or when you paste them. Some sites refuse apps. What a spoon, an onion or "a handful" weighs is an average, so the kcal are an estimate.
 - The menu for the week comes from simple rules. It knows no seasons, prices or what is in your fridge.
-- The muscle map is an estimate from your sets. It knows nothing about a muscle that is sore from something else.
+- The muscle map is an estimate from your sets. It knows nothing about a muscle that is sore from something else. Of a training with only a name it knows no more than the muscles that you point at.
+- What the coach says about your progress comes from fixed rules over your own numbers. It cannot see your technique, and with only a few trainings it says that it needs more.
+- A training that you fill in afterwards stays in Cadans. It is not written to Apple Health.
+- An older version of the app shows a training that was filled in like any other, and does not know pinned records and body measurements.
+- The widget *Today* knows a week ahead. Whoever does not open the app for longer sees that the app has to be opened. On Android only some phones and tablets allow widgets on the lock screen; on the others it stands on the home screen.
 - Guided sessions are put together by rules, not by a teacher. The names of the exercises are mostly English, also when the voice says them, and a session only runs while the screen is open.
 - The code for a friend works for five minutes, and only one at a time: a new one ends the one before it. Some cameras of Android phones do not open the address in the QR code. The scan button in the app always does.
 - Another day for a missed training is only looked for in the same week, up to Sunday, and only for routines on fixed days of the week. One that comes every so many days simply waits until it is done. What counts as enough rest is one day between trainings of the same muscles, whatever somebody lifted.

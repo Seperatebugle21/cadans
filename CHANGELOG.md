@@ -2,6 +2,17 @@
 
 The newest version is at the top. Versions follow [semantic versioning](https://semver.org).
 
+## 0.3.0
+
+- **Progress**, a page of its own under *Training*. The coach says what gets better, what stands still and what to do about it, only from your own numbers. Your records stand together, and you can pin the ones that matter to you on top. Every exercise has a chart over a month, three months, a year or all time, with your records and your goal on it. This month stands next to the last one.
+- **I trained**: fill in a training afterwards, on *Today*, on *Training* and on a day. Choose one of your routines with the numbers of last time already there and untick what you did not do, put together something new, give only a name such as "Push day", or add one exercise. The app asks whether to keep something new with your routines.
+- **The muscles of a day**: tap a day to see on a map which muscles you trained and how much, also in the weeks before
+- **The muscle map on Training** has three parts: what still has to recover, what you did with how many sets, how many kilos and which exercises, and what you can train today
+- **A party on the screen** when you break a record
+- **Body measurements**: waist, hips, chest, upper arm and upper leg, with a line for each
+- **A widget with today** for the home screen and the lock screen: your training, the challenges that are still open, or that it is a day of rest
+- The button *Save* stays above the keyboard on the iPhone when you fill in what you did
+
 ## 0.2.2
 
 - **Add what you did** without a training, such as 50 burpees in between: on *Today*, on *Training*, on a day and on the page of an exercise. It stands in your history and counts for the muscle map, and leaves your plan, your records and your week as they are.

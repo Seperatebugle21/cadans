@@ -20,11 +20,13 @@ setting(name, content)                                          -- this device o
 | `deletedAt` | Set when the item is in the trash; it is really removed after 30 days |
 | `dirty` | 1 until the server has confirmed this version |
 
-Collections: `profile`, `consents`, `nutrition_target`, `home_layout`, `routine`, `routine_skip`, `routine_move`, `exercise`, `workout`, `extra_work`, `food_log`, `food`, `food_wishes`, `recipe`, `saved_meal`, `shopping`, `water_log`, `measurement`, `sleep_night`, `check_in`, `activity`, `coach_memory`, `coach_proposal`.
+Collections: `profile`, `consents`, `nutrition_target`, `home_layout`, `routine`, `routine_skip`, `routine_move`, `exercise`, `workout`, `extra_work`, `feat`, `pin`, `girth`, `food_log`, `food`, `food_wishes`, `recipe`, `saved_meal`, `shopping`, `water_log`, `measurement`, `sleep_night`, `check_in`, `activity`, `coach_memory`, `coach_proposal`.
 
 A routine can have a `schedule`: `from`, and either `weekdays` (1 is Monday) or `everyDays`. What was planned on a day is worked out from that, the finished workouts and the skipped days in `routine_skip` (`routine:day`). Somebody who does a missed training on another day gets an item in `routine_move`: the `day` on which it was planned and the day `to` which it went. It only counts for as long as the routine still falls on that first day. Nothing is stored for a missed day.
 
 Something that was done without a training, such as 50 burpees, is an item in `extra_work`: the `day`, the exercise with its `name` of that moment, an `amount` in repetitions, or in seconds when it is `timed`, and the `kg` if there were any. It is no workout, so it does not count for the plan, the load or the records.
+
+A `workout` that somebody filled in afterwards has `byHand`. When only a name was given, `muscles` holds what somebody pointed at. A record without a weight that somebody wrote down is an item in `feat`, a record that is pinned on top one in `pin`, and a body measurement one in `girth` with its `spot`, the `cm` and the `day`. Charts, records and the muscle map are worked out from these and from the workouts. Nothing is stored twice.
 
 A new field in an item needs a default value, so that older documents can still be read. A field is never renamed or given another meaning.
 

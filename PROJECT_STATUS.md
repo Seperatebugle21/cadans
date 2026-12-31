@@ -18,10 +18,13 @@ Last updated on 29 December 2026. The newest version that was given out is 0.2.2
 | Sending a routine to a friend | Tested against a local server, never between two real phones | Same core, own screens tested with a stand-in server |
 | Small sounds in a workout, with an icon to turn them off | Tested, never heard on a real phone | Tested, never heard on a real phone |
 | Records of push-ups, plank, squats and pull-ups, by camera or by hand | Tested | Tested |
+| Progress: what the coach sees, records with a pin, charts for each exercise, this month next to the last, body measurements | Tested | Tested |
+| Filling in a training afterwards: a routine, something new, only a name with muscles, or one exercise | Tested | Tested |
+| The muscles of a day and of some weeks, and what to train today | Tested | Tested |
 | A page for each day of this week with everything to do | Tested | Tested |
 | Seconds instead of repetitions. The timer starts by itself after the rest, and the rest starts by itself after the timer | Tested | Tested |
 | A programme of some weeks towards one goal, such as a first pull-up or three minutes of plank | Tested | Tested |
-| Own records in kilograms for any exercise | Tested | Tested |
+| Own records for any exercise, and a party when one is broken | Tested | Tested |
 | Own repetitions for a challenge in the training of that day | Tested | Tested |
 | Trainings in Apple Health and Fitness, with time and energy | Not built for Health Connect | Tested in the simulator, never with a heart rate sensor |
 | Food: search, barcode, recipes, saved meals, meals that fit the day, planning, shopping list, nutrients | Tested | Tested |
@@ -46,6 +49,7 @@ Last updated on 29 December 2026. The newest version that was given out is 0.2.2
 | Word of a new version on *Today* and in *Settings*, with a link, and once what is new | Tested | Tested |
 | After the app stopped, or when a page breaks: the rest goes on, and one tap tells the maker | Tested | Tested |
 | Reminders, widgets, app lock | Tested | Tested |
+| A widget with today: the training, open challenges or rest, for the lock screen too | Tested, never seen on a lock screen | What it shows is tested. The widget itself was never seen on a lock screen |
 | A widget that opens the scanner of the coach, for the lock screen too | Tested, the button in the quick settings never on a real phone | The opening of the scanner is tested. The widget itself was never seen on a lock screen |
 | Counting repetitions with the camera | Tested with simulated movement and a real photo. The counting itself was measured on real videos, see [AI_MODELS](docs/AI_MODELS.md) | Tested with simulated movement; the same counting. Finding a body in a photo does not run in the simulator, so **that part is untested** |
 | Encrypted backup, automatic backup, export, erase | Tested | Tested |
