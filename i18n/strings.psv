@@ -461,7 +461,6 @@ BestNone | No record yet | Nog geen record | Pas encore de record | Noch kein Re
 BestNew | A new record! | Een nieuw record! | Un nouveau record ! | Ein neuer Rekord!
 BestFill | Fill it in yourself | Zelf invullen | Saisir toi-même | Selbst eintragen
 BestTimer | Only the timer | Enkel de timer | Le chrono seul | Nur der Timer
-BestAttempts | Your attempts | Je pogingen | Tes essais | Deine Versuche
 BestByCamera | Counted by the camera | Geteld door de camera | Compté par la caméra | Von der Kamera gezählt
 BestReps | How many in one go? | Hoeveel in één keer? | Combien d’affilée ? | Wie viele am Stück?
 BestHeld | How long did you hold on? | Hoelang hield je vol? | Combien de temps as-tu tenu ? | Wie lange hast du durchgehalten?
@@ -473,7 +472,6 @@ LiftEstimate | About {0} for one repetition | Ongeveer {0} voor één herhaling 
 LiftTrained | From a training | Uit een training | D’un entraînement | Aus einem Training
 LiftNow | Your record now: {0} | Je record nu: {0} | Ton record actuel : {0} | Dein Rekord jetzt: {0}
 LiftWhen | When? | Wanneer? | Quand ? | Wann?
-LiftAll | Everything you lifted | Alles wat je tilde | Tout ce que tu as soulevé | Alles, was du gehoben hast
 ExtraAdd | Add what you did | Toevoegen wat je deed | Ajouter ce que tu as fait | Etwas nachtragen
 ExtraWhat | What did you do? | Wat heb je gedaan? | Qu’as-tu fait ? | Was hast du gemacht?
 ExtraOther | Another exercise | Andere oefening | Autre exercice | Andere Übung

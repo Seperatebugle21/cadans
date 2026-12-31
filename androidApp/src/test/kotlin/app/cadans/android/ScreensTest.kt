@@ -84,6 +84,21 @@ class ScreensTest : AppTest() {
     @Test fun musclesToday() = draw("muscles-today", Route.Muscles(MuscleView.Today.name), "nl")
     @Test fun progress() = draw("progress", Route.Progress, "nl")
     @Test fun progressDark() = draw("progress-dark", Route.Progress, "fr", "dark")
+    @Test fun recordDark() = draw("record-dark", Route.Record("barbell-bench-press-medium-grip"), "de", "dark")
+    @Test fun logDark() = draw("log-dark", Route.Log(), "fr", "dark")
+    @Test @Config(qualifiers = TABLET) fun tabletProgress() = draw("tablet-progress", Route.Progress)
+    @Test @Config(qualifiers = TABLET) fun tabletMuscles() = draw("tablet-muscles", Route.Muscles(MuscleView.Done.name), theme = "dark")
+
+    /** What has two columns goes to one, and nothing may be cut off. */
+    @Test @Config(qualifiers = SMALL_PHONE) fun largeProgress() = large("progress", Route.Progress)
+    @Test @Config(qualifiers = SMALL_PHONE) fun largeTraining() = large("training", Route.Training)
+    @Test @Config(qualifiers = SMALL_PHONE) fun largeMuscles() = large("muscles", Route.Muscles(MuscleView.Today.name))
+
+    private fun large(name: String, route: Route) {
+        RuntimeEnvironment.setFontScale(1.5f)
+        draw("large-$name", route, "de")
+    }
+
     @Test @Config(qualifiers = TABLET) fun tabletTraining() = draw("tablet-training", Route.Training)
     @Test fun settings() = draw("settings", Route.Settings, "nl")
 
